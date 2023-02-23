@@ -3,10 +3,12 @@
 -->
 <!-- Full birthdate authentication -->
 <div class="mt-5" *ngIf="identification === Identification.DATE_OF_BIRTH">
-  <label class="form-label h4" for="dateOfBirth">
-    {{ 'startvoting.dob' | translate }}
-  </label>
-  <div class="input-group input-group-lg">
+  <h2 class="h4">
+    <label for="dateOfBirth">
+      {{ 'startvoting.dob' | translate }}
+    </label>
+  </h2>
+  <div *ngIf="dateOfBirthMask$ | async as dateOfBirthMask" class="input-group input-group-lg">
     <swp-clearable-input buttonLabel="startvoting.dob.clear">
       <input
           #d="ngbDatepicker"
@@ -40,9 +42,11 @@
 
 <!-- Year of birth authentification -->
 <div class="mt-5" *ngIf="identification === Identification.YEAR_OF_BIRTH">
-  <label for="yearOfBirth" class="form-label h4">
-    {{ 'startvoting.yob' | translate }}
-  </label>
+  <h2 class="h4">
+    <label for="yearOfBirth">
+      {{ 'startvoting.yob' | translate }}
+    </label>
+  </h2>
 
   <swp-clearable-input buttonLabel="startvoting.yob.clear">
     <input

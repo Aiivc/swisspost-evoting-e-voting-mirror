@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -68,8 +69,8 @@ class PrimesMappingTableServiceTest {
 			reset(primesMappingTableFileRepository);
 
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			electionEventId = random.genRandomBase16String(32).toLowerCase();
-			verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+			electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+			verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 					encryptionGroup, 1);
@@ -114,8 +115,8 @@ class PrimesMappingTableServiceTest {
 			void setUp() {
 				reset(primesMappingTableFileRepository);
 
-				electionEventId = random.genRandomBase16String(32).toLowerCase();
-				verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+				electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+				verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 				final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 				final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
@@ -152,7 +153,7 @@ class PrimesMappingTableServiceTest {
 			@Test
 			@DisplayName("non existing primes mapping table throws IllegalStateException")
 			void nonExistingPrimesMappingTable() {
-				final String otherElectionEventId = random.genRandomBase16String(32).toLowerCase();
+				final String otherElectionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 				final IllegalStateException exception = assertThrows(IllegalStateException.class,
 						() -> primesMappingTableService.load(otherElectionEventId, verificationCardSetId));

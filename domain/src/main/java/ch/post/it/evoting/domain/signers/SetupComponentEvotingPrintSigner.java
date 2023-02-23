@@ -6,8 +6,8 @@ package ch.post.it.evoting.domain.signers;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.XsdConstants;
 import ch.post.it.evoting.domain.hashable.HashableSetupComponentEvotingPrintFactory;
+import ch.post.it.evoting.domain.xml.XsdConstants;
 import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
 
 public class SetupComponentEvotingPrintSigner extends XmlSigner<VotingCardList> {

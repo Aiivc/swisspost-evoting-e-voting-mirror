@@ -6,6 +6,8 @@ package ch.post.it.evoting.domain.configuration;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 @DisplayName("A VerificationCardKeystore")
 class VerificationCardKeystoreTest extends TestGroupSetup {
 	private static final Random random = RandomFactory.createRandom();
-	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static final String verificationCardKeystore = "verificationCardKeystore";
 
 	@Test

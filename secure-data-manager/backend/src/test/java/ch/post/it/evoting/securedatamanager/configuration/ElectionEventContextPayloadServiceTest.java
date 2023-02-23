@@ -18,6 +18,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -95,8 +96,8 @@ class ElectionEventContextPayloadServiceTest {
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = RANDOM.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
 		final int numberVotingCards = 10;

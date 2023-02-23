@@ -45,7 +45,7 @@ export class StartVotingComponent implements OnInit {
     public readonly placeholders: PlaceholderService,
   ) {
     this.voterForm = this.fb.group({
-      initializationCode: [ '', Validators.required ],
+      initializationCode: [ '', [Validators.required, Validators.pattern(/^[0-9a-zA-Z]{24}$/)] ],
     });
 
     this.identification = this.configurationService.configuration?.identification;

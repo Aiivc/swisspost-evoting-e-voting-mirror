@@ -10,6 +10,12 @@ import {
 } from '@swiss-post/guards';
 import {BackAction, RouteData} from '@swiss-post/types';
 import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
+import {LegalTermsComponent} from "../../../../libs/legal-terms/src/lib/legal-terms/legal-terms.component";
+import {StartVotingComponent} from "../../../../libs/start-voting/src/lib/start-voting/start-voting.component";
+import {ChooseComponent} from "../../../../libs/choose/src/lib/choose/choose.component";
+import {ReviewComponent} from "../../../../libs/review-send/src/lib/review/review.component";
+import {VerifyComponent} from "../../../../libs/verify/src/lib/verify/verify.component";
+import {ConfirmComponent} from "../../../../libs/confirm/src/lib/confirm/confirm.component";
 
 export const routes: Routes = [
   {
@@ -20,8 +26,7 @@ export const routes: Routes = [
     } as RouteData,
     canActivate: [ElectionEventIdGuard],
     canDeactivate: [BackButtonGuard],
-    loadChildren: () =>
-      import('@swiss-post/legal-terms').then((m) => m.LegalTermsModule),
+    component: LegalTermsComponent
   },
   {
     path: 'start-voting',
@@ -31,8 +36,7 @@ export const routes: Routes = [
       backAction: BackAction.GoToLegalTermsPage,
     } as RouteData,
     canDeactivate: [BackButtonGuard],
-    loadChildren: () =>
-      import('@swiss-post/start-voting').then((m) => m.StartVotingModule),
+    component: StartVotingComponent
   },
   {
     path: 'choose',
@@ -43,8 +47,7 @@ export const routes: Routes = [
     } as RouteData,
     canLoad: [BackendGuard],
     canDeactivate: [BackButtonGuard],
-    loadChildren: () =>
-      import('@swiss-post/choose').then((m) => m.ChooseModule),
+    component: ChooseComponent
   },
   {
     path: 'review',
@@ -54,8 +57,7 @@ export const routes: Routes = [
     } as RouteData,
     canLoad: [BackendGuard],
     canDeactivate: [BackButtonGuard],
-    loadChildren: () =>
-      import('@swiss-post/review-send').then((m) => m.ReviewSendModule),
+    component: ReviewComponent
   },
   {
     path: 'verify',
@@ -66,8 +68,7 @@ export const routes: Routes = [
     } as RouteData,
     canLoad: [BackendGuard],
     canDeactivate: [BackButtonGuard],
-    loadChildren: () =>
-      import('@swiss-post/verify').then((m) => m.VerifyModule),
+    component: VerifyComponent
   },
   {
     path: 'confirm',
@@ -78,8 +79,7 @@ export const routes: Routes = [
     } as RouteData,
     canLoad: [BackendGuard],
     canDeactivate: [BackButtonGuard],
-    loadChildren: () =>
-      import('@swiss-post/confirm').then((m) => m.ConfirmModule),
+    component: ConfirmComponent
   },
   {
     path: 'page-not-found',
@@ -93,6 +93,8 @@ export const routes: Routes = [
     RouterModule.forRoot(routes, {
       preloadingStrategy: PreloadAllModules,
       useHash: true,
+      anchorScrolling: 'enabled',
+      onSameUrlNavigation: 'reload'
     }),
   ],
   exports: [RouterModule],

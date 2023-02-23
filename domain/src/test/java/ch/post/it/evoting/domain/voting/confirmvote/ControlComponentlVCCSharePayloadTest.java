@@ -6,6 +6,7 @@ package ch.post.it.evoting.domain.voting.confirmvote;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.security.SecureRandom;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -32,9 +33,9 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 	private static final int LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
 
-	private static final String electionEventId = random.genRandomBase16String(LENGTH).toLowerCase();
-	private static final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase();
-	private static final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase();
+	private static final String electionEventId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 	private static final int NODE_ID = 1;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];

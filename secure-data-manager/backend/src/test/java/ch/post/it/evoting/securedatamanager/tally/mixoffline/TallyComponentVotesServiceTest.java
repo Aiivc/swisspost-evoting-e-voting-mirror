@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -36,9 +37,9 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @ExtendWith(MockitoExtension.class)
 class TallyComponentVotesServiceTest {
 
-	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private static final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private static final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static TallyComponentVotesService tallyComponentVotesService;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
 	private static List<List<String>> actualSelectedVotingOptions;

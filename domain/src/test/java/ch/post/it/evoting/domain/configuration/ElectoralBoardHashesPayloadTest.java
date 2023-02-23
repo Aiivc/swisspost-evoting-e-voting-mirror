@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +31,7 @@ class ElectoralBoardHashesPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
-	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static ElectoralBoardHashesPayload electoralBoardHashesPayload;
 	private static List<byte[]> hashes;
 	private static ObjectNode rootNode;

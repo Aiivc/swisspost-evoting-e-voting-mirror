@@ -13,16 +13,16 @@
 
   <h1 class="mt-5">{{ 'confirm.main.votecast' | translate }}</h1>
 
-  <p class="mt-3">
+  <p class="lead mt-2">
     {{ 'confirm.main.matchcodes' | translate: placeholders.currentValue }}
   </p>
 
   <div class="card my-5">
     <div class="card-header">
-      <div class="card-title gap-3 h4">
+      <h2 class="card-title gap-3 h4">
         <swp-icon class="voting-card-symbol" name="voting-card-star"></swp-icon>
         <span>{{ 'confirm.main.finalizationcode' | translate }}</span>
-      </div>
+      </h2>
       <button
           (click)="showFAQ(FAQSection.WhatIsVoteCastReturnCode)"
           class="btn btn-link"
@@ -35,13 +35,13 @@
     </div>
 
     <div class="card-body">
-      <span
-          class="word-break h4"
+      <p
+          class="word-break h4 m-0"
           id="cvrt"
           *ngIf="voteCastCode$ | async as voteCastCode"
       >
         {{ voteCastCode }}
-      </span>
+      </p>
     </div>
   </div>
 

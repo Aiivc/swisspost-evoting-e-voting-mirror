@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -36,13 +37,13 @@ class SetupComponentVerificationCardKeystoresPayloadTest {
 	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 		final List<VerificationCardKeystore> verificationCardKeystores = List.of(
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMg=="),
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMw==")
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMg=="),
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMw==")
 		);
 
 		setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(electionEventId, verificationCardSetId,

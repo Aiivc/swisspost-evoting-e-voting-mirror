@@ -51,7 +51,7 @@
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="decrypt()"
 					   ng-disabled="isThereNoBallotBoxSelected()"
-					   ng-if="tableFilter === 'DOWNLOADED'">
+					   ng-if="tableFilter === 'DOWNLOADED' && isTallyMode()">
 				<md-icon aria-label="{{'Decrypt' | translate}}" md-svg-src="assets/icons/ic_lock_open_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Decrypt</span>
 			</md-button>

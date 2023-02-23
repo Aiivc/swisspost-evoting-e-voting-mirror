@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Locale;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.client.Entity;
@@ -92,8 +93,8 @@ class LongVoteCastReturnCodesAllowListResourceTest extends JerseyTest {
 	@Test
 	void uploadLongVoteCastReturnCodesAllowList() throws IOException {
 		final String path = "/mo/" + LongVoteCastReturnCodesAllowListResource.LONG_VOTE_ALLOW_LIST_PATH;
-		final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+		final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[]{78});
 		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[]{49});

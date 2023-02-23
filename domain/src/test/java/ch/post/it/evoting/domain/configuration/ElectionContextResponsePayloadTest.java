@@ -6,6 +6,7 @@ package ch.post.it.evoting.domain.configuration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +31,7 @@ class ElectionContextResponsePayloadTest {
 	static void setupAll() {
 
 		// Create payload.
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final int nodeId = 1;
 		electionContextResponsePayload = new ElectionContextResponsePayload(nodeId, electionEventId);
 

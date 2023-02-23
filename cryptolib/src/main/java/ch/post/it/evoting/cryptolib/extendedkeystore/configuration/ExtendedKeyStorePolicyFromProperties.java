@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.configuration;
 
+import java.util.Locale;
+
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.commons.configuration.PolicyFromPropertiesHelper;
 import ch.post.it.evoting.cryptolib.commons.system.OperatingSystem;
@@ -63,7 +65,7 @@ public class ExtendedKeyStorePolicyFromProperties implements ExtendedKeyStorePol
 		final String trimmedKey = key.trim();
 
 		try {
-			Key.valueOf(trimmedKey.toUpperCase());
+			Key.valueOf(trimmedKey.toUpperCase(Locale.ENGLISH));
 
 			storeTypeAndProvider = ConfigExtendedKeyStoreTypeAndProvider.valueOf(
 					helper.getNotBlankOrDefaultPropertyValue(String.format("extended.keystore.%s", trimmedKey),

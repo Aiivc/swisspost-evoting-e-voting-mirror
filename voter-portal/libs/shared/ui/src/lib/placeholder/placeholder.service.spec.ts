@@ -27,6 +27,10 @@ describe('PlacehoderService', () => {
               writeIns: true,
             },
             platformRootCA: '',
+            header: {
+              logoPath: {desktop: "", mobile: ""},
+              logoHeight: {desktop: 0, mobile: 0}
+            },
             translatePlaceholders: {
               en: {
                 support: 'en@support',

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -37,9 +38,9 @@ class ConfirmationKeyTest extends MapperSetUp {
 
 	@BeforeEach
 	void setup() throws JsonProcessingException {
-		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase();
-		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase();
-		final String verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		gqGroup = GroupTestData.getGqGroup();

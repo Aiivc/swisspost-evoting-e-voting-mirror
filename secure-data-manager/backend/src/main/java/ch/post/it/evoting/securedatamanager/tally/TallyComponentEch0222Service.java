@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import ch.ech.xmlns.ech_0222._1.Delivery;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.domain.xml.XmlNormalizer;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
 
@@ -24,14 +25,17 @@ public class TallyComponentEch0222Service {
 	private final TallyComponentDecryptService tallyComponentDecryptService;
 	private final CantonConfigTallyService cantonConfigTallyService;
 	private final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository;
+	private final XmlNormalizer xmlNormalizer;
 
 	public TallyComponentEch0222Service(
 			final TallyComponentDecryptService tallyComponentDecryptService,
 			final CantonConfigTallyService cantonConfigTallyService,
-			final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository) {
+			final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository,
+			final XmlNormalizer xmlNormalizer) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;
 		this.cantonConfigTallyService = cantonConfigTallyService;
 		this.tallyComponentEch0222FileRepository = tallyComponentEch0222FileRepository;
+		this.xmlNormalizer = xmlNormalizer;
 	}
 
 	/**
@@ -50,8 +54,9 @@ public class TallyComponentEch0222Service {
 		final Results results = tallyComponentDecryptService.load(electionEventId, configuration.getContest().getContestIdentification());
 
 		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, results);
+		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0220(delivery);
 
-		tallyComponentEch0222FileRepository.save(delivery, electionEventId);
+		tallyComponentEch0222FileRepository.save(normalizedDelivery, electionEventId);
 
 		LOGGER.info("Tally component eCH-0222 file successfully generated. [electionEventId: {}]", electionEventId);
 	}

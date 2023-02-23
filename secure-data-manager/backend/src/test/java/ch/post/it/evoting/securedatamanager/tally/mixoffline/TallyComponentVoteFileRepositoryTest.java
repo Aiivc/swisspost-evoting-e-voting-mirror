@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -45,9 +46,9 @@ class TallyComponentVoteFileRepositoryTest {
 	private static TallyComponentVotesFileRepository tallyComponentVotesFileRepository;
 
 	private final GqGroup gqGroup = GroupTestData.getGroupP59();
-	private final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
 
 	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;

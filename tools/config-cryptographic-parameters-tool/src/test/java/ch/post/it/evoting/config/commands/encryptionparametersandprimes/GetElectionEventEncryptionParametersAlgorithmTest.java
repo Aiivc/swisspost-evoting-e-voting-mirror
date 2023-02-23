@@ -35,7 +35,7 @@ class GetElectionEventEncryptionParametersAlgorithmTest {
 	@BeforeEach
 	void setup() {
 		seed = RANDOM_SERVICE.genRandomBase16String(10);
-		omega = SECURE_RANDOM.nextInt(1, 1200);
+		omega = SECURE_RANDOM.nextInt(1, 3000);
 	}
 
 	@Test

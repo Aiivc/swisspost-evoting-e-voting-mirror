@@ -29,7 +29,7 @@
 
 		<!-- Control Components -->
 		<fileSet>
-			<directory>${project.basedir}/../control-components/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../control-component/src/main/resources/db/migration</directory>
 			<outputDirectory>schema</outputDirectory>
 		</fileSet>
 

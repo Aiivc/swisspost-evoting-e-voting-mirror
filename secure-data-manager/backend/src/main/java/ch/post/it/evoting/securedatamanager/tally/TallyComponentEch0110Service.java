@@ -18,6 +18,7 @@ import com.google.common.base.Preconditions;
 
 import ch.ech.xmlns.ech_0110._4.Delivery;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.domain.xml.XmlNormalizer;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
@@ -31,18 +32,23 @@ public class TallyComponentEch0110Service {
 	private final TallyComponentDecryptService tallyComponentDecryptService;
 	private final CantonConfigTallyService cantonConfigTallyService;
 	private final TallyComponentEch0110FileRepository tallyComponentEch0110FileRepository;
+	private final XmlNormalizer xmlNormalizer;
 
 	public TallyComponentEch0110Service(
 			final TallyComponentDecryptService tallyComponentDecryptService,
 			final CantonConfigTallyService cantonConfigTallyService,
-			final TallyComponentEch0110FileRepository tallyComponentEch0110FileRepository) {
+			final TallyComponentEch0110FileRepository tallyComponentEch0110FileRepository,
+			final XmlNormalizer xmlNormalizer) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;
 		this.cantonConfigTallyService = cantonConfigTallyService;
 		this.tallyComponentEch0110FileRepository = tallyComponentEch0110FileRepository;
+		this.xmlNormalizer = xmlNormalizer;
 	}
 
 	/**
 	 * Generates and persists the delivery tally file.
+	 *
+	 * Note: this normalizes writeIns before writing to the file.
 	 *
 	 * @param electionEventId    the election event id. Must be non-null and a valid UUID.
 	 * @param authorizationTypes the configuration authorizations to be included in the delivery tally file. Must be non-null and not contain any null
@@ -62,10 +68,10 @@ public class TallyComponentEch0110Service {
 		final Results results = tallyComponentDecryptService.load(electionEventId, configuration.getContest().getContestIdentification());
 
 		final Delivery delivery = DeliveryMapper.INSTANCE.map(electionEventId, configuration, results, authorizations);
+		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0110(delivery);
 
-		tallyComponentEch0110FileRepository.save(delivery, electionEventId);
+		tallyComponentEch0110FileRepository.save(normalizedDelivery, electionEventId);
 
 		LOGGER.info("Tally component eCH-0110 file successfully generated. [electionEventId: {}]", electionEventId);
 	}
-
 }

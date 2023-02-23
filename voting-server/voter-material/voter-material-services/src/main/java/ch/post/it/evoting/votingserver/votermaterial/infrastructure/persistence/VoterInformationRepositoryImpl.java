@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.votermaterial.infrastructure.persistence;
 
 import java.util.List;
+import java.util.Locale;
 
 import javax.ejb.Stateless;
 import javax.persistence.NoResultException;
@@ -153,7 +154,7 @@ public class VoterInformationRepositoryImpl extends BaseRepositoryImpl<VoterInfo
 		TypedQuery<VoterInformation> query = entityManager.createQuery(cq);
 		query.setParameter(tenantIdParam, tenantId);
 		query.setParameter(electionEventIdParam, electionEventId);
-		query.setParameter(votingCardIdParam, parameterTermId.toLowerCase());
+		query.setParameter(votingCardIdParam, parameterTermId.toLowerCase(Locale.ENGLISH));
 		query.setFirstResult((pageNumber) * pageSize);
 		query.setMaxResults(pageSize);
 
@@ -199,7 +200,7 @@ public class VoterInformationRepositoryImpl extends BaseRepositoryImpl<VoterInfo
 		TypedQuery<Long> query = entityManager.createQuery(cq);
 		query.setParameter(tenantIdParam, tenantId);
 		query.setParameter(electionEventIdParam, electionEventId);
-		query.setParameter(votingCardIdParam, parameterTermId.toLowerCase());
+		query.setParameter(votingCardIdParam, parameterTermId.toLowerCase(Locale.ENGLISH));
 
 		return query.getSingleResult();
 	}

@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.function.Predicate;
@@ -22,6 +23,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.orientechnologies.orient.core.db.ODatabaseType;
 import com.orientechnologies.orient.core.db.OrientDB;
 import com.orientechnologies.orient.core.db.OrientDBConfig;
+import com.orientechnologies.orient.core.metadata.security.OSecurityResourceAll;
 import com.orientechnologies.orient.core.metadata.security.OUser;
 
 /**
@@ -63,9 +65,11 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 		checkNotNull(databasePath);
 		checkNotNull(passwordFile);
 
-		this.databaseType = ODatabaseType.valueOf(databaseType.toUpperCase());
-		this.orientDB = new OrientDB(databaseType + ":" + databasePath, OrientDBConfig.defaultConfig());
 		this.passwordFile = passwordFile;
+		this.databaseType = ODatabaseType.valueOf(databaseType.toUpperCase(Locale.ENGLISH));
+		this.orientDB = new OrientDB(databaseType + ":" + databasePath, OrientDBConfig.builder()
+				.addGlobalUser(DEFAULT_USERNAME, getPasswordFromFile(passwordFile), OSecurityResourceAll.INSTANCE.getResourceString())
+				.build());
 	}
 
 	@VisibleForTesting
@@ -87,7 +91,11 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 	 */
 	public DatabaseManager newDatabaseManager(final String databaseName) {
 		checkNotNull(databaseName);
+		final String password = getPasswordFromFile(this.passwordFile);
+		return new DatabaseManager(orientDB, databaseType, databaseName, DEFAULT_USERNAME, password);
+	}
 
+	private String getPasswordFromFile(final String passwordFile) {
 		final Path path = Paths.get(passwordFile);
 		final Properties properties = new Properties();
 		try (final InputStream inputStream = Files.newInputStream(path)) {
@@ -103,8 +111,9 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 					MIN_PASSWORD_LENGTH));
 		}
 
-		return new DatabaseManager(orientDB, databaseType, databaseName, DEFAULT_USERNAME, password);
+		return password;
 	}
+
 
 	/**
 	 * Close the database connection. This will close all open databases.

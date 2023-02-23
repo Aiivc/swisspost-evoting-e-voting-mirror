@@ -49,57 +49,15 @@
       [showErrors]="showErrors"
   >
     <ng-template #candidateActions let-candidate="candidate" let-candidateIndex="candidateIndex">
-      <div class="d-flex flex-column align-items-end gap-2">
-        <button
-            (click)="openCandidateSelectionModal(candidateIndex)"
-            class="btn btn-outline-dark w-100"
-            type="button"
-        >
-          <ng-container *ngIf="candidate; else chooseCandidate">
-            {{ 'listandcandidates.change' | translate }}
-            <span class="visually-hidden">
-              {{ 'listandcandidates.currentcandidateis' | translate }}
-              {{ candidate?.details?.candidateType_attribute1 }}
-            </span>
-          </ng-container>
-
-          <ng-template #chooseCandidate>
-            <span aria-hidden="true">{{ 'listandcandidates.choose' | translate }}</span>
-            <span class="visually-hidden">{{ 'listandcandidates.choosecandidate.screenreader' | translate }}</span>
-          </ng-template>
-        </button>
-
-        <div *ngIf="candidate" class="d-flex align-items-center justify-content-between gap-2">
-          <button
-              (click)="cumulateCandidate(candidate)"
-              *ngIf="getCandidateMaxCumul(candidate) > 1"
-              [disabled]="!unoccupiedSeat || !candidateCanCumulate(candidate)"
-              class="btn btn-link"
-              type="button"
-          >
-            <swp-icon name="plus-lg"></swp-icon>
-            {{ 'listandcandidates.cumulate' | translate }}
-            <span class="visually-hidden">
-              {{ 'listandcandidates.currentcandidateis' | translate }}
-              {{ candidate?.details?.candidateType_attribute1 }}
-            </span>
-          </button>
-
-          <button
-              (click)="clearCandidate(candidateIndex)"
-              *ngIf="candidate"
-              class="btn btn-link"
-              type="button"
-          >
-            <swp-icon name="x-lg"></swp-icon>
-            {{ 'listandcandidates.clear' | translate }}
-            <span class="visually-hidden">
-              {{ 'listandcandidates.currentcandidateis' | translate }}
-              {{ candidate?.details?.candidateType_attribute1 }}
-            </span>
-          </button>
-        </div>
-      </div>
+      <swp-choose-candidate
+          [candidateIndex]="candidateIndex"
+          [candidate]="candidate"
+          [candidates]="candidates"
+          [contestFormGroup]="contestFormGroup"
+          [cumulByCandidate]="cumulByCandidate"
+          [electionContest]="electionContest"
+          [unoccupiedSeat]="unoccupiedSeat"
+      ></swp-choose-candidate>
     </ng-template>
   </swp-candidates>
 </ng-container>

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,8 +64,8 @@ class PrimesMappingTableFileRepositoryTest {
 		@BeforeEach
 		void setUp() {
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-			final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+			final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+			final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 					encryptionGroup, 1);
@@ -102,8 +103,8 @@ class PrimesMappingTableFileRepositoryTest {
 		@BeforeAll
 		void setUpAll() {
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			electionEventId = random.genRandomBase16String(32).toLowerCase();
-			verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+			electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+			verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 					encryptionGroup, 1);
@@ -134,7 +135,7 @@ class PrimesMappingTableFileRepositoryTest {
 		@Test
 		@DisplayName("non existing entity returns empty")
 		void nonExistingEntity() {
-			final String otherElectionEventId = random.genRandomBase16String(32).toLowerCase();
+			final String otherElectionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 			assertTrue(primesMappingTableFileRepository.findByVerificationCardSetId(otherElectionEventId, verificationCardSetId).isEmpty());
 		}

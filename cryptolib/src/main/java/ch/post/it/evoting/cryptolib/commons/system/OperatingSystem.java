@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.cryptolib.commons.system;
 
+import java.util.Locale;
+
 /**
  * Represents a type of operating system.
  *
@@ -22,7 +24,7 @@ public enum OperatingSystem {
 	private static OperatingSystem current = OTHER;
 
 	static {
-		final String name = System.getProperty("os.name").toLowerCase();
+		final String name = System.getProperty("os.name").toLowerCase(Locale.ENGLISH);
 		if (name.startsWith("linux") || name.startsWith("mac")) {
 			current = UNIX;
 		} else if (name.startsWith("windows")) {

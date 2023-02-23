@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.cryptolib.primitives.derivation.factory;
 
+import java.util.Locale;
+
 import javax.xml.bind.DatatypeConverter;
 
 import org.junit.jupiter.api.Assertions;
@@ -34,7 +36,7 @@ class CryptoKDFDeriverTest {
 		final CryptoAPIDerivedKey cryptoKDFDerivedKey;
 		cryptoKDFDerivedKey = cryptoKDFDeriver.deriveKey(DatatypeConverter.parseHexBinary(SEED_AS_HEX), KEY_BYTE_LENGTH);
 
-		final String derivedKeyAsHex = DatatypeConverter.printHexBinary(cryptoKDFDerivedKey.getEncoded()).toLowerCase();
+		final String derivedKeyAsHex = DatatypeConverter.printHexBinary(cryptoKDFDerivedKey.getEncoded()).toLowerCase(Locale.ENGLISH);
 
 		Assertions.assertNotNull(cryptoKDFDerivedKey);
 		Assertions.assertEquals(KEY_BYTE_LENGTH, cryptoKDFDerivedKey.getEncoded().length);

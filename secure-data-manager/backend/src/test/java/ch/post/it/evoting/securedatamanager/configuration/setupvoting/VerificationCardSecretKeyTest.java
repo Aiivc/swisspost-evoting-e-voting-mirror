@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -42,9 +43,9 @@ class VerificationCardSecretKeyTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final SecureRandom srand = new SecureRandom();
 	private static final int SIZE = srand.nextInt(BOUND) + 1;
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(LENGTH).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(LENGTH).toLowerCase();
-	private static final String VERIFICATION_CARD_ID = random.genRandomBase16String(LENGTH).toLowerCase();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_ID = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 
 	private static VerificationCardSecretKey verificationCardSecretKey;
 	private static ObjectNode rootNode;

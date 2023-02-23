@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -57,8 +58,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
-		ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase();
+		electionEventId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+		ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
 		initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));

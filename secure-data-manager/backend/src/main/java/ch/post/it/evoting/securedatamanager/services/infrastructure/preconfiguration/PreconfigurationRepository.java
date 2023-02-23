@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.PrivateKey;
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -41,7 +40,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.google.common.annotations.VisibleForTesting;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
@@ -49,12 +47,10 @@ import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.EntityRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -108,22 +104,19 @@ public class PreconfigurationRepository {
 	private AdministrationAuthorityRepository administrationAuthorityRepository;
 
 	@Autowired
+	private AdminPortalClient adminPortalClient;
+
+	@Autowired
 	private PathResolver pathResolver;
 
 	@Autowired
 	private ObjectMapper objectMapper;
 
 	@Autowired
-	private KeyStoreService keystoreService;
-
-	@Autowired
 	private ObjectReader jsonReader;
 
 	@Value("${tenantID}")
 	private String tenantId;
-
-	@Value("${admin.portal.url}")
-	private String adminPortalBaseURL;
 
 	@Value("${admin.portal.enabled}")
 	private boolean isAdminPortalEnabled;
@@ -142,12 +135,9 @@ public class PreconfigurationRepository {
 
 		checkState(isAdminPortalEnabled, "The admin-portal connection is not enabled.");
 
-		LOGGER.info("Trying to download from {}", adminPortalBaseURL);
-		final AdminPortalClient client = getAdminPortalClient(adminPortalBaseURL);
-
 		final Response<ResponseBody> response;
 		try {
-			response = client.export(tenantId).execute();
+			response = adminPortalClient.export(tenantId).execute();
 		} catch (final IOException e) {
 			LOGGER.error("Failed to communicate with admin portal.", e);
 			throw new IOException("Failed to communicate with admin portal.");
@@ -514,12 +504,7 @@ public class PreconfigurationRepository {
 		if (!Files.exists(configurationFile)) {
 			Files.copy(sourcePath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED), configurationFile);
 		}
-
-		final Path configurationFileSignature = destinationPath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN);
-		if (!Files.exists(configurationFileSignature)) {
-			Files.copy(sourcePath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN), configurationFileSignature);
-		}
-		LOGGER.info("Configuration anonymized files copied");
+		LOGGER.info("Configuration anonymized file copied");
 	}
 
 	private void copyEncryptionParametersPayloadFile(final String electionEventId) {
@@ -550,19 +535,6 @@ public class PreconfigurationRepository {
 		try (final FileWriterWithEncoding fw = new FileWriterWithEncoding(filename, StandardCharsets.UTF_8)) {
 			fw.write(json);
 		}
-	}
-
-	/**
-	 * Get admin portal client.
-	 *
-	 * @param uri - the URI of the web resource.
-	 * @return a client to admin portal.
-	 */
-	@VisibleForTesting
-	AdminPortalClient getAdminPortalClient(final String uri) {
-		final PrivateKey privateKey = keystoreService.getPrivateKey();
-		return RestClientService.getInstance().getRestClientWithInterceptorAndJacksonConverter(uri, privateKey, "SECURE_DATA_MANAGER")
-				.create(AdminPortalClient.class);
 	}
 
 }

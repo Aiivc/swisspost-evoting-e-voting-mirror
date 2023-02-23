@@ -20,6 +20,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.batch.core.JobExecution;
@@ -119,6 +120,14 @@ class VoterAuthenticationDataProcessorTest {
 						VoterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId2", basePath)),
 				() -> assertEquals("ballotCastingKey3",
 						VoterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId3", basePath)));
+	}
+
+	@RepeatedTest(100)
+	void generateVotingCardIdTest() {
+		final String votingCardId = voterAuthenticationDataProcessor.generateVotingCardId(ELECTION_EVENT_ID);
+		assertEquals(Constants.BASE16_ID_LENGTH, votingCardId.length());
+		assertEquals(VoterAuthenticationDataProcessor.VOTING_CARD_SUFFIX,
+				votingCardId.substring(Constants.BASE16_ID_LENGTH - VoterAuthenticationDataProcessor.VOTING_CARD_SUFFIX.length()));
 	}
 
 	private static Ballot getBallotFromResources() throws IOException {

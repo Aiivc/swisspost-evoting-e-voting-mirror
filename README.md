@@ -49,8 +49,11 @@ maintain. We plan to fix code smells continuously in future versions of the e-vo
 
 ### JFrog X-Ray Analysis
 
-At the time of writing (December 2022), the published source code contains no directly dependent Java component with known vulnerabilities.
-However, the Secure Data Manager Frontend uses AngularJS, which contains a known vulnerability (see [GitLab issue #7](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/7)). 
+At the time of writing (February 2023), the published source code contains no directly dependent Java component with known vulnerabilities except
+for the vulnerability [CVE-2016-1000027](https://nvd.nist.gov/vuln/detail/CVE-2016-1000027) in the Spring framework. 
+This particular vulnerability is [somewhat contested](https://github.com/spring-projects/spring-framework/issues/24434)
+and our internal analysis concluded that it cannot be exploited in the Swiss Post Voting System.
+Moreover, the Secure Data Manager Frontend uses AngularJS, which contains a known vulnerability (see [GitLab issue #7](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/7)). 
 Based on our analysis, the vulnerability cannot be exploited in the Swiss Post Voting System. 
 We will migrate the Secure Data Manager frontend from AngularJS to Angular (see known issues), making the issue obsolete.
 

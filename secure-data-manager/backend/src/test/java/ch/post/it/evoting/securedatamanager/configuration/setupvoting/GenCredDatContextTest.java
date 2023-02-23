@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -55,16 +56,16 @@ class GenCredDatContextTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-		verificationCardSetId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+		electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		verificationCardSetId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 		GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
 		encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize).collect(GroupVector.toGroupVector());
 		actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(maxSize).toList();
-		ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList();
-		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList();
+		ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize).toList();
+		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize).toList();
 	}
 
 	@Test

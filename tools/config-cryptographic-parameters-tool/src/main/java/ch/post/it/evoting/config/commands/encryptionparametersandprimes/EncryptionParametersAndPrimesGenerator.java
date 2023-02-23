@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
@@ -32,11 +33,8 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
  */
 @Service
 public final class EncryptionParametersAndPrimesGenerator {
-
-	private static final int OMEGA_DEFAULT = 1200; // Max. number of voting options (see system-specification section 3.4.1)
-
 	private final GetElectionEventEncryptionParametersAlgorithm getElectionEventEncryptionParametersAlgorithm;
-	private int omega = OMEGA_DEFAULT;
+	private int omega = VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
 
 	public EncryptionParametersAndPrimesGenerator(final GetElectionEventEncryptionParametersAlgorithm getElectionEventEncryptionParametersAlgorithm) {
 		this.getElectionEventEncryptionParametersAlgorithm = getElectionEventEncryptionParametersAlgorithm;

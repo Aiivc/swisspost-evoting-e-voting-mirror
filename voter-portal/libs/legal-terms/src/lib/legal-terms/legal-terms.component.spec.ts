@@ -23,7 +23,11 @@ describe('LegalTermsComponent', () => {
 			contestsCapabilities: {
 				writeIns: true,
 			},
-			platformRootCA: ''
+			platformRootCA: '',
+			header: {
+				logoPath: {desktop: "", mobile: ""},
+				logoHeight: {desktop: 0, mobile: 0}
+			}
 		};
 
 		await TestBed.configureTestingModule({

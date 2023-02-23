@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.domain.XsdConstants.TALLY_COMPONENT_ECH_0222;
+import static ch.post.it.evoting.domain.xml.XsdConstants.TALLY_COMPONENT_ECH_0222;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -32,7 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.XsdConstants;
+import ch.post.it.evoting.domain.xml.XsdConstants;
 import ch.post.it.evoting.domain.hashable.HashableEch0222Factory;
 import ch.post.it.evoting.securedatamanager.XmlFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;

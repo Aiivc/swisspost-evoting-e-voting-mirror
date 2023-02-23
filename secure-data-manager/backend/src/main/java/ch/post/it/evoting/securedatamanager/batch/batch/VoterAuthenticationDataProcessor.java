@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
+import java.util.Locale;
 
 import org.apache.commons.codec.binary.Hex;
 import org.slf4j.Logger;
@@ -57,6 +58,7 @@ import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 public class VoterAuthenticationDataProcessor implements ItemProcessor<VerificationCardIdValues, GeneratedVotingCardOutput> {
 
 	public static final String ERROR_MESSAGE_LOG = "{}. [electionEventId: {}, votingCardSetId: {}, voting card size: {}]";
+	public static final String VOTING_CARD_SUFFIX = "a13eca37fa";
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterAuthenticationDataProcessor.class);
 	private final Random random;
 	private final VotingCardGenerationJobExecutionContext jobExecutionContext;
@@ -173,11 +175,14 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 		return voterCredentialDataPack;
 	}
 
-	private String generateVotingCardId(final String electionEventId) {
+	@VisibleForTesting
+	String generateVotingCardId(final String electionEventId) {
 		final String votingCardId;
 
 		try {
-			votingCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+			// Generate a random id with a suffix
+			votingCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH - VOTING_CARD_SUFFIX.length())
+					.toLowerCase(Locale.ENGLISH) + VOTING_CARD_SUFFIX;
 			LOGGER.debug("{}. [electionEventId: {}, votingCardSetId: {}, votingCardId: {}]", GENSVPK_SUCCESS_VCIDS_GENERATED.getInfo(),
 					electionEventId, votingCardSetId, votingCardId);
 		} catch (final Exception e) {

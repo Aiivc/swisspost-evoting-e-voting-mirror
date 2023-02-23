@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -47,7 +48,7 @@ class GenVerCardSetKeysAlgorithmTest {
 
 	private static final int NODES_NUMBER = NODE_IDS.size();
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private static ElGamalGenerator elGamalGenerator;
 	private static ZeroKnowledgeProof zeroKnowledgeProof;

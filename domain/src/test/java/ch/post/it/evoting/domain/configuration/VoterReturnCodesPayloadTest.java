@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -35,8 +36,8 @@ class VoterReturnCodesPayloadTest {
 
 	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-	private final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private VoterReturnCodesPayload payload;
 	private static ObjectNode rootNode;
@@ -51,8 +52,8 @@ class VoterReturnCodesPayloadTest {
 		final List<VoterReturnCodes> voterReturnCodesList = new ArrayList<>();
 
 		for (int i = 0; i < voterReturnCodesSize; i++) {
-			final String verificationCardId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-			final String voteCastReturnCode = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+			final String verificationCardId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+			final String voteCastReturnCode = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 			final GroupVector<PrimeGqElement, GqGroup> primesGqElements =
 					PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, primeSize);
 

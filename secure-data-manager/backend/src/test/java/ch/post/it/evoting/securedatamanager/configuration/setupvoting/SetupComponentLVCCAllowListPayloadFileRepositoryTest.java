@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,10 +44,10 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private static final Hash hash = HashFactory.createHash();
 

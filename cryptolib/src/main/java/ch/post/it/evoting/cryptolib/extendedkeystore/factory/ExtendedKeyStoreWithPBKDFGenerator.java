@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -130,7 +131,7 @@ public final class ExtendedKeyStoreWithPBKDFGenerator {
 			ZipEntry entry = zin.getNextEntry();
 			while (entry != null) {
 				final String[] entryName = entry.getName().split("\\.");
-				final ZipEntryTypeEnum entryType = ZipEntryTypeEnum.valueOf(entryName[0].toUpperCase());
+				final ZipEntryTypeEnum entryType = ZipEntryTypeEnum.valueOf(entryName[0].toUpperCase(Locale.ENGLISH));
 				switch (entryType) {
 				case SALT:
 					if (zin.read(salt) > 0) {

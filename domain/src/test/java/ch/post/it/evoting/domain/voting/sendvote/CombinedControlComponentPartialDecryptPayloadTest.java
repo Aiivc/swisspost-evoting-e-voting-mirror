@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -42,9 +43,9 @@ import ch.post.it.evoting.domain.SerializationUtils;
 @DisplayName("A ControlComponentPartialDecryptPayload")
 class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 	private static final Random random = RandomFactory.createRandom();
-	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
@@ -174,7 +175,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		final List<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 3)
 				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
 				.collect(Collectors.toList());
-		final String otherVerificationCardId = random.genRandomBase16String(32).toLowerCase();
+		final String otherVerificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final ContextIds otherContextIds = new ContextIds(electionEventId, verificationCardSetId, otherVerificationCardId);
 		payloads.add(buildPayload(otherContextIds, 4, exponentiatedGammas, exponentiationProofs, gqGroup));
 

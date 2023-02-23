@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -32,8 +33,8 @@ class SetupComponentLVCCAllowListPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
-	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static final List<String> longVoteCastReturnCodesAllowList = Collections.singletonList(
 			Base64.getEncoder().encodeToString(new byte[] { 1, 2 }));
 	private static SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
@@ -141,7 +142,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 		final SetupComponentLVCCAllowListPayload same = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
 				longVoteCastReturnCodesAllowList, signature);
 		final SetupComponentLVCCAllowListPayload different = new SetupComponentLVCCAllowListPayload(
-				RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(), verificationCardSetId,
+				RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH), verificationCardSetId,
 				longVoteCastReturnCodesAllowList, signature);
 
 		assertAll(

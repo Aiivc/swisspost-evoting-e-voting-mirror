@@ -9,7 +9,7 @@ import {Environment} from '@swiss-post/types';
 
 export const environment: Environment = {
   production: false,
-  voterPortalConfig: './assets/configuration/portalConfig-local.json',
+  voterPortalConfig: './assets/configuration/portalConfig-template.json',
   availableLanguages: [
     {id: 'de', label: 'Deutsch'},
     {id: 'fr', label: 'Français'},

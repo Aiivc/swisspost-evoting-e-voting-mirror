@@ -47,7 +47,7 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.domain.XsdConstants;
+import ch.post.it.evoting.domain.xml.XsdConstants;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.services.application.sign.FileSignature;

@@ -21,8 +21,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.XsdConstants;
 import ch.post.it.evoting.domain.hashable.HashableSetupComponentEvotingPrintFactory;
+import ch.post.it.evoting.domain.xml.XsdConstants;
 import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.securedatamanager.XmlFileRepository;
 import ch.post.it.evoting.securedatamanager.commons.Constants;

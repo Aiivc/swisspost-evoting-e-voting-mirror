@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -77,9 +78,9 @@ class ElectoralBoardConstitutionServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String BALLOT_BOX_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String BALLOT_BOX_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_1 =
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.1.json";

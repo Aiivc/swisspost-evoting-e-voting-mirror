@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.security.PrivateKey;
 
 import javax.json.JsonObject;
 import javax.ws.rs.client.ClientBuilder;
@@ -28,11 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
-
-import retrofit2.Retrofit;
 
 /**
  * Implements the repository for electoral authority uploadDataInContext.
@@ -48,22 +43,25 @@ public class ElectoralAuthorityUploadRepository {
 	private static final String TENANT_ID_PARAM = "tenantId";
 	private static final String UPLOAD_ELECTION_EVENT_DATA_URL = "/electioneventdata/tenant/{tenantId}/electionevent/{electionEventId}/adminboard/{adminBoardId}";
 
-	private final KeyStoreService keystoreService;
+	private final VoteVerificationClient voteVerificationClient;
 
-	@Value("${voting.portal.enabled}")
-	private boolean isVotingPortalEnabled;
+	private final boolean isVotingPortalEnabled;
+	private final String authenticationUrl;
+	private final String tenantId;
 
-	@Value("${AU_URL}")
-	private String authenticationURL;
+	public ElectoralAuthorityUploadRepository(
+			final VoteVerificationClient voteVerificationClient,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled,
+			@Value("${AU_URL}")
+			final String authenticationUrl,
+			@Value("${tenantID}")
+			final String tenantId) {
 
-	@Value("${VV_URL}")
-	private String voteVerificationUrl;
-
-	@Value("${tenantID}")
-	private String tenantId;
-
-	public ElectoralAuthorityUploadRepository(final KeyStoreService keystoreService) {
-		this.keystoreService = keystoreService;
+		this.voteVerificationClient = voteVerificationClient;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.authenticationUrl = authenticationUrl;
+		this.tenantId = tenantId;
 	}
 
 	/**
@@ -78,7 +76,7 @@ public class ElectoralAuthorityUploadRepository {
 
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		return uploadContextData(electionEventId, adminBoardId, json, authenticationURL);
+		return uploadContextData(electionEventId, adminBoardId, json, authenticationUrl);
 	}
 
 	private boolean uploadContextData(final String electionEventId, final String adminBoardId, final JsonObject json, final String url) {
@@ -100,7 +98,7 @@ public class ElectoralAuthorityUploadRepository {
 
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		return checkResult(electionEventId, authenticationURL);
+		return checkResult(electionEventId, authenticationUrl);
 	}
 
 	private boolean checkResult(final String electionEvent, final String url) {
@@ -138,7 +136,7 @@ public class ElectoralAuthorityUploadRepository {
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final retrofit2.Response<Void> response;
 		try {
-			response = getVoteVerificationClient().uploadElectionEventContext(electionEventId, electionEventContextPayload).execute();
+			response = voteVerificationClient.uploadElectionEventContext(electionEventId, electionEventContextPayload).execute();
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
 		}
@@ -161,7 +159,7 @@ public class ElectoralAuthorityUploadRepository {
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		final retrofit2.Response<Void> response;
 		try {
-			response = getVoteVerificationClient().uploadSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload).execute();
+			response = voteVerificationClient.uploadSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload).execute();
 		} catch (IOException e) {
 			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
 		}
@@ -169,13 +167,4 @@ public class ElectoralAuthorityUploadRepository {
 		return response.isSuccessful();
 	}
 
-	/**
-	 * Gets the vote verification Retrofit client
-	 */
-	private VoteVerificationClient getVoteVerificationClient() {
-		final PrivateKey privateKey = keystoreService.getPrivateKey();
-		final Retrofit restAdapter = RestClientService.getInstance()
-				.getRestClientWithInterceptorAndJacksonConverter(voteVerificationUrl, privateKey, "SECURE_DATA_MANAGER");
-		return restAdapter.create(VoteVerificationClient.class);
-	}
 }

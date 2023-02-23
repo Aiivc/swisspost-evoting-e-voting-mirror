@@ -5,33 +5,16 @@
 @use "styles/bootstrap-overrides" as app;
 @use "styles/mixins/outline";
 
-.navbar-brand {
-  background-image: url("/vote/assets/img/logo.png");
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: left;
-}
-
 .nav-link {
-  --bs-nav-link-hover-color: #{app.$dark};
-  --bs-nav-link-hover-bg: #{rgba(app.$dark, 0.15)};
-  --bs-nav-link-hover-border-color: transparent;
-  --bs-nav-link-active-color: #{app.$white};
-  --bs-nav-link-active-bg: #{app.$dark};
-  --bs-nav-link-active-border-color: #{app.$dark};
+  text-decoration: none;
 
-  &:hover {
-    color: var(--bs-nav-link-hover-color);
-    background-color: var(--bs-nav-link-hover-bg);
-    border-color: var(--bs-nav-link-hover-border-color);
+  &.active {
+    text-decoration: underline;
+    font-weight: bold;
   }
 
-  &.active,
-  &.active:focus {
-    color: var(--bs-nav-link-active-color);
-    background-color: var(--bs-nav-link-active-bg);
-    border-color: var(--bs-nav-link-active-border-color);
-    pointer-events: none;
+  &:hover {
+    text-decoration: underline;
   }
 }
 
@@ -41,12 +24,9 @@
   }
 }
 
-.navbar__button {
-  border-radius: 0;
-
-  &:focus-visible {
-    @include outline.inner;
-  }
+.header-bar {
+  margin-top: -1px;
+  position: relative;
 }
 
 @media (forced-colors: active) {
@@ -55,11 +35,18 @@
   }
 
   .nav-link {
-    --bs-nav-link-hover-color: var(--bs-btn-hover-color);
-    --bs-nav-link-active-color: HighlightText;
-    --bs-nav-link-active-bg: Highlight;
-    --bs-nav-link-active-border-color: Highlight;
+    &.active {
+      color: Highlight !important;
+    }
+  }
+}
 
-    margin: -1px -1px -1px 0;
+@include app.media-breakpoint-down(sm) {
+  .container {
+    padding: 0;
+  }
+
+  .navbar-collapse {
+    background-color: #ffffff;
   }
 }

@@ -7,8 +7,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 
-import javax.xml.bind.UnmarshalException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -25,26 +23,11 @@ import ch.post.it.evoting.domain.signers.XmlSigner;
 
 public class Main {
 
-	private enum Signers {
-		CONFIG(CantonConfigSigner.class, Alias.CANTON),
-		PRINT(SetupComponentEvotingPrintSigner.class, Alias.SDM_CONFIG);
-
-		private final Class<? extends XmlSigner<?>> signerClass;
-		private final Alias signingAlias;
-
-		Signers(final Class<? extends XmlSigner<?>> signerClass, final Alias signingAlias) {
-			this.signerClass = signerClass;
-			this.signingAlias = signingAlias;
-		}
-	}
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
-
 	private static final String USAGE_TEXT = "Usage : java -Ddirect.trust.keystore.location=<direct-trust-keystoreFile> "
 			+ "-Ddirect.trust.keystore.password.location=<direct-trust-passFile> -jar xml-signature.jar <"
 			+ String.join("|", Arrays.stream(Signers.values()).map(Signers::name).toList())
 			+ "> <sign|verify> <filePath>";
-
 	private static final String ACTION_SIGN = "sign";
 	private static final String ACTION_VERIFY = "verify";
 
@@ -84,11 +67,6 @@ public class Main {
 		try {
 			final boolean verify = xmlSigner.verify(filePath);
 			logResultAsJson(verify, null);
-		} catch (final UnmarshalException e) {
-			final String message = e.getLinkedException() != null && e.getLinkedException().getMessage() != null ?
-					e.getLinkedException().getMessage() :
-					String.format("Unable to unmarshall the file. %s", e);
-			logResultAsJson(false, message);
 		} catch (final Exception e) {
 			logResultAsJson(false, e.getMessage());
 		}
@@ -104,6 +82,19 @@ public class Main {
 			}
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Could not log the final result. [signatureVerified: %s]", signatureVerified), e);
+		}
+	}
+
+	private enum Signers {
+		CONFIG(CantonConfigSigner.class, Alias.CANTON),
+		PRINT(SetupComponentEvotingPrintSigner.class, Alias.SDM_CONFIG);
+
+		private final Class<? extends XmlSigner<?>> signerClass;
+		private final Alias signingAlias;
+
+		Signers(final Class<? extends XmlSigner<?>> signerClass, final Alias signingAlias) {
+			this.signerClass = signerClass;
+			this.signingAlias = signingAlias;
 		}
 	}
 

@@ -7,9 +7,7 @@ import {By} from '@angular/platform-browser';
 import {Route} from '@angular/router';
 import {RouterTestingModule} from '@angular/router/testing';
 import {RandomArray, RandomBetween, RandomItem} from '@swiss-post/shared/testing';
-import { Nullable } from '@swiss-post/types';
 import {TranslateTestingModule} from 'ngx-translate-testing';
-import { of } from 'rxjs';
 import {routes} from '../app-routing.module';
 import {StepperComponent} from './stepper.component';
 
@@ -34,7 +32,6 @@ describe('stepperComponent', () => {
   let component: StepperComponent;
   let fixture: ComponentFixture<StepperComponent>;
   let stepper: DebugElement;
-  let currentStep: Nullable<Route>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -53,9 +50,8 @@ describe('stepperComponent', () => {
     component = fixture.componentInstance;
   });
 
-  function setCurrentStep(step: object | null) {
-    currentStep = step;
-    component.currentStep$ = of(step);
+  function setCurrentStep(step: Route | null) {
+    component.currentStep = step?.data?.stepKey;
     fixture.detectChanges();
     stepper = fixture.debugElement.query(By.css('#voting-progress-stepper'));
   }
@@ -97,7 +93,7 @@ describe('stepperComponent', () => {
 
     it('should add an "aria-current" attribute to the current step only', () => {
       routesWithStepName.forEach((route, i) => {
-        const expectedAriaCurrent = route.data?.stepKey === currentStep?.data?.stepKey ? 'step' : null;
+        const expectedAriaCurrent = route.data?.stepKey === component.currentStep ? 'step' : null;
         expect(steps[i].nativeElement.getAttribute('aria-current')).toBe(expectedAriaCurrent);
       });
     });

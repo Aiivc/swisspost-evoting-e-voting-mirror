@@ -11,6 +11,7 @@ import static org.mockito.Mockito.spy;
 
 import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -67,8 +68,8 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		verifyMixDecOfflineAlgorithm = new VerifyMixDecOfflineAlgorithm(elGamal, mixnet, zeroKnowledgeProof);
 
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 		final int l = RANDOM.nextInt(5) + 1;
 		context = new VerifyMixDecOfflineContext(gqGroup, electionEventId, ballotBoxId, l);
 

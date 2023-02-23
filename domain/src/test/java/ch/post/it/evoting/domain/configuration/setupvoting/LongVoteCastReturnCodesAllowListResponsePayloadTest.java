@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -27,8 +28,8 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final int NODE_ID = 1;
-	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload;
 	private static ObjectNode rootNode;
 
@@ -93,7 +94,7 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 		final LongVoteCastReturnCodesAllowListResponsePayload same = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, electionEventId,
 				verificationCardSetId);
 		final LongVoteCastReturnCodesAllowListResponsePayload different = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID,
-				RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(), verificationCardSetId);
+				RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH), verificationCardSetId);
 
 		assertAll(
 				() -> assertEquals(longVoteCastReturnCodesAllowListResponsePayload, longVoteCastReturnCodesAllowListResponsePayload),

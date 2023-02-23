@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -64,8 +65,8 @@ class MixDecOfflineAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
-		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
+		electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		mixDecOfflineContext = new MixDecOfflineContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)

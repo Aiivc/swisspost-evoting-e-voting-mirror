@@ -6,6 +6,7 @@ package ch.post.it.evoting.domain.tally;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Collections;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -39,10 +40,10 @@ class ControlComponentBallotBoxPayloadTest {
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final Random random = RandomFactory.createRandom();
-	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
-	private static final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String ballotBoxId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static final int nodeId = 2;
 	private static final Hash hash = HashFactory.createHash();
 

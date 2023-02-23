@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +45,7 @@ class GetMixnetInitialCiphertextsInputTest {
 
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		verificationCardId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
+		verificationCardId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		encryptedVote = elGamalGenerator.genRandomCiphertext(numberOfAllowedWriteInsPlusOne);
 
 		encryptedConfirmedVotes = new HashMap<>();
@@ -100,8 +101,8 @@ class GetMixnetInitialCiphertextsInputTest {
 	void differentSizeVotesThrows() {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(encryptedVote.size() + 1);
 		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(), encryptedVote);
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(), differentSizeEncryptedVote);
+		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), encryptedVote);
+		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), differentSizeEncryptedVote);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GetMixnetInitialCiphertextsInput(numberOfAllowedWriteInsPlusOne, differentSizeVotes, electionPublicKey));
@@ -115,8 +116,8 @@ class GetMixnetInitialCiphertextsInputTest {
 		final ElGamalGenerator differentGroupElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 		final ElGamalMultiRecipientCiphertext differentGroupEncryptedVote = differentGroupElGamalGenerator.genRandomCiphertext(encryptedVote.size());
 		final Map<String, ElGamalMultiRecipientCiphertext> differentGroupVotes = new HashMap<>();
-		differentGroupVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(), encryptedVote);
-		differentGroupVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(), differentGroupEncryptedVote);
+		differentGroupVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), encryptedVote);
+		differentGroupVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), differentGroupEncryptedVote);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GetMixnetInitialCiphertextsInput(numberOfAllowedWriteInsPlusOne, differentGroupVotes, electionPublicKey));
@@ -140,7 +141,7 @@ class GetMixnetInitialCiphertextsInputTest {
 	void differentSizeOfCiphertextsThrows() {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(numberOfAllowedWriteInsPlusOne + 1);
 		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(), differentSizeEncryptedVote);
+		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), differentSizeEncryptedVote);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GetMixnetInitialCiphertextsInput(numberOfAllowedWriteInsPlusOne, differentSizeVotes, electionPublicKey));
@@ -155,7 +156,7 @@ class GetMixnetInitialCiphertextsInputTest {
 		final Map<String, ElGamalMultiRecipientCiphertext> inputEncryptedConfirmedVotes = input.encryptedConfirmedVotes();
 		assertEquals(encryptedConfirmedVotes, inputEncryptedConfirmedVotes);
 
-		final String otherVerificationCardId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
+		final String otherVerificationCardId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		encryptedConfirmedVotes.put(otherVerificationCardId, encryptedVote);
 		assertNotEquals(encryptedConfirmedVotes, inputEncryptedConfirmedVotes);
 		assertFalse(inputEncryptedConfirmedVotes.containsKey(otherVerificationCardId));

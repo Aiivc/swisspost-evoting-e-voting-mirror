@@ -14,6 +14,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,9 +44,9 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Hash hashService = HashFactory.createHash();
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private static ObjectMapper objectMapper;
 	private static SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepository;
@@ -74,9 +75,9 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 			final String verificationCardSetId) {
 
 		final List<VerificationCardKeystore> verificationCardKeystores = List.of(
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMg=="),
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMw==")
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMg=="),
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMw==")
 		);
 
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(

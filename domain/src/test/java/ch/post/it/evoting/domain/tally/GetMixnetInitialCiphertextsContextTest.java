@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,8 +30,8 @@ class GetMixnetInitialCiphertextsContextTest {
 	@BeforeEach
 	void setUp() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
+		electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	}
 
 	@Test

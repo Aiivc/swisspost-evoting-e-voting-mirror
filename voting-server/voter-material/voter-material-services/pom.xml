@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.votermaterial</groupId>
 		<artifactId>voter-material</artifactId>
-		<version>1.2.2.0</version>
+		<version>1.2.3.0</version>
 	</parent>
 
 	<artifactId>voter-material-services</artifactId>

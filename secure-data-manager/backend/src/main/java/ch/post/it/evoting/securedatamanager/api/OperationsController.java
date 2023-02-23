@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,8 +13,8 @@ import java.security.InvalidParameterException;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
@@ -57,31 +59,31 @@ public class OperationsController {
 		this.importExportService = importExportService;
 	}
 
-	@PostMapping(value = "/export/{electionEventId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-	public ResponseEntity<byte[]> exportOperation(
+	@PostMapping(value = "/export/{electionEventId}")
+	public ResponseEntity<StreamingResponseBody> exportOperation(
 			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String electionEventId,
 			@RequestBody
 			final OperationsData request) {
-		try {
-			validateUUID(electionEventId);
-			byte[] data = importExportService.exportSdmData(electionEventId, request.getPassword());
-			return ResponseEntity.ok()
-					.contentType(MediaType.APPLICATION_OCTET_STREAM)
-					.header("content-Disposition", "inline; filename=" + String.format("export-%s.sdm", getEeAlias(electionEventId)))
-					.body(data);
 
-		} catch (final InvalidParameterException e) {
-			LOGGER.error(e.getMessage(), e);
-			return ResponseEntity.notFound().build();
-		} catch (final Exception e) {
+		validateUUID(electionEventId);
+
+		final String electionEventAlias;
+		try {
+			electionEventAlias = getElectionEventAlias(electionEventId);
+		} catch (final CCKeysNotExistException e) {
 			LOGGER.error(e.getMessage(), e);
 			return ResponseEntity.internalServerError().build();
 		}
+
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_TYPE, "application/zip")
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=" + String.format("export-%s.sdm", electionEventAlias))
+				.body(importExportService.exportSdmData(electionEventId, request.getPassword()));
 	}
 
-	private String getEeAlias(final String electionEventId) throws CCKeysNotExistException {
+	private String getElectionEventAlias(final String electionEventId) throws CCKeysNotExistException {
 
 		// Check if Control Components keys exists
 		if (!controlComponentPublicKeysService.exist(electionEventId)) {
@@ -90,10 +92,7 @@ public class OperationsController {
 		}
 
 		final String electionEventAlias = electionEventService.getElectionEventAlias(electionEventId);
-		if (StringUtils.isBlank(electionEventAlias)) {
-			throw
-					new InvalidParameterException("Invalid Election Event Id: " + electionEventId);
-		}
+		checkState(!StringUtils.isBlank(electionEventAlias), "The election event alias is blank. [electionEventId: %s]", electionEventId);
 
 		return electionEventAlias;
 	}
@@ -107,15 +106,10 @@ public class OperationsController {
 			@RequestParam("file")
 			final MultipartFile zip) {
 
-		try (final InputStream in = zip.getInputStream()) {
-			byte[] bytes = in.readAllBytes();
-			if (bytes == null || bytes.length < 1) {
-				final OperationResult opRes = new OperationResult();
-				opRes.setError(OperationsOutputCode.MISSING_PARAMETER.value());
-				return ResponseEntity.badRequest().body(opRes);
-			}
-			importExportService.importSdmData(bytes);
+		LOGGER.debug("Importing zip file...");
 
+		try (final InputStream inputStream = zip.getInputStream()) {
+			importExportService.importSdmData(inputStream);
 		} catch (final IOException e) {
 			final OperationsOutputCode code = OperationsOutputCode.ERROR_IO_OPERATIONS;
 			return handleException(e, code.value());
@@ -126,6 +120,8 @@ public class OperationsController {
 			final OperationsOutputCode code = OperationsOutputCode.GENERAL_ERROR;
 			return handleException(e, code.value());
 		}
+
+		LOGGER.info("Zip file successfully imported.");
 		return new ResponseEntity<>(HttpStatus.OK);
 	}
 

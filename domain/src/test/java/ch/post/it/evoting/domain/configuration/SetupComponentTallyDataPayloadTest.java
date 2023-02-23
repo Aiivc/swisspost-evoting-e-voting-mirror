@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -38,14 +39,14 @@ class SetupComponentTallyDataPayloadTest {
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
 		// Create payload.
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxDefaultTitle = random.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxDefaultTitle = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
 		final List<String> verificationCardIds = List.of(
-				random.genRandomBase16String(32).toLowerCase(),
-				random.genRandomBase16String(32).toLowerCase(),
-				random.genRandomBase16String(32).toLowerCase());
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = GroupVector.of(
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),

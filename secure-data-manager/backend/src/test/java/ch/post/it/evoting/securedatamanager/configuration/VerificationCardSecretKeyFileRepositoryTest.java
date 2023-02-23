@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,10 +40,10 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 class VerificationCardSecretKeyFileRepositoryTest {
 	private static final Random random = RandomFactory.createRandom();
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private static ObjectMapper objectMapper;
 	private static VerificationCardSecretKeyFileRepository verificationCardSecretKeyFileRepository;

@@ -8,6 +8,7 @@ import java.io.FileNotFoundException;
 import java.io.FilenameFilter;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -70,7 +71,7 @@ public class LibraryLoader {
 	 * @return index to be used with {@link LibraryLoader#FILE_NAME}
 	 */
 	private static int getOS() {
-		final String osName = System.getProperty("os.name").toLowerCase();
+		final String osName = System.getProperty("os.name").toLowerCase(Locale.ENGLISH);
 		if (osName.startsWith("win")) {
 			return WIN_INDEX;
 		} else if (osName.startsWith("linux")) {

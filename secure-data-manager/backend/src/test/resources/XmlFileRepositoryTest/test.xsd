@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:element name="test" type="test"/>
+	<xs:complexType name="test">
+		<xs:sequence>
+			<xs:element name="token" type="xs:token"/>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

@@ -5,9 +5,10 @@ event.
 
 They contain the following tools:
 
-| Tool                                 | Description                                                                                                |
-|--------------------------------------|------------------------------------------------------------------------------------------------------------|
+| Tool                                 | Description                                                                                                                                                                                                                       |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | config-cryptographic-parameters tool | Generates the ElGamal parameters and the prime numbers encoding the voting options in a verifiable manner. Moreover, the config-cryptographic-parameters tool generates the certificates and keystore to ensure channel security. |
+| xml-signature tool                   | Stand-alone tool generating and verifying digital signatures using the direct trust approach.                                                                                                                                     |
 
 ## Usage
 

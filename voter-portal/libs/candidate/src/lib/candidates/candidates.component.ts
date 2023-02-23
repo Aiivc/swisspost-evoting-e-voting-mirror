@@ -38,6 +38,8 @@ export class CandidatesComponent implements OnInit {
     return this._contestUserData || this.contestFormGroup?.value;
   }
 
+  trackByIndex = (index: number) => index;
+
   @Input() set contestUserData(value: IContestUserData | undefined) {
     this._contestUserData = value;
   }

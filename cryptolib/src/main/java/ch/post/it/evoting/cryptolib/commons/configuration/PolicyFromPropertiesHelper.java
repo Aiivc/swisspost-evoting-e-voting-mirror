@@ -12,6 +12,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 import java.util.Properties;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
@@ -134,7 +135,7 @@ public class PolicyFromPropertiesHelper {
 	}
 
 	private static String getOSName() {
-		return OperatingSystem.current().name().toLowerCase();
+		return OperatingSystem.current().name().toLowerCase(Locale.ENGLISH);
 	}
 
 	private static String getOsDependentPropertyValue(final String unixValue, final String windowsValue) {

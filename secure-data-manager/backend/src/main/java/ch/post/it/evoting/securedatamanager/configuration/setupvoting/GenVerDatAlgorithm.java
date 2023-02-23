@@ -13,6 +13,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -143,8 +144,8 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 		// Algorithm.
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
-					final String vc_id = random.genRandomBase16String(l_ID).toLowerCase();
-					final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase();
+					final String vc_id = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+					final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase(Locale.ENGLISH);
 					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 
 					// Compute hpCC_id.

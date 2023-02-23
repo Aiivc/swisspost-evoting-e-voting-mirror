@@ -2,7 +2,7 @@
 	"name": "voting-client-js",
 	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
 	"private": true,
-	"version": "1.2.2-0",
+	"version": "1.2.3-0",
 	"scripts": {
 		"force-resolutions": "npx npm-force-resolutions",
 		"clean-package-lock": "shx sed -i '/\"resolved\":/d' package-lock.json",
@@ -31,7 +31,7 @@
 		"xhr2": "0.2.1"
 	},
 	"devDependencies": {
-		"@babel/core": "7.20.5",
+		"@babel/core": "7.20.12",
 		"@babel/preset-env": "7.20.2",
 		"babelify": "10.0.0",
 		"browserify": "17.0.0",
@@ -53,7 +53,7 @@
 		"karma-coverage": "2.2.0",
 		"karma-es6-shim": "1.0.0",
 		"karma-jasmine": "5.1.0",
-		"karma-spec-reporter": "0.0.34",
+		"karma-spec-reporter": "0.0.36",
 		"prettier-eslint-cli": "6.0.1",
 		"shx": "0.3.4",
 		"source-map-js": "1.0.2",
@@ -63,6 +63,9 @@
 		"yargs": "17.6.2"
 	},
 	"resolutions": {
-		"glob-parent": "6.0.2"
+		"glob-parent": "6.0.2",
+		"engine.io": "6.2.1",
+		"decode-uri-component": "0.2.1",
+		"ua-parser-js": "0.7.33"
 	}
 }

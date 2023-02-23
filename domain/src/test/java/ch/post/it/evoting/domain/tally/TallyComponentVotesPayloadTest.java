@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -52,9 +53,9 @@ class TallyComponentVotesPayloadTest {
 	@BeforeAll
 	static void setUpAll() {
 		// Create payload.
-		electionEventId = random.genRandomBase16String(32).toLowerCase();
-		ballotId = random.genRandomBase16String(32).toLowerCase();
-		ballotBoxId = random.genRandomBase16String(32).toLowerCase();
+		electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		ballotId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		ballotBoxId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 		gqGroup = GroupTestData.getLargeGqGroup();
 

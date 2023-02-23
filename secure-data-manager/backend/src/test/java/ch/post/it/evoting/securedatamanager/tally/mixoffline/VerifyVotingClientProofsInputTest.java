@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -58,12 +59,12 @@ class VerifyVotingClientProofsInputTest {
 			zqGroupGenerator.genRandomZqElementMember());
 	private final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 			zqGroupGenerator.genRandomZqElementVector(2));
-	private final ContextIds contextIds1 = new ContextIds(rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(),
-			rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(),
-			rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase());
+	private final ContextIds contextIds1 = new ContextIds(rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH),
+			rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH),
+			rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH));
 	private final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(),
-			rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(),
-			rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase());
+			rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH),
+			rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH));
 	private final List<EncryptedVerifiableVote> encryptedVerifiableVotes = List.of(
 			new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA_HAT), elGamalGenerator.genRandomCiphertext(1),
 					elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),

@@ -14,6 +14,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,9 +47,9 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Hash hashService = HashFactory.createHash();
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private static ObjectMapper objectMapper;
 	private static SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepository;
@@ -75,15 +76,15 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 			final String verificationCardSetId) {
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
 		final List<String> verificationCardIds = List.of(
-				random.genRandomBase16String(32).toLowerCase(),
-				random.genRandomBase16String(32).toLowerCase(),
-				random.genRandomBase16String(32).toLowerCase());
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = GroupVector.of(
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
 
-		final String ballotBoxAlias = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxAlias = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 				verificationCardSetId, ballotBoxAlias, encryptionGroup, verificationCardIds, verificationCardPublicKeys);
 

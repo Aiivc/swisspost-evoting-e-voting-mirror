@@ -72,19 +72,24 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.domain.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerationStatus;
 import ch.post.it.evoting.securedatamanager.services.application.config.SmartCardConfig;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.CertificateRegistryClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ExtendedAuthenticationClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
-
-import retrofit2.Retrofit;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
 
 @Configuration
 public class SecureDataManagerConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SecureDataManagerConfig.class);
+	private static final String SECURE_DATA_MANAGER = "SECURE_DATA_MANAGER";
 
 	@Value("${spring.profiles.active:}")
 	private String activeProfiles;
@@ -223,13 +228,13 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-automatic" )
+	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-automatic")
 	public SmartCardConfig getSmartCardConfigE2EAutomatic() {
 		return SmartCardConfig.FILE;
 	}
 
 	@Bean
-	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-manual" )
+	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-manual")
 	public SmartCardConfig getSmartCardConfigE2EManual() {
 		return SmartCardConfig.FILE;
 	}
@@ -330,20 +335,92 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	MessageBrokerOrchestratorClient getMessageBrokerOrchestratorClient(
-			final ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService sdmKeyStoreService,
+	MessageBrokerOrchestratorClient messageBrokerOrchestratorClient(
+			final RestClientService restClientService,
+			final ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService keystoreService,
 			@Value("${MO_URL}")
-			final String orchestratorUrl) {
-		final PrivateKey privateKey = sdmKeyStoreService.getPrivateKey();
-		final Retrofit restAdapter = RestClientService.getInstance()
-				.getRestClientWithInterceptorAndJacksonConverter(orchestratorUrl, privateKey, "SECURE_DATA_MANAGER");
-		return restAdapter.create(MessageBrokerOrchestratorClient.class);
+			final String messageBrokerOrchestratorUrl,
+			@Value("${message-broker-orchestrator.connection.timeout}")
+			final long connectionTimeout) {
+		final PrivateKey privateKey = keystoreService.getPrivateKey();
+
+		return restClientService
+				.getRestClientWithInterceptorAndJacksonConverter(messageBrokerOrchestratorUrl, privateKey, SECURE_DATA_MANAGER, connectionTimeout)
+				.create(MessageBrokerOrchestratorClient.class);
+	}
+
+	@Bean
+	VoterMaterialClient voterMaterialClient(
+			final RestClientService restClientService,
+			@Value("${VM_URL}")
+			final String voterMaterialUrl,
+			@Value("${voter-material.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(voterMaterialUrl, connectionTimeout)
+				.create(VoterMaterialClient.class);
+	}
+
+	@Bean
+	ExtendedAuthenticationClient extendedAuthenticationClient(
+			final RestClientService restClientService,
+			@Value("${EA_URL}")
+			final String extendedAuthenticationUrl,
+			@Value("${extended-authentication.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(extendedAuthenticationUrl, connectionTimeout)
+				.create(ExtendedAuthenticationClient.class);
+	}
+
+	@Bean
+	VoteVerificationClient voteVerificationClient(
+			final RestClientService restClientService,
+			final ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService keystoreService,
+			@Value("${VV_URL}")
+			final String voteVerificationUrl,
+			@Value("${vote-verification.connection.timeout}")
+			final long connectionTimeout) {
+		final PrivateKey privateKey = keystoreService.getPrivateKey();
+
+		return restClientService
+				.getRestClientWithInterceptorAndJacksonConverter(voteVerificationUrl, privateKey, SECURE_DATA_MANAGER, connectionTimeout)
+				.create(VoteVerificationClient.class);
+	}
+
+	@Bean
+	CertificateRegistryClient certificateRegistryClient(
+			final RestClientService restClientService,
+			final ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService keystoreService,
+			@Value("${CR_URL}")
+			final String certificateRegistryUrl,
+			@Value("${certificate-registry.connection.timeout}")
+			final long connectionTimeout) {
+		final PrivateKey privateKey = keystoreService.getPrivateKey();
+
+		return restClientService
+				.getRestClientWithInterceptorAndJacksonConverter(certificateRegistryUrl, privateKey, SECURE_DATA_MANAGER, connectionTimeout)
+				.create(CertificateRegistryClient.class);
+	}
+
+	@Bean
+	AdminPortalClient adminPortalClient(
+			final RestClientService restClientService,
+			final ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService keystoreService,
+			@Value("${admin.portal.url}")
+			final String adminPortalClientUrl,
+			@Value("${admin-portal.connection.timeout}")
+			final long connectionTimeout) {
+		final PrivateKey privateKey = keystoreService.getPrivateKey();
+
+		return restClientService
+				.getRestClientWithInterceptorAndJacksonConverter(adminPortalClientUrl, privateKey, SECURE_DATA_MANAGER, connectionTimeout)
+				.create(AdminPortalClient.class);
 	}
 
 	@Bean
 	public Cache<String, GenerationStatus> createGenerationStatusCache() {
-		return Caffeine.newBuilder()
-				.build();
+		return Caffeine.newBuilder().build();
 	}
 
 	@Bean
@@ -359,5 +436,11 @@ public class SecureDataManagerConfig {
 			@Value("${argon2.iterations}")
 			final int iterations) {
 		return new Argon2PasswordEncoder(saltLength, hashLength, parallelism, memory, iterations);
+	}
+
+	@Bean
+	@ConditionalOnProperty("role.isTally")
+	XmlNormalizer xmlNormalizer() {
+		return new XmlNormalizer();
 	}
 }

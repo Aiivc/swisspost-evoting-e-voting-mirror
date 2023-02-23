@@ -16,14 +16,12 @@ import org.springframework.stereotype.Repository;
 import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
 import ch.post.it.evoting.domain.configuration.VoterInformationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ExtendedAuthenticationDataPayload;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ExtendedAuthenticationClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.exception.VotingCardSetUploadRepositoryException;
 
 import okhttp3.ResponseBody;
 import retrofit2.Response;
-import retrofit2.Retrofit;
 
 /**
  * implementation of the repository using a REST CLIENT
@@ -35,33 +33,21 @@ public class VotingCardSetUploadRepository {
 
 	private final VoterMaterialClient voterMaterialClient;
 	private final ExtendedAuthenticationClient extendedAuthenticationClient;
-
-	@Value("${tenantID}")
-	private String tenantId;
-
-	@Value("${voting.portal.enabled}")
-	private boolean isVotingPortalEnabled;
+	private final String tenantId;
+	private final boolean isVotingPortalEnabled;
 
 	public VotingCardSetUploadRepository(
-			@Value("${VM_URL}")
-			final
-			String voterMaterialURL,
-			@Value("${EA_URL}")
-			final
-			String extendedAuthenticationURL,
-			@Value("${connection.time.out}")
-			final
-			String connectionTimeOut,
-			@Value("${read.time.out}")
-			final
-			String readTimeOut,
-			@Value("${write.time.out}")
-			final
-			String writeTimeOut) {
+			final VoterMaterialClient voterMaterialClient,
+			final ExtendedAuthenticationClient extendedAuthenticationClient,
+			@Value("${tenantID}")
+			final String tenantId,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 
-		setTimeouts(connectionTimeOut, readTimeOut, writeTimeOut);
-		voterMaterialClient = getVoterMaterialClient(voterMaterialURL);
-		extendedAuthenticationClient = getExtendedAuthenticationClient(extendedAuthenticationURL);
+		this.voterMaterialClient = voterMaterialClient;
+		this.extendedAuthenticationClient = extendedAuthenticationClient;
+		this.tenantId = tenantId;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -79,7 +65,7 @@ public class VotingCardSetUploadRepository {
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final byte[] byteArray = IOUtils.toByteArray(stream);
-		VoterInformationDataPayload voterInformationDataPayload = new VoterInformationDataPayload(byteArray);
+		final VoterInformationDataPayload voterInformationDataPayload = new VoterInformationDataPayload(byteArray);
 
 		final Response<ResponseBody> response = voterMaterialClient
 				.saveVoterInformationData(tenantId, electionEventId, votingCardSetId, adminBoardId, voterInformationDataPayload).execute();
@@ -101,7 +87,7 @@ public class VotingCardSetUploadRepository {
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final byte[] byteArray = IOUtils.toByteArray(stream);
-		CredentialDataPayload credentialDataPayload = new CredentialDataPayload(byteArray);
+		final CredentialDataPayload credentialDataPayload = new CredentialDataPayload(byteArray);
 
 		final Response<ResponseBody> response = voterMaterialClient.saveCredentialData(tenantId, electionEventId, votingCardSetId, adminBoardId,
 				credentialDataPayload).execute();
@@ -128,22 +114,6 @@ public class VotingCardSetUploadRepository {
 				.saveExtendedAuthenticationData(tenantId, electionEventId, adminBoardId, extendedAuthenticationDataPayload).execute();
 
 		handleErrorResponse(response, "Failed to upload extended authentication data: ");
-	}
-
-	private VoterMaterialClient getVoterMaterialClient(final String voterMaterialURL) {
-		final Retrofit restAdapter = RestClientService.getInstance().getRestClientWithJacksonConverter(voterMaterialURL);
-		return restAdapter.create(VoterMaterialClient.class);
-	}
-
-	private ExtendedAuthenticationClient getExtendedAuthenticationClient(final String extendedAuthenticationURL) {
-		final Retrofit restAdapter = RestClientService.getInstance().getRestClientWithJacksonConverter(extendedAuthenticationURL);
-		return restAdapter.create(ExtendedAuthenticationClient.class);
-	}
-
-	private void setTimeouts(final String connectionTimeOut, final String readTimeOut, final String writeTimeOut) {
-		System.setProperty("connection.time.out", connectionTimeOut);
-		System.setProperty("read.time.out", readTimeOut);
-		System.setProperty("write.time.out", writeTimeOut);
 	}
 
 	/**

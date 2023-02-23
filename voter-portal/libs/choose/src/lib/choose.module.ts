@@ -6,6 +6,7 @@ import {CommonModule} from '@angular/common';
 import {ListModule} from '@swiss-post/list';
 import {SharedIconsModule} from '@swiss-post/shared/icons';
 import {SharedUiModule} from '@swiss-post/shared/ui';
+import {ChooseCandidateComponent} from './choose-candidate/choose-candidate.component';
 import {ChooseComponent} from './choose/choose.component';
 import {ChooseRoutingModule} from './choose-routing.module';
 import {SharedStateModule} from '@swiss-post/shared/state';
@@ -38,6 +39,7 @@ import {ChooseListComponent} from './choose-list/choose-list.component';
     ChooseContestContainerComponent,
     ChooseQuestionListComponent,
     ChooseCandidatesComponent,
+    ChooseCandidateComponent,
     ChooseListComponent,
   ],
   exports: [ChooseListComponent],

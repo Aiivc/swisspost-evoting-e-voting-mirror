@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.IntStream;
 
@@ -150,6 +151,6 @@ class VerifyVotingClientProofsAlgorithmTest {
 	}
 
 	private String getValidUUID() {
-		return rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+		return rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	}
 }

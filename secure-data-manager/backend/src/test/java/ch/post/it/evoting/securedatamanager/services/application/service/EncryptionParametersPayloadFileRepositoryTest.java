@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -36,7 +37,7 @@ class EncryptionParametersPayloadFileRepositoryTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private static final String TEST_JSON = """
 			{

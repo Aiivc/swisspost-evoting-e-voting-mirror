@@ -51,7 +51,6 @@ class PreconfigurationRepositoryDownloadTest {
 	@BeforeEach
 	void injectValueAnnotatedFields() {
 		ReflectionTestUtils.setField(preconfigurationRepository, "tenantId", "tenant");
-		ReflectionTestUtils.setField(preconfigurationRepository, "adminPortalBaseURL", "http://1.2.3");
 		ReflectionTestUtils.setField(preconfigurationRepository, "isAdminPortalEnabled", true);
 	}
 
@@ -62,7 +61,6 @@ class PreconfigurationRepositoryDownloadTest {
 		when(exportCallMock.execute()).thenReturn(Response.error(statusCodeNotFound,
 				ResponseBody.create(okhttp3.MediaType.parse(MediaType.APPLICATION_JSON), "ok".getBytes(StandardCharsets.UTF_8))));
 
-		doReturn(clientMock).when(preconfigurationRepository).getAdminPortalClient(anyString());
 		when(clientMock.export(anyString())).thenReturn(exportCallMock);
 
 		IOException ioException = assertThrows(IOException.class, () -> preconfigurationRepository.download(""));

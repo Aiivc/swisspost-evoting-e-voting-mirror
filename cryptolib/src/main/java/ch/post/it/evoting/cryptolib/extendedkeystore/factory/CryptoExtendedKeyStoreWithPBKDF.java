@@ -28,6 +28,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -155,7 +156,7 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 			ZipEntry entry = zin.getNextEntry();
 			while (entry != null) {
 				final String[] entryName = entry.getName().split("\\.");
-				final ZipEntryTypeEnum zipEntryType = ZipEntryTypeEnum.valueOf(entryName[0].toUpperCase());
+				final ZipEntryTypeEnum zipEntryType = ZipEntryTypeEnum.valueOf(entryName[0].toUpperCase(Locale.ENGLISH));
 				switch (zipEntryType) {
 				case SALT:
 					if (zin.read(salt) > 0) {

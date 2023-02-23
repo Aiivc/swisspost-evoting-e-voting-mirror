@@ -7,16 +7,17 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.2.2.0</version>
+		<version>1.2.3.0</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.tools</groupId>
 	<artifactId>xml-signature</artifactId>
-	<version>1.2.2.0</version>
+	<version>1.2.3.0</version>
 	<packaging>jar</packaging>
 
 	<properties>
+		<woodstox.version>6.4.0</woodstox.version>
 		<sonar.skip>true</sonar.skip>
 	</properties>
 
@@ -33,6 +34,12 @@
 			<groupId>org.swisspush</groupId>
 			<artifactId>xml-extractor</artifactId>
 			<version>${xml-extractor.version}</version>
+		</dependency>
+		<!-- Needed for now because xml-extractor 1.4 uses a vulnerable version of woodstox-core (6.2.8) -->
+		<dependency>
+			<groupId>com.fasterxml.woodstox</groupId>
+			<artifactId>woodstox-core</artifactId>
+			<version>${woodstox.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework</groupId>

@@ -6,7 +6,7 @@
     class="candidates list-unstyled"
 >
   <li
-      *ngFor="let candidate of candidateSelection; index as i"
+      *ngFor="let candidate of candidateSelection; index as i; trackBy: trackByIndex"
       class="candidates--container card card-body mb-2"
       [ngClass]="{
         'border': !contestUserData,

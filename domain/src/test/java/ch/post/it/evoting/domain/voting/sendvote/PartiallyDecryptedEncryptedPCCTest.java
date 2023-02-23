@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -32,9 +33,9 @@ class PartiallyDecryptedEncryptedPCCTest {
 	private static final int LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
 
-	private final String electionEventId = random.genRandomBase16String(LENGTH).toLowerCase();
-	private final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase();
-	private final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase();
+	private final String electionEventId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 	private GroupVector<GqElement, GqGroup> exponentiatedGamma;
 	private GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs;
 

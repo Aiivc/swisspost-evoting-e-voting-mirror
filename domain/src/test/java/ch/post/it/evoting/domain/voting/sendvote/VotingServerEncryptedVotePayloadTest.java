@@ -5,6 +5,8 @@ package ch.post.it.evoting.domain.voting.sendvote;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,9 +37,9 @@ import ch.post.it.evoting.domain.SerializationUtils;
 class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;

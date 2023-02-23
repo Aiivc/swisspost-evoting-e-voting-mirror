@@ -14,6 +14,7 @@ const {Primes} = require("crypto-primitives-ts/lib/cjs/math/primes");
 
 module.exports = function (gqGroup) {
     const MAX_GROUP_SIZE = ImmutableBigInteger.fromNumber(1000);
+    const MAXIMUM_NUMBER_OF_VOTING_OPTIONS = 3000;
     const random = new RandomService();
     const groupMembers = getMembers();
 
@@ -34,7 +35,7 @@ module.exports = function (gqGroup) {
     }
 
     function getSmallPrimeMembers(count) {
-        checkArgument(count <= 1200);
+        checkArgument(count <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
         let current = ImmutableBigInteger.fromNumber(5);
         let p_vector = [];

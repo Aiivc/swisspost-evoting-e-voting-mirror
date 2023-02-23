@@ -21,7 +21,6 @@ import ch.post.it.evoting.securedatamanager.services.application.service.AdminBo
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxInformationUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralAuthoritiesUploadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetUploadService;
 
 import io.swagger.annotations.Api;
@@ -40,7 +39,6 @@ public class ConfigurationController {
 
 	private static final String NULL_ELECTION_EVENT_ID = "";
 
-	private final KeyStoreService keystoreService;
 	private final BallotUploadService ballotUploadService;
 	private final AdminBoardUploadService adminBoardUploadService;
 	private final VotingCardSetUploadService votingCardSetUploadService;
@@ -51,13 +49,11 @@ public class ConfigurationController {
 	private boolean isVoterPortalEnabled;
 
 	public ConfigurationController(
-			final KeyStoreService keystoreService,
 			final BallotUploadService ballotUploadService,
 			final AdminBoardUploadService adminBoardUploadService,
 			final VotingCardSetUploadService votingCardSetUploadService,
 			final BallotBoxInformationUploadService ballotBoxInformationUploadService,
 			final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService) {
-		this.keystoreService = keystoreService;
 		this.ballotUploadService = ballotUploadService;
 		this.adminBoardUploadService = adminBoardUploadService;
 		this.votingCardSetUploadService = votingCardSetUploadService;
@@ -109,7 +105,7 @@ public class ConfigurationController {
 		LOGGER.info("Uploading the configuration of election event {}", electionEventId);
 
 		LOGGER.info("Uploading administration board certificates");
-		adminBoardUploadService.uploadSynchronizableAdminBoards(electionEventId, keystoreService.getPrivateKey());
+		adminBoardUploadService.uploadSynchronizableAdminBoards(electionEventId);
 		LOGGER.info("Uploading ballots");
 		ballotUploadService.uploadSynchronizableBallots(electionEventId);
 		LOGGER.info("Uploading ballot boxes");

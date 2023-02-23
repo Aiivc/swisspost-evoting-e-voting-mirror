@@ -8,7 +8,8 @@ import {createMask, InputmaskOptions} from '@ngneat/input-mask';
 import {TranslateService} from '@ngx-translate/core';
 import {SwpDateAdapter, SwpDateParserFormatter} from '@swiss-post/shared/ui';
 import {Identification} from '@swiss-post/types';
-import {startWith} from 'rxjs/operators';
+import {Observable} from 'rxjs';
+import {map} from 'rxjs/operators';
 
 @Component({
   selector: 'swp-identification',
@@ -21,7 +22,7 @@ export class IdentificationComponent {
   @Input() showErrors = false;
   @Input() identification: Identification | undefined;
   yearOfBirthMask = createMask('9999');
-  dateOfBirthMask: InputmaskOptions<string>;
+  dateOfBirthMask$: Observable<InputmaskOptions<string>>;
 
   readonly Identification = Identification;
 
@@ -34,21 +35,19 @@ export class IdentificationComponent {
     private readonly dateAdapter: SwpDateAdapter,
     private readonly dateParserFormatter: SwpDateParserFormatter,
   ) {
-    this.translate.onLangChange
-      .pipe(
-        startWith(this.translate.currentLang)
-      )
-      .subscribe(() => {
-        this.dateOfBirthMask = createMask({
-          alias: 'datetime',
-          inputFormat: this.translate.instant('datepicker.placeholder'),
-          prefillYear: false,
-          parser: (value: string) => {
-            const parsedValue = this.dateParserFormatter.parse(value);
-            return this.dateAdapter.toModel(parsedValue);
-          },
-        });
-      });
+    const datepickerPlaceholderKey = 'datepicker.placeholder';
+    this.dateOfBirthMask$ = this.translate.stream(datepickerPlaceholderKey).pipe(
+      map(datepickerPlaceholder => createMask({
+        alias: 'datetime',
+        inputFormat: 'dd.mm.yyyy',
+        placeholder: datepickerPlaceholder === datepickerPlaceholderKey ? '' : datepickerPlaceholder,
+        prefillYear: false,
+        parser: (value: string) => {
+          const parsedValue = this.dateParserFormatter.parse(value);
+          return this.dateAdapter.toModel(parsedValue);
+        },
+      }))
+    );
   }
 
   setDateOfBirth(date: NgbDateStruct) {

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -76,11 +77,11 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		final PrimeGqElement seventeen = PrimeGqElementFactory.fromValue(17, gqGroup);
 		encodedVotingOptions = GroupVector.of(five, seven, seventeen);
 
-		final String adminBoardId = random.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-		final String votingCardSetId = random.genRandomBase16String(32).toLowerCase();
+		final String adminBoardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String votingCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		verificationCardSet = new VerificationCardSet(adminBoardId, ballotBoxId, electionEventId, verificationCardSetId,
 				votingCardSetId);
 

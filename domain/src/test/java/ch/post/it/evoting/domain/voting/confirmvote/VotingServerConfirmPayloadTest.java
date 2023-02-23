@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -45,9 +46,9 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase();
-		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase();
-		final String verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		encryptionGroup = GroupTestData.getGqGroup();

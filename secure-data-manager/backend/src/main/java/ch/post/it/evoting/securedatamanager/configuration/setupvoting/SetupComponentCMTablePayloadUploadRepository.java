@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.security.PrivateKey;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,31 +21,28 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
-import retrofit2.Retrofit;
 
 @Repository
 public class SetupComponentCMTablePayloadUploadRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadUploadRepository.class);
 
-	private final KeyStoreService keystoreService;
-
 	private final ObjectMapper objectMapper;
+	private final VoteVerificationClient voteVerificationClient;
 
-	@Value("${voting.portal.enabled}")
-	private boolean isVotingPortalEnabled;
+	private final boolean isVotingPortalEnabled;
 
-	@Value("${VV_URL}")
-	private String voteVerificationUrl;
-
-	public SetupComponentCMTablePayloadUploadRepository(final KeyStoreService keystoreService, final ObjectMapper objectMapper) {
-		this.keystoreService = keystoreService;
+	public SetupComponentCMTablePayloadUploadRepository(
+			final ObjectMapper objectMapper,
+			final VoteVerificationClient voteVerificationClient,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.objectMapper = objectMapper;
+		this.voteVerificationClient = voteVerificationClient;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -78,7 +74,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 
 		final retrofit2.Response<ResponseBody> response;
 		try {
-			response = getVoteVerificationClient().saveReturnCodeMappingTable(electionEventId, verificationCardSetId, requestBody)
+			response = voteVerificationClient.saveReturnCodeMappingTable(electionEventId, verificationCardSetId, requestBody)
 					.execute();
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
@@ -95,13 +91,4 @@ public class SetupComponentCMTablePayloadUploadRepository {
 				verificationCardSetId);
 	}
 
-	/**
-	 * Gets the vote verification Retrofit client
-	 */
-	private VoteVerificationClient getVoteVerificationClient() {
-		final PrivateKey privateKey = keystoreService.getPrivateKey();
-		final Retrofit restAdapter = RestClientService.getInstance()
-				.getRestClientWithInterceptorAndJacksonConverter(voteVerificationUrl, privateKey, "SECURE_DATA_MANAGER");
-		return restAdapter.create(VoteVerificationClient.class);
-	}
 }

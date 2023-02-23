@@ -69,15 +69,15 @@ public class ImportExportFileSystemService {
 		checkNotNull(directory);
 		checkNotNull(pattern);
 
-		LOGGER.info("Import files. [pattern: {}]", pattern);
+		LOGGER.debug("Getting eligible files... [pattern: {}]", pattern);
 
-		try (final Stream<Path> paths = Files.find(directory, MAX_DEPTH, (path, basicFileAttributes) ->
-				pattern.matcher(FilenameUtils.separatorsToUnix(directory.relativize(path).toString())).matches())) {
+		try (final Stream<Path> paths = Files.find(directory, MAX_DEPTH,
+				(path, basicFileAttributes) -> pattern.matcher(FilenameUtils.separatorsToUnix(directory.relativize(path).toString())).matches())) {
 
 			return paths.map(directory::relativize).toList();
 
-		} catch (IOException e) {
-			throw new UncheckedIOException("Cannot retrieve the list of file to import.", e);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Cannot retrieve the list of eligible files.", e);
 		}
 	}
 
@@ -102,7 +102,7 @@ public class ImportExportFileSystemService {
 	}
 
 	private static BiConsumer<Path, Path> copyFileIfNotExist() {
-		return (Path source, Path target) -> {
+		return (final Path source, final Path target) -> {
 			if (Files.notExists(target)) {
 				copyFile().accept(source, target);
 			} else {
@@ -113,7 +113,7 @@ public class ImportExportFileSystemService {
 	}
 
 	private static BiConsumer<Path, Path> copyFile() {
-		return (Path source, Path target) -> {
+		return (final Path source, final Path target) -> {
 			try {
 				if (Files.isSymbolicLink(source)) {
 					throw new IllegalStateException(format(
@@ -121,7 +121,7 @@ public class ImportExportFileSystemService {
 				}
 				Files.createDirectories(target.getParent());
 				Files.copy(source, target, COPY_OPTIONS);
-			} catch (IOException e) {
+			} catch (final IOException e) {
 				throw new UncheckedIOException(e);
 			}
 		};

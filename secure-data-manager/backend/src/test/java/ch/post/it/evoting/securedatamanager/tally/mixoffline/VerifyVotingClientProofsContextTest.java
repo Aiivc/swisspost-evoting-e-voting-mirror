@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -42,7 +43,7 @@ class VerifyVotingClientProofsContextTest {
 	@BeforeEach
 	void setup() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+		electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
 		pTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
 						PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, 1).get(0))));

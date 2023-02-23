@@ -16,11 +16,7 @@ import {StoreModule} from '@ngrx/store';
 import {EffectsModule} from '@ngrx/effects';
 import {StoreDevtoolsModule} from '@ngrx/store-devtools';
 import {environment} from '@swiss-post/backend';
-import {
-  NgbDateAdapter,
-  NgbDateParserFormatter,
-  NgbDatepickerI18n
-} from '@ng-bootstrap/ng-bootstrap';
+import {NgbCollapseModule, NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n} from '@ng-bootstrap/ng-bootstrap';
 import {HeaderComponent} from './header/header.component';
 import {HttpClient, HttpClientModule} from '@angular/common/http';
 import {metaReducers} from '@swiss-post/shared/state';
@@ -35,6 +31,12 @@ import {ConfigurationService} from '@swiss-post/shared/configuration';
 import {StepperComponent} from './stepper/stepper.component';
 import {TranslateHttpLoader} from '@ngx-translate/http-loader';
 import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
+import {LegalTermsModule} from "@swiss-post/legal-terms";
+import {StartVotingModule} from "@swiss-post/start-voting";
+import {ChooseModule} from "@swiss-post/choose";
+import {ReviewSendModule} from "@swiss-post/review-send";
+import {VerifyModule} from "@swiss-post/verify";
+import {ConfirmModule} from "@swiss-post/confirm";
 
 registerLocaleData(localeDeCH, 'de');
 registerLocaleData(localeItCH, 'it');
@@ -81,6 +83,13 @@ export function HttpLoaderFactory(http: HttpClient) {
       },
     }),
     SharedIconsModule,
+    LegalTermsModule,
+    StartVotingModule,
+    ChooseModule,
+    ReviewSendModule,
+    VerifyModule,
+    ConfirmModule,
+    NgbCollapseModule
   ],
   providers: [
     // Dynamic environment configurations

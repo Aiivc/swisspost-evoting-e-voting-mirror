@@ -4,6 +4,7 @@
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By, Title} from '@angular/platform-browser';
+import {RouterTestingModule} from '@angular/router/testing';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
 import {TranslateService} from '@ngx-translate/core';
 import {environment} from '@swiss-post/backend';
@@ -11,12 +12,13 @@ import {IconComponent} from '@swiss-post/shared/icons';
 import * as Actions from '@swiss-post/shared/state';
 import {SHARED_FEATURE_KEY} from '@swiss-post/shared/state';
 import {RandomArray, RandomItem} from '@swiss-post/shared/testing';
-import {FAQService} from '@swiss-post/shared/ui';
-import {Language} from '@swiss-post/types';
+import {FAQService, PlaceholderService} from '@swiss-post/shared/ui';
+import {Identification, IVoterPortalConfig, Language} from '@swiss-post/types';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {HeaderComponent} from './header.component';
+import {ConfigurationService} from "@swiss-post/shared/configuration";
 
 // Mock environment configuration
 jest.mock('@swiss-post/backend');
@@ -26,12 +28,25 @@ environment.availableLanguages = RandomArray((i) => {
 
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
+  let voterPortalConfig: IVoterPortalConfig;
 
   const defaultLanguage: Language = RandomItem(environment.availableLanguages);
 
   beforeEach(async () => {
+    voterPortalConfig = {
+      identification: Identification.YEAR_OF_BIRTH,
+      contestsCapabilities: {
+        writeIns: true,
+      },
+      platformRootCA: '',
+      header: {
+        logoPath: {desktop: "", mobile: ""},
+        logoHeight: {desktop: 0, mobile: 0}
+      }
+    };
     await TestBed.configureTestingModule({
       imports: [
+        RouterTestingModule,
         TranslateTestingModule
           .withTranslations({})
           .withDefaultLanguage(defaultLanguage.id)
@@ -41,6 +56,10 @@ describe('HeaderComponent', () => {
         provideMockStore({initialState: {}}),
         MockProvider(FAQService),
         MockProvider(Title),
+        MockProvider(PlaceholderService),
+        MockProvider(ConfigurationService, {
+          configuration: voterPortalConfig
+        }),
       ],
     }).compileComponents();
   });
@@ -70,14 +89,14 @@ describe('HeaderComponent', () => {
   describe('languages', () => {
     let store: MockStore;
     let translate: TranslateService;
-    let langageOptions: DebugElement[];
+    let languageOptions: DebugElement[];
     let newLanguage: Language;
 
     beforeEach(() => {
       store = TestBed.inject(MockStore);
       translate = TestBed.inject(TranslateService);
 
-      langageOptions = fixture.debugElement.queryAll(By.css('.language-selector > li'));
+      languageOptions = fixture.debugElement.queryAll(By.css('#languageSelector > li'));
 
       newLanguage = RandomItem(environment.availableLanguages, (language) => {
         return language.id !== defaultLanguage.id;
@@ -89,9 +108,9 @@ describe('HeaderComponent', () => {
     }
 
     it('should show as all languages configured in the environment', () => {
-      expect(langageOptions.length).toBe(environment.availableLanguages.length);
+      expect(languageOptions.length).toBe(environment.availableLanguages.length);
       environment.availableLanguages.forEach((language, i) => {
-        expect(langageOptions[i].nativeElement.textContent).toContain(language.label);
+        expect(languageOptions[i].nativeElement.textContent).toContain(language.label);
       });
     });
 
@@ -100,7 +119,7 @@ describe('HeaderComponent', () => {
 
       fixture.detectChanges();
 
-      const activeLanguage = fixture.debugElement.query(By.css('.language-selector .active'));
+      const activeLanguage = fixture.debugElement.query(By.css('#languageSelector .active'));
       expect(activeLanguage.nativeElement.textContent).toContain(defaultLanguage.label);
     });
 
@@ -109,7 +128,7 @@ describe('HeaderComponent', () => {
 
       fixture.detectChanges();
 
-      const activeLanguage = fixture.debugElement.query(By.css('.language-selector .active'));
+      const activeLanguage = fixture.debugElement.query(By.css('#languageSelector .active'));
       expect(activeLanguage.nativeElement.textContent).toContain(newLanguage.label);
     });
 
@@ -121,7 +140,7 @@ describe('HeaderComponent', () => {
           return language.id === newLanguage.id;
         });
 
-        newLanguageButton = langageOptions[newLanguageIndex].query(By.css('button')).nativeElement;
+        newLanguageButton = languageOptions[newLanguageIndex].query(By.css('button')).nativeElement;
       });
 
       it('should dispatch a language change action to the store', () => {

@@ -15,7 +15,6 @@ import com.orientechnologies.orient.core.db.document.ODatabaseDocument;
 import com.orientechnologies.orient.core.metadata.security.ORole;
 import com.orientechnologies.orient.core.metadata.security.OSecurity;
 import com.orientechnologies.orient.core.metadata.security.OUser;
-import com.orientechnologies.orient.core.record.impl.ODocument;
 
 /**
  * Object to manage a single local OrientDB database.
@@ -62,13 +61,7 @@ public class DatabaseManager {
 	public synchronized void createDatabase() {
 		if (!orientDB.exists(name)) {
 			orientDB.create(name, type);
-			try (final ODatabaseSession session = orientDB.open(name, OUser.ADMIN, OUser.ADMIN)) {
-				// Set the user-defined password of the admin user.
-				final ODocument admin = session.getUser().getDocument();
-				admin.field("password", password);
-				admin.save();
-				LOGGER.info("Password for the admin user set.");
-
+			try (final ODatabaseSession session = orientDB.open(name, username, password)) {
 				final OSecurity security = session.getMetadata().getSecurity();
 				saveRoleAndUser(security);
 				session.commit();

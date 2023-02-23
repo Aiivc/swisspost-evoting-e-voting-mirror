@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -30,9 +32,9 @@ class LongChoiceReturnCodesShareTest {
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 
-	private final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-	private final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-	private final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
+	private final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private final int nodeId = 1;
 	private final GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare = gqGroupGenerator.genRandomGqElementVector(2);
 

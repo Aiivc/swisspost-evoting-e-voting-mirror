@@ -1,0 +1,2883 @@
+{
+  "electionEvents" : [ {
+    "alias" : "Post_E2E_DEV",
+    "title" : "Urnengang Template",
+    "description" : "Urnengang Template",
+    "dateFrom" : "2022-12-14 07:00",
+    "dateTo" : "2023-12-14 23:00",
+    "gracePeriod" : 900,
+    "ballots" : [ {
+      "entityId" : "ballot_1",
+      "alias" : "ballot_1",
+      "title" : "ballot_ch_test_nrw_test",
+      "description" : "ballot_ch_test_nrw_test",
+      "contests" : [ {
+        "entityId" : "contest_ch_test"
+      }, {
+        "entityId" : "contest_nrw_test"
+      } ]
+    }, {
+      "entityId" : "ballot_2",
+      "alias" : "ballot_2",
+      "title" : "ballot_ch_test_nrw_test_majorz_test",
+      "description" : "ballot_ch_test_nrw_test_majorz_test",
+      "contests" : [ {
+        "entityId" : "contest_ch_test"
+      }, {
+        "entityId" : "contest_nrw_test"
+      }, {
+        "entityId" : "contest_majorz_test"
+      } ]
+    }, {
+      "entityId" : "ballot_3",
+      "alias" : "ballot_3",
+      "title" : "ballot_majorz_test",
+      "description" : "ballot_majorz_test",
+      "contests" : [ {
+        "entityId" : "contest_majorz_test"
+      } ]
+    }, {
+      "entityId" : "ballot_4",
+      "alias" : "ballot_4",
+      "title" : "ballot_ch_test_nrw_test",
+      "description" : "ballot_ch_test_nrw_test",
+      "contests" : [ {
+        "entityId" : "contest_ch_test"
+      }, {
+        "entityId" : "contest_nrw_test"
+      } ]
+    } ],
+    "contests" : [ {
+      "entityId" : "contest_ch_test",
+      "title" : "Beispielabstimmung",
+      "alias" : "ch_test",
+      "description" : "Beispielabstimmung",
+      "explanationText" : "",
+      "template" : "options",
+      "fullBlank" : "false",
+      "extraDataTypes" : {
+        "questionType" : [ {
+          "name" : "text",
+          "key" : "text"
+        } ],
+        "answerType" : [ {
+          "name" : "text",
+          "key" : "text"
+        } ]
+      },
+      "attributes" : [ {
+        "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+        "extraDataType" : "questionType",
+        "extraDataValues" : [ {
+          "text" : "Wollen Sie den ersten Vorschlag annehmen?"
+        } ],
+        "children" : [ {
+          "alias" : "3aa38c9e-6e93-3159-91e1-c3da90681572",
+          "extraDataType" : "answerType",
+          "extraDataValues" : [ {
+            "text" : "Ja"
+          } ]
+        }, {
+          "alias" : "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+          "extraDataType" : "answerType",
+          "extraDataValues" : [ {
+            "text" : "Nein"
+          } ]
+        } ]
+      }, {
+        "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+        "extraDataType" : "questionType",
+        "extraDataValues" : [ {
+          "text" : "2a. Wollen Sie den Vorschlag annehmen?"
+        } ],
+        "children" : [ {
+          "alias" : "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+          "extraDataType" : "answerType",
+          "extraDataValues" : [ {
+            "text" : "Ja"
+          } ]
+        }, {
+          "alias" : "e9da718b-469e-35d4-8d7d-d6329621e755",
+          "extraDataType" : "answerType",
+          "extraDataValues" : [ {
+            "text" : "Nein"
+          } ]
+        } ]
+      }, {
+        "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+        "extraDataType" : "questionType",
+        "extraDataValues" : [ {
+          "text" : "2b. Wollen Sie den Gegenvorschlag annehmen?"
+        } ],
+        "children" : [ {
+          "alias" : "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+          "extraDataType" : "answerType",
+          "extraDataValues" : [ {
+            "text" : "Ja"
+          } ]
+        }, {
+          "alias" : "562a2034-f9a8-3783-abf5-624ec5ac08be",
+          "extraDataType" : "answerType",
+          "extraDataValues" : [ {
+            "text" : "Nein"
+          } ]
+        } ]
+      }, {
+        "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+        "extraDataType" : "questionType",
+        "extraDataValues" : [ {
+          "text" : "2c. Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?"
+        } ],
+        "children" : [ {
+          "alias" : "65113930-4472-3aac-9cfd-162f501c78f5",
+          "extraDataType" : "answerType",
+          "extraDataValues" : [ {
+            "text" : "Initiative"
+          } ]
+        }, {
+          "alias" : "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+          "extraDataType" : "answerType",
+          "extraDataValues" : [ {
+            "text" : "Gegenentwurf"
+          } ]
+        } ]
+      } ],
+      "questions" : [ {
+        "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+        "max" : "1",
+        "min" : "0",
+        "writeIn" : "false",
+        "choices" : [ "3aa38c9e-6e93-3159-91e1-c3da90681572", "16ac94e3-0c72-3570-9df9-050ebb18a9cc" ],
+        "fusions" : [ ],
+        "accumulation" : "1",
+        "blankText" : "Leer"
+      }, {
+        "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+        "max" : "1",
+        "min" : "0",
+        "writeIn" : "false",
+        "choices" : [ "d7a1b387-a90c-31ca-bfc2-ad038a1d9816", "e9da718b-469e-35d4-8d7d-d6329621e755" ],
+        "fusions" : [ ],
+        "accumulation" : "1",
+        "blankText" : "Leer"
+      }, {
+        "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+        "max" : "1",
+        "min" : "0",
+        "writeIn" : "false",
+        "choices" : [ "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6", "562a2034-f9a8-3783-abf5-624ec5ac08be" ],
+        "fusions" : [ ],
+        "accumulation" : "1",
+        "blankText" : "Leer"
+      }, {
+        "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+        "max" : "1",
+        "min" : "0",
+        "writeIn" : "false",
+        "choices" : [ "65113930-4472-3aac-9cfd-162f501c78f5", "b4277282-00aa-3ccb-bdf2-4703ba2724e4" ],
+        "fusions" : [ ],
+        "accumulation" : "1",
+        "blankText" : "Leer"
+      } ]
+    }, {
+      "entityId" : "contest_nrw_test",
+      "title" : "Beispielwahl mit Listen",
+      "alias" : "nrw_test",
+      "description" : "Beispielwahl mit Listen",
+      "explanationText" : "",
+      "template" : "listsAndCandidates",
+      "fullBlank" : "true",
+      "extraDataTypes" : {
+        "listType" : [ {
+          "name" : "Party Name",
+          "key" : "attribute1"
+        } ],
+        "candidateType" : [ {
+          "name" : "Candidate text",
+          "key" : "attribute1"
+        }, {
+          "name" : "Candidat Text",
+          "key" : "attribute2"
+        }, {
+          "name" : "Incumbent",
+          "key" : "attribute3"
+        }, {
+          "name" : "Initiales Kumulieren",
+          "key" : "initialAccumulation"
+        }, {
+          "name" : "Initiale Position",
+          "key" : "positionOnList"
+        } ]
+      },
+      "attributes" : [ {
+        "alias" : "244ab111-a5d4-4090-bed3-79f850a27fa1",
+        "extraDataType" : "listType",
+        "extraDataValues" : [ {
+          "text" : "01a Partei 01"
+        } ],
+        "children" : [ {
+          "alias" : "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "01a.01 Eins Anton"
+          }, {
+            "text" : "01.01.1982, St.Gallen"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "1"
+          } ]
+        }, {
+          "alias" : "b70e7acc-d866-307b-ab29-840bee593607",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "01a.02 Zwei Beat"
+          }, {
+            "text" : "01.01.1952, St.Gallen"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "2"
+          } ]
+        }, {
+          "alias" : "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "01a.03 Drei Christine"
+          }, {
+            "text" : "01.01.1965, St.Gallen"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "3"
+          } ]
+        }, {
+          "alias" : "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "01a.04 Vier Dagmar"
+          }, {
+            "text" : "01.01.1968, St.Gallen"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "4"
+          } ]
+        }, {
+          "alias" : "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "01a.05 Fünf Eberhard"
+          }, {
+            "text" : "01.01.1992, St.Gallen"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "5"
+          } ]
+        }, {
+          "alias" : "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "01a.06 Sechs Franziska"
+          }, {
+            "text" : "29.01.1970, St.Gallen"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "6"
+          } ]
+        } ]
+      }, {
+        "alias" : "50504845-5222-4e70-8d34-f812fce04009",
+        "extraDataType" : "listType",
+        "extraDataValues" : [ {
+          "text" : "02a Partei 02"
+        } ],
+        "children" : [ {
+          "alias" : "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "02a.01 Dreizehn Maximilian"
+          }, {
+            "text" : "01.01.1964, ?"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "1"
+          } ]
+        }, {
+          "alias" : "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "02a.02 Vierzehn Nina"
+          }, {
+            "text" : "01.01.1967, ?"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "2"
+          } ]
+        }, {
+          "alias" : "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "02a.03 Fünfzehn Orhan"
+          }, {
+            "text" : "01.01.1963, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "3"
+          } ]
+        }, {
+          "alias" : "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "02a.04 Sechszehn Patrick"
+          }, {
+            "text" : "01.01.1977, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "4"
+          } ]
+        }, {
+          "alias" : "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "02a.05 Siebzehn Qadira"
+          }, {
+            "text" : "01.01.1970, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "5"
+          } ]
+        }, {
+          "alias" : "88e97dea-f138-3521-92a4-6a53c2129725",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "02a.06 Achtzehn Rolf"
+          }, {
+            "text" : "01.01.1968, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "6"
+          } ]
+        } ]
+      }, {
+        "alias" : "9ef97382-006e-4e3d-b079-1b7e53da339b",
+        "extraDataType" : "listType",
+        "extraDataValues" : [ {
+          "text" : "03a Partei 03"
+        } ],
+        "children" : [ {
+          "alias" : "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "03a.01 Zwanzig Friedrich"
+          }, {
+            "text" : "01.01.1964, ?"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "1"
+          } ]
+        }, {
+          "alias" : "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "03a.02 Einundzwanzig Gerda"
+          }, {
+            "text" : "01.01.1960, ?"
+          }, {
+            "text" : "Bisher"
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "2"
+          } ]
+        }, {
+          "alias" : "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "03a.03 Zweiundzwanzig Horst"
+          }, {
+            "text" : "01.01.1986, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "3"
+          } ]
+        }, {
+          "alias" : "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "03a.04 Dreiundzwanzig Ines"
+          }, {
+            "text" : "01.01.1957, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "4"
+          } ]
+        }, {
+          "alias" : "6897f800-d8b6-3886-af36-ca89c92b23bd",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "03a.05 Vierundzwanzig Jack"
+          }, {
+            "text" : "01.01.1984, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "5"
+          } ]
+        }, {
+          "alias" : "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "03a.06 Fünfundzwanzig Klara"
+          }, {
+            "text" : "01.01.1981, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "1"
+          }, {
+            "text" : "6"
+          } ]
+        } ]
+      }, {
+        "alias" : "97e7687a-9ce7-4724-91bb-17396344b50c",
+        "extraDataType" : "listType",
+        "extraDataValues" : [ {
+          "text" : "10 Partei 10"
+        } ],
+        "children" : [ {
+          "alias" : "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "10.01 Neunzehn Elena"
+          }, {
+            "text" : "01.01.1975, ?"
+          }, {
+            "text" : ""
+          }, {
+            "text" : "2"
+          }, {
+            "text" : "1,2"
+          } ]
+        } ]
+      } ],
+      "questions" : [ {
+        "alias" : "lists",
+        "max" : "1",
+        "min" : "0",
+        "writeIn" : "false",
+        "choices" : [ "244ab111-a5d4-4090-bed3-79f850a27fa1", "50504845-5222-4e70-8d34-f812fce04009", "9ef97382-006e-4e3d-b079-1b7e53da339b", "97e7687a-9ce7-4724-91bb-17396344b50c" ],
+        "fusions" : [ ],
+        "accumulation" : "1",
+        "blankText" : "Wahlzettel ohne Parteibezeichnung"
+      }, {
+        "alias" : "candidates",
+        "max" : "6",
+        "min" : "1",
+        "writeIn" : "false",
+        "choices" : [ "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e", "b70e7acc-d866-307b-ab29-840bee593607", "8a7290dd-4dbb-321c-8676-9684df16f3b3", "a90c9dbb-b562-38e9-9d55-bf94d1bec858", "5e7e8b1f-f12f-353e-84e2-846c4485aa98", "71caa0ed-5f12-3dd5-b657-569e64df5eb6", "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4", "46e0ba8b-0a5b-3bb0-b439-9e9876c06758", "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e", "4fe371e8-3fde-385f-ad7c-42473e8047ec", "44c3fd52-4c78-3e2c-8a40-dbcfa2849143", "88e97dea-f138-3521-92a4-6a53c2129725", "140cd0e8-0db1-3d9f-a86f-bf3538072350", "b9882bfa-4a72-33e3-a08f-60381f1f1260", "8b74f36e-64af-3938-b4f2-5eda9c8957f6", "027ddb48-a0dc-34f1-86b2-17ab67dd82eb", "6897f800-d8b6-3886-af36-ca89c92b23bd", "fc47c0f3-31fe-384d-87a8-4f35d84e4d82", "8f1a8aa8-a7fb-349e-aadc-a326e95765b9", "8f1a8aa8-a7fb-349e-aadc-a326e95765b9" ],
+        "fusions" : [ ],
+        "accumulation" : "2",
+        "blankText" : "Kein Name ausgewählt"
+      } ]
+    }, {
+      "entityId" : "contest_majorz_test",
+      "title" : "Beispielwahl mit Write-Ins",
+      "alias" : "majorz_test",
+      "description" : "Beispielwahl mit Write-Ins",
+      "explanationText" : "",
+      "template" : "listsAndCandidates",
+      "fullBlank" : "true",
+      "extraDataTypes" : {
+        "listType" : [ {
+          "name" : "Liste Beschreibung",
+          "key" : "attribute1"
+        } ],
+        "candidateType" : [ {
+          "name" : "Candidate text",
+          "key" : "attribute1"
+        }, {
+          "name" : "Candidat Text",
+          "key" : "attribute2"
+        }, {
+          "name" : "Incumbent",
+          "key" : "attribute3"
+        } ]
+      },
+      "attributes" : [ {
+        "alias" : "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+        "extraDataType" : "listType",
+        "extraDataValues" : [ {
+          "text" : "1 Rot Doris"
+        } ],
+        "children" : [ {
+          "alias" : "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "1 Rot Doris"
+          }, {
+            "text" : "29.11.1961, Wil"
+          }, {
+            "text" : ""
+          } ]
+        } ]
+      }, {
+        "alias" : "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+        "extraDataType" : "listType",
+        "extraDataValues" : [ {
+          "text" : "2 Gelb Henry"
+        } ],
+        "children" : [ {
+          "alias" : "b5c605ec-9398-41d9-b934-006c548381c3",
+          "extraDataType" : "candidateType",
+          "extraDataValues" : [ {
+            "text" : "2 Gelb Henry"
+          }, {
+            "text" : "29.11.1954, Wil"
+          }, {
+            "text" : ""
+          } ]
+        } ]
+      } ],
+      "questions" : [ {
+        "alias" : "candidates",
+        "max" : "1",
+        "min" : "1",
+        "writeIn" : "true",
+        "choices" : [ "9bfe1f69-6d35-4966-b281-a5dc39655e3a", "b5c605ec-9398-41d9-b934-006c548381c3" ],
+        "fusions" : [ ],
+        "accumulation" : "1",
+        "blankText" : "Kein Name ausgewählt"
+      } ]
+    } ],
+    "ballotBoxes" : [ {
+      "entityId" : "516e2551-ee42-3401-9988-7dfebd0ac0c0",
+      "alias" : "516e2551-ee42-3401-9988-7dfebd0ac0c0",
+      "title" : "CH_Testurne1",
+      "description" : "CH_Testurne1516e2551-ee42-3401-9988-7dfebd0ac0c0",
+      "dateFrom" : "2022-12-14 07:00",
+      "dateTo" : "2023-12-14 23:00",
+      "gracePeriod" : 900,
+      "ballot" : {
+        "entityId" : "ballot_1"
+      },
+      "electoralAuthority" : {
+        "entityId" : "Post_E2E_DEV"
+      },
+      "test" : true
+    }, {
+      "entityId" : "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+      "alias" : "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+      "title" : "CH_Testurne2",
+      "description" : "CH_Testurne2ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+      "dateFrom" : "2022-12-14 07:00",
+      "dateTo" : "2023-12-14 23:00",
+      "gracePeriod" : 900,
+      "ballot" : {
+        "entityId" : "ballot_2"
+      },
+      "electoralAuthority" : {
+        "entityId" : "Post_E2E_DEV"
+      },
+      "test" : true
+    }, {
+      "entityId" : "7228df42-9812-3434-a123-7af149a88672",
+      "alias" : "7228df42-9812-3434-a123-7af149a88672",
+      "title" : "CH_Testurne3",
+      "description" : "CH_Testurne37228df42-9812-3434-a123-7af149a88672",
+      "dateFrom" : "2022-12-14 07:00",
+      "dateTo" : "2023-12-14 23:00",
+      "gracePeriod" : 900,
+      "ballot" : {
+        "entityId" : "ballot_3"
+      },
+      "electoralAuthority" : {
+        "entityId" : "Post_E2E_DEV"
+      },
+      "test" : true
+    }, {
+      "entityId" : "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+      "alias" : "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+      "title" : "CH_Testurne4",
+      "description" : "CH_Testurne488ac0932-b73a-3d2b-b04a-44a16176a5e9",
+      "dateFrom" : "2022-12-14 07:00",
+      "dateTo" : "2023-12-14 23:00",
+      "gracePeriod" : 900,
+      "ballot" : {
+        "entityId" : "ballot_4"
+      },
+      "electoralAuthority" : {
+        "entityId" : "Post_E2E_DEV"
+      },
+      "test" : true
+    } ],
+    "votingCardSets" : [ {
+      "entityId" : "vcs_CH_Testurne1",
+      "alias" : "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0",
+      "title" : "vcs_CH_Testurne1",
+      "description" : "vcs_CH_Testurne1516e2551-ee42-3401-9988-7dfebd0ac0c0",
+      "numberOfVotingCardsToGenerate" : 1,
+      "ballotBox" : {
+        "entityId" : "516e2551-ee42-3401-9988-7dfebd0ac0c0"
+      }
+    }, {
+      "entityId" : "vcs_CH_Testurne2",
+      "alias" : "vcs_ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+      "title" : "vcs_CH_Testurne2",
+      "description" : "vcs_CH_Testurne2ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+      "numberOfVotingCardsToGenerate" : 20,
+      "ballotBox" : {
+        "entityId" : "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b"
+      }
+    }, {
+      "entityId" : "vcs_CH_Testurne3",
+      "alias" : "vcs_7228df42-9812-3434-a123-7af149a88672",
+      "title" : "vcs_CH_Testurne3",
+      "description" : "vcs_CH_Testurne37228df42-9812-3434-a123-7af149a88672",
+      "numberOfVotingCardsToGenerate" : 20,
+      "ballotBox" : {
+        "entityId" : "7228df42-9812-3434-a123-7af149a88672"
+      }
+    }, {
+      "entityId" : "vcs_CH_Testurne4",
+      "alias" : "vcs_88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+      "title" : "vcs_CH_Testurne4",
+      "description" : "vcs_CH_Testurne488ac0932-b73a-3d2b-b04a-44a16176a5e9",
+      "numberOfVotingCardsToGenerate" : 35,
+      "ballotBox" : {
+        "entityId" : "88ac0932-b73a-3d2b-b04a-44a16176a5e9"
+      }
+    } ],
+    "electoralAuthorities" : [ {
+      "entityId" : "Post_E2E_DEV",
+      "alias" : "Post_E2E_DEV",
+      "title" : "Post_E2E_DEV",
+      "description" : "Post_E2E_DEV",
+      "electoralBoard" : [ "EA1", "EA2" ]
+    } ],
+    "translations" : [ {
+      "entityId" : "contest_ch_test",
+      "locale" : "de-CH",
+      "texts" : {
+        "title" : "Beispielabstimmung",
+        "description" : "Beispielabstimmung",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "questionType" : [ {
+            "name" : "text",
+            "key" : "text"
+          } ],
+          "answerType" : [ {
+            "name" : "text",
+            "key" : "text"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "Wollen Sie den ersten Vorschlag annehmen?"
+          } ],
+          "children" : [ {
+            "alias" : "3aa38c9e-6e93-3159-91e1-c3da90681572",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Ja"
+            } ]
+          }, {
+            "alias" : "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Nein"
+            } ]
+          } ]
+        }, {
+          "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2a. Wollen Sie den Vorschlag annehmen?"
+          } ],
+          "children" : [ {
+            "alias" : "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Ja"
+            } ]
+          }, {
+            "alias" : "e9da718b-469e-35d4-8d7d-d6329621e755",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Nein"
+            } ]
+          } ]
+        }, {
+          "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2b. Wollen Sie den Gegenvorschlag annehmen?"
+          } ],
+          "children" : [ {
+            "alias" : "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Ja"
+            } ]
+          }, {
+            "alias" : "562a2034-f9a8-3783-abf5-624ec5ac08be",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Nein"
+            } ]
+          } ]
+        }, {
+          "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2c. Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?"
+          } ],
+          "children" : [ {
+            "alias" : "65113930-4472-3aac-9cfd-162f501c78f5",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Initiative"
+            } ]
+          }, {
+            "alias" : "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Gegenentwurf"
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Leer"
+        }, {
+          "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Leer"
+        }, {
+          "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Leer"
+        }, {
+          "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Leer"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_nrw_test",
+      "locale" : "de-CH",
+      "texts" : {
+        "title" : "Beispielwahl mit Listen",
+        "description" : "Beispielwahl mit Listen",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "listType" : [ {
+            "name" : "Party Name",
+            "key" : "attribute1"
+          } ],
+          "candidateType" : [ {
+            "name" : "Candidate text",
+            "key" : "attribute1"
+          }, {
+            "name" : "Candidat Text",
+            "key" : "attribute2"
+          }, {
+            "name" : "Incumbent",
+            "key" : "attribute3"
+          }, {
+            "name" : "Initiales Kumulieren",
+            "key" : "initialAccumulation"
+          }, {
+            "name" : "Initiale Position",
+            "key" : "positionOnList"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "244ab111-a5d4-4090-bed3-79f850a27fa1",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "01a Partei 01"
+          } ],
+          "children" : [ {
+            "alias" : "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.01 Eins Anton"
+            }, {
+              "text" : "01.01.1982, St.Gallen"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "b70e7acc-d866-307b-ab29-840bee593607",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.02 Zwei Beat"
+            }, {
+              "text" : "01.01.1952, St.Gallen"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.03 Drei Christine"
+            }, {
+              "text" : "01.01.1965, St.Gallen"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.04 Vier Dagmar"
+            }, {
+              "text" : "01.01.1968, St.Gallen"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.05 Fünf Eberhard"
+            }, {
+              "text" : "01.01.1992, St.Gallen"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.06 Sechs Franziska"
+            }, {
+              "text" : "29.01.1970, St.Gallen"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "50504845-5222-4e70-8d34-f812fce04009",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "02a Partei 02"
+          } ],
+          "children" : [ {
+            "alias" : "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.01 Dreizehn Maximilian"
+            }, {
+              "text" : "01.01.1964, ?"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.02 Vierzehn Nina"
+            }, {
+              "text" : "01.01.1967, ?"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.03 Fünfzehn Orhan"
+            }, {
+              "text" : "01.01.1963, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.04 Sechszehn Patrick"
+            }, {
+              "text" : "01.01.1977, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.05 Siebzehn Qadira"
+            }, {
+              "text" : "01.01.1970, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "88e97dea-f138-3521-92a4-6a53c2129725",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.06 Achtzehn Rolf"
+            }, {
+              "text" : "01.01.1968, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "9ef97382-006e-4e3d-b079-1b7e53da339b",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "03a Partei 03"
+          } ],
+          "children" : [ {
+            "alias" : "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.01 Zwanzig Friedrich"
+            }, {
+              "text" : "01.01.1964, ?"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.02 Einundzwanzig Gerda"
+            }, {
+              "text" : "01.01.1960, ?"
+            }, {
+              "text" : "Bisher"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.03 Zweiundzwanzig Horst"
+            }, {
+              "text" : "01.01.1986, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.04 Dreiundzwanzig Ines"
+            }, {
+              "text" : "01.01.1957, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "6897f800-d8b6-3886-af36-ca89c92b23bd",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.05 Vierundzwanzig Jack"
+            }, {
+              "text" : "01.01.1984, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.06 Fünfundzwanzig Klara"
+            }, {
+              "text" : "01.01.1981, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "97e7687a-9ce7-4724-91bb-17396344b50c",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "10 Partei 10"
+          } ],
+          "children" : [ {
+            "alias" : "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "10.01 Neunzehn Elena"
+            }, {
+              "text" : "01.01.1975, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "2"
+            }, {
+              "text" : "1,2"
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "lists",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Wahlzettel ohne Parteibezeichnung"
+        }, {
+          "alias" : "candidates",
+          "max" : "6",
+          "min" : "1",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "2",
+          "blankText" : "Kein Name ausgewählt"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_majorz_test",
+      "locale" : "de-CH",
+      "texts" : {
+        "title" : "Beispielwahl mit Write-Ins",
+        "description" : "Beispielwahl mit Write-Ins",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "listType" : [ {
+            "name" : "Liste Beschreibung",
+            "key" : "attribute1"
+          } ],
+          "candidateType" : [ {
+            "name" : "Candidate text",
+            "key" : "attribute1"
+          }, {
+            "name" : "Candidat Text",
+            "key" : "attribute2"
+          }, {
+            "name" : "Incumbent",
+            "key" : "attribute3"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "1 Rot Doris"
+          } ],
+          "children" : [ {
+            "alias" : "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "1 Rot Doris"
+            }, {
+              "text" : "29.11.1961, Wil"
+            }, {
+              "text" : ""
+            } ]
+          } ]
+        }, {
+          "alias" : "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "2 Gelb Henry"
+          } ],
+          "children" : [ {
+            "alias" : "b5c605ec-9398-41d9-b934-006c548381c3",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "2 Gelb Henry"
+            }, {
+              "text" : "29.11.1954, Wil"
+            }, {
+              "text" : ""
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "candidates",
+          "max" : "1",
+          "min" : "1",
+          "writeIn" : "true",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Kein Name ausgewählt"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_ch_test",
+      "locale" : "fr-CH",
+      "texts" : {
+        "title" : "Votation d'exemple",
+        "description" : "Votation d'exemple",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "questionType" : [ {
+            "name" : "text",
+            "key" : "text"
+          } ],
+          "answerType" : [ {
+            "name" : "text",
+            "key" : "text"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "Acceptez-vous la première proposition ?"
+          } ],
+          "children" : [ {
+            "alias" : "3aa38c9e-6e93-3159-91e1-c3da90681572",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Oui"
+            } ]
+          }, {
+            "alias" : "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Non"
+            } ]
+          } ]
+        }, {
+          "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2a. Acceptez-vous la deuxième proposition ?"
+          } ],
+          "children" : [ {
+            "alias" : "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Oui"
+            } ]
+          }, {
+            "alias" : "e9da718b-469e-35d4-8d7d-d6329621e755",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Non"
+            } ]
+          } ]
+        }, {
+          "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2b. Acceptez-vous la contre proposition ?"
+          } ],
+          "children" : [ {
+            "alias" : "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Oui"
+            } ]
+          }, {
+            "alias" : "562a2034-f9a8-3783-abf5-624ec5ac08be",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Non"
+            } ]
+          } ]
+        }, {
+          "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2c. En cas d'égalité : voulez-vous accepter la proposition ou la contre-proposition ?"
+          } ],
+          "children" : [ {
+            "alias" : "65113930-4472-3aac-9cfd-162f501c78f5",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Initiative"
+            } ]
+          }, {
+            "alias" : "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Contre-projet"
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Blanc"
+        }, {
+          "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Blanc"
+        }, {
+          "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Blanc"
+        }, {
+          "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Blanc"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_nrw_test",
+      "locale" : "fr-CH",
+      "texts" : {
+        "title" : "Election d'exemple avec listes",
+        "description" : "Election d'exemple avec listes",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "listType" : [ {
+            "name" : "Party Name",
+            "key" : "attribute1"
+          } ],
+          "candidateType" : [ {
+            "name" : "Candidate text",
+            "key" : "attribute1"
+          }, {
+            "name" : "Candidate Text",
+            "key" : "attribute2"
+          }, {
+            "name" : "Incumbent",
+            "key" : "attribute3"
+          }, {
+            "name" : "Cumul initial",
+            "key" : "initialAccumulation"
+          }, {
+            "name" : "Position initiale",
+            "key" : "positionOnList"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "244ab111-a5d4-4090-bed3-79f850a27fa1",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "01a Partei 01"
+          } ],
+          "children" : [ {
+            "alias" : "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.01 Eins Anton"
+            }, {
+              "text" : "01.01.1982, St.Gallen"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "b70e7acc-d866-307b-ab29-840bee593607",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.02 Zwei Beat"
+            }, {
+              "text" : "01.01.1952, St.Gallen"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.03 Drei Christine"
+            }, {
+              "text" : "01.01.1965, St.Gallen"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.04 Vier Dagmar"
+            }, {
+              "text" : "01.01.1968, St.Gallen"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.05 Fünf Eberhard"
+            }, {
+              "text" : "01.01.1992, St.Gallen"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.06 Sechs Franziska"
+            }, {
+              "text" : "29.01.1970, St.Gallen"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "50504845-5222-4e70-8d34-f812fce04009",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "02a Partei 02"
+          } ],
+          "children" : [ {
+            "alias" : "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.01 Dreizehn Maximilian"
+            }, {
+              "text" : "01.01.1964, ?"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.02 Vierzehn Nina"
+            }, {
+              "text" : "01.01.1967, ?"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.03 Fünfzehn Orhan"
+            }, {
+              "text" : "01.01.1963, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.04 Sechszehn Patrick"
+            }, {
+              "text" : "01.01.1977, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.05 Siebzehn Qadira"
+            }, {
+              "text" : "01.01.1970, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "88e97dea-f138-3521-92a4-6a53c2129725",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.06 Achtzehn Rolf"
+            }, {
+              "text" : "01.01.1968, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "9ef97382-006e-4e3d-b079-1b7e53da339b",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "03a Partei 03"
+          } ],
+          "children" : [ {
+            "alias" : "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.01 Zwanzig Friedrich"
+            }, {
+              "text" : "01.01.1964, ?"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.02 Einundzwanzig Gerda"
+            }, {
+              "text" : "01.01.1960, ?"
+            }, {
+              "text" : "sortant/e"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.03 Zweiundzwanzig Horst"
+            }, {
+              "text" : "01.01.1986, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.04 Dreiundzwanzig Ines"
+            }, {
+              "text" : "01.01.1957, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "6897f800-d8b6-3886-af36-ca89c92b23bd",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.05 Vierundzwanzig Jack"
+            }, {
+              "text" : "01.01.1984, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.06 Fünfundzwanzig Klara"
+            }, {
+              "text" : "01.01.1981, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "97e7687a-9ce7-4724-91bb-17396344b50c",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "10 Partei 10"
+          } ],
+          "children" : [ {
+            "alias" : "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "10.01 Neunzehn Elena"
+            }, {
+              "text" : "01.01.1975, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "2"
+            }, {
+              "text" : "1,2"
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "lists",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Wahlzettel ohne Parteibezeichnung"
+        }, {
+          "alias" : "candidates",
+          "max" : "6",
+          "min" : "1",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "2",
+          "blankText" : "Aucun nom sélectionné"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_majorz_test",
+      "locale" : "fr-CH",
+      "texts" : {
+        "title" : "Election d'exemple avec Write-Ins",
+        "description" : "Election d'exemple avec Write-Ins",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "listType" : [ {
+            "name" : "Liste description",
+            "key" : "attribute1"
+          } ],
+          "candidateType" : [ {
+            "name" : "Candidate text",
+            "key" : "attribute1"
+          }, {
+            "name" : "Candidate Text",
+            "key" : "attribute2"
+          }, {
+            "name" : "Incumbent",
+            "key" : "attribute3"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "1 Rot Doris"
+          } ],
+          "children" : [ {
+            "alias" : "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "1 Rot Doris"
+            }, {
+              "text" : "29.11.1961, Wil"
+            }, {
+              "text" : ""
+            } ]
+          } ]
+        }, {
+          "alias" : "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "2 Gelb Henry"
+          } ],
+          "children" : [ {
+            "alias" : "b5c605ec-9398-41d9-b934-006c548381c3",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "2 Gelb Henry"
+            }, {
+              "text" : "29.11.1954, Wil"
+            }, {
+              "text" : ""
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "candidates",
+          "max" : "1",
+          "min" : "1",
+          "writeIn" : "true",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Aucun nom sélectionné"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_ch_test",
+      "locale" : "rm-CH",
+      "texts" : {
+        "title" : "votaziun d'exempel",
+        "description" : "votaziun d'exempel",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "questionType" : [ {
+            "name" : "text",
+            "key" : "text"
+          } ],
+          "answerType" : [ {
+            "name" : "text",
+            "key" : "text"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "acceptar l’emprima proposta ?"
+          } ],
+          "children" : [ {
+            "alias" : "3aa38c9e-6e93-3159-91e1-c3da90681572",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Gea"
+            } ]
+          }, {
+            "alias" : "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Na"
+            } ]
+          } ]
+        }, {
+          "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2a. Acceptar la segunda proposta ?"
+          } ],
+          "children" : [ {
+            "alias" : "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Gea"
+            } ]
+          }, {
+            "alias" : "e9da718b-469e-35d4-8d7d-d6329621e755",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Na"
+            } ]
+          } ]
+        }, {
+          "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2b. Acceptar la cuntra proposta ?"
+          } ],
+          "children" : [ {
+            "alias" : "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Gea"
+            } ]
+          }, {
+            "alias" : "562a2034-f9a8-3783-abf5-624ec5ac08be",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Na"
+            } ]
+          } ]
+        }, {
+          "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2c. En connex cun l’egualitad: vulais Vus acceptar la proposta u la cuntraproposta?"
+          } ],
+          "children" : [ {
+            "alias" : "65113930-4472-3aac-9cfd-162f501c78f5",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Iniziativa"
+            } ]
+          }, {
+            "alias" : "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Cuntraproposta"
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Vid"
+        }, {
+          "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Vid"
+        }, {
+          "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Vid"
+        }, {
+          "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Vid"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_nrw_test",
+      "locale" : "rm-CH",
+      "texts" : {
+        "title" : "Elecziuns d'exempel cun glistas",
+        "description" : "Elecziuns d'exempel cun glistas",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "listType" : [ {
+            "name" : "Party Name",
+            "key" : "attribute1"
+          } ],
+          "candidateType" : [ {
+            "name" : "Candidate text",
+            "key" : "attribute1"
+          }, {
+            "name" : "Candidate Text",
+            "key" : "attribute2"
+          }, {
+            "name" : "Incumbent",
+            "key" : "attribute3"
+          }, {
+            "name" : "Cumular inizial",
+            "key" : "initialAccumulation"
+          }, {
+            "name" : "Posiziun inizial",
+            "key" : "positionOnList"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "244ab111-a5d4-4090-bed3-79f850a27fa1",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "01a Partei 01"
+          } ],
+          "children" : [ {
+            "alias" : "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.01 Eins Anton"
+            }, {
+              "text" : "01.01.1982, St.Gallen"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "b70e7acc-d866-307b-ab29-840bee593607",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.02 Zwei Beat"
+            }, {
+              "text" : "01.01.1952, St.Gallen"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.03 Drei Christine"
+            }, {
+              "text" : "01.01.1965, St.Gallen"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.04 Vier Dagmar"
+            }, {
+              "text" : "01.01.1968, St.Gallen"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.05 Fünf Eberhard"
+            }, {
+              "text" : "01.01.1992, St.Gallen"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.06 Sechs Franziska"
+            }, {
+              "text" : "29.01.1970, St.Gallen"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "50504845-5222-4e70-8d34-f812fce04009",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "02a Partei 02"
+          } ],
+          "children" : [ {
+            "alias" : "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.01 Dreizehn Maximilian"
+            }, {
+              "text" : "01.01.1964, ?"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.02 Vierzehn Nina"
+            }, {
+              "text" : "01.01.1967, ?"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.03 Fünfzehn Orhan"
+            }, {
+              "text" : "01.01.1963, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.04 Sechszehn Patrick"
+            }, {
+              "text" : "01.01.1977, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.05 Siebzehn Qadira"
+            }, {
+              "text" : "01.01.1970, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "88e97dea-f138-3521-92a4-6a53c2129725",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.06 Achtzehn Rolf"
+            }, {
+              "text" : "01.01.1968, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "9ef97382-006e-4e3d-b079-1b7e53da339b",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "03a Partei 03"
+          } ],
+          "children" : [ {
+            "alias" : "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.01 Zwanzig Friedrich"
+            }, {
+              "text" : "01.01.1964, ?"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.02 Einundzwanzig Gerda"
+            }, {
+              "text" : "01.01.1960, ?"
+            }, {
+              "text" : "uscant"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.03 Zweiundzwanzig Horst"
+            }, {
+              "text" : "01.01.1986, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.04 Dreiundzwanzig Ines"
+            }, {
+              "text" : "01.01.1957, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "6897f800-d8b6-3886-af36-ca89c92b23bd",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.05 Vierundzwanzig Jack"
+            }, {
+              "text" : "01.01.1984, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.06 Fünfundzwanzig Klara"
+            }, {
+              "text" : "01.01.1981, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "97e7687a-9ce7-4724-91bb-17396344b50c",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "10 Partei 10"
+          } ],
+          "children" : [ {
+            "alias" : "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "10.01 Neunzehn Elena"
+            }, {
+              "text" : "01.01.1975, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "2"
+            }, {
+              "text" : "1,2"
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "lists",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Wahlzettel ohne Parteibezeichnung"
+        }, {
+          "alias" : "candidates",
+          "max" : "6",
+          "min" : "1",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "2",
+          "blankText" : "Nagin num selecziunà"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_majorz_test",
+      "locale" : "rm-CH",
+      "texts" : {
+        "title" : "Elecziuns d'exempel cun Write-Ins",
+        "description" : "Elecziuns d'exempel cun Write-Ins",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "listType" : [ {
+            "name" : "Liste description",
+            "key" : "attribute1"
+          } ],
+          "candidateType" : [ {
+            "name" : "Candidate text",
+            "key" : "attribute1"
+          }, {
+            "name" : "Candidate Text",
+            "key" : "attribute2"
+          }, {
+            "name" : "Incumbent",
+            "key" : "attribute3"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "1 Rot Doris"
+          } ],
+          "children" : [ {
+            "alias" : "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "1 Rot Doris"
+            }, {
+              "text" : "29.11.1961, Wil"
+            }, {
+              "text" : ""
+            } ]
+          } ]
+        }, {
+          "alias" : "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "2 Gelb Henry"
+          } ],
+          "children" : [ {
+            "alias" : "b5c605ec-9398-41d9-b934-006c548381c3",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "2 Gelb Henry"
+            }, {
+              "text" : "29.11.1954, Wil"
+            }, {
+              "text" : ""
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "candidates",
+          "max" : "1",
+          "min" : "1",
+          "writeIn" : "true",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Nagin num selecziunà"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_ch_test",
+      "locale" : "it-CH",
+      "texts" : {
+        "title" : "Votazione d'esempio",
+        "description" : "Votazione d'esempio",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "questionType" : [ {
+            "name" : "text",
+            "key" : "text"
+          } ],
+          "answerType" : [ {
+            "name" : "text",
+            "key" : "text"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "accettate la prima proposta ?"
+          } ],
+          "children" : [ {
+            "alias" : "3aa38c9e-6e93-3159-91e1-c3da90681572",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Si"
+            } ]
+          }, {
+            "alias" : "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "No"
+            } ]
+          } ]
+        }, {
+          "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2a. Accettare la seconda proposta ?"
+          } ],
+          "children" : [ {
+            "alias" : "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Si"
+            } ]
+          }, {
+            "alias" : "e9da718b-469e-35d4-8d7d-d6329621e755",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "No"
+            } ]
+          } ]
+        }, {
+          "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2b. Accettare la contra proposta ?"
+          } ],
+          "children" : [ {
+            "alias" : "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Si"
+            } ]
+          }, {
+            "alias" : "562a2034-f9a8-3783-abf5-624ec5ac08be",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "No"
+            } ]
+          } ]
+        }, {
+          "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+          "extraDataType" : "questionType",
+          "extraDataValues" : [ {
+            "text" : "2c. In caso di parità di voti: volete accettare la proposta o la controproposta?"
+          } ],
+          "children" : [ {
+            "alias" : "65113930-4472-3aac-9cfd-162f501c78f5",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Iniziativa"
+            } ]
+          }, {
+            "alias" : "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+            "extraDataType" : "answerType",
+            "extraDataValues" : [ {
+              "text" : "Controprogetto"
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Bianco"
+        }, {
+          "alias" : "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Bianco"
+        }, {
+          "alias" : "b173aebb-7b2c-476a-97fa-c81d640e498a",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Bianco"
+        }, {
+          "alias" : "1129f74b-1e49-4636-9731-84dba618bec6",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Bianco"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_nrw_test",
+      "locale" : "it-CH",
+      "texts" : {
+        "title" : "Elezioni d'esempio con lista",
+        "description" : "Elezioni d'esempio con lista",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "listType" : [ {
+            "name" : "Party Name",
+            "key" : "attribute1"
+          } ],
+          "candidateType" : [ {
+            "name" : "Candidate text",
+            "key" : "attribute1"
+          }, {
+            "name" : "Candidate Text",
+            "key" : "attribute2"
+          }, {
+            "name" : "Incumbent",
+            "key" : "attribute3"
+          }, {
+            "name" : "Cumulo iniziale",
+            "key" : "initialAccumulation"
+          }, {
+            "name" : "Posizione initiale",
+            "key" : "positionOnList"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "244ab111-a5d4-4090-bed3-79f850a27fa1",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "01a Partei 01"
+          } ],
+          "children" : [ {
+            "alias" : "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.01 Eins Anton"
+            }, {
+              "text" : "01.01.1982, St.Gallen"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "b70e7acc-d866-307b-ab29-840bee593607",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.02 Zwei Beat"
+            }, {
+              "text" : "01.01.1952, St.Gallen"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.03 Drei Christine"
+            }, {
+              "text" : "01.01.1965, St.Gallen"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.04 Vier Dagmar"
+            }, {
+              "text" : "01.01.1968, St.Gallen"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.05 Fünf Eberhard"
+            }, {
+              "text" : "01.01.1992, St.Gallen"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "01a.06 Sechs Franziska"
+            }, {
+              "text" : "29.01.1970, St.Gallen"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "50504845-5222-4e70-8d34-f812fce04009",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "02a Partei 02"
+          } ],
+          "children" : [ {
+            "alias" : "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.01 Dreizehn Maximilian"
+            }, {
+              "text" : "01.01.1964, ?"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.02 Vierzehn Nina"
+            }, {
+              "text" : "01.01.1967, ?"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.03 Fünfzehn Orhan"
+            }, {
+              "text" : "01.01.1963, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.04 Sechszehn Patrick"
+            }, {
+              "text" : "01.01.1977, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.05 Siebzehn Qadira"
+            }, {
+              "text" : "01.01.1970, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "88e97dea-f138-3521-92a4-6a53c2129725",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "02a.06 Achtzehn Rolf"
+            }, {
+              "text" : "01.01.1968, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "9ef97382-006e-4e3d-b079-1b7e53da339b",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "03a Partei 03"
+          } ],
+          "children" : [ {
+            "alias" : "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.01 Zwanzig Friedrich"
+            }, {
+              "text" : "01.01.1964, ?"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "1"
+            } ]
+          }, {
+            "alias" : "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.02 Einundzwanzig Gerda"
+            }, {
+              "text" : "01.01.1960, ?"
+            }, {
+              "text" : "uscente"
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "2"
+            } ]
+          }, {
+            "alias" : "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.03 Zweiundzwanzig Horst"
+            }, {
+              "text" : "01.01.1986, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "3"
+            } ]
+          }, {
+            "alias" : "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.04 Dreiundzwanzig Ines"
+            }, {
+              "text" : "01.01.1957, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "4"
+            } ]
+          }, {
+            "alias" : "6897f800-d8b6-3886-af36-ca89c92b23bd",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.05 Vierundzwanzig Jack"
+            }, {
+              "text" : "01.01.1984, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "5"
+            } ]
+          }, {
+            "alias" : "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "03a.06 Fünfundzwanzig Klara"
+            }, {
+              "text" : "01.01.1981, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "1"
+            }, {
+              "text" : "6"
+            } ]
+          } ]
+        }, {
+          "alias" : "97e7687a-9ce7-4724-91bb-17396344b50c",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "10 Partei 10"
+          } ],
+          "children" : [ {
+            "alias" : "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "10.01 Neunzehn Elena"
+            }, {
+              "text" : "01.01.1975, ?"
+            }, {
+              "text" : ""
+            }, {
+              "text" : "2"
+            }, {
+              "text" : "1,2"
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "lists",
+          "max" : "1",
+          "min" : "0",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Wahlzettel ohne Parteibezeichnung"
+        }, {
+          "alias" : "candidates",
+          "max" : "6",
+          "min" : "1",
+          "writeIn" : "false",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "2",
+          "blankText" : "Nessun nominativo selezionato"
+        } ]
+      }
+    }, {
+      "entityId" : "contest_majorz_test",
+      "locale" : "it-CH",
+      "texts" : {
+        "title" : "Elezioni d'esempio con Write-Ins",
+        "description" : "Elezioni d'esempio con Write-Ins",
+        "explanationText" : "",
+        "extraDataTypes" : {
+          "listType" : [ {
+            "name" : "Descrizione di Lista",
+            "key" : "attribute1"
+          } ],
+          "candidateType" : [ {
+            "name" : "Candidate text",
+            "key" : "attribute1"
+          }, {
+            "name" : "Candidate Text",
+            "key" : "attribute2"
+          }, {
+            "name" : "Incumbent",
+            "key" : "attribute3"
+          } ]
+        },
+        "attributes" : [ {
+          "alias" : "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "1 Rot Doris"
+          } ],
+          "children" : [ {
+            "alias" : "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "1 Rot Doris"
+            }, {
+              "text" : "29.11.1961, Wil"
+            }, {
+              "text" : ""
+            } ]
+          } ]
+        }, {
+          "alias" : "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+          "extraDataType" : "listType",
+          "extraDataValues" : [ {
+            "text" : "2 Gelb Henry"
+          } ],
+          "children" : [ {
+            "alias" : "b5c605ec-9398-41d9-b934-006c548381c3",
+            "extraDataType" : "candidateType",
+            "extraDataValues" : [ {
+              "text" : "2 Gelb Henry"
+            }, {
+              "text" : "29.11.1954, Wil"
+            }, {
+              "text" : ""
+            } ]
+          } ]
+        } ],
+        "questions" : [ {
+          "alias" : "candidates",
+          "max" : "1",
+          "min" : "1",
+          "writeIn" : "true",
+          "choices" : [ ],
+          "fusions" : [ ],
+          "accumulation" : "1",
+          "blankText" : "Nessun nominativo selezionato"
+        } ]
+      }
+    } ]
+  } ]
+}

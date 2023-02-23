@@ -1,5 +1,19 @@
 # Changelog
 
+## Release 1.2.3.
+
+Release 1.2.3 contains some minor bug fixes and updates. Release 1.2.1 and 1.2.2 were internal releases and hence do not contain a separate readme.
+
+* Added a customizable header section to the Voter Portal.
+* Prevented the dynamic loading Javascript resources in the Voter Portal via lazy-loading.
+* Fixed heap size and connection management issues in the Secure Data Manager.
+* Implemented additional XXE protection mechanisms including a locale dependent comparison of strings.
+* Fixed minor errors and XML serialization issues in the eCH tally files.
+* Increased the maximum number of supported voting options from 1200 to 3000.
+* Truncated the size of the voting card ID to 22 characters to allow its integration into a Data Matrix Code (canton-specific request).
+* Various improvements in the Voter Portal to make it more accessible to screen readers.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.2
 
 Release 1.2 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community. 

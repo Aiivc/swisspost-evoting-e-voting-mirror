@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.xerces.impl.dv.util.Base64;
 import org.junit.jupiter.api.BeforeEach;
@@ -183,12 +184,12 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 	class NodeContributionsResponsesConsistencyTest {
 
 		private static final Random RANDOM = RandomFactory.createRandom();
-		private static final String ELECTION_EVENT_ID = RANDOM.genRandomBase16String(32).toLowerCase();
-		private static final String VERIFICATION_CARD_SET_ID = RANDOM.genRandomBase16String(32).toLowerCase();
-		private static final String WRONG_ID = RANDOM.genRandomBase16String(32).toLowerCase();
-		private static final List<String> VERIFICATION_CARD_IDS = List.of(RANDOM.genRandomBase16String(32).toLowerCase(),
-				RANDOM.genRandomBase16String(32).toLowerCase(), RANDOM.genRandomBase16String(32).toLowerCase(),
-				RANDOM.genRandomBase16String(32).toLowerCase());
+		private static final String ELECTION_EVENT_ID = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		private static final String VERIFICATION_CARD_SET_ID = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		private static final String WRONG_ID = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		private static final List<String> VERIFICATION_CARD_IDS = List.of(RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+				RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+				RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
 		private static final GqGroup ENCRYPTION_GROUP = GroupTestData.getGqGroup();
 		private NodeContributionsResponsesService nodeContributionsResponsesService;
 		private List<ControlComponentCodeShare> codeSharesChunk0;
@@ -232,7 +233,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 			final List<ControlComponentCodeShare> controlComponentCodeShares = VERIFICATION_CARD_IDS.stream()
 					.map(verificationCardId -> new ControlComponentCodeShare(verificationCardId, pk, pk, ciphertext, proof, ciphertext, proof))
 					.toList();
-			extraCodeShare = new ControlComponentCodeShare(RANDOM.genRandomBase16String(32).toLowerCase(), pk, pk, ciphertext, proof, ciphertext,
+			extraCodeShare = new ControlComponentCodeShare(RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), pk, pk, ciphertext, proof, ciphertext,
 					proof);
 			codeSharesChunk0 = List.of(controlComponentCodeShares.get(0), controlComponentCodeShares.get(1));
 			codeSharesChunk1 = List.of(controlComponentCodeShares.get(2), controlComponentCodeShares.get(3));

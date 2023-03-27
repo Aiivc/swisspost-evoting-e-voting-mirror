@@ -23,7 +23,7 @@ import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.votingcardset.VotingCardSet;

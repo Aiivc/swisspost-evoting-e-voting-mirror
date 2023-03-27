@@ -59,8 +59,6 @@ public class Vote {
 
 	private String authenticationTokenSignature;
 
-	private String authenticationToken;
-
 	private String exponentiatedEncryptedVote;
 
 	private String exponentiationProof;
@@ -173,14 +171,6 @@ public class Vote {
 
 	public void setPlaintextEqualityProof(final String plaintextEqualityProof) {
 		this.plaintextEqualityProof = plaintextEqualityProof;
-	}
-
-	public String getAuthenticationToken() {
-		return authenticationToken;
-	}
-
-	public void setAuthenticationToken(final String authenticationToken) {
-		this.authenticationToken = authenticationToken;
 	}
 
 	public String getVerificationCardId() {

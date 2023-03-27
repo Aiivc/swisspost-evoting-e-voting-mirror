@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.2.3.0</version>
+		<version>1.3.0.0-RC1</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>1.2.3.0</version>
+	<version>1.3.0.0-RC1</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -19,29 +19,23 @@
 		<!-- Internal properties -->
 		<!-- versions -->
 		<config-cryptographic-parameters-tool.version>${project.version}</config-cryptographic-parameters-tool.version>
-		<config-platformroot.version>${project.version}</config-platformroot.version>
-		<config-tenant.version>${project.version}</config-tenant.version>
 		<control-component.version>${project.version}</control-component.version>
-		<cryptolib.version>${project.version}</cryptolib.version>
-		<cryptolib-js.version>${project.version}</cryptolib-js.version>
 		<domain.version>${project.version}</domain.version>
 		<command-messaging.version>${project.version}</command-messaging.version>
-		<ech-file-converter.version>${project.version}</ech-file-converter.version>
-		<admin-portal.version>${project.version}</admin-portal.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<tools-commons.version>${project.version}</tools-commons.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-client-js.version>${project.version}</voting-client-js.version>
 		<voting-server.version>${project.version}</voting-server.version>
 
 		<!-- Other properties -->
+		<archunit.version>1.0.1</archunit.version>
 		<awaitility.version>4.2.0</awaitility.version>
 		<bouncycastle.version>1.72</bouncycastle.version>
 		<build.version>${project.version}</build.version>
 		<byte-buddy.version>1.12.19</byte-buddy.version>
-		<crypto-primitives.version>1.2.1.0</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.2.1.0</crypto-primitives-domain.version>
-		<crypto-primitives-ts.version>1.2.1.0</crypto-primitives-ts.version>
+		<crypto-primitives.version>1.2.1.2</crypto-primitives.version>
+		<crypto-primitives-domain.version>1.2.1.2</crypto-primitives-domain.version>
+		<crypto-primitives-ts.version>1.2.1.2</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>
@@ -49,6 +43,7 @@
 		<commons-lang3.version>3.12.0</commons-lang3.version>
 		<commons-pool2.version>2.11.1</commons-pool2.version>
 		<download-maven-plugin.version>1.6.8</download-maven-plugin.version>
+		<e-voting-libraries.version>0.0.0.4</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
 		<flyway-core.version>9.8.3</flyway-core.version>
 		<gson.version>2.10.1</gson.version>
@@ -56,7 +51,6 @@
 		<h2.version>2.1.214</h2.version>
 		<hamcrest.version>2.2</hamcrest.version>
 		<httpclient.version>4.5.14</httpclient.version>
-		<iaik.version>1.6.2</iaik.version>
 		<jackson.version>2.14.2</jackson.version>
 		<jakarta.validation-api.version>3.0.2</jakarta.validation-api.version>
 		<javaee-api.version>6.0-6</javaee-api.version>
@@ -100,7 +94,6 @@
 		<retrofit.version>2.9.0</retrofit.version>
 		<slf4j.version>1.7.36</slf4j.version>
 		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
-		<spring-batch.version>4.3.7</spring-batch.version>
 		<spring-boot.version>2.7.8</spring-boot.version>
 		<spring-integration.version>6.0.2</spring-integration.version>
 		<spring.version>5.3.25</spring.version>
@@ -108,28 +101,11 @@
 		<swagger-annotations.version>1.6.9</swagger-annotations.version>
 		<testcontainers.version>1.17.6</testcontainers.version>
 		<versions-maven-plugin.version>2.13.0</versions-maven-plugin.version>
-		<xml-extractor.version>1.4</xml-extractor.version>
 	</properties>
 
 	<dependencyManagement>
 		<dependencies>
 			<!-- Internal dependencies -->
-			<dependency>
-				<groupId>ch.post.it.evoting.integration</groupId>
-				<artifactId>tools-commons</artifactId>
-				<version>${tools-commons.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib</artifactId>
-				<version>${cryptolib.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib-js</artifactId>
-				<version>${cryptolib-js.version}</version>
-				<type>zip</type>
-			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
 				<artifactId>domain</artifactId>
@@ -141,48 +117,9 @@
 				<version>${command-messaging.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-infrastructure</artifactId>
-				<version>${voting-server.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-beans</artifactId>
-				<version>${voting-server.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-sign</artifactId>
-				<version>${voting-server.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib</artifactId>
-				<version>${cryptolib.version}</version>
-				<type>test-jar</type>
-			</dependency>
-			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
 				<artifactId>domain</artifactId>
 				<version>${domain.version}</version>
-				<type>test-jar</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-infrastructure</artifactId>
-				<version>${voting-server.version}</version>
-				<type>test-jar</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
-				<artifactId>commons-lib</artifactId>
-				<version>${voting-server.version}</version>
-				<type>test-jar</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-sign</artifactId>
-				<version>${voting-server.version}</version>
 				<type>test-jar</type>
 			</dependency>
 			<dependency>
@@ -208,10 +145,9 @@
 				<version>${secure-data-manager.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.voteverification</groupId>
-				<artifactId>vote-verification</artifactId>
+				<groupId>ch.post.it.evoting.votingserver</groupId>
+				<artifactId>voting-server</artifactId>
 				<version>${voting-server.version}</version>
-				<classifier>jar</classifier>
 			</dependency>
 
 			<!-- Other dependencies -->
@@ -251,6 +187,24 @@
 				<artifactId>crypto-primitives-ts</artifactId>
 				<version>${crypto-primitives-ts.version}</version>
 				<type>zip</type>
+			</dependency>
+
+			<!-- e-voting-libraries -->
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>domain</artifactId>
+				<version>${e-voting-libraries.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>xml</artifactId>
+				<version>${e-voting-libraries.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>domain</artifactId>
+				<version>${e-voting-libraries.version}</version>
+				<type>test-jar</type>
 			</dependency>
 
 			<!-- commons -->
@@ -359,11 +313,6 @@
 			<dependency>
 				<groupId>org.junit.jupiter</groupId>
 				<artifactId>junit-jupiter</artifactId>
-				<version>${junit-jupiter.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.junit.vintage</groupId>
-				<artifactId>junit-vintage-engine</artifactId>
 				<version>${junit-jupiter.version}</version>
 			</dependency>
 			<dependency>
@@ -486,23 +435,6 @@
 				<version>${spring.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
-			</dependency>
-
-			<!-- Spring-batch -->
-			<dependency>
-				<groupId>org.springframework.batch</groupId>
-				<artifactId>spring-batch-core</artifactId>
-				<version>${spring-batch.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.batch</groupId>
-				<artifactId>spring-batch-infrastructure</artifactId>
-				<version>${spring-batch.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.batch</groupId>
-				<artifactId>spring-batch-test</artifactId>
-				<version>${spring-batch.version}</version>
 			</dependency>
 
 			<!-- Spring-boot -->
@@ -628,11 +560,15 @@
 				<artifactId>converter-jackson</artifactId>
 				<version>${retrofit.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>com.jayway.jsonpath</groupId>
 				<artifactId>json-path</artifactId>
 				<version>${jsonpath.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit-junit5</artifactId>
+				<version>${archunit.version}</version>
 			</dependency>
 
 			<!-- Other org.* -->
@@ -677,11 +613,6 @@
 
 			<!-- Others -->
 			<dependency>
-				<groupId>iaik</groupId>
-				<artifactId>iaikPkcs11Wrapper</artifactId>
-				<version>${iaik.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>io.jsonwebtoken</groupId>
 				<artifactId>jjwt</artifactId>
 				<version>${jjwt.version}</version>
@@ -690,11 +621,6 @@
 				<groupId>io.swagger</groupId>
 				<artifactId>swagger-annotations</artifactId>
 				<version>${swagger-annotations.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.swisspush</groupId>
-				<artifactId>xml-extractor</artifactId>
-				<version>${xml-extractor.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

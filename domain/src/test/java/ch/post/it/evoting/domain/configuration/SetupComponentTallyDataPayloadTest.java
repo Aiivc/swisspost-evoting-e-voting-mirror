@@ -26,7 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 
 class SetupComponentTallyDataPayloadTest {
 

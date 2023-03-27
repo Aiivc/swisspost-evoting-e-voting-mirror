@@ -10,8 +10,8 @@ import {ContestAccordionComponent} from '@swiss-post/shared/ui';
 import {IContest, TemplateType} from '@swiss-post/types';
 import {MockComponent} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
-import {ChooseCandidatesComponent} from '../choose-candidates/choose-candidates.component';
-import {ChooseQuestionListComponent} from '../choose-question-list/choose-question-list.component';
+import {ChooseCandidateListComponent} from '../choose-candidate-list/choose-candidate-list.component';
+import {ChooseQuestionsComponent} from '../choose-questions/choose-questions.component';
 
 import {ChooseContestContainerComponent} from './choose-contest-container.component';
 
@@ -27,8 +27,8 @@ describe('ContestContainerComponent', () => {
       declarations: [
         ChooseContestContainerComponent,
         MockComponent(ContestAccordionComponent),
-        MockComponent(ChooseQuestionListComponent),
-        MockComponent(ChooseCandidatesComponent),
+        MockComponent(ChooseQuestionsComponent),
+        MockComponent(ChooseCandidateListComponent),
       ],
       imports: [
         TranslateTestingModule.withTranslations({}),
@@ -52,7 +52,7 @@ describe('ContestContainerComponent', () => {
     fixture.detectChanges();
 
     accordionComponent = fixture.debugElement.query(By.css('swp-contest-accordion'));
-    questionListComponent = fixture.debugElement.query(By.css('swp-choose-question-list'));
+    questionListComponent = fixture.debugElement.query(By.css('swp-choose-questions'));
   });
 
   it('should pass an id derived from that of the contest provided to the accordion component', () => {
@@ -108,7 +108,7 @@ describe('ContestContainerComponent', () => {
 
     fixture.detectChanges();
 
-    questionListComponent = fixture.debugElement.query(By.css('swp-choose-question-list'));
+    questionListComponent = fixture.debugElement.query(By.css('swp-choose-questions'));
     expect(questionListComponent).toBeFalsy();
   });
 });

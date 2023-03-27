@@ -4,8 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.domain.config;
 
 import java.io.IOException;
-import java.security.NoSuchProviderException;
-import java.security.cert.CertificateException;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -22,25 +20,18 @@ import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 
-import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.KeystoreRepository;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
-import ch.post.it.evoting.securedatamanager.services.application.service.HashService;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreServiceForTesting;
-import ch.post.it.evoting.securedatamanager.services.application.service.SignaturesVerifierService;
-import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
-import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
  * MVC Configuration
@@ -50,8 +41,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseMana
 @PropertySource("classpath:config/application.properties")
 @Profile("test")
 public class Config {
-	@Value("${user.home}")
-	private String prefix;
 
 	@Value("${database.type}")
 	private String databaseType;
@@ -84,44 +73,14 @@ public class Config {
 	}
 
 	@Bean
-	public PathResolver getPrefixPathResolver() {
-		return new PrefixPathResolver(prefix);
-	}
-
-	@Bean
 	public ObjectMapper objectMapper() {
 		return new ObjectMapper();
-	}
-
-	@Bean
-	public SystemTenantPublicKeyLoader getSystemTenantPublicKeyLoader() {
-		return new SystemTenantPublicKeyLoader();
-	}
-
-	@Bean
-	public PublicKeyLoader getPublicKeyLoader() {
-		return new PublicKeyLoader();
-	}
-
-	@Bean
-	AsymmetricServiceAPI asymmetricServiceAPI() {
-		return new AsymmetricService();
 	}
 
 	@Bean(initMethod = "createDatabase")
 	DatabaseManager databaseManager() {
 		final String name = UUID.randomUUID().toString();
 		return databaseManagerFactory.newDatabaseManager(name);
-	}
-
-	@Bean
-	KeyStoreService getKeyStoreService() {
-		return new KeyStoreServiceForTesting();
-	}
-
-	@Bean
-	HashService getHash() {
-		return new HashService();
 	}
 
 	@Bean
@@ -135,21 +94,10 @@ public class Config {
 	}
 
 	@Bean
-	public SignaturesVerifierService signaturesVerifierService() {
-		return new SignaturesVerifierService();
-	}
-
-	@Bean
-	public SignatureVerifier signatureVerifier() throws CertificateException, NoSuchProviderException {
-		return new SignatureVerifier();
-	}
-
-	@Bean
 	public EncryptionParametersPayloadService encryptionParametersPayloadService(
 			@Value("${sdm.workspace}")
 			final String workspace) {
-		return new EncryptionParametersPayloadService(new EncryptionParametersPayloadFileRepository(
-				new ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver(workspace), objectMapper()));
+		return new EncryptionParametersPayloadService(new EncryptionParametersPayloadFileRepository(new PathResolver(workspace), objectMapper()));
 	}
 
 	@Bean
@@ -164,5 +112,11 @@ public class Config {
 	SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
 		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
 				Objects::nonNull, Alias.SDM_TALLY);
+	}
+
+	@Bean
+	Argon2 argon2Standard() {
+		// the CompressionService needs a bean with name "argon2Standard", for testing purposes we use the TEST context
+		return Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
 	}
 }

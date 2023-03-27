@@ -1,0 +1,123 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.securedatamanager.api.online;
+
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
+
+import java.util.Locale;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.tally.MixDecryptOnlineService;
+
+@ExtendWith(MockitoExtension.class)
+class MixDecryptControllerTest {
+
+	private static final Random random = RandomFactory.createRandom();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String BALLOT_BOX_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+
+	@Mock
+	private MixDecryptOnlineService mixDecryptOnlineService;
+
+	@Mock
+	private BallotBoxService ballotBoxService;
+
+	@InjectMocks
+	private MixDecryptController mixDecryptController;
+
+	@Test
+	void invalidParametersMixOnlineThrows() {
+		assertAll(
+				() -> assertThrows(NullPointerException.class, () -> mixDecryptController.mixOnline(null, BALLOT_BOX_ID)),
+				() -> assertThrows(NullPointerException.class, () -> mixDecryptController.mixOnline(ELECTION_EVENT_ID, null)),
+				() -> assertThrows(FailedValidationException.class, () -> mixDecryptController.mixOnline("not UUID", BALLOT_BOX_ID)),
+				() -> assertThrows(FailedValidationException.class, () -> mixDecryptController.mixOnline(ELECTION_EVENT_ID, "not UUID"))
+		);
+	}
+
+	@Test
+	void mixOnlineHappyPath() {
+		final ResponseEntity<Void> actual = mixDecryptController.mixOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID);
+
+		assertEquals(HttpStatus.OK, actual.getStatusCode());
+	}
+
+	@Test
+	void invalidParametersOnlineMixingStatusThrows() {
+		assertAll(
+				() -> assertThrows(NullPointerException.class, () -> mixDecryptController.onlineMixingStatus(null, BALLOT_BOX_ID)),
+				() -> assertThrows(NullPointerException.class, () -> mixDecryptController.onlineMixingStatus(ELECTION_EVENT_ID, null)),
+				() -> assertThrows(FailedValidationException.class, () -> mixDecryptController.onlineMixingStatus("not UUID", BALLOT_BOX_ID)),
+				() -> assertThrows(FailedValidationException.class,
+						() -> mixDecryptController.onlineMixingStatus(ELECTION_EVENT_ID, "not UUID"))
+		);
+	}
+
+	@Test
+	void onlineMixingStatusMixingHappyPath() {
+		when(ballotBoxService.getBallotBoxStatus(BALLOT_BOX_ID)).thenReturn(BallotBoxStatus.MIXING);
+		when(mixDecryptOnlineService.getOnlineStatus(ELECTION_EVENT_ID, BALLOT_BOX_ID)).thenReturn(BallotBoxStatus.MIXING_NOT_STARTED);
+
+		final ResponseEntity<BallotBoxStatus> actual = mixDecryptController.onlineMixingStatus(ELECTION_EVENT_ID, BALLOT_BOX_ID);
+
+		assertEquals(HttpStatus.OK, actual.getStatusCode());
+		assertEquals(BallotBoxStatus.MIXING, actual.getBody());
+	}
+
+	@Test
+	void onlineMixingStatusMixingErrorHappyPath() {
+		when(ballotBoxService.getBallotBoxStatus(BALLOT_BOX_ID)).thenReturn(BallotBoxStatus.MIXING_ERROR);
+		when(mixDecryptOnlineService.getOnlineStatus(ELECTION_EVENT_ID, BALLOT_BOX_ID)).thenReturn(BallotBoxStatus.MIXING_ERROR);
+		when(ballotBoxService.updateBallotBoxStatus(BALLOT_BOX_ID, BallotBoxStatus.MIXING_ERROR)).thenReturn(BallotBoxStatus.MIXING_ERROR);
+
+		final ResponseEntity<BallotBoxStatus> actual = mixDecryptController.onlineMixingStatus(ELECTION_EVENT_ID, BALLOT_BOX_ID);
+
+		assertEquals(HttpStatus.OK, actual.getStatusCode());
+		assertEquals(BallotBoxStatus.MIXING_ERROR, actual.getBody());
+	}
+
+	@Test
+	void onlineMixingStatusMixedHappyPath() {
+		when(ballotBoxService.getBallotBoxStatus(BALLOT_BOX_ID)).thenReturn(BallotBoxStatus.MIXED);
+
+		final ResponseEntity<BallotBoxStatus> actual = mixDecryptController.onlineMixingStatus(ELECTION_EVENT_ID, BALLOT_BOX_ID);
+
+		assertEquals(HttpStatus.OK, actual.getStatusCode());
+		assertEquals(BallotBoxStatus.MIXED, actual.getBody());
+	}
+
+	@Test
+	void invalidParametersDownloadMixedOnlineBallotsThrows() {
+		assertAll(
+				() -> assertThrows(NullPointerException.class, () -> mixDecryptController.downloadMixedOnlineBallots(null, BALLOT_BOX_ID)),
+				() -> assertThrows(NullPointerException.class, () -> mixDecryptController.downloadMixedOnlineBallots(ELECTION_EVENT_ID, null)),
+				() -> assertThrows(FailedValidationException.class,
+						() -> mixDecryptController.downloadMixedOnlineBallots("not UUID", BALLOT_BOX_ID)),
+				() -> assertThrows(FailedValidationException.class,
+						() -> mixDecryptController.downloadMixedOnlineBallots(ELECTION_EVENT_ID, "not UUID"))
+		);
+	}
+
+	@Test
+	void downloadMixedOnlineBallotsHappyPath() {
+		final ResponseEntity<Void> actual = mixDecryptController.downloadMixedOnlineBallots(ELECTION_EVENT_ID, BALLOT_BOX_ID);
+
+		assertEquals(HttpStatus.OK, actual.getStatusCode());
+	}
+}

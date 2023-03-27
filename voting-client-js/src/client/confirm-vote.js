@@ -5,135 +5,109 @@
 /* global OV */
 
 const createConfirmMessageAlgorithm = require("../algorithm/create-confirm-message");
-const config = require("./config");
 const {validateUUID} = require("../validations/validations");
+const {serializeGroupElement} = require("../model/primitives-serializer");
 
 module.exports = (function () {
-	'use strict';
+  'use strict';
 
-	const XMLHttpRequest = XMLHttpRequest || require('xhr2');
-	const Q = require('q');
-	const config = require('./config.js');
-	const session = require('./session.js');
-	const codec = require('cryptolib-js/src/codec');
+  const XMLHttpRequest = XMLHttpRequest || require('xhr2');
+  const Q = require('q');
+  const config = require('./config.js');
+  const session = require('./session.js');
 
-	const createConfirmRequest = function (ballotCastingKey) {
+  const jsonparse = function (x) {
+    try {
+      return JSON.parse(x);
+    } catch (ignore) {
+      return {};
+    }
+  };
 
-		// generate confirmation key
-		const primitivesParams = session('primitivesParams');
+  const createConfirmRequest = function (ballotCastingKey) {
 
-		const confirmationKey = createConfirmMessageAlgorithm.createConfirmMessage(
-			{
-				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: validateUUID(config('electionEventId')),
-				characterLengthOfTheBallotCastingKey: 9
-			},
-			ballotCastingKey,
-			session('verificationCardSecretKey')
-		);
+    // generate confirmation key
+    const primitivesParams = session('primitivesParams');
 
-		// encode the confirmation key in base 64
-		const encodedConfirmationKey = codec.base64Encode(confirmationKey.value.toString());
+    const confirmationKey = createConfirmMessageAlgorithm.createConfirmMessage(
+      {
+        encryptionGroup: primitivesParams.encryptionGroup,
+        electionEventId: validateUUID(session('voterAuthenticationData').electionEventId),
+        characterLengthOfTheBallotCastingKey: 9
+      },
+      ballotCastingKey,
+      session('verificationCardSecretKey')
+    );
 
-		// prepare and return request
+    const serializedConfirmationKey = serializeGroupElement(confirmationKey);
 
-		return {
-			credentialId: session('credentials').credentialId,
-			confirmationMessage: {
-				confirmationKey: encodedConfirmationKey,
-			}
-		};
-	};
+    // prepare and return request
 
-	const JSONparse = function (response) {
-		let ret;
-		try {
-			ret = JSON.parse(response);
-		} catch (ignore) {
-			ret = {
-				error: response,
-			};
-		}
-		return ret;
-	};
+    return {
+      contextIds: {
+        electionEventId: session('voterAuthenticationData').electionEventId,
+        verificationCardSetId: session('voterAuthenticationData').verificationCardSetId,
+        verificationCardId: session('voterAuthenticationData').verificationCardId
+      },
+      element: serializedConfirmationKey
+    }
+  };
 
-	const processConfirmResponse = function (confirmResponse) {
-		return OV.parseCastResponse(
-			confirmResponse,
-			session('votingCardId'),
-			config('electionEventId'),
-			session('verificationCardId'),
-		);
-	};
+  const processConfirm = function (deferred, response) {
+    try {
+      deferred.resolve(response);
+    } catch (e) {
+      deferred.reject(e.message);
+    }
+  };
 
-	// generate the confirmation request and send it to the voting server
+  // generate the confirmation request and send it to the voting server
 
-	const confirmVote = function (ballotCastingKey) {
-		const deferred = Q.defer();
+  const confirmVote = function (ballotCastingKey) {
+    const deferred = Q.defer();
 
-		const reqData = createConfirmRequest(ballotCastingKey);
+    const confirmRequestData = createConfirmRequest(ballotCastingKey);
 
-		// send confirmation
+    // send confirmation
 
-		const endpoint = config('endpoints.confirmations')
-			.replace('{tenantId}', config('tenantId'))
-			.replace('{electionEventId}', config('electionEventId'))
-			.replace('{votingCardId}', session('votingCardId'));
+    const endpoint = config('endpoints.confirmations')
+      .replace('{electionEventId}', session('voterAuthenticationData').electionEventId)
+      .replace('{verificationCardSetId}', session('voterAuthenticationData').verificationCardSetId)
+      .replace('{credentialId}', session('voterAuthenticationData').credentialId)
+      .replace('{verificationCardId}', session('voterAuthenticationData').verificationCardId);
 
-		const xhr = new XMLHttpRequest();
-		xhr.open('POST', config('host') + endpoint);
-		xhr.onreadystatechange = function () {
-			let response;
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', config('host') + endpoint);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          processConfirm(deferred, JSON.parse(this.responseText));
+        } else {
+          let response = jsonparse(this.responseText);
+          if (!response || typeof response !== 'object') {
+            response = {};
+          }
+          response.httpStatus = xhr.status;
+          response.httpStatusText = xhr.statusText;
+          deferred.reject(response);
+        }
+      }
+    };
+    xhr.onerror = function () {
+      try {
+        deferred.reject(xhr.status);
+      } catch (e) {
+        //This block is intentionally left blank
+      }
+    };
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
+    xhr.send(JSON.stringify(confirmRequestData));
 
-			if (xhr.readyState === 4) {
-				if (xhr.status === 200) {
-					response = JSONparse(this.responseText);
-					if (response.valid) {
-						let result;
-						try {
-							result = processConfirmResponse(response);
-							deferred.resolve(result);
-						} catch (e) {
-							deferred.reject(e.message);
-						}
-					} else {
-						if (response.validationError) {
-							deferred.reject(response);
-						} else {
-							deferred.reject('invalid vote');
-						}
-					}
-				} else {
-					const resp = this.responseText ? JSONparse(this.responseText) : null;
-					if (resp && resp.validationError) {
-						deferred.reject(resp);
-					} else {
-						deferred.reject(xhr.status);
-					}
-				}
-			}
-		};
-		xhr.onerror = function () {
-			try {
-				deferred.reject(xhr.status);
-			} catch (e) {
-				//This block is intentionally left blank
-			}
-		};
-		xhr.setRequestHeader('Accept', 'application/json');
-		xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
-		xhr.setRequestHeader(
-			'authenticationToken',
-			JSON.stringify(session('authenticationToken')),
-		);
-		xhr.send(JSON.stringify(reqData));
+    return deferred.promise;
+  };
 
-		return deferred.promise;
-	};
-
-	return {
-		confirmVote: confirmVote,
-		createConfirmRequest: createConfirmRequest,
-		processConfirmResponse: processConfirmResponse,
-	};
+  return {
+    confirmVote: confirmVote
+  };
 })();

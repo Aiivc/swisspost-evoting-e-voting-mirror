@@ -1,16 +1,15 @@
 {
 	"authenticationToken": {
 		"id": "jV48uVRaU9Gf2ODIHG1hlrxy",
-		"voterInformation": {
-			"tenantId": "100",
+		"voterAuthenticationData": {
 			"electionEventId": "90a9e3bedc784c12bbf72de20727642a",
-			"votingCardId": "b9c3efd0775a8eb6f351a67de735b8c3",
-			"ballotId": "d2e98de689f24d5db7ebff49931a698c",
-			"credentialId": "90f3d5f1ac6d193db69d0bbc27fd9e24",
-			"verificationCardId": "166c6d3aec981e9553f36b282b6be750",
-			"ballotBoxId": "5362768ffbe1494b9880ccf9022d2b70",
+			"verificationCardSetId": "9cd5d7240483400a94457368067d2b50",
 			"votingCardSetId": "890ceaade026489aa0a0ce1edb17d929",
-			"verificationCardSetId": "9cd5d7240483400a94457368067d2b50"
+			"ballotBoxId": "5362768ffbe1494b9880ccf9022d2b70",
+			"ballotId": "d2e98de689f24d5db7ebff49931a698c",
+			"verificationCardId": "166c6d3aec981e9553f36b282b6be750",
+			"votingCardId": "b9c3efd0775a8eb6f351a67de735b8c3",
+			"credentialId": "90f3d5f1ac6d193db69d0bbc27fd9e24"
 		},
 		"timestamp": "1665388657624",
 		"signature": "YUXcVG7EFs2HReYqJ287zrFoRTm7hiFf10X3gWGJcEzw18jAKzZgFAmGYkZ3kcKWNHQeEE5EfEIFqYwemSRsWBftPE2sDi4L2q2WDQ9P500VV8TxpkisI168CZMfNpEsWDp+i33GzhugtWxDhO7QUElTcsN+QKdYFr06Q16HbSRlprGb1vFf6xE9tD3LnHH1scpL5l3wGvK3tc7BiqKRiTrgKbETv1t9TuhWz52Tt3XrKA7/2MdggVo0SeyLJ8sR0xBM7PsTLRsp6GO4rFAxFy9ftl3vCkM1frsOszuB/OEBq2g4fFctaoVpafINgXWXTAa4VC8xftjT9dTJBjJsiA/DqhdyTMf/xK76INZoyZwsXLIF2pgvWp0UjyMtagsoGHWJPrVR6hza4eC3r3mHWX5i1OJFOZmyJBe9cf+fOkbNUFkX7FhnLAq2KaokfQlEz/RUvkYTbGlxyTmmOjY+tJQ2Cbv6xCUjvee8ZkKHEvISST2xu9SZk1Vym53n3CsF"

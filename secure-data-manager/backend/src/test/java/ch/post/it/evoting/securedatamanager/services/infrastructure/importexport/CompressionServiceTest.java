@@ -17,7 +17,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 class CompressionServiceTest {
 
@@ -35,7 +34,6 @@ class CompressionServiceTest {
 	void zipAndUnzip() throws IOException {
 
 		// given
-		final char[] password = "test".toCharArray();
 		final Path inputDirectory = testDirectory.resolve("input");
 		final Path outputDirectory = testDirectory.resolve("output");
 		final Path inputDirectoryCopy = testDirectory.resolve("inputCopy");
@@ -53,11 +51,11 @@ class CompressionServiceTest {
 		copyFolder(inputDirectory, inputDirectoryCopy);
 
 		// when
-		final StreamingResponseBody streamingResponseBody = compressionService.zipDirectory(inputDirectory, password);
 		final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-		streamingResponseBody.writeTo(byteArrayOutputStream);
+		compressionService.zipDirectory(byteArrayOutputStream, inputDirectory);
+
 		final InputStream targetStream = new ByteArrayInputStream(byteArrayOutputStream.toByteArray());
-		compressionService.unzipToDirectory(targetStream, password, outputDirectory);
+		compressionService.unzipToDirectory(targetStream, outputDirectory);
 
 		// then
 		assertDirectoryContent(outputDirectory, inputDirectoryCopy);

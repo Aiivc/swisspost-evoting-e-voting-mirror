@@ -10,7 +10,7 @@ import java.util.List;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
+import ch.post.it.evoting.securedatamanager.BoardPasswordValidation;
 
 /**
  * Contains the inputs of the MixDecOffline algorithm.
@@ -24,6 +24,6 @@ public record MixDecOfflineInput(GroupVector<ElGamalMultiRecipientCiphertext, Gq
 		checkNotNull(partiallyDecryptedVotes);
 		checkNotNull(electoralBoardMembersPasswords);
 
-		electoralBoardMembersPasswords.forEach(ElectoralBoardPasswordValidation::validate);
+		electoralBoardMembersPasswords.forEach(BoardPasswordValidation::validate);
 	}
 }

@@ -137,7 +137,7 @@ class VerifyVotingClientProofsContextTest {
 		@Test
 		@DisplayName("electionEventId is invalid UUID")
 		void invalidElectionEventIdTest() {
-			final String invalidElectionEventId = electionEventId.toUpperCase();
+			final String invalidElectionEventId = electionEventId + "X";
 
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
@@ -149,7 +149,7 @@ class VerifyVotingClientProofsContextTest {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
 							invalidElectionEventId);
 
 			assertEquals(expectedMessage, ex.getMessage());

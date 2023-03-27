@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration;
 
@@ -8,10 +8,8 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -27,26 +25,25 @@ import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import javax.json.JsonString;
 
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.output.FileWriterWithEncoding;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.CantonConfigConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.model.EntityRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -55,132 +52,119 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.administrati
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballottext.BallotTextRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
-import okhttp3.ResponseBody;
-import retrofit2.Response;
-
 /**
- * Implementation of operations with election event.
+ * Saves the election configuration information to the corresponding repositories.
  */
 @Repository
+@ConditionalOnProperty("role.isSetup")
 public class PreconfigurationRepository {
-
-	private static final String EMPTY_SIGNATURE = "";
-
-	private static final String INPUT_DATE_FORMAT = "dd/MM/yyyy HH:mm";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreconfigurationRepository.class);
 
+	private static final String EMPTY_SIGNATURE = "";
+	private static final String INPUT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssXXX";
 	private static final String ERROR_SAVING_DUPLICATED = "Error saving entity: {0}. It is duplicated.";
 
-	private static final String ERROR_DOWNLOADING_DATA = "Error downloading data from administrator portal. Status code: {0}.";
+	private final ElectionEventRepository electionEventRepository;
+	private final BallotBoxRepository ballotBoxRepository;
+	private final BallotRepository ballotRepository;
+	private final BallotTextRepository ballotTextRepository;
+	private final VotingCardSetRepository votingCardSetRepository;
+	private final ElectoralAuthorityRepository electoralAuthorityRepository;
+	private final AdministrationAuthorityRepository administrationAuthorityRepository;
+	private final ObjectReader jsonReader;
+	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
+	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
+	private final ObjectMapper objectMapper;
+	private final PathResolver pathResolver;
 
 	@Autowired
-	private ElectionEventRepository electionEventRepository;
-
-	@Autowired
-	private BallotBoxRepository ballotBoxRepository;
-
-	@Autowired
-	private BallotRepository ballotRepository;
-
-	@Autowired
-	private BallotTextRepository ballotTextRepository;
-
-	@Autowired
-	private VotingCardSetRepository votingCardSetRepository;
-
-	@Autowired
-	private ElectoralAuthorityRepository electoralAuthorityRepository;
-
-	@Autowired
-	private EncryptionParametersPayloadService encryptionParametersPayloadService;
-
-	@Autowired
-	private AdministrationAuthorityRepository administrationAuthorityRepository;
-
-	@Autowired
-	private AdminPortalClient adminPortalClient;
-
-	@Autowired
-	private PathResolver pathResolver;
-
-	@Autowired
-	private ObjectMapper objectMapper;
-
-	@Autowired
-	private ObjectReader jsonReader;
-
-	@Value("${tenantID}")
-	private String tenantId;
-
-	@Value("${admin.portal.enabled}")
-	private boolean isAdminPortalEnabled;
-
-	@Value("${encryption.parameters.payload.location}")
-	private String encryptedParameterLocation;
-
-	/**
-	 * Download configuration data from administration portal and save it on a json file.
-	 *
-	 * @param filename the name of the file where the data is stored.
-	 * @return True if the preconfigurations are successfully downloaded. Otherwise, false.
-	 * @throws IOException if there are any problem writing the configuration file.
-	 */
-	public boolean download(final String filename) throws IOException {
-
-		checkState(isAdminPortalEnabled, "The admin-portal connection is not enabled.");
-
-		final Response<ResponseBody> response;
-		try {
-			response = adminPortalClient.export(tenantId).execute();
-		} catch (final IOException e) {
-			LOGGER.error("Failed to communicate with admin portal.", e);
-			throw new IOException("Failed to communicate with admin portal.");
-		}
-
-		if (!response.isSuccessful()) {
-			final String errMsg = MessageFormat.format(ERROR_DOWNLOADING_DATA, response.code());
-			LOGGER.error(errMsg);
-			throw new IOException(errMsg);
-		}
-
-		final int status = response.code();
-		final boolean result = status == javax.ws.rs.core.Response.Status.OK.getStatusCode();
-		LOGGER.info("Connected to the Admin Portal: {}", result);
-
-		// Extract the Admin portal configuration
-		final String originalConfigurationContestsJson = new String(response.body().bytes(), StandardCharsets.UTF_8);
-
-		// Filter valid election events and store related files.
-		LOGGER.info("Filter election events and store related files");
-		final String filteredConfigurationContestsJson = filterElectionEventsAndStoreFiles(originalConfigurationContestsJson);
-
-		// Save the configuration to a file
-		LOGGER.info("Store configuration to file {}", filename);
-		saveJson(filename, filteredConfigurationContestsJson);
-
-		LOGGER.info("Admin Portal configuration successfully downloaded and saved into {}", filename);
-		return result;
+	public PreconfigurationRepository(final ElectionEventRepository electionEventRepository,
+			final BallotBoxRepository ballotBoxRepository,
+			final BallotRepository ballotRepository,
+			final BallotTextRepository ballotTextRepository,
+			final VotingCardSetRepository votingCardSetRepository,
+			final ElectoralAuthorityRepository electoralAuthorityRepository,
+			final AdministrationAuthorityRepository administrationAuthorityRepository,
+			final ObjectReader jsonReader,
+			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository,
+			final EncryptionParametersPayloadService encryptionParametersPayloadService,
+			final ObjectMapper objectMapper,
+			final PathResolver pathResolver) {
+		this.electionEventRepository = electionEventRepository;
+		this.ballotBoxRepository = ballotBoxRepository;
+		this.ballotRepository = ballotRepository;
+		this.ballotTextRepository = ballotTextRepository;
+		this.votingCardSetRepository = votingCardSetRepository;
+		this.electoralAuthorityRepository = electoralAuthorityRepository;
+		this.administrationAuthorityRepository = administrationAuthorityRepository;
+		this.jsonReader = jsonReader;
+		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
+		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
+		this.objectMapper = objectMapper;
+		this.pathResolver = pathResolver;
 	}
 
 	/**
-	 * Reads a json of configuration from a file and save the data related with each contests.
+	 * Creates the elections_config using the configuration-anonymized and saves it. Saves the customer input files: configuration-anonymized and
+	 * encryptionParameters.
 	 *
-	 * @param filename the name of the file.
+	 * @return the generated election event id.
+	 */
+	public String createElectionsConfig() throws IOException {
+		LOGGER.debug("Creating the elections_config...");
+
+		// Get input files (configuration-anonymized.xml and encryptionParameters.json)
+		final Configuration configuration = cantonConfigConfigFileRepository.loadPreconfiguration()
+				.orElseThrow(() -> new IllegalArgumentException(
+						"A configuration-anonymized.xml file in sdm/input is needed for the election event pre-configuration."));
+		checkState(configuration.getHeader().getVoterTotal().intValue() == configuration.getRegister().getVoter().size(),
+				"The counted number of voters in the configuration-anonymized does not equal the voter total.");
+
+		final EncryptionParametersPayload encryptionParametersPayload = encryptionParametersPayloadService.loadPreconfiguration();
+
+		// Create and save elections_config
+		final ObjectNode electionsConfig = ElectionsConfigFactory.createElectionsConfig(configuration);
+		final Path electionsConfigPath = pathResolver.resolveSdmConfigPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
+		try {
+			final byte[] electionsConfigBytes = objectMapper.writeValueAsBytes(electionsConfig);
+			Files.write(electionsConfigPath, electionsConfigBytes);
+			LOGGER.info("Successfully persisted the elections_config. [path: {}]", electionsConfigPath);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to serialize elections_config.", e);
+		}
+
+		// Copy the input files to sdm/{ee}/CUSTOMER/input
+		final String electionEventId = electionsConfig.get(JsonConstants.ELECTION_EVENTS).get(0).get(JsonConstants.ID).asText();
+		cantonConfigConfigFileRepository.save(electionEventId, configuration);
+		encryptionParametersPayloadService.save(electionEventId, encryptionParametersPayload);
+
+		// Rename the input files to {ee}-configuration-anonymized and {ee}-encryptionParameters
+		cantonConfigConfigFileRepository.renameConfigurationFile(electionEventId);
+		encryptionParametersPayloadService.renameEncryptionParametersFile(electionEventId);
+
+		LOGGER.info("Election pre-configuration completed.");
+
+		return electionEventId;
+	}
+
+	/**
+	 * Reads a json of configuration and saves the data related with each contests.
+	 *
 	 * @return The ids of the created election events.
 	 * @throws IOException if there are any problem during json parsing.
 	 */
-	public String readFromFileAndSave(final String filename) throws IOException {
+	public String readFromFileAndSave() throws IOException {
 		// result
 		final JsonObjectBuilder jsonBuilderResult = Json.createObjectBuilder();
 
 		// load json from file
-		try (final InputStream is = Files.newInputStream(Paths.get(filename))) {
+		final Path electionsConfigPath = pathResolver.resolveSdmConfigPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
+		try (final InputStream is = Files.newInputStream(electionsConfigPath)) {
 
 			final JsonNode rootNode = jsonReader.readTree(is);
 
@@ -441,100 +425,6 @@ public class PreconfigurationRepository {
 	private void updateElectoralAuthorities(final List<JsonString> ids) {
 		final List<String> list = ids.stream().map(JsonString::getString).toList();
 		electoralAuthorityRepository.updateRelatedBallotBox(list);
-	}
-
-	/**
-	 * Filters the valid election events and stores the files related to each election event.
-	 * <p>
-	 * Only the election events for which the corresponding local configuration exists in the Secure Data Manager integration output directory are
-	 * valid.
-	 * <br>The files related to each election event are:
-	 * <ul>
-	 *     <li>the input/output integration files</li>
-	 * </ul>
-	 *
-	 * @return The filtered configuration contest json
-	 */
-	private String filterElectionEventsAndStoreFiles(final String configurationContestsJson) throws IOException {
-		final ObjectMapper mapper = new ObjectMapper();
-		final ObjectNode rootNode = (ObjectNode) mapper.readTree(configurationContestsJson);
-		final JsonNode electionEvents = rootNode.path(JsonConstants.ELECTION_EVENTS);
-		if (!electionEvents.isMissingNode()) {
-			final ArrayNode filteredElectionEvents = mapper.createArrayNode();
-			for (final JsonNode electionEvent : electionEvents) {
-
-				final String electionEventAlias = electionEvent.get(JsonConstants.ALIAS).asText();
-				final Path sourceIntegrationOutputPath = pathResolver.resolveIntegrationOutputPath(electionEventAlias);
-
-				// Filter valid election event on its integration output directory
-				if (Files.exists(sourceIntegrationOutputPath)) {
-
-					// Add the valid election event to the filtered array
-					filteredElectionEvents.add(electionEvent);
-
-					final String electionEventId = electionEvent.get(JsonConstants.ID).asText();
-					final Path electionEventOutputFolder = pathResolver.resolveOutputPath(electionEventId);
-
-					// Integration files copy
-					copyIntegrationElectionEventOutputFiles(sourceIntegrationOutputPath, electionEventOutputFolder);
-					LOGGER.info("Integration output files copied for election event: {}", electionEventId);
-
-					final Path electionEventInputFolder = pathResolver.resolveInputPath(electionEventId);
-
-					copyConfigurationAnonymizedFiles(electionEventAlias, electionEventInputFolder);
-					copyEncryptionParametersPayloadFile(electionEventId);
-				}
-			}
-			// Replace election events array with the filtered one
-			rootNode.replace(JsonConstants.ELECTION_EVENTS, filteredElectionEvents);
-		}
-
-		// Return the json string of the configuration contest
-		return mapper.writeValueAsString(rootNode);
-	}
-
-	private void copyIntegrationElectionEventOutputFiles(final Path sourcePath, final Path destinationPath) throws IOException {
-		FileUtils.copyDirectory(sourcePath.toFile(), destinationPath.toFile());
-	}
-
-	private void copyConfigurationAnonymizedFiles(final String electionEventAlias, final Path destinationPath) throws IOException {
-		final Path sourcePath = pathResolver.resolveIntegrationInputPath(electionEventAlias);
-
-		final Path configurationFile = destinationPath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
-		if (!Files.exists(configurationFile)) {
-			Files.copy(sourcePath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED), configurationFile);
-		}
-		LOGGER.info("Configuration anonymized file copied");
-	}
-
-	private void copyEncryptionParametersPayloadFile(final String electionEventId) {
-		final Path encryptionParametersPayloadPath =
-				Path.of(this.encryptedParameterLocation, Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON);
-
-		final EncryptionParametersPayload encryptionParametersPayload;
-		try {
-			final byte[] payloadBytes = Files.readAllBytes(encryptionParametersPayloadPath);
-			encryptionParametersPayload = objectMapper.readValue(payloadBytes, EncryptionParametersPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to load/deserialize EncryptionParametersPayload. [path: %s]",
-					encryptionParametersPayloadPath), e);
-		}
-
-		encryptionParametersPayloadService.save(electionEventId, encryptionParametersPayload);
-		LOGGER.info("Encryption parameters payload file copied");
-	}
-
-	/**
-	 * Saves json in to a file.
-	 *
-	 * @param filename name of the file to store data.
-	 * @param json     the json to be stored.
-	 * @throws IOException if something fails when json is saving.
-	 */
-	private void saveJson(final String filename, final String json) throws IOException {
-		try (final FileWriterWithEncoding fw = new FileWriterWithEncoding(filename, StandardCharsets.UTF_8)) {
-			fw.write(json);
-		}
 	}
 
 }

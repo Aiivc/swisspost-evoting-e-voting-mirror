@@ -12,15 +12,7 @@ java -cp /data/appl/libs/h2*.jar org.h2.tools.RunScript -url "$database_url/~/h2
 echo "Creating schemas"
 # Declare an array of string with type
 declare -a StringArray=(
-                        "ADMIN_PORTAL"
-                        "AUTHENTICATION"
-                        "CERTIFICATE_REGISTRY"
-                        "ELECTION_INFORMATION"
-                        "EXTENDED_AUTHENTICATION"
-                        "MESSAGE_BROKER_ORCHESTRATOR"
-                        "VOTE_VERIFICATION"
-                        "VOTER_MATERIAL"
-                        "VOTING_WORKFLOW"
+                        "VOTING_SERVER"
                         "CONTROL_COMPONENT"
                         )
 for schema in ${StringArray[@]}; do

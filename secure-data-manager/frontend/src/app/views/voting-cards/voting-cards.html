@@ -10,7 +10,7 @@
                  ng-attr-title="{{getSelectVCSText()}}"
                  ng-click="precomputeVotingCardSets()"
                  ng-disabled="isThereNoVCSSelected()"
-                 ng-if="vcPrecomputationEnabled() && tableFilter === 'LOCKED'">
+                 ng-if="tableFilter === 'LOCKED'">
         <md-icon aria-label="{{'Precompute' | translate}}" md-svg-src="assets/icons/ic_menu_24px.svg"></md-icon>
         <span class="hide-xs" translate>Precompute</span>
       </md-button>
@@ -19,9 +19,18 @@
                  id="compute" ng-attr-title="{{getSelectVCSText()}}"
                  ng-click="computeVotingCardSet()"
                  ng-disabled="isThereNoVCSSelected()"
-                 ng-if="vcComputationEnabled() && tableFilter === 'PRECOMPUTED'">
+                 ng-if="tableFilter === 'PRECOMPUTED'">
         <md-icon aria-label="{{'Compute' | translate}}" md-svg-src="assets/icons/ic_list_24px.svg"></md-icon>
         <span class="hide-xs" translate>Compute</span>
+      </md-button>
+      <md-button aria-label="{{'Update computing status' | translate}}"
+                 class="md-primary md-raised"
+                 id="updateComputingStatus"
+                 ng-click="updateComputingStatus()"
+                 ng-disabled="isThereNoVCSComputing()"
+                 ng-if="tableFilter === 'COMPUTING'">
+        <md-icon aria-label="{{'Update computing status' | translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg"></md-icon>
+        <span class="hide-xs" translate>Update computing status</span>
       </md-button>
       <md-button aria-label="{{'Download' | translate}}"
                  class="md-primary md-raised"
@@ -29,7 +38,7 @@
                  ng-attr-title="{{getSelectVCSText()}}"
                  ng-click="downloadVotingCardSet()"
                  ng-disabled="isThereNoVCSSelected()"
-                 ng-if="vcDownloadEnabled() && tableFilter === 'COMPUTED'">
+                 ng-if="tableFilter === 'COMPUTED'">
         <md-icon aria-label="{{'Download' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
         <span class="hide-xs" translate>Download</span>
       </md-button>
@@ -56,7 +65,7 @@
                  class="md-primary md-raised"
                  id="sign"
                  ng-attr-title="{{getSelectVCSText()}}"
-                 ng-click="sign()"
+                 ng-click="signVotingCardSets()"
                  ng-disabled="isThereNoVCSSelected()"
                  ng-if="tableFilter === 'GENERATED'">
         <md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
@@ -83,7 +92,7 @@
       <td class="table-batchselector">
         <md-checkbox aria-label="{{'Checkbox' | translate}}" class="md-datatable-theme md-primary" data-ng-model="selectAll"
                      ng-change="onSelectAll(selectAll)" ng-disabled="filteredRows.length === 0"
-                     ng-hide="tableFilter === 'GENERATING' || tableFilter === 'SIGNED'"></md-checkbox>
+                     ng-hide="tableFilter === 'COMPUTING' || tableFilter === 'GENERATING' || tableFilter === 'SIGNED'"></md-checkbox>
       </td>
       <th class="grow-2" scope="col">
         <span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
@@ -110,7 +119,7 @@
       <td class="table-batchselector">
         <md-checkbox aria-label="{{'Checkbox' | translate}}" class="md-datatable-theme md-primary" data-ng-model="votingCardSet.selected"
                      id="check_{{votingCardSet.id}}" ng-change="updateSelectAll(votingCardSet.selected)"
-                     ng-hide="tableFilter === 'GENERATING' || tableFilter === 'SIGNED'"></md-checkbox>
+                     ng-hide="tableFilter === 'COMPUTING' || tableFilter === 'GENERATING' || tableFilter === 'SIGNED'"></md-checkbox>
       </td>
       <td class="grow-2">{{votingCardSet.defaultTitle}}</td>
       <td>{{votingCardSet.alias}}</td>
@@ -119,7 +128,7 @@
       <td>
         <span ng-if="votingCardSet.status=='LOCKED'" translate>To pre-compute</span>
         <span ng-if="votingCardSet.status=='PRECOMPUTED'" translate>To compute</span>
-        <span ng-if="votingCardSet.status=='COMPUTING'" translate>Computing</span>
+        <span ng-if="votingCardSet.status=='COMPUTING'" translate>To update</span>
         <span ng-if="votingCardSet.status=='COMPUTED'" translate>To download</span>
         <span ng-if="votingCardSet.status=='VCS_DOWNLOADED'" translate>To generate</span>
         <span ng-if="votingCardSet.status=='GENERATING'" translate>To update</span>

@@ -6,8 +6,8 @@
                        class="md-primary md-raised"
                        id="constitute"
                        ng-attr-title="{{checkSelectedText()}}"
-                       ng-click="constituteAdminboard()"
-                       ng-disabled="checkSelected()"
+                       ng-click="constituteAdminBoard()"
+                       ng-disabled="!isAdminBoardSelected()"
                        ng-if="isConstituteVisible()">
                 <md-icon aria-label="{{'Constitute' | translate}}" md-svg-src="assets/icons/ic_person_24px.svg"></md-icon>
                 <span class="hide-xs" translate>Constitute</span>
@@ -37,17 +37,17 @@
         </tr>
         </thead>
         <tbody>
-        <tr data-ng-repeat="administrationBoard in administrationBoards">
+        <tr data-ng-repeat="administrationBoard in administrationBoardsList">
             <td class="table-batchselector">
                 <md-checkbox aria-label="Checkbox_{{administrationBoard.id}}"
                              class="md-datatable-theme md-primary"
                              id="check_{{administrationBoard.id}}"
-                             ng-change="uniqueChoice(administrationBoards,administrationBoard)"
+                             ng-change="uniqueSelection(administrationBoardsList, administrationBoard)"
                              ng-model="administrationBoard.selected">
                 </md-checkbox>
             </td>
             <td class="grow-2">
-                <md-button class="link" data-ng-click="showMembers(administrationBoard.id, $event)">
+                <md-button class="link" data-ng-click="showMembers(administrationBoard, $event)">
                     {{administrationBoard.defaultTitle}}
                 </md-button>
             </td>

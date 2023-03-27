@@ -1,16 +1,24 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
 
 /**
@@ -62,6 +70,33 @@ public class VoterReturnCodesPayloadService {
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Requested voter return codes payload is not present. [electionEventId: %s, votingCardSetId: %s]",
 								electionEventId, votingCardSetId)));
+	}
+
+	/**
+	 * Loads all the voter return codes payloads for the given {@code electionEventId} and collects them as a map by verification card id.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the voter return codes map for this {@code electionEventId}.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the event id is not a valid UUID.
+	 */
+	@Cacheable("VoterReturnCodesMap")
+	public Map<String, VoterReturnCodes> loadVoterReturnCodesMap(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final List<VoterReturnCodesPayload> voterReturnCodesPayloads = voterReturnCodesPayloadFileRepository.findAllByElectionEventId(
+				electionEventId);
+		checkState(!voterReturnCodesPayloads.isEmpty(), "Requested voter return codes payload is not present. [electionEventId: %s]",
+				electionEventId);
+
+		final Map<String, VoterReturnCodes> voterReturnCodesMap = voterReturnCodesPayloads.stream()
+				.map(VoterReturnCodesPayload::voterReturnCodes)
+				.flatMap(List::stream)
+				.collect(Collectors.toMap(VoterReturnCodes::verificationCardId, Function.identity()));
+
+		LOGGER.info("Loaded all voter return codes payloads. [electionEventId: {}]", electionEventId);
+
+		return voterReturnCodesMap;
 	}
 
 }

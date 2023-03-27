@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.NULL_ELECTION_EVENT_ID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,8 +25,7 @@ public class SetupComponentCMTablePayloadUploadService {
 
 	public SetupComponentCMTablePayloadUploadService(
 			final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService,
-			final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository
-	) {
+			final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository) {
 		this.setupComponentCMTablePayloadService = setupComponentCMTablePayloadService;
 		this.setupComponentCMTablePayloadUploadRepository = setupComponentCMTablePayloadUploadRepository;
 	}
@@ -35,19 +33,15 @@ public class SetupComponentCMTablePayloadUploadService {
 	/**
 	 * Uploads the available return codes mapping tables to the voter portal.
 	 *
-	 * @param electionEventId, the election event id. Must be non-null and a valid UUID.
-	 * @throws FailedValidationException if {@code electionEventId} is invalid.
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
-	public void uploadReturnCodesMappingTable(final String electionEventId, final String verificationCardSetId) {
-		if (NULL_ELECTION_EVENT_ID.equals(electionEventId)) {
-			LOGGER.info("No election event available");
-			return;
-		}
-
+	public void upload(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		LOGGER.info("Uploading setup component CMTable payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+		LOGGER.debug("Uploading setup component CMTable payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 
 		final SetupComponentCMTablePayload setupComponentCMTablePayload = setupComponentCMTablePayloadService.load(electionEventId,
@@ -55,7 +49,9 @@ public class SetupComponentCMTablePayloadUploadService {
 
 		setupComponentCMTablePayloadUploadRepository.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId,
 				setupComponentCMTablePayload);
-		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}]", electionEventId);
+
+		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+				verificationCardSetId);
 	}
 
 }

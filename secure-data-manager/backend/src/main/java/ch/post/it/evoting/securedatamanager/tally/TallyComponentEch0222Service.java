@@ -4,17 +4,21 @@
 package ch.post.it.evoting.securedatamanager.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.ech.xmlns.ech_0222._1.Delivery;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.domain.xml.XmlNormalizer;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
+import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
+import ch.post.it.evoting.evotinglibraries.xml.mapper.RawDataDeliveryMapper;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 
 @Service
 @ConditionalOnProperty("role.isTally")
@@ -59,5 +63,29 @@ public class TallyComponentEch0222Service {
 		tallyComponentEch0222FileRepository.save(normalizedDelivery, electionEventId);
 
 		LOGGER.info("Tally component eCH-0222 file successfully generated. [electionEventId: {}]", electionEventId);
+	}
+
+	/**
+	 * Loads the tally component eCH-0222 for the given election event id and validates its signature.
+	 * <p>
+	 * The result of this method is cached.
+	 *
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param contestIdentification the contest identification. Must be non-null and non-blank.
+	 * @return the tally component eCH-0222 as {@link Delivery}.
+	 * @throws NullPointerException      if the election event id or the contest identification is null.
+	 * @throws IllegalArgumentException  if the contest identification is blank.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	@Cacheable("tallyComponentEch0222s")
+	public Delivery load(final String electionEventId, final String contestIdentification) {
+		validateUUID(electionEventId);
+		checkNotNull(contestIdentification);
+		checkArgument(!contestIdentification.isBlank(), "The contest identification cannot be blank.");
+
+		return tallyComponentEch0222FileRepository.load(electionEventId, contestIdentification)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("Could not find the requested tally component eCH-0222 file. [electionEventId: %s, contestIdentification: %s]",
+								electionEventId, contestIdentification)));
 	}
 }

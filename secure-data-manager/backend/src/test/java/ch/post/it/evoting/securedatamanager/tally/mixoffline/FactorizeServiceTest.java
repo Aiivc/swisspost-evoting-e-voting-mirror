@@ -117,7 +117,9 @@ class FactorizeServiceTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> factorizeService.factorize(invalidX, encodingPrimes, psi));
-		assertEquals("The message x could not be factorized using the provided encoding primes.", exception.getMessage());
+		final String expectedMessage = String.format("The message x could not be factorized using the provided encoding primes. [x: %s, encoding primes: %s]",
+				invalidX, encodingPrimes);
+		assertEquals(expectedMessage, exception.getMessage());
 	}
 
 	@Test

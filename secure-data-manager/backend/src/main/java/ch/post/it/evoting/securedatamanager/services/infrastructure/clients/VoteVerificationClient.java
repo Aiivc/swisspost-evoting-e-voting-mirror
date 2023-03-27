@@ -19,7 +19,7 @@ import retrofit2.http.Path;
 
 public interface VoteVerificationClient {
 
-	@POST("api/v1/configuration/electioncontext/electionevent/{electionEventId}")
+	@POST("api/v1/processor/configuration/electioncontext/electionevent/{electionEventId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
 	Call<Void> uploadElectionEventContext(
 			@Path(Constants.ELECTION_EVENT_ID)
@@ -27,7 +27,7 @@ public interface VoteVerificationClient {
 			@Body
 			final ElectionEventContextPayload electionEventContextPayload);
 
-	@POST("api/v1/configuration/setupkeys/electionevent/{electionEventId}")
+	@POST("api/v1/processor/configuration/setupkeys/electionevent/{electionEventId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
 	Call<Void> uploadSetupComponentPublicKeys(
 			@Path(Constants.ELECTION_EVENT_ID)
@@ -35,7 +35,7 @@ public interface VoteVerificationClient {
 			@Body
 			final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload);
 
-	@POST("api/v1/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@POST("api/v1/processor/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
 	Call<ResponseBody> saveReturnCodeMappingTable(
 			@Path(Constants.ELECTION_EVENT_ID)
@@ -45,7 +45,17 @@ public interface VoteVerificationClient {
 			@Body
 			final RequestBody setupComponentCMTablePayload);
 
-	@POST("verificationcarddata/api/v1/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@POST("api/v1/processor/configuration/setupvoting/voterauthenticationdata/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
+	Call<ResponseBody> uploadVoterAuthenticationData(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
+			final String verificationCardSetId,
+			@Body
+			final RequestBody setupComponentVoterAuthenticationDataPayload);
+
+	@POST("api/v1/processor/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
 	Call<ResponseBody> uploadSetupComponentVerificationCardKeystores(
 			@Path(Constants.ELECTION_EVENT_ID)
@@ -54,4 +64,14 @@ public interface VoteVerificationClient {
 			final String verificationCardSetId,
 			@Body
 			final RequestBody setupComponentVerificationCardKeystoresPayload);
+
+	@POST("api/v1/processor/configuration/setupvoting/ballotdata/electionevent/{electionEventId}/ballot/{ballotId}")
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
+	Call<ResponseBody> uploadBallotData(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.BALLOT_ID)
+			final String ballotId,
+			@Body
+			final RequestBody ballotDataPayload);
 }

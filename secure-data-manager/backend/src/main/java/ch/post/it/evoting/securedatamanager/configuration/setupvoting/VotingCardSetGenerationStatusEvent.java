@@ -4,18 +4,15 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 public class VotingCardSetGenerationStatusEvent {
 
 	private final String electionEventId;
 	private final String votingCardSetId;
-	private final GenerationType generationType;
 
-	public VotingCardSetGenerationStatusEvent(final String electionEventId, final String votingCardSetId, final GenerationType generationType) {
+	public VotingCardSetGenerationStatusEvent(final String electionEventId, final String votingCardSetId) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.votingCardSetId = validateUUID(votingCardSetId);
-		this.generationType = checkNotNull(generationType);
 	}
 
 	public String getElectionEventId() {
@@ -26,14 +23,9 @@ public class VotingCardSetGenerationStatusEvent {
 		return votingCardSetId;
 	}
 
-	public GenerationType getType() {
-		return generationType;
-	}
-
 	public static class Builder {
 		private String electionEventId;
 		private String votingCardSetId;
-		private GenerationType generationType;
 
 		public Builder setElectionEventId(final String electionEventId) {
 			this.electionEventId = electionEventId;
@@ -45,13 +37,8 @@ public class VotingCardSetGenerationStatusEvent {
 			return this;
 		}
 
-		public Builder setGenerationType(final GenerationType generationType) {
-			this.generationType = generationType;
-			return this;
-		}
-
 		public VotingCardSetGenerationStatusEvent build() {
-			return new VotingCardSetGenerationStatusEvent(electionEventId, votingCardSetId, generationType);
+			return new VotingCardSetGenerationStatusEvent(electionEventId, votingCardSetId);
 		}
 	}
 }

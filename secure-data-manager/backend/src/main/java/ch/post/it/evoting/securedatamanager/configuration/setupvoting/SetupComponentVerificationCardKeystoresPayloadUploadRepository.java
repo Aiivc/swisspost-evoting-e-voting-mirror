@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
 import java.io.UncheckedIOException;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -17,11 +16,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
+import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
 import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
-import retrofit2.Response;
 
 @Repository
 public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
@@ -66,17 +64,11 @@ public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 							electionEventId, verificationCardSetId), e);
 		}
 
-		final Response<ResponseBody> response;
-		try {
-			response = voteVerificationClient.uploadSetupComponentVerificationCardKeystores(electionEventId, verificationCardSetId, requestBody)
-					.execute();
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
-		}
-
-		checkState(response.isSuccessful(),
-				"Request for uploading setup component verification card keystores payload failed. [electionEventId: %s, verificationCardSetId: %s]",
-				electionEventId, verificationCardSetId);
+		RemoteService.call(voteVerificationClient.uploadSetupComponentVerificationCardKeystores(electionEventId, verificationCardSetId, requestBody))
+				.networkErrorMessage("Failed to communicate with vote verification.")
+				.unsuccessfulResponseErrorMessage("Request for uploading setup component verification card keystores payload failed. "
+								+ "[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId)
+				.execute();
 	}
 
 }

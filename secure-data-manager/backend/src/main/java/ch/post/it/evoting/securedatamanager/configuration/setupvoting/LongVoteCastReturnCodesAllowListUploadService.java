@@ -7,9 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 
 @Service
@@ -40,8 +38,8 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 	}
 
 	/**
-	 * Uploads the setup component LVCC allow list payload corresponding to the given election event id and verification card set id to the
-	 * control components through the message broker orchestrator. If the election event id is empty, the upload is not done.
+	 * Uploads the setup component LVCC allow list payload corresponding to the given election event id and verification card set id to the control
+	 * components through the message broker orchestrator. If the election event id is empty, the upload is not done.
 	 *
 	 * @param electionEventId       the election event id. Must be non-null. If the election event id is not empty, it must be a valid UUID.
 	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
@@ -52,47 +50,27 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 	public void upload(final String electionEventId, final String verificationCardSetId) {
 		checkNotNull(electionEventId);
 		if (StringUtils.isBlank(electionEventId)) {
-			LOGGER.info(
-					"Blank election event id input for setup component LVCC allow list payload upload request. Returning without uploading.");
+			LOGGER.info("Blank election event id input for setup component LVCC allow list payload upload request. Returning without uploading.");
 			return;
 		}
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		LOGGER.info("Uploading setup component LVCC allow list payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+		LOGGER.debug("Uploading setup component LVCC allow list payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 
-		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
-				setupComponentLVCCAllowListPayloadService.load(electionEventId, verificationCardSetId);
+		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload = setupComponentLVCCAllowListPayloadService.load(electionEventId,
+				verificationCardSetId);
 
-		final boolean isUploaded = uploadLongVoteCastReturnCodesAllowListPayload(setupComponentLVCCAllowListPayload);
-
-		checkState(isUploaded,
-				"Request for uploading long vote cast return codes allow list failed. [electionEventId: %s, verificationCardSetId: %s]",
-				electionEventId, verificationCardSetId);
+		RemoteService.call(messageBrokerOrchestratorClient.uploadLongVoteCastReturnCodesAllowList(electionEventId, verificationCardSetId,
+				setupComponentLVCCAllowListPayload))
+				.networkErrorMessage("Failed to connect to orchestrator")
+				.unsuccessfulResponseErrorMessage("Request for uploading long vote cast return codes allow list failed. [electionEventId: %s, verificationCardSetId: %s]",
+						electionEventId, verificationCardSetId)
+				.execute();
 
 		LOGGER.info("Successfully uploaded setup component LVCC allow list payload. [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, verificationCardSetId);
 	}
-
-	private boolean uploadLongVoteCastReturnCodesAllowListPayload(
-			final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
-
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
-
-		final String electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();
-		final String verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
-
-		final retrofit2.Response<Void> response;
-		try {
-			response = messageBrokerOrchestratorClient.uploadLongVoteCastReturnCodesAllowList(electionEventId, verificationCardSetId,
-					setupComponentLVCCAllowListPayload).execute();
-		} catch (IOException e) {
-			throw new UncheckedIOException("Failed to communicate with message broker orchestrator.", e);
-		}
-
-		return response.isSuccessful();
-	}
-
 }

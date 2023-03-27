@@ -7,7 +7,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {ListModule} from '@swiss-post/list';
 import {SharedIconsModule} from '@swiss-post/shared/icons';
 import {SharedUiModule} from '@swiss-post/shared/ui';
-import {ReviewQuestionListComponent} from './review-question-list/review-question-list.component';
+import {ReviewQuestionsComponent} from './review-questions/review-questions.component';
 import {ReviewSendRoutingModule} from './review-send-routing.module';
 import {ReviewComponent} from './review/review.component';
 import {ReviewContestContainerComponent} from './review-contest-container/review-contest-container.component';
@@ -29,7 +29,7 @@ import {CandidateModule} from '@swiss-post/candidate';
   declarations: [
     ReviewComponent,
     ReviewContestContainerComponent,
-    ReviewQuestionListComponent,
+    ReviewQuestionsComponent,
     ReviewCandidateListComponent,
   ],
 })

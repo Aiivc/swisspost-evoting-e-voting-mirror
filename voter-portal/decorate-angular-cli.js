@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /**
  * This file decorates the Angular CLI with the Nx CLI to enable features such as computation caching

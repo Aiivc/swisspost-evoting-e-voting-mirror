@@ -18,10 +18,10 @@
       id="contest-wrapper-{{ contestVerifyData.contest.id }}"
   >
     <div class="contest pt-4">
-      <swp-verify-question-list
+      <swp-verify-questions
           *ngIf="contestVerifyData.contest.template === TemplateType.OPTIONS"
           [contestVerifyData]="contestVerifyData"
-      ></swp-verify-question-list>
+      ></swp-verify-questions>
       <swp-verify-candidate-list
           *ngIf="
           contestVerifyData.contest.template ===

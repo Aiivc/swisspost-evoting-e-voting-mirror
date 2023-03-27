@@ -30,7 +30,7 @@ public class SetupComponentLVCCAllowListPayloadService {
 	/**
 	 * Saves a setup component LVCC allow list payload in the corresponding verification card set folder.
 	 *
-	 * @param setupComponentLVCCAllowListPayload the election event context payload to save.
+	 * @param setupComponentLVCCAllowListPayload the LVCC allow lis payload to save.
 	 * @throws NullPointerException if {@code setupComponentLVCCAllowListPayload} is null.
 	 */
 	public void save(final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {

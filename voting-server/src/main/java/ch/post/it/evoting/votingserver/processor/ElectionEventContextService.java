@@ -1,0 +1,95 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.votingserver.processor;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+
+/**
+ * Saves the election event context - in interaction with the control components.
+ */
+@Service
+public class ElectionEventContextService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextService.class);
+
+	private final ElectionEventService electionEventService;
+	private final ElectionEventContextRepository electionEventContextRepository;
+	private final OrchestratorFacade orchestratorFacade;
+
+	ElectionEventContextService(
+			final ElectionEventService electionEventService,
+			final ElectionEventContextRepository electionEventContextRepository,
+			final OrchestratorFacade orchestratorFacade) {
+		this.electionEventService = electionEventService;
+		this.electionEventContextRepository = electionEventContextRepository;
+		this.orchestratorFacade = orchestratorFacade;
+	}
+
+	/**
+	 * Saves the election event context and uploads it to the control components.
+	 *
+	 * @param electionEventContextPayload the request payload. Must be non null.
+	 * @throws NullPointerException             if {@code electionEventContextPayload} is null.
+	 * @throws IllegalStateException            if an error occurred while verifying the signature of the election event context payload.
+	 * @throws IllegalArgumentException         if the election event finish date is in the past.
+	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
+	 * @throws UncheckedIOException             if an error occurs while serializing the election event context.
+	 */
+	@Transactional
+	public void saveElectionEventContext(final ElectionEventContextPayload electionEventContextPayload) {
+		checkNotNull(electionEventContextPayload);
+
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final String electionEventId = electionEventContext.electionEventId();
+
+		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
+				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
+
+		// Save election event context.
+		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
+		LOGGER.info("Election event context successfully saved. [electionEventId: {}]", electionEventId);
+
+		// Upload election event context to control components.
+		orchestratorFacade.uploadElectionEventContext(electionEventId, electionEventContextPayload);
+
+		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
+	}
+
+	/**
+	 * Gets the election event context entity.
+	 *
+	 * @param electionEventEntity the related election event entity. Must be non-null.
+	 * @return the election event context entity.
+	 * @throws NullPointerException  if {@code ElectionEventEntity} is null.
+	 * @throws IllegalStateException if the election event context entity does not exist.
+	 */
+	@Transactional
+	public ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventEntity electionEventEntity) {
+		checkNotNull(electionEventEntity);
+		return electionEventContextRepository.findByElectionEventId(electionEventEntity.getElectionEventId())
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("No election event context entity found. [electionEventId: %s]", electionEventEntity.getElectionEventId())));
+	}
+
+	private ElectionEventContextEntity createElectionEventContextEntity(final ElectionEventContext electionEventContext) {
+		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
+
+		return new ElectionEventContextEntity(electionEventEntity, electionEventContext.startTime(), electionEventContext.finishTime());
+	}
+
+}

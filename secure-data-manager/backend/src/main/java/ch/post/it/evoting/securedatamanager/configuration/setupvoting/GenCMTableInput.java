@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -58,8 +59,7 @@ public class GenCMTableInput {
 				"All inputs must have the same Gq group.");
 
 		// Ensure that all verificationCardIds are unique
-		checkArgument(verificationCardIds.stream().distinct().count() == verificationCardIds.size(),
-				"All verificationCardIds must be unique.");
+		checkArgument(hasNoDuplicates(verificationCardIds), "All verificationCardIds must be unique.");
 
 		this.verificationCardIds = verificationCardIdsCopy;
 		this.encryptedPreChoiceReturnCodes = encryptedPreChoiceReturnCodes;

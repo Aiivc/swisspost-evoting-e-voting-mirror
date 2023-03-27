@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -41,6 +40,21 @@ public class PathResolver {
 	}
 
 	/**
+	 * Provides the sdmConfig directory path in the SDM workspace.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#SDM_CONFIG_DIR}.
+	 *
+	 * @return the sdmConfig directory path.
+	 */
+	public Path resolveSdmConfigPath() {
+		final Path sdmConfigPath = Paths.get(workspace, Constants.SDM_CONFIG_DIR);
+
+		createFolderIfNotExists(sdmConfigPath);
+
+		return sdmConfigPath;
+	}
+
+	/**
 	 * Provides the config directory path in the SDM workspace.
 	 * <p>
 	 * The path corresponds to the location {@value Constants#CONFIG_FILES_BASE_DIR}.
@@ -68,6 +82,22 @@ public class PathResolver {
 	}
 
 	/**
+	 * Provides the election event directory path in the SDM workspace for the given election event.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#CONFIG_FILES_BASE_DIR}/{@value Constants#ADMIN_BOARDS_DIR}/{@code adminBoardId}.
+	 *
+	 * @param adminBoardId the admin board id. Must be non-null and a valid UUID.
+	 * @return the admin board path in the SDM workspace.
+	 * @throws NullPointerException      if {@code adminBoardId} is null.
+	 * @throws FailedValidationException if {@code adminBoardId} is not valid.
+	 */
+	public Path resolveAdminBoardPath(final String adminBoardId) {
+		validateUUID(adminBoardId);
+
+		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, Constants.ADMIN_BOARDS_DIR, adminBoardId);
+	}
+
+	/**
 	 * Provides the offline directory path in the SDM workspace for the given election event.
 	 * <p>
 	 * The path corresponds to the location
@@ -89,7 +119,7 @@ public class PathResolver {
 	 * <p>
 	 * The path corresponds to the location
 	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value
-	 * Constants#PRIMES_MAPPING_TABLES_DIR}.
+	 * Constants#CONFIG_DIR_NAME_PRIMES_MAPPING_TABLES}.
 	 *
 	 * @param electionEventId the election event id for which to retrieve the election information directory. Must be non-null and a valid UUID.
 	 * @return the primes mapping tables path.
@@ -99,7 +129,46 @@ public class PathResolver {
 
 		final Path offlinePath = resolveOfflinePath(electionEventId);
 
-		return offlinePath.resolve(Constants.PRIMES_MAPPING_TABLES_DIR);
+		return offlinePath.resolve(Constants.CONFIG_DIR_NAME_PRIMES_MAPPING_TABLES);
+	}
+
+	/**
+	 * Provides the directory path in the SDM workspace to the verification card secret keys.
+	 * <p>
+	 * The path corresponds to the location
+	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value
+	 * Constants#CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS}.
+	 *
+	 * @param electionEventId the election event id for which to retrieve the election information directory. Must be non-null and a valid UUID.
+	 * @return the verification card secret keys path path.
+	 */
+	public Path resolveVerificationCardSecretKeys(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final Path offlinePath = resolveOfflinePath(electionEventId);
+
+		return offlinePath.resolve(Constants.CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS);
+	}
+
+	/**
+	 * Provides the ballot directory path in the SDM workspace for the given election event and ballot.
+	 * <p>
+	 * The path corresponds to the location
+	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_ONLINE}/{@value
+	 * Constants#CONFIG_DIR_NAME_ELECTIONINFORMATION}/{@value Constants#CONFIG_DIR_NAME_BALLOTS}/{@code ballotId}.
+	 *
+	 * @param electionEventId the election event the ballot belongs to. Must be non-null and a valid UUID.
+	 * @param ballotId        the ballot identification. Must be non-null and a valid UUID.
+	 * @return the ballot path in the SDM workspace.
+	 * @throws NullPointerException      if any of the inputs is null.
+	 * @throws FailedValidationException if any of the inputs is not valid.
+	 */
+	public Path resolveBallotPath(final String electionEventId, final String ballotId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+
+		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
+				Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS, ballotId);
 	}
 
 	/**
@@ -111,7 +180,7 @@ public class PathResolver {
 	 * {@code ballotId}/{@value Constants#CONFIG_DIR_NAME_BALLOTBOXES}/{@code ballotBoxId}.
 	 *
 	 * @param electionEventId the election event the ballot box belongs to. Must be non-null and a valid UUID.
-	 * @param ballotId        the ballot the ballot box belongs to. Must be non-null and a valid UUID.
+	 * @param ballotId        the ballot belongs to. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     the expected ballot box. Must be non-null and a valid UUID.
 	 * @return the ballot box path in the SDM workspace.
 	 * @throws NullPointerException      if any of the inputs is null.
@@ -243,39 +312,14 @@ public class PathResolver {
 	}
 
 	/**
-	 * Provides the integration election event output directory path in the SDM workspace for the given election alias.
+	 * Provides the input directory path in the SDM workspace.
 	 * <p>
-	 * The path corresponds to the location
-	 * {@value Constants#INTEGRATION_FILES_BASE_DIR}/{@value Constants#INTEGRATION_DIR_NAME_ELECTION_EVENTS}/{@code electionEventAlias}/{@value
-	 * Constants#INTEGRATION_DIR_NAME_OUTPUT}.
+	 * The path corresponds to the location {@value Constants#SDM_INPUT_FILES_BASE_DIR}.
 	 *
-	 * @param electionEventAlias the election event the customer output directory belongs to. Must be non-null.
-	 * @return the integration election event output path in the SDM workspace.
-	 * @throws NullPointerException if {@code electionEventAlias} is null.
+	 * @return the input path in the SDM workspace.
 	 */
-	public Path resolveIntegrationOutputPath(final String electionEventAlias) {
-		checkNotNull(electionEventAlias);
-
-		return Paths.get(workspace, Constants.INTEGRATION_FILES_BASE_DIR, Constants.INTEGRATION_DIR_NAME_ELECTION_EVENTS, electionEventAlias,
-				Constants.INTEGRATION_DIR_NAME_OUTPUT);
-	}
-
-	/**
-	 * Provides the integration election event input directory path in the SDM workspace for the given election alias.
-	 * <p>
-	 * The path corresponds to the location
-	 * {@value Constants#INTEGRATION_FILES_BASE_DIR}/{@value Constants#INTEGRATION_DIR_NAME_ELECTION_EVENTS}/{@code electionEventAlias}/{@value
-	 * Constants#INTEGRATION_DIR_NAME_INPUT}.
-	 *
-	 * @param electionEventAlias the election event the customer input directory belongs to. Must be non-null.
-	 * @return the integration election event input path in the SDM workspace.
-	 * @throws NullPointerException if {@code electionEventAlias} is null.
-	 */
-	public Path resolveIntegrationInputPath(final String electionEventAlias) {
-		checkNotNull(electionEventAlias);
-
-		return Paths.get(workspace, Constants.INTEGRATION_FILES_BASE_DIR, Constants.INTEGRATION_DIR_NAME_ELECTION_EVENTS, electionEventAlias,
-				Constants.INTEGRATION_DIR_NAME_INPUT);
+	public Path resolveInputPath() {
+		return Paths.get(workspace, Constants.SDM_INPUT_FILES_BASE_DIR);
 	}
 
 	private void createFolderIfNotExists(final Path path) {

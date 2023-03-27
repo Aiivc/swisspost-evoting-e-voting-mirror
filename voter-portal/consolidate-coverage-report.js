@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /**
  * This script merges all the coverage reports in one lcov.info report.

@@ -24,11 +24,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.hashable.HashableContestResultsFactory;
-import ch.post.it.evoting.domain.xml.XsdConstants;
-import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
-import ch.post.it.evoting.securedatamanager.XmlFileRepository;
+import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
+import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
+import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableResultsFactory;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
@@ -79,7 +79,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 	}
 
 	private byte[] getSignature(final Results results, final String electionEventId) {
-		final Hashable hashable = HashableContestResultsFactory.fromResults(results);
+		final Hashable hashable = HashableResultsFactory.fromResults(results);
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt();
 
 		try {
@@ -138,7 +138,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 	private boolean isSignatureValid(final Results results, final String electionEventId) {
 		final byte[] signature = results.getSignature();
-		final Hashable hashable = HashableContestResultsFactory.fromResults(results);
+		final Hashable hashable = HashableResultsFactory.fromResults(results);
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt();
 		try {
 			return signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_TALLY, hashable, additionalContextData, signature);

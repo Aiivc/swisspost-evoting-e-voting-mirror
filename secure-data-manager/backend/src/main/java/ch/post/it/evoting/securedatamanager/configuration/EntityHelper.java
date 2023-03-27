@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
@@ -15,7 +15,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
  * Service to operate with ballot boxes.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class EntityHelper {
 
 	private final BallotConfigService ballotConfigService;

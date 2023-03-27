@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import com.google.common.collect.MoreCollectors;
@@ -20,25 +21,30 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Question;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationObjectType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidatePositionType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.DomainOfInfluenceType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionInformationType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.VariantBallotType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteInformationType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.AnswerType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.CandidateListType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.CandidateType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.ContestType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.ElectionType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.ListType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.QuestionType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.VoteType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
-import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardType;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.domain.configuration.ChoiceReturnCodeToEncodedVotingOptionEntry;
+import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
+import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DomainOfInfluenceType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.AnswerType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.CandidateListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.CandidateType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ContestType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.QuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VoteType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardType;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterInitialCodesPayloadService.VoterInitialCodesByVcs;
 
 /**
  * Maps to {@link VotingCardList}.
@@ -52,24 +58,25 @@ public class VotingCardListMapper {
 	/**
 	 * Returns the voting card list to be outputed in evoting-print.
 	 *
-	 * @param configuration         the configuration of the event.
-	 * @param voterPrintingDataMap  the list of voter printing data.
-	 * @param primesMappingTableMap the map of verificationCardSetId and primes mapping table.
-	 * @param ballotMap             the map of verificationCardSetId and ballot.
+	 * @param configuration               the configuration of the event.
+	 * @param voterInitialCodesPayloadMap the map of voter identification and voter initial codes payload.
+	 * @param primesMappingTableMap       the map of verificationCardSetId and primes mapping table.
+	 * @param ballotMap                   the map of verificationCardSetId and ballot.
 	 * @return the root object VotingCardList of the evoting-print file.
 	 * @throws NullPointerException if any input is null.
 	 */
-	public static VotingCardList toVotingCardList(final Configuration configuration, final Map<String, VoterPrintingData> voterPrintingDataMap,
+	public static VotingCardList toVotingCardList(final Configuration configuration,
+			final Map<String, VoterInitialCodesByVcs> voterInitialCodesPayloadMap, final Map<String, VoterReturnCodes> voterReturnCodesMap,
 			final Map<String, PrimesMappingTable> primesMappingTableMap, final Map<String, Ballot> ballotMap) {
 
 		checkNotNull(configuration);
-		checkNotNull(voterPrintingDataMap);
+		checkNotNull(voterInitialCodesPayloadMap);
 		checkNotNull(primesMappingTableMap);
 		checkNotNull(ballotMap);
 
 		// Prepare reused list
 		final List<AuthorizationType> authorizationTypeList = configuration.getAuthorizations().getAuthorization();
-		final List<ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType> voteTypeList = configuration.getContest()
+		final List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType> voteTypeList = configuration.getContest()
 				.getVoteInformation().stream().parallel()
 				.map(VoteInformationType::getVote)
 				.toList();
@@ -86,27 +93,32 @@ public class VotingCardListMapper {
 							.toList();
 
 					final String voterIdentification = voterType.getVoterIdentification();
-					final VoterPrintingData voterPrintingData = voterPrintingDataMap.get(voterIdentification);
-					final PrimesMappingTable primesMappingTable = primesMappingTableMap.get(voterPrintingData.verificationCardSetId());
-					final Ballot ballot = ballotMap.get(voterPrintingData.verificationCardSetId());
+					final VoterInitialCodesByVcs voterInitialCodesByVcs = voterInitialCodesPayloadMap.get(voterIdentification);
+					final VoterInitialCodes voterInitialCodes = voterInitialCodesByVcs.voterInitialCodes();
+					final VoterReturnCodes voterReturnCodes = voterReturnCodesMap.get(voterInitialCodes.verificationCardId());
+					final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap = voterReturnCodes.choiceReturnCodesToEncodedVotingOptions()
+							.stream()
+							.collect(Collectors.toMap(ChoiceReturnCodeToEncodedVotingOptionEntry::encodedVotingOption,
+									ChoiceReturnCodeToEncodedVotingOptionEntry::choiceReturnCode));
+					final PrimesMappingTable primesMappingTable = primesMappingTableMap.get(voterInitialCodesByVcs.verificationCardSetId());
+					final Ballot ballot = ballotMap.get(voterInitialCodesByVcs.verificationCardSetId());
 
 					final VotingCardType votingCard = new VotingCardType();
 					votingCard.setVoterIdentification(voterIdentification);
-					votingCard.setVotingCardId(voterPrintingData.votingCardId());
-					votingCard.setStartVotingKey(voterPrintingData.startVotingKey());
-					votingCard.setBallotCastingKey(voterPrintingData.ballotCastingKey());
-					votingCard.setVoteCastCode(voterPrintingData.voteCastCode());
+					votingCard.setVotingCardId(voterInitialCodes.votingCardId());
+					votingCard.setStartVotingKey(voterInitialCodes.startVotingKey());
+					votingCard.setBallotCastingKey(voterInitialCodes.ballotCastingKey());
+					votingCard.setVoteCastCode(voterReturnCodes.voteCastReturnCode());
 
 					// Votes
 					if (!voteTypeList.isEmpty()) {
-						votingCard.setVote(toVotes(voteTypeList, domainOfInfluenceList, primesMappingTable,
-								voterPrintingData.encodedVotingOptionToChoiceCodeMap()));
+						votingCard.setVote(toVotes(voteTypeList, domainOfInfluenceList, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
 					}
 
 					// Elections
 					if (!electionInformationTypeList.isEmpty()) {
 						votingCard.setElection(toElections(electionInformationTypeList, domainOfInfluenceList, primesMappingTable,
-								voterPrintingData.encodedVotingOptionToChoiceCodeMap(), ballot));
+								encodedVotingOptionToChoiceCodeMap, ballot));
 					}
 
 					return votingCard;
@@ -123,9 +135,9 @@ public class VotingCardListMapper {
 		return votingCardList;
 	}
 
-	private static List<VoteType> toVotes(final List<ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType> voteTypeList,
+	private static List<VoteType> toVotes(final List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType> voteTypeList,
 			final List<String> domainOfInfluenceList, final PrimesMappingTable primesMappingTable,
-			final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		return voteTypeList.stream().parallel()
 				.filter(configurationVoteType -> domainOfInfluenceList.contains(configurationVoteType.getDomainOfInfluence()))
 				.map(configurationVoteType -> {
@@ -134,7 +146,7 @@ public class VotingCardListMapper {
 
 					// StandardBallot
 					voteType.getQuestion()
-							.addAll(toStandardBallotQuestions(configurationVoteType, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
+							.addAll(toStandardBallotQuestions(configurationVoteType, encodedVotingOptionToChoiceCodeMap, primesMappingTable));
 
 					// VariantBallot -> StandardQuestion && VariantBallot -> TieBreakQuestion
 					final List<VariantBallotType> variantBallotTypeList = configurationVoteType.getBallot().stream().parallel()
@@ -143,18 +155,19 @@ public class VotingCardListMapper {
 							.toList();
 
 					voteType.getQuestion()
-							.addAll(toVariantBallotStandardQuestions(variantBallotTypeList, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
+							.addAll(toVariantBallotStandardQuestions(variantBallotTypeList, primesMappingTable,
+									encodedVotingOptionToChoiceCodeMap));
 					voteType.getQuestion()
-							.addAll(toVariantBallotTieBreakQuestions(variantBallotTypeList, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
+							.addAll(toVariantBallotTieBreakQuestions(variantBallotTypeList, primesMappingTable,
+									encodedVotingOptionToChoiceCodeMap));
 
 					return voteType;
 				})
 				.toList();
 	}
 
-	private static List<QuestionType> toStandardBallotQuestions(final ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType configurationVoteType,
-			final PrimesMappingTable primesMappingTable,
-			final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+	private static List<QuestionType> toStandardBallotQuestions(final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType configurationVoteType,
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final PrimesMappingTable primesMappingTable) {
 		return configurationVoteType.getBallot().stream().parallel()
 				.map(BallotType::getStandardBallot)
 				.filter(Objects::nonNull)
@@ -164,7 +177,6 @@ public class VotingCardListMapper {
 								final String choiceCode = getChoiceCodeFromActualVotingOption(standardAnswerType.getAnswerIdentification(),
 										primesMappingTable, encodedVotingOptionToChoiceCodeMap)
 										.orElseThrow(() -> new IllegalStateException("Standard ballot answer choice code must not be null"));
-
 								return new AnswerType()
 										.withAnswerIdentification(standardAnswerType.getAnswerIdentification())
 										.withChoiceCode(choiceCode);
@@ -179,7 +191,7 @@ public class VotingCardListMapper {
 	}
 
 	private static List<QuestionType> toVariantBallotStandardQuestions(final List<VariantBallotType> variantBallotTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		return variantBallotTypeList.stream()
 				.map(VariantBallotType::getStandardQuestion)
 				.flatMap(Collection::stream)
@@ -204,7 +216,7 @@ public class VotingCardListMapper {
 	}
 
 	private static List<QuestionType> toVariantBallotTieBreakQuestions(final List<VariantBallotType> variantBallotTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		return variantBallotTypeList.stream()
 				.map(VariantBallotType::getTieBreakQuestion)
 				.flatMap(Collection::stream)
@@ -230,7 +242,7 @@ public class VotingCardListMapper {
 
 	private static List<ElectionType> toElections(final List<ElectionInformationType> electionInformationTypeList,
 			final List<String> domainOfInfluenceList, final PrimesMappingTable primesMappingTable,
-			final Map<Integer, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot) {
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot) {
 
 		return electionInformationTypeList.stream().parallel()
 				.filter(configurationElectionInformationType -> domainOfInfluenceList.contains(
@@ -242,7 +254,7 @@ public class VotingCardListMapper {
 					// Candidates
 					// Only for elections without defined lists
 					if (configurationElectionInformationType.getList().stream()
-							.allMatch(ch.post.it.evoting.domain.xmlns.evotingconfig.ListType::isListEmpty)) {
+							.allMatch(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType::isListEmpty)) {
 						electionType.getCandidate()
 								.addAll(toCandidates(configurationElectionInformationType, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
 					}
@@ -264,7 +276,7 @@ public class VotingCardListMapper {
 	}
 
 	private static List<CandidateType> toCandidates(final ElectionInformationType configurationElectionInformationType,
-			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		return configurationElectionInformationType.getCandidate().stream()
 				.map(configurationCandidateType -> {
 					final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
@@ -281,7 +293,7 @@ public class VotingCardListMapper {
 	}
 
 	private static List<ListType> toLists(final ElectionInformationType configurationElectionInformationType,
-			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		return configurationElectionInformationType.getList().stream()
 				.map(configListType -> {
 					final String choiceCode = getChoiceCodeFromActualVotingOption(configListType.getListIdentification(), primesMappingTable,
@@ -306,7 +318,7 @@ public class VotingCardListMapper {
 	}
 
 	private static List<String> toWriteInsChoiceCodes(final String electionIdentification, final PrimesMappingTable primesMappingTable,
-			final Map<Integer, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot) {
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot) {
 
 		final String alias = ballot.contests().stream()
 				.filter(contest -> contest.alias().equals(electionIdentification))
@@ -329,11 +341,11 @@ public class VotingCardListMapper {
 	}
 
 	private static List<CandidateListType> toCandidateLists(final List<CandidatePositionType> candidatePositionTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		return candidatePositionTypeList.stream()
 				.map(candidatePositionType -> {
 					final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
-							candidatePositionType.getCandidateListIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+							candidatePositionType.getCandidateIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
 
 					checkState(!choiceCodeList.isEmpty(), "CandidateList choice code list must not be empty");
 
@@ -345,7 +357,7 @@ public class VotingCardListMapper {
 	}
 
 	private static List<CandidateListType> toCandidateEmptyLists(final List<CandidatePositionType> candidatePositionTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 
 		final List<String> choiceCodesList = getChoiceCodeListFromActualVotingOption(
 				candidatePositionTypeList.get(0).getCandidateListIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
@@ -359,12 +371,12 @@ public class VotingCardListMapper {
 	}
 
 	private static Optional<String> getChoiceCodeFromActualVotingOption(final String actualVotingOption, final PrimesMappingTable primesMappingTable,
-			final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		final List<String> choiceCodes = primesMappingTable.getPTable()
 				.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.actualVotingOption().equals(actualVotingOption))
 				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.map(encodedVotingOption -> encodedVotingOptionToChoiceCodeMap.get(encodedVotingOption.getValueAsInt()))
+				.map(encodedVotingOptionToChoiceCodeMap::get)
 				.toList();
 
 		if (choiceCodes.size() > 1) {
@@ -381,13 +393,13 @@ public class VotingCardListMapper {
 	}
 
 	private static List<String> getChoiceCodeListFromActualVotingOption(final String actualVotingOption,
-			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 
 		return primesMappingTable.getPTable()
 				.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.actualVotingOption().equals(actualVotingOption))
 				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.map(encodedVotingOption -> encodedVotingOptionToChoiceCodeMap.get(encodedVotingOption.getValueAsInt()))
+				.map(encodedVotingOptionToChoiceCodeMap::get)
 				.toList();
 	}
 

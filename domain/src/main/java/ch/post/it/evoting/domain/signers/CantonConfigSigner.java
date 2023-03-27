@@ -5,10 +5,10 @@ package ch.post.it.evoting.domain.signers;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.hashable.HashableCantonConfigFactory;
-import ch.post.it.evoting.domain.xml.XsdConstants;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
+import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableCantonConfigFactory;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 
 public class CantonConfigSigner extends XmlSigner<Configuration> {
 

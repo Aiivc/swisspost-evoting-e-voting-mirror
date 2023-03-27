@@ -71,7 +71,6 @@ if (isWorker) {
 		}
 	};
 } else {
-	// cryptolib enabled callable worker
 
 	const CryptoWorker = function (script) {
 		const _this = this;
@@ -213,7 +212,6 @@ if (isWorker) {
 
 	/**
 	 * @typedef {Object} RequestBallotResponse
-	 * @property {AuthenticationToken} authenticationToken The authentication token
 	 * @property {Object} validationError Error status
 	 * @property {string} votingCardState The state of the voting card
 	 * @property {UnparsedBallot} ballot The unparsed ballot
@@ -223,11 +221,9 @@ if (isWorker) {
 	 * @property {string} ballot.defaultDescription The ballot default description
 	 * @property {string} ballot.alias The ballot alias
 	 * @property {Contest[]} ballot.contests An array of the contests in the ballot
-	 * @property {string} ballot.ballotBoxes The ballot boxes
 	 * @property {string} ballot.signature The signature of the ballot
 	 * @property {Object[]} ballotTexts An array of ballot texts, one per locale
 	 * @property {Object[]} ballotTextsSignature An array of signatures, one per ballot text
-	 * @property {Object} ballotBox The ballot box
 	 * @property {Object} verificationCard The verification card
 	 * @property {Object} verificationCardSet The verification card set
 	 */
@@ -283,37 +279,18 @@ if (isWorker) {
 			},
 
 			/**
-             Parses the 'start voting key' and derives its components.
+             The extended authentication process is deprecated.
+			 Takes as input an initialization code (20-digits) and an extended authentication factor.
              @memberof! OvApi
-             @param {string} startVotingKey The start voting key
-             @returns {promise|Object} An object of type {keystoreSymmetricEncryptionKey: '', credentialId: ''}
-			 */
-
-			parseStartVotingKey: function (startVotingKey) {
-				return workers.main.invoke(
-					'parseStartVotingKey',
-					startVotingKey,
-					OV.config('electionEventId'),
-				);
-			},
-
-			/**
-             First step in the extended authentication process. Takes as input an initialization code (20-digits)
-             and an extended authentication factor.
-             @memberof! OvApi
-             @param {string} authenticationKey An initialization code for the extended authentication service
-             @param {string} challenge An extended authentication factor, such as a year of birth OR date of birth
+             @param {string} startVotingKey An initialization code for the extended authentication service
+             @param {string} challenge An extended authentication factor, such as a year of birth OR date of birth.
              @returns {promise|Object} The Start Voting Key to be used in subsequent requests
 			 */
 
-			authenticate: function (authenticationKey, challenge) {
-				return workers.main.invoke(
-					'authenticate',
-					authenticationKey,
-					challenge || '',
-					OV.config('tenantId'),
-					OV.config('electionEventId'),
-				);
+			authenticate: function (startVotingKey, challenge) {
+				const deferred = Q.defer();
+				deferred.resolve(startVotingKey);
+				return deferred.promise;
 			},
 
 			/**
@@ -406,16 +383,6 @@ if (isWorker) {
 			 */
 			requestVoteCastCode: function () {
 				return workers.main.invoke('requestVoteCastCode', '');
-			},
-
-			/**
-             Retrieves the authentication token for the current
-             voter.
-             @memberof! OvApi
-             @returns {promise|Object} The authentication token
-			 */
-			getAuthentication: function () {
-				return workers.main.invoke('getAuthentication', '');
 			}
 		};
 	};

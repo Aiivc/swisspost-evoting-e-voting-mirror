@@ -35,7 +35,7 @@ import com.orientechnologies.orient.core.iterator.ORecordIteratorClass;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseFixture;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
@@ -122,28 +122,15 @@ class BallotRepositoryTest {
 				.put("id", "ac5fb87096e7407d97aeeadb83ca3d4b")
 				.put("representation", "187009")
 				.put("attribute", "4b856ad7759a4c389fa3c080165537d4");
-		final ObjectNode contest = objectMapper.createObjectNode().set(JsonConstants.BALLOT_OPTIONS, objectMapper.createArrayNode().add(options));
+		final ObjectNode contest = objectMapper.createObjectNode().set(JsonConstants.OPTIONS, objectMapper.createArrayNode().add(options));
 		final String newBallotContestsJson = objectMapper.createArrayNode().add(contest).add(contest).toString();
 		repository.updateBallotContests(bb, newBallotContestsJson);
 
 		final JsonNode updated = DomainObjectMapper.getNewInstance().readTree(repository.find(bb))
-				.get(JsonConstants.BALLOT_CONTESTS)
+				.get(JsonConstants.CONTESTS)
 				.get(0)
-				.get(JsonConstants.BALLOT_OPTIONS);
+				.get(JsonConstants.OPTIONS);
 		assertEquals(1, updated.size());
-	}
-
-	@Test
-	void testUpdateSignedBallot() {
-		repository.updateSignedBallot("3d3da2b8ad05485c9a5daab870e8c1c5", "signedBallot");
-		final String json = repository.find("3d3da2b8ad05485c9a5daab870e8c1c5");
-		final JsonObject object = JsonUtils.getJsonObject(json);
-		assertEquals("signedBallot", object.getString(JsonConstants.SIGNED_OBJECT));
-	}
-
-	@Test
-	void testUpdateSignedBallotNotFound() {
-		assertThrows(DatabaseException.class, () -> repository.updateSignedBallot("unknownObject", "signedBallot"));
 	}
 
 	@Test

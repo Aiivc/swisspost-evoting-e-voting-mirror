@@ -49,7 +49,7 @@ class GetElectionEventEncryptionParametersAlgorithmTest {
 	@DisplayName("valid arguments generates output")
 	void getElectionEventEncryptionParametersWithValidArgumentsSucceeds() {
 		// To avoid a long execution time, we fix the seed here
-		assertDoesNotThrow(() -> encryptionParametersAlgorithm.getElectionEventEncryptionParameters(omega, "22800"));
+		assertDoesNotThrow(() -> encryptionParametersAlgorithm.getElectionEventEncryptionParameters(omega, "31"));
 	}
 
 }

@@ -29,22 +29,22 @@ angular
 				url: endpoints.host() + endpoints.electionEvents,
 			}).then(
 				function successCallback(response) {
-					model.electionEvents = response.data.result.length;
+					model.numberOfElectionEvents = response.data.result.length;
 				},
 				function errorCallback(response) {
-					model.electionEvents = '?';
+					model.numberOfElectionEvents = '?';
 				},
 			);
 
 			$http({
 				method: 'GET',
-				url: endpoints.host() + endpoints.administrationBoards,
+				url: endpoints.host() + endpoints.adminBoardList,
 			}).then(
 				function successCallback(response) {
-					model.adminBoards = response.data.result.length;
+					model.numberOfAdminBoards = response.data.result.length;
 				},
 				function errorCallback(data) {
-					model.adminBoards = '?';
+					model.numberOfAdminBoards = '?';
 				},
 			);
 		};
@@ -59,10 +59,10 @@ angular
 					endpoints.ballots.replace(ELECTION_EVENT_ID, electionEvent.id),
 			}).then(
 				function successCallback(response) {
-					model.ballots = response.data.result.length;
+					model.numberOfBallots = response.data.result.length;
 				},
 				function errorCallback(response) {
-					model.ballots = '?';
+					model.numberOfBallots = '?';
 				},
 			);
 
@@ -76,10 +76,10 @@ angular
 					),
 			}).then(
 				function successCallback(response) {
-					model.votingCards = response.data.result.length;
+					model.numberOfVotingCards = response.data.result.length;
 				},
 				function errorCallback(response) {
-					model.votingCards = '?';
+					model.numberOfVotingCards = '?';
 				},
 			);
 
@@ -87,16 +87,16 @@ angular
 				method: 'GET',
 				url:
 					endpoints.host() +
-					endpoints.electoralAuthorities.replace(
+					endpoints.electoralBoardList.replace(
 						ELECTION_EVENT_ID,
 						electionEvent.id,
 					),
 			}).then(
 				function successCallback(response) {
-					model.electoralAuthorities = response.data.result.length;
+					model.numberOfElectoralBoards = response.data.result.length;
 				},
 				function errorCallback(response) {
-					model.electoralAuthorities = '?';
+					model.numberOfElectoralBoards = '?';
 				},
 			);
 
@@ -107,20 +107,20 @@ angular
 					endpoints.ballotboxes.replace(ELECTION_EVENT_ID, electionEvent.id),
 			}).then(
 				function successCallback(response) {
-					model.ballotBoxes = response.data.result.length;
+					model.numberOfBallotBoxes = response.data.result.length;
 				},
 				function errorCallback(response) {
-					model.ballotBoxes = '?';
+					model.numberOfBallotBoxes = '?';
 				},
 			);
 		};
 
 		const resetElectionEventInfo = function () {
 			model.selectedElectionEvent = undefined;
-			model.ballots = '-';
-			model.votingCards = '-';
-			model.electoralAuthorities = '-';
-			model.ballotBoxes = '-';
+			model.numberOfBallots = '-';
+			model.numberOfVotingCards = '-';
+			model.numberOfElectoralBoards = '-';
+			model.numberOfBallotBoxes = '-';
 		};
 
 		return {

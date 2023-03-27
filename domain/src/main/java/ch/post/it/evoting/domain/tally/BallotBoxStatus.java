@@ -8,6 +8,7 @@ public enum BallotBoxStatus {
 	LOCKED,
 	READY,
 	SIGNED,
+	UPDATED,
 	MIXING_NOT_STARTED,
 	MIXING,
 	MIXED,

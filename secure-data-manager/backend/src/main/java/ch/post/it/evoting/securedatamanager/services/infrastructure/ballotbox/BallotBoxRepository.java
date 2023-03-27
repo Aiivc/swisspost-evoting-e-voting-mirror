@@ -24,7 +24,7 @@ import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.election.BallotBox;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;

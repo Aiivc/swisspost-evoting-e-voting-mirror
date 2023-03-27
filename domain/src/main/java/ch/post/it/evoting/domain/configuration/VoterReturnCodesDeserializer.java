@@ -13,12 +13,15 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 public class VoterReturnCodesDeserializer extends JsonDeserializer<VoterReturnCodes> {
 
+	/**
+	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the underlying {@link PrimeGqElement}s.
+	 */
 	@Override
 	public VoterReturnCodes deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 
@@ -29,15 +32,13 @@ public class VoterReturnCodesDeserializer extends JsonDeserializer<VoterReturnCo
 		final String verificationCardId = mapper.readValue(node.get("verificationCardId").toString(), String.class);
 		final String voteCastReturnCode = mapper.readValue(node.get("voteCastReturnCode").toString(), String.class);
 
-		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
-
-		final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions =
-				GroupVector.from(List.of(mapper.reader()
+		final GqGroup encryptionGroup = (GqGroup) context.getAttribute("group");
+		final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions = GroupVector.from(
+				List.of(mapper.reader()
 						.withAttribute("group", encryptionGroup)
-						.readValue(node.get("choiceReturnCodesToEncodedVotingOptions").toString(),
-								ChoiceReturnCodeToEncodedVotingOptionEntry[].class)));
+						.readValue(node.get("choiceReturnCodesToEncodedVotingOptions").toString(), ChoiceReturnCodeToEncodedVotingOptionEntry[].class)
+				));
 
-		return new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions, encryptionGroup);
+		return new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions);
 	}
 }

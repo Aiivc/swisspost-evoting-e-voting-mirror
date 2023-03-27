@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.EntityRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -48,7 +48,6 @@ public class ImportExportOrientDbService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
 	private final AdministrationAuthorityRepository administrationAuthorityRepository;
-	private final ImportExportSignatureService importExportSignatureService;
 
 	@SuppressWarnings("java:S107")
 	public ImportExportOrientDbService(final ElectionEventRepository electionEventRepository,
@@ -57,8 +56,7 @@ public class ImportExportOrientDbService {
 			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ElectoralAuthorityRepository electoralAuthorityRepository,
-			final AdministrationAuthorityRepository administrationAuthorityRepository,
-			final ImportExportSignatureService importExportSignatureService) {
+			final AdministrationAuthorityRepository administrationAuthorityRepository) {
 		this.electionEventRepository = electionEventRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.ballotRepository = ballotRepository;
@@ -66,10 +64,9 @@ public class ImportExportOrientDbService {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.administrationAuthorityRepository = administrationAuthorityRepository;
-		this.importExportSignatureService = importExportSignatureService;
 	}
 
-	public void exportOrientDb(final Path dbDump, final String eeid, final char[] password) throws ResourceNotFoundException, IOException {
+	public void exportOrientDb(final Path dbDump, final String eeid) throws ResourceNotFoundException, IOException {
 		final JsonObjectBuilder dumpJsonBuilder = Json.createObjectBuilder();
 
 		final String adminBoards = administrationAuthorityRepository.list();
@@ -92,7 +89,7 @@ public class ImportExportOrientDbService {
 		for (final JsonValue ballotValue : ballotsArray) {
 			final JsonObject ballotObject = (JsonObject) ballotValue;
 			final String id = ballotObject.getString(JsonConstants.ID);
-			final String ballotTexts = ballotTextRepository.list(Collections.singletonMap(JsonConstants.BALLOT_ID, id));
+			final String ballotTexts = ballotTextRepository.list(Collections.singletonMap(JsonConstants.BALLOT_DOT_ID, id));
 			final JsonArray ballotTextsForBallot = JsonUtils.getJsonObject(ballotTexts).getJsonArray(JsonConstants.RESULT);
 			for (final JsonValue ballotText : ballotTextsForBallot) {
 				ballotBoxTextsArrayBuilder.add(ballotText);
@@ -116,8 +113,6 @@ public class ImportExportOrientDbService {
 		} catch (final IOException e) {
 			LOGGER.error("An error occurred writing DB dump to: {}", dbDump, e);
 		}
-
-		importExportSignatureService.signFile(dbDump, password);
 	}
 
 	public void importOrientDb(final Path dbDump) throws IOException {
@@ -126,8 +121,6 @@ public class ImportExportOrientDbService {
 			LOGGER.warn("There is no dump database to import");
 			return;
 		}
-
-		importExportSignatureService.verifyFile(dbDump);
 
 		final String dump;
 		try {
@@ -173,7 +166,7 @@ public class ImportExportOrientDbService {
 		}
 	}
 
-	private <E extends Enum<E>> void saveOrUpdate(final JsonValue entity, final EntityRepository repository, final Class<E> enumClazz) {
+	private static <E extends Enum<E>> void saveOrUpdate(final JsonValue entity, final EntityRepository repository, final Class<E> enumClazz) {
 		final JsonObject entityObject = (JsonObject) entity;
 		final String id = entityObject.getString(JsonConstants.ID);
 		final String foundEntityString = repository.find(id);

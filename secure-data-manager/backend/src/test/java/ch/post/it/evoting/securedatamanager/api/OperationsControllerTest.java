@@ -11,6 +11,10 @@ import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+
+import org.apache.commons.io.output.NullOutputStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -34,13 +38,10 @@ class OperationsControllerTest {
 	private static final String TEST_PATH = "testPath";
 	private static final String ELECTION_EVENT_ALIAS = "eeAlias";
 	private static final String ELECTION_EVENT_ID = "a9d805a0d9ef4deeb4b14838f7e8ed8a";
-
 	@Mock
 	private ImportExportService importExportService;
-
 	@Mock
 	private ElectionEventService electionEventService;
-
 	@Mock
 	private ControlComponentPublicKeysService controlComponentPublicKeysService;
 
@@ -48,17 +49,9 @@ class OperationsControllerTest {
 	private OperationsController operationsController;
 
 	@Test
-	void testExportOperationPathParameterIsRequired() {
-		final ResponseEntity<StreamingResponseBody> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, new OperationsData());
-
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
-	}
-
-	@Test
 	void testExportOperationElectionEventNotFound() {
 		// given
 		final String electionEventId = "17ccbe962cf341bc93208c26e911090c";
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 
 		// when
 		final OperationsData operationsData = new OperationsData();
@@ -66,37 +59,31 @@ class OperationsControllerTest {
 	}
 
 	@Test
-	void testExportOperationCCKeysMissing() {
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-
-		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
-		final ResponseEntity<StreamingResponseBody> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
-
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
-	}
-
-	@Test
 	void testExportOperationErrorInService() {
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(electionEventService.getElectionEventAlias(ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ALIAS);
-		doThrow(new IllegalStateException("test")).when(importExportService).exportSdmData(anyString(), any());
+		doThrow(new IllegalStateException("test")).when(importExportService).exportSdmData(any(), anyString());
 
 		final OperationsData requestBody = new OperationsData();
-		assertThrows(IllegalStateException.class, () -> operationsController.exportOperation(ELECTION_EVENT_ID, requestBody));
+		assertThrows(IllegalStateException.class, () -> {
+			try (final NullOutputStream fos = NullOutputStream.NULL_OUTPUT_STREAM) {
+				operationsController.exportOperation(ELECTION_EVENT_ID, requestBody).getBody().writeTo(fos);
+			}
+		});
 	}
 
 	@Test
-	void testExportOperationHappyPath() {
+	void testExportOperationHappyPath() throws IOException {
 		final OperationsData requestBody = new OperationsData();
 
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(electionEventService.getElectionEventAlias(ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ALIAS);
 
 		final ResponseEntity<StreamingResponseBody> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
 
 		assertEquals(HttpStatus.OK, exportOperation.getStatusCode());
-		assertNull(exportOperation.getBody());
+		try (final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+			exportOperation.getBody().writeTo(byteArrayOutputStream);
+			assertEquals(0, byteArrayOutputStream.toByteArray().length);
+		}
 	}
 
 	@Test

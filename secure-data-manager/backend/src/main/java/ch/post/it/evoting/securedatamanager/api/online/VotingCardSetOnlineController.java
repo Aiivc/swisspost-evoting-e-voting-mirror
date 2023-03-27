@@ -10,14 +10,18 @@ import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.application.service.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetComputationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetDownloadService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
@@ -43,11 +47,18 @@ public class VotingCardSetOnlineController {
 
 	private final VotingCardSetDownloadService votingCardSetDownloadService;
 	private final VotingCardSetComputationService votingCardSetComputationService;
+	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
+	private final boolean isVotingPortalEnabled;
 
 	public VotingCardSetOnlineController(final VotingCardSetDownloadService votingCardSetDownloadService,
-			final VotingCardSetComputationService votingCardSetComputationService) {
+			final VotingCardSetComputationService votingCardSetComputationService,
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.votingCardSetDownloadService = votingCardSetDownloadService;
 		this.votingCardSetComputationService = votingCardSetComputationService;
+		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -84,6 +95,29 @@ public class VotingCardSetOnlineController {
 			response = ResponseEntity.badRequest().build();
 		}
 		return response;
+	}
+
+	/**
+	 * Check if computed choice codes are ready.
+	 *
+	 * @throws IOException if something fails checking if the control components finished the generation of the encrypted long Return Code Shares.
+	 */
+	@PostMapping(value = "/electionevent/{electionEventId}/status", produces = "application/json")
+	@ResponseStatus(value = HttpStatus.OK)
+	@ApiOperation(value = "Check if computed choice codes are ready and update its status", notes = "Service to check the status of computed choice codes.")
+	public void updateChoiceCodesComputationStatus(
+			@ApiParam(value = "String", required = true)
+			@PathVariable
+			final String electionEventId) throws IOException {
+
+		if (!isVotingPortalEnabled) {
+			LOGGER.warn("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");
+			return;
+		}
+
+		validateUUID(electionEventId);
+
+		encryptedLongReturnCodeSharesService.updateVotingCardSetsComputationStatus(electionEventId);
 	}
 
 	/**

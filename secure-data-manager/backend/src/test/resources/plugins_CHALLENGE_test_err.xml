@@ -3,25 +3,7 @@
 <Plugins>
 	<Phase name="generate_pre_voting_outputs">
 
-		<!--SECUENTIAL EXECUTOR TEST-->
-		<!--ERROR 101-->
-		<Plugin type="cmd" order="1">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar -action INVALID_ACTION -election_export_in #SDM_PATH#\sdmConfig\config.json -output #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\output\election_event_alias_to_id_#EE_ALIAS#.csv -log #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log]]>
-		</Plugin>
-		<!--ERROR 102 -->
-		<Plugin type="cmd" order="2">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar -action election_export]]>
-		</Plugin>
-		<!--ERROR 103 -->
-		<Plugin type="cmd" order="3">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar -action election_import -election_export_in INVALID_PARAMS -output #SDM_PATH#\fileConverter\electionEvents\#EE_ALIAS#\output\election_event_alias_to_id_#EE_ALIAS#.csv -log #SDM_PATH#\fileConverter\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log -privateKey #PRIVATE_KEY#]]>
-		</Plugin>
-
 		<!--PLUGIN SEQUENCE RESOLVER TEST-->
-		<!--when_missing_params_of_file_converter_then_validate_false_test-->
-		<Plugin type="cmd" order="11">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar]]>
-		</Plugin>
 		<!--when_params_valid_of_copyTo_then_validate_true_test-->
 		<Plugin type="cmd" order="12">
 			<![CDATA[#SDM_PATH#\ECH\libs\copyToUsb.bat #USB_LETTER# #EE_ID# #EE_ALIAS#]]>

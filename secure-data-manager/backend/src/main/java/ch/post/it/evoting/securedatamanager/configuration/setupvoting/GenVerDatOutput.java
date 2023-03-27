@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.HashSet;
 import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
@@ -62,10 +62,9 @@ public class GenVerDatOutput {
 		checkArgument(!startVotingKeysCopy.isEmpty(), "The start voting keys must not be empty.");
 
 		this.size = verificationCardIdsCopy.size();
-		checkArgument(
-				size() == verificationCardKeyPairsCopy.size() && this.size == startVotingKeysCopy.size() && this.size == ballotCastingKeysCopy.size()
-						&& this.size == encryptedHashedPartialChoiceReturnCodes.size() && this.size == encryptedHashedConfirmationKeys.size(),
-				"All vectors must have the same size.");
+		checkArgument(this.size == verificationCardKeyPairsCopy.size() && this.size == startVotingKeysCopy.size()
+				&& this.size == ballotCastingKeysCopy.size() && this.size == encryptedHashedPartialChoiceReturnCodes.size()
+				&& this.size == encryptedHashedConfirmationKeys.size(), "All vectors must have the same size.");
 
 		final int n = encryptedHashedPartialChoiceReturnCodes.getElementSize();
 		checkArgument(partialChoiceReturnCodesAllowListCopy.size() == n * this.size,
@@ -78,8 +77,7 @@ public class GenVerDatOutput {
 		checkArgument(group.equals(encryptedHashedPartialChoiceReturnCodes.get(0).getGroup()) && group
 				.equals(encryptedHashedConfirmationKeys.get(0).getGroup()), "All vectors must belong to the same group.");
 
-		checkArgument(new HashSet<>(verificationCardIdsCopy).size() == this.size,
-				"The vector is verification card ids must not contain any duplicated element.");
+		checkArgument(hasNoDuplicates(verificationCardIdsCopy), "The vector of verification card ids must not contain any duplicated element.");
 
 		checkArgument(pTable.size() == n, "The primes mapping table must be of size n.");
 

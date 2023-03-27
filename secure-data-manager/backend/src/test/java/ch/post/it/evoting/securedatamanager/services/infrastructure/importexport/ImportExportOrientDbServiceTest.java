@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure.importexport;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.spy;
@@ -27,9 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.application.service.SignaturesVerifierService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -43,7 +40,6 @@ class ImportExportOrientDbServiceTest {
 
 	private static final String EE_ID = "eeid";
 	private static final String EXPORT = "export";
-	private static final char[] PASSWORD = new char[] { '2', '2', '2', '2', '2', '2' };
 
 	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
@@ -59,8 +55,6 @@ class ImportExportOrientDbServiceTest {
 	private BallotBoxRepository ballotBoxRepository;
 	@Mock
 	private ElectoralAuthorityRepository electoralAuthorityRepository;
-	@Mock
-	private SignaturesVerifierService signaturesVerifierService;
 	@TempDir
 	private Path workingDirectory;
 
@@ -72,7 +66,6 @@ class ImportExportOrientDbServiceTest {
 	private String ballotBoxJson;
 	private String electoralAuthorityJson;
 	private ImportExportOrientDbService importExportOrientDbService;
-	private ImportExportSignatureService importExportSignatureService;
 
 	private static Path getPathOfFileInResources(final String path) throws URISyntaxException {
 		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
@@ -82,10 +75,6 @@ class ImportExportOrientDbServiceTest {
 
 	@BeforeEach
 	public void setUp() throws URISyntaxException {
-		final Path keyStoreOnlinePath = getPathOfFileInResources(EXPORT).resolve(Constants.INTEGRATION_KEYSTORE_ONLINE_FILE);
-		importExportSignatureService = new ImportExportSignatureService(
-				signaturesVerifierService,
-				keyStoreOnlinePath.toString());
 		importExportOrientDbService = spy(new ImportExportOrientDbService(
 				electionEventRepository,
 				ballotBoxRepository,
@@ -93,8 +82,7 @@ class ImportExportOrientDbServiceTest {
 				ballotTextRepository,
 				votingCardSetRepository,
 				electoralAuthorityRepository,
-				administrationAuthorityRepository,
-				importExportSignatureService));
+				administrationAuthorityRepository));
 	}
 
 	@Test
@@ -110,12 +98,10 @@ class ImportExportOrientDbServiceTest {
 		when(votingCardSetRepository.listByElectionEvent(anyString())).thenReturn(getVotingCardSetJson());
 
 		// when
-		importExportOrientDbService.exportOrientDb(workingDirectory.resolve("db-export.json"), EE_ID, PASSWORD);
+		importExportOrientDbService.exportOrientDb(workingDirectory.resolve("db-export.json"), EE_ID);
 
 		// then
 		assertThat(Files.exists(workingDirectory.resolve("db-export.json"))).isTrue();
-		assertThat(Files.exists(workingDirectory.resolve("db-export.json.p7"))).isTrue();
-		assertDoesNotThrow(() -> importExportSignatureService.verifyFile(workingDirectory.resolve("db-export.json")));
 	}
 
 	/**

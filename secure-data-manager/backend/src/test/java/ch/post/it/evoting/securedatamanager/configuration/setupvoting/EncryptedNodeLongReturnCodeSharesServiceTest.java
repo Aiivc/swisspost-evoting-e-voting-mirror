@@ -23,7 +23,6 @@ import java.security.SignatureException;
 import java.util.List;
 import java.util.Locale;
 
-import org.apache.xerces.impl.dv.util.Base64;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -41,6 +40,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -53,7 +54,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 import io.jsonwebtoken.lang.Strings;
@@ -66,7 +67,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 	private static final String VERIFICATION_CARD_SET_ID = "3880a1b0f49341d68f3c9fec15782063";
 
 	private EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
-	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
+	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	private SignatureKeystore<Alias> sdmSignatureKeystoreServiceSdmConfig;
 	private VotingCardSetRepository votingCardSetRepository;
@@ -87,16 +88,16 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload = objectMapper.readValue(
 				path.resolve("setupComponentVerificationDataPayload.0.json").toFile(), SetupComponentVerificationDataPayload.class);
-		setupComponentVerificationDataPayloadFileSystemRepository = mock(SetupComponentVerificationDataPayloadFileSystemRepository.class);
-		when(setupComponentVerificationDataPayloadFileSystemRepository.getCount(anyString(), anyString())).thenReturn(1);
-		when(setupComponentVerificationDataPayloadFileSystemRepository.retrieve(anyString(), anyString(), anyInt()))
+		setupComponentVerificationDataPayloadFileRepository = mock(SetupComponentVerificationDataPayloadFileRepository.class);
+		when(setupComponentVerificationDataPayloadFileRepository.getCount(anyString(), anyString())).thenReturn(1);
+		when(setupComponentVerificationDataPayloadFileRepository.retrieve(anyString(), anyString(), anyInt()))
 				.thenReturn(setupComponentVerificationDataPayload);
 
 		sdmSignatureKeystoreServiceSdmConfig = mock(SignatureKeystore.class);
 		votingCardSetRepository = mock(VotingCardSetRepository.class);
 
 		encryptedNodeLongReturnCodeSharesService = new EncryptedNodeLongReturnCodeSharesService(nodeContributionsResponsesService,
-				sdmSignatureKeystoreServiceSdmConfig, votingCardSetRepository, setupComponentVerificationDataPayloadFileSystemRepository);
+				sdmSignatureKeystoreServiceSdmConfig, votingCardSetRepository, setupComponentVerificationDataPayloadFileRepository);
 	}
 
 	@Test
@@ -203,13 +204,14 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		void setUp() throws PayloadStorageException {
 			nodeContributionsResponsesService = mock(NodeContributionsResponsesService.class);
 			encryptedNodeLongReturnCodeSharesService = new EncryptedNodeLongReturnCodeSharesService(nodeContributionsResponsesService,
-					sdmSignatureKeystoreServiceSdmConfig, votingCardSetRepository, setupComponentVerificationDataPayloadFileSystemRepository);
+					sdmSignatureKeystoreServiceSdmConfig, votingCardSetRepository, setupComponentVerificationDataPayloadFileRepository);
 
 			// Construct SetupComponentVerificationDataPayloads
 			final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.create(ENCRYPTION_GROUP.getGenerator(),
 					List.of(ENCRYPTION_GROUP.getIdentity()));
 			final ElGamalMultiRecipientPublicKey pk = new ElGamalMultiRecipientPublicKey(GroupVector.of(ENCRYPTION_GROUP.getGenerator()));
-			final List<String> allowList = List.of(Base64.encode(new byte[] { 1, 2 }), Base64.encode(new byte[] { 3, 4 }));
+			final Base64 base64 = BaseEncodingFactory.createBase64();
+			final List<String> allowList = List.of(base64.base64Encode(new byte[] { 1, 2 }), base64.base64Encode(new byte[] { 3, 4 }));
 			final List<SetupComponentVerificationData> verificationData = VERIFICATION_CARD_IDS.stream()
 					.map(verificationCardId -> new SetupComponentVerificationData(verificationCardId, ciphertext, ciphertext, pk))
 					.toList();
@@ -223,9 +225,9 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 					VERIFICATION_CARD_SET_ID, allowList, 1, ENCRYPTION_GROUP, List.of(verificationData.get(2), verificationData.get(3)),
 					combinedCorrectnessInformation);
 
-			when(setupComponentVerificationDataPayloadFileSystemRepository.getCount(anyString(), anyString())).thenReturn(2);
-			when(setupComponentVerificationDataPayloadFileSystemRepository.retrieve(anyString(), anyString(), eq(0))).thenReturn(chunk0);
-			when(setupComponentVerificationDataPayloadFileSystemRepository.retrieve(anyString(), anyString(), eq(1))).thenReturn(chunk1);
+			when(setupComponentVerificationDataPayloadFileRepository.getCount(anyString(), anyString())).thenReturn(2);
+			when(setupComponentVerificationDataPayloadFileRepository.retrieve(anyString(), anyString(), eq(0))).thenReturn(chunk0);
+			when(setupComponentVerificationDataPayloadFileRepository.retrieve(anyString(), anyString(), eq(1))).thenReturn(chunk1);
 
 			// Construct ControlComponentCodeSharesPayloads
 			final ZqGroup zqGroup = ZqGroup.sameOrderAs(ENCRYPTION_GROUP);
@@ -233,8 +235,8 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 			final List<ControlComponentCodeShare> controlComponentCodeShares = VERIFICATION_CARD_IDS.stream()
 					.map(verificationCardId -> new ControlComponentCodeShare(verificationCardId, pk, pk, ciphertext, proof, ciphertext, proof))
 					.toList();
-			extraCodeShare = new ControlComponentCodeShare(RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), pk, pk, ciphertext, proof, ciphertext,
-					proof);
+			extraCodeShare = new ControlComponentCodeShare(RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), pk, pk, ciphertext, proof,
+					ciphertext, proof);
 			codeSharesChunk0 = List.of(controlComponentCodeShares.get(0), controlComponentCodeShares.get(1));
 			codeSharesChunk1 = List.of(controlComponentCodeShares.get(2), controlComponentCodeShares.get(3));
 			nodeContributionsChunk0 = NODE_IDS.stream()

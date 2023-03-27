@@ -15,8 +15,8 @@ import {ChooseContestContainerComponent} from './choose-contest-container/choose
 import {NgbAlertModule} from '@ng-bootstrap/ng-bootstrap';
 import {ReactiveFormsModule} from '@angular/forms';
 import {TranslateModule} from '@ngx-translate/core';
-import {ChooseQuestionListComponent} from './choose-question-list/choose-question-list.component';
-import {ChooseCandidatesComponent} from './choose-candidates/choose-candidates.component';
+import {ChooseQuestionsComponent} from './choose-questions/choose-questions.component';
+import {ChooseCandidateListComponent} from './choose-candidate-list/choose-candidate-list.component';
 import {CandidateModule} from '@swiss-post/candidate';
 import {ChooseListComponent} from './choose-list/choose-list.component';
 
@@ -37,8 +37,8 @@ import {ChooseListComponent} from './choose-list/choose-list.component';
   declarations: [
     ChooseComponent,
     ChooseContestContainerComponent,
-    ChooseQuestionListComponent,
-    ChooseCandidatesComponent,
+    ChooseQuestionsComponent,
+    ChooseCandidateListComponent,
     ChooseCandidateComponent,
     ChooseListComponent,
   ],

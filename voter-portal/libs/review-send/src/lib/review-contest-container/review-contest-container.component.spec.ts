@@ -10,7 +10,7 @@ import {ContestAccordionComponent} from '@swiss-post/shared/ui';
 import {IContestAndContestUserData, IContestUserData, IQuestion, TemplateType} from '@swiss-post/types';
 import {MockComponent} from 'ng-mocks';
 import {ReviewCandidateListComponent} from '../review-candidate-list/review-candidate-list.component';
-import {ReviewQuestionListComponent} from '../review-question-list/review-question-list.component';
+import {ReviewQuestionsComponent} from '../review-questions/review-questions.component';
 
 import {ReviewContestContainerComponent} from './review-contest-container.component';
 
@@ -27,7 +27,7 @@ describe('ContestReviewContainerComponent', () => {
       declarations: [
         ReviewContestContainerComponent,
         MockComponent(ContestAccordionComponent),
-        MockComponent(ReviewQuestionListComponent),
+        MockComponent(ReviewQuestionsComponent),
         MockComponent(ReviewCandidateListComponent),
       ],
       providers: [provideMockStore({})],
@@ -47,7 +47,7 @@ describe('ContestReviewContainerComponent', () => {
     fixture.detectChanges();
 
     accordionComponent = fixture.debugElement.query(By.css('swp-contest-accordion'));
-    questionListComponent = fixture.debugElement.query(By.css('swp-review-question-list'));
+    questionListComponent = fixture.debugElement.query(By.css('swp-review-questions'));
   });
 
   function setContestUserData(newContesUserData: IContestUserData) {
@@ -79,7 +79,7 @@ describe('ContestReviewContainerComponent', () => {
 
     fixture.detectChanges();
 
-    questionListComponent = fixture.debugElement.query(By.css('swp-choose-question-list'));
+    questionListComponent = fixture.debugElement.query(By.css('swp-choose-questions'));
     expect(questionListComponent).toBeFalsy();
   });
 });

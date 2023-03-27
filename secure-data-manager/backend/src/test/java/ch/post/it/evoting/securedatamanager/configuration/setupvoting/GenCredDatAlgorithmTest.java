@@ -23,6 +23,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
@@ -82,6 +85,7 @@ class GenCredDatAlgorithmTest {
 	private final Hash hash = HashFactory.createHash();
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
 	private final Base64 base64 = BaseEncodingFactory.createBase64();
+	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
 
 	private GenCredDatContext context;
 	private GenCredDatInput input;
@@ -95,7 +99,7 @@ class GenCredDatAlgorithmTest {
 		assertNotNull(hash, "hashService");
 		assertNotNull(symmetric, "symmetricService");
 
-		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64);
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64, argon2);
 	}
 
 	@Test
@@ -126,7 +130,7 @@ class GenCredDatAlgorithmTest {
 		assertNotNull(hash, "hashService");
 		assertNotNull(symmetric, "symmetricService");
 
-		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64);
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64, argon2);
 
 		IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, ()->genCredDatAlgorithm.genCredDat(context, input));
 		assertEquals(String.format("Voting options should match a valid xml xs:token",

@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -39,16 +38,16 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
+import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.EntityHelper;
-import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
-import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -56,7 +55,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
  * Creates and persists the setup component verification card keystores payload in the SDM file system.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
@@ -64,10 +63,10 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	private final EntityHelper entityHelper;
 	private final GenCredDatAlgorithm genCredDatAlgorithm;
 	private final ElectionEventService electionEventService;
-	private final StartVotingKeyService startVotingKeyService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
+	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
+	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
@@ -76,21 +75,21 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			final EntityHelper entityHelper,
 			final GenCredDatAlgorithm genCredDatAlgorithm,
 			final ElectionEventService electionEventService,
-			final StartVotingKeyService startVotingKeyService,
 			final VotingCardSetRepository votingCardSetRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final VerificationCardSecretKeyService verificationCardSecretKeyService,
+			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
+			final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.entityHelper = entityHelper;
 		this.genCredDatAlgorithm = genCredDatAlgorithm;
 		this.electionEventService = electionEventService;
-		this.startVotingKeyService = startVotingKeyService;
+		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
+		this.verificationCardSecretKeyPayloadService = verificationCardSecretKeyPayloadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
@@ -117,7 +116,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		checkArgument(choiceReturnCodesEncryptionPublicKey.getGroup().equals(electionPublicKey.getGroup()),
 				"The choice return codes encryption public key and the election public key must have the same group");
 
-		LOGGER.info("Generating setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Generating setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
 
 		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
 		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
@@ -146,18 +145,20 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
 							verificationCardSetId);
 					final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
-					final List<VerificationCardSecretKey> verificationCardSecretKeysList = verificationCardIds.stream().parallel()
-							.map(verificationCardId -> verificationCardSecretKeyService.load(electionEventId, verificationCardSetId,
-									verificationCardId))
-							.toList();
 
-					final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = verificationCardSecretKeysList.stream()
-							.map(payload -> payload.privateKey().stream().toList())
-							.flatMap(Collection::stream)
+					final List<VerificationCardSecretKey> verificationCardSecretKeyList = verificationCardSecretKeyPayloadService.load(
+							electionEventId, verificationCardSetId).verificationCardSecretKeys();
+					checkState(verificationCardSecretKeyList.stream().map(VerificationCardSecretKey::verificationCardId).toList()
+									.equals(verificationCardIds),
+							"The SetupComponentTallyDataPayload and VerificationCardSecretKeyPayload must have the same verification card ids.");
+
+					final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = verificationCardSecretKeyList.stream()
+							.flatMap(verificationCardSecretKey -> verificationCardSecretKey.privateKey().stream())
 							.collect(toGroupVector());
 
-					final List<String> startVotingKeys = verificationCardIds.stream().parallel()
-							.map(verificationCardId -> startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId))
+					final List<String> startVotingKeys = voterInitialCodesPayloadService.load(electionEventId, votingCardSetId).voterInitialCodes()
+							.stream()
+							.map(VoterInitialCodes::startVotingKey)
 							.toList();
 
 					final Ballot ballot = entityHelper.getBallotFromVotingCardSet(electionEventId, votingCardSetId);

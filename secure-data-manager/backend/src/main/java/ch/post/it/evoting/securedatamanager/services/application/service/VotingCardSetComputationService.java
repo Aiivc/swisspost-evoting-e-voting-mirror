@@ -17,7 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
@@ -31,16 +31,16 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	private final IdleStatusService idleStatusService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
-	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
+	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VotingCardSetComputationService(final IdleStatusService idleStatusService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
-			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
-		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
+		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
 	/**
@@ -54,7 +54,7 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	 * @throws SignatureException               if the payload signature could not be verified
 	 */
 	public void compute(final String votingCardSetId, final String electionEventId)
-			throws  InvalidStatusTransitionException, PayloadStorageException, SignatureException {
+			throws InvalidStatusTransitionException, PayloadStorageException, SignatureException {
 
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
 			return;
@@ -71,10 +71,10 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
-			final int chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
+			final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 			for (int chunkId = 0; chunkId < chunkCount; chunkId++) {
 				// Retrieve the payload.
-				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(
+				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileRepository.retrieve(
 						electionEventId, verificationCardSetId, chunkId);
 
 				// Send chunk for processing.

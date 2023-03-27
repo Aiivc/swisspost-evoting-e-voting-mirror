@@ -24,9 +24,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
-import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,9 +41,6 @@ class VotingCardSetGenerateServiceTest extends VotingCardSetServiceTestBase {
 
 	@Autowired
 	private VotingCardSetGenerateService votingCardSetGenerateService;
-
-	@Autowired
-	private VotingCardSetDataGeneratorService votingCardSetDataGeneratorService;
 
 	@MockBean
 	private VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
@@ -81,30 +76,19 @@ class VotingCardSetGenerateServiceTest extends VotingCardSetServiceTestBase {
 	@Test
 	void generateWithUnsuccessfulBallotGenerationFails() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
-
 		setStatusForVotingCardSetFromRepository("VCS_DOWNLOADED", votingCardSetRepository);
+		when(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(false);
 
-		final DataGeneratorResponse generateBallotServiceResultMock = new DataGeneratorResponse();
-		generateBallotServiceResultMock.setSuccessful(false);
-		when(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(generateBallotServiceResultMock);
-
-		assertFalse(votingCardSetGenerateService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
+		assertFalse(votingCardSetGenerateService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 
 	@Test
 	void generateWithUnsuccessfulVotingCardSetDataGenerationFails() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
-
 		setStatusForVotingCardSetFromRepository("VCS_DOWNLOADED", votingCardSetRepository);
+		when(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(false);
 
-		final DataGeneratorResponse generateBallotServiceResultMock = new DataGeneratorResponse();
-		when(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(generateBallotServiceResultMock);
-
-		final DataGeneratorResponse votingCardSetDataResultMock = new DataGeneratorResponse();
-		votingCardSetDataResultMock.setSuccessful(false);
-		when(votingCardSetDataGeneratorService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(votingCardSetDataResultMock);
-
-		assertFalse(votingCardSetGenerateService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
+		assertFalse(votingCardSetGenerateService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 
 	@Test
@@ -120,6 +104,6 @@ class VotingCardSetGenerateServiceTest extends VotingCardSetServiceTestBase {
 	void generateWhenGenerationAlreadyStartedSuccess() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		when(idleStatusService.getIdLock(anyString())).thenReturn(false);
 
-		assertTrue(votingCardSetGenerateService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
+		assertTrue(votingCardSetGenerateService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 }

@@ -9,7 +9,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 
 @Service
 public class TallyComponentVotesService {

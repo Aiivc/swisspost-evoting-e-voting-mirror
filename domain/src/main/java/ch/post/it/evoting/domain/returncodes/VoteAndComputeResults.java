@@ -9,8 +9,6 @@ public class VoteAndComputeResults {
 
 	private Vote vote;
 
-	private String credentialInfoCertificates;
-
 	private ComputeResults computeResults;
 
 	public Vote getVote() {
@@ -29,13 +27,6 @@ public class VoteAndComputeResults {
 		this.computeResults = computeResults;
 	}
 
-	public String getCredentialInfoCertificates() {
-		return credentialInfoCertificates;
-	}
-
-	public void setCredentialInfoCertificates(String credentialInfoCertificates) {
-		this.credentialInfoCertificates = credentialInfoCertificates;
-	}
 }
 
 

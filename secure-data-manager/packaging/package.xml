@@ -22,13 +22,6 @@
 			<directory>${project.build.directory}/install/langs</directory>
 			<outputDirectory>sdm/langs</outputDirectory>
 		</fileSet>
-		<fileSet>
-			<directory>${project.build.directory}/install/unpackedConfigEngine/properties</directory>
-			<excludes>
-				<exclude>springConfig*</exclude>
-			</excludes>
-			<outputDirectory>sdm/sdmConfig/certificateProperties</outputDirectory>
-		</fileSet>
 		<!-- OpenJDK jre -->
 		<fileSet>
 			<directory>${project.build.directory}/install/OpenJDK-win64</directory>

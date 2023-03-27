@@ -39,7 +39,7 @@ while [[ $# -gt 0 ]]; do
       echo "WARN: This script is meant to be used in a Docker container running the evoting-build Docker image."
       exit 0
       ;;
-    -*|--*)
+    -*)
       echo "Unknown option $1"
       exit 1
       ;;
@@ -52,23 +52,22 @@ rm -rf e-voting
 rm -rf evoting-e2e-dev
 rm -rf crypto-primitives*
 
-tagInfo=$(git ls-remote --tags ${repository_base_url}e-voting/evoting-e2e-dev.git | grep evoting-e2e-dev-$evoting_version)
-
-echo "Installing the iaikPkcs11Wrapper into Maven local repository"
-mvn install:install-file $mvn_settings -Dfile=/resources/iaik.jar -DgroupId=iaik -DartifactId=iaikPkcs11Wrapper -Dversion=1.6.2 -Dpackaging=jar
-
 echo "Cloning e-voting $evoting_version branch..."
 
-# Get into e-voting and get associated crypto-primitives versions
+# Get into e-voting and get associated internal projects versions
 if [ $evoting_version != "master" ]; then
   git clone -b e-voting-$evoting_version ${repository_base_url}e-voting/e-voting.git
 else
   git clone -b $evoting_version ${repository_base_url}e-voting/e-voting.git
 fi
+
 crypto_primitives_version=$(grep -oP "(?<=<crypto-primitives.version\>).*(?=</crypto-primitives.version>)" e-voting/evoting-dependencies/pom.xml)
 crypto_primitives_ts_version=$(grep -oP "(?<=<crypto-primitives-ts.version\>).*(?=</crypto-primitives-ts.version>)" e-voting/evoting-dependencies/pom.xml)
 crypto_primitives_domain_version=$(grep -oP "(?<=<crypto-primitives-domain.version\>).*(?=</crypto-primitives-domain.version>)" e-voting/evoting-dependencies/pom.xml)
+e_voting_libraries_version=$(grep -oP "(?<=<e-voting-libraries.version\>).*(?=</e-voting-libraries.version>)" e-voting/evoting-dependencies/pom.xml)
 evoting_e2e_dev_version=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout -f e-voting/pom.xml)
+
+evoting_e2e_dev_tagInfo="$(git ls-remote --tags ${repository_base_url}e-voting/evoting-e2e-dev.git | grep evoting-e2e-dev-$evoting_e2e_dev_version)" || true
 
 # Clone each associated crypto-primitives libraries in associated versions
 
@@ -88,13 +87,8 @@ if [ "$crypto_primitives_version_from_domain" != "$crypto_primitives_version" ];
 	exit 1
 fi
 
-if [ -n "$tagInfo" ]; then
-  # Clone evoting-e2e-dev
-  echo "A compatible version of the end-to-end is available."
-  git clone -b evoting-e2e-dev-$evoting_e2e_dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
-else
-  echo "WARN: A compatible version of end-to-end is not available. Skipping the clone of evoting-e2e-dev."
-fi
+# Clone e-voting-libraries
+git clone -b e-voting-libraries-$e_voting_libraries_version ${repository_base_url}e-voting/e-voting-libraries.git
 
 # Build
 # Maven options to clean install while skipping tests execution and ensuring parallel build where possible.
@@ -113,6 +107,10 @@ echo "Building crypto-primitives-domain $crypto_primitives_domain_version. Pleas
 mvn $maven_options -f crypto-primitives-domain
 echo "Crypto-primitives-domain successfully built!"
 
+echo "Building e-voting-libraries $e_voting_libraries_version. Please wait..."
+mvn $maven_options -f e-voting-libraries
+echo "E-voting-libraries successfully built!"
+
 echo "Building e-voting $evoting_version. Please wait..."
 mvn $maven_options -f e-voting
 echo "E-voting successfully built!"
@@ -121,10 +119,11 @@ echo "Creating hashes_256.txt file. Please wait..."
 find_file_selection=" -not -path "*/.m2/*" -a
 (
 -name "control-component-runnable*.jar"
--o -name "*-rest.war"
--o -name "*message-broker-orchestrator-*.jar"
--o -name "*secure-data-manager-*.zip"
--o -name "*voter-portal-*.zip"
+-o -name "voting-server-*-runnable.jar"
+-o -name "secure-data-manager-package*.zip"
+-o -name "voter-portal-*.zip"
+-o -name "config-cryptographic-parameters-tool-*.zip"
+-o -name "xml-signature-*.jar"
 )"
 true > hashes_256.txt
 find e-voting \( $find_file_selection \) -exec sha256sum {} >> hashes_256.txt \;
@@ -132,10 +131,23 @@ find e-voting \( $find_file_selection \) -exec sha256sum {} >> hashes_256.txt \;
 # Archive result of builds, computed hashes and evoting-e2e-dev into a build.tar.gz file.
 echo "Creating the archive of builds and hashes into build.tar.gz. Please wait..."
 
+rm -rf "e-voting/voter-portal/node_modules/.bin/tao"
 rm -rf "e-voting/voter-portal/node_modules/.bin/resolve"
 rm -rf "e-voting/voter-portal/node_modules/.bin/import-local-fixture"
+rm -rf "e-voting/voter-portal/node_modules/.bin/json5"
 
-export_default_folders="e-voting/ evoting-e2e-dev/ hashes_256.txt"
+export_default_folders="e-voting/ hashes_256.txt"
+
+if [ -n "$evoting_e2e_dev_tagInfo" ]; then
+  # Clone evoting-e2e-dev
+  echo "A compatible version of the end-to-end is available."
+  git clone -b evoting-e2e-dev-$evoting_e2e_dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
+  export_default_folders="${export_default_folders} evoting-e2e-dev/"
+  mv evoting-e2e-dev/scripts/e2e.sh ${export_dir}
+else
+  echo "WARN: A compatible version of end-to-end is not available. Skipping the clone of evoting-e2e-dev."
+fi
+
 if [ $fullexport == "true" ]; then
   tar czfh build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ crypto-primitives-domain/
 else
@@ -143,6 +155,5 @@ else
 fi
 
 mv build.tar.gz ${export_dir}
-mv evoting-e2e-dev/scripts/e2e.sh ${export_dir}
 
 echo "Creation of the archive complete! Please find it in ${export_dir}."

@@ -21,7 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
  * <ul>
  * <li>L<sub>lVCC</sub>, the long Vote Case Return Codes allow list. Not null and not empty.</li>
  * <li>hlVCC<sub>id,j</sub>, the CCRj's hashed long Vote Cast Return Code share. Not null.</li>
- * <li>(hlVCC<sub>id, j_hat_1</sub>, hlVCC<sub>id, j_hat_2</sub>, hlVCC<sub>id, j_hat_3</sub>), the other CCRj's hashed long Vote Cast Return Code shares. Not null.</li>
+ * <li>(hlVCC<sub>id, j_1_hat</sub>, hlVCC<sub>id, j_2_hat</sub>, hlVCC<sub>id, j_3_hat</sub>), the other CCRj's hashed long Vote Cast Return Code shares. Not null.</li>
  * <li>vc_id, the verification card id. Not null and a valid UUID.</li>
  * </ul>
  */

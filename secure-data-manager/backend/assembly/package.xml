@@ -7,19 +7,9 @@
 		<format>zip</format>
 	</formats>
 	<includeBaseDirectory>false</includeBaseDirectory>
-	<fileSets>
-		<fileSet>
-			<directory>${project.basedir}/src/main/resources/certificateProperties</directory>
-			<outputDirectory>sdmConfig/certificateProperties</outputDirectory>
-		</fileSet>
-	</fileSets>
 	<files>
 		<file>
 			<source>${project.basedir}/src/test/resources/keystore.properties</source>
-			<outputDirectory>sdmConfig/</outputDirectory>
-		</file>
-		<file>
-			<source>${project.basedir}/src/main/resources/keys_config.json</source>
 			<outputDirectory>sdmConfig/</outputDirectory>
 		</file>
 	</files>

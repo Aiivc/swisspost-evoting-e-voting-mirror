@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -41,15 +42,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import net.lingala.zip4j.io.inputstream.ZipInputStream;
 import net.lingala.zip4j.io.outputstream.ZipOutputStream;
 import net.lingala.zip4j.model.LocalFileHeader;
 import net.lingala.zip4j.model.ZipParameters;
-import net.lingala.zip4j.model.enums.AesKeyStrength;
 import net.lingala.zip4j.model.enums.CompressionLevel;
-import net.lingala.zip4j.model.enums.EncryptionMethod;
 
 /**
  * Zip and unzip files.
@@ -60,15 +58,14 @@ public class CompressionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CompressionService.class);
 
 	/**
-	 * Zip the content of a given directory, delete the zipped directory and return the result as a {@link StreamingResponseBody}.
+	 * Zip the content of a given directory in a given ByteArrayOutputStream.
 	 *
+	 * @param outputStream   the output stream where the zip-file should be written. Must be non-null.
 	 * @param directoryToZip the path to the directory's content which must be zipped. Must be non-null.
-	 * @param password       an optional password to encrypt the ZIP using the AES256 algorithm.
-	 * @return a {@link StreamingResponseBody} containing the generated zip file
 	 */
-	public StreamingResponseBody zipDirectory(final Path directoryToZip, final char[] password)
-			throws IOException {
+	public void zipDirectory(final OutputStream outputStream, final Path directoryToZip) throws IOException {
 
+		checkNotNull(outputStream);
 		checkNotNull(directoryToZip);
 		checkArgument(Files.isDirectory(directoryToZip), "directoryToZip is not a directory. [%s]", directoryToZip);
 
@@ -76,48 +73,38 @@ public class CompressionService {
 
 		final ZipParameters zipParameters = new ZipParameters();
 		zipParameters.setCompressionLevel(CompressionLevel.NO_COMPRESSION);
-		if (password != null && password.length > 0) {
-			zipParameters.setEncryptFiles(true);
-			zipParameters.setEncryptionMethod(EncryptionMethod.AES);
-			zipParameters.setAesKeyStrength(AesKeyStrength.KEY_STRENGTH_256);
-		}
 
-		final StreamingResponseBody responseBody = outputStream -> {
-			try (final Stream<Path> paths = Files.walk(directoryToZip);
-					final ZipOutputStream zipOutputStream = new ZipOutputStream(outputStream, password)) {
+		try (final Stream<Path> paths = Files.walk(directoryToZip);
+				final ZipOutputStream zipOutputStream = new ZipOutputStream(outputStream)) {
 
-				paths.forEach(path -> {
-					if (!Files.isDirectory(path)) {
-						final String zipEntryName = directoryToZip.relativize(path).toString();
-						LOGGER.debug("Zipping entry... [path: {}]", path);
-						try (final InputStream inputStream = Files.newInputStream(path)) {
-							zipParameters.setFileNameInZip(zipEntryName);
-							zipOutputStream.putNextEntry(zipParameters);
-							inputStream.transferTo(zipOutputStream);
-							zipOutputStream.closeEntry();
-						} catch (final IOException e) {
-							throw new UncheckedIOException(String.format("Failed to zip directory. [directoryToZip: %s]", directoryToZip), e);
-						}
+			paths.forEach(path -> {
+				if (!Files.isDirectory(path)) {
+					final String zipEntryName = directoryToZip.relativize(path).toString();
+					LOGGER.debug("Zipping entry... [path: {}]", path);
+					try (final InputStream inputStream = Files.newInputStream(path)) {
+						zipParameters.setFileNameInZip(zipEntryName);
+						zipOutputStream.putNextEntry(zipParameters);
+						inputStream.transferTo(zipOutputStream);
+						zipOutputStream.closeEntry();
+					} catch (final IOException e) {
+						throw new UncheckedIOException(String.format("Failed to zip directory. [directoryToZip: %s]", directoryToZip), e);
 					}
-				});
-			}
+				}
+			});
 			LOGGER.info("Successfully zipped directory. [directoryToZip: {}]", directoryToZip);
 
 			deleteDirectory(directoryToZip);
-		};
-
+		}
 		LOGGER.debug("Streaming response...");
-		return responseBody;
 	}
 
 	/**
 	 * Unzip a given zip file as byte array to a given destinationDirectory.
 	 *
 	 * @param inputStream          the byte[] of the zip file. Must be non-null.
-	 * @param password             an optional password to decrypt the zip file.
 	 * @param destinationDirectory a directory which exists and is empty
 	 */
-	public void unzipToDirectory(final InputStream inputStream, final char[] password, final Path destinationDirectory) throws IOException {
+	public void unzipToDirectory(final InputStream inputStream, final Path destinationDirectory) throws IOException {
 		checkNotNull(inputStream);
 		checkNotNull(destinationDirectory);
 		checkArgument(Files.isDirectory(destinationDirectory), "destination is not an existing directory. [destinationDirectory : %s]",
@@ -126,7 +113,7 @@ public class CompressionService {
 
 		secureDirectory(destinationDirectory);
 
-		try (final ZipInputStream zipInputStream = new ZipInputStream(inputStream, password)) {
+		try (final ZipInputStream zipInputStream = new ZipInputStream(inputStream)) {
 			LocalFileHeader entry;
 			while ((entry = zipInputStream.getNextEntry()) != null) {
 				final String fileName = entry.getFileName();

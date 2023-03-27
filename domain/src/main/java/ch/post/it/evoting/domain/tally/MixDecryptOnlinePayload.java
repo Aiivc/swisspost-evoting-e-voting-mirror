@@ -25,9 +25,9 @@ public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId
 		checkNotNull(controlComponentShufflePayloads);
 
 		checkArgument(NODE_IDS.size() == controlComponentBallotBoxPayloads.size(),
-				"The must be exactly the expected number of control component ballot box payloads.");
+				"There must be exactly the expected number of control component ballot box payloads.");
 		checkArgument(NODE_IDS.size() == controlComponentShufflePayloads.size(),
-				"The must be exactly the expected number of control component shuffle payloads.");
+				"There must be exactly the expected number of control component shuffle payloads.");
 
 		checkArgument(NODE_IDS.equals(controlComponentBallotBoxPayloads.stream()
 				.map(ControlComponentBallotBoxPayload::getNodeId)

@@ -13,19 +13,21 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.IdentifierValidator;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -55,6 +57,7 @@ public class PartialDecryptService {
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final BallotBoxService ballotBoxService;
+	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -68,7 +71,8 @@ public class PartialDecryptService {
 			final ElectionEventService electionEventService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
-			final BallotBoxService ballotBoxService) {
+			final BallotBoxService ballotBoxService,
+			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
 		this.verifyBallotCCRAlgorithm = verifyBallotCCRAlgorithm;
 		this.verificationCardService = verificationCardService;
 		this.identifierValidator = identifierValidator;
@@ -78,6 +82,7 @@ public class PartialDecryptService {
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.ballotBoxService = ballotBoxService;
+		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 	}
 
 	/**
@@ -87,7 +92,8 @@ public class PartialDecryptService {
 	 * @param encryptedVerifiableVote the object containing the encrypted vote and the corresponding zero-knowledge proofs.
 	 * @return the partially decrypted encrypted Partial Choice Return Codes as a {@link PartiallyDecryptedEncryptedPCC}.
 	 */
-	PartiallyDecryptedEncryptedPCC performPartialDecrypt(final EncryptedVerifiableVote encryptedVerifiableVote) {
+	@Transactional
+	public PartiallyDecryptedEncryptedPCC performPartialDecrypt(final EncryptedVerifiableVote encryptedVerifiableVote) {
 
 		checkNotNull(encryptedVerifiableVote);
 
@@ -139,8 +145,11 @@ public class PartialDecryptService {
 			LOGGER.error("The client's encrypted vote zero-knowledge proofs are invalid. [contextIds: {}]", contextIds);
 			throw new IllegalStateException("The client's encrypted vote zero-knowledge proofs are invalid.");
 		}
-
 		LOGGER.debug("The client's encrypted vote zero-knowledge proofs are valid. [contextIds: {}]", contextIds);
+
+		// We store the encrypted verifiable vote payload only after all the relevant checks and verifications of the encrypted vote have passed.
+		encryptedVerifiableVoteService.save(encryptedVerifiableVote);
+		LOGGER.info("Saved encrypted verifiable vote. [contextIds: {}]", contextIds);
 
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeysService
 				.getCcrjReturnCodesKeys(electionEventId).ccrjChoiceReturnCodesEncryptionKeyPair();

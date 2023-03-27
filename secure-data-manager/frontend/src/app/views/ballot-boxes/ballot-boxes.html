@@ -9,7 +9,7 @@
 					   class="md-primary md-raised"
 					   id="sign"
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
-					   ng-click="sign()"
+					   ng-click="signBallotBoxes()"
 					   ng-disabled="isThereNoBallotBoxSelected()"
 					   ng-if="tableFilter === 'READY'">
 				<md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
@@ -49,7 +49,7 @@
 					   class="md-primary md-raised"
 					   id="Decrypt"
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
-					   ng-click="decrypt()"
+					   ng-click="decryptBallotBoxes()"
 					   ng-disabled="isThereNoBallotBoxSelected()"
 					   ng-if="tableFilter === 'DOWNLOADED' && isTallyMode()">
 				<md-icon aria-label="{{'Decrypt' | translate}}" md-svg-src="assets/icons/ic_lock_open_24px.svg"></md-icon>

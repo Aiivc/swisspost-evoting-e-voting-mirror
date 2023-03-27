@@ -19,7 +19,7 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -105,7 +105,7 @@ public class TallyComponentVotesFileRepository {
 
 		try {
 			return Optional.of(objectMapper.readValue(filePath.toFile(), TallyComponentVotesPayload.class));
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to deserialize tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s, path: %s]",
 							electionEventId, ballotId, ballotBoxId, filePath), e);

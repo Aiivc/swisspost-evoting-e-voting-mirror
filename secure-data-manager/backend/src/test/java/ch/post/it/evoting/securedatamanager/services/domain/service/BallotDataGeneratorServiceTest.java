@@ -31,13 +31,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 
 /**
- * Tests of {@link BallotBoxDataGeneratorService}.
+ * Tests of {@link BallotDataGeneratorService}.
  */
 class BallotDataGeneratorServiceTest {
 
@@ -46,14 +45,14 @@ class BallotDataGeneratorServiceTest {
 	private static final String ELECTION_EVENT_ID = "electionEventId";
 
 	private BallotRepository repository;
-	private Path folder;
+	private Path baseFolder;
 	private Path file;
 	private BallotDataGeneratorService service;
 
 	private static void deleteRecursively(final Path file) throws IOException {
 		if (isDirectory(file)) {
-			try (DirectoryStream<Path> children = newDirectoryStream(file)) {
-				for (Path child : children) {
+			try (final DirectoryStream<Path> children = newDirectoryStream(file)) {
+				for (final Path child : children) {
 					deleteRecursively(child);
 				}
 			}
@@ -65,51 +64,50 @@ class BallotDataGeneratorServiceTest {
 	void setUp() throws IOException {
 		repository = mock(BallotRepository.class);
 		when(repository.find(ID)).thenReturn(JSON);
-		folder = createTempDirectory("user");
-		file = folder.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION)
-				.resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(ID).resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
-		PathResolver resolver = mock(PathResolver.class);
-		when(resolver.resolve(Constants.CONFIG_FILES_BASE_DIR)).thenReturn(folder);
-		service = new BallotDataGeneratorService(repository, resolver);
+		baseFolder = createTempDirectory("user");
+		final Path ballotPath = baseFolder.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
+				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION)
+				.resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(ID);
+		file = ballotPath.resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
+		final PathResolver pathResolver = mock(PathResolver.class);
+		when(pathResolver.resolveBallotPath(ELECTION_EVENT_ID, ID)).thenReturn(ballotPath);
+		service = new BallotDataGeneratorService(pathResolver, repository);
 	}
 
 	@AfterEach
 	void tearDown() throws IOException {
-		deleteRecursively(folder);
+		deleteRecursively(baseFolder);
 	}
 
 	@Test
 	void testGenerate() throws IOException {
-		DataGeneratorResponse response = service.generate(ID, ELECTION_EVENT_ID);
-		assertTrue(response.isSuccessful());
+		assertTrue(service.generate(ID, ELECTION_EVENT_ID));
 		assertArrayEquals(JSON.getBytes(StandardCharsets.UTF_8), readAllBytes(file));
 	}
 
 	@Test
 	void testGenerateBallotNotFound() {
 		when(repository.find(ID)).thenReturn(JsonConstants.EMPTY_OBJECT);
-		DataGeneratorResponse response = service.generate(ID, ELECTION_EVENT_ID);
-		assertFalse(response.isSuccessful());
+
+		assertFalse(service.generate(ID, ELECTION_EVENT_ID));
 		assertFalse(exists(file));
 	}
 
 	@Test
 	void testGenerateFailedToCreateFolder() throws IOException {
-		createFile(folder.resolve(ELECTION_EVENT_ID));
+		createFile(baseFolder.resolve(ELECTION_EVENT_ID));
 
-		DataGeneratorResponse response = service.generate(ID, ELECTION_EVENT_ID);
-		assertFalse(response.isSuccessful());
+		assertFalse(service.generate(ID, ELECTION_EVENT_ID));
 	}
 
 	@Test
 	void testGenerateFileAlreadyExists() throws IOException, InterruptedException {
 		createDirectories(file.getParent());
 		Files.writeString(file, JSON);
-		FileTime time = getLastModifiedTime(file);
+		final FileTime time = getLastModifiedTime(file);
 		Thread.sleep(1000);
 
-		DataGeneratorResponse response = service.generate(ID, ELECTION_EVENT_ID);
-		assertTrue(response.isSuccessful());
+		assertTrue(service.generate(ID, ELECTION_EVENT_ID));
 		assertEquals(time, getLastModifiedTime(file));
 	}
 
@@ -118,8 +116,7 @@ class BallotDataGeneratorServiceTest {
 		createDirectories(file.getParent());
 		Files.writeString(file, "Something different");
 
-		DataGeneratorResponse response = service.generate(ID, ELECTION_EVENT_ID);
-		assertTrue(response.isSuccessful());
+		assertTrue(service.generate(ID, ELECTION_EVENT_ID));
 		assertArrayEquals(JSON.getBytes(StandardCharsets.UTF_8), readAllBytes(file));
 	}
 
@@ -127,7 +124,6 @@ class BallotDataGeneratorServiceTest {
 	void testGenerateIOException() throws IOException {
 		createDirectories(file);
 
-		DataGeneratorResponse response = service.generate(ID, ELECTION_EVENT_ID);
-		assertFalse(response.isSuccessful());
+		assertFalse(service.generate(ID, ELECTION_EVENT_ID));
 	}
 }

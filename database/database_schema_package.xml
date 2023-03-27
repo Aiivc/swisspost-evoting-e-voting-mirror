@@ -8,58 +8,23 @@
 	</formats>
 	<includeBaseDirectory>false</includeBaseDirectory>
 	<fileSets>
-		<!-- Admin Portal -->
-		<fileSet>
-			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
-
 		<!-- Control Components -->
 		<fileSet>
 			<directory>${project.basedir}/../control-component/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 
-		<!-- Voting server - Authentication -->
+		<!-- Voting server - Orchestrator -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/authentication/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
+			<directory>${project.basedir}/../voting-server/src/main/resources/db/migration/orchestrator</directory>
+			<outputDirectory>./voting_server</outputDirectory>
 		</fileSet>
-		<!-- Voting server - Certificate registry -->
+
+		<!-- Voting server - Processor -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/certificate-registry/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
+			<directory>${project.basedir}/../voting-server/src/main/resources/db/migration/processor</directory>
+			<outputDirectory>./voting_server</outputDirectory>
 		</fileSet>
-		<!-- Voting server - Election information -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/election-information/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
-		<!-- Voting server - Extended authentication -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration
-			</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
-		<!-- Voting server - Message Broker Orchestrator -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/message-broker-orchestrator/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
-		<!-- Voting server - Vote verification -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/vote-verification/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
-		<!-- Voting server - Voter material -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/voter-material/voter-material-services/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
-		<!-- Voting server - Voting workflow -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/voting-workflow/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
+
 	</fileSets>
 </assembly>

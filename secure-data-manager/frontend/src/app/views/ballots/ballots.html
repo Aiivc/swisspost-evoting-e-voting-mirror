@@ -2,14 +2,14 @@
     <h2 class="sr-only" translate>Ballots</h2>
     <div class="datatable-actions">
         <div class="datatable-actions-main">
-            <md-button aria-label="{{'Sign' | translate}}"
+            <md-button aria-label="{{'Update' | translate}}"
                        class="md-primary md-raised"
-                       id="sign"
+                       id="update"
                        ng-attr-title="{{getTextIsBallotSelected()}}"
-                       ng-click="sign()"
+                       ng-click="update()"
                        ng-disabled="isThereNoBallotSelected()">
-                <md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
-                <span class="hide-xs" translate>Sign</span>
+                <md-icon aria-label="{{'Update' | translate}}" md-svg-src="assets/icons/ic_link_24px.svg"></md-icon>
+                <span class="hide-xs" translate>Update</span>
             </md-button>
         </div>
     </div>

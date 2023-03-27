@@ -30,17 +30,15 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 
 class VoterReturnCodesPayloadTest {
 
+	private static ObjectNode rootNode;
 	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-
 	private final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-
 	private VoterReturnCodesPayload payload;
-	private static ObjectNode rootNode;
 
 	@BeforeEach
 	void setup() {
@@ -68,14 +66,16 @@ class VoterReturnCodesPayloadTest {
 					GroupVector.from(entries);
 
 			voterReturnCodesList.add(
-					new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions, encryptionGroup));
+					new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions));
 		}
 
-		payload = new VoterReturnCodesPayload(electionEventId, verificationCardSetId, voterReturnCodesList);
+		payload = new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, voterReturnCodesList);
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
 
+		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(encryptionGroup);
+		rootNode.set("encryptionGroup", encryptionGroupNode);
 		rootNode.put("electionEventId", electionEventId);
 		rootNode.put("verificationCardSetId", verificationCardSetId);
 
@@ -95,9 +95,6 @@ class VoterReturnCodesPayloadTest {
 				choiceReturnCodesToEncodedVotingOptionsNodes.add(choiceReturnCodeToEncodedVotingOptionEntryNode);
 			}
 			voterReturnCodesNode.set("choiceReturnCodesToEncodedVotingOptions", choiceReturnCodesToEncodedVotingOptionsNodes);
-
-			final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(encryptionGroup);
-			voterReturnCodesNode.set("encryptionGroup", encryptionGroupNode);
 
 			voterReturnCodesNodes.add(voterReturnCodesNode);
 		}

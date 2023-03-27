@@ -4,11 +4,11 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
-import java.util.Set;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
@@ -98,8 +98,7 @@ public class CombineEncLongCodeSharesInput {
 
 			final List<String> verificationCardIdsCopy = List.copyOf(verificationCardIds);
 			verificationCardIdsCopy.forEach(Validations::validateUUID);
-			checkArgument(Set.copyOf(verificationCardIdsCopy).size() == verificationCardIdsCopy.size(),
-					"The verification card id list must not have duplicates.");
+			checkArgument(hasNoDuplicates(verificationCardIdsCopy), "The verification card id list must not have duplicates.");
 			checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card Ids must have at least one element.");
 
 			// Size checks.

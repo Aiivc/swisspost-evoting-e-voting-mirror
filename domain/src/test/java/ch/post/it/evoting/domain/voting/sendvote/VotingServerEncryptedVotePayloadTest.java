@@ -31,7 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.MapperSetUp;
-import ch.post.it.evoting.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 
 @DisplayName("An VotingServerEncryptedVotePayload")
 class VotingServerEncryptedVotePayloadTest extends MapperSetUp {

@@ -10,22 +10,28 @@
   </h2>
   <div *ngIf="dateOfBirthMask$ | async as dateOfBirthMask" class="input-group input-group-lg">
     <swp-clearable-input buttonLabel="startvoting.dob.clear">
+      <!-- using a standalone ngModel to prevent ngbDate validators from being added to the dobOrYof form control -->
       <input
-          #d="ngbDatepicker"
-          (dateSelect)="setDateOfBirth($event)"
+          #datepicker="ngbDatepicker"
+          (dateSelect)="datePickerSelectedDate = $event"
+          (ngModelChange)="dobOrYob.setValue($event)"
           [class.is-invalid]="showErrors && dobOrYob.invalid"
-          [formControl]="dobOrYob"
           [inputMask]="dateOfBirthMask"
+          [maxDate]="datepickerMaxDate"
+          [minDate]="datepickerMinDate"
+          [ngModelOptions]="{standalone: true}"
           [placeholder]="'datepicker.placeholder' | translate"
+          [startDate]="datePickerSelectedDate || datepickerDefaultDate"
           aria-describedby="dateOfBirth-required"
           class="form-control form-control-lg form-control-monospace"
           id="dateOfBirth"
           inputmode="numeric"
           ngbDatepicker
+          ngModel
           required
       >
     </swp-clearable-input>
-    <button class="btn btn-outline-dark" (click)="d.toggle()" type="button">
+    <button class="btn btn-outline-dark" (click)="datepicker.toggle()" type="button">
       <swp-icon name="calendar"></swp-icon>
       <span class="visually-hidden">{{'datepicker.open' | translate}}</span>
     </button>

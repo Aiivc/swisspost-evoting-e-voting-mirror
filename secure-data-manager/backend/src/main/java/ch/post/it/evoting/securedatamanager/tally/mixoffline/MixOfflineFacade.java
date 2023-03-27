@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -42,10 +43,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
@@ -138,7 +139,8 @@ public class MixOfflineFacade {
 				verificationCardSetId);
 
 		final ControlComponentShufflePayload lastNodePayload = verifyMixOfflineService.verifyMixDecrypt(electionEventId, ballotId, ballotBoxId,
-				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, electionEventContext, setupComponentPublicKeys, setupComponentTallyDataPayload);
+				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, electionEventContext, setupComponentPublicKeys,
+				setupComponentTallyDataPayload);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
@@ -201,14 +203,13 @@ public class MixOfflineFacade {
 				"The number of ballot boxes in the DB and in the context mismatch. [electionEventId: %s, dbCount: %s, contextCount: %s]",
 				electionEventId, ballotBoxIdsFromDb.size(), ballotBoxIdsFromContext.size());
 
+		checkState(hasNoDuplicates(ballotBoxIdsFromDb), "There are duplicate values. [electionEventId: %s, dbContent: %s]", electionEventId,
+				ballotBoxIdsFromDb);
+		checkState(hasNoDuplicates(ballotBoxIdsFromContext), "There are duplicate values. [electionEventId: %s, contextContent: %s]", electionEventId,
+				ballotBoxIdsFromContext);
+
 		final Set<String> uniqueBallotBoxIdsFromContext = new HashSet<>(ballotBoxIdsFromContext);
 		final Set<String> uniqueBallotBoxIdsFromDb = new HashSet<>(ballotBoxIdsFromDb);
-
-		final boolean isDuplicateValuePresent = ballotBoxIdsFromDb.size() == uniqueBallotBoxIdsFromContext.size()
-				&& uniqueBallotBoxIdsFromDb.size() == ballotBoxIdsFromContext.size();
-		checkState(isDuplicateValuePresent, "There are duplicate values. [electionEventId: %s, dbContent: %s, contextContent: %s]",
-				electionEventId, ballotBoxIdsFromDb, ballotBoxIdsFromContext);
-
 		final boolean isIdsStrictlyEqual = uniqueBallotBoxIdsFromContext.equals(uniqueBallotBoxIdsFromDb);
 		checkState(isIdsStrictlyEqual,
 				"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",

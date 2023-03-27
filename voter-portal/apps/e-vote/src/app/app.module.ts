@@ -4,11 +4,7 @@
 import {APP_INITIALIZER, NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 import {SharedIconsModule} from '@swiss-post/shared/icons';
-import {
-  SwpDateAdapter,
-  SwpDateParserFormatter,
-  SwpDatepickerI18n,
-} from '@swiss-post/shared/ui';
+import {SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n,} from '@swiss-post/shared/ui';
 import {AppRoutingModule} from './app-routing.module';
 
 import {AppComponent} from './app.component';
@@ -16,7 +12,7 @@ import {StoreModule} from '@ngrx/store';
 import {EffectsModule} from '@ngrx/effects';
 import {StoreDevtoolsModule} from '@ngrx/store-devtools';
 import {environment} from '@swiss-post/backend';
-import {NgbCollapseModule, NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n} from '@ng-bootstrap/ng-bootstrap';
+import {NgbCollapseModule,NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n} from '@ng-bootstrap/ng-bootstrap';
 import {HeaderComponent} from './header/header.component';
 import {HttpClient, HttpClientModule} from '@angular/common/http';
 import {metaReducers} from '@swiss-post/shared/state';

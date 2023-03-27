@@ -1,5 +1,5 @@
 {
-  "/ag-ws-rest": {
+  "/vs-ws-rest": {
     "target": "http://localhost:7000",
     "secure": false
   }

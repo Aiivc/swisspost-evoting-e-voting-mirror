@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -23,10 +24,10 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.tally.mixoffline.TallyComponentVotesService;
@@ -93,7 +94,6 @@ public class TallyComponentFilesService {
 		final JsonArray ballotBoxesJsonArray = JsonUtils.getJsonObject(ballotBoxRepository.listByElectionEvent(electionEventId))
 				.getJsonArray(JsonConstants.RESULT);
 
-		final Predicate<JsonObject> isSynchronized = bb -> Boolean.parseBoolean(bb.getString(JsonConstants.SYNCHRONIZED));
 		final Predicate<JsonObject> isDecrypted = bb -> BallotBoxStatus.DECRYPTED.name().equals(bb.getString(JsonConstants.STATUS));
 
 		record TallyComponentVotesTuple(AuthorizationType authorization, TallyComponentVotesPayload tallyComponentVotesPayload) {
@@ -102,7 +102,7 @@ public class TallyComponentFilesService {
 		final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap = ballotBoxesJsonArray.stream()
 				.parallel()
 				.map(JsonObject.class::cast)
-				.filter(ballotBoxJsonObject -> isSynchronized.and(isDecrypted).test(ballotBoxJsonObject))
+				.filter(isDecrypted)
 				.map(ballotBoxJsonObject -> {
 
 					final String ballotId = ballotBoxJsonObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
@@ -120,10 +120,9 @@ public class TallyComponentFilesService {
 				.collect(Collectors.toMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::tallyComponentVotesPayload));
 
 		// Ensure that the authorization names are unique since this is the field we use for matching.
-		checkState(authorizationToTallyComponentVotesPayloadMap.size() == authorizationToTallyComponentVotesPayloadMap.keySet().stream().parallel()
+		checkState(hasNoDuplicates(authorizationToTallyComponentVotesPayloadMap.keySet().stream().parallel()
 				.map(AuthorizationType::getAuthorizationName)
-				.collect(Collectors.toSet())
-				.size(), "There cannot be duplicated authorization names. [electionEventId: %s]", electionEventId);
+				.toList()), "There cannot be duplicated authorization names. [electionEventId: %s]", electionEventId);
 
 		return authorizationToTallyComponentVotesPayloadMap;
 	}

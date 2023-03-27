@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 /* global OV */
@@ -17,8 +17,8 @@ describe('Get key algorithm', function () {
 		const key = await getKeyAlgorithm.getKey(
 			{
 				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
-				verificationCardSetId: authResponse.authenticationToken.voterInformation.verificationCardSetId,
+				electionEventId: authResponse.authenticationToken.voterAuthenticationData.electionEventId,
+				verificationCardSetId: authResponse.authenticationToken.voterAuthenticationData.verificationCardSetId,
 				electionPublicKey: primitivesParams.electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,
@@ -27,7 +27,7 @@ describe('Get key algorithm', function () {
 				ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
 				characterLengthOfTheStartVotingKey: 24
 			},
-			'4d65ej2adb4ia6ghhzb52kg6',
+			'b47k7tvika5o6n4vtv6yhau2',
 			authResponse.verificationCard.verificationCardKeystore,
 			authResponse.verificationCard.id
 		);

@@ -21,11 +21,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.hashable.HashableCantonConfigFactory;
-import ch.post.it.evoting.domain.xml.XsdConstants;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.XmlFileRepository;
+import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
+import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
+import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableCantonConfigFactory;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -47,8 +47,8 @@ public class CantonConfigTallyFileRepository extends XmlFileRepository<Configura
 	}
 
 	/**
-	 * Loads the canton config for the given election event id and validates it against the related XSD. The canton config is
-	 * located in the {@value CANTON_CONFIG_XML} file and the related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
+	 * Loads the canton config for the given election event id and validates it against the related XSD. The canton config is located in the
+	 * {@value CANTON_CONFIG_XML} file and the related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
 	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.
 	 * <p>
@@ -75,7 +75,7 @@ public class CantonConfigTallyFileRepository extends XmlFileRepository<Configura
 
 		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 
-		checkState(isSignatureValid(configuration, electionEventId));
+		checkState(isSignatureValid(configuration, electionEventId), "The signature of the configuration-anonymized is not valid.");
 
 		LOGGER.debug("File successfully loaded. [electionEventId: {}, file: {}]", electionEventId, CANTON_CONFIG_XML);
 

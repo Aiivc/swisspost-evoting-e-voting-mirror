@@ -6,7 +6,6 @@ WORKDIR /home/evote/
 
 COPY ./h2/resources /home/evote/
 COPY ./target/sql/schema /home/evote/sql/
-COPY ./target/sql/testdata/h2 /home/evote/sql/
 
 RUN dnf install -q -y wget && dnf -q -y clean all
 

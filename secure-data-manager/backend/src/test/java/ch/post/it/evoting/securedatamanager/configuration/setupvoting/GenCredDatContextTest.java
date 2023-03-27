@@ -234,7 +234,7 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("electionEventId argument invalid")
 		void invalidElectionEventIdTest() {
-			final String invalidElectionEventId = electionEventId.toUpperCase();
+			final String invalidElectionEventId = electionEventId + "X";
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
@@ -248,7 +248,7 @@ class GenCredDatContextTest {
 			FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
 							invalidElectionEventId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -258,7 +258,7 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("verificationCardSetId argument invalid")
 		void invalidVerificationCardSetIdTest() {
-			final String invalidVerificationCardSetId = verificationCardSetId.toUpperCase();
+			final String invalidVerificationCardSetId = verificationCardSetId + "X";
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
@@ -274,7 +274,7 @@ class GenCredDatContextTest {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
 							invalidVerificationCardSetId);
 
 			assertEquals(expectedMessage, ex.getMessage());

@@ -87,9 +87,11 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 					final String ballotBoxId = controlComponentBallotBoxPayload.getBallotBoxId();
 					final int nodeId = controlComponentBallotBoxPayload.getNodeId();
 
-					final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, nodeId);
+					final Path ballotBoxPath = payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
+					final Path payloadPath = ballotBoxPath.resolve(FILE_PREFIX + nodeId + Constants.JSON);
 
 					try {
+						Files.createDirectories(ballotBoxPath);
 						final Path filePath = Files.createFile(payloadPath);
 						objectMapper.writeValue(filePath.toFile(), controlComponentBallotBoxPayload);
 						return filePath;

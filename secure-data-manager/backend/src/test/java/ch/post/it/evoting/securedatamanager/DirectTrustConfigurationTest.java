@@ -87,7 +87,7 @@ class DirectTrustConfigurationTest {
 		}
 
 		@Bean(name = "sdmConfig")
-		@ConditionalOnProperty("role.isConfig")
+		@ConditionalOnProperty("role.isSetup")
 		SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws
 				IOException {
 			final Alias sdmConfig = Alias.SDM_CONFIG;
@@ -112,7 +112,7 @@ class DirectTrustConfigurationTest {
 	@Test
 	void sdmConfigOnly() {
 		contextRunner
-				.withPropertyValues("role.isConfig=true")
+				.withPropertyValues("role.isSetup=true")
 				.run(context -> assertThat(context)
 						.hasBean("sdmConfig")
 						.doesNotHaveBean("sdmTally")
@@ -132,7 +132,7 @@ class DirectTrustConfigurationTest {
 	@Test
 	void sdmTallyAndConfig() {
 		contextRunner
-				.withPropertyValues("role.isConfig=true")
+				.withPropertyValues("role.isSetup=true")
 				.withPropertyValues("role.isTally=true")
 				.run(context -> assertThat(context)
 						.hasBean("sdmConfig")

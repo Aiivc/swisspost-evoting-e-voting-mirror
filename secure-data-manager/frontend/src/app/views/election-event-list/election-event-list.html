@@ -24,12 +24,12 @@
 					<span class="hide-xs" translate>Secure</span>
 				</md-button>
 			</span>
-			<span ng-if="importExportEnabled()">
+			<span>
                 <md-button
 						aria-label="{{'Export' || translate}}"
 						class="md-primary md-raised"
 						id="export"
-						ng-click="exportConfig(false)"
+						ng-click="exportConfig()"
 						ng-disabled="checkOneSelected()">
                     <md-icon aria-label="{{'Export' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
                     <span class="hide-xs" translate>Export</span>
@@ -46,6 +46,9 @@
 			<th class="table-batchselector" scope="col"></th>
 			<th class="grow-2" scope="col">
 				<span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
+			</th>
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Election Event ID'|translate}}" translate>Election Event ID</span>
 			</th>
 			<th scope="col">
 				<span class="no-wrap" title="{{'Alias'|translate}}" translate>Alias</span>
@@ -76,6 +79,7 @@
                         {{electionEvent.defaultTitle}}
                     </span>
 			</td>
+			<td class="grow-2">{{electionEvent.id}}</td>
 			<td>{{electionEvent.alias}}</td>
 			<td class="grow-2">{{getAdminBoardTitle(electionEvent.administrationAuthority.id)}}</td>
 			<td>

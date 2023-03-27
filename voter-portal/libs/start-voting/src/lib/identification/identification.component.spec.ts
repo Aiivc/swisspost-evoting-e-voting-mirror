@@ -3,6 +3,7 @@
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import {
   FormControl,
   FormGroup,
@@ -36,6 +37,7 @@ describe('IdentificationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
+        FormsModule,
         ReactiveFormsModule,
         TranslateTestingModule.withTranslations('fr', {
           datepicker: {placeholder: 'dd.mm.yyyy'},

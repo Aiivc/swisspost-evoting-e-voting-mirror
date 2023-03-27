@@ -10,22 +10,14 @@ module.exports = (function () {
 		tenantId: '',
 		electionEventId: '',
 
-		host: '/ag-ws-rest/api/ov/voting/v1',
+		host: '/vs-ws-rest/api/v1/processor/voting',
 
-		'endpoints.authentication':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/extended_authenticate',
-		'endpoints.informations':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/credential/{credentialId}/auth/request-token',
-		'endpoints.tokens':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/credential/{credentialId}/auth/authenticate-token',
+		'endpoints.authenticate':
+			'/authenticatevoter/electionevent/{electionEventId}/credentialId/{credentialId}/authenticate',
 		'endpoints.votes':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/vote',
+			'/sendvote/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}',
 		'endpoints.confirmations':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/confirm',
-		'endpoints.choicecodes':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/choicecodes',
-		'endpoints.votecastcodes':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/castcode',
+			'/confirmvote/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}',
 	};
 
 	// get/set values in cfg

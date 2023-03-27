@@ -135,6 +135,7 @@ public class MixDecryptController {
 			final String ballotBoxId) {
 
 		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
 
 		mixDecryptOnlineService.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId);
 		LOGGER.info("Successfully downloaded ballot box. [ballotBoxId: {}]", ballotBoxId);

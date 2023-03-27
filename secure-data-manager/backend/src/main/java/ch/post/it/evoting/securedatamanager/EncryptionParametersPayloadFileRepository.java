@@ -92,6 +92,39 @@ public class EncryptionParametersPayloadFileRepository {
 		}
 	}
 
+	/**
+	 * Retrieves from the {@value Constants#SDM_INPUT_FILES_BASE_DIR} directory an encryption parameters payload.
+	 *
+	 * @return the encryption parameters payload or {@link Optional#empty} if none found.
+	 * @throws UncheckedIOException if the deserialization of the encryption parameters payload fails.
+	 */
+	public Optional<EncryptionParametersPayload> find() {
+		final Path payloadPath = pathResolver.resolveInputPath().resolve(Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON);
+
+		if (!Files.exists(payloadPath)) {
+			LOGGER.info("Requested encryption parameters payload does not exist. [path: {}]", payloadPath);
+			return Optional.empty();
+		}
+
+		try {
+			return Optional.of(objectMapper.readValue(payloadPath.toFile(), EncryptionParametersPayload.class));
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Could not deserialize encryption parameters payload.", e);
+		}
+	}
+
+	/**
+	 * Renames the encryption parameters file from {@value Constants#CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON} to
+	 * {ee}-{@value Constants#CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON}.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 */
+	public void renameEncryptionParametersFile(final String electionEventId) throws IOException {
+		validateUUID(electionEventId);
+		Files.move(pathResolver.resolveInputPath().resolve(Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON),
+				pathResolver.resolveInputPath().resolve(electionEventId + "-" + Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON));
+	}
+
 	private Path getStorageFilePath(final String electionEventId) {
 		return pathResolver.resolveInputPath(electionEventId).resolve(Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON);
 	}

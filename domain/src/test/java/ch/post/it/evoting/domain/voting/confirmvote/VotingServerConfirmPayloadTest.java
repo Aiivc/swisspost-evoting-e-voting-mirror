@@ -29,7 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.MapperSetUp;
-import ch.post.it.evoting.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 
 @DisplayName("VotingServerConfirmPayload")
 class VotingServerConfirmPayloadTest extends MapperSetUp {
@@ -75,7 +75,7 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", "0x" + element.getValue().toString(16).toUpperCase());
+		confirmationKeyNode.put("element", "0x" + element.getValue().toString(16).toUpperCase(Locale.ENGLISH));
 		rootNode.set("confirmationKey", confirmationKeyNode);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);

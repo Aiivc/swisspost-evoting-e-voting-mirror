@@ -1,11 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-
-import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,8 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.securedatamanager.services.application.service.AdminBoardUploadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxInformationUploadService;
+import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralAuthoritiesUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetUploadService;
@@ -37,12 +34,10 @@ public class ConfigurationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConfigurationController.class);
 
-	private static final String NULL_ELECTION_EVENT_ID = "";
-
 	private final BallotUploadService ballotUploadService;
-	private final AdminBoardUploadService adminBoardUploadService;
+
+	private final BallotBoxService ballotBoxService;
 	private final VotingCardSetUploadService votingCardSetUploadService;
-	private final BallotBoxInformationUploadService ballotBoxInformationUploadService;
 	private final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService;
 
 	@Value("${voting.portal.enabled}")
@@ -50,38 +45,17 @@ public class ConfigurationController {
 
 	public ConfigurationController(
 			final BallotUploadService ballotUploadService,
-			final AdminBoardUploadService adminBoardUploadService,
+			final BallotBoxService ballotBoxService,
 			final VotingCardSetUploadService votingCardSetUploadService,
-			final BallotBoxInformationUploadService ballotBoxInformationUploadService,
 			final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService) {
 		this.ballotUploadService = ballotUploadService;
-		this.adminBoardUploadService = adminBoardUploadService;
+		this.ballotBoxService = ballotBoxService;
 		this.votingCardSetUploadService = votingCardSetUploadService;
-		this.ballotBoxInformationUploadService = ballotBoxInformationUploadService;
 		this.electoralAuthoritiesUploadService = electoralAuthoritiesUploadService;
 	}
 
 	/**
-	 * Uploads data to all election events (not yet synchronized)
-	 *
-	 * @throws IOException if something fails uploading voting card sets or electoral authorities.
-	 */
-	@PostMapping(produces = "application/json")
-	@ResponseStatus(value = HttpStatus.OK)
-	@ApiOperation(value = "Upload configuration", notes = "Service to upload the configuration.")
-	public void uploadConfiguration() throws IOException {
-
-		if (isVoterPortalEnabled) {
-			uploadElectionEventData(NULL_ELECTION_EVENT_ID);
-		} else {
-			LOGGER.info("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");
-		}
-	}
-
-	/**
 	 * Uploads data specific to one election event
-	 *
-	 * @throws IOException if something fails uploading voting card sets or electoral authorities.
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
@@ -90,7 +64,7 @@ public class ConfigurationController {
 			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final
-			String electionEventId) throws IOException {
+			String electionEventId) {
 
 		validateUUID(electionEventId);
 
@@ -101,15 +75,13 @@ public class ConfigurationController {
 		}
 	}
 
-	private void uploadElectionEventData(final String electionEventId) throws IOException {
+	private void uploadElectionEventData(final String electionEventId) {
 		LOGGER.info("Uploading the configuration of election event {}", electionEventId);
 
-		LOGGER.info("Uploading administration board certificates");
-		adminBoardUploadService.uploadSynchronizableAdminBoards(electionEventId);
 		LOGGER.info("Uploading ballots");
 		ballotUploadService.uploadSynchronizableBallots(electionEventId);
 		LOGGER.info("Uploading ballot boxes");
-		ballotBoxInformationUploadService.uploadSynchronizableBallotBoxInformation(electionEventId);
+		ballotBoxService.updateSynchronizationStatuses(electionEventId);
 		LOGGER.info("Uploading voting card sets");
 		votingCardSetUploadService.uploadSynchronizableVotingCardSets(electionEventId);
 		LOGGER.info("Uploading electoral authorities");

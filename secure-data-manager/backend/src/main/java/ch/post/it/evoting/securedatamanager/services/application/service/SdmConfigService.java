@@ -36,38 +36,14 @@ public class SdmConfigService {
 
 	public static final String DEFAULT_LOCALE_FILE_NAME = "default";
 	private static final Logger LOGGER = LoggerFactory.getLogger(SdmConfigService.class);
-	private static final String GENERATE_PRE_VOTING_OUTPUTS_ENABLED_PROPERTY = "generatePreVotingOutputsEnabled";
-	private static final String GENERATE_POST_VOTING_OUTPUTS_ENABLED_PROPERTY = "generatePostVotingOutputsEnabled";
-	private static final String VC_PRECOMPUTATION_ENABLED_PROPERTY = "vcPrecomputationEnabled";
-	private static final String VC_COMPUTATION_ENABLED_PROPERTY = "vcComputationEnabled";
-	private static final String VC_DOWNLOAD_ENABLED_PROPERTY = "vcDownloadEnabled";
-	private static final String IMPORT_EXPORT_ENABLED_PROPERTY = "importExportEnabled";
 	private static final String I18N_PROPERTY = "i18n";
 	private final Map<String, Object> config = new HashMap<>();
 	@Autowired
 	ObjectReader jsonReader;
-	@Value("${generatePreVotingOutputs.enabled}")
-	private boolean isGeneratePreVotingOutputsEnabled;
-	@Value("${generatePostVotingOutputs.enabled}")
-	private boolean isGeneratePostVotingOutputsEnabled;
-	@Value("${vcPrecomputation.enabled}")
-	private boolean isVcPrecomputationEnabled;
-	@Value("${vcComputation.enabled}")
-	private boolean isVcComputationEnabled;
-	@Value("${vcDownload.enabled}")
-	private boolean isVcDownloadEnabled;
-	@Value("${importExport.enabled}")
-	private boolean isImportExportEnabled;
 	@Value("${user.home}")
 	private String workspace;
 
 	public Map<String, Object> getConfig() throws IOException {
-		config.put(GENERATE_PRE_VOTING_OUTPUTS_ENABLED_PROPERTY, isGeneratePreVotingOutputsEnabled);
-		config.put(GENERATE_POST_VOTING_OUTPUTS_ENABLED_PROPERTY, isGeneratePostVotingOutputsEnabled);
-		config.put(VC_PRECOMPUTATION_ENABLED_PROPERTY, isVcPrecomputationEnabled);
-		config.put(VC_COMPUTATION_ENABLED_PROPERTY, isVcComputationEnabled);
-		config.put(VC_DOWNLOAD_ENABLED_PROPERTY, isVcDownloadEnabled);
-		config.put(IMPORT_EXPORT_ENABLED_PROPERTY, isImportExportEnabled);
 		addLanguagesConfiguration(config);
 
 		return config;
@@ -119,7 +95,10 @@ public class SdmConfigService {
 	private List<String> discoverAvailableLanguages() {
 		final Path languagesPath = Paths.get(workspace, SDM_DIR_NAME, SDM_LANGS_DIR_NAME);
 		try (final Stream<Path> streamPath = Files.list(languagesPath)) {
-			return streamPath.map(p -> p.toFile().getName()).filter(this::isValidNameOrDefault).map(FilenameUtils::getBaseName)
+			return streamPath
+					.map(p -> p.toFile().getName())
+					.filter(this::isValidNameOrDefault)
+					.map(FilenameUtils::getBaseName)
 					.toList();
 		} catch (final IOException e) {
 			LOGGER.error("Error trying to discover available languages.", e);

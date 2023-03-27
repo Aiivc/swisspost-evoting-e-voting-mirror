@@ -20,7 +20,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -34,7 +33,7 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/electionevents")
 @Api(value = "Election event REST API")
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class ElectionEventSetupController {
 
 	private static final String KEYS_NOT_EXIST = "KEYS_NOT_EXIST";
@@ -64,15 +63,15 @@ public class ElectionEventSetupController {
 
 		validateUUID(electionEventId);
 
-		final DataGeneratorResponse response;
+		final boolean result;
 		try {
-			response = electionEventService.create(electionEventId);
+			result = electionEventService.create(electionEventId);
 		} catch (final CCKeysNotExistException e) {
 			final ObjectNode errorJson = prepareJsonError(electionEventId, KEYS_NOT_EXIST, KEYS_NOT_EXIST_DESCRIPTION);
 			return new ResponseEntity<>(errorJson.toString(), HttpStatus.BAD_REQUEST);
 		}
 
-		if (response.isSuccessful()) {
+		if (result) {
 			return new ResponseEntity<>(HttpStatus.CREATED);
 		}
 

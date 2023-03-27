@@ -28,7 +28,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
@@ -37,13 +36,13 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
+import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
 
 /**
  * Consumes the messages asking for the partial decryption of the encrypted Partial Choice Return Codes.
@@ -58,7 +57,6 @@ public class PartialDecryptProcessor {
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final PartialDecryptService partialDecryptService;
 	private final ElectionEventService electionEventService;
-	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String responseQueue;
@@ -72,14 +70,12 @@ public class PartialDecryptProcessor {
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final PartialDecryptService partialDecryptService,
 			final ElectionEventService electionEventService,
-			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.partialDecryptService = partialDecryptService;
 		this.electionEventService = electionEventService;
-		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
@@ -126,6 +122,20 @@ public class PartialDecryptProcessor {
 		LOGGER.info("Partial decryption response sent. [contextId: {}]", contextId);
 	}
 
+	/**
+	 * Validates the authenticity of the given {@link VotingServerEncryptedVotePayload} and verifies that the payload's encryption group is consistent
+	 * with the control component's one.
+	 * <p>
+	 *     The following checks are done in {@link PartialDecryptService#performPartialDecrypt(EncryptedVerifiableVote)}:
+	 *     <ul>
+	 *         <li>context ids consistency</li>
+	 *         <li>start and end time validity</li>
+	 *         <li>mixing status</li>
+	 *     </ul>
+	 * </p>
+	 *
+	 * @param votingServerEncryptedVotePayload the payload to be verified.
+	 */
 	private void verifyPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
 
 		final ContextIds contextIds = votingServerEncryptedVotePayload.getEncryptedVerifiableVote().contextIds();
@@ -168,9 +178,6 @@ public class PartialDecryptProcessor {
 		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
 		final GqGroup encryptionGroup = encryptedVerifiableVote.encryptedVote().getGroup();
-
-		encryptedVerifiableVoteService.save(encryptedVerifiableVote);
-		LOGGER.info("Saved encrypted verifiable vote. [contextIds: {}]", contextIds);
 
 		// Perform partial decryption.
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = partialDecryptService.performPartialDecrypt(encryptedVerifiableVote);

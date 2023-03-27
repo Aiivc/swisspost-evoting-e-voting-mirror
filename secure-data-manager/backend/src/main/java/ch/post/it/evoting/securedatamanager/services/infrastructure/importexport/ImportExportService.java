@@ -8,6 +8,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PipedInputStream;
+import java.io.PipedOutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,7 +21,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -27,32 +29,39 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 public class ImportExportService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportService.class);
-
+	private static final byte[] ASSOCIATED_DATA = new byte[] {};
 	private final ImportExportFileSystemService filesystemService;
 	private final ImportExportOrientDbService orientDbService;
 	private final CompressionService compressionService;
+	private final StreamedEncryptionService streamedEncryptionService;
 	private final char[] importExportZipPassword;
 
 	public ImportExportService(final CompressionService compressionService,
 			final ImportExportOrientDbService orientDbService,
 			final ImportExportFileSystemService filesystemService,
+			final StreamedEncryptionService streamedEncryptionService,
 			@Value("${import.export.zip.password}")
 			final char[] importExportZipPassword) {
 		this.compressionService = compressionService;
 		this.orientDbService = orientDbService;
 		this.filesystemService = filesystemService;
+		this.streamedEncryptionService = streamedEncryptionService;
 		this.importExportZipPassword = importExportZipPassword;
 	}
 
 	public void importSdmData(final InputStream inputStream) {
 		checkNotNull(inputStream);
-		final Path unzipDirectory = unzip(inputStream);
-		final Path sdmDirectory = unzipDirectory.resolve(Constants.SDM_DIR_NAME);
+		try (final InputStream decryptedStream = streamedEncryptionService.decrypt(inputStream, importExportZipPassword, ASSOCIATED_DATA)) {
+			final Path unzipDirectory = unzip(decryptedStream);
+			final Path sdmDirectory = unzipDirectory.resolve(Constants.SDM_DIR_NAME);
 
-		importOrientDb(unzipDirectory);
-		filesystemService.importFileSystem(sdmDirectory);
+			importOrientDb(unzipDirectory);
+			filesystemService.importFileSystem(sdmDirectory);
 
-		deleteDirectory(unzipDirectory);
+			deleteDirectory(unzipDirectory);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	private static void deleteDirectory(final Path directory) {
@@ -66,7 +75,7 @@ public class ImportExportService {
 	private Path unzip(final InputStream inputStream) {
 		try {
 			final Path unzipDirectory = createTemporaryDirectory();
-			compressionService.unzipToDirectory(inputStream, importExportZipPassword, unzipDirectory);
+			compressionService.unzipToDirectory(inputStream, unzipDirectory);
 			return unzipDirectory;
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Cannot unzip the file.", e);
@@ -82,25 +91,35 @@ public class ImportExportService {
 		}
 	}
 
-	public StreamingResponseBody exportSdmData(final String electionEventId, final char[] keystorePassword) {
+	public void exportSdmData(final OutputStream outputStream, final String electionEventId) {
+		checkNotNull(outputStream);
 		validateUUID(electionEventId);
-		checkNotNull(keystorePassword);
 
 		final Path zipDirectory = createTemporaryDirectory();
 		final Path filesystem = zipDirectory.resolve(Constants.SDM_DIR_NAME);
 
-		final StreamingResponseBody responseStream;
 		try {
 			Files.createDirectories(filesystem);
 
-			exportOrientDb(zipDirectory, electionEventId, keystorePassword);
+			exportOrientDb(zipDirectory, electionEventId);
 			filesystemService.exportFileSystem(electionEventId, filesystem);
-			responseStream = compressionService.zipDirectory(zipDirectory, importExportZipPassword);
+
+			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
+					final PipedInputStream zipPipedInputStream = new PipedInputStream(zipPipedOutputStream)) {
+				final Thread t = new Thread(() -> {
+					try {
+						compressionService.zipDirectory(zipPipedOutputStream, zipDirectory);
+					} catch (final IOException e) {
+						throw new UncheckedIOException(e);
+					}
+				});
+				t.start();
+				streamedEncryptionService.encrypt(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
+			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);
 		}
-
-		return responseStream;
+		deleteDirectory(zipDirectory);
 	}
 
 	private static Path createTemporaryDirectory() {
@@ -115,10 +134,10 @@ public class ImportExportService {
 		}
 	}
 
-	private void exportOrientDb(final Path directory, final String electionEventId, final char[] keystorePassword) {
+	private void exportOrientDb(final Path directory, final String electionEventId) {
 		try {
 			final Path dbDump = directory.resolve(Constants.DBDUMP_FILE_NAME);
-			orientDbService.exportOrientDb(dbDump, electionEventId, keystorePassword);
+			orientDbService.exportOrientDb(dbDump, electionEventId);
 		} catch (final IOException | ResourceNotFoundException e) {
 			throw new IllegalStateException("Cannot export orient DB.", e);
 		}

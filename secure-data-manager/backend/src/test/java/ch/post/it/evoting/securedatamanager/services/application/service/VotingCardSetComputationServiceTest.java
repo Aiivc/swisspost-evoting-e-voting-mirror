@@ -49,7 +49,7 @@ import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -64,30 +64,22 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 
 	private static Ballot ballot;
-
-	@InjectMocks
-	private VotingCardSetComputationService votingCardSetComputationService;
-
-	@Mock
-	private IdleStatusService idleStatusServiceMock;
-
-	@Mock
-	private VotingCardSetRepository votingCardSetRepositoryMock;
-
-	@Mock
-	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
-
-	@Mock
-	private EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesServiceMock;
-
-	@Mock
-	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepositoryMock;
-
-	@Mock
-	private SignatureKeystore<Alias> signatureKeystoreService;
-
 	@Mock
 	VotingCardSetRepository votingCardSetRepository;
+	@InjectMocks
+	private VotingCardSetComputationService votingCardSetComputationService;
+	@Mock
+	private IdleStatusService idleStatusServiceMock;
+	@Mock
+	private VotingCardSetRepository votingCardSetRepositoryMock;
+	@Mock
+	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
+	@Mock
+	private EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesServiceMock;
+	@Mock
+	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepositoryMock;
+	@Mock
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Test
 	void compute() throws IOException, URISyntaxException, PayloadStorageException {
@@ -127,8 +119,8 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 		when(votingCardSetRepository.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
-		when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
-		when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(
+		when(setupComponentVerificationDataPayloadFileRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
+		when(setupComponentVerificationDataPayloadFileRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(
 				payload);
 		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 

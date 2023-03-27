@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -40,7 +41,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.internal.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
@@ -55,12 +55,13 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
+import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.EntityHelper;
-import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
-import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -75,18 +76,18 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
-	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String ballotBoxAlias = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String verificationCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String votingCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String ballotBoxAlias = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String votingCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	private final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
-	private final StartVotingKeyService startVotingKeyService = mock(StartVotingKeyService.class);
-	private final VerificationCardSecretKeyService verificationCardSecretKeyService = mock(VerificationCardSecretKeyService.class);
+	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService = mock(
+			VerificationCardSecretKeyPayloadService.class);
 	private final GenCredDatAlgorithm genCredDatAlgorithm = mock(GenCredDatAlgorithm.class);
 	private final ElectionEventService electionEventService = mock(ElectionEventService.class);
 	private final SignatureKeystoreService<Alias> signatureKeystoreService = mock(SignatureKeystoreService.class);
+	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService = mock(VoterInitialCodesPayloadService.class);
 	private final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class,
 			RETURNS_DEEP_STUBS);
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService = mock(SetupComponentTallyDataPayloadService.class);
@@ -99,10 +100,10 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 					entityHelper,
 					genCredDatAlgorithm,
 					electionEventService,
-					startVotingKeyService,
 					votingCardSetRepository,
 					signatureKeystoreService,
-					verificationCardSecretKeyService,
+					voterInitialCodesPayloadService,
+					verificationCardSecretKeyPayloadService,
 					electionEventContextPayloadService,
 					setupComponentTallyDataPayloadService,
 					setupComponentVerificationCardKeystoresPayloadService);
@@ -182,10 +183,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 		void setup() throws SignatureException, IOException {
 			final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 
-			final ElGamalMultiRecipientPrivateKey privateKey = elGamalGenerator.genRandomPrivateKey(1);
-
 			verificationCardIds =
-					Stream.generate(() -> random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(SIZE).toList();
+					Stream.generate(() -> random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(SIZE).toList();
 
 			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
@@ -209,13 +208,20 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			// In generate method:
 			when(votingCardSetRepository.findAllVotingCardSetIds(anyString())).thenReturn(votingCardSetIds);
 
-			final VerificationCardSecretKey verificationCardSecretKey = new VerificationCardSecretKey(electionEventId, verificationCardSetId,
-					verificationCardId, privateKey, gqGroup);
+			final List<VerificationCardSecretKey> verificationCardSecretKeys = verificationCardIds.stream()
+					.map(verificationCardId -> new VerificationCardSecretKey(verificationCardId, elGamalGenerator.genRandomPrivateKey(1)))
+					.toList();
+			final VerificationCardSecretKeyPayload verificationCardSecretKeyPayload = new VerificationCardSecretKeyPayload(gqGroup, electionEventId,
+					verificationCardSetId, verificationCardSecretKeys);
 
 			when(votingCardSetRepository.getVerificationCardSetId(anyString())).thenReturn(verificationCardSetId);
-			when(verificationCardSecretKeyService.load(anyString(), anyString(), anyString())).thenReturn(verificationCardSecretKey);
-			when(startVotingKeyService.load(anyString(), anyString(), anyString()))
-					.thenReturn(random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase());
+			when(verificationCardSecretKeyPayloadService.load(anyString(), anyString())).thenReturn(verificationCardSecretKeyPayload);
+
+			final VoterInitialCodesPayload voterInitialCodesPayload = mock(VoterInitialCodesPayload.class);
+			final VoterInitialCodes voterInitialCodes = mock(VoterInitialCodes.class);
+			when(voterInitialCodes.startVotingKey()).thenReturn(random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH));
+			when(voterInitialCodesPayload.voterInitialCodes()).thenReturn(verificationCardIds.stream().map(id -> voterInitialCodes).toList());
+			when(voterInitialCodesPayloadService.load(electionEventId, votingCardSetId)).thenReturn(voterInitialCodesPayload);
 
 			final ClassLoader classLoader = GenerateExecutionTest.class.getClassLoader();
 			final String ballotJson =
@@ -246,7 +252,6 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 					assertDoesNotThrow(() -> sut.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, electoralBoardPublicKey));
 
 			final int votingCardSetIdsSize = votingCardSetIds.size();
-			final int verificationCardIdsSize = verificationCardIds.size();
 
 			verify(votingCardSetRepository, times(votingCardSetIdsSize)).findAllVotingCardSetIds(anyString());
 			verify(setupComponentTallyDataPayloadService, times(votingCardSetIdsSize)).load(anyString(), anyString());
@@ -254,8 +259,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			verify(signatureKeystoreService, times(votingCardSetIdsSize)).verifySignature(any(), any(SetupComponentTallyDataPayload.class), any(),
 					any());
 			verify(votingCardSetRepository, times(votingCardSetIdsSize)).getVerificationCardSetId(anyString());
-			verify(verificationCardSecretKeyService, times(verificationCardIdsSize)).load(anyString(), anyString(), anyString());
-			verify(startVotingKeyService, times(verificationCardIdsSize)).load(anyString(), anyString(), anyString());
+			verify(verificationCardSecretKeyPayloadService, times(1)).load(anyString(), anyString());
 			verify(genCredDatAlgorithm, times(votingCardSetIdsSize)).genCredDat(any(), any());
 			verify(signatureKeystoreService, times(votingCardSetIdsSize)).generateSignature(any(), any());
 
@@ -284,8 +288,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			verify(signatureKeystoreService, times(1)).verifySignature(any(), any(ElectionEventContextPayload.class), any(), any());
 
 			verify(votingCardSetRepository, times(0)).getVerificationCardSetId(anyString());
-			verify(verificationCardSecretKeyService, times(0)).load(anyString(), anyString(), anyString());
-			verify(startVotingKeyService, times(0)).load(anyString(), anyString(), anyString());
+			verify(verificationCardSecretKeyPayloadService, times(0)).load(anyString(), anyString());
+			verify(voterInitialCodesPayloadService, times(0)).load(anyString(), anyString());
 			verify(signatureKeystoreService, times(0)).generateSignature(any(), any());
 
 			verify(genCredDatAlgorithm, times(0)).genCredDat(any(), any());

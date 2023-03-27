@@ -22,14 +22,13 @@ export default angular
 		gettextCatalog,
 		ErrorsDict,
 		entitiesCounterService,
-		uploadZip,
-		pathConverter,
+		uploadZip
 	) {
 		'use strict';
 
 		const refreshElectionEventsState = 'refresh-election-events';
 		$scope.data = {};
-		$scope.administrationBoards = {};
+		$scope.administrationBoardsList = {};
 
 		// set state to be used in the HTML template
 		$scope.state = $state.current.name;
@@ -38,15 +37,14 @@ export default angular
 		});
 
 		/*
-			 Launch the endpoint responsible of synchronizing the application status
-			 */
+		Launch the endpoint responsible for synchronizing the application status
+		*/
 		$scope.synchronize = function () {
 			sessionService.startSync();
 			$scope.errors = {};
 
 			const URLsToSynchronize = [
-				endpoints.host() + endpoints.preconfiguration,
-				endpoints.host() + endpoints.synchronizeVoterPortal,
+				endpoints.host() + endpoints.preconfiguration
 			];
 
 			try {
@@ -67,9 +65,9 @@ export default angular
 						$mdDialog.show(
 							$mdDialog.customAlert({
 								locals: {
-									title: gettextCatalog.getString('Synchronize'),
+									title: gettextCatalog.getString('Preconfigure'),
 									content: gettextCatalog.getString(
-										'Synchronization failed due to connectivity errors',
+										'Only the Setup SDM can preconfigure an election.',
 									),
 								},
 							}),
@@ -135,14 +133,13 @@ export default angular
 
 		$scope.listAdminBoards = function () {
 			$scope.errors = {};
-			$scope.selectedAuthority = null;
 
-			$http.get(endpoints.host() + endpoints.administrationBoards).then(
+			$http.get(endpoints.host() + endpoints.adminBoardList).then(
 				function (response) {
 					const data = response.data;
 					try {
 						sessionService.setAdminBoards(data.result);
-						$scope.administrationBoards = data.result;
+						$scope.administrationBoardsList = data.result;
 						$scope.checkAutoSynch();
 					} catch (e) {
 						console.log(e);
@@ -156,27 +153,27 @@ export default angular
 			);
 		};
 
-		let alreadySynched = false;
+		let alreadySync = false;
 
 		$scope.checkAutoSynch = function () {
 			if (sessionService.isSync()) {
-				alreadySynched = true;
+				alreadySync = true;
 			}
 
-			// perform autosynch if needed
+			// perform auto-sync if needed
 
 			if (
-				!alreadySynched &&
-				(!$scope.administrationBoards ||
-					$scope.administrationBoards.length === 0)
+				!alreadySync &&
+				(!$scope.administrationBoardsList ||
+					$scope.administrationBoardsList.length === 0)
 			) {
-				alreadySynched = true;
+				alreadySync = true;
 				$scope.synchronize();
 			}
 		};
 
-		$scope.isSyncEnabled = function () {
-			return sessionService.isOnlineMode();
+		$scope.isPreconfigureEnabled = function () {
+			return sessionService.isSetupMode();
 		};
 
 		$scope.listAdminBoards();

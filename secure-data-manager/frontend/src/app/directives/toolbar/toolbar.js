@@ -40,7 +40,7 @@ angular
                             return gettext('Ballots');
                         case 'voting-cards':
                             return gettext('Voting Card Sets');
-                        case 'electoral-authorities':
+                        case 'electoral-board-list':
                             return gettext('Electoral Authorities');
                         case 'ballot-boxes':
                             return gettext('Ballot Boxes');
@@ -58,10 +58,7 @@ angular
                 };
 
                 scope.showImport = function () {
-                    return (
-                        $state.current.name == electionEventListName &&
-                        sessionService.isImportExportEnabled()
-                    );
+                    return $state.current.name === electionEventListName;
                 };
 
                 scope.toggleLeftMenu = function () {

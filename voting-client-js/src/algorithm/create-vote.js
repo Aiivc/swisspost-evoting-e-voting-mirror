@@ -36,7 +36,7 @@ module.exports = (function () {
    *
    * @param {CreateVoteContext} context, the createVote context.
    * @param {string} verificationCardId, vc_id the verification card id.
-   * @param {GroupVector<PrimeGqElement>} selectedEncodedVotingOptions, p_hat_id the voter's selected encoded voting options.
+   * @param {GroupVector<PrimeGqElement>} selectedEncodedVotingOptions, p_id_hat the voter's selected encoded voting options.
    * @param {GroupVector<GqElement>} encodedWriteIns, w_id the vector of encoded write-ins.
    * @param {ElGamalMultiRecipientPublicKey} electionPublicKey, EL_pk the election public key.
    * @param {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey, pk_CCR the choice return codes encryption public key.
@@ -61,11 +61,11 @@ module.exports = (function () {
     validateActualVotingOptions(v_tilde);
 
     const vc_id = validateUUID(verificationCardId);
-    const p_hat_id = checkNotNull(selectedEncodedVotingOptions);
-    p_hat_id.elements
-      .map(p_hat_id_i => p_hat_id_i.value.intValue())
-      .forEach(p_hat_id_intValue => checkArgument(
-        p_tilde.elements.map(p_tilde_el => p_tilde_el.value.intValue()).includes(p_hat_id_intValue),
+    const p_id_hat = checkNotNull(selectedEncodedVotingOptions);
+    p_id_hat.elements
+      .map(p_i_hat => p_i_hat.value.intValue())
+      .forEach(p_i_hat_intValue => checkArgument(
+        p_tilde.elements.map(p_i_tilde => p_i_tilde.value.intValue()).includes(p_i_hat_intValue),
         'The selected encoded voting options must be a subset of the encoded voting options.'
       ));
     const w_id = checkNotNull(encodedWriteIns);
@@ -81,9 +81,9 @@ module.exports = (function () {
 
     // Cross-checks.
     checkArgument(p_tilde.size === v_tilde.length, "The encoded voting options and the actual voting options must have the same size.");
-    checkArgument(p_hat_id.size === psi,
+    checkArgument(p_id_hat.size === psi,
       "The size of the vector of selected encoded voting options must be equal to the number of selectable voting options");
-    checkArgument(encryptionGroup.equals(p_hat_id.group),
+    checkArgument(encryptionGroup.equals(p_id_hat.group),
       "The encryption group of the context must equal the encryption group of the selected encoded voting options.");
     checkArgument(w_id.size > 0 ? encryptionGroup.equals(w_id.group) : true,
       "The encryption group of the context must equal the encryption group of the encoded write-ins.");
@@ -95,7 +95,7 @@ module.exports = (function () {
       "The encryption group of the context must equal the order of the verification card secret key.");
 
     // Requires.
-    checkArgument(new Set(p_hat_id.elements.map(p_hat_id_i => p_hat_id_i.value.intValue())).size === p_hat_id.size,
+    checkArgument(new Set(p_id_hat.elements.map(p_i_hat => p_i_hat.value.intValue())).size === p_id_hat.size,
       "The voter cannot select the same option twice.");
     checkArgument(0 < psi && psi <= phi,
       "The number of selectable voting options must be greater than zero and less than or equal to the maximum value of voting options.");
@@ -105,7 +105,7 @@ module.exports = (function () {
     // Operation.
     const identity = encryptionGroup.identity;
     const reducer = (product, currentValue) => product.multiply(currentValue);
-    const rho = p_hat_id.elements.reduce(reducer, identity);
+    const rho = p_id_hat.elements.reduce(reducer, identity);
 
     const r_value = randomService.genRandomInteger(q);
     const r = ZqElement.create(r_value, ZqGroup.sameOrderAs(encryptionGroup));
@@ -114,7 +114,7 @@ module.exports = (function () {
 
     const pCC_id_vector = [];
     for (let i = 0; i < psi; i++) {
-      pCC_id_vector[i] = p_hat_id.elements[i].exponentiate(k_id);
+      pCC_id_vector[i] = p_id_hat.elements[i].exponentiate(k_id);
     }
 
     const pCC_id = new ElGamalMultiRecipientMessage(pCC_id_vector);

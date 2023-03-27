@@ -14,12 +14,12 @@
         {{ contest.howToVote }}
       </p>
 
-      <swp-choose-question-list
+      <swp-choose-questions
           *ngIf="contest.template === TemplateType.OPTIONS"
           [contest]="contest"
           [id]="'contest-' + contest.id"
           [contestFormGroup]="contestFormGroup"
-      ></swp-choose-question-list>
+      ></swp-choose-questions>
 
       <swp-choose-candidates
           *ngIf="contest.template === TemplateType.LISTS_AND_CANDIDATES"

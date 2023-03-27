@@ -44,14 +44,13 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BaseVotingCardSetService;
 
 /**
  * Implements the GenVerDat algorithm described in the cryptographic protocol.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
-public class GenVerDatAlgorithm extends BaseVotingCardSetService {
+@ConditionalOnProperty("role.isSetup")
+public class GenVerDatAlgorithm {
 
 	private final ElGamal elGamal;
 	private final Hash hash;
@@ -144,7 +143,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 		// Algorithm.
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
-					final String vc_id = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+					final String vc_id = random.genRandomBase16String(l_ID);
 					final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase(Locale.ENGLISH);
 					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 

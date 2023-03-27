@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
@@ -23,8 +24,6 @@ import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Context;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -49,12 +48,17 @@ public class GenCredDatAlgorithm {
 	private final Hash hash;
 	private final Symmetric symmetric;
 	private final Base64 base64;
-	private final Argon2 argon2 = Argon2Factory.createArgon2(new Argon2Context(14, 4, 1));
+	private final Argon2 argon2;
 
-	public GenCredDatAlgorithm(final Hash hash, final Symmetric symmetric, final Base64 base64) {
+	public GenCredDatAlgorithm(final Hash hash,
+			final Symmetric symmetric,
+			final Base64 base64,
+			@Qualifier("argon2LessMemory")
+			final Argon2 argon2) {
 		this.hash = hash;
 		this.symmetric = symmetric;
 		this.base64 = base64;
+		this.argon2 = argon2;
 	}
 
 	/**

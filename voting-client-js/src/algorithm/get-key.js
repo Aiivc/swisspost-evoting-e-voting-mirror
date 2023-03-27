@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 const {ImmutableArray} = require("crypto-primitives-ts/lib/cjs/immutable_array");
@@ -12,6 +12,7 @@ const {byteArrayToInteger, stringToByteArray} = require("crypto-primitives-ts/li
 const {ZqElement} = require("crypto-primitives-ts/lib/cjs/math/zq_element");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
 const {Argon2Service} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_service");
+const {Argon2Profile} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_profile");
 const {validateActualVotingOptions} = require("../parsers/primitives-params")
 const {validateUUID, validateBase32StringWithoutPadding, validateBase64String} = require("../validations/validations");
 const {Base64Service} = require("crypto-primitives-ts/lib/cjs/math/base64_service");
@@ -77,7 +78,7 @@ module.exports = (function () {
     const base64Service = new Base64Service();
     const symmetricService = new SymmetricService();
     const nonceLength = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
-    const argon2Service = new Argon2Service({m: 14, p: 4, i: 1});
+    const argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
     const saltLength = 16;
 
     // Cross-checks.

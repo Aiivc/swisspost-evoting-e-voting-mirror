@@ -8,8 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.nio.CharBuffer;
-import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.util.List;
 
@@ -17,7 +15,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
@@ -25,9 +22,10 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 
 @Service
@@ -35,17 +33,18 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 public class ElectoralBoardTallyService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardTallyService.class);
 
-	private final Argon2PasswordEncoder argon2PasswordEncoder;
+	private final BoardPasswordHashService boardPasswordHashService;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
-	public ElectoralBoardTallyService(final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService,
+	public ElectoralBoardTallyService(
+			final BoardPasswordHashService boardPasswordHashService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
-			final Argon2PasswordEncoder argon2PasswordEncoder) {
+			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
-		this.argon2PasswordEncoder = argon2PasswordEncoder;
+		this.boardPasswordHashService = boardPasswordHashService;
 	}
 
 	/**
@@ -89,14 +88,12 @@ public class ElectoralBoardTallyService {
 			throw new InvalidPayloadSignatureException(
 					ElectoralBoardHashesPayload.class, String.format("[electionEventId: %s]", electionEventId));
 		}
-
-		final List<byte[]> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 		LOGGER.info("Validated signature of electoral board hashes payload. [electionEventId: {}]", electionEventId);
 
+		final List<byte[]> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 		checkArgument(electoralBoardMemberIdx < electoralBoardMembersHashes.size());
+		final byte[] electoralBoardMemberArgonHash = electoralBoardMembersHashes.get(electoralBoardMemberIdx);
 
-		final String electoralBoardMemberHash = new String(electoralBoardMembersHashes.get(electoralBoardMemberIdx), StandardCharsets.UTF_8);
-
-		return argon2PasswordEncoder.matches(CharBuffer.wrap(electoralBoardMemberPassword), electoralBoardMemberHash);
+		return boardPasswordHashService.verifyPassword(electoralBoardMemberPassword, electoralBoardMemberArgonHash);
 	}
 }

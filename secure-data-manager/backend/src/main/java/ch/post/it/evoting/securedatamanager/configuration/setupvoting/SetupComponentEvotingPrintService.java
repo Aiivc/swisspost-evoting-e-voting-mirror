@@ -18,40 +18,45 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
+import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterInitialCodesPayloadService.VoterInitialCodesByVcs;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class SetupComponentEvotingPrintService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintService.class);
 
 	private final BallotBoxService ballotBoxService;
 	private final BallotConfigService ballotConfigService;
-	private final VoterPrintingDataService voterPrintingDataService;
 	private final PrimesMappingTableService primesMappingTableService;
 	private final VotingCardSetConfigService votingCardSetConfigService;
 	private final CantonConfigConfigService cantonConfigConfigService;
 	private final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository;
+	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
+	private final VoterReturnCodesPayloadService voterReturnCodesPayloadService;
 
 	public SetupComponentEvotingPrintService(
 			final BallotBoxService ballotBoxService,
 			final BallotConfigService ballotConfigService,
-			final VoterPrintingDataService voterPrintingDataService,
 			final PrimesMappingTableService primesMappingTableService,
 			final VotingCardSetConfigService votingCardSetConfigService,
 			final CantonConfigConfigService cantonConfigConfigService,
-			final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository) {
+			final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository,
+			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
+			final VoterReturnCodesPayloadService voterReturnCodesPayloadService) {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotConfigService = ballotConfigService;
-		this.voterPrintingDataService = voterPrintingDataService;
 		this.primesMappingTableService = primesMappingTableService;
 		this.votingCardSetConfigService = votingCardSetConfigService;
 		this.cantonConfigConfigService = cantonConfigConfigService;
 		this.setupComponentEvotingPrintFileRepository = setupComponentEvotingPrintFileRepository;
+		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
+		this.voterReturnCodesPayloadService = voterReturnCodesPayloadService;
 	}
 
 	/**
@@ -64,11 +69,12 @@ public class SetupComponentEvotingPrintService {
 	public void generate(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		LOGGER.info("Generating setup component evoting print... [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Generating setup component evoting print... [electionEventId: {}]", electionEventId);
 
 		// Gathering all data to generate evoting print file
 		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
-		final Map<String, VoterPrintingData> voterPrintingDataMap = voterPrintingDataService.loadAll(electionEventId);
+		final Map<String, VoterInitialCodesByVcs> voterInitialCodesMap = voterInitialCodesPayloadService.loadVoterInitialCodesMap(electionEventId);
+		final Map<String, VoterReturnCodes> voterReturnCodesMap = voterReturnCodesPayloadService.loadVoterReturnCodesMap(electionEventId);
 		final Map<String, PrimesMappingTable> primesMappingTableMap = primesMappingTableService.loadAll(electionEventId);
 		final List<String> verificationCardSetIds = new ArrayList<>(primesMappingTableMap.keySet());
 		final Map<String, Ballot> ballotMap = verificationCardSetIds.stream().parallel()
@@ -83,8 +89,8 @@ public class SetupComponentEvotingPrintService {
 				));
 
 		// Map data to the voting card list
-		final VotingCardList votingCardList = VotingCardListMapper.toVotingCardList(configuration, voterPrintingDataMap, primesMappingTableMap,
-				ballotMap);
+		final VotingCardList votingCardList = VotingCardListMapper.toVotingCardList(configuration, voterInitialCodesMap, voterReturnCodesMap,
+				primesMappingTableMap, ballotMap);
 
 		setupComponentEvotingPrintFileRepository.save(electionEventId, votingCardList);
 

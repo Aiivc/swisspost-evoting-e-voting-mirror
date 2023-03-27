@@ -118,8 +118,10 @@ class MixOfflineFacadeTest {
 					ElGamalFactory.createElGamal());
 			final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
-			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository, controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm,
-					signatureKeystoreSdmTallyService, verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService);
+			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
+					controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm,
+					signatureKeystoreSdmTallyService, verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService,
+					encryptionParametersTallyService);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
 					setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,
@@ -296,8 +298,8 @@ class MixOfflineFacadeTest {
 			assertThatThrownBy(validation)
 					.isInstanceOf(IllegalStateException.class)
 					.hasMessage(
-							"There are duplicate values. [electionEventId: %s, dbContent: %s, contextContent: %s]",
-							ANY_ID, List.of(ID_1, ID_3, ID_3, ID_2), List.of(ID_3, ID_1, ID_0, ID_2));
+							"There are duplicate values. [electionEventId: %s, dbContent: %s]",
+							ANY_ID, List.of(ID_1, ID_3, ID_3, ID_2));
 		}
 
 		@Test
@@ -319,8 +321,8 @@ class MixOfflineFacadeTest {
 			assertThatThrownBy(validation)
 					.isInstanceOf(IllegalStateException.class)
 					.hasMessage(
-							"There are duplicate values. [electionEventId: %s, dbContent: %s, contextContent: %s]",
-							ANY_ID, List.of(ID_1, ID_3, ID_0, ID_2), List.of(ID_3, ID_1, ID_3, ID_2));
+							"There are duplicate values. [electionEventId: %s, contextContent: %s]",
+							ANY_ID, List.of(ID_3, ID_1, ID_3, ID_2));
 		}
 
 		private VerificationCardSetContext createVerificationCardSet(final String uuid) {

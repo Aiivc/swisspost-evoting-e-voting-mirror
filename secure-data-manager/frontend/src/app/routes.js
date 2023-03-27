@@ -9,7 +9,7 @@ import administrationBoardListTemplate from './views/administration-board-list/a
 import electionEventManageTemplate from './views/election-event-manage/election-event-manage.html';
 import ballotsTemplate from './views/ballots/ballots.html';
 import votingCardsTemplate from './views/voting-cards/voting-cards.html';
-import electoralAuthoritiesTemplate from './views/electoral-authorities/electoral-authorities.html';
+import electoralBoardListTemplate from './views/electoral-board-list/electoral-board-list.html';
 import ballotBoxesTemplate from './views/ballot-boxes/ballot-boxes.html';
 
 angular
@@ -152,19 +152,19 @@ angular
                 },
             })
 
-            // election-event-manage - electoral-authorities
-            .state('electoral-authorities', {
+            // election-event-manage - electoral-board-list
+            .state('electoral-board-list', {
                 parent: 'election-event-manage', // NOSONAR Rule javascript:S1192 - False positive
-                url: '/electoral-authorities',
+                url: '/electoral-board-list',
                 views: {
-                    'electoral-authorities': {
-                        template: electoralAuthoritiesTemplate,
-                        controller: 'electoral-authorities',
+                    'electoral-board-list': {
+                        template: electoralBoardListTemplate,
+                        controller: 'electoral-board-list',
                     },
                 },
                 resolve: {
                     lazyLoad: function($ocLazyLoad) {
-                        return import('./views/electoral-authorities/electoral-authorities')
+                        return import('./views/electoral-board-list/electoral-board-list')
                             .then(module => $ocLazyLoad.load({name: module.default.name}));
                     }
                 },

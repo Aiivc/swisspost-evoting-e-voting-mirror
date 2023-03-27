@@ -5,8 +5,6 @@ package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import java.io.IOException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -14,18 +12,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.domain.model.ballotbox.BallotBoxSignInputData;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -115,26 +109,12 @@ public class BallotBoxController {
 			final String electionEventId,
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String ballotBoxId,
-			@ApiParam(value = "BallotBoxSignInputData", required = true)
-			@RequestBody
-			final BallotBoxSignInputData input) {
+			final String ballotBoxId) {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		try {
-			ballotBoxService.sign(electionEventId, ballotBoxId, input.getPrivateKeyPEM());
-		} catch (final ResourceNotFoundException e) {
-			final String errorMessage = "An error occurred while fetching the given ballot box to sign";
-			LOGGER.error(errorMessage, e);
-
-			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-		} catch (final GeneralCryptoLibException | IOException e) {
-			final String errorMessage = "An error occurred while signing the ballot box";
-			LOGGER.error(errorMessage, e);
-			return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
-		}
+		ballotBoxService.sign(ballotBoxId);
 
 		return new ResponseEntity<>(HttpStatus.OK);
 	}

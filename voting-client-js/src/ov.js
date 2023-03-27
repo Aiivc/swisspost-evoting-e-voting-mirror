@@ -8,9 +8,6 @@
 const Q = require('q');
 
 const model = require('./model/model');
-const secureRandom = require('cryptolib-js/src/securerandom');
-
-let secureRandomService;
 
 // ov client api export
 const OV = {
@@ -24,8 +21,6 @@ const OV = {
 			self.name = name;
 		}
 
-		secureRandomService = secureRandom.newService();
-
 		OV.config(JSON.parse(config));
 		deferred.resolve('ok');
 		return deferred.promise;
@@ -34,7 +29,6 @@ const OV = {
 	// High level API
 
 	// main vote cycle
-	authenticate: require('./client/authenticate.js').authenticate,
 	requestBallot: require('./client/request-ballot.js').requestBallot,
 	sendVote: require('./client/send-vote.js').sendVote,
 	confirmVote: require('./client/confirm-vote.js').confirmVote,
@@ -60,35 +54,13 @@ const OV = {
 		'use strict';
 		OV.config(JSON.parse(configData));
 	},
-	getAuthentication: function () {
-		'use strict';
-		return OV.session('authenticationToken');
-	},
-
-	// message processing API / vote cycle
-	processInformationsResponse: require('./client/request-ballot.js').processInformationsResponse,
-	processTokensResponse: require('./client/request-ballot.js').processTokensResponse,
-	createConfirmRequest: require('./client/confirm-vote.js').createConfirmRequest,
-	processConfirmResponse: require('./client/confirm-vote.js').processConfirmResponse,
-
-	// message processing API / cycle completions
-	processCastCodeResponse: require('./client/confirm-vote.js').processConfirmResponse,
 
 	// parsers
 
 	BallotParser: require('./parsers/ballot-parser.js'),
 	OptionsParser: require('./parsers/options.js'),
 	ListsAndCandidatesParser: require('./parsers/lists-and-candidates.js'),
-	parseStartVotingKey: require('./parsers/start-voting-key.js'),
-	parseServerChallenge: require('./parsers/challenge.js'),
 	parseBallotResponse: require('./parsers/ballot-response.js'),
-	parseTokenResponse: require('./parsers/auth-token.js').validateAuthTokenResponse,
-	parseToken: require('./parsers/auth-token.js').validateAuthToken,
-	parseCastResponse: require('./parsers/cast-response.js'),
-	parseCredentials: require('./parsers/credential-extractor.js'),
-
-	// certificate chain validation
-	validateCertificateChain: require('./certificate/certificate-chain.js'),
 };
 
 if (typeof self !== 'undefined') {

@@ -6,12 +6,12 @@
 
         <div ng-if="showImport()">
             <input
-                    onchange="angular.element(this).scope().import(this)"
+                    accept=".sdm"
                     class="ng-hide"
                     id="input-folder-import"
+                    onchange="angular.element(this).scope().import(this)"
                     ov-folder-input-model
                     type="file"
-                    accept=".sdm"
             />
             <md-button
                     class="md-raised md-secondary"
@@ -25,9 +25,13 @@
 
         <div>
             <md-button class="md-raised md-primary"
-                       id="synchronize" ng-click="synchronize()" title="{{'Sync'|translate}}" ng-if="isSyncEnabled()">
-                <md-icon aria-label="{{'Sync'|translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg" ng-class="{'spin':isSync()}"></md-icon>
-                <span class="hide-xs" translate>Sync</span>
+                       id="synchronize"
+                       ng-click="synchronize()"
+                       ng-if="isPreconfigureEnabled()"
+                       title="{{'Preconfigure'|translate}}">
+                <md-icon aria-label="{{'Preconfigure'|translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg"
+                         ng-class="{'spin':isSync()}"></md-icon>
+                <span class="hide-xs" translate>Preconfigure</span>
             </md-button>
         </div>
 

@@ -17,6 +17,8 @@ public interface CommandRepository extends CrudRepository<Command, CommandId> {
 
 	boolean existsByContextIdAndContext(String contextId, String context);
 
+	boolean existsByContextIdAndContextAndNodeId(String contextId, String context, Integer nodeId);
+
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	List<Command> findAllByContextIdAndContextAndNodeId(String contextId, String context, Integer nodeId);
 

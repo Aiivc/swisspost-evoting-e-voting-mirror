@@ -22,7 +22,7 @@ import io.swagger.annotations.ApiParam;
 @RestController
 @RequestMapping("/sdm-backend/operation")
 @Api(value = "SDM Operations REST API for Config phase")
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class OperationsConfigController {
 
 	private final SetupComponentEvotingPrintService setupComponentEvotingPrintService;

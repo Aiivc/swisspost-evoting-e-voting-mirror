@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.HashSet;
 import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
@@ -128,8 +128,7 @@ public class GenEncLongCodeSharesInput {
 			checkNotNull(encryptedHashedPartialChoiceReturnCodes);
 			checkNotNull(encryptedHashedConfirmationKeys);
 
-			checkArgument(new HashSet<>(verificationCardIds).size() == verificationCardIds.size(),
-					"The list of verification card ids contains duplicated values.");
+			checkArgument(hasNoDuplicates(verificationCardIds), "The list of verification card ids contains duplicated values.");
 			verificationCardIds.forEach(Validations::validateUUID);
 
 			// Size checks.

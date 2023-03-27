@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -53,7 +54,11 @@ public class SetupComponentVerificationCardKeystoresPayload implements SignedPay
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.verificationCardKeystores = List.copyOf(checkNotNull(verificationCardKeystores));
+
 		checkArgument(!this.verificationCardKeystores.isEmpty(), "The list of verificationCardKeystores must not be empty.");
+		checkArgument(hasNoDuplicates(this.verificationCardKeystores.stream()
+				.map(VerificationCardKeystore::verificationCardId)
+				.toList()), "The verification card keystores must not contain any duplicate verification card ids.");
 	}
 
 	public String getElectionEventId() {

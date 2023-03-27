@@ -19,7 +19,8 @@ public enum Status {
 	GENERATING(9),
 	GENERATED(10),
 	CONSTITUTED(11),
-	SIGNED(12);
+	SIGNED(12),
+	UPDATED(13);
 
 	private final int index;
 

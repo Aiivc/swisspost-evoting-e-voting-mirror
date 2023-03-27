@@ -83,18 +83,24 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 		this.confirmationKey = checkNotNull(confirmationKey);
 
 		checkArgument(Objects.isNull(longVoteCastReturnCodesShare) || electionEventId.equals(longVoteCastReturnCodesShare.electionEventId()),
-				"The election event id of the control component lVCC share payload and the long vote cast return codes share must be equal");
+				"The election event id of the control component lVCC share payload and the long vote cast return codes share must be equal.");
 		checkArgument(
 				Objects.isNull(longVoteCastReturnCodesShare) || verificationCardSetId.equals(longVoteCastReturnCodesShare.verificationCardSetId()),
-				"The verification card set id of the control component lVCC share payload and the long vote cast return codes share must be equal");
+				"The verification card set id of the control component lVCC share payload and the long vote cast return codes share must be equal.");
 		checkArgument(Objects.isNull(longVoteCastReturnCodesShare) || verificationCardId.equals(longVoteCastReturnCodesShare.verificationCardId()),
-				"The verification card id of the control component lVCC share payload and the long vote cast return codes share must be equal");
+				"The verification card id of the control component lVCC share payload and the long vote cast return codes share must be equal.");
 
 		checkArgument(Objects.isNull(longVoteCastReturnCodesShare) ||
 						encryptionGroup.equals(longVoteCastReturnCodesShare.longVoteCastReturnCodeShare().getGroup()),
 				"The groups of the long vote cast return codes share and the control component lVCC share payload must be equal.");
 		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()),
 				"The groups of the confirmation key element and the control component lVCC share payload must be equal.");
+		checkArgument(confirmationKey.contextIds().electionEventId().equals(electionEventId),
+				"The election event id of the control component lVCC share payload and the confirmation key must be equal.");
+		checkArgument(confirmationKey.contextIds().verificationCardSetId().equals(verificationCardSetId),
+				"The verification card set id of the control component lVCC share payload and the confirmation key must be equal.");
+		checkArgument(confirmationKey.contextIds().verificationCardId().equals(verificationCardId),
+				"The verification card id of the control component lVCC share payload and the confirmation key must be equal.");
 	}
 
 	public Optional<LongVoteCastReturnCodesShare> getLongVoteCastReturnCodesShare() {

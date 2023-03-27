@@ -70,7 +70,7 @@ public class GenEncLongCodeSharesAlgorithm {
 		final String vcs = context.getVerificationCardSetId();
 
 		// Input.
-		final ZqElement k_prime_j = input.getReturnCodesGenerationSecretKey();
+		final ZqElement k_j_prime = input.getReturnCodesGenerationSecretKey();
 		final List<String> vc = input.getVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pCC = input.getEncryptedHashedPartialChoiceReturnCodes();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_ck = input.getEncryptedHashedConfirmationKeys();
@@ -96,7 +96,7 @@ public class GenEncLongCodeSharesAlgorithm {
 		vc.forEach(vc_id -> checkArgument(!verificationCardService.exists(vc_id), "Voting cards have already been generated."));
 
 		// Operation.
-		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
+		final byte[] PRK = integerToByteArray(k_j_prime.getValue());
 
 		final List<EncLongCodeShare> encLongCodeShares = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {

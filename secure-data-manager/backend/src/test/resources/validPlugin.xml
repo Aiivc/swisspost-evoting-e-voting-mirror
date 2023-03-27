@@ -13,17 +13,6 @@
 		<Plugin type="cmd" order="2"><![CDATA[fileConverter.bat 3]]></Plugin>
 		<Plugin type="cmd" order="3"><![CDATA[fileConverter.bat 4]]></Plugin>
 	</Phase>
-	<Phase name="generate_pre_voting_outputs">
-		<Plugin type="cmd" order="1">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar
-					-action rc_config_pn
-					-election_export_in #SDM_PATH#\sdmConfig\config.json
-					-rcConfig #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\output\resultsCounterConfig_#EE_ALIAS#.json
-					-output #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\output\resultsCounterConfig_#EE_ALIAS#.json
-					-log #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log
-					]]>
-		</Plugin>
-	</Phase>
 	<Phase name="tally">
 		<Plugin type="cmd" order="0"><![CDATA[fileConverter.bat 2 #SDM_PATH# #EE_ALIAS# #EE_ID# #PRIVATE_KEY# ]]></Plugin>
 		<Plugin type="cmd" order="1"><![CDATA[fileConverter.bat 2 #SDM_PATH# #EE_ALIAS# #EE_ID# #PRIVATE_KEY# ]]></Plugin>

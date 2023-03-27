@@ -5,8 +5,6 @@ package ch.post.it.evoting.securedatamanager.api.setup;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import java.io.IOException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -18,11 +16,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetPrecomputationService;
-import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetPreparationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetSignService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.votingcardset.VotingCardSetUpdateInputData;
@@ -40,7 +36,7 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/setup/votingcardsets")
 @Api(value = "Voting card set REST API")
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class VotingCardSetSetupController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetSetupController.class);
@@ -49,17 +45,14 @@ public class VotingCardSetSetupController {
 
 	private final IdleStatusService idleStatusService;
 	private final VotingCardSetSignService votingCardSetSignService;
-	private final VotingCardSetPreparationService votingCardSetPreparationService;
 
 	private final VotingCardSetPrecomputationService votingCardSetPrecomputationService;
 
 	public VotingCardSetSetupController(final IdleStatusService idleStatusService,
 			final VotingCardSetSignService votingCardSetSignService,
-			final VotingCardSetPreparationService votingCardSetPreparationService,
 			final VotingCardSetPrecomputationService votingCardSetPrecomputationService) {
 		this.idleStatusService = idleStatusService;
 		this.votingCardSetSignService = votingCardSetSignService;
-		this.votingCardSetPreparationService = votingCardSetPreparationService;
 		this.votingCardSetPrecomputationService = votingCardSetPrecomputationService;
 	}
 
@@ -90,7 +83,6 @@ public class VotingCardSetSetupController {
 
 		ResponseEntity<Object> response;
 		try {
-			votingCardSetPreparationService.prepare(electionEventId, votingCardSetId, requestBody.privateKeyPEM());
 			votingCardSetPrecomputationService.precompute(votingCardSetId, electionEventId, requestBody.adminBoardId());
 			response = new ResponseEntity<>(HttpStatus.NO_CONTENT);
 		} catch (final InvalidStatusTransitionException e) {
@@ -109,7 +101,7 @@ public class VotingCardSetSetupController {
 	 * @param votingCardSetId the voting card set id.
 	 * @return a list of ids of the created voting card sets.
 	 */
-	@PutMapping(value = VOTING_CARD_SET_URL_PATH + "/sign", consumes = "application/json", produces = "application/json")
+	@PutMapping(value = VOTING_CARD_SET_URL_PATH + "/sign", produces = "application/json")
 	@ApiOperation(value = "Change the status of a voting card set to signed",
 			notes = "Change the status of a voting card set to signed, performing the sign operation")
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
@@ -119,17 +111,12 @@ public class VotingCardSetSetupController {
 			final String electionEventId,
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String votingCardSetId,
-			@ApiParam(required = true)
-			@RequestBody
-			final VotingCardSetUpdateInputData requestBody) {
+			final String votingCardSetId) {
 
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);
 
-		ResponseEntity<Object> response;
-		response = new ResponseEntity<>(signVotingCardSet(electionEventId, votingCardSetId, requestBody.privateKeyPEM()));
-		return response;
+		return new ResponseEntity<>(signVotingCardSet(electionEventId, votingCardSetId));
 	}
 
 	/**
@@ -138,18 +125,18 @@ public class VotingCardSetSetupController {
 	 * @param electionEventId the election event id.
 	 * @param votingCardSetId the voting card set id.
 	 * @return HTTP status code 200 - If the voting card set is successfully signed. HTTP status code 404 - If the resource is not found. HTTP status
-	 * code 412 - If the votig card set is already signed.
+	 * code 412 - If the voting card set is already signed.
 	 */
-	private HttpStatus signVotingCardSet(final String electionEventId, final String votingCardSetId, final String privateKeyPEM) {
+	private HttpStatus signVotingCardSet(final String electionEventId, final String votingCardSetId) {
 
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
 			return HttpStatus.OK;
 		}
 
 		final String fetchingErrorMessage = "An error occurred while fetching the given voting card set to sign";
-		final String signingErrorMessage = "An error occurred while signing the given voting card set";
+
 		try {
-			if (votingCardSetSignService.sign(electionEventId, votingCardSetId, privateKeyPEM)) {
+			if (votingCardSetSignService.sign(electionEventId, votingCardSetId)) {
 				return HttpStatus.OK;
 			} else {
 				LOGGER.error(fetchingErrorMessage);
@@ -159,10 +146,6 @@ public class VotingCardSetSetupController {
 		} catch (final ResourceNotFoundException e) {
 			LOGGER.error(fetchingErrorMessage, e);
 			return HttpStatus.NOT_FOUND;
-		} catch (final GeneralCryptoLibException | IOException e) {
-			LOGGER.error(signingErrorMessage, e);
-
-			return HttpStatus.PRECONDITION_FAILED;
 		} finally {
 			idleStatusService.freeIdLock(votingCardSetId);
 		}

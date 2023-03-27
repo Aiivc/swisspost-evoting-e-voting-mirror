@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally;
 
-import static ch.post.it.evoting.domain.election.WriteInAlphabet.WRITE_IN_ALPHABET;
+import static ch.post.it.evoting.evotinglibraries.domain.WriteInAlphabet.WRITE_IN_ALPHABET;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 

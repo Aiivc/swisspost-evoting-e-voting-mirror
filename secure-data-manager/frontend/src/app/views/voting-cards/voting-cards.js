@@ -22,10 +22,10 @@ export default angular
     gettextCatalog,
     ErrorsDict,
     statusBox,
-    boardActivation,
     activeFilters,
     configElectionConstants,
     _,
+    adminBoardActivationService
   ) {
     'use strict';
 
@@ -54,6 +54,7 @@ export default angular
     $scope.filterTabs = [
       configElectionConstants.STATUS_LOCKED,
       configElectionConstants.STATUS_PRECOMPUTED,
+      configElectionConstants.STATUS_COMPUTING,
       configElectionConstants.STATUS_COMPUTED,
       configElectionConstants.STATUS_VCS_DOWNLOADED,
       configElectionConstants.STATUS_GENERATING,
@@ -213,80 +214,6 @@ export default angular
       });
     };
 
-    /**
-     * Checks whether the admin board is activated, allows activating it if needed.
-     *
-     * @returns a promise
-     */
-    const checkAdminBoardIsActive = function () {
-      const deferred = $q.defer();
-
-      // ... ensure the admin board is activated.
-      let privateKeyBase64 = null;
-
-      if (sessionService.getSelectedAdminBoard()) {
-        privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
-      }
-
-      if (!$scope.isAdminAuthorityActivated() || !privateKeyBase64) {
-        // It is not, ask the user to activate it.
-        $mdDialog
-          .show(
-            $mdDialog.customConfirm({
-              locals: {
-                title: gettextCatalog.getString('Precomputation'),
-                content: gettextCatalog.getString(
-                  'Please, activate the administration board.',
-                ),
-                ok: gettextCatalog.getString('Activate now'),
-              },
-            }),
-          )
-          .then(
-            function (ok) {
-              // OK, proceed with activation.
-              boardActivation.init('adminBoard');
-              boardActivation.adminBoardActivate().then(function (response) {
-                if (response && response.data && response.data.error !== '') {
-                  $mdToast
-                    .show(
-                      toastCustom.topCenter(
-                        gettextCatalog.getString(
-                          'The Administration Board could not be activated',
-                        ),
-                        'error',
-                      ),
-                    )
-                    .then(null, function () {
-                      deferred.reject(response.data.error);
-                    });
-                } else {
-                  boardActivation.openBoardAdmin().then(
-                    function () {
-                      // The admin board is now activated.
-                      deferred.resolve();
-                    },
-                    function (error) {
-                      // The admin board could not be activated.
-                      deferred.reject(error);
-                    },
-                  );
-                }
-              });
-            },
-            function (cancel) {
-              // Cancelled, do not activate.
-              deferred.reject(cancel);
-            },
-          );
-      } else {
-        // It is activated.
-        deferred.resolve();
-      }
-
-      return deferred.promise;
-    };
-
     $scope.listVotingCardSets = function () {
       $scope.errors.votingCardSetsFailed = false;
       const url =
@@ -299,7 +226,6 @@ export default angular
         function (response) {
           const data = response.data;
           try {
-            sessionService.setVotingCardSets(data);
             $scope.data.votingCardSets = data;
             $scope.statusCount = _.countBy(data.result, 'status');
           } catch (e) {
@@ -313,31 +239,6 @@ export default angular
           $scope.statusCount = null;
         },
       );
-
-      const electoralAuthoritiesURL =
-        endpoints.host() +
-        endpoints.electoralAuthorities.replace(
-          electionEventIdPattern,
-          $scope.selectedElectionEventId,
-        );
-
-      $http.get(electoralAuthoritiesURL).then(function (response) {
-        const data = response.data;
-        $scope.electoralAuthorities = data.result;
-        sessionService.setElectoralAuthorities(data.result);
-      });
-
-      const ballotBoxesURL =
-        endpoints.host() +
-        endpoints.ballotboxes.replace(
-          electionEventIdPattern,
-          $scope.selectedElectionEventId,
-        );
-      $http.get(ballotBoxesURL).then(function (response) {
-        const data = response.data;
-        sessionService.setBallotBoxes(data);
-        $scope.ballotBoxes = data;
-      });
     };
 
     const showVotingCardsGenerationError = function () {
@@ -351,16 +252,32 @@ export default angular
       // Get all relevant voting card sets.
       findVotingCardSetsWithStatus('LOCKED').then(function (votingCardSets) {
         // Ensure the admin board is active.
-        checkAdminBoardIsActive().then(function () {
-          // Launch precomputation.
-          const adminBoard = sessionService.getSelectedAdminBoard();
-          transitionVotingCardSets(endpoints.votingCardSetPrecompute, votingCardSets, 'PRECOMPUTED', {
-            privateKeyPEM: adminBoard.privateKey,
-            adminBoardId: adminBoard.id,
-          });
-        });
+        if (!adminBoardActivationService.isActivated()) {
+          // It is not, ask the user to activate it.
+          $mdDialog
+            .show(
+              $mdDialog.customConfirm({
+                locals: {
+                  title: gettextCatalog.getString('Precomputation'),
+                  content: gettextCatalog.getString(
+                    'Please, activate the administration board.',
+                  ),
+                  ok: gettextCatalog.getString('Activate now'),
+                },
+              }),
+            ).then(() => adminBoardActivationService.activate($scope, 'setup').then(() => launchPreComputation(votingCardSets)));
+        } else {
+          launchPreComputation(votingCardSets);
+        }
       });
     };
+
+    function launchPreComputation(votingCardSets) {
+      const adminBoard = sessionService.getActivatedAdminBoard();
+      transitionVotingCardSets(endpoints.votingCardSetPrecompute, votingCardSets, 'PRECOMPUTED', {
+        adminBoardId: adminBoard.id,
+      });
+    }
 
     $scope.computeVotingCardSet = function (ev) {
       findVotingCardSetsWithStatus('PRECOMPUTED').then(function (
@@ -379,13 +296,10 @@ export default angular
     };
 
     $scope.customFilter = function (votingCardSet) {
-      //If the VCS has been sent to compute, we keep it in precomputed tab since
-      //the "COMPUTING" status does not have its own tab
       const selectedTab = $scope.tableFilter;
       const status = votingCardSet.status;
       return (
-        status === selectedTab ||
-        (status === 'COMPUTING' && selectedTab === 'PRECOMPUTED')
+        status === selectedTab
       );
     };
 
@@ -443,6 +357,19 @@ export default angular
       );
     };
 
+    $scope.updateComputingStatus = function () {
+      $http.post(endpoints.host() + endpoints.votingCardSetComputationStatus
+        .replace(electionEventIdPattern, $scope.selectedElectionEventId)
+      ).then(function (_responses) {
+        $scope.listVotingCardSets();
+        $mdToast.show(
+          toastCustom.topCenter(
+            gettextCatalog.getString('Voting cards computation status updated.'),
+            'success'
+          ))
+      });
+    };
+
     $scope.$on(refreshVotingCardSetsState, function () {
       $scope.listVotingCardSets();
       $scope.selectAll = false;
@@ -451,14 +378,6 @@ export default angular
     $scope.capitalizeFirstLetter = function (string) {
       const lowerCaseString = string.toLowerCase();
       return lowerCaseString.charAt(0).toUpperCase() + lowerCaseString.slice(1);
-    };
-
-    $scope.isAdminAuthorityActivated = function () {
-      const adminBoard = sessionService.getSelectedAdminBoard();
-      if (!adminBoard) {
-        return false;
-      }
-      return sessionService.getSelectedAdminBoard().privateKey;
     };
 
     const showBallotApprovalError = function () {
@@ -474,7 +393,7 @@ export default angular
       );
     };
 
-    $scope.sign = function () {
+    $scope.signVotingCardSets = function () {
       const votingCardSetsToSign = [];
       const votingCardSetsSelected = [];
       $scope.data.votingCardSets.result.forEach(function (votingCardSet) {
@@ -508,8 +427,8 @@ export default angular
         return;
       }
 
-      if (!$scope.isAdminAuthorityActivated()) {
-        const p = $mdDialog.show(
+      if (!adminBoardActivationService.isActivated()) {
+        $mdDialog.show(
           $mdDialog.customConfirm({
             locals: {
               title: gettextCatalog.getString(VOTING_CARD_SETS_SIGNING_MSG_ID),
@@ -519,25 +438,8 @@ export default angular
               ok: gettextCatalog.getString('Activate now'),
             },
           }),
-        );
-        p.then(
-          function () {
-            boardActivation.init('adminBoard');
-            boardActivation.adminBoardActivate().then(function (response) {
-              if (response && response.data && response.data.error != '') {
-                $mdToast.show(
-                  toastCustom.topCenter(
-                    'Error to open the adminboard',
-                    'error',
-                  ),
-                );
-              } else {
-                boardActivation.openBoardAdmin().then(function () {
-                  $scope.sign();
-                });
-              }
-            });
-          },
+        ).then(
+          () => adminBoardActivationService.activate($scope, 'setup').then(() => $scope.signVotingCardSets()),
           function (error) {
             //Not possible to open the $mdDialog
           },
@@ -558,19 +460,13 @@ export default angular
         }
       }
 
-      const privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
-
       $q.allSettled(
         votingCardSetsToSign.map(function (vcs) {
           const url = (endpoints.host() + endpoints.votingCardSetSign)
             .replace(electionEventIdPattern, $scope.selectedElectionEventId)
             .replace(votingCardSetIdPattern, vcs.id);
 
-          const body = {
-            privateKeyPEM: privateKeyBase64,
-          };
-
-          return $http.put(url, body);
+          return $http.put(url);
         }),
       ).then(function (responses) {
         const settled = settler.settle(responses);
@@ -604,6 +500,18 @@ export default angular
       }
 
       return noVCSSelected;
+    };
+
+    $scope.isThereNoVCSComputing = function () {
+      let noVCSComputing = true;
+      if ($scope.data.votingCardSets) {
+        $scope.data.votingCardSets.result.forEach(function (votingCardSet) {
+          if (votingCardSet.status === configElectionConstants.STATUS_COMPUTING.code) {
+            noVCSComputing = noVCSComputing && false;
+          }
+        });
+      }
+      return noVCSComputing;
     };
 
     $scope.isThereNoVCSGenerating = function () {
@@ -641,15 +549,15 @@ export default angular
       return false;
     };
 
-    $scope.isGeneratingPrintFiles = function (){
+    $scope.isGeneratingPrintFiles = function () {
       return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId];
     }
 
-    $scope.completePrintFilesGeneration = function (){
+    $scope.completePrintFilesGeneration = function () {
       return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId] = false;
     }
 
-    $scope.startPrintFilesGeneration = function (){
+    $scope.startPrintFilesGeneration = function () {
       return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId] = true;
     }
 
@@ -720,25 +628,11 @@ export default angular
       }
     };
 
-    $scope.vcPrecomputationEnabled = function () {
-      return sessionService.isVcPrecomputationEnabled();
-    };
-
-    $scope.vcComputationEnabled = function () {
-      return sessionService.isVcComputationEnabled();
-    };
-
-    $scope.vcDownloadEnabled = function () {
-      return sessionService.isVcDownloadEnabled();
-    };
-
     //initialize && populate view
     // -------------------------------------------------------------
     $scope.alert = '';
     $scope.errors = {};
     $scope.selectedElectionEventId = sessionService.getSelectedElectionEvent().id;
-    $scope.electoralAuthorities = [];
-    $scope.ballotBoxes = [];
     $scope.listVotingCardSets();
     $scope.statusBox = statusBox;
   })

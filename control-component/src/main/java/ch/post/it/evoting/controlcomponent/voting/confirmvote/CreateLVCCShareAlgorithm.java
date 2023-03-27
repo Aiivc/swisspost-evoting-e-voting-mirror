@@ -87,7 +87,7 @@ public class CreateLVCCShareAlgorithm {
 
 		// Input.
 		final GqElement CK_id = input.confirmationKey();
-		final ZqElement k_prime_j = input.ccrjReturnCodesGenerationSecretKey();
+		final ZqElement k_j_prime = input.ccrjReturnCodesGenerationSecretKey();
 		final String vc_id = input.verificationCardId();
 
 		// Cross-checks.
@@ -108,7 +108,7 @@ public class CreateLVCCShareAlgorithm {
 
 		checkArgument(attempts_id < MAX_CONFIRMATION_ATTEMPTS, String.format("Max confirmation attempts of %s exceeded.", MAX_CONFIRMATION_ATTEMPTS));
 
-		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
+		final byte[] PRK = integerToByteArray(k_j_prime.getValue());
 
 		final List<String> info_CK = List.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
 

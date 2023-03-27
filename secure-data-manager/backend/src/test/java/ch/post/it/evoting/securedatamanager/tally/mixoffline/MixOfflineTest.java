@@ -47,7 +47,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
-import ch.post.it.evoting.domain.election.BallotBox;
 import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
@@ -70,7 +69,6 @@ class MixOfflineTest {
 	private static String electionEventId;
 	private static String ballotBoxId;
 	private static String ballotId;
-	private static BallotBox ballotBox;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static EncryptionParametersPayload encryptionParametersPayload;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
@@ -227,10 +225,6 @@ class MixOfflineTest {
 		ballot = mapper.readValue(ballotResource.getFile(), Ballot.class);
 		ballotId = ballot.id();
 
-		final Resource ballotBoxResource = new ClassPathResource(
-				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/ballotBox.json");
-		ballotBox = mapper.readValue(ballotBoxResource.getFile(), BallotBox.class);
-
 		final Resource setupComponentTallyDataPayloadResource = new ClassPathResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentTallyDataPayload.json");
 		setupComponentTallyDataPayload = mapper.readValue(setupComponentTallyDataPayloadResource.getFile(), SetupComponentTallyDataPayload.class);
@@ -297,8 +291,14 @@ class MixOfflineTest {
 	void setUpMixOfflineFacade() throws SignatureException {
 		when(ballotBoxService.getBallotId(ballotBoxId)).thenReturn(ballotId);
 		when(ballotBoxService.isDownloaded(ballotBoxId)).thenReturn(true);
-		when(ballotBoxService.getGracePeriod(ballotBoxId)).thenReturn(Integer.parseInt(ballotBox.getGracePeriod()));
 		when(ballotBoxService.isTestBallotBox(ballotBoxId)).thenReturn(true);
+
+		final int gracePeriod = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
+				.filter(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId))
+				.map(VerificationCardSetContext::gracePeriod)
+				.findFirst()
+				.orElse(0);
+		when(ballotBoxService.getGracePeriod(ballotBoxId)).thenReturn(gracePeriod);
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();

@@ -21,7 +21,7 @@ class WhiteList {
 	}
 
 	public static List<Pattern> getImportList() {
-		return getList("[a-z0-9]{32}");
+		return getList("[a-zA-Z0-9]{32}");
 	}
 
 	public static List<Pattern> getExportList(final String electionEventId) {
@@ -37,10 +37,6 @@ class WhiteList {
 		return List.of(
 				/*sdmConfig root*/
 				createEntry("sdmConfig/elections_config\\.json"),
-				createEntry("sdmConfig/elections_config\\.json\\.p7"),
-
-				/*csr*/
-				createEntry("config/csr/[a-z0-9]{32}\\.pem"),
 
 				/*election root*/
 				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"),
@@ -49,37 +45,29 @@ class WhiteList {
 
 				/*customer directory*/
 				createEntry(customer + "input/configuration-anonymized\\.xml"),
-				createEntry(customer + "input/configuration-anonymized\\.xml\\.p7"),
 				createEntry(customer + "input/encryptionParametersPayload\\.json"),
-				createEntry(customer + "output/AP_election_import_Post_E2E_DEV\\.json"),
-				createEntry(customer + "output/AP_election_import_Post_E2E_DEV\\.json\\.p7"),
 
 				/*offline directory*/
 				createEntry(offline + "setupComponentElectoralBoardHashesPayload\\.json"),
 
 				/*online directory*/
-				createEntry(
-						online + "authentication/authentication(ContextData|VoterData)\\.json(\\.sign)?"),
-				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballot\\.json"),
-				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/ballotBox\\.json"),
-				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/ballotBox\\.json\\.sign"),
+				createEntry(online + "electionInformation/ballots/[a-zA-Z0-9]{32}/ballot\\.json"),
 				createEntry(
 						online
-								+ "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json"),
+								+ "electionInformation/ballots/[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json"),
 				createEntry(
-						online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json"),
+						online
+								+ "electionInformation/ballots/[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json"),
 				/*check if possible to remove*/
-				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/tallyComponent(Shuffle|Votes)Payload\\.json"),
-				createEntry(online + "extendedAuthentication/[a-z0-9]{32}/extendedAuthentication\\.[0-9]+\\.csv"),
-				createEntry(online + "extendedAuthentication/[a-z0-9]{32}/extendedAuthentication\\.[0-9]+\\.csv\\.sign"),
-				createEntry(online + "voterMaterial/[a-z0-9]{32}/credentialData\\.[0-9]+\\.csv(\\.sign)?"),
-				createEntry(online + "voterMaterial/[a-z0-9]{32}/voterInformation\\.[0-9]+\\.csv(\\.sign)?"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentCMtablePayload\\.json"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentLVCCAllowListPayloadFileRepository\\.json"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentTallyDataPayload\\.json"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json")
+				createEntry(online
+						+ "electionInformation/ballots/[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/tallyComponent(Shuffle|Votes)Payload\\.json"),
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentCMtablePayload\\.json"),
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentLVCCAllowListPayload\\.json"),
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json"),
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json"),
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json"),
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVoterAuthenticationDataPayload.json")
 		);
 	}
 

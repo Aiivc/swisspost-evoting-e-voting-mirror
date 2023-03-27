@@ -26,7 +26,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
-import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationResult;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsData;
@@ -69,27 +68,15 @@ public class OperationsController {
 
 		validateUUID(electionEventId);
 
-		final String electionEventAlias;
-		try {
-			electionEventAlias = getElectionEventAlias(electionEventId);
-		} catch (final CCKeysNotExistException e) {
-			LOGGER.error(e.getMessage(), e);
-			return ResponseEntity.internalServerError().build();
-		}
+		final String electionEventAlias = getElectionEventAlias(electionEventId);
 
 		return ResponseEntity.ok()
-				.header(HttpHeaders.CONTENT_TYPE, "application/zip")
+				.header(HttpHeaders.CONTENT_TYPE, "application/octet-stream")
 				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=" + String.format("export-%s.sdm", electionEventAlias))
-				.body(importExportService.exportSdmData(electionEventId, request.getPassword()));
+				.body(outputStream -> importExportService.exportSdmData(outputStream, electionEventId));
 	}
 
-	private String getElectionEventAlias(final String electionEventId) throws CCKeysNotExistException {
-
-		// Check if Control Components keys exists
-		if (!controlComponentPublicKeysService.exist(electionEventId)) {
-			throw new CCKeysNotExistException(
-					String.format("The Control Components keys do not exist for this election event. [electionEventId: %s]", electionEventId));
-		}
+	private String getElectionEventAlias(final String electionEventId) {
 
 		final String electionEventAlias = electionEventService.getElectionEventAlias(electionEventId);
 		checkState(!StringUtils.isBlank(electionEventAlias), "The election event alias is blank. [electionEventId: %s]", electionEventId);

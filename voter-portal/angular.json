@@ -126,7 +126,6 @@
           ],
           "options": {
             "baseHref": "/vote/",
-            "subresourceIntegrity": true,
             "outputPath": "dist",
             "index": "apps/e-vote/src/index.html",
             "main": "apps/e-vote/src/main.ts",
@@ -163,6 +162,7 @@
             "production": {
               "optimization": true,
               "namedChunks": true,
+              "subresourceIntegrity": true,
               "budgets": [
                 {
                   "type": "initial",
@@ -190,6 +190,21 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
+            },
+            "development-standalone": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "scripts": [],
+              "fileReplacements": [
+                {
+                  "replace": "libs/backend/src/lib/ov-backend/ov-backend.service.ts",
+                  "with": "libs/backend/src/lib/ov-backend/mock-ov-backend.service.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -206,6 +221,9 @@
             },
             "development": {
               "browserTarget": "e-vote:build:development"
+            },
+            "development-standalone": {
+              "browserTarget": "e-vote:build:development-standalone"
             }
           },
           "defaultConfiguration": "development"

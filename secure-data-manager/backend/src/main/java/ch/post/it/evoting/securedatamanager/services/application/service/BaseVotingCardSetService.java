@@ -8,9 +8,6 @@ import javax.json.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -24,13 +21,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 public class BaseVotingCardSetService {
 
 	@Autowired
-	protected PathResolver pathResolver;
-
-	@Autowired
 	protected VotingCardSetRepository votingCardSetRepository;
-
-	@Autowired
-	protected ObjectMapper objectMapper;
 
 	/**
 	 * Check whether a voting card set can be transitioned from this status.

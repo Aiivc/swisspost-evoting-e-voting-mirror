@@ -52,12 +52,12 @@ describe('Create vote algorithm', function () {
   function runCreateVote(testParameters = {}) {
     return createVoteAlgorithm.createVote(
       {
-        encryptionGroup: primitivesParams.encryptionGroup,
-        electionEventId: testParameters.electionEventId || authResponse.authenticationToken.voterInformation.electionEventId,
-        numberOfSelectableVotingOptions: 2,
-        encodedVotingOptions: getEncodedVotingOptions(encodedVotingOptionsList),
-        actualVotingOptions: primitivesParams.actualVotingOptions,
-      },
+		  encryptionGroup: primitivesParams.encryptionGroup,
+		  electionEventId: testParameters.electionEventId || authResponse.authenticationToken.voterAuthenticationData.electionEventId,
+		  numberOfSelectableVotingOptions: 2,
+		  encodedVotingOptions: getEncodedVotingOptions(encodedVotingOptionsList),
+		  actualVotingOptions: primitivesParams.actualVotingOptions,
+	  },
       testParameters.verificationCardId || authResponse.verificationCard.id,
       testParameters.selectedEncodedVotingOptions || getSelectedEncodedVotingOptions(encodedVotingOptionsList, 2),
       testParameters.encodedWriteIns || getEncodedWriteIns(1),

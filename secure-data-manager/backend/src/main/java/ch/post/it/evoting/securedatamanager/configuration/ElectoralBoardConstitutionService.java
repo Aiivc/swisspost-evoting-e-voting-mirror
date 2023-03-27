@@ -41,7 +41,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.Ba
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class ElectoralBoardConstitutionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConstitutionService.class);
 	private final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
@@ -102,7 +102,7 @@ public class ElectoralBoardConstitutionService {
 		checkArgument(passwords.size() >= 2);
 
 		// Wipe the passwords after usage
-		electoralBoardMembersPasswords.stream().parallel().forEach(pw -> Arrays.fill(pw, '0'));
+		electoralBoardMembersPasswords.stream().parallel().forEach(pw -> Arrays.fill(pw, '\u0000'));
 
 		checkNotNull(electoralBoardMembersHashes);
 		electoralBoardMembersHashes.stream().parallel().forEach(Preconditions::checkNotNull);

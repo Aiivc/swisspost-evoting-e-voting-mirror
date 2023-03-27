@@ -4,7 +4,7 @@
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ListModule} from '@swiss-post/list';
-import {VerifyQuestionListComponent} from './verify-question-list/verify-question-list.component';
+import {VerifyQuestionsComponent} from './verify-questions/verify-questions.component';
 import {VerifyComponent} from './verify/verify.component';
 import {VerifyRoutingModule} from './verify-routing-module';
 import {TranslateModule} from '@ngx-translate/core';
@@ -33,7 +33,7 @@ import {CandidateModule} from '@swiss-post/candidate';
   declarations: [
     VerifyComponent,
     VerifyContestContainerComponent,
-    VerifyQuestionListComponent,
+    VerifyQuestionsComponent,
     VerifyCandidateListComponent,
   ],
 })

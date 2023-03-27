@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
@@ -10,7 +10,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,8 +29,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 public class VoterReturnCodesPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterReturnCodesPayloadFileRepository.class);
-
-	private static final String FILE_NAME = "voterReturnCodesPayload" + Constants.JSON;
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver payloadResolver;
@@ -60,7 +60,7 @@ public class VoterReturnCodesPayloadFileRepository {
 			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
 			final Path filePath = Files.write(payloadPath, payloadBytes);
 
-			LOGGER.debug("Successfully persisted voter return codes payload. [electionEventId: {}, votingCardSetId: {}]", electionEventId,
+			LOGGER.info("Successfully persisted voter return codes payload. [electionEventId: {}, votingCardSetId: {}]", electionEventId,
 					votingCardSetId);
 
 			return filePath;
@@ -92,17 +92,49 @@ public class VoterReturnCodesPayloadFileRepository {
 			return Optional.empty();
 		}
 
+		return Optional.of(deserializeVoterReturnCodesPayload(electionEventId, payloadPath));
+	}
+
+	/**
+	 * Retrieves from the file system all voter return codes payloads by election event id.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the list of voter return codes payloads, empty if none found.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @throws UncheckedIOException      if the deserialization of the voter return codes payloads fails.
+	 */
+	public List<VoterReturnCodesPayload> findAllByElectionEventId(final String electionEventId) {
+		final List<Path> votingCarSetIdPaths;
+		final Path printingPath = payloadResolver.resolvePrintingPath(electionEventId);
+		try (final Stream<Path> paths = Files.walk(printingPath, 1)) {
+			votingCarSetIdPaths = paths
+					.filter(path -> !printingPath.equals(path))
+					.filter(Files::isDirectory)
+					.toList();
+		} catch (final IOException e) {
+			LOGGER.warn("Unable to find voter return codes payload. [electionEventId: {}, path: {}]", electionEventId, printingPath);
+			return List.of();
+		}
+
+		return votingCarSetIdPaths.stream().parallel()
+				.map(votingCarSetIdPath -> votingCarSetIdPath.resolve(Constants.CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD))
+				.map(payloadPath -> deserializeVoterReturnCodesPayload(electionEventId, payloadPath))
+				.toList();
+	}
+
+	private VoterReturnCodesPayload deserializeVoterReturnCodesPayload(final String electionEventId, final Path payloadPath) {
 		try {
-			return Optional.of(objectMapper.readValue(payloadPath.toFile(), VoterReturnCodesPayload.class));
+			return objectMapper.readValue(payloadPath.toFile(), VoterReturnCodesPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
-					String.format("Failed to deserialize voter return codes payload. [electionEventId: %s, votingCardSetId: %s]",
-							electionEventId, votingCardSetId), e);
+					String.format("Failed to deserialize voter return codes payload. [electionEventId: %s, path: %s]", electionEventId, payloadPath),
+					e);
 		}
 	}
 
 	private Path payloadPath(final String electionEventId, final String votingCardSetId) {
 		final Path printingPath = payloadResolver.resolvePrintingPath(electionEventId);
-		return printingPath.resolve(votingCardSetId).resolve(FILE_NAME);
+		return printingPath.resolve(votingCardSetId).resolve(Constants.CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD);
 	}
 }

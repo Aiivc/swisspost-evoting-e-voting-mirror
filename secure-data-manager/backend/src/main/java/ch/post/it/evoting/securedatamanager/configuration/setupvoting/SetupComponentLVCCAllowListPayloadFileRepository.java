@@ -25,13 +25,13 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
- * Allows performing operations with the setup component LVCC allow list payload. The setup component LVCC allow list payload is
- * persisted/retrieved to/from the file system of the SDM, in its workspace.
+ * Allows performing operations with the setup component LVCC allow list payload. The setup component LVCC allow list payload is persisted/retrieved
+ * to/from the file system of the SDM, in its workspace.
  */
 @Repository
 public class SetupComponentLVCCAllowListPayloadFileRepository {
 	@VisibleForTesting
-	static final String PAYLOAD_FILE_NAME = "setupComponentLVCCAllowListPayloadFileRepository" + Constants.JSON;
+	static final String PAYLOAD_FILE_NAME = "setupComponentLVCCAllowListPayload" + Constants.JSON;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentLVCCAllowListPayloadFileRepository.class);
 

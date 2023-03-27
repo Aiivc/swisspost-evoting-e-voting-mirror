@@ -43,7 +43,7 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
  * Implements the GenCMTable algorithm.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class GenCMTableAlgorithm {
 
 	static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;

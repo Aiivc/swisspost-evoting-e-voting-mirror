@@ -95,7 +95,7 @@ public class CreateLCCShareAlgorithm {
 
 		// Input.
 		final GroupVector<GqElement, GqGroup> pCC_id = input.partialChoiceReturnCodes();
-		final ZqElement k_prime_j = input.ccrjReturnCodesGenerationSecretKey();
+		final ZqElement k_j_prime = input.ccrjReturnCodesGenerationSecretKey();
 		final String vc_id = input.verificationCardId();
 		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(vcs);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = verificationCardSet.getCombinedCorrectnessInformation();
@@ -114,7 +114,7 @@ public class CreateLCCShareAlgorithm {
 				"The CCR_j already generated the long Choice Return Code share in a previous attempt. [vc_id: %s].", vc_id);
 
 		// Operation.
-		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
+		final byte[] PRK = integerToByteArray(k_j_prime.getValue());
 
 		final List<String> info = List.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
 

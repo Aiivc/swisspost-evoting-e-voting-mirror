@@ -8,10 +8,8 @@ import static java.nio.file.Files.exists;
 import static java.nio.file.Files.readAllBytes;
 import static java.nio.file.Files.write;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 
@@ -22,9 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 
 /**
@@ -34,51 +31,43 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.Ballo
 public class BallotDataGeneratorService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotDataGeneratorService.class);
-	private final BallotRepository repository;
-	private final PathResolver resolver;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param repository
-	 * @param resolver
-	 */
+	private final PathResolver pathResolver;
+	private final BallotRepository ballotRepository;
+
 	@Autowired
-	public BallotDataGeneratorService(final BallotRepository repository, final PathResolver resolver) {
-		this.repository = repository;
-		this.resolver = resolver;
+	public BallotDataGeneratorService(
+			final PathResolver pathResolver,
+			final BallotRepository ballotRepository) {
+		this.pathResolver = pathResolver;
+		this.ballotRepository = ballotRepository;
 	}
 
 	/**
 	 * This method generates all the data for a ballot.
 	 *
-	 * @param id              The identifier of the ballot set for which to generate the data.
+	 * @param ballotId        The identifier of the ballot set for which to generate the data.
 	 * @param electionEventId The identifier of the election event to whom this ballot set belongs.
-	 * @return a bean containing information about the result of the generation.
+	 * @return a boolean about the result of the generation.
 	 */
-	public DataGeneratorResponse generate(final String id, final String electionEventId) {
-		final DataGeneratorResponse result = new DataGeneratorResponse();
+	public boolean generate(final String ballotId, final String electionEventId) {
 
 		// basic validation of input
-		if (StringUtils.isEmpty(id)) {
-			result.setSuccessful(false);
-			return result;
+		if (StringUtils.isEmpty(ballotId)) {
+			return false;
 		}
 
 		// read the ballot from the database
-		final String json = repository.find(id);
+		final String json = ballotRepository.find(ballotId);
 
 		// simple check if there is a voting card set data returned
 		if (JsonConstants.EMPTY_OBJECT.equals(json)) {
-			result.setSuccessful(false);
-			return result;
+			return false;
 		}
 
 		final byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
 
-		final Path file = resolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION).resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(id)
-				.resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
+		final Path file = pathResolver.resolveBallotPath(electionEventId, ballotId).resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
 		try {
 			createDirectories(file.getParent());
 			// ballot.json must not be written for each ballot box from the
@@ -96,36 +85,8 @@ public class BallotDataGeneratorService {
 			}
 		} catch (final IOException e) {
 			LOGGER.error("Failed to write ballot to file.", e);
-			result.setSuccessful(false);
+			return false;
 		}
-		return result;
-	}
-
-	/**
-	 * Removes all the ballot.json files inside sdm/config/{electionEventId}/ONLINE/electionInformation/ballots/ This method is used to later
-	 * re-generate those files, calling the generate method for each ballot
-	 *
-	 * @param electionEventId The election event of the ballots to be removed
-	 */
-	public void cleanAll(final String electionEventId) {
-		final Path ballotsPath = resolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION).resolve(Constants.CONFIG_DIR_NAME_BALLOTS);
-
-		if (!exists(ballotsPath)) {
-			throw new IllegalStateException("Ballot files have not been generated yet");
-		}
-
-		final File[] ballotPath = ballotsPath.toFile().listFiles();
-
-		for (final File ballotFolder : ballotPath) {
-			if (ballotFolder.isDirectory()) {
-				final Path file = ballotFolder.toPath().resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
-				try {
-					Files.deleteIfExists(file);
-				} catch (final IOException e) {
-					LOGGER.error("Failed to delete ballot file.", e);
-				}
-			}
-		}
+		return true;
 	}
 }

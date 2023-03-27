@@ -8,11 +8,10 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -21,12 +20,14 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
+import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -38,18 +39,18 @@ public class EncryptedLongReturnCodeSharesService {
 	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
+	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	private final boolean isVotingPortalEnabled;
 
 	public EncryptedLongReturnCodeSharesService(
 			final VotingCardSetRepository votingCardSetRepository,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository,
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
-		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
+		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
@@ -66,16 +67,12 @@ public class EncryptedLongReturnCodeSharesService {
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
 		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
 
-		final Response<Void> response;
-		try {
-			response = messageBrokerOrchestratorClient.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
-					setupComponentVerificationDataPayload).execute();
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
-
-		checkState(response.isSuccessful(), "Compute unsuccessful. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
-				verificationCardSetId, chunkId);
+		RemoteService.call(messageBrokerOrchestratorClient.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
+				setupComponentVerificationDataPayload))
+				.networkErrorMessage("Failed to communicate with orchestrator")
+				.unsuccessfulResponseErrorMessage("Compute unsuccessful. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
+		verificationCardSetId, chunkId)
+				.execute();
 	}
 
 	/**
@@ -83,7 +80,7 @@ public class EncryptedLongReturnCodeSharesService {
 	 * they belong to. The SDM checks if the number of generated encrypted long Return Code Shares (number of chunks) in the voting server corresponds
 	 * to the number of Setup Component verification data (number of chunks) in the SDM.
 	 */
-	public void updateVotingCardSetsComputationStatus(final String electionEventId) throws IOException {
+	public void updateVotingCardSetsComputationStatus(final String electionEventId) {
 
 		validateUUID(electionEventId);
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
@@ -101,17 +98,20 @@ public class EncryptedLongReturnCodeSharesService {
 
 			final int chunkCount;
 			try {
-				chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
+				chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 			} catch (final PayloadStorageException e) {
 				throw new IllegalStateException(e);
 			}
 
-			final Response<ComputingStatus> computingStatusResponse = messageBrokerOrchestratorClient.checkGenEncLongCodeSharesStatus(electionEventId,
-					verificationCardSetId, chunkCount).execute();
+			final Response<ComputingStatus> computingStatusResponse = RemoteService.call(messageBrokerOrchestratorClient.checkGenEncLongCodeSharesStatus(electionEventId,
+					verificationCardSetId, chunkCount))
+					.networkErrorMessage("Failed to communicate with orchestrator")
+					.unsuccessfulResponseErrorMessage("Get status unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkCount: %s]", electionEventId,
+							verificationCardSetId, chunkCount)
+					.execute();
 
-			checkState(computingStatusResponse.isSuccessful() && computingStatusResponse.body() != null,
-					"Get status unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkCount: %s]", electionEventId,
-					verificationCardSetId, chunkCount);
+			checkNotNull(computingStatusResponse.body(), "Returned status is null. [electionEventId: %s, verificationCardSetId: %s, chunkCount: %s]",
+					electionEventId, verificationCardSetId, chunkCount);
 
 			final ComputingStatus computingStatus = computingStatusResponse.body();
 
@@ -124,20 +124,38 @@ public class EncryptedLongReturnCodeSharesService {
 	 * Download the control components' encrypted long Choice Return codes and the encrypted long Vote Cast Return code shares.
 	 */
 	public List<ControlComponentCodeSharesPayload> downloadGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
-			final int chunkId) throws IOException {
+			final int chunkId) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkId >= 0);
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		final Response<List<ControlComponentCodeSharesPayload>> response = messageBrokerOrchestratorClient.downloadGenEncLongCodeShares(
-				electionEventId, verificationCardSetId, chunkId).execute();
+		final Response<List<ControlComponentCodeSharesPayload>> response = RemoteService.call(messageBrokerOrchestratorClient.downloadGenEncLongCodeShares(
+				electionEventId, verificationCardSetId, chunkId))
+				.networkErrorMessage("Failed to communicated with orchestrator")
+				.unsuccessfulResponseErrorMessage("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId, verificationCardSetId,
+						chunkId)
+				.execute();
 
-		checkState(response.isSuccessful() && response.body() != null,
-				"Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId, verificationCardSetId,
-				chunkId);
+		checkNotNull(response.body(), "Download response null. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+				electionEventId, verificationCardSetId, chunkId);
+		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = response.body();
 
-		return response.body();
+		controlComponentCodeSharesPayloads.forEach(responsePayload -> checkState(responsePayload.getElectionEventId().equals(electionEventId),
+				"The controlComponentCodeSharesPayload's election event id does not correspond to the election event id of the request"));
+		controlComponentCodeSharesPayloads.forEach(
+				responsePayload -> checkState(responsePayload.getVerificationCardSetId().equals(verificationCardSetId),
+						"The controlComponentCodeSharesPayload's verification card set id does not correspond to the verification card set id of the request"));
+
+		checkState(ControlComponentConstants.NODE_IDS.equals(controlComponentCodeSharesPayloads.stream()
+						.map(ControlComponentCodeSharesPayload::getNodeId)
+						.collect(Collectors.toSet())),
+				"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
+		controlComponentCodeSharesPayloads.forEach(
+				controlComponentCodeSharesPayload -> checkState(controlComponentCodeSharesPayload.getChunkId() == chunkId,
+						"The control component code shares payloads must have the expected chunk id"));
+
+		return controlComponentCodeSharesPayloads;
 	}
 }

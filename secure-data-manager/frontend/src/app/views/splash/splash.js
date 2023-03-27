@@ -14,7 +14,7 @@ export default angular
 	) {
 		// admin boards initialization
 		const listAdminBoards = function () {
-			$http.get(endpoints.host() + endpoints.administrationBoards).then(
+			$http.get(endpoints.host() + endpoints.adminBoardList).then(
 				function success(response) {
 					const data = response.data;
 					try {

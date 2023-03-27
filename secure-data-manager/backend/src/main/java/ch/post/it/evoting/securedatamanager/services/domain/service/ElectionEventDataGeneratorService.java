@@ -3,51 +3,19 @@
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service;
 
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.AUTH_TOKEN_EXPIRATION_TIME_DEFAULT;
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CERTIFICATES_VALIDITY_PERIOD_DEFAULT;
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CHALLENGE_LENGTH_DEFAULT;
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CHALLENGE_RESPONSE_EXPIRATION_TIME_DEFAULT;
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NAME_MAXIMUM_NUMBER_OF_ATTEMPTS_DEFAULT;
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NUMBER_VOTES_PER_AUTH_TOKEN_DEFAULT;
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NUMBER_VOTES_PER_VOTING_CARD_DEFAULT;
-
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Properties;
-
-import javax.json.JsonObject;
 
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptolib.certificates.bean.CertificateParameters.Type;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.commons.domain.CreateElectionEventCertificatePropertiesContainer;
-import ch.post.it.evoting.securedatamanager.commons.domain.CreateElectionEventInput;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.api.output.ElectionEventServiceOutput;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.electionevent.CreateElectionEventGenerator;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.electionevent.CreateElectionEventHolderInitializer;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.electionevent.CreateElectionEventOutput;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.electionevent.CreateElectionEventParametersHolder;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.electionevent.CreateElectionEventSerializer;
-import ch.post.it.evoting.securedatamanager.config.engine.exceptions.CreateElectionEventException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
-import ch.post.it.evoting.securedatamanager.services.domain.service.impl.CreateElectionEventParametersHolderAdapter;
-import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 
 /**
@@ -57,50 +25,13 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.electioneven
 public class ElectionEventDataGeneratorService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventDataGeneratorService.class);
-	private static final String JSON_PARAM_NAME_DATE_TO = "dateTo";
-	private static final String JSON_PARAM_NAME_DATE_FROM = "dateFrom";
-	private static final String TAB_LOG = "\t {}";
 
 	private final ElectionEventRepository electionEventRepository;
 	private final PathResolver pathResolver;
-	private final SystemTenantPublicKeyLoader systemTenantPublicKeyLoader;
-	private final CreateElectionEventSerializer createElectionEventSerializer;
-	private final CreateElectionEventHolderInitializer electionEventHolderInitializer;
-	private final CreateElectionEventParametersHolderAdapter createElectionEventParametersHolderAdapter;
-	private final CreateElectionEventGenerator createElectionEventGenerator;
-	private final String tenantId;
-	private final String servicesCaCertificateProperties;
-	private final String electionCaCertificateProperties;
-	private final String credentialsCaCertificateProperties;
-	private final String authTokenSignerCertificateProperties;
 
-	public ElectionEventDataGeneratorService(final ElectionEventRepository electionEventRepository, final PathResolver pathResolver,
-			final SystemTenantPublicKeyLoader systemTenantPublicKeyLoader, final CreateElectionEventSerializer createElectionEventSerializer,
-			final CreateElectionEventHolderInitializer electionEventHolderInitializer,
-			final CreateElectionEventParametersHolderAdapter createElectionEventParametersHolderAdapter,
-			final CreateElectionEventGenerator createElectionEventGenerator,
-			@Value("${tenantID}")
-			final String tenantId,
-			@Value("${services.ca.certificate.properties}")
-			final String servicesCaCertificateProperties,
-			@Value("${election.ca.certificate.properties}")
-			final String electionCaCertificateProperties,
-			@Value("${credentials.ca.certificate.properties}")
-			final String credentialsCaCertificateProperties,
-			@Value("${auth.token.signer.certificate.properties}")
-			final String authTokenSignerCertificateProperties) {
+	public ElectionEventDataGeneratorService(final ElectionEventRepository electionEventRepository, final PathResolver pathResolver) {
 		this.electionEventRepository = electionEventRepository;
 		this.pathResolver = pathResolver;
-		this.systemTenantPublicKeyLoader = systemTenantPublicKeyLoader;
-		this.createElectionEventSerializer = createElectionEventSerializer;
-		this.electionEventHolderInitializer = electionEventHolderInitializer;
-		this.createElectionEventParametersHolderAdapter = createElectionEventParametersHolderAdapter;
-		this.createElectionEventGenerator = createElectionEventGenerator;
-		this.tenantId = tenantId;
-		this.servicesCaCertificateProperties = servicesCaCertificateProperties;
-		this.electionCaCertificateProperties = electionCaCertificateProperties;
-		this.credentialsCaCertificateProperties = credentialsCaCertificateProperties;
-		this.authTokenSignerCertificateProperties = authTokenSignerCertificateProperties;
 	}
 
 	/**
@@ -109,152 +40,30 @@ public class ElectionEventDataGeneratorService {
 	 * created and saved on disk.
 	 *
 	 * @param electionEventId The identifier of the election event for whom to generate the data.
-	 * @return a bean containing information about the result of the generation.
+	 * @return a boolean.
 	 */
-	public DataGeneratorResponse generate(final String electionEventId) throws IOException {
-		final DataGeneratorResponse result = new DataGeneratorResponse();
+	public boolean generate(final String electionEventId) {
 
 		// basic validation of the input
 		if (StringUtils.isBlank(electionEventId)) {
-			result.setSuccessful(false);
-
-			return result;
+			return false;
 		}
 
 		// just in case the directory is not created
-		final Path configPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR);
+		final Path configPath = pathResolver.resolveConfigPath();
 		try {
 			makePath(configPath);
 		} catch (final IOException e2) {
-			LOGGER.error("", e2);
-
-			result.setSuccessful(false);
-			return result;
+			LOGGER.error("Failed to create the config path. [configPath: {}]", configPath);
+			return false;
 		}
 
 		final String electionEvent = electionEventRepository.find(electionEventId);
 		if (JsonConstants.EMPTY_OBJECT.equals(electionEvent)) {
-
-			result.setSuccessful(false);
-			return result;
+			return false;
 		}
 
-		final JsonObject electionEventJson = JsonUtils.getJsonObject(electionEvent);
-
-		final CreateElectionEventInput input = new CreateElectionEventInput();
-		input.setAuthTokenExpTime(AUTH_TOKEN_EXPIRATION_TIME_DEFAULT);
-		input.setChallengeLength(CHALLENGE_LENGTH_DEFAULT);
-		input.setChallengeResExpTime(CHALLENGE_RESPONSE_EXPIRATION_TIME_DEFAULT);
-		input.setEeid(electionEventId);
-		input.setEnd(electionEventJson.getString(JSON_PARAM_NAME_DATE_TO));
-		input.setMaxNumberOfAttempts(NAME_MAXIMUM_NUMBER_OF_ATTEMPTS_DEFAULT);
-		input.setNumVotesPerAuthToken(NUMBER_VOTES_PER_AUTH_TOKEN_DEFAULT);
-		input.setNumVotesPerVotingCard(NUMBER_VOTES_PER_VOTING_CARD_DEFAULT);
-		input.setOutputPath(configPath.toString());
-		input.setStart(electionEventJson.getString(JSON_PARAM_NAME_DATE_FROM));
-		input.setValidityPeriod(CERTIFICATES_VALIDITY_PERIOD_DEFAULT);
-		input.setKeyForProtectingKeystorePassword(getPublicKeyForProtectingKeystorePassword());
-		input.setCertificatePropertiesInput(getCertificateProperties());
-
-		try {
-			final CreateElectionEventParametersHolder holder = createElectionEventParametersHolderAdapter.adapt(input);
-			createElectionEvent(holder);
-		} catch (final CreateElectionEventException e) {
-			LOGGER.error(String.format("Error creating election event. [electionEventId=%s", electionEventId), e);
-			result.setSuccessful(false);
-		}
-
-		return result;
-	}
-
-	@VisibleForTesting
-	public ElectionEventServiceOutput createElectionEvent(final CreateElectionEventParametersHolder holder) {
-
-		try {
-			LOGGER.info("Loading internal configuration...");
-
-			try (final InputStream is = getKeysConfiguration()) {
-				electionEventHolderInitializer.init(holder, is);
-			}
-
-			LOGGER.info("Generating Election Event...");
-
-			final CreateElectionEventOutput createElectionEventOutput = createElectionEventGenerator.generate(holder);
-			try {
-				LOGGER.info("Processing the output...");
-
-				createElectionEventSerializer.serialize(holder, createElectionEventOutput);
-			} finally {
-				createElectionEventOutput.clearPasswords();
-			}
-
-			LOGGER.info("The generation of Election Event finished correctly. It can be found in:");
-			LOGGER.info(TAB_LOG, holder.getOfflineFolder().toAbsolutePath());
-			LOGGER.info(TAB_LOG, holder.getOnlineAuthenticationFolder().toAbsolutePath());
-			LOGGER.info(TAB_LOG, holder.getOnlineElectionInformationFolder().toAbsolutePath());
-
-			final ElectionEventServiceOutput electionEventOutput = new ElectionEventServiceOutput();
-			electionEventOutput.setOfflineFolder(holder.getOfflineFolder().toAbsolutePath().toString());
-			electionEventOutput.setOnlineAuthenticationFolder(holder.getOnlineAuthenticationFolder().toAbsolutePath().toString());
-			electionEventOutput.setOnlineElectionInformationFolder(holder.getOnlineElectionInformationFolder().toAbsolutePath().toString());
-
-			return electionEventOutput;
-
-		} catch (final Exception e) {
-			throw new CreateElectionEventException(e);
-		}
-	}
-
-	private InputStream getKeysConfiguration() throws FileNotFoundException {
-		// get inputstream to keys_config.json from classpath
-		final String resourceName = "/" + Constants.KEYS_CONFIG_FILENAME;
-		final InputStream resourceAsStream = this.getClass().getResourceAsStream(resourceName);
-		if (resourceAsStream == null) {
-			throw new FileNotFoundException(String.format("Resource file '%s' was not found on the classpath", resourceName));
-		}
-		return resourceAsStream;
-	}
-
-	private CreateElectionEventCertificatePropertiesContainer getCertificateProperties() throws IOException {
-
-		LOGGER.info("Obtaining certificate properties from the following paths:");
-		LOGGER.info(" {}", servicesCaCertificateProperties);
-		LOGGER.info(" {}", electionCaCertificateProperties);
-		LOGGER.info(" {}", credentialsCaCertificateProperties);
-		LOGGER.info(" {}", authTokenSignerCertificateProperties);
-
-		final CreateElectionEventCertificatePropertiesContainer createElectionEventCertificateProperties = new CreateElectionEventCertificatePropertiesContainer();
-
-		final Properties loadedServicesCaCertificatePropertiesAsString = getCertificateParameters(servicesCaCertificateProperties);
-		final Properties loadedElectionCaCertificatePropertiesAsString = getCertificateParameters(electionCaCertificateProperties);
-		final Properties loadedCredentialsCaCertificatePropertiesAsString = getCertificateParameters(credentialsCaCertificateProperties);
-
-		final Properties loadedAuthTokenSignerCertificatePropertiesAsString = getCertificateParameters(authTokenSignerCertificateProperties);
-
-		final Map<String, Properties> configProperties = new HashMap<>();
-		configProperties.put("electioneventca", loadedElectionCaCertificatePropertiesAsString);
-		configProperties.put("servicesca", loadedServicesCaCertificatePropertiesAsString);
-		configProperties.put("credentialsca", loadedCredentialsCaCertificatePropertiesAsString);
-
-		createElectionEventCertificateProperties.setAuthTokenSignerCertificateProperties(loadedAuthTokenSignerCertificatePropertiesAsString);
-		createElectionEventCertificateProperties.setNameToCertificateProperties(configProperties);
-
-		LOGGER.info("Obtained certificate properties");
-
-		return createElectionEventCertificateProperties;
-	}
-
-	private Properties getCertificateParameters(final String path) throws IOException {
-		final Properties props = new Properties();
-		try (final FileInputStream fis = new FileInputStream(path)) {
-			props.load(fis);
-		}
-		return props;
-	}
-
-	private String getPublicKeyForProtectingKeystorePassword() throws IOException {
-
-		return systemTenantPublicKeyLoader.load(tenantId, "AU", Type.ENCRYPTION);
+		return true;
 	}
 
 	/**
@@ -264,6 +73,7 @@ public class ElectionEventDataGeneratorService {
 	 * @return a Path representing the directory created.
 	 * @throws IOException in case there is a I/O problem.
 	 */
+	@VisibleForTesting
 	Path makePath(final Path path) throws IOException {
 		return Files.createDirectories(path);
 	}

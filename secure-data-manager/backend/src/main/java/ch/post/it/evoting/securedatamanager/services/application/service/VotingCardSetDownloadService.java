@@ -26,8 +26,9 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
@@ -38,20 +39,23 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDownloadService.class);
 
+	private final PathResolver pathResolver;
 	private final IdleStatusService idleStatusService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
+	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VotingCardSetDownloadService(
+			final PathResolver pathResolver,
 			final IdleStatusService idleStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
+		this.pathResolver = pathResolver;
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
-		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
+		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
 	/**
@@ -81,14 +85,14 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 
 			final int chunkCount;
 			try {
-				chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
+				chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 			} catch (final PayloadStorageException e) {
 				throw new IllegalStateException("Failed to get the chunk count.", e);
 			}
 
 			for (int chunkId = 0; chunkId < chunkCount; chunkId++) {
-				List<ControlComponentCodeSharesPayload> contributions = encryptedLongReturnCodeSharesService.downloadGenEncLongCodeShares(electionEventId,
-						verificationCardSetId, chunkId);
+				final List<ControlComponentCodeSharesPayload> contributions = encryptedLongReturnCodeSharesService.downloadGenEncLongCodeShares(
+						electionEventId, verificationCardSetId, chunkId);
 				writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
 			}
 
@@ -106,8 +110,7 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 	}
 
 	private void deleteNodeContributions(final String electionEventId, final String verificationCardSetId) throws IOException {
-		final Path folder = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(verificationCardSetId);
+		final Path folder = pathResolver.resolveVoteVerificationPath(electionEventId).resolve(verificationCardSetId);
 		final Filter<Path> filter = VotingCardSetDownloadService::isNodeContributions;
 		try (final DirectoryStream<Path> files = newDirectoryStream(folder, filter)) {
 			for (final Path file : files) {
@@ -121,10 +124,9 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 			throws IOException {
 
 		final String fileName = Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + "." + chunkId + Constants.JSON;
-		final Path path = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(verificationCardSetId).resolve(fileName);
+		final Path path = pathResolver.resolveVoteVerificationPath(electionEventId).resolve(verificationCardSetId).resolve(fileName);
 
-		byte[] bytes = DomainObjectMapper.getNewInstance().writeValueAsBytes(contributions);
+		final byte[] bytes = DomainObjectMapper.getNewInstance().writeValueAsBytes(contributions);
 		Files.write(path, bytes);
 	}
 }

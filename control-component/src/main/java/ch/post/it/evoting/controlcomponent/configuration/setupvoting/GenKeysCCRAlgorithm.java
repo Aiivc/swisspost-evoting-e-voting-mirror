@@ -80,10 +80,10 @@ public class GenKeysCCRAlgorithm {
 				.mapToObj(i -> zeroKnowledgeProof.genSchnorrProof(sk_CCR_j.get(i), pk_CCR_j.get(i), i_aux))
 				.collect(GroupVector.toGroupVector());
 
-		final ZqElement k_prime_j = ZqElement.create(random.genRandomInteger(q), ZqGroup.sameOrderAs(encryptionGroup));
+		final ZqElement k_j_prime = ZqElement.create(random.genRandomInteger(q), ZqGroup.sameOrderAs(encryptionGroup));
 
 		// Output.
-		return new GenKeysCCROutput(keyPair, k_prime_j, pi_pkCCR_j);
+		return new GenKeysCCROutput(keyPair, k_j_prime, pi_pkCCR_j);
 	}
 
 	/**

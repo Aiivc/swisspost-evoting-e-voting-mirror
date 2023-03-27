@@ -35,16 +35,13 @@ angular
                 $rootScope.$on('$stateChangeSuccess', function (event, toState) {
                     scope.state = toState.name;
                     if (
-                        toState.name == configElectionConstants.TO_STATE.BALLOTS ||
-                        toState.name == configElectionConstants.TO_STATE.VOTING_CARDS ||
-                        toState.name ==
-                        configElectionConstants.TO_STATE.ELECTORAL_AUTHORITIES ||
-                        toState.name == configElectionConstants.TO_STATE.BALLOT_BOXES
+                        toState.name === configElectionConstants.TO_STATE.BALLOTS ||
+                        toState.name === configElectionConstants.TO_STATE.VOTING_CARDS ||
+                        toState.name === configElectionConstants.TO_STATE.ELECTORAL_BOARD_LIST ||
+                        toState.name === configElectionConstants.TO_STATE.BALLOT_BOXES
                     ) {
                         entitiesCounterService.setElectionEventNav(true);
-                        entitiesCounterService.getElectionEventInfo(
-                            sessionService.getSelectedElectionEvent(),
-                        );
+                        entitiesCounterService.getElectionEventInfo(sessionService.getSelectedElectionEvent());
                     } else {
                         entitiesCounterService.setElectionEventNav(false);
                         entitiesCounterService.resetElectionEventInfo();

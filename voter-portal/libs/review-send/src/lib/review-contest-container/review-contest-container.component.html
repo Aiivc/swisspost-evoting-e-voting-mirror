@@ -11,10 +11,10 @@
       id="contest-wrapper-{{ contestAndValues.contest.id }}"
   >
     <div class="contest">
-      <swp-review-question-list
+      <swp-review-questions
           *ngIf="contestAndValues.contest.template === TemplateType.OPTIONS"
           [contestAndValues]="contestAndValues"
-      ></swp-review-question-list>
+      ></swp-review-questions>
 
       <swp-review-candidate-list
           *ngIf="

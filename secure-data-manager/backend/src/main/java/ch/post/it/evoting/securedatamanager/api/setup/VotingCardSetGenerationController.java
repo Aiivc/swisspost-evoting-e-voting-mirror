@@ -5,8 +5,6 @@ package ch.post.it.evoting.securedatamanager.api.setup;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import java.net.URI;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -20,7 +18,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetGenerateService;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 
 import io.swagger.annotations.Api;
@@ -35,7 +32,7 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/votingcardsets")
 @Api(value = "Voting card set REST API")
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class VotingCardSetGenerationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetGenerationController.class);
@@ -72,15 +69,11 @@ public class VotingCardSetGenerationController {
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);
 
-		LOGGER.info("Generating the voting cards. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
+		LOGGER.info("Received request to generate the voting cards. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 
-		final DataGeneratorResponse response = votingCardSetGenerateService.generate(electionEventId, votingCardSetId);
-
-		if (response.isSuccessful()) {
+		if (votingCardSetGenerateService.generate(electionEventId, votingCardSetId)) {
 			LOGGER.info("Voting cards generation successfully started. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
-			final URI uri = uriBuilder.path("/electionevent/{electionEventId}/progress/{jobId}")
-					.buildAndExpand(electionEventId, votingCardSetId, response.getResult()).toUri();
-			return ResponseEntity.created(uri).body(response);
+			return ResponseEntity.status(HttpStatus.CREATED).build();
 		}
 
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

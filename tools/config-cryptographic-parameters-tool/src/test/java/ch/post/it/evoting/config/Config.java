@@ -11,8 +11,6 @@ import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
 import ch.post.it.evoting.config.commands.encryptionparametersandprimes.EncryptionParametersAndPrimesCommandProcessor;
 import ch.post.it.evoting.config.commands.keystore.KeyStoreCommandProcessor;
-import ch.post.it.evoting.config.integrationtests.keystore.KeyStoreServiceForTesting;
-import ch.post.it.evoting.cryptolib.api.extendedkeystore.KeyStoreService;
 
 /**
  * Tool Configuration
@@ -25,11 +23,6 @@ public class Config {
 	@Bean
 	public static PropertySourcesPlaceholderConfigurer propertiesResolver() {
 		return new PropertySourcesPlaceholderConfigurer();
-	}
-
-	@Bean
-	KeyStoreService getKeyStoreService() {
-		return new KeyStoreServiceForTesting();
 	}
 
 	@Bean

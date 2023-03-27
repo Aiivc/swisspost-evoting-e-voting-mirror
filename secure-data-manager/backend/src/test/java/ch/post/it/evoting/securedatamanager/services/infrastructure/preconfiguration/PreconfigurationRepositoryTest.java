@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration;
 
@@ -7,10 +7,10 @@ import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doReturn;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Objects;
@@ -23,9 +23,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -36,19 +36,15 @@ import com.orientechnologies.orient.core.metadata.schema.OClass;
 import com.orientechnologies.orient.core.metadata.schema.OSchema;
 
 import ch.post.it.evoting.securedatamanager.TestKeyStoreInitializer;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.CantonConfigConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.config.Config;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ExtendedAuthenticationClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport.ImportExportService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport.StreamedEncryptionService;
 
-/**
- *
- */
 @SpringBootTest
 @ExtendWith({ SpringExtension.class, MockitoExtension.class })
 @ContextConfiguration(classes = Config.class, loader = AnnotationConfigContextLoader.class, initializers = TestKeyStoreInitializer.class)
@@ -56,29 +52,22 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport
 class PreconfigurationRepositoryTest {
 	private static final Set<String> SYSTEM_CLASSES = new HashSet<>(
 			asList("OFunction", "OIdentity", "ORestricted", "ORIDs", "ORole", "OSchedule", "OTriggered", "OUser", "OSecurityPolicy"));
-
 	@Autowired
 	private DatabaseManager manager;
-	@MockBean
-	private ImportExportService importExportService;
-
-	@Value("${elections.config.filename}")
-	private String filename;
-
-	@Autowired
-	private PreconfigurationRepository repository;
+	@SpyBean
+	private PathResolver pathResolver;
 
 	@MockBean
 	private VoteVerificationClient voteVerificationClient;
 
 	@MockBean
-	private VoterMaterialClient voterMaterialClient;
+	private CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
 
 	@MockBean
-	private ExtendedAuthenticationClient extendedAuthenticationClient;
+	private StreamedEncryptionService streamedEncryptionService;
 
-	@MockBean
-	private AdminPortalClient adminPortalClient;
+	@Autowired
+	private PreconfigurationRepository repository;
 
 	@AfterEach
 	void tearDown() throws IOException {
@@ -94,8 +83,9 @@ class PreconfigurationRepositoryTest {
 
 	@Test
 	void readFromFileAndSave() throws IOException, URISyntaxException {
-		final Path path = Paths.get(Objects.requireNonNull(getClass().getClassLoader().getResource(filename)).toURI());
-		final String result = repository.readFromFileAndSave(path.toAbsolutePath().toString());
+		doReturn(Paths.get(Objects.requireNonNull(getClass().getClassLoader().getResource("sdmConfig")).toURI()))
+				.when(pathResolver).resolveSdmConfigPath();
+		final String result = repository.readFromFileAndSave();
 
 		assertNotNull(result);
 		final JsonObject jsonObject = JsonUtils.getJsonObject(result);
@@ -109,9 +99,10 @@ class PreconfigurationRepositoryTest {
 
 	@Test
 	void readFromFileAndSaveExceptionDuplicated() throws IOException, URISyntaxException {
-		final Path path = Paths.get(Objects.requireNonNull(getClass().getClassLoader().getResource(filename)).toURI());
-		repository.readFromFileAndSave(path.toAbsolutePath().toString());
-		final String result = repository.readFromFileAndSave(path.toAbsolutePath().toString());
+		doReturn(Paths.get(Objects.requireNonNull(getClass().getClassLoader().getResource("sdmConfig")).toURI()))
+				.when(pathResolver).resolveSdmConfigPath();
+		repository.readFromFileAndSave();
+		final String result = repository.readFromFileAndSave();
 
 		assertNotNull(result);
 		final JsonObject jsonObject = JsonUtils.getJsonObject(result);

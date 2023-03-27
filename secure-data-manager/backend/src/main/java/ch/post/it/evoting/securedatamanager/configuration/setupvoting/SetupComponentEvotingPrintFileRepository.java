@@ -20,16 +20,15 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.hashable.HashableSetupComponentEvotingPrintFactory;
-import ch.post.it.evoting.domain.xml.XsdConstants;
-import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
-import ch.post.it.evoting.securedatamanager.XmlFileRepository;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
+import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
+import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
+import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableSetupComponentEvotingPrintFactory;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<VotingCardList> {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintFileRepository.class);
 
@@ -45,7 +44,7 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 	}
 
 	/**
-	 * Saves the given voting card list in the {@value Constants#SETUP_COMPONENT_EVOTING_PRINT_XML} file while validating it against the related
+	 * Saves the given voting card list in the {@value ch.post.it.evoting.securedatamanager.commons.Constants#SETUP_COMPONENT_EVOTING_PRINT_XML} file while validating it against the related
 	 * {@value XsdConstants#SETUP_COMPONENT_EVOTING_PRINT_XSD}.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.

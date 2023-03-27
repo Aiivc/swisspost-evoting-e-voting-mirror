@@ -2,523 +2,472 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 
-import dialogExportElectionEventTemplate from '../dialogs/dialog-export-election-event.html';
 import dialogCustomProgressTemplateTemplate from '../dialogs/dialog-custom-progress-template.html';
 
 export default angular
-	.module('election-event-list', [
-		'ui.router',
-		'app.sessionService',
-		'endpoints',
-	])
-	.controller('election-event-list', function (
-		$scope,
-		$rootScope,
-		sessionService,
-		endpoints,
-		$http,
-		$state,
-		$mdDialog,
-		$q,
-		$mdToast,
-		toastCustom,
-		CustomDialog,
-		gettextCatalog,
-		ErrorsDict
-	) {
-		const ELECTION_EVENT_MSG_ID = 'Election Event';
-		const REQUEST_CC_KEYS_MSG_ID = 'Control Components keys';
-		const REQUEST_CC_KEYS_REQUESTED_MSG_ID = 'Control Components keys requested...';
-		const REQUEST_CC_KEYS_NOT_EXIST_MSG_ID = 'Control Components keys do not exist. Please request them first';
-		const REQUEST_CC_KEYS_EXIST_MSG_ID = 'Control Components keys already exist. Please secure the election event';
-		const REQUEST_CC_KEYS_PROGRESS_MSG_ID = 'Control Components keys request for this election event in progress';
-		const REQUEST_CC_KEYS_SUCCESS_MSG_ID = 'Control Components keys successfully requested';
-		const ELECTION_EVENT_SECURE_MSG_ID = 'Secure election event';
-		const ELECTION_EVENT_SECURE_STARTED_MSG_ID = 'Election Event securization started...';
-		const ELECTION_EVENT_SECURE_PROGRESS_MSG_ID = 'Securization of this election event is in progress';
-		const ELECTION_EVENT_SECURED_MSG_ID = 'Election Event secured';
-		const ELECTION_EVENT_SELECT_FIRST_MSG_ID = 'Please select first an Election event with a constituted Administration board';
-		const ELECTION_EVENT_WITH_CONSTITUTED_AB_MSG_ID = 'Only election events with a constituted administration board can be secured';
-		const ELECTION_EVENT_VIEW_MSG_ID = 'View Election Event(s)';
-		const ELECTION_EVENT_VIEW_EXPLANATION_MSG_ID = 'To manage election events you have to secure them first. To do this, select election' +
-			' events from the list and click on the "SECURE" action button above.';
-		const EXPORTING_MSG_ID = 'Exporting...';
-		const EXPORT_MSG_ID = 'Export';
-		const EXPORT_SUCCESS_MSG_ID = 'Data exported successfully';
-		const EXPORT_ERROR_MSG_ID = 'Data has not been exported';
-		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
+  .module('election-event-list', [
+    'ui.router',
+    'app.sessionService',
+    'endpoints',
+  ])
+  .controller('election-event-list', function (
+    $scope,
+    $rootScope,
+    sessionService,
+    endpoints,
+    $http,
+    $state,
+    $mdDialog,
+    $q,
+    $mdToast,
+    toastCustom,
+    CustomDialog,
+    gettextCatalog,
+    ErrorsDict
+  ) {
+    const ELECTION_EVENT_MSG_ID = 'Election Event';
+    const REQUEST_CC_KEYS_MSG_ID = 'Control Components keys';
+    const REQUEST_CC_KEYS_REQUESTED_MSG_ID = 'Control Components keys requested...';
+    const REQUEST_CC_KEYS_NOT_EXIST_MSG_ID = 'Control Components keys do not exist. Please request them first';
+    const REQUEST_CC_KEYS_EXIST_MSG_ID = 'Control Components keys already exist. Please secure the election event';
+    const REQUEST_CC_KEYS_PROGRESS_MSG_ID = 'Control Components keys request for this election event in progress';
+    const REQUEST_CC_KEYS_SUCCESS_MSG_ID = 'Control Components keys successfully requested';
+    const ELECTION_EVENT_SECURE_MSG_ID = 'Secure election event';
+    const ELECTION_EVENT_SECURE_STARTED_MSG_ID = 'Election Event securization started...';
+    const ELECTION_EVENT_SECURE_PROGRESS_MSG_ID = 'Securization of this election event is in progress';
+    const ELECTION_EVENT_SECURED_MSG_ID = 'Election Event secured';
+    const ELECTION_EVENT_SELECT_FIRST_MSG_ID = 'Please select first an Election event with a constituted Administration board';
+    const ELECTION_EVENT_WITH_CONSTITUTED_AB_MSG_ID = 'Only election events with a constituted administration board can be secured';
+    const ELECTION_EVENT_VIEW_MSG_ID = 'View Election Event(s)';
+    const ELECTION_EVENT_VIEW_EXPLANATION_MSG_ID = 'To manage election events you have to secure them first. To do this, select election' +
+      ' events from the list and click on the "SECURE" action button above.';
+    const EXPORTING_MSG_ID = 'Exporting...';
+    const EXPORT_MSG_ID = 'Export';
+    const EXPORT_SUCCESS_MSG_ID = 'Data exported successfully';
+    const EXPORT_ERROR_MSG_ID = 'Data has not been exported';
+    const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
 
-		let alreadySynched = false;
+    const electionEventIdPattern = '{electionEventId}';
 
-		const progressValue = {};
+    let alreadySynchronized = false;
 
-		$scope.data = {};
+    const progressValue = {};
 
-		$scope.selectEEText = function () {
-			return gettextCatalog.getString(ELECTION_EVENT_SELECT_FIRST_MSG_ID);
-		};
-		$scope.listElectionEvents = function () {
-			$scope.errors = {};
+    $scope.data = {};
 
-			$http.get(endpoints.host() + endpoints.electionEvents).then(
-				function (response) {
-					const data = response.data;
-					$scope.selectedElectionEvent = null;
-					try {
-						sessionService.setElectionEvents(data);
-						$scope.electionEvents = data;
-						$scope.checkAutoSynch();
-					} catch (e) {
-						$scope.data.message = e.message;
-						$scope.errors.electionEventsFailed = true;
-					}
-				},
-				function () {
-					$scope.errors.electionEventsFailed = true;
-				},
-			);
-		};
+    $scope.selectEEText = function () {
+      return gettextCatalog.getString(ELECTION_EVENT_SELECT_FIRST_MSG_ID);
+    };
+    $scope.listElectionEvents = function () {
+      $scope.errors = {};
 
-		$scope.isABConstituted = function (adminBoardId) {
-			let result;
-			sessionService.getAdminBoards().forEach(function (adminBoard) {
-				if (adminBoard.id === adminBoardId) {
-					result = adminBoard.status === 'CONSTITUTED';
-				}
-			});
-			return result;
-		};
+      $http.get(endpoints.host() + endpoints.electionEvents).then(
+        function (response) {
+          const data = response.data;
+          $scope.selectedElectionEvent = null;
+          try {
+            $scope.electionEvents = data;
+            $scope.checkAutoSynch();
+          } catch (e) {
+            $scope.data.message = e.message;
+            $scope.errors.electionEventsFailed = true;
+          }
+        },
+        function () {
+          $scope.errors.electionEventsFailed = true;
+        },
+      );
+    };
 
-		$scope.isRequestCCKeysEnabled = function () {
-			return sessionService.isOnlineMode();
-		};
+    $scope.isABConstituted = function (adminBoardId) {
+      let result;
+      sessionService.getAdminBoards().forEach(function (adminBoard) {
+        if (adminBoard.id === adminBoardId) {
+          result = adminBoard.status === 'CONSTITUTED';
+        }
+      });
+      return result;
+    };
 
-		$scope.isSecureEnabled = function () {
-			return sessionService.isSetupMode();
-		};
+    $scope.isRequestCCKeysEnabled = function () {
+      return sessionService.isOnlineMode();
+    };
 
-		/**
-		 * Requests the Control Components keys for the selected election event.
-		 */
-		$scope.requestCCKeys = function () {
-			// Only available if election event status is LOCKED
-			if ($scope.selectedElectionEvent.status !== 'LOCKED') {
-				new CustomDialog()
-					.title(gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID))
-					.cannotPerform(gettextCatalog.getString(ELECTION_EVENT_MSG_ID))
-					.show();
-				return;
-			}
+    $scope.isSecureEnabled = function () {
+      return sessionService.isSetupMode();
+    };
 
-			$scope.errors = {};
+    /**
+     * Requests the Control Components keys for the selected election event.
+     */
+    $scope.requestCCKeys = function () {
+      // Only available if election event status is LOCKED
+      if ($scope.selectedElectionEvent.status !== 'LOCKED') {
+        new CustomDialog()
+          .title(gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID))
+          .cannotPerform(gettextCatalog.getString(ELECTION_EVENT_MSG_ID))
+          .show();
+        return;
+      }
 
-			// Must have an election event selected
-			if ($scope.selectedElectionEvent) {
-				if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
-					$scope.progressInit($scope.selectedElectionEvent.id);
-					$mdToast.show(
-						toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_REQUESTED_MSG_ID), 'success')
-					);
+      $scope.errors = {};
 
-					// Prepare request keys url
-					const requestKeysUrl = endpoints.host() + endpoints.requestKeys.replace('{electionEventId}', $scope.selectedElectionEvent.id);
-					// Post call
-					$http.post(requestKeysUrl).then(
-						// Success handler
-						() => {
-							$scope.progressFinish($scope.selectedElectionEvent.id);
-							$mdToast.show(
-								toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_SUCCESS_MSG_ID), 'success')
-							);
-						},
-						// Error handler
-						(response) => requestCCKeysErrorHandler(response)
-					);
-				} else {
-					// Already in progress
-					$mdDialog.show($mdDialog.customAlert({
-						locals: {
-							title: gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID),
-							content: gettextCatalog.getString(REQUEST_CC_KEYS_PROGRESS_MSG_ID)
-						}
-					}));
-				}
-			}
-		};
+      // Must have an election event selected
+      if ($scope.selectedElectionEvent) {
+        if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
+          $scope.progressInit($scope.selectedElectionEvent.id);
+          $mdToast.show(
+            toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_REQUESTED_MSG_ID), 'success')
+          );
 
-		const requestCCKeysErrorHandler = function (response) {
-			$scope.progressFinish($scope.selectedElectionEvent.id);
-			if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_ALREADY_EXIST') {
-				$mdDialog.show($mdDialog.customAlert({
-					locals: {
-						title: gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID),
-						content: gettextCatalog.getString(REQUEST_CC_KEYS_EXIST_MSG_ID)
-					}
-				}));
-			} else {
-				new CustomDialog()
-					.title(gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID))
-					.error()
-					.show();
-			}
-		}
+          // Prepare request keys url
+          const requestKeysUrl = endpoints.host() + endpoints.requestKeys.replace('{electionEventId}', $scope.selectedElectionEvent.id);
+          // Post call
+          $http.post(requestKeysUrl).then(
+            // Success handler
+            () => {
+              $scope.progressFinish($scope.selectedElectionEvent.id);
+              $mdToast.show(
+                toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_SUCCESS_MSG_ID), 'success')
+              );
+            },
+            // Error handler
+            (response) => requestCCKeysErrorHandler(response)
+          );
+        } else {
+          // Already in progress
+          $mdDialog.show($mdDialog.customAlert({
+            locals: {
+              title: gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID),
+              content: gettextCatalog.getString(REQUEST_CC_KEYS_PROGRESS_MSG_ID)
+            }
+          }));
+        }
+      }
+    };
 
-		/**
-		 * Launches the endpoint responsible for generating the configuration of a given election event
-		 */
-		$scope.secureElectionEvent = function () {
-			if ($scope.selectedElectionEvent.status !== 'LOCKED') {
-				new CustomDialog()
-					.title(gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID))
-					.cannotPerform(gettextCatalog.getString(ELECTION_EVENT_MSG_ID))
-					.show();
-				return;
-			}
+    const requestCCKeysErrorHandler = function (response) {
+      $scope.progressFinish($scope.selectedElectionEvent.id);
+      if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_ALREADY_EXIST') {
+        $mdDialog.show($mdDialog.customAlert({
+          locals: {
+            title: gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID),
+            content: gettextCatalog.getString(REQUEST_CC_KEYS_EXIST_MSG_ID)
+          }
+        }));
+      } else {
+        new CustomDialog()
+          .title(gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID))
+          .error()
+          .show();
+      }
+    };
 
-			if (
-				!$scope.isABConstituted(
-					$scope.selectedElectionEvent.administrationAuthority.id,
-				)
-			) {
-				$mdDialog.show(
-					$mdDialog.customAlert({
-						locals: {
-							title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
-							content: gettextCatalog.getString(ELECTION_EVENT_WITH_CONSTITUTED_AB_MSG_ID),
-						},
-					}),
-				);
-				return;
-			}
+    /**
+     * Launches the endpoint responsible for generating the configuration of a given election event
+     */
+    $scope.secureElectionEvent = function () {
+      if ($scope.selectedElectionEvent.status !== 'LOCKED') {
+        new CustomDialog()
+          .title(gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID))
+          .cannotPerform(gettextCatalog.getString(ELECTION_EVENT_MSG_ID))
+          .show();
+        return;
+      }
 
-			$scope.errors = {};
+      if (
+        !$scope.isABConstituted(
+          $scope.selectedElectionEvent.administrationAuthority.id,
+        )
+      ) {
+        $mdDialog.show(
+          $mdDialog.customAlert({
+            locals: {
+              title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
+              content: gettextCatalog.getString(ELECTION_EVENT_WITH_CONSTITUTED_AB_MSG_ID),
+            },
+          })
+        );
+        return;
+      }
 
-			if ($scope.selectedElectionEvent) {
-				if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
-					$scope.progressInit($scope.selectedElectionEvent.id);
-					try {
-						const url = endpoints.electionEvent.replace(
-							'{electionEventId}',
-							$scope.selectedElectionEvent.id,
-						);
-						$mdToast.show(
-							toastCustom.topCenter(
-								gettextCatalog.getString(ELECTION_EVENT_SECURE_STARTED_MSG_ID),
-								'success',
-							),
-						);
-						$http.post(endpoints.host() + url).then(
-							function () {
-								$http.get(endpoints.host() + url).then(function () {
-									$scope.progressFinish($scope.selectedElectionEvent.id);
-									$mdToast.show(
-										toastCustom.topCenter(
-											gettextCatalog.getString(ELECTION_EVENT_SECURED_MSG_ID),
-											'success',
-										),
-									);
-									$rootScope.$broadcast('refresh-election-events');
-								});
-							},
-							function (response) {
-								$scope.progressFinish($scope.selectedElectionEvent.id);
-								if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_NOT_EXIST') {
-									$mdDialog.show($mdDialog.customAlert({
-										locals: {
-											title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
-											content: gettextCatalog.getString(REQUEST_CC_KEYS_NOT_EXIST_MSG_ID)
-										}
-									}));
-								} else {
-									new CustomDialog()
-										.title(gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID))
-										.error()
-										.show();
-								}
-							},
-						);
-					} catch (e) {
-						$scope.progressFinish($scope.selectedElectionEvent.id);
-						$scope.data.message = e;
-						new CustomDialog()
-							.title(gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID))
-							.error()
-							.show();
-					}
-				} else {
-					$mdDialog.show(
-						$mdDialog.customAlert({
-							locals: {
-								title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
-								content: gettextCatalog.getString(ELECTION_EVENT_SECURE_PROGRESS_MSG_ID),
-							},
-						}),
-					);
-				}
-			}
-		};
+      $scope.errors = {};
 
-		$scope.goToElectionEvent = function (electionEvent) {
-			$scope.errors = {};
-			if (electionEvent.status === 'READY') {
-				sessionService.setSelectedElectionEvent(electionEvent);
-				$state.go('ballots');
-			} else {
-				$mdDialog.show(
-					$mdDialog.customAlert({
-						locals: {
-							title: gettextCatalog.getString(ELECTION_EVENT_VIEW_MSG_ID),
-							content: gettextCatalog.getString(ELECTION_EVENT_VIEW_EXPLANATION_MSG_ID),
-						},
-					}),
-				);
+      if ($scope.selectedElectionEvent) {
+        if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
+          $scope.progressInit($scope.selectedElectionEvent.id);
+          try {
+            const url = endpoints.electionEvent.replace(
+              '{electionEventId}',
+              $scope.selectedElectionEvent.id,
+            );
+            $mdToast.show(
+              toastCustom.topCenter(
+                gettextCatalog.getString(ELECTION_EVENT_SECURE_STARTED_MSG_ID),
+                'success',
+              ),
+            );
+            $http.post(endpoints.host() + url).then(
+              function () {
+                $http.get(endpoints.host() + url).then(function () {
+                  $scope.progressFinish($scope.selectedElectionEvent.id);
+                  $mdToast.show(
+                    toastCustom.topCenter(
+                      gettextCatalog.getString(ELECTION_EVENT_SECURED_MSG_ID),
+                      'success'
+                    )
+                  );
+                  $rootScope.$broadcast('refresh-election-events');
+                });
+              },
+              function (response) {
+                $scope.progressFinish($scope.selectedElectionEvent.id);
+                if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_NOT_EXIST') {
+                  $mdDialog.show($mdDialog.customAlert({
+                    locals: {
+                      title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
+                      content: gettextCatalog.getString(REQUEST_CC_KEYS_NOT_EXIST_MSG_ID)
+                    }
+                  }));
+                } else {
+                  new CustomDialog()
+                    .title(gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID))
+                    .error()
+                    .show();
+                }
+              }
+            );
+          } catch (e) {
+            $scope.progressFinish($scope.selectedElectionEvent.id);
+            $scope.data.message = e;
+            new CustomDialog()
+              .title(gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID))
+              .error()
+              .show();
+          }
+        } else {
+          $mdDialog.show(
+            $mdDialog.customAlert({
+              locals: {
+                title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
+                content: gettextCatalog.getString(ELECTION_EVENT_SECURE_PROGRESS_MSG_ID),
+              },
+            })
+          );
+        }
+      }
+    };
 
-			}
-		};
+    $scope.goToElectionEvent = function (electionEvent) {
+      $scope.errors = {};
+      if (electionEvent.status === 'READY') {
+        // Get electoralBoards
+        const electoralBoardsURL =
+          endpoints.host() +
+          endpoints.electoralBoardList.replace(electionEventIdPattern, electionEvent.id);
 
-		$scope.checkAutoSynch = function () {
-			// perform autosynch if needed
+        $http.get(electoralBoardsURL).then(
+          function (response) {
+            sessionService.setElectoralBoards(response.data.result);
+            sessionService.setSelectedElectionEvent(electionEvent);
+            $state.go('ballots');
+          }
+        );
 
-			if (sessionService.isSync()) {
-				alreadySynched = true;
-			}
+      } else {
+        $mdDialog.show(
+          $mdDialog.customAlert({
+            locals: {
+              title: gettextCatalog.getString(ELECTION_EVENT_VIEW_MSG_ID),
+              content: gettextCatalog.getString(ELECTION_EVENT_VIEW_EXPLANATION_MSG_ID),
+            },
+          })
+        );
 
-			if (
-				!alreadySynched &&
-				(!$scope.electionEvents ||
-					!$scope.electionEvents.result ||
-					$scope.electionEvents.result.length === 0)
-			) {
-				alreadySynched = true;
-				$scope.synchronize();
-			}
-		};
+      }
+    };
 
-		$scope.uniqueChoice = function (electionEvents, electionEvent) {
-			$scope.errors = {};
+    $scope.checkAutoSynch = function () {
+      // perform autosynch if needed
 
-			let selectedEE = null;
+      if (sessionService.isSync()) {
+        alreadySynchronized = true;
+      }
 
-			if (electionEvent.chosen) {
-				electionEvents.forEach(function (o) {
-					if (o.id !== electionEvent.id) {
-						o.chosen = false;
-					} else {
-						selectedEE = o;
-					}
-				});
-			}
+      if (
+        !alreadySynchronized &&
+        (!$scope.electionEvents ||
+          !$scope.electionEvents.result ||
+          $scope.electionEvents.result.length === 0)
+      ) {
+        alreadySynchronized = true;
+        $scope.synchronize();
+      }
+    };
 
-			if (electionEvent.chosen) {
-				$scope.selectedElectionEvent = selectedEE;
-			} else {
-				$scope.selectedElectionEvent = null;
-			}
+    $scope.uniqueChoice = function (electionEvents, electionEvent) {
+      $scope.errors = {};
 
-			sessionService.setSelectedElectionEvent(selectedEE);
-		};
+      let selectedEE = null;
 
-		$scope.checkSelected = function () {
-			return (
-				!$scope.selectedElectionEvent ||
-				$scope.selectedElectionEvent.status !== 'LOCKED'
-			);
-		};
+      if (electionEvent.chosen) {
+        electionEvents.forEach(function (o) {
+          if (o.id !== electionEvent.id) {
+            o.chosen = false;
+          } else {
+            selectedEE = o;
+          }
+        });
+      }
 
-		$scope.importExportEnabled = function () {
-			return sessionService.isImportExportEnabled();
-		};
+      if (electionEvent.chosen) {
+        $scope.selectedElectionEvent = selectedEE;
+      } else {
+        $scope.selectedElectionEvent = null;
+      }
 
-		$scope.getTextIsEESelected = function () {
-			const check = $scope.checkSelected();
-			return check ? $scope.selectEEText : '';
-		};
+      sessionService.setSelectedElectionEvent(selectedEE);
+    };
 
-		$scope.getAdminBoardTitle = function (adminBoardId) {
-			let adminBoardTitle = '';
-			(sessionService.getAdminBoards() || []).forEach(function (adminBoard) {
-				if (adminBoard.id === adminBoardId) {
-					adminBoardTitle = adminBoard.defaultTitle;
-				}
-			});
+    $scope.checkSelected = function () {
+      return (
+        !$scope.selectedElectionEvent ||
+        $scope.selectedElectionEvent.status !== 'LOCKED'
+      );
+    };
 
-			return adminBoardTitle;
-		};
+    $scope.getTextIsEESelected = function () {
+      const check = $scope.checkSelected();
+      return check ? $scope.selectEEText : '';
+    };
 
-		//Not used now, but will be used as other US defines
-		$scope.isNotReadyToNavigate = function (electionEvent) {
-			return electionEvent.status !== 'READY';
-		};
+    $scope.getAdminBoardTitle = function (adminBoardId) {
+      let adminBoardTitle = '';
+      (sessionService.getAdminBoards() || []).forEach(function (adminBoard) {
+        if (adminBoard.id === adminBoardId) {
+          adminBoardTitle = adminBoard.defaultTitle;
+        }
+      });
 
-		$scope.capitalizeFirstLetter = function (string) {
-			const lowerCaseString = string.toLowerCase();
-			return (
-				lowerCaseString.charAt(0).toUpperCase() + lowerCaseString.slice(1)
-			);
-		};
+      return adminBoardTitle;
+    };
 
-		$scope.checkOneSelected = function () {
-			return !$scope.selectedElectionEvent;
-		};
+    //Not used now, but will be used as other US defines
+    $scope.isNotReadyToNavigate = function (electionEvent) {
+      return electionEvent.status !== 'READY';
+    };
 
-		const exportConfigFunction = function () {
-			$scope.errorInKeystore = false;
-			$scope.includeElectoralEvent = false;
-			$scope.includeVotingCards = false;
-			$scope.includeCustomerSpecific = false;
-			$scope.password = '';
-			$scope.exportError = false;
-			$scope.exportCancel = () => $mdDialog.cancel();
-			$scope.exportDoExport = () => {
-				$scope.errorInKeystore = false;
-				$scope.exportError =
-					!$scope.includeElectoralEvent &&
-					!$scope.includeVotingCards &&
-					!$scope.includeCustomerSpecific;
-				if (!$scope.exportError) {
-					$mdDialog.hide(true);
-				}
-			};
-			$mdDialog
-				.show({
-					template: dialogExportElectionEventTemplate,
-					parent: angular.element(document.body),
-					scope: $scope,
-					clickOutsideToClose: false,
-					escapeToClose: true,
-					preserveScope: true,
-				})
-				.then(function () {
-					const url =
-						endpoints.host() +
-						endpoints.export.replace(
-							'{electionEventId}',
-							$scope.selectedElectionEvent.id,
-						);
-					const body = {
-						path: "",
-						electionEventData: $scope.includeElectoralEvent,
-						computedChoiceCodes: $scope.includeElectoralEvent,
-						ballotBoxes: $scope.includeElectoralEvent,
-						preComputedChoiceCodes: $scope.includeElectoralEvent,
-						electionEventContextAndControlComponentKeys: $scope.includeElectoralEvent,
-						votingCardsData: $scope.includeVotingCards,
-						customerData: $scope.includeCustomerSpecific,
-						password: $scope.password,
-					};
+    $scope.capitalizeFirstLetter = function (string) {
+      const lowerCaseString = string.toLowerCase();
+      return (
+        lowerCaseString.charAt(0).toUpperCase() + lowerCaseString.slice(1)
+      );
+    };
 
-					$scope.title = gettextCatalog.getString(EXPORTING_MSG_ID);
+    $scope.checkOneSelected = function () {
+      return !$scope.selectedElectionEvent;
+    };
 
-					$mdDialog.show({
-						scope: $scope,
-						preserveScope: true,
-						template: dialogCustomProgressTemplateTemplate,
-						escapeToClose: false,
-						parent: angular.element(document.body),
-					});
+    const exportConfigFunction = function () {
+      const url =
+        endpoints.host() +
+        endpoints.export.replace(
+          '{electionEventId}',
+          $scope.selectedElectionEvent.id
+        );
+      const body = {
+        path: "",
+      };
 
-					$http
-						.post(url, body, {responseType: 'blob'})
-						.then(function (res) {
-							$mdDialog.hide();
-							$mdToast.show(
-								toastCustom.topCenter(
-									gettextCatalog.getString(EXPORT_SUCCESS_MSG_ID),
-									'success',
-								),
-							);
+      $scope.title = gettextCatalog.getString(EXPORTING_MSG_ID);
 
-							const saveData = (function () {
-								const a = document.createElement("a");
-								document.body.appendChild(a);
-								a.style = "display: none";
-								return function (data, filename) {
-									const blob = new Blob([data], {type: "application/octet-stream"}),
-										blobUrl = window.URL.createObjectURL(blob);
-									a.href = blobUrl;
-									a.download = filename;
-									a.click();
-									window.URL.revokeObjectURL(blobUrl);
-								};
-							}());
+      $mdDialog.show({
+        scope: $scope,
+        preserveScope: true,
+        template: dialogCustomProgressTemplateTemplate,
+        escapeToClose: false,
+        parent: angular.element(document.body),
+      });
 
-							let fileName = "export.sdm";
-							const contentDispositionHeader = res.headers('content-Disposition');
-							const index = contentDispositionHeader.indexOf('filename=');
-							if (index !== -1) {
-								fileName = contentDispositionHeader.substring(index + 9);
-							}
-							saveData(res.data, fileName);
-						})
-						.catch(function (e) {
-							$mdDialog.hide();
-							$mdToast.show(
-								toastCustom.topCenter(
-									`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`, 'error',));
-							if (e.status === 400) {
-								$mdDialog.show(
-									$mdDialog.customAlert({
-										locals: {
-											title: gettextCatalog.getString(EXPORT_ERROR_MSG_ID),
-											content: gettextCatalog.getString(ErrorsDict(4009)),
-										},
-									}),
-								);
-							} else {
-								$mdToast.show(
-									toastCustom.topCenter(
-										`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`,
-										'error',
-									),
-								);
-							}
-						});
-				});
-		};
+      $http
+        .post(url, body, {responseType: 'blob'})
+        .then(function (res) {
+          $mdDialog.hide();
+          $mdToast.show(
+            toastCustom.topCenter(
+              gettextCatalog.getString(EXPORT_SUCCESS_MSG_ID),
+              'success'
+            )
+          );
 
-		$scope.exportConfig = function () {
-			$scope.isCCKeysExist(exportConfigFunction);
-		};
+          const saveData = (function () {
+            const a = document.createElement("a");
+            document.body.appendChild(a);
+            a.style = "display: none";
+            return function (data, filename) {
+              const blob = new Blob([data], {type: "application/octet-stream"}),
+                blobUrl = window.URL.createObjectURL(blob);
+              a.href = blobUrl;
+              a.download = filename;
+              a.click();
+              window.URL.revokeObjectURL(blobUrl);
+            };
+          }());
 
-		$scope.progressContains = function (id) {
-			return progressValue[id];
-		}
+          let fileName = "export.sdm";
+          const contentDispositionHeader = res.headers('content-Disposition');
+          const index = contentDispositionHeader.indexOf('filename=');
+          if (index !== -1) {
+            fileName = contentDispositionHeader.substring(index + 9);
+          }
+          saveData(res.data, fileName);
+        })
+        .catch(function (e) {
+          $mdDialog.hide();
+          $mdToast.show(
+            toastCustom.topCenter(
+              `${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`, 'error',));
+          if (e.status === 400) {
+            $mdDialog.show(
+              $mdDialog.customAlert({
+                locals: {
+                  title: gettextCatalog.getString(EXPORT_ERROR_MSG_ID),
+                  content: gettextCatalog.getString(ErrorsDict(4009))
+                }
+              })
+            );
+          } else {
+            $mdToast.show(
+              toastCustom.topCenter(
+                `${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`,
+                'error'
+              )
+            );
+          }
+        });
+    };
 
-		$scope.progressInit = function (id) {
-			progressValue[id] = true;
-		}
+    $scope.exportConfig = function () {
+      exportConfigFunction();
+    };
 
-		$scope.progressFinish = function (id) {
-			delete progressValue[id];
-		}
+    $scope.progressContains = function (id) {
+      return progressValue[id];
+    };
 
-		$scope.listElectionEvents();
+    $scope.progressInit = function (id) {
+      progressValue[id] = true;
+    };
 
-		$scope.$on('refresh-election-events', function () {
-			$scope.listElectionEvents();
-		});
+    $scope.progressFinish = function (id) {
+      delete progressValue[id];
+    };
 
-		$scope.isCCKeysExist = function (callback) {
-			const url =
-				endpoints.host() +
-				endpoints.existingCCKeys.replace(
-					'{electionEventId}',
-					$scope.selectedElectionEvent.id
-				);
+    $scope.listElectionEvents();
 
-			$http
-				.get(url)
-				.then(function (response) {
-					if(response.data){
-						callback();
-					}else{
-						$mdToast.show(
-							toastCustom.topCenter(
-								gettextCatalog.getString(REQUEST_CC_KEYS_NOT_EXIST_MSG_ID),
-								'error'
-							)
-						);
-					}
-				});
-		}
-	});
+    $scope.$on('refresh-election-events', function () {
+      $scope.listElectionEvents();
+    });
+
+
+  });

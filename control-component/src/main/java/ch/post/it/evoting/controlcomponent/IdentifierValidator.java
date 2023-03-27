@@ -7,41 +7,42 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.domain.ContextIds;
 
 @Service
 public class IdentifierValidator {
 
-	private final ElectionEventService electionEventService;
-	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardService verificationCardService;
 
-	public IdentifierValidator(final ElectionEventService electionEventService, final VerificationCardSetService verificationCardSetService,
-			final VerificationCardService verificationCardService) {
-		this.electionEventService = electionEventService;
-		this.verificationCardSetService = verificationCardSetService;
+	public IdentifierValidator(final VerificationCardService verificationCardService) {
 		this.verificationCardService = verificationCardService;
 	}
 
 	/**
 	 * Validates that the given context ids are stored in the database
 	 *
-	 * @param contextIds
+	 * @param contextIds the context ids to be validated. Must be non-null.
 	 */
+	@Transactional
 	public void validateContextIds(final ContextIds contextIds) {
 		checkNotNull(contextIds);
 
 		final String electionEventId = contextIds.electionEventId();
-		checkArgument(electionEventService.exists(electionEventId), "ElectionEventId does not exist. [electionEventId: %s]",
-				electionEventId);
-
 		final String verificationCardSetId = contextIds.verificationCardSetId();
-		checkArgument(verificationCardSetService.exists(verificationCardSetId), "VerificationCardSetId does not exist. [verificationCardSetId: %s]",
-				verificationCardSetId);
-
 		final String verificationCardId = contextIds.verificationCardId();
-		checkArgument(verificationCardService.exists(verificationCardId), "VerificationCardId does not exist. [verificationCardId: %s]",
-				verificationCardId);
+
+		// Check for the existence of the electionEventId, verificationCardSetId and verificationCardId
+		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardEntity.getVerificationCardSetEntity();
+		final ElectionEventEntity electionEventEntity = verificationCardSetEntity.getElectionEventEntity();
+
+		checkArgument(electionEventEntity.getElectionEventId().equals(electionEventId),
+				"Verification card set and election event are not consistent. [verificationCardSetId: %s, electionEventId: %s]",
+				verificationCardSetId, electionEventId);
+		checkArgument(verificationCardSetEntity.getVerificationCardSetId().equals(verificationCardSetId),
+				"Verification card and verification card set are not consistent. [verificationCardId: %s, verificationCardSetId: %s]",
+				verificationCardId, verificationCardSetId);
 	}
 }

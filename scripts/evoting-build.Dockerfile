@@ -12,12 +12,6 @@ ARG CHROMIUM_URL=https://dl.google.com/linux/direct/google-chrome-stable_current
 ARG YUM_DOCKER_URL=https://download.docker.com/linux/centos/docker-ce.repo
 ARG WINE_BINARIES_CENTOS7_URL=https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/package_files/35844850/download
 ARG USE_DOCKER_HOST
-ARG IAIK_JAR_PATH
-
-RUN if [[ -z $IAIK_JAR_PATH ]]; then echo "Missing iaik jar path!" && exit 1; fi
-
-RUN mkdir resources
-COPY $IAIK_JAR_PATH ./resources/iaik.jar
 
 #JAVA
 RUN mkdir -p /opt/customtools/java && curl -ksSL -o jdk.tar.gz $JAVA_URL && tar xvzf jdk.tar.gz -C /opt/customtools/java && rm jdk.tar.gz

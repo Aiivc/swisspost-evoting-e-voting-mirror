@@ -93,7 +93,7 @@ public class SetupComponentVerificationCardKeystoresPayloadService {
 	}
 
 	/**
-	 * Uploads the list of setup component verification card keystores payloads to the vote-verification.
+	 * Uploads the list of setup component verification card keystores payloads to the voting-server.
 	 *
 	 * @param setupComponentVerificationCardKeystoresPayloads the list of setup component verification card keystores payloads. Must be non-null.
 	 * @throws NullPointerException if the input is null.

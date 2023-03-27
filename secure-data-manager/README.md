@@ -64,8 +64,6 @@ the [crypto-primitives readme](https://gitlab.com/swisspost-evoting/crypto-primi
 
 ## Attribution
 
-- This product includes software developed by IAIK of Graz University of Technology
-    - [https://jce.iaik.tugraz.at/products/core-crypto-toolkits/pkcs11-wrapper/](https://jce.iaik.tugraz.at/products/core-crypto-toolkits/pkcs11-wrapper/)
 - The Secure Data Manager Frontend uses icons and ressources from Google's Material Design (Apache 2.0)
     - [https://github.com/google/material-design-icons](https://github.com/google/material-design-icons)
     - [https://github.com/google/material-design-lite](https://github.com/google/material-design-lite)

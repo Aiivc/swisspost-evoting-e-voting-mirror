@@ -3,6 +3,7 @@
  */
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import {ReactiveFormsModule} from '@angular/forms';
 import {NgbDatepickerModule} from '@ng-bootstrap/ng-bootstrap';
 import {InputMaskModule} from '@ngneat/input-mask';
@@ -24,7 +25,8 @@ import {IdentificationComponent} from './identification/identification.component
     InputMaskModule,
     SharedIconsModule,
     SharedUiModule,
-    TranslateModule
+    TranslateModule,
+    FormsModule,
   ],
   declarations: [StartVotingComponent, IdentificationComponent],
 })

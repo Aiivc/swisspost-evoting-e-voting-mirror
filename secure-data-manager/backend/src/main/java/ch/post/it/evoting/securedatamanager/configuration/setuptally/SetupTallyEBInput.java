@@ -16,7 +16,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
+import ch.post.it.evoting.securedatamanager.BoardPasswordValidation;
 
 /**
  * Regroups the inputs needed by the SetupTallyEB algorithm. The inputs are :
@@ -71,6 +71,6 @@ public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGr
 				"The maximum number of write-ins in all verification card sets must be a non-negative number.");
 		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
 		checkArgument(passwords.size() >= 2, "There must be at least 2 electoral board members.");
-		passwords.forEach(ElectoralBoardPasswordValidation::validate);
+		passwords.forEach(BoardPasswordValidation::validate);
 	}
 }

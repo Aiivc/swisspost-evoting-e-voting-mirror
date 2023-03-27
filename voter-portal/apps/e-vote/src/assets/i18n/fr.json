@@ -157,7 +157,7 @@
   "confirm.main.dogeneratedcodesmatch": "Le code de finalisation affiché ci-dessus correspond-il à celui qui figure sur {{voting_card_2}}? Si tel est le cas, vous venez de voter avec succès.",
   "confirm.main.help.codesdonotmatch": "Que se passe-t-il si les codes ne correspondent pas?",
   "confirm.main.process.completed": "La procédure de vote est terminée.",
-  "confirm.main.securityinfo": "Comme mesure de sécurité complémentaire, nous vous recommandons de vider le cache de votre navigateur pour empêcher que toutes déductions de données relatives à votre vote soient possibles. Vous trouverez des instructions à ce sujet <a target=\"_blank\" https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/fr/readme.md>ici</a>.",
+  "confirm.main.securityinfo": "Comme mesure de sécurité complémentaire, nous vous recommandons de vider le cache de votre navigateur pour empêcher que toutes déductions de données relatives à votre vote soient possibles. Vous trouverez des instructions à ce sujet <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/fr/readme.md\">ici</a>.",
   "confirm.main.quit": "Terminer",
   "listandcandidates.selection": "Sélection {{position}}",
   "listandcandidates.list": "Liste",

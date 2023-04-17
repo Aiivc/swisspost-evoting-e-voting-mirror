@@ -22,19 +22,19 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
-import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @Service
 public class LongVoteCastReturnCodesShareService {

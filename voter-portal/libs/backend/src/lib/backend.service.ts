@@ -1,31 +1,17 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {
-  IBackendConfig,
-  IBallotResponse,
-  IBallotUserData,
-  IConfirmVote,
-  IConfirmVoteResponse,
-  ISendVoteResponse,
-  IVoter,
-} from '@swiss-post/types';
+import { AuthenticateVoterResponse, BackendConfig, Ballot, BallotUserData, Voter } from '@swiss-post/types';
 
 export abstract class BackendService {
   /**
    * @throws BackendError
    */
-  abstract authenticate(voter: IVoter, config: IBackendConfig): Promise<string>;
+  abstract authenticateVoter(voter: Voter, config: BackendConfig): Promise<AuthenticateVoterResponse>;
 
-  abstract requestBallot(startVotingKey: string): Promise<IBallotResponse>;
+  abstract translateBallot(ballot: Ballot, lang: string): Promise<Ballot>;
 
-  abstract translateBallot(ballot: IBallotResponse, lang: string): Promise<IBallotResponse>;
+  abstract sendVote(ballotResponse: Ballot, userData: BallotUserData): Promise<string[]>;
 
-  abstract sendVote(ballotResponse: IBallotResponse, userData: IBallotUserData): Promise<ISendVoteResponse>;
-
-  abstract confirmVote(confirmVote: IConfirmVote): Promise<IConfirmVoteResponse>;
-
-  abstract requestChoiceCodes(): Promise<ISendVoteResponse>;
-
-  abstract requestVoteCastCode(): Promise<IConfirmVoteResponse>;
+  abstract confirmVote(confirmationKey: string): Promise<string>;
 }

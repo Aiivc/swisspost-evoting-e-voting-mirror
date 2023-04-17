@@ -1,5 +1,5 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
 <swp-contest-accordion
     *ngIf="contest"
@@ -15,14 +15,14 @@
       </p>
 
       <swp-choose-questions
-          *ngIf="contest.template === TemplateType.OPTIONS"
+          *ngIf="contest.template === TemplateType.Options"
           [contest]="contest"
           [id]="'contest-' + contest.id"
           [contestFormGroup]="contestFormGroup"
       ></swp-choose-questions>
 
       <swp-choose-candidates
-          *ngIf="contest.template === TemplateType.LISTS_AND_CANDIDATES"
+          *ngIf="contest.template === TemplateType.ListsAndCandidates"
           [contestFormGroup]="contestFormGroup"
           [contest]="contest"
           [id]="'contest-' + contest.id"

@@ -1,119 +1,90 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, ElementRef, ViewChild} from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
-import {createMask} from '@ngneat/input-mask';
-import * as Actions from '@swiss-post/shared/state';
-import {Store} from '@ngrx/store';
-import {
-  getLoading,
-  getSentButNotCast,
-  getBackendError,
-  getVerifyData,
-  hasBackendError,
-  getHasConfirmVoteResponse,
-} from '@swiss-post/shared/state';
-import {
-  ProcessCancellationService,
-  FAQService,
-  PlaceholderService,
-  ProgressService,
-} from '@swiss-post/shared/ui';
-import {
-  FAQSection,
-  IContest,
-  IContestUserData,
-  ISendVoteResponse,
-  IContestVerifyData,
-  IConfirmVote,
-  BackendError,
-} from '@swiss-post/types';
-import {map} from 'rxjs/operators';
-import {Observable} from 'rxjs';
-import {TranslateService} from '@ngx-translate/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { createMask } from '@ngneat/input-mask';
+import { Store } from '@ngrx/store';
+import { TranslateService } from '@ngx-translate/core';
+import { getLoading, getSentButNotCast, getVerifyData, VerifyActions } from '@swiss-post/shared/state';
+import { FAQService, ProcessCancellationService } from '@swiss-post/shared/ui';
+import { Contest, ContestUserData, ContestVerifyData, ErrorStatus, FAQSection } from '@swiss-post/types';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+function getNumChoiceReturnCodesOfContest(contest: Contest): number {
+  let numChoiceCodeForContest = 0;
+  numChoiceCodeForContest += contest.questions?.length ?? 0;
+  numChoiceCodeForContest += contest.listQuestion?.maxChoices ?? 0;
+  numChoiceCodeForContest += contest.candidatesQuestion?.maxChoices ?? 0;
+  return numChoiceCodeForContest;
+}
 
 @Component({
   selector: 'swp-verify',
   templateUrl: './verify.component.html',
-  styleUrls: ['./verify.component.scss'],
+  styleUrls: [ './verify.component.scss' ],
 })
 export class VerifyComponent {
-  @ViewChild('bckInput') bckInput: ElementRef<HTMLInputElement> | null = null;
+  @ViewChild('confirmationKeyInput') confirmationKeyInput: ElementRef<HTMLInputElement> | null = null;
 
   readonly FAQSection = FAQSection;
+  readonly ErrorMessage = ErrorStatus;
 
   isLoading$: Observable<boolean> = this.store.select(getLoading);
-  error$: Observable<BackendError | null | undefined> =
-    this.store.select(getBackendError);
-
   sentButNotCast$ = this.store.select(getSentButNotCast);
-
-  ballotCastingKeyForm: FormGroup;
-  bckMask = createMask('9999 9999 9');
-
+  confirmationKeyForm: FormGroup;
+  confirmationKeyMask = createMask({
+    mask: '9999 9999 9',
+    parser: (value: string) => value.replace(/\D/g, ''),
+  });
   sendVoteResponseAndContests$ = this.store
     .select(getVerifyData)
     .pipe(map((data) => this.buildModel(data)));
-
-  get bck(): FormControl {
-    return this.ballotCastingKeyForm.get('ballotCastingKey') as FormControl;
-  }
 
   constructor(
     private readonly store: Store,
     private readonly fb: FormBuilder,
     private readonly cancelProcessService: ProcessCancellationService,
     private readonly faqService: FAQService,
-    public readonly placeholders: PlaceholderService,
-    private readonly progress: ProgressService,
-    public readonly translate: TranslateService
+    public readonly translate: TranslateService,
   ) {
-    this.ballotCastingKeyForm = this.fb.group({
-      ballotCastingKey: ['', [Validators.required]],
+    this.confirmationKeyForm = this.fb.group({
+      confirmationKey: [ '', [ Validators.required ] ],
     });
   }
 
-  private buildModel(data: {
-    sendVoteResponse: ISendVoteResponse | null | undefined;
-    contests: IContest[] | undefined;
-    contestsUserData: IContestUserData[] | undefined;
-  }): IContestVerifyData[] {
-    const {contests, contestsUserData, sendVoteResponse} = data;
+  get confirmationKey(): FormControl {
+    return this.confirmationKeyForm.get('confirmationKey') as FormControl;
+  }
 
-    if (!contests || !sendVoteResponse?.choiceCodes) {
+  private buildModel(data: {
+    choiceReturnCodes: string[] | null | undefined;
+    contests: Contest[] | undefined;
+    contestsUserData: ContestUserData[] | undefined;
+  }): ContestVerifyData[] {
+    const { contests, contestsUserData, choiceReturnCodes } = data;
+
+    if (!contests || !choiceReturnCodes) {
       return [];
     }
 
     let currentChoiceCodeIndex = 0;
     return contests?.map((contest, i) => {
-      const numChoiceCodesForContest = this.getNumChoiceCodesOfContest(contest);
-      const choiceCodes =
-        sendVoteResponse?.choiceCodes.slice(
+      const numChoiceReturnCodesForContest = getNumChoiceReturnCodesOfContest(contest);
+      const filteredChoiceReturnCodes =
+        choiceReturnCodes.slice(
           currentChoiceCodeIndex,
-          currentChoiceCodeIndex + numChoiceCodesForContest
+          currentChoiceCodeIndex + numChoiceReturnCodesForContest,
         ) ?? [];
-      currentChoiceCodeIndex += numChoiceCodesForContest;
+      currentChoiceCodeIndex += numChoiceReturnCodesForContest;
 
       return {
         contest: contest,
-        choiceCodes: choiceCodes,
+        choiceReturnCodes: filteredChoiceReturnCodes,
         contestUserData: contestsUserData ? contestsUserData[i] : undefined,
       };
     });
-  }
-
-  private getNumChoiceCodesOfContest(contest: IContest): number {
-    let numChoiceCodeForContest = 0;
-    numChoiceCodeForContest += contest.questions?.length ?? 0;
-    numChoiceCodeForContest += contest.listQuestion?.maxChoices ?? 0;
-    numChoiceCodeForContest += contest.candidatesQuestion?.maxChoices ?? 0;
-    return numChoiceCodeForContest;
   }
 
   confirmCancel() {
@@ -125,8 +96,8 @@ export class VerifyComponent {
   }
 
   cast() {
-    if (this.ballotCastingKeyForm.invalid) {
-      this.ballotCastingKeyForm.reset();
+    if (this.confirmationKeyForm.invalid) {
+      this.confirmationKeyForm.reset();
       const firstInvalid = document.querySelector<HTMLInputElement>('input.ng-invalid');
       if (firstInvalid) {
         firstInvalid.focus();
@@ -134,23 +105,6 @@ export class VerifyComponent {
       return;
     }
 
-    const confirmVote: IConfirmVote = {
-      ballotCastingKey: this.bck.value.replace(/\s/g, ''),
-    };
-
-    this.store.dispatch(Actions.confirmVote({confirmVote}));
-    this.progress.open({
-      titleLabel: 'verify.progress.title',
-      titleSlowLabel: 'verify.progress.titleslow',
-      waitingTimeBeforeTitleChanges: 2000,
-      steps: [
-        {
-          isDone: this.store.pipe(getHasConfirmVoteResponse),
-          inProgressLabel: 'verify.progress.step.confirming.inprogress',
-          doneLabel: 'verify.progress.step.confirming.done',
-        },
-      ],
-      error: this.store.select(hasBackendError),
-    });
+    this.store.dispatch(VerifyActions.castVoteClicked({ confirmationKey: this.confirmationKey.value }));
   }
 }

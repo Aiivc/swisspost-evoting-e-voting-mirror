@@ -1,11 +1,11 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnChanges, SimpleChanges, TemplateRef} from '@angular/core';
-import {IContest, IContestUserData, IQuestion} from '@swiss-post/types';
+import {Contest, ContestUserData, Question} from '@swiss-post/types';
 
 interface IQuestionTemplateContext {
-  question: IQuestion;
+  question: Question;
   questionIndex: number;
   answer?: string;
 }
@@ -16,22 +16,22 @@ interface IQuestionTemplateContext {
   styleUrls: ['./questions.component.scss'],
 })
 export class QuestionsComponent implements OnChanges {
-  @Input() contest: IContest | undefined;
-  @Input() contestUserData: IContestUserData | undefined;
+  @Input() contest: Contest | undefined;
+  @Input() contestUserData: ContestUserData | undefined;
   @Input() headingLevel: number = 3;
   @Input() leftColumnTemplate: TemplateRef<IQuestionTemplateContext> | undefined;
   @Input() rightColumnTemplate: TemplateRef<IQuestionTemplateContext> | undefined;
 
-  questions: IQuestion[] | undefined;
+  questions: Question[] | undefined;
   answers: Map<string, string> | undefined;
 
   ngOnChanges({contest, contestUserData}: SimpleChanges) {
-    const newContest: IContest = contest?.currentValue;
+    const newContest: Contest = contest?.currentValue;
     if (newContest) {
       this.questions = newContest.questions;
     }
 
-    const newContestUserData: IContestUserData = contestUserData?.currentValue;
+    const newContestUserData: ContestUserData = contestUserData?.currentValue;
     if (newContest || newContestUserData) {
       this.answers = this.questions?.reduce((answerMap, question) => {
         const questionUserData = this.contestUserData?.questions?.find(q => q.id === question.id);
@@ -42,7 +42,7 @@ export class QuestionsComponent implements OnChanges {
     }
   }
 
-  getTemplateContext(question: IQuestion, questionIndex: number): IQuestionTemplateContext {
+  getTemplateContext(question: Question, questionIndex: number): IQuestionTemplateContext {
     return {question, questionIndex, answer: this.answers?.get(question.id)};
   }
 }

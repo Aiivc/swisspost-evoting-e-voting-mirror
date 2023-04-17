@@ -59,6 +59,8 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String EXISTING_ELECTION_EVENT_ID = "b643acd93ccc453db5b1ed3ed910f4b2";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String EXISTING_ELECTION_EVENT_ALIAS = "b643acd93ccc453db5b1ed3ed910f4b2_alias";
+	private static final String EXISTING_ELECTION_EVENT_DESCRIPTION = "b643acd93ccc453db5b1ed3ed910f4b2_description";
 	private static final Random RANDOM = RandomFactory.createRandom();
 
 	private static PathResolver pathResolver;
@@ -84,18 +86,22 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 		final GqGroup gqGroup = SerializationUtils.getGqGroup();
 
-		final LocalDateTime startTime = LocalDateTime.now();
+		final LocalDateTime startTime = LocalDateTime.now().minusMinutes(15);
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 
-		final ElectionEventContext electionEventContext = new ElectionEventContext(EXISTING_ELECTION_EVENT_ID, verificationCardSetContexts,
-				startTime, finishTime);
+		final ElectionEventContext electionEventContext = new ElectionEventContext(EXISTING_ELECTION_EVENT_ID, EXISTING_ELECTION_EVENT_ALIAS,
+				EXISTING_ELECTION_EVENT_DESCRIPTION, verificationCardSetContexts, startTime, finishTime);
 
 		return new ElectionEventContextPayload(gqGroup, electionEventContext);
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
 		final String verificationCardSetId = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetAlias = verificationCardSetId + "_alias";
+		final String verificationCardSetDescription = verificationCardSetId + "_description";
 		final String ballotBoxId = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final LocalDateTime startTime = LocalDateTime.now();
+		final LocalDateTime finishTime = startTime.plusDays(1);
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
 		final int numberOfVotingCards = 10;
@@ -103,10 +109,10 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 				SerializationUtils.getGqGroup(), 1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
 
-		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
-				gracePeriod, primesMappingTable);
+		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime,
+				finishTime, testBallotBox, numberOfWriteInFields, numberOfVotingCards, gracePeriod, primesMappingTable);
 	}
 
 	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {

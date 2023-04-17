@@ -3,42 +3,31 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.nio.charset.StandardCharsets;
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
-/**
- * The entity representing a ballot data that contains the ballot json and ballotTexts json.
- */
 @Entity
 @Table(name = "BALLOT_DATA")
 public class BallotDataEntity {
 
-	/**
-	 * A provided ballot id which will identify the ballot.
-	 */
 	@Id
-	@JsonProperty("id")
 	private String ballotId;
 
-	/**
-	 * The identifier of an election event for the current ballot.
-	 */
-	@JsonIgnore
-	private String electionEventId;
+	@ManyToOne
+	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ELECTION_EVENT_ID")
+	private ElectionEventEntity electionEventEntity;
 
-	/**
-	 * The ballot in json format.
-	 */
 	private byte[] ballotJson;
 
-	/**
-	 * The ballotTexts in json format.
-	 */
 	private byte[] ballotTextsJson;
 
 	@Version
@@ -47,61 +36,32 @@ public class BallotDataEntity {
 	public BallotDataEntity() {
 	}
 
-	private BallotDataEntity(final String ballotId, final String electionEventId, final byte[] ballotJson, final byte[] ballotTextsJson) {
-		this.ballotId = ballotId;
-		this.electionEventId = electionEventId;
-		this.ballotJson = ballotJson;
-		this.ballotTextsJson = ballotTextsJson;
+	public BallotDataEntity(final String ballotId, final ElectionEventEntity electionEventEntity, final byte[] ballotJson,
+			final byte[] ballotTextsJson) {
+		this.ballotId = validateUUID(ballotId);
+		this.electionEventEntity = checkNotNull(electionEventEntity);
+		this.ballotJson = checkNotNull(ballotJson);
+		this.ballotTextsJson = checkNotNull(ballotTextsJson);
 	}
 
 	public String getBallotId() {
 		return ballotId;
 	}
 
-	public String getElectionEventId() {
-		return electionEventId;
+	public ElectionEventEntity getElectionEventEntity() {
+		return electionEventEntity;
 	}
 
 	public byte[] getBallotJson() {
 		return ballotJson;
 	}
 
-	public byte[] getBallotTextsJson() {
-		return ballotTextsJson;
+	public String getBallotTextsJson() {
+		return new String(ballotTextsJson, StandardCharsets.UTF_8);
 	}
 
 	public Integer getChangeControlId() {
 		return changeControlId;
 	}
 
-	public static class Builder {
-		private String ballotId;
-		private String electionEventId;
-		private byte[] ballotJson;
-		private byte[] ballotTextsJson;
-
-		public Builder setBallotId(final String ballotId) {
-			this.ballotId = ballotId;
-			return this;
-		}
-
-		public Builder setElectionEventId(final String electionEventId) {
-			this.electionEventId = electionEventId;
-			return this;
-		}
-
-		public Builder setBallotJson(final byte[] ballotJson) {
-			this.ballotJson = ballotJson;
-			return this;
-		}
-
-		public Builder setBallotTextsJson(final byte[] ballotTextsJson) {
-			this.ballotTextsJson = ballotTextsJson;
-			return this;
-		}
-
-		public BallotDataEntity build() {
-			return new BallotDataEntity(ballotId, electionEventId, ballotJson, ballotTextsJson);
-		}
-	}
 }

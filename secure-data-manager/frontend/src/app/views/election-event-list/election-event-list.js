@@ -49,11 +49,11 @@ export default angular
 
     const electionEventIdPattern = '{electionEventId}';
 
-    let alreadySynchronized = false;
-
     const progressValue = {};
 
     $scope.data = {};
+    $scope.isRequestCCKeysInProgress = false;
+    $scope.isSecureInProgress = false;
 
     $scope.selectEEText = function () {
       return gettextCatalog.getString(ELECTION_EVENT_SELECT_FIRST_MSG_ID);
@@ -67,7 +67,6 @@ export default angular
           $scope.selectedElectionEvent = null;
           try {
             $scope.electionEvents = data;
-            $scope.checkAutoSynch();
           } catch (e) {
             $scope.data.message = e.message;
             $scope.errors.electionEventsFailed = true;
@@ -120,6 +119,8 @@ export default angular
             toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_REQUESTED_MSG_ID), 'success')
           );
 
+          $scope.isRequestCCKeysInProgress = true;
+
           // Prepare request keys url
           const requestKeysUrl = endpoints.host() + endpoints.requestKeys.replace('{electionEventId}', $scope.selectedElectionEvent.id);
           // Post call
@@ -130,6 +131,7 @@ export default angular
               $mdToast.show(
                 toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_SUCCESS_MSG_ID), 'success')
               );
+              $scope.isRequestCCKeysInProgress = false;
             },
             // Error handler
             (response) => requestCCKeysErrorHandler(response)
@@ -161,6 +163,7 @@ export default angular
           .error()
           .show();
       }
+      $scope.isRequestCCKeysInProgress = false;
     };
 
     /**
@@ -177,7 +180,7 @@ export default angular
 
       if (
         !$scope.isABConstituted(
-          $scope.selectedElectionEvent.administrationAuthority.id,
+          $scope.selectedElectionEvent.administrationBoard.id,
         )
       ) {
         $mdDialog.show(
@@ -196,6 +199,9 @@ export default angular
       if ($scope.selectedElectionEvent) {
         if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
           $scope.progressInit($scope.selectedElectionEvent.id);
+
+          $scope.isSecureInProgress = true;
+
           try {
             const url = endpoints.electionEvent.replace(
               '{electionEventId}',
@@ -219,6 +225,7 @@ export default angular
                   );
                   $rootScope.$broadcast('refresh-election-events');
                 });
+                $scope.isSecureInProgress = false;
               },
               function (response) {
                 $scope.progressFinish($scope.selectedElectionEvent.id);
@@ -235,6 +242,7 @@ export default angular
                     .error()
                     .show();
                 }
+                $scope.isSecureInProgress = false;
               }
             );
           } catch (e) {
@@ -284,24 +292,6 @@ export default angular
           })
         );
 
-      }
-    };
-
-    $scope.checkAutoSynch = function () {
-      // perform autosynch if needed
-
-      if (sessionService.isSync()) {
-        alreadySynchronized = true;
-      }
-
-      if (
-        !alreadySynchronized &&
-        (!$scope.electionEvents ||
-          !$scope.electionEvents.result ||
-          $scope.electionEvents.result.length === 0)
-      ) {
-        alreadySynchronized = true;
-        $scope.synchronize();
       }
     };
 
@@ -375,9 +365,6 @@ export default angular
           '{electionEventId}',
           $scope.selectedElectionEvent.id
         );
-      const body = {
-        path: "",
-      };
 
       $scope.title = gettextCatalog.getString(EXPORTING_MSG_ID);
 
@@ -390,7 +377,7 @@ export default angular
       });
 
       $http
-        .post(url, body, {responseType: 'blob'})
+        .get(url, {responseType: 'blob'})
         .then(function (res) {
           $mdDialog.hide();
           $mdToast.show(

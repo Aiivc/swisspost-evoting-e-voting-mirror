@@ -5,9 +5,6 @@ package ch.post.it.evoting.securedatamanager.services.infrastructure;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.orientechnologies.orient.core.db.ODatabaseSession;
 import com.orientechnologies.orient.core.db.ODatabaseType;
 import com.orientechnologies.orient.core.db.OrientDB;
@@ -23,8 +20,6 @@ import com.orientechnologies.orient.core.metadata.security.OUser;
  * <p>
  */
 public class DatabaseManager {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(DatabaseManager.class);
 
 	private final ODatabaseType type;
 	private final String name;

@@ -24,7 +24,7 @@ import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponent.IdentifierValidator;
+import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
@@ -36,9 +36,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
-import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 
 /**
  * Verifies the encrypted vote's zero-knowledge proofs and partially decrypts the partial Choice Return Codes.
@@ -50,7 +50,7 @@ public class PartialDecryptService {
 
 	private final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final VerificationCardService verificationCardService;
-	private final IdentifierValidator identifierValidator;
+	private final IdentifierValidationService identifierValidationService;
 	private final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 	private final ElectionContextService electionContextService;
 	private final ElectionEventService electionEventService;
@@ -65,7 +65,7 @@ public class PartialDecryptService {
 	public PartialDecryptService(
 			final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm,
 			final VerificationCardService verificationCardService,
-			final IdentifierValidator identifierValidator,
+			final IdentifierValidationService identifierValidationService,
 			final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm,
 			final ElectionContextService electionContextService,
 			final ElectionEventService electionEventService,
@@ -75,7 +75,7 @@ public class PartialDecryptService {
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
 		this.verifyBallotCCRAlgorithm = verifyBallotCCRAlgorithm;
 		this.verificationCardService = verificationCardService;
-		this.identifierValidator = identifierValidator;
+		this.identifierValidationService = identifierValidationService;
 		this.partialDecryptPCCAlgorithm = partialDecryptPCCAlgorithm;
 		this.electionContextService = electionContextService;
 		this.electionEventService = electionEventService;
@@ -99,8 +99,7 @@ public class PartialDecryptService {
 
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
 
-		identifierValidator.validateContextIds(contextIds);
-
+		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();

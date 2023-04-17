@@ -1,14 +1,7 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { NgZone } from '@angular/core';
-import { Self } from '@angular/core';
-import { Optional } from '@angular/core';
-import { Renderer2 } from '@angular/core';
-import { ElementRef } from '@angular/core';
-import { PLATFORM_ID } from '@angular/core';
-import { Inject } from '@angular/core';
-import { Directive } from '@angular/core';
+import { Directive, ElementRef, Inject, NgZone, Optional, PLATFORM_ID, Renderer2, Self } from '@angular/core';
 import { NgControl } from '@angular/forms';
 import { InputMaskDirective } from '@ngneat/input-mask';
 

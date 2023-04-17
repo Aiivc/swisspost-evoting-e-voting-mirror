@@ -30,9 +30,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
-import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @DisplayName("A ControlComponentPartialDecryptPayload")
 class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {

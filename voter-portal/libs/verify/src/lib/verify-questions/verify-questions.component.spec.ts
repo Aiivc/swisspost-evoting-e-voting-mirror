@@ -1,11 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {DebugElement} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
-import {IContestVerifyData} from '@swiss-post/types';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   MockContest,
   MockContestUserData,
@@ -13,13 +11,15 @@ import {
   QuestionsTestingComponent,
   RandomInt,
 } from '@swiss-post/shared/testing';
+import { ContestVerifyData } from '@swiss-post/types';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {VerifyQuestionsComponent} from './verify-questions.component';
+import { VerifyQuestionsComponent } from './verify-questions.component';
 
 describe('VerifyQuestionListComponent', () => {
   let component: VerifyQuestionsComponent;
   let fixture: ComponentFixture<VerifyQuestionsComponent>;
-  let contestVerifyData: IContestVerifyData;
+  let contestVerifyData: ContestVerifyData;
   let questionsComponent: DebugElement;
 
   beforeEach(async () => {
@@ -40,7 +40,7 @@ describe('VerifyQuestionListComponent', () => {
     contestVerifyData = {
       contest: MockContest(questions),
       contestUserData: MockContestUserData(questions),
-      choiceCodes: questions.map((question) => `choice-code-${question.id}`),
+      choiceReturnCodes: questions.map((question) => `choice-code-${question.id}`),
     };
 
     component.contestVerifyData = contestVerifyData;
@@ -103,15 +103,15 @@ describe('VerifyQuestionListComponent', () => {
   });
 
   it('should show correct choice codes within the questions component', () => {
-    const choiceCodes = component.contestVerifyData?.choiceCodes || [];
-    const randomQuestionIndex = RandomInt(choiceCodes.length);
+    const choiceReturnCodes = component.contestVerifyData?.choiceReturnCodes || [];
+    const randomQuestionIndex = RandomInt(choiceReturnCodes.length);
     questionsComponent.componentInstance.templateTestingContext.questionIndex =
       randomQuestionIndex;
 
     fixture.detectChanges();
 
     expect(questionsComponent.nativeElement.textContent).toContain(
-      choiceCodes[randomQuestionIndex]
+      choiceReturnCodes[randomQuestionIndex],
     );
   });
 });

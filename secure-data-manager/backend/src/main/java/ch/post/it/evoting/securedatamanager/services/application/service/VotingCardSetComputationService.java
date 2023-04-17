@@ -5,13 +5,9 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import java.security.SignatureException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
@@ -49,20 +45,17 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	 * @param votingCardSetId the identifier of the voting card set
 	 * @param electionEventId the identifier of the election event
 	 * @throws InvalidStatusTransitionException if the original status does not allow computing
-	 * @throws JsonProcessingException
 	 * @throws PayloadStorageException          if the payload could not be store
-	 * @throws SignatureException               if the payload signature could not be verified
 	 */
 	public void compute(final String votingCardSetId, final String electionEventId)
-			throws InvalidStatusTransitionException, PayloadStorageException, SignatureException {
+			throws InvalidStatusTransitionException, PayloadStorageException {
 
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
 			return;
 		}
 
-		LOGGER.info("Starting computation of voting card set {}...", votingCardSetId);
-
 		try {
+			LOGGER.info("Starting computation of voting card set {}...", votingCardSetId);
 
 			validateUUID(votingCardSetId);
 			validateUUID(electionEventId);

@@ -1,5 +1,5 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
 <swp-contest-accordion
     *ngIf="contestAndValues"
@@ -12,14 +12,14 @@
   >
     <div class="contest">
       <swp-review-questions
-          *ngIf="contestAndValues.contest.template === TemplateType.OPTIONS"
+          *ngIf="contestAndValues.contest.template === TemplateType.Options"
           [contestAndValues]="contestAndValues"
       ></swp-review-questions>
 
       <swp-review-candidate-list
           *ngIf="
           contestAndValues.contest.template ===
-          TemplateType.LISTS_AND_CANDIDATES
+          TemplateType.ListsAndCandidates
         "
           [contestAndValues]="contestAndValues"
       >

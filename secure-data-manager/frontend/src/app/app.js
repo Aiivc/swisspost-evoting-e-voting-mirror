@@ -34,7 +34,6 @@ angular
 		'i18n',
 		'uploadZip',
 		'statusBox',
-		'ballotprinter',
 		'toastCustom',
 		'dialogsCustom',
 		'votingCardSet',

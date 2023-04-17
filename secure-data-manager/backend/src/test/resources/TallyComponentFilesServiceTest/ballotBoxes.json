@@ -1,96 +1,96 @@
 {
-  "result": [
-	{
-		"electionEvent": {
-			"id": "165ebb2e5dff4ac4a593e2ac2534276e"
+	"result": [
+		{
+			"id": "54E6AFC8B8FEFDD262ABD3A73905A307",
+			"defaultTitle": "CH_Testurne1",
+			"defaultDescription": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
+			"alias": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
+			"status": "DECRYPTED",
+			"electionEvent": {
+				"id": "48866EA22534078F988AA1AAA1ECB8B6"
+			},
+			"ballot": {
+				"id": "BB98F539CDBF3D8D7B594F6459A64824"
+			},
+			"electoralBoard": {
+				"id": "D38A6DABB50E3F24135A203301C0EE2F"
+			},
+			"dateFrom": "2022-12-14T07:00:00+01:00",
+			"dateTo": "2023-12-14T23:00:00+01:00",
+			"test": "true",
+			"gracePeriod": "900",
+			"details": "Synchronized",
+			"synchronized": "true",
+			"ballotAlias": "ballot_1"
 		},
-		"ballot": {
-			"id": "6b75bf90b3284195bc74956d5b109143"
+		{
+			"id": "30B90FAB625F989432F339B679F30825",
+			"defaultTitle": "CH_Testurne2",
+			"defaultDescription": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+			"alias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+			"status": "DECRYPTED",
+			"electionEvent": {
+				"id": "48866EA22534078F988AA1AAA1ECB8B6"
+			},
+			"ballot": {
+				"id": "4735B22F212F14FEAC05DA232CADD5D9"
+			},
+			"electoralBoard": {
+				"id": "D38A6DABB50E3F24135A203301C0EE2F"
+			},
+			"dateFrom": "2022-12-14T07:00:00+01:00",
+			"dateTo": "2023-12-14T23:00:00+01:00",
+			"test": "true",
+			"gracePeriod": "900",
+			"details": "Synchronized",
+			"synchronized": "true",
+			"ballotAlias": "ballot_2"
 		},
-		"id": "82023c1451b749d98ebe69749514a462",
-	  "defaultTitle": "CH_Testurne1",
-	  "defaultDescription": "CH_Testurne1516e2551-ee42-3401-9988-7dfebd0ac0c0",
-	  "alias": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
-	  "dateFrom": "2022-12-14T07:00:00Z",
-	  "dateTo": "2023-12-14T23:00:00Z",
-	  "electoralAuthority": {
-		"id": "155f432158864c3cae74fa0ec4897403"
-	  },
-	  "test": "true",
-	  "status": "DECRYPTED",
-	  "gracePeriod": "900",
-	  "details": "Synchronized",
-	  "synchronized": "true",
-	  "ballotAlias": "ballot_1"
-	},
-	{
-		"electionEvent": {
-			"id": "165ebb2e5dff4ac4a593e2ac2534276e"
+		{
+			"id": "09960E7D2C435AAD0834A53BE2B51728",
+			"defaultTitle": "CH_Testurne3",
+			"defaultDescription": "7228df42-9812-3434-a123-7af149a88672",
+			"alias": "7228df42-9812-3434-a123-7af149a88672",
+			"status": "DECRYPTED",
+			"electionEvent": {
+				"id": "48866EA22534078F988AA1AAA1ECB8B6"
+			},
+			"ballot": {
+				"id": "5304FBD2287E014B4AA4791D72828952"
+			},
+			"electoralBoard": {
+				"id": "D38A6DABB50E3F24135A203301C0EE2F"
+			},
+			"dateFrom": "2022-12-14T07:00:00+01:00",
+			"dateTo": "2023-12-14T23:00:00+01:00",
+			"test": "true",
+			"gracePeriod": "900",
+			"details": "Synchronized",
+			"synchronized": "true",
+			"ballotAlias": "ballot_3"
 		},
-		"ballot": {
-			"id": "feff59cd83cd4bc5b24922fb4d09b5a1"
-		},
-		"id": "1374d57445bf4d359659b0ae398499c9",
-	  "defaultTitle": "CH_Testurne2",
-	  "defaultDescription": "CH_Testurne2ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
-	  "alias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
-	  "dateFrom": "2022-12-14T07:00:00Z",
-	  "dateTo": "2023-12-14T23:00:00Z",
-	  "electoralAuthority": {
-		"id": "155f432158864c3cae74fa0ec4897403"
-	  },
-	  "test": "true",
-	  "status": "DECRYPTED",
-	  "gracePeriod": "900",
-	  "details": "Synchronized",
-	  "synchronized": "true",
-	  "ballotAlias": "ballot_2"
-	},
-	{
-	  "electionEvent": {
-		"id": "165ebb2e5dff4ac4a593e2ac2534276e"
-	  },
-	  "ballot": {
-		"id": "e2d233d1ad7c4c2aa54326749f760466"
-	  },
-	  "id": "02de93d8e96d4d5ab53911bd29bd24ce",
-	  "defaultTitle": "CH_Testurne3",
-	  "defaultDescription": "CH_Testurne37228df42-9812-3434-a123-7af149a88672",
-	  "alias": "7228df42-9812-3434-a123-7af149a88672",
-	  "dateFrom": "2022-12-14T07:00:00Z",
-	  "dateTo": "2023-12-14T23:00:00Z",
-	  "electoralAuthority": {
-		"id": "155f432158864c3cae74fa0ec4897403"
-	  },
-	  "test": "true",
-	  "status": "DECRYPTED",
-	  "gracePeriod": "900",
-	  "details": "Synchronized",
-	  "synchronized": "true",
-	  "ballotAlias": "ballot_3"
-	},
-	{
-	  "electionEvent": {
-		"id": "165ebb2e5dff4ac4a593e2ac2534276e"
-	  },
-	  "ballot": {
-		"id": "addd5fce199a41de890f0e6217b31167"
-	  },
-	  "id": "56616235736e4d57b1c155a51bb5f2eb",
-	  "defaultTitle": "CH_Testurne4",
-	  "defaultDescription": "CH_Testurne488ac0932-b73a-3d2b-b04a-44a16176a5e9",
-	  "alias": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
-	  "dateFrom": "2022-12-14T07:00:00Z",
-	  "dateTo": "2023-12-14T23:00:00Z",
-	  "electoralAuthority": {
-		"id": "155f432158864c3cae74fa0ec4897403"
-	  },
-	  "test": "true",
-	  "status": "DECRYPTED",
-	  "gracePeriod": "900",
-	  "details": "Synchronized",
-	  "synchronized": "true",
-	  "ballotAlias": "ballot_4"
-	}
-  ]
+		{
+			"id": "7D8E3FB1F83E8D5D50247FE65D17BF13",
+			"defaultTitle": "CH_Testurne4",
+			"defaultDescription": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+			"alias": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+			"status": "DECRYPTED",
+			"electionEvent": {
+				"id": "48866EA22534078F988AA1AAA1ECB8B6"
+			},
+			"ballot": {
+				"id": "D511C2A9C102895ED22AC2B6AB6DC341"
+			},
+			"electoralBoard": {
+				"id": "D38A6DABB50E3F24135A203301C0EE2F"
+			},
+			"dateFrom": "2022-12-14T07:00:00+01:00",
+			"dateTo": "2023-12-14T23:00:00+01:00",
+			"test": "true",
+			"gracePeriod": "900",
+			"details": "Synchronized",
+			"synchronized": "true",
+			"ballotAlias": "ballot_4"
+		}
+	]
 }

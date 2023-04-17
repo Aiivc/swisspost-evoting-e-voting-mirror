@@ -1,8 +1,7 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-/* global OV */
 /* jshint node:true */
 'use strict';
 

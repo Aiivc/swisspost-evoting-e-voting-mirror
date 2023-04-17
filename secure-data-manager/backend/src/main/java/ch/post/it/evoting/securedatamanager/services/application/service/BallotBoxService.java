@@ -32,7 +32,6 @@ import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
@@ -45,17 +44,14 @@ public class BallotBoxService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxService.class);
 
 	private final ObjectMapper objectMapper;
-	private final PathResolver pathResolver;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ConfigurationEntityStatusService statusService;
 
 	public BallotBoxService(
 			final ObjectMapper objectMapper,
-			final PathResolver pathResolver,
 			final BallotBoxRepository ballotBoxRepository,
 			final ConfigurationEntityStatusService statusService) {
 		this.objectMapper = objectMapper;
-		this.pathResolver = pathResolver;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.statusService = statusService;
 	}

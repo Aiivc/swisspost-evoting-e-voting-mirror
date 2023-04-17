@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 type ObjectKey = string | number | symbol;
 

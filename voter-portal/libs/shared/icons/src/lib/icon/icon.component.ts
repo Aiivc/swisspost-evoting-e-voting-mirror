@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component, HostBinding, Input } from '@angular/core';
 import bootstrapIcons from 'bootstrap-icons/font/bootstrap-icons.json';

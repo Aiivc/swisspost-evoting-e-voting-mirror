@@ -1,19 +1,18 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {NgModule} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import {ReactiveFormsModule} from '@angular/forms';
-import {NgbDatepickerModule} from '@ng-bootstrap/ng-bootstrap';
-import {InputMaskModule} from '@ngneat/input-mask';
-import {SharedIconsModule} from '@swiss-post/shared/icons';
-import {SharedUiModule} from '@swiss-post/shared/ui';
-import {StartVotingComponent} from './start-voting/start-voting.component';
-import {StartVotingRoutingModule} from './start-voting-routing.module';
-import {SharedStateModule} from '@swiss-post/shared/state';
-import {TranslateModule} from '@ngx-translate/core';
-import {IdentificationComponent} from './identification/identification.component';
+import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
+import { InputMaskModule } from '@ngneat/input-mask';
+import { TranslateModule } from '@ngx-translate/core';
+import { SharedIconsModule } from '@swiss-post/shared/icons';
+import { SharedStateModule } from '@swiss-post/shared/state';
+import { SharedUiModule } from '@swiss-post/shared/ui';
+import { ExtendedFactorComponent } from './extended-factor/extended-factor.component';
+import { StartVotingRoutingModule } from './start-voting-routing.module';
+import { StartVotingComponent } from './start-voting/start-voting.component';
 
 @NgModule({
   imports: [
@@ -28,7 +27,7 @@ import {IdentificationComponent} from './identification/identification.component
     TranslateModule,
     FormsModule,
   ],
-  declarations: [StartVotingComponent, IdentificationComponent],
+  declarations: [ StartVotingComponent, ExtendedFactorComponent ],
 })
 export class StartVotingModule {
 }

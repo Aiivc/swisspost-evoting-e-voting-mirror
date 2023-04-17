@@ -1,10 +1,11 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ElectionContest } from '@swiss-post/types';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {CandidatesComponent} from './candidates.component';
+import { CandidatesComponent } from './candidates.component';
 
 describe('CandidatesComponent', () => {
   let component: CandidatesComponent;
@@ -12,8 +13,8 @@ describe('CandidatesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CandidatesComponent],
-      imports: [TranslateTestingModule.withTranslations({})]
+      declarations: [ CandidatesComponent ],
+      imports: [ TranslateTestingModule.withTranslations({}) ],
     }).compileComponents();
   });
 
@@ -21,6 +22,7 @@ describe('CandidatesComponent', () => {
     fixture = TestBed.createComponent(CandidatesComponent);
     component = fixture.componentInstance;
     component.candidateSelection = [];
+    component.electionContest = {} as ElectionContest;
     fixture.detectChanges();
   });
 

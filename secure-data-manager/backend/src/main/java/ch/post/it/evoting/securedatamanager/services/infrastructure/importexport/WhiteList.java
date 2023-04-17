@@ -29,7 +29,9 @@ class WhiteList {
 	}
 
 	private static List<Pattern> getList(final String electionEventId) {
-		final String electionEventDirectory = String.format("config/%s/", electionEventId);
+		final String config = "config/";
+		final String adminBoardsDirectory = config + "admin-boards/";
+		final String electionEventDirectory = String.format("%s%s/", config, electionEventId);
 		final String customer = electionEventDirectory + "CUSTOMER/";
 		final String online = electionEventDirectory + "ONLINE/";
 		final String offline = electionEventDirectory + "OFFLINE/";
@@ -37,6 +39,9 @@ class WhiteList {
 		return List.of(
 				/*sdmConfig root*/
 				createEntry("sdmConfig/elections_config\\.json"),
+
+				/* admin-boards directory*/
+				createEntry(adminBoardsDirectory + "[a-zA-Z0-9]{32}/setupComponentAdminBoardHashesPayload\\.json"),
 
 				/*election root*/
 				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"),

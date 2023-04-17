@@ -25,13 +25,14 @@ import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.EntityRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationboard.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballottext.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
@@ -46,8 +47,9 @@ public class ImportExportOrientDbService {
 	private final BallotRepository ballotRepository;
 	private final BallotTextRepository ballotTextRepository;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final ElectoralAuthorityRepository electoralAuthorityRepository;
-	private final AdministrationAuthorityRepository administrationAuthorityRepository;
+	private final ElectoralBoardRepository electoralBoardRepository;
+	private final AdministrationBoardRepository administrationBoardRepository;
+	private final ElectionEventContextRepository electionEventContextRepository;
 
 	@SuppressWarnings("java:S107")
 	public ImportExportOrientDbService(final ElectionEventRepository electionEventRepository,
@@ -55,22 +57,24 @@ public class ImportExportOrientDbService {
 			final BallotRepository ballotRepository,
 			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
-			final ElectoralAuthorityRepository electoralAuthorityRepository,
-			final AdministrationAuthorityRepository administrationAuthorityRepository) {
+			final ElectoralBoardRepository electoralBoardRepository,
+			final AdministrationBoardRepository administrationBoardRepository,
+			final ElectionEventContextRepository electionEventContextRepository) {
 		this.electionEventRepository = electionEventRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.ballotRepository = ballotRepository;
 		this.ballotTextRepository = ballotTextRepository;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.electoralAuthorityRepository = electoralAuthorityRepository;
-		this.administrationAuthorityRepository = administrationAuthorityRepository;
+		this.electoralBoardRepository = electoralBoardRepository;
+		this.administrationBoardRepository = administrationBoardRepository;
+		this.electionEventContextRepository = electionEventContextRepository;
 	}
 
 	public void exportOrientDb(final Path dbDump, final String eeid) throws ResourceNotFoundException, IOException {
 		final JsonObjectBuilder dumpJsonBuilder = Json.createObjectBuilder();
 
-		final String adminBoards = administrationAuthorityRepository.list();
-		dumpJsonBuilder.add(JsonConstants.ADMINISTRATION_AUTHORITIES, JsonUtils.getJsonObject(adminBoards).getJsonArray(JsonConstants.RESULT));
+		final String adminBoards = administrationBoardRepository.list();
+		dumpJsonBuilder.add(JsonConstants.ADMINISTRATION_BOARDS, JsonUtils.getJsonObject(adminBoards).getJsonArray(JsonConstants.RESULT));
 
 		final String electionEvent = electionEventRepository.find(eeid);
 
@@ -103,8 +107,13 @@ public class ImportExportOrientDbService {
 		final String votingCardSets = votingCardSetRepository.listByElectionEvent(eeid);
 		dumpJsonBuilder.add(JsonConstants.VOTING_CARD_SETS, JsonUtils.getJsonObject(votingCardSets).getJsonArray(JsonConstants.RESULT));
 
-		final String electoralAuthorities = electoralAuthorityRepository.listByElectionEvent(eeid);
-		dumpJsonBuilder.add(JsonConstants.ELECTORAL_AUTHORITIES, JsonUtils.getJsonObject(electoralAuthorities).getJsonArray(JsonConstants.RESULT));
+		final String electoralBoards = electoralBoardRepository.listByElectionEvent(eeid);
+		dumpJsonBuilder.add(JsonConstants.ELECTORAL_BOARDS, JsonUtils.getJsonObject(electoralBoards).getJsonArray(JsonConstants.RESULT));
+
+		final String electionEventContext = electionEventContextRepository.find(eeid);
+		if (!StringUtils.isEmpty(electionEventContext) && !JsonConstants.EMPTY_OBJECT.equals(electionEventContext)) {
+			dumpJsonBuilder.add(JsonConstants.ELECTION_EVENT_CONTEXT, JsonUtils.getJsonObject(electionEventContext));
+		}
 
 		try {
 			Files.writeString(dbDump, dumpJsonBuilder.build().toString());
@@ -130,9 +139,9 @@ public class ImportExportOrientDbService {
 		}
 
 		final JsonObject dumpJson = JsonUtils.getJsonObject(dump);
-		final JsonArray adminBoards = dumpJson.getJsonArray(JsonConstants.ADMINISTRATION_AUTHORITIES);
+		final JsonArray adminBoards = dumpJson.getJsonArray(JsonConstants.ADMINISTRATION_BOARDS);
 		for (final JsonValue adminBoard : adminBoards) {
-			saveOrUpdate(adminBoard, administrationAuthorityRepository, Status.class);
+			saveOrUpdate(adminBoard, administrationBoardRepository, Status.class);
 		}
 
 		final JsonArray electionEvents = dumpJson.getJsonArray(JsonConstants.ELECTION_EVENTS);
@@ -160,9 +169,14 @@ public class ImportExportOrientDbService {
 			saveOrUpdate(votingCardSet, votingCardSetRepository, Status.class);
 		}
 
-		final JsonArray electoralAuthorities = dumpJson.getJsonArray(JsonConstants.ELECTORAL_AUTHORITIES);
-		for (final JsonValue electoralAuthority : electoralAuthorities) {
-			saveOrUpdate(electoralAuthority, electoralAuthorityRepository, Status.class);
+		final JsonArray electoralBoards = dumpJson.getJsonArray(JsonConstants.ELECTORAL_BOARDS);
+		for (final JsonValue electoralBoard : electoralBoards) {
+			saveOrUpdate(electoralBoard, electoralBoardRepository, Status.class);
+		}
+
+		final JsonObject electionEventContext = dumpJson.getJsonObject(JsonConstants.ELECTION_EVENT_CONTEXT);
+		if (electionEventContext != null) {
+			saveOrUpdate(electionEventContext, electionEventContextRepository, Status.class);
 		}
 	}
 

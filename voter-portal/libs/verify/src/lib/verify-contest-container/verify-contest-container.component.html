@@ -1,5 +1,5 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
 <ng-container *ngIf="contestVerifyData">
   <div class="mx-n3 p-3 bg-primary bg-opacity-10 text-primary">
@@ -19,13 +19,13 @@
   >
     <div class="contest pt-4">
       <swp-verify-questions
-          *ngIf="contestVerifyData.contest.template === TemplateType.OPTIONS"
+          *ngIf="contestVerifyData.contest.template === TemplateType.Options"
           [contestVerifyData]="contestVerifyData"
       ></swp-verify-questions>
       <swp-verify-candidate-list
           *ngIf="
           contestVerifyData.contest.template ===
-          TemplateType.LISTS_AND_CANDIDATES
+          TemplateType.ListsAndCandidates
         "
           [contestVerifyData]="contestVerifyData"
       >

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
@@ -39,11 +39,11 @@ public class DeriveCredentialIdAlgorithm {
 	}
 
 	/**
-	 * Derives a voter's identifier {@code credentialId} from the Start Voting Key SVK<sub>id</sub>.
+	 * Derives a voter's identifier credentialID<sub>id</sub> from the Start Voting Key SVK<sub>id</sub>.
 	 *
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @param startVotingKey  SVK_id, the Start Voting Key. Must be non-null and a valid Base32 string of size l<sub>SVK</sub>.
-	 * @return the derived credentialId.
+	 * @param startVotingKey  SVK<sub>id</sub>, the Start Voting Key. Must be non-null and a valid Base32 string of size l<sub>SVK</sub>.
+	 * @return the derived credentialID<sub>id</sub>.
 	 * @throws NullPointerException      if any parameter is null.
 	 * @throws IllegalArgumentException  if the Start Voting Key's size is not l<sub>SVK</sub>={@value Constants#SVK_LENGTH}.
 	 * @throws FailedValidationException if the election event id is not a valid UUID or the start voting key is not a valid Base32 string.
@@ -58,9 +58,9 @@ public class DeriveCredentialIdAlgorithm {
 		final byte[] recursiveHash = hash.recursiveHash(HashableList.of(HashableString.from(ee), HashableString.from("credentialId")));
 		final byte[] salt = ByteArrays.cutToBitLength(recursiveHash, securityLevel);
 
-		final byte[] bCredentialId = argon2.getArgon2id(stringToByteArray(SVK_id), salt);
+		final byte[] bCredentialID_id = argon2.getArgon2id(stringToByteArray(SVK_id), salt);
 
-		return base16.base16Encode(ByteArrays.cutToBitLength(bCredentialId, securityLevel));
+		return base16.base16Encode(ByteArrays.cutToBitLength(bCredentialID_id, securityLevel));
 	}
 
 }

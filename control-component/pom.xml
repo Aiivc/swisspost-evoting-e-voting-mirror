@@ -5,13 +5,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.3.0.0-RC1</version>
+		<version>1.3.0.0-RC2</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.controlcomponent</groupId>
 	<artifactId>control-component</artifactId>
-	<version>1.3.0.0-RC1</version>
+	<version>1.3.0.0-RC2</version>
 	<packaging>jar</packaging>
 	<name>Control Components</name>
 
@@ -73,6 +73,10 @@
 			<artifactId>domain</artifactId>
 			<type>test-jar</type>
 			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>protocol-algorithms</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives</groupId>

@@ -70,8 +70,7 @@ public class BallotConfigService {
 		final JsonObject ballot = getValidBallot(electionEventId, ballotId);
 		final JsonObject modifiedBallot = removeBallotMetaData(ballot);
 
-		JsonObject updatedBallot = ballotUpdateService.updateOptionsRepresentation(electionEventId, modifiedBallot);
-		updatedBallot = ballotUpdateService.updateBlankVotingOptionsAlias(electionEventId, updatedBallot);
+		final JsonObject updatedBallot = ballotUpdateService.updateOptionsRepresentation(electionEventId, modifiedBallot);
 		ballotRepository.updateBallotContests(ballotId, updatedBallot.getJsonArray(JsonConstants.CONTESTS).toString());
 		LOGGER.debug("Ballot options representation updated. [electionEventId: {}, ballotId:{}]", electionEventId, ballotId);
 
@@ -83,8 +82,7 @@ public class BallotConfigService {
 	}
 
 	private JsonObject removeBallotMetaData(final JsonObject ballot) {
-		JsonObject modifiedBallot = removeField(JsonConstants.STATUS, ballot);
-		modifiedBallot = removeField(JsonConstants.DETAILS, modifiedBallot);
+		final JsonObject modifiedBallot = removeField(JsonConstants.DETAILS, ballot);
 		return removeField(JsonConstants.SYNCHRONIZED, modifiedBallot);
 	}
 

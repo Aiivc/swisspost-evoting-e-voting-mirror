@@ -1,35 +1,22 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {IBallot} from './ballot-response';
+import {AuthenticateVoterResponse} from './authenticate-voter-response';
+import {Ballot} from './ballot';
 
-export interface IOvApi {
-  requestChoiceCodes(): Promise<string[]>;
-
-  requestVoteCastCode(): Promise<{ voteCastCode: string }>;
-
-  confirmVote(ballotCastingKey: string): Promise<{ voteCastCode: string }>;
-
-  init(): Promise<void>;
-
-  translateBallot(ballot: IBallot, lang: string): void;
-
-  parseBallot(obj: object): IBallot;
-
-  requestBallot(startVotingKey: string): Promise<object>;
-
-  authenticate(
+export interface OvApi {
+  authenticateVoter(
     svk: string,
-    dobOrYob: string,
-    tenantId: string,
-    electionEventId: string
-  ): Promise<string>;
+    extendedFactor: string,
+    electionEventId: string,
+  ): Promise<AuthenticateVoterResponse>;
 
   sendVote(
     primes: string[],
     writeIns: string[],
-    correctnessIds: { [key: string]: string[] }
-  ): Promise<string[]>;
+  ): Promise<{ choiceReturnCodes: string[] }>;
 
-  terminate(): void;
+  confirmVote(confirmationKey: string): Promise<{ voteCastReturnCode: string }>;
+
+  translateBallot(ballot: Ballot, lang: string): void;
 }

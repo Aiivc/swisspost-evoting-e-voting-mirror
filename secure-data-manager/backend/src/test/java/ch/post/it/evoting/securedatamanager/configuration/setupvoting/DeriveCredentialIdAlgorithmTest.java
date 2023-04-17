@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
@@ -16,7 +16,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.internal.math.Base16Service;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
@@ -30,11 +30,11 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 class DeriveCredentialIdAlgorithmTest {
 
 	private final Random random = RandomFactory.createRandom();
-	private final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
 	private final String startVotingKey = random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH);
 
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
-			new Base16Service(), Argon2Factory.createArgon2(Argon2Profile.TEST.getContext()));
+			BaseEncodingFactory.createBase16(), Argon2Factory.createArgon2(Argon2Profile.TEST.getContext()));
 
 	@Test
 	@DisplayName("calling deriveCredentialId with null parameters throws a NullPointerException.")

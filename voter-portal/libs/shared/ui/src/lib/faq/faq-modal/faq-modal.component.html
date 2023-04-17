@@ -1,5 +1,5 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
 <div class="modal-header">
   <h1 class="h4 modal-title">{{ 'common.help' | translate }}</h1>
@@ -15,42 +15,42 @@
   <ngb-accordion [activeIds]="activeFAQSection ?? ''" [closeOthers]="true">
     <ngb-panel [id]="FAQSection.HowToStart" [title]="'faq.howtostart.title' | translate">
       <ng-template ngbPanelContent>
-        <div [ngSwitch]="identificationMethod" id="{{ FAQSection.HowToStart }}-content" class="faq-content">
-          <p *ngSwitchCase="Identification.YEAR_OF_BIRTH">
-            {{ 'faq.howtostart.content.yob' | translate: placeholders.currentValue }}
+        <div [ngSwitch]="configuration.identification" id="{{ FAQSection.HowToStart }}-content" class="faq-content">
+          <p *ngSwitchCase="ExtendedFactor.YearOfBirth">
+            {{ 'faq.howtostart.content.yob' | translate | replacePlaceholders }}
           </p>
-          <p *ngSwitchCase="Identification.DATE_OF_BIRTH">
-            {{ 'faq.howtostart.content.dob' | translate: placeholders.currentValue }}
+          <p *ngSwitchCase="ExtendedFactor.DateOfBirth">
+            {{ 'faq.howtostart.content.dob' | translate | replacePlaceholders }}
           </p>
           <p *ngSwitchDefault>
-            {{ 'faq.howtostart.content.svk' | translate: placeholders.currentValue }}
+            {{ 'faq.howtostart.content.svk' | translate | replacePlaceholders }}
           </p>
         </div>
       </ng-template>
     </ngb-panel>
 
     <ngb-panel
-            [id]="FAQSection.WhatIsVotingCard"
-            [title]="'faq.whatisvotingcard.title' | translate: placeholders.currentValue"
+        [id]="FAQSection.WhatIsVotingCard"
+        [title]="'faq.whatisvotingcard.title' | translate | replacePlaceholders"
     >
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsVotingCard }}-content" class="faq-content">
-          <p>{{ 'faq.whatisvotingcard.p1' | translate: placeholders.currentValue }}</p>
-          <p>{{ 'faq.whatisvotingcard.p2' | translate: placeholders.currentValue }}</p>
+          <p>{{ 'faq.whatisvotingcard.p1' | translate | replacePlaceholders }}</p>
+          <p>{{ 'faq.whatisvotingcard.p2' | translate | replacePlaceholders }}</p>
           <ul>
             <li>{{ 'faq.whatisvotingcard.p2.item1' | translate }}</li>
-            <li>{{ 'faq.whatisvotingcard.p2.item2' | translate: placeholders.currentValue }}</li>
+            <li>{{ 'faq.whatisvotingcard.p2.item2' | translate | replacePlaceholders }}</li>
             <li>{{ 'faq.whatisvotingcard.p2.item3' | translate }}</li>
-            <li>{{ 'faq.whatisvotingcard.p2.item4' | translate: placeholders.currentValue }}</li>
+            <li>{{ 'faq.whatisvotingcard.p2.item4' | translate | replacePlaceholders }}</li>
           </ul>
         </div>
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsInitializationCode" [title]="'faq.whatisinitializationcode.title' | translate">
+    <ngb-panel [id]="FAQSection.WhatIsStartVotingKey" [title]="'faq.whatisstartvotingkey.title' | translate">
       <ng-template ngbPanelContent>
-        <div id="{{ FAQSection.WhatIsInitializationCode }}-content" class="faq-content">
-          <p>{{ 'faq.whatisinitializationcode.p1' | translate: placeholders.currentValue }}</p>
+        <div class="faq-content" id="{{ FAQSection.WhatIsStartVotingKey }}-content">
+          <p>{{ 'faq.whatisstartvotingkey.p1' | translate | replacePlaceholders }}</p>
         </div>
       </ng-template>
     </ngb-panel>
@@ -75,32 +75,32 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatAreChoiceCodes" [title]="'faq.whatarechoicecodes.title' | translate">
+    <ngb-panel [id]="FAQSection.WhatAreChoiceReturnCodes" [title]="'faq.whatarechoicecodes.title' | translate">
       <ng-template ngbPanelContent>
-        <div id="{{ FAQSection.WhatAreChoiceCodes }}-content" class="faq-content">
+        <div class="faq-content" id="{{ FAQSection.WhatAreChoiceReturnCodes }}-content">
           <p *swpParagraphs="'faq.whatarechoicecodes'; paragraphKey as paragraph">
-            {{ paragraph | translate: placeholders.currentValue }}
+            {{ paragraph | translate | replacePlaceholders }}
           </p>
         </div>
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsBallotCastingKey" [title]="'faq.whatisballotcastingkey.title' | translate">
+    <ngb-panel [id]="FAQSection.WhatIsConfirmationKey" [title]="'faq.whatisconfirmationkey.title' | translate">
       <ng-template ngbPanelContent>
-        <div id="{{ FAQSection.WhatIsBallotCastingKey }}-content" class="faq-content">
-          <p>{{ 'faq.whatisballotcastingkey.p1' | translate: placeholders.currentValue }}</p>
-          <p>{{ 'faq.whatisballotcastingkey.p2' | translate }}</p>
+        <div class="faq-content" id="{{ FAQSection.WhatIsConfirmationKey }}-content">
+          <p>{{ 'faq.whatisconfirmationkey.p1' | translate | replacePlaceholders }}</p>
+          <p>{{ 'faq.whatisconfirmationkey.p2' | translate }}</p>
         </div>
       </ng-template>
     </ngb-panel>
 
     <ngb-panel
-            [id]="FAQSection.WhatIsVoteCastReturnCode"
-            [title]="'faq.whatisvotecastreturncode.title' | translate: placeholders.currentValue"
+        [id]="FAQSection.WhatIsVoteCastReturnCode"
+        [title]="'faq.whatisvotecastreturncode.title' | translate | replacePlaceholders"
     >
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsVoteCastReturnCode }}-content" class="faq-content">
-          <p>{{ 'faq.whatisvotecastreturncode.p1' | translate: placeholders.currentValue }}</p>
+          <p>{{ 'faq.whatisvotecastreturncode.p1' | translate | replacePlaceholders }}</p>
         </div>
       </ng-template>
     </ngb-panel>
@@ -109,7 +109,7 @@
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIfCodesDoNotMatch }}-content" class="faq-content">
           <p *swpParagraphs="'faq.whatifcodesdonotmatch'; paragraphKey as paragraph">
-            {{ paragraph | translate: placeholders.currentValue }}
+            {{ paragraph | translate | replacePlaceholders }}
           </p>
         </div>
       </ng-template>

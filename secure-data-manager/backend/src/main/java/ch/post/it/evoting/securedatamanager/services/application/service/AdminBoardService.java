@@ -5,15 +5,15 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationboard.AdministrationBoardRepository;
 
 @Service
 public class AdminBoardService {
 
-	private final AdministrationAuthorityRepository administrationAuthorityRepository;
+	private final AdministrationBoardRepository administrationBoardRepository;
 
-	public AdminBoardService(final AdministrationAuthorityRepository administrationAuthorityRepository) {
-		this.administrationAuthorityRepository = administrationAuthorityRepository;
+	public AdminBoardService(final AdministrationBoardRepository administrationBoardRepository) {
+		this.administrationBoardRepository = administrationBoardRepository;
 	}
 
 	/**
@@ -22,6 +22,6 @@ public class AdminBoardService {
 	 * @return the admin boards
 	 */
 	public String getAdminBoards() {
-		return administrationAuthorityRepository.list();
+		return administrationBoardRepository.list();
 	}
 }

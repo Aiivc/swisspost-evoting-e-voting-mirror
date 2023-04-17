@@ -21,66 +21,79 @@
 				{
 					"id": "9ed9f7e69a64475ea08a73724b514a72",
 					"representation": "2",
+					"semantics": "semantic information",
 					"attribute": "9a042ded06ca431f9c8707d595590eda"
 				},
 				{
 					"id": "f3c2b484d08943649a16744786f5ea46",
 					"representation": "17",
+					"semantics": "semantic information",
 					"attribute": "cef80a0a597d42a8960a25e0af4e107e"
 				},
 				{
 					"id": "b9b853010ca74643bd22e3e7e0d03bda",
 					"representation": "31",
+					"semantics": "semantic information",
 					"attribute": "8cf9ed7edbe846d2b503098d908da940"
 				},
 				{
 					"id": "613695e00ba445edac3b846af96fd447",
 					"representation": "37",
+					"semantics": "semantic information",
 					"attribute": "7d55f28beddd4236be1cec065181fc8e"
 				},
 				{
 					"id": "a3a0c5b7628e4f1bb51aba3291e1275c",
 					"representation": "71",
+					"semantics": "semantic information",
 					"attribute": "d175ebdeba384632b354c6157ea0b77e"
 				},
 				{
 					"id": "737ab1e435b34a74b4ef103c431db29b",
 					"representation": "59",
+					"semantics": "semantic information",
 					"attribute": "b9098800f2444d4bb2fca5983cad928d"
 				},
 				{
 					"id": "4bbf53bbea3e44e7a6055ca9ba762aaf",
 					"representation": "73",
+					"semantics": "semantic information",
 					"attribute": "54e58b1cfab542208d201e7c75d14976"
 				},
 				{
 					"id": "816a8915af6b46c7a9225fdd7ae092d7",
 					"representation": "79",
+					"semantics": "semantic information",
 					"attribute": "7d55f28beddd4236be1cec065181fc8e"
 				},
 				{
 					"id": "cc8e0241eff24c7193a70f9c395099e0",
 					"representation": "7",
+					"semantics": "semantic information",
 					"attribute": "2c50afb9f97a4a2fbf9ab50b2d24d9d2"
 				},
 				{
 					"id": "2c02a4c9905c4d55906f4df7f80601cc",
 					"representation": "23",
+					"semantics": "semantic information",
 					"attribute": "33febab6f8b746eba1aab9ff48c9df8c"
 				},
 				{
 					"id": "212036bdf5d9497abf07b75bf7a48532",
 					"representation": "29",
+					"semantics": "semantic information",
 					"attribute": "aa156c20c1194c17a3cc9071a6bbcd50"
 				},
 				{
-					"id": "ead3c98187034f5abd3e0dc7ef051xxx",
+					"id": "ead3c98187034f5abd3e0dc7ef051aaa",
 					"representation": "47",
+					"semantics": "semantic information",
 					"attribute": "c3dbefb06e334c7eaa5fce6aac2953e8"
 				},
 				{
 					"id": "81e26daf34084c44b0c41cc78052afcd",
 					"representation": "187393",
+					"semantics": "semantic information",
 					"attribute": "7ac7c344e23f43049c5ff821f709e409"
 				}
 			],

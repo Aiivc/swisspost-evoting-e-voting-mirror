@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 export enum FAQSection {
   HowToStart = 'how-to-start',
   WhatIsVotingCard = 'what-is-voting-card',
-  WhatIsInitializationCode = 'what-is-initialization-code',
+  WhatIsStartVotingKey = 'what-is-start-voting-key',
   HowToMakeAChoice = 'how-to-make-a-choice',
   CanIChangeSelection = 'can-i-change-selection',
-  WhatAreChoiceCodes = 'what-are-choice-codes',
-  WhatIsBallotCastingKey = 'what-is-ballot-casting-key',
+  WhatAreChoiceReturnCodes = 'what-are-choice-codes',
+  WhatIsConfirmationKey = 'what-is-confirmation-key',
   WhatIsVoteCastReturnCode = 'what-is-vote-cast-return-code',
   WhatIfCodesDoNotMatch = 'what-if-codes-do-not-match',
   WhatIsDifferenceSealAndCast = 'what-is-difference-seal-and-cast',

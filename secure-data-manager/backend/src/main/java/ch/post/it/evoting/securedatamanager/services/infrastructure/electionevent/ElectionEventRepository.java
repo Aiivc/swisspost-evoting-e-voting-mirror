@@ -4,8 +4,8 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 import static java.util.Collections.emptyMap;
-import static java.util.Collections.singletonMap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +13,6 @@ import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Repository;
 
 import com.orientechnologies.common.exception.OException;
@@ -41,26 +40,6 @@ public class ElectionEventRepository extends AbstractEntityRepository {
 	@Override
 	public void initialize() {
 		super.initialize();
-	}
-
-	/**
-	 * Returns the election event alias from the election event identified by the given id.
-	 *
-	 * @param electionEventId identifies the election event where to search.
-	 * @return the election event alias.
-	 */
-	public String getElectionEventAlias(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		final String sql = "select alias from " + entityName() + " where id = :id";
-		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, electionEventId);
-		final List<ODocument> documents;
-		try {
-			documents = selectDocuments(sql, parameters, 1);
-		} catch (final OException e) {
-			throw new DatabaseException("Failed to get election event alias.", e);
-		}
-		return documents.isEmpty() ? "" : documents.get(0).field("alias", String.class);
 	}
 
 	/**
@@ -92,6 +71,28 @@ public class ElectionEventRepository extends AbstractEntityRepository {
 
 	/**
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the election event alias.
+	 * @throws FailedValidationException if {@code electionEventId} is null or not a valid UUID.
+	 */
+	public String getElectionEventAlias(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return JsonUtils.getJsonObject(getElectionEventJson(electionEventId)).getString(JsonConstants.ALIAS);
+	}
+
+	/**
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the election event default description.
+	 * @throws FailedValidationException if {@code electionEventId} is null or not a valid UUID.
+	 */
+	public String getElectionEventDescription(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return JsonUtils.getJsonObject(getElectionEventJson(electionEventId)).getString(JsonConstants.DEFAULT_DESCRIPTION);
+	}
+
+	/**
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the dateFrom field value related to the corresponding election event.
 	 * @throws FailedValidationException if {@code electionEventId} is null or not a valid UUID.
 	 */
@@ -119,11 +120,9 @@ public class ElectionEventRepository extends AbstractEntityRepository {
 
 	private String getElectionEventJson(final String electionEventId) {
 		final String electionEventJson = find(electionEventId);
-		if (electionEventJson == null) {
-			throw new IllegalStateException(String.format("Could not find any election event object. [electionEventId: %s]", electionEventId));
-		} else if (StringUtils.isBlank(electionEventJson) || JsonConstants.EMPTY_OBJECT.equals(electionEventJson)) {
-			throw new IllegalStateException(String.format("Found an empty election event object. [electionEventId: %s]", electionEventId));
-		}
+		checkState(electionEventJson != null, "Could not find any election event object. [electionEventId: %s]", electionEventId);
+		checkState(!electionEventJson.isBlank() && !JsonConstants.EMPTY_OBJECT.equals(electionEventJson),
+				"Found an empty election event object. [electionEventId: %s]", electionEventId);
 
 		return electionEventJson;
 	}

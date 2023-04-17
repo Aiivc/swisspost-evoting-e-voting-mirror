@@ -30,7 +30,8 @@ public abstract class VotingCardSetServiceTestBase {
 
 	protected String getVotingCardSetWithStatus(final String status) {
 		return "{\n" + "\"id\":\"" + VOTING_CARD_SET_ID + "\",\n" + "\"defaultTitle\":\"Default Voting Card Set Title\",\n"
-				+ "\"defaultDescription\":\"Default Voting Card Set Description\",\n" + "\"verificationCardSetId\":\"e8c82c55701c4bbdbef2cd8a675549d1\",\n"
+				+ "\"defaultDescription\":\"Default Voting Card Set Description\",\n"
+				+ "\"verificationCardSetId\":\"e8c82c55701c4bbdbef2cd8a675549d1\",\n"
 				+ "\"alias\":\"Default VCS Alias\",\n" + "\"numberOfVotingCardsToGenerate\":10,\n" + "\"electionEvent\":{\n"
 				+ "\"id\":\"8324e5f17dc9475d891af3051a22e759\"\n" + "},\n" + "\"ballotBox\":{\n" + "\"id\":\"" + BALLOT_BOX_ID + "\"\n" + "},\n"
 				+ "\t \"status\": \"" + status + "\"\n" + "}";
@@ -53,7 +54,7 @@ public abstract class VotingCardSetServiceTestBase {
 		return "{ \"id\": \"" + BALLOT_BOX_ID
 				+ "\", \"defaultTitle\": \"Ballot Box Title\", \"defaultDescription\": \"Ballot Box Description\", \"alias\": \"Ballot Box Alias\", "
 				+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\"," + "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
-				+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralAuthority\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"},"
+				+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"},"
 				+ "\"status\": \"" + status.name() + "\"}";
 	}
 }

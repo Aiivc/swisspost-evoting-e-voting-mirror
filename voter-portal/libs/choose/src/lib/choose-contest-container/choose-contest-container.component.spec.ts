@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -7,7 +7,7 @@ import {FormArray, FormControl, FormGroup} from '@angular/forms';
 import {By} from '@angular/platform-browser';
 import {MockContest} from '@swiss-post/shared/testing';
 import {ContestAccordionComponent} from '@swiss-post/shared/ui';
-import {IContest, TemplateType} from '@swiss-post/types';
+import {Contest, TemplateType} from '@swiss-post/types';
 import {MockComponent} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ChooseCandidateListComponent} from '../choose-candidate-list/choose-candidate-list.component';
@@ -20,7 +20,7 @@ describe('ContestContainerComponent', () => {
   let fixture: ComponentFixture<ChooseContestContainerComponent>;
   let accordionComponent: DebugElement;
   let questionListComponent: DebugElement;
-  let contest: IContest;
+  let contest: Contest;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -64,7 +64,7 @@ describe('ContestContainerComponent', () => {
   });
 
   it('should not pass a subtitle to the accordion component if the provided contest only has option choices', () => {
-    contest.template = TemplateType.OPTIONS;
+    contest.template = TemplateType.Options;
     component.ngOnInit();
 
     fixture.detectChanges();
@@ -73,7 +73,7 @@ describe('ContestContainerComponent', () => {
   });
 
   it('should pass a subtitle to the accordion component if the provided contest has candidate choices', () => {
-    contest.template = TemplateType.LISTS_AND_CANDIDATES;
+    contest.template = TemplateType.ListsAndCandidates;
     component.ngOnInit();
 
     fixture.detectChanges();
@@ -104,7 +104,7 @@ describe('ContestContainerComponent', () => {
   });
 
   it('should not show the question list component if the provided contest has candidate choices', () => {
-    contest.template = TemplateType.LISTS_AND_CANDIDATES;
+    contest.template = TemplateType.ListsAndCandidates;
 
     fixture.detectChanges();
 

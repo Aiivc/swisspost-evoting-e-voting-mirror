@@ -1,8 +1,7 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component} from '@angular/core';
-import {PlaceholderService} from '@swiss-post/shared/ui';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'swp-page-not-found',
@@ -10,8 +9,4 @@ import {PlaceholderService} from '@swiss-post/shared/ui';
   styleUrls: ['./page-not-found.component.scss'],
 })
 export class PageNotFoundComponent {
-  constructor(
-    public readonly placeholders: PlaceholderService
-  ) {
-  }
 }

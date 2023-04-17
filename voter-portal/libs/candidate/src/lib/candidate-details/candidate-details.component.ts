@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {ICandidate} from '@swiss-post/types';
+import {Candidate} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-candidate-details',
@@ -10,7 +10,7 @@ import {ICandidate} from '@swiss-post/types';
   styleUrls: ['./candidate-details.component.scss'],
 })
 export class CandidateDetailsComponent {
-  @Input() candidate: ICandidate | null | undefined;
+  @Input() candidate: Candidate | null | undefined;
   @Input() candidateWriteIn: string | null | undefined;
   @Input() candidatePlaceholder: string | null | undefined;
   @Input() headingLevel: number | null | undefined;

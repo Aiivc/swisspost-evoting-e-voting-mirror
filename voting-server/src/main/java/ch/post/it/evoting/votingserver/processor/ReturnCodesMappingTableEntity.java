@@ -3,8 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
@@ -15,42 +21,34 @@ public class ReturnCodesMappingTableEntity {
 	@Id
 	private String verificationCardSetId;
 
-	private String electionEventId;
+	@MapsId
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_SET_ID", referencedColumnName = "VERIFICATION_CARD_SET_ID")
+	private VerificationCardSetEntity verificationCardSetEntity;
 
-	private byte[] mappingTable;
+	private byte[] returnCodesMappingTable;
 
 	@Version
 	private Integer changeControlId;
+
+	public ReturnCodesMappingTableEntity() {
+	}
+
+	public ReturnCodesMappingTableEntity(final VerificationCardSetEntity verificationCardSetEntity, final byte[] returnCodesMappingTable) {
+		this.verificationCardSetEntity = checkNotNull(verificationCardSetEntity);
+		this.returnCodesMappingTable = checkNotNull(returnCodesMappingTable);
+	}
 
 	public String getVerificationCardSetId() {
 		return verificationCardSetId;
 	}
 
-	public void setVerificationCardSetId(final String verificationCardSetId) {
-		this.verificationCardSetId = verificationCardSetId;
+	public VerificationCardSetEntity getVerificationCardSetEntity() {
+		return verificationCardSetEntity;
 	}
 
-	public String getElectionEventId() {
-		return electionEventId;
+	public byte[] getReturnCodesMappingTable() {
+		return returnCodesMappingTable;
 	}
 
-	public void setElectionEventId(final String electionEventId) {
-		this.electionEventId = electionEventId;
-	}
-
-	public byte[] getMappingTable() {
-		return mappingTable;
-	}
-
-	public void setMappingTable(final byte[] mappingTable) {
-		this.mappingTable = mappingTable;
-	}
-
-	public Integer getChangeControlId() {
-		return changeControlId;
-	}
-
-	public void setChangeControlId(final Integer changeControlId) {
-		this.changeControlId = changeControlId;
-	}
 }

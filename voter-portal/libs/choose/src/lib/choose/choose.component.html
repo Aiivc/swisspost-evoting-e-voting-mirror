@@ -1,15 +1,17 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
-<div class="container">
+<div class="container position-relative">
 
-  <ngb-alert
-      *ngIf="ballotFormGroup?.invalid && chooseForm.submitted"
-      [dismissible]="true"
-      class="validation-error"
-  >
-    <p class="mb-0">{{ 'choose.main.valiation.top' | translate }}</p>
-  </ngb-alert>
+  <div class="sticky-top pt-1">
+    <div
+        *ngIf="ballotFormGroup?.invalid && chooseForm.submitted"
+        class="alert alert-warning"
+        role="alert"
+    >
+      <p class="mb-0">{{ 'choose.main.valiation.top' | translate }}</p>
+    </div>
+  </div>
 
   <h1 class="mt-5">{{ 'choose.main.title' | translate }}</h1>
   <p class="lead mt-2">

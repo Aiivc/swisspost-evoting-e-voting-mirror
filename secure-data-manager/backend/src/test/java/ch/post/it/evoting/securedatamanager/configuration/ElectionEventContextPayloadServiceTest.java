@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -18,7 +19,6 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -33,7 +33,6 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
@@ -41,17 +40,16 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
 @SecurityLevelTestingOnly
 @DisplayName("An ElectionEventContextPayloadService")
@@ -76,28 +74,38 @@ class ElectionEventContextPayloadServiceTest {
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
+		final VoteVerificationClient voteVerificationClient = mock(VoteVerificationClient.class);
+		final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 
-		electionEventContextPayloadService = new ElectionEventContextPayloadService(electionEventContextPayloadFileRepository);
+		electionEventContextPayloadService = new ElectionEventContextPayloadService(objectMapper, false,
+				voteVerificationClient, electionEventContextRepository, electionEventContextPayloadFileRepository);
 	}
 
 	private ElectionEventContextPayload validElectionEventContextPayload() {
+		final String electionEventAlias = ELECTION_EVENT_ID + "_alias";
+		final String electionEventDescription = ELECTION_EVENT_ID + "_description";
 		final List<VerificationCardSetContext> verificationCardSetContexts = new ArrayList<>();
 
 		IntStream.rangeClosed(1, 2).forEach((i) -> verificationCardSetContexts.add(generatedVerificationCardSetContext()));
 
 		final GqGroup gqGroup = SerializationUtils.getGqGroup();
 
-		final LocalDateTime startTime = LocalDateTime.now();
+		final LocalDateTime startTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 
-		final ElectionEventContext electionEventContext = new ElectionEventContext(ELECTION_EVENT_ID, verificationCardSetContexts, startTime, finishTime);
+		final ElectionEventContext electionEventContext = new ElectionEventContext(ELECTION_EVENT_ID, electionEventAlias, electionEventDescription,
+				verificationCardSetContexts, startTime, finishTime);
 
 		return new ElectionEventContextPayload(gqGroup, electionEventContext);
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(32);
+		final String verificationCardSetAlias = verificationCardSetId + "_alias";
+		final String verificationCardSetDescription = verificationCardSetId + "_description";
+		final String ballotBoxId = RANDOM.genRandomBase16String(32);
+		final LocalDateTime startTime = LocalDateTime.now();
+		final LocalDateTime finishTime = startTime.plusDays(5);
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
 		final int numberVotingCards = 10;
@@ -105,17 +113,11 @@ class ElectionEventContextPayloadServiceTest {
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 				SerializationUtils.getGqGroup(), 1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
 
-		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberVotingCards,
+		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime,
+				finishTime, testBallotBox, numberOfWriteInFields, numberVotingCards,
 				gracePeriod, primesMappingTable);
-	}
-
-	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {
-		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = SerializationUtils.getPublicKey();
-		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = SerializationUtils.getPublicKey();
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(2);
-		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
 	}
 
 	@Nested
@@ -137,8 +139,11 @@ class ElectionEventContextPayloadServiceTest {
 			pathResolver = new PathResolver(tempDir.toString());
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
 					objectMapper, pathResolver);
+			final VoteVerificationClient voteVerificationClient = mock(VoteVerificationClient.class);
+			final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 
-			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(electionEventContextPayloadFileRepositoryTemp);
+			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(objectMapper, false, voteVerificationClient,
+					electionEventContextRepository, electionEventContextPayloadFileRepositoryTemp);
 		}
 
 		@BeforeEach

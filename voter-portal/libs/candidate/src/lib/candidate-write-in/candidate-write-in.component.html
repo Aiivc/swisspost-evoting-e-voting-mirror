@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2022 Swiss Post Ltd.
+  ~ (c) Copyright 2023 Swiss Post Ltd.
   -->
 <input
   #writeIn="ngModel"
@@ -35,13 +35,13 @@
 
   <div
       *ngIf="writeInControl.errors?.incorrectFormat"
-      class="alert alert-warning mt-3 d-flex align-items-center gap-2"
+      class="alert alert-warning mt-3"
       id="writeIn--invalid-format"
   >
     <p class="mb-0">{{ 'listandcandidates.writein.invalidformat' | translate }}</p>
     <button
         (click)="showWriteInsFAQ()"
-        class="btn btn-link"
+        class="btn btn-link aligned-with-text"
         type="button"
     >
       <swp-icon name="question-circle"></swp-icon>

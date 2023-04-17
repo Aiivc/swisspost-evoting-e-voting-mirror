@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
  * Allows loading the encryption parameters associated to an election event.

@@ -27,7 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 class ControlComponenthlVCCPayloadTest {
 
@@ -38,6 +38,23 @@ class ControlComponenthlVCCPayloadTest {
 	private final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 	private final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 	private final String hashLongVoteCastCodeShare = random.genRandomBase64String(LENGTH);
+
+	@Test
+	void serialisationDeserialisationCycleWorks() throws IOException {
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final int nodeId = 1;
+		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
+		final GqElement gqElement = new GqGroupGenerator(encryptionGroup).genMember();
+		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, gqElement);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
+		final ControlComponenthlVCCPayload responsePayload = new ControlComponenthlVCCPayload(encryptionGroup,
+				nodeId, hashLongVoteCastCodeShare, confirmationKey, signature);
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final ControlComponenthlVCCPayload responsePayloadCycled = objectMapper.readValue(
+				objectMapper.writeValueAsBytes(responsePayload), ControlComponenthlVCCPayload.class);
+		assertEquals(responsePayload, responsePayloadCycled);
+
+	}
 
 	@Nested
 	@DisplayName("Check constructor validation")
@@ -100,23 +117,6 @@ class ControlComponenthlVCCPayloadTest {
 							() -> new ControlComponenthlVCCPayload(encryptionGroup, 5, hashLongVoteCastCodeShare, confirmationKey, signature))
 			);
 		}
-	}
-
-	@Test
-	void serialisationDeserialisationCycleWorks() throws IOException {
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final int nodeId = 1;
-		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-		final GqElement gqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, gqElement);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
-		final ControlComponenthlVCCPayload responsePayload = new ControlComponenthlVCCPayload(encryptionGroup,
-				nodeId, hashLongVoteCastCodeShare, confirmationKey, signature);
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final ControlComponenthlVCCPayload responsePayloadCycled = objectMapper.readValue(
-				objectMapper.writeValueAsBytes(responsePayload), ControlComponenthlVCCPayload.class);
-		assertEquals(responsePayload, responsePayloadCycled);
-
 	}
 
 }

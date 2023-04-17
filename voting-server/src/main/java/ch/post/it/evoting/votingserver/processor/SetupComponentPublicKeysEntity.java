@@ -19,28 +19,27 @@ import javax.persistence.Version;
 public class SetupComponentPublicKeysEntity {
 
 	@Id
-	private Long id;
+	private String electionEventId;
 
-	@OneToOne(fetch = FetchType.LAZY)
 	@MapsId
-	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "ELECTION_EVENT_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
+	private byte[] choiceReturnCodesEncryptionPublicKey;
+
 	private byte[] combinedControlComponentPublicKeys;
+
+	private byte[] electionPublicKey;
 
 	private byte[] electoralBoardPublicKey;
 
 	private byte[] electoralBoardSchnorrProofs;
 
-	private byte[] electionPublicKey;
-
-	private byte[] choiceReturnCodesEncryptionPublicKey;
-
 	@Version
 	private Integer changeControlId;
 
 	public SetupComponentPublicKeysEntity() {
-		// needed by the repository.
 	}
 
 	public SetupComponentPublicKeysEntity(final ElectionEventEntity electionEventEntity, final byte[] combinedControlComponentPublicKeys,
@@ -54,12 +53,24 @@ public class SetupComponentPublicKeysEntity {
 		this.choiceReturnCodesEncryptionPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 	}
 
+	public String getElectionEventId() {
+		return electionEventId;
+	}
+
 	public ElectionEventEntity getElectionEventEntity() {
 		return electionEventEntity;
 	}
 
+	public byte[] getChoiceReturnCodesEncryptionPublicKey() {
+		return choiceReturnCodesEncryptionPublicKey;
+	}
+
 	public byte[] getCombinedControlComponentPublicKeys() {
 		return combinedControlComponentPublicKeys;
+	}
+
+	public byte[] getElectionPublicKey() {
+		return electionPublicKey;
 	}
 
 	public byte[] getElectoralBoardPublicKey() {
@@ -68,18 +79,6 @@ public class SetupComponentPublicKeysEntity {
 
 	public byte[] getElectoralBoardSchnorrProofs() {
 		return electoralBoardSchnorrProofs;
-	}
-
-	public byte[] getElectionPublicKey() {
-		return electionPublicKey;
-	}
-
-	public byte[] getChoiceReturnCodesEncryptionPublicKey() {
-		return choiceReturnCodesEncryptionPublicKey;
-	}
-
-	public Integer getChangeControlId() {
-		return changeControlId;
 	}
 
 }

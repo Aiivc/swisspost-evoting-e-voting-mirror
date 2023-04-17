@@ -6,10 +6,16 @@
 	},
 	"electionEventContext": {
 		"electionEventId": "1821675c52bc996ffb4e80fa148928ff",
+		"electionEventAlias": "1821675c52bc996ffb4e80fa148928ff_alias",
+		"electionEventDescription": "1821675c52bc996ffb4e80fa148928ff_description",
 		"verificationCardSetContexts": [
 			{
 				"verificationCardSetId": "0e7b8bf2e03e07696c8d1a741866e7c8",
+				"verificationCardSetAlias": "0e7b8bf2e03e07696c8d1a741866e7c8_alias",
+				"verificationCardSetDescription": "0e7b8bf2e03e07696c8d1a741866e7c8_description",
 				"ballotBoxId": "75a3be6549588b8d739f709c7a4afb75",
+				"ballotBoxStartTime": "2022-04-01T14:40:44",
+				"ballotBoxFinishTime": "2022-04-07T16:33:58",
 				"testBallotBox": false,
 				"numberOfWriteInFields": 1,
 				"numberOfVotingCards": 1,

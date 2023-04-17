@@ -8,12 +8,17 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+
+import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -37,6 +42,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationService.class);
 
+	private final ExecutorService executorService;
 	private final BallotConfigService ballotConfigService;
 	private final GenVerDatService genVerDatService;
 	private final IdleStatusService idleStatusService;
@@ -48,6 +54,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	@Autowired
 	public VotingCardSetPrecomputationService(
+			final ExecutorService executorService,
 			final BallotConfigService ballotConfigService,
 			final GenVerDatService genVerDatService,
 			final IdleStatusService idleStatusService,
@@ -56,7 +63,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService) {
-
+		this.executorService = executorService;
 		this.ballotConfigService = ballotConfigService;
 		this.genVerDatService = genVerDatService;
 		this.idleStatusService = idleStatusService;
@@ -67,13 +74,58 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.votingCardSetPrecomputationPersistenceService = votingCardSetPrecomputationPersistenceService;
 	}
 
+	public void precomputeVotingCardSets(final String electionEventId, final String adminBoardId) {
+		validateUUID(electionEventId);
+		validateUUID(adminBoardId);
+
+		// Retrieve all voting card sets not yet pre-computed.
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
+
+		// If there are no voting card sets to pre-compute, do nothing.
+		if (votingCardSetIds.isEmpty()) {
+			LOGGER.info("No voting card sets to pre-compute. [electionEventId: {}}", electionEventId);
+			return;
+		}
+		LOGGER.info("Found voting card sets to pre-compute. [electionEventId: {}, amount: {}]", electionEventId, votingCardSetIds.size());
+
+		// Run the pre-computations asynchronously.
+		final List<CompletableFuture<Void>> precomputeFutures = votingCardSetIds.stream()
+				// Prepare the pre-computation tasks.
+				.map(votingCardSetId -> (Runnable) () -> {
+					try {
+						precomputeVotingCardSet(votingCardSetId, electionEventId, adminBoardId);
+					} catch (final InvalidStatusTransitionException e) {
+						throw new IllegalStateException(
+								String.format(
+										"Error trying to set voting card set status to precomputed. [electionEventId: %s, votingCardSetId: %s]",
+										electionEventId, votingCardSetId), e);
+					} catch (final PayloadStorageException | ResourceNotFoundException e) {
+						throw new IllegalStateException(
+								String.format("Failed to pre-compute voting card set. [electionEventId: %s, votingCardSetId: %s]",
+										electionEventId, votingCardSetId), e);
+					}
+				})
+				// Run the pre-computation tasks.
+				.map(preComputationTask -> CompletableFuture.runAsync(preComputationTask, executorService))
+				.toList();
+
+		// Create new CompletableFuture with all pre-computation futures and wait for all pre-computation tasks to complete, normally or exceptionally.
+		try {
+			CompletableFuture.allOf(precomputeFutures.toArray(new CompletableFuture[] {})).join();
+		} catch (final CompletionException e) {
+			// The CompletableFuture.allOf completes exceptionally if at least one precomputeFuture completes exceptionally.
+			throw new IllegalStateException(String.format("Some of the pre-computations failed. [electionEventId: %s]", electionEventId), e);
+		}
+	}
+
 	/**
 	 * Pre-compute a voting card set.
 	 *
 	 * @throws InvalidStatusTransitionException If the original status does not allow pre-computing
 	 * @throws PayloadStorageException          If an error occurs while storing the payload.
 	 */
-	public void precompute(final String votingCardSetId, final String electionEventId, final String adminBoardId)
+	@VisibleForTesting
+	void precomputeVotingCardSet(final String votingCardSetId, final String electionEventId, final String adminBoardId)
 			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException {
 
 		validateUUID(votingCardSetId);
@@ -83,21 +135,21 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			return;
 		}
 
-		// Construct the matching verification card set context.
-		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
-		final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
-
-		final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, ballotBoxId, votingCardSetId, verificationCardSetId,
-				adminBoardId);
-
 		try {
-			performPrecompute(precomputeContext);
+			// Construct the matching verification card set context.
+			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+			final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
+
+			final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, ballotBoxId, votingCardSetId,
+					verificationCardSetId, adminBoardId);
+
+			precomputeVerificationCardSet(precomputeContext);
 		} finally {
 			idleStatusService.freeIdLock(votingCardSetId);
 		}
 	}
 
-	private void performPrecompute(final VerificationCardSet precomputeContext)
+	private void precomputeVerificationCardSet(final VerificationCardSet precomputeContext)
 			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();

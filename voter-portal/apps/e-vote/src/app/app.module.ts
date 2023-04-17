@@ -1,38 +1,43 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {APP_INITIALIZER, NgModule} from '@angular/core';
-import {BrowserModule} from '@angular/platform-browser';
-import {SharedIconsModule} from '@swiss-post/shared/icons';
-import {SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n,} from '@swiss-post/shared/ui';
-import {AppRoutingModule} from './app-routing.module';
-
-import {AppComponent} from './app.component';
-import {StoreModule} from '@ngrx/store';
-import {EffectsModule} from '@ngrx/effects';
-import {StoreDevtoolsModule} from '@ngrx/store-devtools';
-import {environment} from '@swiss-post/backend';
-import {NgbCollapseModule,NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n} from '@ng-bootstrap/ng-bootstrap';
-import {HeaderComponent} from './header/header.component';
-import {HttpClient, HttpClientModule} from '@angular/common/http';
-import {metaReducers} from '@swiss-post/shared/state';
-import {registerLocaleData} from '@angular/common';
+import { registerLocaleData } from '@angular/common';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
 import localeDeCH from '@angular/common/locales/de-CH';
-import localeItCH from '@angular/common/locales/it-CH';
-import localeFrCH from '@angular/common/locales/fr-CH';
-import localeRm from '@angular/common/locales/rm';
 import localeEnGB from '@angular/common/locales/en-GB';
-import {TranslateLoader, TranslateModule} from '@ngx-translate/core';
-import {ConfigurationService} from '@swiss-post/shared/configuration';
-import {StepperComponent} from './stepper/stepper.component';
-import {TranslateHttpLoader} from '@ngx-translate/http-loader';
-import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
-import {LegalTermsModule} from "@swiss-post/legal-terms";
-import {StartVotingModule} from "@swiss-post/start-voting";
-import {ChooseModule} from "@swiss-post/choose";
-import {ReviewSendModule} from "@swiss-post/review-send";
-import {VerifyModule} from "@swiss-post/verify";
-import {ConfirmModule} from "@swiss-post/confirm";
+import localeFrCH from '@angular/common/locales/fr-CH';
+import localeItCH from '@angular/common/locales/it-CH';
+import localeRm from '@angular/common/locales/rm';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import {
+  NgbCollapseModule,
+  NgbDateAdapter,
+  NgbDateParserFormatter,
+  NgbDatepickerI18n,
+} from '@ng-bootstrap/ng-bootstrap';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { environment } from '@swiss-post/backend';
+import { ChooseModule } from '@swiss-post/choose';
+import { ConfirmModule } from '@swiss-post/confirm';
+import { LegalTermsModule } from '@swiss-post/legal-terms';
+import { ReviewSendModule } from '@swiss-post/review-send';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { SharedIconsModule } from '@swiss-post/shared/icons';
+import { metaReducers } from '@swiss-post/shared/state';
+import { SharedUiModule, SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n } from '@swiss-post/shared/ui';
+import { StartVotingModule } from '@swiss-post/start-voting';
+import { VerifyModule } from '@swiss-post/verify';
+import { AppRoutingModule } from './app-routing.module';
+
+import { AppComponent } from './app.component';
+import { HeaderComponent } from './header/header.component';
+import { PageNotFoundComponent } from './page-not-found/page-not-found.component';
+import { StepperComponent } from './stepper/stepper.component';
 
 registerLocaleData(localeDeCH, 'de');
 registerLocaleData(localeItCH, 'it');
@@ -75,9 +80,10 @@ export function HttpLoaderFactory(http: HttpClient) {
       loader: {
         provide: TranslateLoader,
         useFactory: HttpLoaderFactory,
-        deps: [HttpClient],
+        deps: [ HttpClient ],
       },
     }),
+    SharedUiModule,
     SharedIconsModule,
     LegalTermsModule,
     StartVotingModule,
@@ -85,15 +91,13 @@ export function HttpLoaderFactory(http: HttpClient) {
     ReviewSendModule,
     VerifyModule,
     ConfirmModule,
-    NgbCollapseModule
+    NgbCollapseModule,
   ],
   providers: [
     // Dynamic environment configurations
     {
       provide: APP_INITIALIZER,
-      useFactory: (configService: ConfigurationService) => () =>
-        configService.configuration$ // Ensure that configurations were initialized.
-          .toPromise(),
+      useFactory: (configService: ConfigurationService) => () => configService.fetchPortalConfiguration(),
       deps: [ConfigurationService],
       multi: true,
     },

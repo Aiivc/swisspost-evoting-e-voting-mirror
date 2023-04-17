@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -7,7 +7,7 @@ import {By} from '@angular/platform-browser';
 import {provideMockStore} from '@ngrx/store/testing';
 import {MockContest, MockContestUserData, MockQuestions} from '@swiss-post/shared/testing';
 import {ContestAccordionComponent} from '@swiss-post/shared/ui';
-import {IContestAndContestUserData, IContestUserData, IQuestion, TemplateType} from '@swiss-post/types';
+import {ContestAndContestUserData, ContestUserData, Question, TemplateType} from '@swiss-post/types';
 import {MockComponent} from 'ng-mocks';
 import {ReviewCandidateListComponent} from '../review-candidate-list/review-candidate-list.component';
 import {ReviewQuestionsComponent} from '../review-questions/review-questions.component';
@@ -19,8 +19,8 @@ describe('ContestReviewContainerComponent', () => {
   let fixture: ComponentFixture<ReviewContestContainerComponent>;
   let accordionComponent: DebugElement;
   let questionListComponent: DebugElement;
-  let questions: IQuestion[];
-  let contestAndValues: IContestAndContestUserData;
+  let questions: Question[];
+  let contestAndValues: ContestAndContestUserData;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -50,7 +50,7 @@ describe('ContestReviewContainerComponent', () => {
     questionListComponent = fixture.debugElement.query(By.css('swp-review-questions'));
   });
 
-  function setContestUserData(newContesUserData: IContestUserData) {
+  function setContestUserData(newContesUserData: ContestUserData) {
     component.contestAndValues = {...contestAndValues, contestUserData: newContesUserData};
     fixture.detectChanges();
   }
@@ -75,7 +75,7 @@ describe('ContestReviewContainerComponent', () => {
   });
 
   it('should not show the question list component if the provided contest has candidate choices', () => {
-    contestAndValues.contest.template = TemplateType.LISTS_AND_CANDIDATES;
+    contestAndValues.contest.template = TemplateType.ListsAndCandidates;
 
     fixture.detectChanges();
 

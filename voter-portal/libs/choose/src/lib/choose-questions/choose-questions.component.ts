@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
 import {FormArray, FormGroup} from '@angular/forms';
-import {IContest} from '@swiss-post/types';
+import {Contest} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-choose-questions',
@@ -11,7 +11,7 @@ import {IContest} from '@swiss-post/types';
   styleUrls: ['./choose-questions.component.scss'],
 })
 export class ChooseQuestionsComponent {
-  @Input() contest: IContest | undefined;
+  @Input() contest: Contest | undefined;
   @Input() contestFormGroup: FormGroup | undefined;
 
   getQuestionFormGroup(questionIndex: number): FormGroup | undefined {

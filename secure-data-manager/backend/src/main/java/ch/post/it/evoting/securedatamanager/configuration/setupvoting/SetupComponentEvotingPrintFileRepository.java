@@ -20,7 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableSetupComponentEvotingPrintFactory;
@@ -44,8 +44,8 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 	}
 
 	/**
-	 * Saves the given voting card list in the {@value ch.post.it.evoting.securedatamanager.commons.Constants#SETUP_COMPONENT_EVOTING_PRINT_XML} file while validating it against the related
-	 * {@value XsdConstants#SETUP_COMPONENT_EVOTING_PRINT_XSD}.
+	 * Saves the given voting card list in the {@value ch.post.it.evoting.securedatamanager.commons.Constants#SETUP_COMPONENT_EVOTING_PRINT_XML} file
+	 * while validating it against the related {@value XsdConstants#SETUP_COMPONENT_EVOTING_PRINT_XSD}.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @param votingCardList  the voting card list. Must be non-null.

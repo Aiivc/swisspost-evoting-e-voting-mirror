@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-import {ICandidateList, ICandidateListDetails} from '@swiss-post/types';
+import {CandidateList, CandidateListDetails} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-list-details',
@@ -10,7 +10,7 @@ import {ICandidateList, ICandidateListDetails} from '@swiss-post/types';
   styleUrls: ['./list-details.component.scss'],
 })
 export class ListDetailsComponent implements OnChanges {
-  @Input() list: ICandidateList | null | undefined;
+  @Input() list: CandidateList | null | undefined;
   @Input() listPlaceholder: string | null | undefined;
   @Input() headingLevel: number | null | undefined;
   @Input() headingDisplayLevel: number | null | undefined;
@@ -28,8 +28,8 @@ export class ListDetailsComponent implements OnChanges {
     this.listDetails = newList ? this.getListDetails(newList) : [];
   }
 
-  private getListDetails(list: ICandidateList): string[] {
-    const listDetailKeys: (keyof ICandidateListDetails)[] = [
+  private getListDetails(list: CandidateList): string[] {
+    const listDetailKeys: (keyof CandidateListDetails)[] = [
       "listType_apparentment",
       "listType_sousApparentment",
       "listType_attribute2",

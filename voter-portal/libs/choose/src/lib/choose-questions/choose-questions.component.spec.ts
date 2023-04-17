@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -13,7 +13,7 @@ import {
   RandomInt,
   RandomItem
 } from '@swiss-post/shared/testing';
-import {IOption, IQuestion} from '@swiss-post/types';
+import {Option, Question} from '@swiss-post/types';
 import {MockComponent} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
@@ -23,7 +23,7 @@ describe('QuestionListComponent', () => {
   let component: ChooseQuestionsComponent;
   let fixture: ComponentFixture<ChooseQuestionsComponent>;
   let questionsComponent: DebugElement;
-  let questions: IQuestion[];
+  let questions: Question[];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -65,11 +65,11 @@ describe('QuestionListComponent', () => {
     });
   }
 
-  function getOptionInput(option: IOption): DebugElement {
+  function getOptionInput(option: Option): DebugElement {
     return questionsComponent.query(By.css(`#option-${option.id}`));
   }
 
-  function getClearButton(question: IQuestion): HTMLButtonElement | undefined {
+  function getClearButton(question: Question): HTMLButtonElement | undefined {
     return questionsComponent.query(By.css(`#btn_clear_${question.id}`))?.nativeElement;
   }
 
@@ -78,7 +78,7 @@ describe('QuestionListComponent', () => {
   });
 
   describe('question with no option chosen', () => {
-    let questionWithoutAnswer: IQuestion;
+    let questionWithoutAnswer: Question;
 
     beforeEach(() => {
       const randomQuestionIndex = RandomInt(questions.length);
@@ -134,7 +134,7 @@ describe('QuestionListComponent', () => {
 
 
   describe('question with option already chosen', () => {
-    let questionWithAnswer: IQuestion;
+    let questionWithAnswer: Question;
     let answer: string;
 
     beforeEach(() => {

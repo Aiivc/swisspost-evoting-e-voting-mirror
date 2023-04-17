@@ -1,38 +1,72 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Directive, Input, TemplateRef, ViewContainerRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { merge } from 'rxjs';
+import { filter, take, tap } from 'rxjs/operators';
+
+function translationExists(translationObject: object): boolean {
+  return Object.entries(translationObject).every(([ translationKey, translation ]) => {
+    return !!translation && translation !== translationKey;
+  });
+}
 
 @Directive({
-  selector: '[swpParagraphs]'
+  selector: '[swpParagraphs]',
 })
 export class ParagraphsDirective {
+  translationKey: string | undefined;
+
   constructor(
-      private readonly templateRef: TemplateRef<{ paragraphKey: string }>,
-      private readonly viewContainer: ViewContainerRef,
-      private readonly translateService: TranslateService,
-  ) {}
+    private readonly templateRef: TemplateRef<{ paragraphKey: string }>,
+    private readonly viewContainer: ViewContainerRef,
+    private readonly translate: TranslateService,
+  ) {
+  }
 
   @Input() set swpParagraphs(translationKey: string | undefined) {
     if (!translationKey) {
       return;
     }
 
-    if (this.translationExists(translationKey)) {
-      this.viewContainer.createEmbeddedView(this.templateRef, { paragraphKey: translationKey });
-    } else {
-      let paragraphKey: string;
-      let position = 1;
-      while ((paragraphKey = `${translationKey}.p${position}`) && this.translationExists(paragraphKey)) {
-        this.viewContainer.createEmbeddedView(this.templateRef, { paragraphKey });
-        position++;
-      }
+    this.translationKey = translationKey;
+
+    const singleParagraph$ = this.translate.get([ translationKey ]).pipe(
+      filter(translationExists),
+      tap(() => this.showSingleParagraph()),
+    );
+
+    const multipleParagraphs$ = this.translate.get([ `${translationKey}.p1` ]).pipe(
+      filter(translationExists),
+      tap(() => this.showMultipleParagraphs()),
+    );
+
+    merge(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
+  }
+
+  private showSingleParagraph(): void {
+    this.viewContainer.createEmbeddedView(this.templateRef, { paragraphKey: this.translationKey });
+  }
+
+  private showMultipleParagraphs(): void {
+    let position = 1;
+    let paragraphKey = this.getParagraphKey(position);
+
+    while (paragraphKey && this.translationExistsForKey(paragraphKey)) {
+      this.viewContainer.createEmbeddedView(this.templateRef, { paragraphKey });
+
+      position++;
+      paragraphKey = this.getParagraphKey(position);
     }
   }
 
-  private translationExists(key: string): boolean {
-    const translation = this.translateService.instant(key);
-    return translation && translation !== key;
+  private translationExistsForKey(key: string): boolean {
+    const translation = this.translate.instant([ key ]);
+    return translationExists(translation);
+  }
+
+  private getParagraphKey(position: number): string {
+    return `${this.translationKey}.p${position}`;
   }
 }

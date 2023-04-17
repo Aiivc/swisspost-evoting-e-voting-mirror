@@ -48,8 +48,8 @@ public class VoterReturnCodesPayloadService {
 		validateUUID(votingCardSetId);
 
 		voterReturnCodesPayloadFileRepository.save(payload, votingCardSetId);
-		LOGGER.info("Voter return codes payload successfully saved. [electionEventId: {}, votingCardSetId: {}]", payload.electionEventId(),
-				votingCardSetId);
+		final String electionEventId = payload.electionEventId();
+		LOGGER.info("Voter return codes payload successfully saved. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 	}
 
 	/**

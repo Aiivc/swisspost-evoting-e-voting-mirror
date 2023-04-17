@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {TestBed} from '@angular/core/testing';
-import {RouterTestingModule} from '@angular/router/testing';
-import {getConfig, getIsAuthenticated} from '@swiss-post/shared/state';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {BackendGuard} from './backend.guard';
-import {take} from 'rxjs/operators';
+import { TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { getConfig, getIsAuthenticated } from '@swiss-post/shared/state';
+import { take } from 'rxjs/operators';
+import { BackendGuard } from './backend.guard';
 
 describe('BackendGuard', () => {
   let guard: BackendGuard;
@@ -14,8 +14,8 @@ describe('BackendGuard', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      providers: [provideMockStore({})],
+      imports: [ RouterTestingModule ],
+      providers: [ provideMockStore({}) ],
     });
     guard = TestBed.inject(BackendGuard);
     store = TestBed.inject(MockStore);
@@ -40,8 +40,6 @@ describe('BackendGuard', () => {
     store.overrideSelector(getConfig, {
       electionEventId: '123',
       lang: '',
-      platformRootCA: '',
-      tenantId: '',
       lib: '',
     });
 

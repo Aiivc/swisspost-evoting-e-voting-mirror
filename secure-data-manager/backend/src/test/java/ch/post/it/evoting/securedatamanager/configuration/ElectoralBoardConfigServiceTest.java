@@ -27,7 +27,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 @ExtendWith(MockitoExtension.class)
@@ -54,7 +54,7 @@ class ElectoralBoardConfigServiceTest {
 			"}";
 
 	private static final BoardPasswordHashService boardPasswordHashServiceMock = mock(BoardPasswordHashService.class);
-	private static final ElectoralAuthorityRepository electoralAuthorityRepositoryMock = mock(ElectoralAuthorityRepository.class);
+	private static final ElectoralBoardRepository ELECTORAL_BOARD_REPOSITORY_MOCK = mock(ElectoralBoardRepository.class);
 	private static final ConfigurationEntityStatusService statusService = mock(ConfigurationEntityStatusService.class);
 	private static final ElectoralBoardConstitutionService constituteService = mock(ElectoralBoardConstitutionService.class);
 
@@ -76,42 +76,42 @@ class ElectoralBoardConfigServiceTest {
 
 		electoralBoardConfigService = new ElectoralBoardConfigService(
 				boardPasswordHashServiceMock,
-				electoralAuthorityRepositoryMock,
+				ELECTORAL_BOARD_REPOSITORY_MOCK,
 				statusService,
 				constituteService);
 	}
 
 	@Test
 	void notSignAnElectoralBoardWithoutStatus() throws ResourceNotFoundException {
-		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(ELECTORAL_BOARD_JSON_WITHOUT_STATUS);
+		when(ELECTORAL_BOARD_REPOSITORY_MOCK.find(anyString())).thenReturn(ELECTORAL_BOARD_JSON_WITHOUT_STATUS);
 
 		assertFalse(electoralBoardConfigService.sign(ELECTION_EVENT_ID, ELECTORAL_BOARD_ID));
 	}
 
 	@Test
 	void signHappyPath() throws ResourceNotFoundException {
-		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(electoralBoardReadyJson.toString());
+		when(ELECTORAL_BOARD_REPOSITORY_MOCK.find(anyString())).thenReturn(electoralBoardReadyJson.toString());
 
 		assertTrue(electoralBoardConfigService.sign(ELECTION_EVENT_ID, ELECTORAL_BOARD_ID));
 	}
 
 	@Test
 	void constituteHappyPath() {
-		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(electoralBoardLockedJson.toString());
+		when(ELECTORAL_BOARD_REPOSITORY_MOCK.find(anyString())).thenReturn(electoralBoardLockedJson.toString());
 
 		assertTrue(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_BOARD_ID, ELECTORAL_BOARD_PASSWORDS));
 	}
 
 	@Test
 	void constituteElectoralBoardReady() {
-		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(electoralBoardReadyJson.toString());
+		when(ELECTORAL_BOARD_REPOSITORY_MOCK.find(anyString())).thenReturn(electoralBoardReadyJson.toString());
 
 		assertFalse(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_BOARD_ID, ELECTORAL_BOARD_PASSWORDS));
 	}
 
 	@Test
 	void constituteElectoralBoardNotfound() {
-		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(null);
+		when(ELECTORAL_BOARD_REPOSITORY_MOCK.find(anyString())).thenReturn(null);
 
 		assertFalse(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_BOARD_ID, ELECTORAL_BOARD_PASSWORDS));
 	}

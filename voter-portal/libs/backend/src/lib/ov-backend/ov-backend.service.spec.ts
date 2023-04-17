@@ -1,308 +1,170 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import {
-  BackendError,
-  BallotResponseStatus,
-  ErrorMessage,
-  IBackendConfig,
-  IBallot,
-  IBallotResponse,
-  IBallotUserData,
-  IConfirmVote,
-  IOvApi,
-} from '@swiss-post/types';
+import { TestBed } from '@angular/core/testing';
+import { BackendConfig, BackendError, Ballot, BallotUserData, OvApi, Voter } from '@swiss-post/types';
 import { MockProvider } from 'ng-mocks';
-import { TranslateTestingModule } from 'ngx-translate-testing';
-import { of } from 'rxjs';
 import { RepresentationBuilderService } from '../representation-builder/representation-builder.service';
 import { OvBackendService } from './ov-backend.service';
 
-class MockOvApi implements IOvApi {
-  requestChoiceCodes = jest.fn().mockImplementation(() => of(['choice-code-1']).toPromise());
-  requestVoteCastCode = jest.fn().mockImplementation(() => of({voteCastCode: 'voteCastCode'}).toPromise());
-  confirmVote = jest.fn().mockImplementation(() => of({voteCastCode: 'voteCastCode'}).toPromise());
-  init = jest.fn().mockImplementation(() => of().toPromise());
-  translateBallot = jest.fn();
-  parseBallot = jest.fn().mockImplementation((ballot) => ballot);
-  requestBallot = jest.fn().mockImplementation(() => of({}).toPromise());
-  authenticate = jest.fn().mockImplementation(() => of('start-voting-key').toPromise());
-  sendVote = jest.fn().mockImplementation(() => of(['choice-code-1']).toPromise());
+class MockOvApi implements OvApi {
+  init = jest.fn().mockReturnValue(Promise.resolve());
   terminate = jest.fn();
+  translateBallot = jest.fn();
+  authenticateVoter = jest.fn().mockReturnValue(Promise.resolve({}));
+  sendVote = jest.fn().mockReturnValue(Promise.resolve([]));
+  confirmVote = jest.fn().mockReturnValue(Promise.resolve(''));
+}
+
+class MockRepresentationBuilderService extends RepresentationBuilderService {
+  getPrimesAndWriteIns = jest.fn().mockReturnValue(Promise.resolve());
 }
 
 describe('BackendService', () => {
-  let service: OvBackendService;
+  let backendService: OvBackendService;
+  let representationBuilder: MockRepresentationBuilderService;
   let mockOvApi: MockOvApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        TranslateTestingModule.withTranslations({}),
-      ],
       providers: [
         OvBackendService,
-        MockProvider(RepresentationBuilderService, {
-          getPrimesAndWriteIns: () => {
-            return {
-              primes: [],
-              writeIns: [],
-            };
-          },
-        }),
+        MockProvider(RepresentationBuilderService, new MockRepresentationBuilderService()),
       ],
     });
-    service = TestBed.inject(OvBackendService);
+
+    backendService = TestBed.inject(OvBackendService);
+    representationBuilder = TestBed.inject(RepresentationBuilderService) as MockRepresentationBuilderService;
 
     mockOvApi = new MockOvApi();
-    type OvApiInit = { OvApi: (config: IBackendConfig) => IOvApi };
-    (global as unknown as OvApiInit).OvApi = () => mockOvApi;
-
-    service['_ovApi'] = mockOvApi;
-    service.ballot = {} as IBallot;
+    Object.assign(global, { OvApi: () => mockOvApi });
+    Object.assign(window, { ovApi: mockOvApi });
   });
 
-  describe('authenticate', () => {
-    it(
-      'should authenticate',
-      waitForAsync(async () => {
-        const startVotingKey = await service.authenticate(
-          {dobOrYob: '', initializationCode: ''},
-          {
-            electionEventId: 'electionEventId',
-            lang: 'de',
-            lib: 'lib',
-            platformRootCA: 'platformRootCA',
-            tenantId: 'tenantId',
-          }
-        );
-        expect(startVotingKey).toBeTruthy();
-        expect(mockOvApi.authenticate).toHaveBeenCalled();
-      })
-    );
+  function throwError() {
+    throw new Error();
+  }
 
-    it(
-      'should not authenticate with backend exception',
-      waitForAsync(async () => {
-        mockOvApi.authenticate.mockImplementationOnce(() => {
-          throw 0;
-        });
+  describe('authenticateVoter', () => {
+    beforeEach(() => {
+      // remove the OvApi from the window since authenticateVoter initializes it
+      Object.assign(window, { ovApi: null });
+    });
 
-        expect.assertions(1);
-        try {
-          await service.authenticate(
-            {dobOrYob: '', initializationCode: ''},
-            {
-              electionEventId: 'electionEventId',
-              lang: 'de',
-              lib: 'lib',
-              platformRootCA: 'platformRootCA',
-              tenantId: 'tenantId',
-            }
-          );
-        } catch (e) {
-          expect(e).toBeInstanceOf(BackendError);
-        }
-      })
-    );
+    it('should initialize the OvApi', async () => {
+      await backendService.authenticateVoter({} as Voter, {} as BackendConfig);
+    });
+
+    it('should terminate the current OvApi and start a new one if an instance is already running', async () => {
+      Object.assign(window, { ovApi: mockOvApi });
+
+      await backendService.authenticateVoter({} as Voter, {} as BackendConfig);
+    });
+
+    it('should return the authentication response fetched from the OvApi', async () => {
+      const mockOvApiResponse = { mockAuthenticateVoterResponse: 'mockAuthenticateVoterResponse' };
+
+      mockOvApi.authenticateVoter.mockReturnValueOnce(mockOvApiResponse);
+      const authenticateVoterResponse = await backendService.authenticateVoter({} as Voter, {} as BackendConfig);
+
+      expect(authenticateVoterResponse).toBe(mockOvApiResponse);
+    });
+
+    it('should throw a backend error if the OvApi throws an error', async () => {
+      mockOvApi.authenticateVoter.mockImplementationOnce(throwError);
+
+      await expect(
+        backendService.authenticateVoter({} as Voter, {} as BackendConfig),
+      ).rejects.toBeInstanceOf(BackendError);
+    });
+
+    it('should remove the "parent" properties from the ballot if there is one in the OvApi response', async () => {
+      const mockBallot = {
+        parent: 'should be removed',
+        otherProperty: 'should not be removed',
+      };
+
+      mockOvApi.authenticateVoter.mockReturnValueOnce({ ballot: mockBallot });
+      const response = await backendService.authenticateVoter({} as Voter, {} as BackendConfig);
+
+      const { parent, ...expectedBallot } = mockBallot;
+      expect(response).toEqual({ ballot: expectedBallot });
+    });
   });
 
-  describe('request ballot', () => {
-    it(
-      'should request ballot',
-      waitForAsync(async () => {
-        const ballot = await service.requestBallot('startVotingKey');
-        expect(ballot).toBeTruthy();
+  describe('translateBallot', () => {
+    it('should return the translated ballot in the correct Swiss language', async () => {
+      const mockLanguage = 'mockLanguage';
+      const mockBallot = { id: 'mockBallot' };
+      const mockTranslate = (ballot: Record<string, string>, swissLanguage: string) => {
+        ballot.translatedInto = swissLanguage;
+      };
 
-        expect(mockOvApi.requestBallot).toBeCalled();
-        expect(mockOvApi.parseBallot).toBeCalled();
-        expect(mockOvApi.translateBallot).toBeCalled();
-      })
-    );
+      mockOvApi.translateBallot.mockImplementationOnce(mockTranslate);
+      const response = await backendService.translateBallot(mockBallot as Ballot, mockLanguage);
 
-    it(
-      'should throw error with message INACTIVE_KEY for BLOCKED ballot',
-      waitForAsync(async () => {
-        mockOvApi.requestBallot.mockImplementationOnce(() => {
-          return of({status: BallotResponseStatus.BLOCKED}).toPromise();
-        });
+      expect(response).toEqual({ ...mockBallot, translatedInto: `${mockLanguage}-CH` });
+    });
 
-        expect.assertions(2);
-        try {
-          await service.requestBallot('startVotingKey');
-        } catch (e) {
-          expect(e).toBeInstanceOf(BackendError);
-          expect((e as BackendError).validationErrorMsg).toBe(
-            ErrorMessage.INACTIVE_KEY
-          );
-        }
-      })
-    );
+    it('should throw a backend error if the OvApi throws an error', async () => {
+      mockOvApi.translateBallot.mockImplementationOnce(throwError);
 
-    it(
-      'should throw a backend error in case there is an error in ovApi',
-      waitForAsync(async () => {
-        mockOvApi.requestBallot.mockImplementationOnce(() => {
-          throw new Error();
-        });
+      await expect(backendService.translateBallot({} as Ballot, '')).rejects.toBeInstanceOf(BackendError);
+    });
 
-        expect.assertions(1);
-        try {
-          await service.requestBallot('startVotingKey');
-        } catch (e) {
-          expect(e).toBeInstanceOf(BackendError);
-        }
-      })
-    );
-  });
+    it('should properly translate an immutable ballot', async () => {
+      const mockBallot = { id: 'mockImmutableBallot' };
+      Object.freeze(mockBallot);
 
-  describe('translate', () => {
-    it(
-      'should translate ballot',
-      waitForAsync(async () => {
-        await service.translateBallot({} as IBallotResponse, 'fr');
-        expect(mockOvApi.translateBallot).toHaveBeenCalled();
-      })
-    );
+      mockOvApi.translateBallot.mockImplementationOnce((ballot: Record<string, string>) => {
+        ballot.mockTranslation = 'mockTranslation';
+      });
 
-    it(
-      'should not translate ballot if ballot is not available',
-      waitForAsync(async () => {
-        service.ballot = null;
-        await service.translateBallot({} as IBallotResponse, 'fr');
-        expect(mockOvApi.translateBallot).not.toBeCalled();
-      })
-    );
+      await expect(() => backendService.translateBallot(mockBallot as Ballot, '')).not.toThrow();
+    });
   });
 
   describe('sendVote', () => {
-    it(
-      'should send vote',
-      waitForAsync(async () => {
-        const sendVoteResponse = await service.sendVote(
-          {
-            ballot: {
-              correctnessIds: {},
-            } as IBallot,
-          } as IBallotResponse,
-          {} as IBallotUserData
-        );
-        expect(sendVoteResponse).toBeTruthy();
-        expect(mockOvApi.sendVote).toBeCalled();
-      })
-    );
+    it('should return the choice return codes fetched from the OvApi', async () => {
+      const mockChoiceReturnCodes = [ 'mockChoiceReturnCode' ];
 
-    it(
-      'should throw error for incorrect data on send vote',
-      waitForAsync(async () => {
-        mockOvApi.sendVote.mockImplementationOnce(() => {
-          throw 0;
-        });
+      mockOvApi.sendVote.mockReturnValueOnce({ choiceReturnCodes: mockChoiceReturnCodes });
+      const sendVoteResponse = await backendService.sendVote({} as Ballot, {} as BallotUserData);
 
-        try {
-          await service.sendVote(
-            {
-              ballot: {
-                correctnessIds: {},
-              } as IBallot,
-            } as IBallotResponse,
-            {} as IBallotUserData
-          );
-        } catch (e) {
-          expect(e).toBeInstanceOf(BackendError);
-        }
-      })
-    );
+      expect(sendVoteResponse).toBe(mockChoiceReturnCodes);
+    });
+
+    it('should throw a backend error if the OvApi throws an error', async () => {
+      mockOvApi.sendVote.mockImplementationOnce(throwError);
+
+      await expect(backendService.sendVote({} as Ballot, {} as BallotUserData)).rejects.toBeInstanceOf(BackendError);
+    });
+
+    it('should call the OvApi with the primes and write-ins returned from the representation builder', async () => {
+      const mockPrimes = [ 'mockPrime' ];
+      const mockWriteIns = [ 'mockWriteIn' ];
+
+      representationBuilder.getPrimesAndWriteIns.mockReturnValueOnce({ primes: mockPrimes, writeIns: mockWriteIns });
+      await backendService.sendVote({} as Ballot, {} as BallotUserData);
+
+      expect(mockOvApi.sendVote).toHaveBeenCalledWith(mockPrimes, mockWriteIns);
+    });
   });
 
-  describe('confirm vote', () => {
-    it(
-      'should confirm vote',
-      waitForAsync(async () => {
-        const confirmVoteResponse = await service.confirmVote(
-          {} as IConfirmVote
-        );
-        expect(confirmVoteResponse).toBeTruthy();
-        expect(mockOvApi.confirmVote).toBeCalled();
-      })
-    );
+  describe('confirmVote', () => {
+    it('should return the vote cast code fetched from the OvApi', async () => {
+      const mockVoteCastReturnCode = 'mockVoteCastReturnCode';
 
-    it(
-      'should throw error for incorrect data on confirm vote',
-      waitForAsync(async () => {
-        mockOvApi.confirmVote.mockImplementationOnce(() => {
-          throw 0;
-        });
+      mockOvApi.confirmVote.mockReturnValueOnce({ voteCastReturnCode: mockVoteCastReturnCode });
+      const confirmVoteResponse = await backendService.confirmVote('');
 
-        try {
-          await service.confirmVote({} as IConfirmVote);
-        } catch (e) {
-          expect(e).toBeInstanceOf(BackendError);
-        }
-      })
-    );
-  });
+      expect(confirmVoteResponse).toBe(mockVoteCastReturnCode);
+    });
 
-  describe('request choice-codes', () => {
-    it(
-      'should request choice-codes',
-      waitForAsync(async () => {
-        const spyRequestChoiceCodes = jest.spyOn(
-          mockOvApi,
-          'requestChoiceCodes'
-        );
-        const sentVoteResponse = await service.requestChoiceCodes();
-        expect(sentVoteResponse).toBeTruthy();
-        expect(spyRequestChoiceCodes).toBeCalled();
-      })
-    );
+    it('should throw a backend error if the OvApi throws an error', async () => {
+      mockOvApi.confirmVote.mockImplementationOnce(throwError);
 
-    it(
-      'should throw backend-error in case of error while requesting choice-codes',
-      waitForAsync(async () => {
-        mockOvApi.requestChoiceCodes.mockImplementationOnce(() => {
-          throw new Error();
-        });
-
-        try {
-          await service.requestChoiceCodes();
-        } catch (e) {
-          expect(e).toBeInstanceOf(BackendError);
-        }
-      })
-    );
-  });
-
-  describe('request vote-cast-code', () => {
-    it(
-      'should request vote-cast-code',
-      waitForAsync(async () => {
-        const spyRequestVoteCastCode = jest.spyOn(
-          mockOvApi,
-          'requestVoteCastCode'
-        );
-        const confirmVoteResponse = await service.requestVoteCastCode();
-        expect(confirmVoteResponse).toBeTruthy();
-        expect(spyRequestVoteCastCode).toBeCalled();
-      })
-    );
-
-    it(
-      'should throw backend-error in case of error while requesting choice-codes',
-      waitForAsync(async () => {
-        mockOvApi.requestVoteCastCode.mockImplementationOnce(() => {
-          throw new Error();
-        });
-
-        try {
-          await service.requestVoteCastCode();
-        } catch (e) {
-          expect(e).toBeInstanceOf(BackendError);
-        }
-      })
-    );
+      await expect(backendService.confirmVote('')).rejects.toBeInstanceOf(BackendError);
+    });
   });
 });

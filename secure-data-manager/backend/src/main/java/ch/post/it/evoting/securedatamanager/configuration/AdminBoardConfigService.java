@@ -33,7 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.AdminBoardHashesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.AdminBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.BoardPasswordValidation;
@@ -42,7 +42,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationboard.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 @Service
@@ -55,7 +55,7 @@ public class AdminBoardConfigService {
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 	private final AdminBoardHashesPayloadService adminBoardHashesPayloadService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final AdministrationAuthorityRepository administrationAuthorityRepository;
+	private final AdministrationBoardRepository administrationBoardRepository;
 
 	public AdminBoardConfigService(
 			final BoardPasswordHashService boardPasswordHashService,
@@ -63,12 +63,12 @@ public class AdminBoardConfigService {
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig,
 			final AdminBoardHashesPayloadService adminBoardHashesPayloadService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final AdministrationAuthorityRepository administrationAuthorityRepository) {
+			final AdministrationBoardRepository administrationBoardRepository) {
 		this.boardPasswordHashService = boardPasswordHashService;
 		this.signatureKeystoreServiceSdmConfig = signatureKeystoreServiceSdmConfig;
 		this.adminBoardHashesPayloadService = adminBoardHashesPayloadService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.administrationAuthorityRepository = administrationAuthorityRepository;
+		this.administrationBoardRepository = administrationBoardRepository;
 	}
 
 	/**
@@ -88,8 +88,8 @@ public class AdminBoardConfigService {
 
 		checkNotNull(adminBoardPasswords);
 		adminBoardPasswords.forEach(BoardPasswordValidation::validate);
-		final JsonObject administrationAuthority = getAdminBoardJsonObject(adminBoardId);
-		final JsonArray administrationBoardMembers = administrationAuthority.getJsonArray(JsonConstants.ADMINISTRATION_BOARD);
+		final JsonObject administrationBoard = getAdminBoardJsonObject(adminBoardId);
+		final JsonArray administrationBoardMembers = administrationBoard.getJsonArray(JsonConstants.BOARD_MEMBERS);
 		checkArgument(adminBoardPasswords.size() == administrationBoardMembers.size());
 
 		final List<byte[]> hashPasswords = boardPasswordHashService.hashPasswords(adminBoardPasswords);
@@ -97,12 +97,12 @@ public class AdminBoardConfigService {
 		// Wipe the passwords after usage
 		adminBoardPasswords.forEach(pw -> Arrays.fill(pw, '\u0000'));
 
-		final int minimumThreshold = Integer.parseInt(administrationAuthority.getString(JsonConstants.MINIMUM_THRESHOLD));
+		final int minimumThreshold = Integer.parseInt(administrationBoard.getString(JsonConstants.MINIMUM_THRESHOLD));
 		final AdminBoardHashesPayload adminBoardHashesPayload = createAdminBoardHashesPayload(adminBoardId, hashPasswords, minimumThreshold);
 
 		adminBoardHashesPayloadService.save(adminBoardHashesPayload);
 
-		configurationEntityStatusService.updateWithSynchronizedStatus(Status.CONSTITUTED.name(), adminBoardId, administrationAuthorityRepository,
+		configurationEntityStatusService.updateWithSynchronizedStatus(Status.CONSTITUTED.name(), adminBoardId, administrationBoardRepository,
 				SynchronizeStatus.PENDING);
 
 		LOGGER.info("Admin board constituted. [adminBoardId: {}]", adminBoardId);
@@ -209,13 +209,13 @@ public class AdminBoardConfigService {
 	private JsonObject getAdminBoardJsonObject(final String adminBoardId) throws ResourceNotFoundException {
 
 		// get number of members, threshold
-		final String administrationAuthorityJSON = administrationAuthorityRepository.find(adminBoardId);
+		final String administrationBoardJSON = administrationBoardRepository.find(adminBoardId);
 
-		if (StringUtils.isEmpty(administrationAuthorityJSON) || JsonConstants.EMPTY_OBJECT.equals(administrationAuthorityJSON)) {
-			throw new ResourceNotFoundException("Administration Authority not found");
+		if (StringUtils.isEmpty(administrationBoardJSON) || JsonConstants.EMPTY_OBJECT.equals(administrationBoardJSON)) {
+			throw new ResourceNotFoundException("Administration Board not found");
 		}
 
-		return JsonUtils.getJsonObject(administrationAuthorityJSON);
+		return JsonUtils.getJsonObject(administrationBoardJSON);
 	}
 
 	private AdminBoardHashesPayload createAdminBoardHashesPayload(final String adminBoardId, final List<byte[]> immutableHashes,

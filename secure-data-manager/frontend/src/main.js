@@ -35,7 +35,6 @@ import './app/routes';
 
 // services
 import './app/services/active-filters';
-import './app/services/ballot-printer';
 import './app/services/database';
 import './app/services/dialogs-custom';
 import './app/services/endpoints';

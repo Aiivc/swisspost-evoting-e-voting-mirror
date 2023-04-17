@@ -59,11 +59,7 @@ public class ElectionEventDataGeneratorService {
 		}
 
 		final String electionEvent = electionEventRepository.find(electionEventId);
-		if (JsonConstants.EMPTY_OBJECT.equals(electionEvent)) {
-			return false;
-		}
-
-		return true;
+		return !JsonConstants.EMPTY_OBJECT.equals(electionEvent);
 	}
 
 	/**

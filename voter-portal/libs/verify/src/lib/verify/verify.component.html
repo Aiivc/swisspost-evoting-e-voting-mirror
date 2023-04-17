@@ -1,180 +1,175 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
-<ng-container
-    *ngIf="{
-    error: error$ | async,
-    loading: isLoading$ | async
-  } as errorStream"
->
-  <div class="container">
-    <div
-        *ngIf="errorStream.error && !errorStream.loading && !errorStream.error.badKey"
-        class="alert alert-danger"
-        role="alert"
-    >
-      <swp-backenderror id="backend_error" [error]="errorStream.error"></swp-backenderror>
+<div class="container position-relative">
+  <swp-backenderror
+      [exclude]="[ErrorMessage.ConfirmationKeyInvalid, ErrorMessage.ConfirmationAttemptsExceeded]"
+      class="sticky-top pt-1"
+  ></swp-backenderror>
+
+  <p
+      *ngIf="sentButNotCast$ | async"
+      class="alert alert-warning d-flex align-items-center gap-3"
+      id="warningSentButNotCast"
+      role="alert"
+  >
+    {{ 'verify.warning.abandonedprocess' | translate }}
+  </p>
+
+  <h1 class="mt-5">{{ 'verify.main.verifyandcast' | translate }}</h1>
+  <p class="lead mt-2">
+    {{ 'verify.main.seegeneratedchoices' | translate | replacePlaceholders }}
+  </p>
+
+  <div class="card my-5">
+    <div class="card-header">
+      <h2 class="card-title gap-3 h4">
+        <swp-icon class="voting-card-symbol" name="voting-card-diamond"></swp-icon>
+        <span>{{ 'verify.main.choicecodes' | translate }}</span>
+      </h2>
+      <button
+          (click)="showFAQ(FAQSection.WhatAreChoiceReturnCodes)"
+          class="btn btn-link"
+          id="show-faq-choice-codes-link"
+          type="button"
+      >
+        <swp-icon name="question-circle"></swp-icon>
+        <span>{{ 'verify.main.choicecodes.help' | translate }}</span>
+      </button>
     </div>
-
-    <p
-        id="warningSentButNotCast"
-        *ngIf="sentButNotCast$ | async"
-        class="alert alert-warning d-flex align-items-center gap-3"
-        role="alert"
+    <div
+        *ngIf="sendVoteResponseAndContests$ | async as data"
+        class="card-body"
     >
-      {{ 'verify.warning.abandonedprocess' | translate }}
-    </p>
+      <div
+          *ngFor="let contestVerifyData of data; first as isFirst"
+          [class.mt-5]="!isFirst"
+          class="ballot-group"
+      >
+        <swp-verify-contest-container
+            [contestVerifyData]="contestVerifyData"
+        ></swp-verify-contest-container>
+      </div>
+    </div>
+  </div>
 
-    <h1 class="mt-5">{{ 'verify.main.verifyandcast' | translate }}</h1>
-    <p class="lead mt-2">
-      {{ 'verify.main.seegeneratedchoices' | translate: placeholders.currentValue }}
+  <form
+      #keyForm="ngForm"
+      (ngSubmit)="cast()"
+      [formGroup]="confirmationKeyForm"
+      autocomplete="off"
+      novalidate
+  >
+    <p class="lead">
+        <span>{{
+            'verify.main.docodesmatch' | translate | replacePlaceholders
+          }}</span>
+
+      <br/>
+
+      <button
+          (click)="showFAQ(FAQSection.WhatIfCodesDoNotMatch)"
+          class="btn btn-link aligned-with-text"
+          id="show-faq-codes-do-not-match-link"
+          type="button"
+      >
+        <swp-icon name="question-circle"></swp-icon>
+        <span>{{ 'verify.help.codesdonotmatch' | translate }}</span>
+      </button>
     </p>
 
     <div class="card my-5">
       <div class="card-header">
-        <h2 class="card-title gap-3 h4">
-          <swp-icon class="voting-card-symbol" name="voting-card-diamond"></swp-icon>
-          <span>{{ 'verify.main.choicecodes' | translate }}</span>
+        <h2 class="card-title h4">
+          <label class="d-flex align-items-center gap-3" for="confirmationKey">
+            <swp-icon class="voting-card-symbol" name="voting-card-pentagon"></swp-icon>
+            <span>{{ 'verify.confirmationkey.label' | translate }}</span>
+          </label>
         </h2>
+
         <button
-            (click)="showFAQ(FAQSection.WhatAreChoiceCodes)"
+            (click)="showFAQ(FAQSection.WhatIsConfirmationKey)"
             class="btn btn-link"
-            id="show-faq-choice-codes-link"
+            id="show-faq-whatis-confirmationkey-link"
             type="button"
         >
           <swp-icon name="question-circle"></swp-icon>
-          <span>{{ 'verify.main.choicecodes.help' | translate }}</span>
+          <span>{{ 'verify.confirmationkey.help' | translate }}</span>
         </button>
       </div>
-      <div
-          *ngIf="sendVoteResponseAndContests$ | async as data"
-          class="card-body"
-      >
-        <div
-            *ngFor="let contestVerifyData of data; first as isFirst"
-            [class.mt-5]="!isFirst"
-            class="ballot-group"
+
+      <div class="card-body">
+        <swp-clearable-input buttonLabel="verify.confirmationkey.clear">
+          <input
+              #confirmationKeyInput
+              [class.is-invalid]="confirmationKey?.invalid && keyForm.submitted"
+              [inputMask]="confirmationKeyMask"
+              aria-describedby="confirmation-key-required confirmation-key-invalid"
+              class="form-control form-control-lg form-control-monospace"
+              formControlName="confirmationKey"
+              id="confirmationKey"
+              inputmode="numeric"
+              placeholder="____ ____ _"
+              required
+              type="text"
+          />
+        </swp-clearable-input>
+
+        <p
+            *ngIf="confirmationKey?.invalid && keyForm.submitted"
+            class="alert alert-warning mt-3"
+            id="confirmation-key-required"
         >
-          <swp-verify-contest-container
-              [contestVerifyData]="contestVerifyData"
-          ></swp-verify-contest-container>
-        </div>
+          {{ 'verify.confirmationkey.required' | translate | replacePlaceholders }}
+        </p>
+
+        <swp-backenderror
+            [includeOnly]="[ErrorMessage.ConfirmationKeyInvalid, ErrorMessage.ConfirmationAttemptsExceeded]"
+            alertId="confirmation-key-invalid"
+            class="mt-3"
+        ></swp-backenderror>
       </div>
     </div>
 
-    <form
-        novalidate
-        autocomplete="off"
-        [formGroup]="ballotCastingKeyForm"
-        #keyForm="ngForm"
-        (ngSubmit)="cast()"
+    <p
+        class="alert alert-primary d-flex align-items-center gap-3"
+        id="verify-main-warning-voteiscast"
     >
-      <p class="lead">
-        <span>{{
-            'verify.main.docodesmatch' | translate: placeholders.currentValue
-          }}</span>
+      <swp-icon name="info-circle-fill"></swp-icon>
+      <span>{{ 'verify.main.warning.voteiscast' | translate }}</span>
+    </p>
 
-        <br/>
-
-        <button
-            (click)="showFAQ(FAQSection.WhatIfCodesDoNotMatch)"
-            class="btn btn-link aligned-with-text"
-            id="show-faq-codes-do-not-match-link"
-            type="button"
-        >
-          <swp-icon name="question-circle"></swp-icon>
-          <span>{{ 'verify.help.codesdonotmatch' | translate }}</span>
-        </button>
-      </p>
-
-      <div class="card my-5">
-        <div class="card-header">
-          <h2 class="card-title h4">
-            <label for="bck" class="d-flex align-items-center gap-3">
-              <swp-icon class="voting-card-symbol" name="voting-card-pentagon"></swp-icon>
-              <span>{{ 'verify.bck.label' | translate }}</span>
-            </label>
-          </h2>
-
-          <button
-              (click)="showFAQ(FAQSection.WhatIsBallotCastingKey)"
-              class="btn btn-link"
-              id="show-faq-whatis-bck-link"
-              type="button"
-          >
-            <swp-icon name="question-circle"></swp-icon>
-            <span>{{ 'verify.bck.help' | translate }}</span>
-          </button>
-        </div>
-
-        <div class="card-body">
-          <swp-clearable-input buttonLabel="verify.bck.clear">
-            <input
-                #bckInput
-                [class.is-invalid]="bck?.invalid && keyForm.submitted"
-                [inputMask]="bckMask"
-                aria-describedby="bck-required"
-                class="form-control form-control-lg form-control-monospace"
-                formControlName="ballotCastingKey"
-                id="bck"
-                inputmode="numeric"
-                placeholder="____ ____ _"
-                required
-                type="text"
-            />
-          </swp-clearable-input>
-
-          <p
-              id="bck-required"
-              class="alert alert-warning mt-3"
-              *ngIf="bck?.invalid && keyForm.submitted"
-          >
-            {{ 'verify.bck.required' | translate: placeholders.currentValue }}
-          </p>
-
-          <ng-container
-              *ngIf="
-              errorStream.error &&
-              !errorStream.loading &&
-              $any(errorStream.error).badKey === true
-            "
-          >
-            <div id="svk-invalid" class="alert alert-danger mt-3">
-              <swp-backenderror id="backend_error_key_related" [error]="errorStream.error"></swp-backenderror>
-            </div>
-          </ng-container>
-        </div>
+    <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
+      <div aria-live="polite" class="visually-hidden" role="region">
+        <p *ngIf="isLoading$ | async">{{ 'common.loadingnextpage' | translate }}</p>
       </div>
 
-      <p
-          class="alert alert-primary d-flex align-items-center gap-3"
-          id="verify-main-warning-voteiscast"
+      <button
+          [disabled]="isLoading$ | async"
+          aria-describedby="verify-main-warning-voteiscast"
+          class="btn btn-dark btn-lg"
+          id="btn_confirm_vote"
+          type="submit"
       >
-        <swp-icon name="info-circle-fill"></swp-icon>
-        <span>{{ 'verify.main.warning.voteiscast' | translate }}</span>
-      </p>
+        {{ 'verify.main.castvote' | translate }}
 
-      <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
-        <button
-            id="btn_confirm_vote"
-            type="submit"
-            class="btn btn-dark btn-lg"
-            aria-describedby="verify-main-warning-voteiscast"
-            [disabled]="isLoading$ | async"
-        >
-          {{ 'verify.main.castvote' | translate }}
-        </button>
+        <span
+            *ngIf="isLoading$ | async"
+            aria-hidden="true"
+            class="spinner-border spinner-border-sm"
+            role="status"
+        ></span>
+      </button>
 
-        <button
-            id="btn_cancel"
-            type="button"
-            class="btn btn-link btn-lg"
-            (click)="confirmCancel()"
-        >
-          <swp-icon name="box-arrow-right"></swp-icon>
-          <span>{{ 'verify.leaveprocess' | translate }}</span>
-        </button>
-      </div>
-    </form>
-  </div>
-</ng-container>
+      <button
+          (click)="confirmCancel()"
+          class="btn btn-link btn-lg"
+          id="btn_cancel"
+          type="button"
+      >
+        <swp-icon name="box-arrow-right"></swp-icon>
+        <span>{{ 'verify.leaveprocess' | translate }}</span>
+      </button>
+    </div>
+  </form>
+</div>

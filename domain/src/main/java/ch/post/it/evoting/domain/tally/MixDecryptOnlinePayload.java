@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 
 public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId,
 									  List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,

@@ -15,11 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -29,23 +27,23 @@ import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 
 @Service
 public class SetupComponentPublicKeysService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentPublicKeysService.class);
 
 	private static final String GROUP = "group";
+	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentPublicKeysService.class);
 
 	private final ObjectMapper objectMapper;
-	private final ElectionEventService electionEventService;
 	private final OrchestratorFacade orchestratorFacade;
+	private final ElectionEventService electionEventService;
 	private final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository;
 
-	SetupComponentPublicKeysService(
+	public SetupComponentPublicKeysService(
 			final ObjectMapper objectMapper,
-			final ElectionEventService electionEventService,
 			final OrchestratorFacade orchestratorFacade,
+			final ElectionEventService electionEventService,
 			final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository) {
 		this.objectMapper = objectMapper;
-		this.electionEventService = electionEventService;
 		this.orchestratorFacade = orchestratorFacade;
+		this.electionEventService = electionEventService;
 		this.setupComponentPublicKeysRepository = setupComponentPublicKeysRepository;
 	}
 
@@ -66,8 +64,8 @@ public class SetupComponentPublicKeysService {
 
 		// save setup component public keys in vote verification
 		setupComponentPublicKeysRepository.save(
-				getSetupComponentPublicKeysEntity(electionEventId, setupComponentPublicKeysPayload.getSetupComponentPublicKeys()));
-		LOGGER.info("Setup component public keys successfully saved in vote verification. [electionEventId: {}]", electionEventId);
+				buildSetupComponentPublicKeysEntity(electionEventId, setupComponentPublicKeysPayload.getSetupComponentPublicKeys()));
+		LOGGER.info("Setup component public keys successfully saved. [electionEventId: {}]", electionEventId);
 
 		// Upload setup component public keys to control components.
 		orchestratorFacade.uploadSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload);
@@ -75,33 +73,26 @@ public class SetupComponentPublicKeysService {
 	}
 
 	/**
-	 * Retrieves the election event context for a given election event id and recovers the voting client public keys using the given election event
-	 * id.
+	 * Recovers the voting client public keys from the setup component public keys entity using the given election event id.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the voting client public keys.
 	 * @throws FailedValidationException if {@code electionEventId} is not valid.
 	 */
+	@Transactional
 	public VotingClientPublicKeys getVotingClientPublicKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		// Retrieve the setup component public keys.
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = setupComponentPublicKeysRepository
-				.findByElectionEventId(electionEventId)
+				.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Setup component public keys not found. [electionEventId: %s]", electionEventId)));
 		LOGGER.info("Setup component public keys found. [electionEventId: {}]", electionEventId);
 
 		// Retrieve group.
-		final JsonNode encryptionGroupNode;
-		try {
-			encryptionGroupNode = objectMapper.readTree(electionEventEntity.getEncryptionGroup());
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Could not retrieve the group.", e);
-		}
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
-		LOGGER.info("Successfully retrieved the group.");
+		final GqGroup encryptionGroup = electionEventEntity.getEncryptionGroup();
 
 		// Deserialize the voting client public keys.
 		final ElGamalMultiRecipientPublicKey electionPublicKey;
@@ -122,8 +113,9 @@ public class SetupComponentPublicKeysService {
 		return new VotingClientPublicKeys(encryptionGroup, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 	}
 
-	private SetupComponentPublicKeysEntity getSetupComponentPublicKeysEntity(final String electionEventId,
+	private SetupComponentPublicKeysEntity buildSetupComponentPublicKeysEntity(final String electionEventId,
 			final SetupComponentPublicKeys setupComponentPublicKeys) {
+
 		final byte[] serializedCombinedControlComponentPublicKeys;
 		final byte[] serializedElectoralBoardPublicKey;
 		final byte[] serializedElectoralBoardSchnorrProofs;

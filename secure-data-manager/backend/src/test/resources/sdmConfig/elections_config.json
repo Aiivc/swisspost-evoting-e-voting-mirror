@@ -191,7 +191,7 @@
 			"ballot": {
 				"id": "8365b61d3f194c11bbd03e421462b6ad"
 			},
-			"electoralAuthority": {
+			"electoralBoard": {
 				"id": "hhhbd34dcf6e4de4b771a92fa38abhhh"
 			},
 			"status": "LOCKED"
@@ -209,7 +209,7 @@
 			"ballot": {
 				"id": "5666fc342c5d4ce59a9990d5b7ad2d6f"
 			},
-			"electoralAuthority": {
+			"electoralBoard": {
 				"id": "hhhbd34dcf6e4de4b771a92fa38abhhh"
 			},
 			"status": "LOCKED"
@@ -245,7 +245,7 @@
 			"status": "LOCKED"
 		}
 	],
-	"electoralAuthorities": [
+	"electoralBoards": [
 		{
 			"id": "hhhbd34dcf6e4de4b771a92fa38abhhh",
 			"defaultTitle": "Electoral Authority Title",
@@ -262,7 +262,7 @@
 			"status": "LOCKED"
 		}
 	],
-	"administrationAuthorities": [
+	"administrationBoards": [
 		{
 			"id": "56e7344c34854561a775d45149b93832",
 			"defaultTitle": "Administration Authority 1",

@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {FormArray, FormGroup} from '@angular/forms';
 import {FAQService} from '@swiss-post/shared/ui';
-import {ElectionContest, FAQSection, ICandidateUserData, IContest} from '@swiss-post/types';
+import {ElectionContest, FAQSection, CandidateUserData, Contest} from '@swiss-post/types';
 import {Subscription} from 'rxjs';
 import { startWith } from 'rxjs/operators';
 
@@ -21,7 +21,7 @@ export class ChooseCandidateListComponent implements OnInit, OnDestroy {
   unoccupiedSeat: FormGroup | undefined;
   private subscription!: Subscription;
 
-  @Input() set contest(value: IContest | undefined) {
+  @Input() set contest(value: Contest | undefined) {
     if (value) {
       this.electionContest = new ElectionContest(value);
     }
@@ -41,8 +41,8 @@ export class ChooseCandidateListComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscription = this.candidates.valueChanges
-      .pipe(startWith(this.candidates.value as ICandidateUserData[]))
-      .subscribe((candidatesUserData: ICandidateUserData[]) => {
+      .pipe(startWith(this.candidates.value as CandidateUserData[]))
+      .subscribe((candidatesUserData: CandidateUserData[]) => {
         this.cumulByCandidate = this.getCumulByCandidate(candidatesUserData);
         this.unoccupiedSeat = this.getUnoccupiedSeat();
       });
@@ -62,8 +62,8 @@ export class ChooseCandidateListComponent implements OnInit, OnDestroy {
     }) as FormGroup;
   }
 
-  private getCumulByCandidate(candidatesUserData: ICandidateUserData[]) {
-    return candidatesUserData.reduce((cumulByCandidate: Map<string, number>, {candidateId}: ICandidateUserData) => {
+  private getCumulByCandidate(candidatesUserData: CandidateUserData[]) {
+    return candidatesUserData.reduce((cumulByCandidate: Map<string, number>, {candidateId}: CandidateUserData) => {
       if (candidateId) {
         const alreadyCountedCumul = cumulByCandidate.get(candidateId) ?? 0;
         cumulByCandidate.set(candidateId, alreadyCountedCumul + 1);

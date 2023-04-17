@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {IContestAndContestUserData, TemplateType} from '@swiss-post/types';
+import {ContestAndContestUserData, TemplateType} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-review-contest-container',
@@ -10,6 +10,6 @@ import {IContestAndContestUserData, TemplateType} from '@swiss-post/types';
   styleUrls: ['./review-contest-container.component.scss'],
 })
 export class ReviewContestContainerComponent {
-  @Input() contestAndValues: IContestAndContestUserData | undefined;
+  @Input() contestAndValues: ContestAndContestUserData | undefined;
   readonly TemplateType = TemplateType;
 }

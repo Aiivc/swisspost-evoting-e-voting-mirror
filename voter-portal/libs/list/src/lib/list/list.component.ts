@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnChanges, SimpleChanges, TemplateRef} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
-import {ElectionContest, ICandidateList, IContest, IContestUserData} from '@swiss-post/types';
+import {ElectionContest, CandidateList, Contest, ContestUserData} from '@swiss-post/types';
 
 interface IListTemplateContext {
-  list: ICandidateList | null;
+  list: CandidateList | null;
 }
 
 @Component({
@@ -16,11 +16,11 @@ interface IListTemplateContext {
 })
 export class ListComponent implements OnChanges {
   @Input() electionContest!: ElectionContest;
-  @Input() contestUserData: IContestUserData | undefined;
+  @Input() contestUserData: ContestUserData | undefined;
   @Input() rightColumnTemplate: TemplateRef<IListTemplateContext> | undefined;
-  list!: ICandidateList | null;
+  list!: CandidateList | null;
 
-  @Input() set contest(value: IContest | undefined) {
+  @Input() set contest(value: Contest | undefined) {
     if (value) {
       this.electionContest = new ElectionContest(value);
     }
@@ -47,7 +47,7 @@ export class ListComponent implements OnChanges {
   }
 
   ngOnChanges({contestUserData}: SimpleChanges) {
-    const newContestUserData: IContestUserData = contestUserData?.currentValue;
+    const newContestUserData: ContestUserData = contestUserData?.currentValue;
     if (newContestUserData) {
       this.list = this.electionContest.getList(newContestUserData.listId);
     }

@@ -10,7 +10,7 @@ angular
 			/**
 			 * Change the status of a voting card set.
 			 *
-			 * @param {string} endpoint the voting card set endpoint URL (precomputed, computing, downloaded).
+			 * @param {string} endpoint the voting card set endpoint URL (computing, downloaded).
 			 * @param {object} votingCardSet the voting card set to modify.
 			 * @param {object} options other properties needed for the status change, such as the PEM of the private key used for signing.
 			 * @returns a promise, successful if the status was changed.
@@ -34,5 +34,35 @@ angular
 					});
 				}
 			},
+
+			/**
+			 * Precompute the voting card sets.
+			 *
+			 * @param {string} electionEventId the election event id.
+			 * @param {object} data request body.
+			 * @returns a promise.
+			 */
+			precompute: function (electionEventId, data) {
+				const url =
+					endpoints.host() +
+					endpoints.votingCardSetsPrecompute.replace('{electionEventId}', electionEventId);
+
+				return $http.put(url, data);
+			},
+
+			/**
+			 * Sign the voting card sets.
+			 *
+			 * @param {string} electionEventId the election event id.
+			 * @param {object} data request body.
+			 * @returns a promise.
+			 */
+			sign: function (electionEventId) {
+				const url =
+					endpoints.host() +
+					endpoints.votingCardSetsSign.replace('{electionEventId}', electionEventId);
+
+				return $http.put(url);
+			}
 		};
 	});

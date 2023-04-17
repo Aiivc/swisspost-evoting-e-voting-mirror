@@ -69,7 +69,7 @@ public final class DatabaseFixture {
 	 * @throws OException failed to setup.
 	 */
 	public void setUp() throws OException {
-		factory = new DatabaseManagerFactory(TYPE, PATH, "src/test/resources/config/database_password.properties");
+		factory = new DatabaseManagerFactory(TYPE, PATH, "src/test/resources/sdmConfig/database_password.properties");
 		databaseManager = factory.newDatabaseManager(name);
 		databaseManager.createDatabase();
 	}

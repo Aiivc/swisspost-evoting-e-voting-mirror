@@ -48,7 +48,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
@@ -127,12 +126,8 @@ class BallotUpdateServiceTest {
 				encryptionParametersPayloadFileRepository);
 
 		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig = mock(SignatureKeystore.class);
-		final CantonConfigConfigFileRepository cantonConfigConfigFileRepository = new CantonConfigConfigFileRepository(
-				pathResolver, signatureKeystoreServiceSdmConfig);
-		final CantonConfigConfigService cantonConfigConfigService = new CantonConfigConfigService(
-				cantonConfigConfigFileRepository);
 
-		ballotUpdateService = new BallotUpdateService(encryptionParametersPayloadService, objectMapper, cantonConfigConfigService);
+		ballotUpdateService = new BallotUpdateService(encryptionParametersPayloadService, objectMapper);
 	}
 
 	@Test
@@ -164,7 +159,7 @@ class BallotUpdateServiceTest {
 	}
 
 	@Test
-	void happyPathWithTwoBallots() throws ResourceNotFoundException {
+	void happyPathWithTwoBallots() {
 		environmentVariables.set("SECURITY_LEVEL", null);
 		final Map<String, String> mapRepresentation = new TreeMap<>();
 

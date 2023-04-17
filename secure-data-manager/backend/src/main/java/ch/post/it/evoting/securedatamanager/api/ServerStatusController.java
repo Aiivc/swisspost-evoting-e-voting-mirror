@@ -58,10 +58,10 @@ public class ServerStatusController {
 		this.isSetup = isSetup;
 
 		this.serverModeName = getServerMode().name();
-		if (this.serverModeName.equals(ServerMode.SERVER_MODE_TESTING.name())) {
-			LOGGER.warn(
-					"Server mode is {}. This should only be used for testing purposes. Ensure this is the expected running mode before going any further.",
-					ServerMode.SERVER_MODE_TESTING.name());
+		final String serverModeTesting = ServerMode.SERVER_MODE_TESTING.name();
+		if (this.serverModeName.equals(serverModeTesting)) {
+			LOGGER.warn("Server mode is {}. This should only be used for testing purposes. Ensure this is the expected running mode before going any "
+							+ "further.", serverModeTesting);
 		} else {
 			LOGGER.info("Server mode is {}.", serverModeName);
 		}
@@ -98,20 +98,17 @@ public class ServerStatusController {
 	}
 
 	private ServerMode getServerMode() {
-		if (isVotingPortalEnabled) {
-			if (!isTally && !isSetup) {
-				return ServerMode.SERVER_MODE_ONLINE;
-			}
-			if (isTally && isSetup) {
-				return ServerMode.SERVER_MODE_TESTING;
-			}
-		} else {
-			if (isTally && !isSetup) {
-				return ServerMode.SERVER_MODE_TALLY;
-			}
-			if (!isTally && isSetup) {
-				return ServerMode.SERVER_MODE_SETUP;
-			}
+		if (isTally && isSetup) {
+			return ServerMode.SERVER_MODE_TESTING;
+		}
+		if (isTally && !isVotingPortalEnabled) {
+			return ServerMode.SERVER_MODE_TALLY;
+		}
+		if (isSetup && !isVotingPortalEnabled) {
+			return ServerMode.SERVER_MODE_SETUP;
+		}
+		if (!isTally && !isSetup && isVotingPortalEnabled) {
+			return ServerMode.SERVER_MODE_ONLINE;
 		}
 
 		throw new IllegalStateException(String.format(

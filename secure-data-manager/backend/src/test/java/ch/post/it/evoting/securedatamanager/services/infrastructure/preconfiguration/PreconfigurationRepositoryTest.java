@@ -91,7 +91,7 @@ class PreconfigurationRepositoryTest {
 		final JsonObject jsonObject = JsonUtils.getJsonObject(result);
 		assertNotNull(jsonObject);
 		assertFalse(jsonObject.isEmpty());
-		assertFalse(jsonObject.getJsonArray(JsonConstants.ADMINISTRATION_AUTHORITIES).isEmpty());
+		assertFalse(jsonObject.getJsonArray(JsonConstants.ADMINISTRATION_BOARDS).isEmpty());
 		assertFalse(jsonObject.getJsonArray(JsonConstants.ELECTION_EVENTS).isEmpty());
 		assertFalse(jsonObject.getJsonArray(JsonConstants.VOTING_CARD_SETS).isEmpty());
 		assertFalse(jsonObject.getJsonArray(JsonConstants.BALLOT_BOXES).isEmpty());
@@ -108,7 +108,7 @@ class PreconfigurationRepositoryTest {
 		final JsonObject jsonObject = JsonUtils.getJsonObject(result);
 		assertNotNull(jsonObject);
 		assertFalse(jsonObject.isEmpty());
-		assertTrue(jsonObject.getJsonArray(JsonConstants.ADMINISTRATION_AUTHORITIES).isEmpty());
+		assertTrue(jsonObject.getJsonArray(JsonConstants.ADMINISTRATION_BOARDS).isEmpty());
 		assertTrue(jsonObject.getJsonArray(JsonConstants.ELECTION_EVENTS).isEmpty());
 		assertTrue(jsonObject.getJsonArray(JsonConstants.VOTING_CARD_SETS).isEmpty());
 		assertTrue(jsonObject.getJsonArray(JsonConstants.BALLOT_BOXES).isEmpty());

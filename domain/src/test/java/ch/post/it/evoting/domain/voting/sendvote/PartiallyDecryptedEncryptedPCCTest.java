@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
-import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @DisplayName("Test of PartiallyDecryptedEncryptedPCC")
 class PartiallyDecryptedEncryptedPCCTest {
@@ -36,11 +36,10 @@ class PartiallyDecryptedEncryptedPCCTest {
 	private final String electionEventId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 	private final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 	private final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
-	private GroupVector<GqElement, GqGroup> exponentiatedGamma;
-	private GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs;
-
 	private final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 	private final Integer nodeId = 1;
+	private GroupVector<GqElement, GqGroup> exponentiatedGamma;
+	private GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs;
 
 	@BeforeEach
 	void setUp() {

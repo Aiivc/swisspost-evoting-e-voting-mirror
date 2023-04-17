@@ -26,7 +26,6 @@ import com.orientechnologies.orient.core.metadata.schema.OClass;
 import com.orientechnologies.orient.core.metadata.schema.OSchema;
 import com.orientechnologies.orient.core.metadata.schema.OType;
 import com.orientechnologies.orient.core.record.impl.ODocument;
-import com.orientechnologies.orient.core.sql.OCommandSQL;
 import com.orientechnologies.orient.core.sql.query.OSQLSynchQuery;
 
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
@@ -57,12 +56,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 
 	private final DatabaseManager manager;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param manager
-	 */
-	public AbstractEntityRepository(final DatabaseManager manager) {
+	protected AbstractEntityRepository(final DatabaseManager manager) {
 		this.manager = manager;
 	}
 
@@ -195,8 +189,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	 */
 	protected void deleteDocuments(final String sql, final Map<String, Object> parameters) {
 		try (final ODatabaseDocument database = openDatabase()) {
-			final OCommandSQL command = new OCommandSQL(sql);
-			database.command(command).execute(parameters);
+			database.command(sql, parameters);
 		}
 	}
 

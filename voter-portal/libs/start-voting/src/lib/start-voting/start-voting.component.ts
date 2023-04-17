@@ -1,19 +1,14 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { createMask } from '@ngneat/input-mask';
 import { Store } from '@ngrx/store';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
-import * as Actions from '@swiss-post/shared/state';
-import {
-  getBackendError, getElectionEventId, getIsAuthenticated, getIsBallotDataLoaded, getLoading, hasBackendError,
-} from '@swiss-post/shared/state';
-import {
-  CancelState, FAQService, PlaceholderService, ProcessCancellationService, ProgressService,
-} from '@swiss-post/shared/ui';
-import { BackendError, FAQSection, Identification } from '@swiss-post/types';
+import { getElectionEventId, getLoading, SharedActions, StartVotingActions } from '@swiss-post/shared/state';
+import { CancelState, FAQService, ProcessCancellationService } from '@swiss-post/shared/ui';
+import { ErrorStatus, ExtendedFactor, FAQSection } from '@swiss-post/types';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -23,47 +18,42 @@ import { Observable } from 'rxjs';
 })
 export class StartVotingComponent implements OnInit {
   @ViewChild('startVotingInput') startVotingInput: ElementRef<HTMLInputElement> | null = null;
-  readonly Identification = Identification;
+  readonly ExtendedFactor = ExtendedFactor;
   readonly CancelState = CancelState;
+  readonly ErrorMessage = ErrorStatus;
   isLoading$: Observable<boolean> = this.store.select(getLoading);
-  error$: Observable<BackendError | null | undefined> = this.store.select(getBackendError);
   electionEventId$: Observable<string | null | undefined> = this.store.select(getElectionEventId);
   voterForm: FormGroup;
-  identification: Identification | undefined;
-  initializationCodeMask = createMask({
+  startVotingKeyMask = createMask({
     mask: '**** **** **** **** **** ****',
-    parser: (value: string) => value.replace(/[^a-zA-Z0-9]/g, ''),
+    parser: (value: string) => value.replace(/[^a-zA-Z0-9]/g, '').toLowerCase(),
   });
 
   constructor(
+    public readonly configuration: ConfigurationService,
     private readonly store: Store,
     private readonly fb: FormBuilder,
-    private readonly configurationService: ConfigurationService,
-    private readonly progress: ProgressService,
     private readonly faqService: FAQService,
     public readonly cancelProcessService: ProcessCancellationService,
-    public readonly placeholders: PlaceholderService,
   ) {
     this.voterForm = this.fb.group({
-      initializationCode: [ '', [Validators.required, Validators.pattern(/^[0-9a-zA-Z]{24}$/)] ],
+      startVotingKey: [ '', [ Validators.required, Validators.pattern(/^[0-9a-zA-Z]{24}$/) ] ],
     });
 
-    this.identification = this.configurationService.configuration?.identification;
-
-    if (this.identification) {
-      this.voterForm.addControl('dobOrYob', this.fb.control('', Validators.required));
+    if (this.configuration.identification) {
+      this.voterForm.addControl('extendedFactor', this.fb.control('', Validators.required));
     }
   }
 
-  get initializationCode(): FormControl {
-    return this.voterForm.get('initializationCode') as FormControl;
+  get startVotingKey(): FormControl {
+    return this.voterForm.get('startVotingKey') as FormControl;
   }
 
   ngOnInit(): void {
     if (this.cancelProcessService.cancelState !== CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS) {
-      this.store.dispatch(Actions.clearBackendError());
+      this.store.dispatch(SharedActions.serverErrorCleared());
     }
-    this.store.dispatch(Actions.logout());
+    this.store.dispatch(SharedActions.loggedOut());
   }
 
   start(): void {
@@ -77,28 +67,11 @@ export class StartVotingComponent implements OnInit {
     }
 
     this.cancelProcessService.reset();
-    this.store.dispatch(Actions.start({ voter: this.voterForm.value }));
-    this.progress.open({
-      titleLabel: 'startvoting.progress.title',
-      titleSlowLabel: 'startvoting.progress.titleslow',
-      waitingTimeBeforeTitleChanges: 5000,
-      steps: [
-        {
-          isDone: this.store.select(getIsAuthenticated),
-          inProgressLabel: 'startvoting.progress.step.authentication.inprogress',
-          doneLabel: 'startvoting.progress.step.authentication.done',
-        }, {
-          isDone: this.store.select(getIsBallotDataLoaded),
-          inProgressLabel: 'startvoting.progress.step.retrieveballot.inprogress',
-          doneLabel: 'startvoting.progress.step.retrieveballot.done',
-        },
-      ],
-      error: this.store.select(hasBackendError),
-    });
+    this.store.dispatch(StartVotingActions.startClicked({ voter: this.voterForm.value }));
   }
 
   showFAQ(): void {
-    this.faqService.showFAQ(FAQSection.WhatIsInitializationCode);
+    this.faqService.showFAQ(FAQSection.WhatIsStartVotingKey);
   }
 
   private resetInvalidControls() {

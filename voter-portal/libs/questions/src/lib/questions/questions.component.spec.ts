@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, ViewChild} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {MockContest, MockContestUserData, MockQuestions} from '@swiss-post/shared/testing';
 import {MarkdownPipe} from '@swiss-post/shared/ui';
-import {IContest, IContestUserData, IQuestion} from '@swiss-post/types';
+import {Contest, ContestUserData, Question} from '@swiss-post/types';
 import {MockPipe} from 'ng-mocks';
 
 import {QuestionsComponent} from './questions.component';
@@ -25,8 +25,8 @@ import {QuestionsComponent} from './questions.component';
 })
 class TestHostComponent {
   @ViewChild(QuestionsComponent) questionsComponent!: QuestionsComponent;
-  contest: IContest | undefined;
-  contestUserData: IContestUserData | undefined;
+  contest: Contest | undefined;
+  contestUserData: ContestUserData | undefined;
   leftColumnTemplateContent = 'Left column contents';
   rightColumnTemplateContent = 'Right column contents';
 }
@@ -34,7 +34,7 @@ class TestHostComponent {
 describe('QuestionComponent', () => {
   let testHost: TestHostComponent;
   let fixture: ComponentFixture<TestHostComponent>;
-  let questions: IQuestion[];
+  let questions: Question[];
   let markdownTransformFn: jest.Mock<string>;
 
   beforeEach(async () => {

@@ -90,7 +90,7 @@ public class EncryptedLongReturnCodeSharesService {
 		votingCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 
 		final String votingCardSetJSON = votingCardSetRepository.list(votingCardSetsParams);
-		final JsonArray votingCardSets = new JsonParser().parse(votingCardSetJSON).getAsJsonObject().get(JsonConstants.RESULT).getAsJsonArray();
+		final JsonArray votingCardSets = JsonParser.parseString(votingCardSetJSON).getAsJsonObject().get(JsonConstants.RESULT).getAsJsonArray();
 
 		for (int i = 0; i < votingCardSets.size(); i++) {
 			final JsonObject votingCardSetInArray = votingCardSets.get(i).getAsJsonObject();

@@ -15,7 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 
 public class VotingServerEncryptedVotePayloadDeserializer extends JsonDeserializer<VotingServerEncryptedVotePayload> {
 

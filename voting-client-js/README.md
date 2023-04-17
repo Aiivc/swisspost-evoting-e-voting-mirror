@@ -1,9 +1,10 @@
 # Javascript Voting Client (voting-client-js)
 
 The voting-client-js builds upon the crypto-primitives-ts library and defines a javascript frontend API for the voter-portal. The crypto-primitives-ts library implements the underlying cryptographic primitives.
+
 The voting-client-js provides the following functionalities:
 
-- Authenticating the voter based upon the Start Voting Key and, possibly, an additional authentication factor (date of birth, year of birth).
+- Implementing the GetAuthenticationChallenge algorithm.
 - Implementing the GetKey algorithm.
 - Implementing the CreateVote algorithm.
 - Implementing the CreateConfirmMessage algorithm.

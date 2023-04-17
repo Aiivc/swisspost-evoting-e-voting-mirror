@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {LocationStrategy} from '@angular/common';
-import {Component, HostListener, OnInit} from '@angular/core';
-import {Store} from '@ngrx/store';
-import {TranslateService} from '@ngx-translate/core';
-import * as Actions from '@swiss-post/shared/state';
-import {ProcessCancellationService} from '@swiss-post/shared/ui';
+import { LocationStrategy } from '@angular/common';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { TranslateService } from '@ngx-translate/core';
+import { SharedActions } from '@swiss-post/shared/state';
+import { ProcessCancellationService } from '@swiss-post/shared/ui';
 
 declare global {
   interface Window {
@@ -42,6 +42,6 @@ export class AppComponent implements OnInit {
 
   @HostListener('window:beforeunload', ['$event']) beforeUnload($event: BeforeUnloadEvent) {
     $event.returnValue = this.translate.instant('common.questionnavigateaway');
-    this.store.dispatch(Actions.logout());
+    this.store.dispatch(SharedActions.loggedOut());
   }
 }

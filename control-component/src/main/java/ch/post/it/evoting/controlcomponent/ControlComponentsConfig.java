@@ -29,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 
 @Configuration
 public class ControlComponentsConfig {
@@ -76,6 +77,11 @@ public class ControlComponentsConfig {
 	@Bean
 	KeyDerivation keyDerivation() {
 		return KeyDerivationFactory.createKeyDerivation();
+	}
+
+	@Bean
+	GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm(final ElGamal elGamal) {
+		return new GetMixnetInitialCiphertextsAlgorithm(elGamal);
 	}
 
 	@Bean

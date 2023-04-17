@@ -1,5 +1,5 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
 <div class="container">
   <p
@@ -14,7 +14,7 @@
   <h1 class="mt-5">{{ 'confirm.main.votecast' | translate }}</h1>
 
   <p class="lead mt-2">
-    {{ 'confirm.main.matchcodes' | translate: placeholders.currentValue }}
+    {{ 'confirm.main.matchcodes' | translate | replacePlaceholders }}
   </p>
 
   <div class="card my-5">
@@ -38,18 +38,15 @@
       <p
           class="word-break h4 m-0"
           id="cvrt"
-          *ngIf="voteCastCode$ | async as voteCastCode"
+          *ngIf="voteCastReturnCode$ | async as voteCastReturnCode"
       >
-        {{ voteCastCode }}
+        {{ voteCastReturnCode }}
       </p>
     </div>
   </div>
 
   <p>
-    <span>{{
-        'confirm.main.dogeneratedcodesmatch'
-                | translate: placeholders.currentValue
-      }}</span>
+    <span>{{ 'confirm.main.dogeneratedcodesmatch' | translate | replacePlaceholders }}</span>
 
     <br/>
 

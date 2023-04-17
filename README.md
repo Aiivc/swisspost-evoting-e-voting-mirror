@@ -38,10 +38,9 @@ To improve code quality, we focus on the following tools:
 
 ### SonarQube Analysis
 
-We parametrize SonarQube with the built-in Sonar way quality profile. The SonarQube analysis of the evoting code reveals 0 bugs and 0 vulnerabilities.
+We parametrize SonarQube with the built-in Sonar way quality profile. The SonarQube analysis of the e-voting code reveals 0 bugs and 0 vulnerabilities.
 Moreover, we manually reviewed the security hotspots and identified no security issues. While we significantly reduced the number from the source code
-of 2019, we still have 421 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
-maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
+of 2019, we still have 45 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
 robustness. An example would be a method that contains too many if/else statements, therefore has a high cognitive complexity, hence is difficult to
 maintain. We plan to fix code smells continuously in future versions of the e-voting solution.
 
@@ -49,7 +48,7 @@ maintain. We plan to fix code smells continuously in future versions of the e-vo
 
 ### JFrog X-Ray Analysis
 
-At the time of writing (February 2023), the published source code contains no directly dependent Java component with known vulnerabilities except
+At the time of writing (April 2023), the published source code contains no directly dependent Java component with known vulnerabilities except
 for the vulnerability [CVE-2016-1000027](https://nvd.nist.gov/vuln/detail/CVE-2016-1000027) in the Spring framework. 
 This particular vulnerability is [somewhat contested](https://github.com/spring-projects/spring-framework/issues/24434)
 and our internal analysis concluded that it cannot be exploited in the Swiss Post Voting System.
@@ -59,7 +58,7 @@ We will migrate the Secure Data Manager frontend from AngularJS to Angular (see 
 
 ## Known Issues
 
-Release 1.2 contains the following known issues:
+Release 1.3 contains the following known issues:
 
 * The Voter Portal does not support a stricter Content-Security-Policy (CSP) header after the Angular migration.
 * The Secure Data Manager frontend is built using AngularJS. We will migrate this component from AngularJS to Angular.
@@ -67,16 +66,6 @@ Release 1.2 contains the following known issues:
 ## Changelog
 
 An overview of all major changes within the published releases is available [here.](CHANGELOG.md)
-
-## Future Work
-
-We plan the following work for future releases.
-
-* Implement a voter authentication protocol between the voting client and the voting server based on a detailed pseudo-code specification.
-* The voting server is *untrusted*: we distributed many functionalities to the mutually independent control components in the current protocol.
-  However, for historical reasons, the voting server still performs additional validations not strictly necessary from the protocol point of view.
-  Moreover, the voting server uses the JavaEE framework, while the other parts of the solution use SpringBoot. To improve maintainability, we want to
-  reduce the voting server's responsibility to the strict minimum and align it to SpringBoot.
 
 ## Limitations
 

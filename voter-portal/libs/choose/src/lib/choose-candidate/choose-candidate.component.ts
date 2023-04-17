@@ -1,11 +1,11 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, ElementRef, Input, ViewChild} from '@angular/core';
 import {FormArray, FormGroup} from '@angular/forms';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {CandidateSelectionModalComponent} from '@swiss-post/candidate';
-import {ElectionContest, ICandidate} from '@swiss-post/types';
+import {ElectionContest, Candidate} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-choose-candidate',
@@ -15,7 +15,7 @@ import {ElectionContest, ICandidate} from '@swiss-post/types';
 export class ChooseCandidateComponent {
   @ViewChild('mainButton') mainButton: ElementRef<HTMLButtonElement> | undefined;
 
-  @Input() candidate: ICandidate | undefined;
+  @Input() candidate: Candidate | undefined;
   @Input() candidateIndex!: number;
   @Input() electionContest!: ElectionContest;
   @Input() contestFormGroup!: FormGroup;
@@ -61,7 +61,7 @@ export class ChooseCandidateComponent {
     });
 
     modalRef.result
-      .then((selectedCandidate: ICandidate) => {
+      .then((selectedCandidate: Candidate) => {
         this.showSelectionMessage = true;
         this.candidateFormGroup?.setValue({
           candidateId: selectedCandidate.id,

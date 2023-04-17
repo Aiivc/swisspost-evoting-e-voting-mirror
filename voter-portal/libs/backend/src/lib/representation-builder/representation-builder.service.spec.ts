@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {TestBed} from '@angular/core/testing';
 import {
@@ -12,12 +12,12 @@ import {
 } from '@swiss-post/shared/testing';
 import {
   ElectionContest,
-  IBallot,
-  IBallotUserData,
-  IContest,
-  IContestUserData,
-  IQuestion,
-  IQuestionUserData,
+  Ballot,
+  BallotUserData,
+  Contest,
+  ContestUserData,
+  Question,
+  QuestionUserData,
 } from '@swiss-post/types';
 import {RepresentationBuilderService} from './representation-builder.service';
 
@@ -30,10 +30,10 @@ describe('RepresentationBuilderService', () => {
   });
 
   describe('representations for candidates and lists', () => {
-    let ballot: IBallot;
-    let contest: IContest;
-    let contestUserData: IContestUserData;
-    let ballotUserData: IBallotUserData;
+    let ballot: Ballot;
+    let contest: Contest;
+    let contestUserData: ContestUserData;
+    let ballotUserData: BallotUserData;
     let electionContest: ElectionContest;
 
     beforeEach(() => {
@@ -157,10 +157,10 @@ describe('RepresentationBuilderService', () => {
   });
 
   describe('representations and writeIns for candidates only', () => {
-    let ballot: IBallot;
-    let contest: IContest;
-    let contestUserData: IContestUserData;
-    let ballotUserData: IBallotUserData;
+    let ballot: Ballot;
+    let contest: Contest;
+    let contestUserData: ContestUserData;
+    let ballotUserData: BallotUserData;
     let electionContest: ElectionContest;
 
     beforeEach(() => {
@@ -214,10 +214,10 @@ describe('RepresentationBuilderService', () => {
   });
 
   describe('representations for options', () => {
-    let ballot: IBallot;
-    let ballotUserData: IBallotUserData;
-    let allQuestions: IQuestion[];
-    let allQuestionsUserData: IQuestionUserData[];
+    let ballot: Ballot;
+    let ballotUserData: BallotUserData;
+    let allQuestions: Question[];
+    let allQuestionsUserData: QuestionUserData[];
 
     beforeEach(() => {
       const questionTexts1 = ['question 1', 'question 2', 'question 3'];

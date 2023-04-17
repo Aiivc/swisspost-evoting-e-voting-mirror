@@ -1,159 +1,151 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
-<ng-container
-    *ngIf="{
-    error: error$ | async,
-    loading: isLoading$ | async
-  } as errorStream"
->
-  <div class="container">
-    <div
-        class="alert alert-danger"
-        role="alert"
-        *ngIf="errorStream.error && !errorStream.loading && !errorStream.error.badKey"
-    >
-      <swp-backenderror id="backend_error" [error]="errorStream.error"></swp-backenderror>
-    </div>
+<div class="container position-relative">
+  <swp-backenderror
+      [exclude]="[ErrorMessage.StartVotingKeyInvalid, ErrorMessage.ExtendedFactorInvalid]"
+      class="sticky-top pt-1"
+  ></swp-backenderror>
 
-    <ng-container [ngSwitch]="cancelProcessService.cancelState">
-      <ng-template #cancellationMessage let-contentKey="contentKey" let-messageId="messageId">
-        <p
-            [id]="messageId"
-            class="alert alert-success d-flex align-items-center gap-3"
-            role="alert"
-        >
-          <swp-icon name="check-lg"></swp-icon>
-          <span [innerHTML]="contentKey | translate"></span>
-        </p>
-      </ng-template>
+  <ng-container [ngSwitch]="cancelProcessService.cancelState">
+    <ng-template #cancellationMessage let-contentKey="contentKey" let-messageId="messageId">
+      <p
+          [id]="messageId"
+          class="alert alert-success d-flex align-items-center gap-3"
+          role="alert"
+      >
+        <swp-icon name="check-lg"></swp-icon>
+        <span [innerHTML]="contentKey | translate"></span>
+      </p>
+    </ng-template>
 
+    <ng-container
+        *ngSwitchCase="CancelState.CANCEL_VOTE"
+        [ngTemplateOutletContext]="{ messageId: 'cancelMessage', contentKey: 'startvoting.cancel' }"
+        [ngTemplateOutlet]="cancellationMessage"
+    ></ng-container>
+
+    <ng-container *ngSwitchCase="CancelState.LEAVE_PROCESS">
       <ng-container
-          *ngSwitchCase="CancelState.CANCEL_VOTE"
-          [ngTemplateOutletContext]="{ messageId: 'cancelMessage', contentKey: 'startvoting.cancel' }"
-          [ngTemplateOutlet]="cancellationMessage"
-      ></ng-container>
-
-      <ng-container *ngSwitchCase="CancelState.LEAVE_PROCESS">
-        <ng-container
-            *ngIf="identification"
-            [ngTemplateOutletContext]="{ messageId: 'leaveMessage', contentKey: 'startvoting.leave.' + identification }"
-            [ngTemplateOutlet]="cancellationMessage"
-        ></ng-container>
-      </ng-container>
-
-      <ng-container
-          *ngSwitchCase="CancelState.QUIT"
-          [ngTemplateOutletContext]="{ messageId: 'quitMessage', contentKey: 'startvoting.quittedsuccessfully' }"
+          *ngIf="configuration.identification"
+          [ngTemplateOutletContext]="{ messageId: 'leaveMessage', contentKey: 'startvoting.leave.' + configuration.identification }"
           [ngTemplateOutlet]="cancellationMessage"
       ></ng-container>
     </ng-container>
 
-    <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
-    <p id="enterIdentificationCodeMessage" class="lead mt-2">
-      <span *ngIf="identification">{{ ('startvoting.enterinitializationcode.' + identification) | translate }}</span>
-      <br/>
-      <span>{{ 'startvoting.browserinstructions' | translate }}</span>
-    </p>
+    <ng-container
+        *ngSwitchCase="CancelState.QUIT"
+        [ngTemplateOutletContext]="{ messageId: 'quitMessage', contentKey: 'startvoting.quittedsuccessfully' }"
+        [ngTemplateOutlet]="cancellationMessage"
+    ></ng-container>
+  </ng-container>
 
-    <form
-        class="mt-5"
-        novalidate
-        autocomplete="off"
-        #startVotingForm="ngForm"
-        (ngSubmit)="start()"
-        [formGroup]="voterForm"
-    >
-      <!-- initialization code -->
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title h4">
-            <label for="initializationCode" class="d-flex align-items-center gap-3">
-              <swp-icon class="voting-card-symbol" name="voting-card-triangle"></swp-icon>
-              <span>{{ 'startvoting.key.label' | translate }}</span>
-            </label>
-          </h2>
+  <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
+  <p class="lead mt-2" id="enterExtendedFactorCodeMessage">
+    <span *ngIf="configuration.identification">{{ ('startvoting.enterstartvotingkey.' +
+        configuration.identification) | translate }}</span>
+    <br/>
+    <span>{{ 'startvoting.browserinstructions' | translate }}</span>
+  </p>
 
-          <button
-              (click)="showFAQ()"
-              class="btn btn-link"
-              id="show-faq-link"
-              type="button"
-          >
-            <swp-icon name="question-circle"></swp-icon>
-            <span>{{ 'startvoting.key.help' | translate }}</span>
-          </button>
-        </div>
-        <div class="card-body">
-          <swp-clearable-input buttonLabel="startvoting.key.clear">
+  <form
+          #startVotingForm="ngForm"
+          (ngSubmit)="start()"
+          [formGroup]="voterForm"
+          autocomplete="off"
+          class="mt-5"
+          novalidate
+  >
+    <!-- start voting key -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title h4">
+          <label class="d-flex align-items-center gap-3" for="startVotingKey">
+            <swp-icon class="voting-card-symbol" name="voting-card-triangle"></swp-icon>
+            <span>{{ 'startvoting.key.label' | translate }}</span>
+          </label>
+        </h2>
+
+        <button
+            (click)="showFAQ()"
+            class="btn btn-link"
+            id="show-faq-link"
+            type="button"
+        >
+          <swp-icon name="question-circle"></swp-icon>
+          <span>{{ 'startvoting.key.help' | translate }}</span>
+        </button>
+      </div>
+      <div class="card-body">
+        <swp-clearable-input buttonLabel="startvoting.key.clear">
             <textarea
                 #startVotingInput
-                [class.is-invalid]="initializationCode.invalid && startVotingForm.submitted"
-                [inputMask]="initializationCodeMask"
-                aria-describedby="initializationCode-charcaseinfo initializationCode-required initializationCode-invalid"
+                [class.is-invalid]="startVotingKey.invalid && startVotingForm.submitted"
+                [inputMask]="startVotingKeyMask"
+                aria-describedby="startVotingKey-charcaseinfo startVotingKey-required startVotingKey-invalid"
                 class="form-control form-control-lg form-control-monospace"
-                formControlName="initializationCode"
-                id="initializationCode"
+                formControlName="startVotingKey"
+                id="startVotingKey"
                 multilineInput
                 placeholder="____ ____ ____ ____ ____ ____"
                 required
             ></textarea>
-          </swp-clearable-input>
+        </swp-clearable-input>
 
-          <p class="mt-2 mb-0 small">
-            <em id="initializationCode-charcaseinfo">{{
-                'startvoting.key.charcaseinfo' | translate
-              }}</em>
-          </p>
+        <p class="mt-2 mb-0 small">
+          <em id="startVotingKey-charcaseinfo">{{
+            'startvoting.key.charcaseinfo' | translate
+            }}</em>
+        </p>
 
-          <p
-              id="initializationCode-required"
-              class="alert alert-warning mt-3"
-              *ngIf="initializationCode?.invalid && startVotingForm.submitted"
-          >
-            {{ 'startvoting.key.required' | translate: placeholders.currentValue }}
-          </p>
+        <p
+            *ngIf="startVotingKey?.invalid && startVotingForm.submitted"
+            class="alert alert-warning mt-3"
+            id="startVotingKey-required"
+        >
+          {{ 'startvoting.key.required' | translate | replacePlaceholders }}
+        </p>
 
-          <ng-container
-              *ngIf="
-              errorStream.error &&
-              !errorStream.loading &&
-              $any(errorStream.error).badKey === true
-            "
-          >
-            <p
-                id="initializationCode-invalid"
-                class="alert alert-danger mt-3"
-            >
-              {{ 'startvoting.key.invalid' | translate: placeholders.currentValue }}
-            </p>
-          </ng-container>
-        </div>
+        <swp-backenderror
+            [includeOnly]="ErrorMessage.StartVotingKeyInvalid"
+            alertId="startVotingKey-invalid"
+            class="mt-3"
+        ></swp-backenderror>
+      </div>
+    </div>
+
+    <swp-extended-factor
+        [showErrors]="startVotingForm.submitted"
+        [voterForm]="voterForm"
+    ></swp-extended-factor>
+
+    <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
+      <div aria-live="polite" class="visually-hidden" role="region">
+        <p *ngIf="isLoading$ | async">{{ 'common.loadingnextpage' | translate }}</p>
       </div>
 
-      <swp-identification
-          [voterForm]="voterForm"
-          [showErrors]="startVotingForm.submitted"
-          [identification]="identification"
-      ></swp-identification>
+      <button
+          [disabled]="isLoading$ | async"
+          class="btn btn-dark btn-lg"
+          id="btn_start_voting"
+          type="submit"
+      >
+        {{ 'startvoting.start' | translate }}
 
-      <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
-        <button
-            id="btn_start_voting"
-            type="submit"
-            class="btn btn-dark btn-lg"
-            [disabled]="isLoading$ | async"
-        >
-          {{ 'startvoting.start' | translate }}
-        </button>
-        <button
-            *ngIf="electionEventId$ | async as electionEventId"
-            class="btn btn-link btn-lg"
-            [routerLink]="['/legal-terms', electionEventId]"
-        >
-          {{ 'common.back' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</ng-container>
+        <span
+            *ngIf="isLoading$ | async"
+            aria-hidden="true"
+            class="spinner-border spinner-border-sm"
+            role="status"
+        ></span>
+      </button>
+      <button
+          *ngIf="electionEventId$ | async as electionEventId"
+          [routerLink]="['/legal-terms', electionEventId]"
+          class="btn btn-link btn-lg"
+      >
+        {{ 'common.back' | translate }}
+      </button>
+    </div>
+  </form>
+</div>

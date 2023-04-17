@@ -18,6 +18,7 @@ import javax.persistence.Version;
 
 @Entity
 @Table(name = "ENC_LONG_CODE_SHARE")
+@SuppressWarnings("java:S1068")
 class EncLongCodeShareEntity {
 
 	@Id

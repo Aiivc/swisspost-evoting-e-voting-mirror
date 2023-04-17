@@ -24,26 +24,6 @@
 			</md-button>
 		</div>
 
-		<div ng-click="synchronizeInTabs()">
-			<md-button class="md-raised md-primary"
-					   id="synchronize"
-					   ng-if="isPreconfigureEnabled()"
-					   title="{{'Preconfigure' | translate}}">
-				<md-icon alt="{{'Preconfigure' | translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg" ng-class="{'spin':isSync()}"></md-icon>
-				<span class="hide-xs" translate>Preconfigure</span>
-			</md-button>
-		</div>
-
-		<div ng-if="isOnline()">
-			<md-button class="md-raised md-primary"
-					   id="uploadConfigurations"
-					   ng-click="uploadConfigurations()"
-					   title="{{'Upload' | translate}}">
-				<md-icon alt="{{'Upload' | translate}}" md-svg-src="assets/icons/ic_upload.svg"></md-icon>
-				<span class="hide-xs" translate>Upload</span>
-			</md-button>
-		</div>
-
 	</ov-toolbar>
 
 	<div class="sv-content">

@@ -1,11 +1,7 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { OnDestroy } from '@angular/core';
-import { OnInit } from '@angular/core';
-import { AfterViewInit } from '@angular/core';
-import { ElementRef } from '@angular/core';
-import { Directive } from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, OnDestroy, OnInit } from '@angular/core';
 
 @Directive({
   selector: 'textarea[multilineInput]',

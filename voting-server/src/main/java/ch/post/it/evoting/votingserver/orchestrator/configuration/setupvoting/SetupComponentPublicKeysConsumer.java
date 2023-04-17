@@ -48,8 +48,8 @@ public class SetupComponentPublicKeysConsumer {
 		final int nodeId = setupComponentPublicKeysResponsePayload.nodeId();
 		final String electionEventId = setupComponentPublicKeysResponsePayload.electionEventId();
 
-		LOGGER.info("Received election context response [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId,
-				nodeId);
+		LOGGER.info("Received setup component public keys response. [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId,
+				correlationId, nodeId);
 
 		commandFacade.saveResponse(encodedResponse, correlationId, electionEventId, Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS, nodeId);
 

@@ -48,12 +48,12 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.EntityReposito
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationboard.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballottext.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
@@ -74,8 +74,8 @@ public class PreconfigurationRepository {
 	private final BallotRepository ballotRepository;
 	private final BallotTextRepository ballotTextRepository;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final ElectoralAuthorityRepository electoralAuthorityRepository;
-	private final AdministrationAuthorityRepository administrationAuthorityRepository;
+	private final ElectoralBoardRepository electoralBoardRepository;
+	private final AdministrationBoardRepository administrationBoardRepository;
 	private final ObjectReader jsonReader;
 	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
 	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
@@ -88,8 +88,8 @@ public class PreconfigurationRepository {
 			final BallotRepository ballotRepository,
 			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
-			final ElectoralAuthorityRepository electoralAuthorityRepository,
-			final AdministrationAuthorityRepository administrationAuthorityRepository,
+			final ElectoralBoardRepository electoralBoardRepository,
+			final AdministrationBoardRepository administrationBoardRepository,
 			final ObjectReader jsonReader,
 			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository,
 			final EncryptionParametersPayloadService encryptionParametersPayloadService,
@@ -100,8 +100,8 @@ public class PreconfigurationRepository {
 		this.ballotRepository = ballotRepository;
 		this.ballotTextRepository = ballotTextRepository;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.electoralAuthorityRepository = electoralAuthorityRepository;
-		this.administrationAuthorityRepository = administrationAuthorityRepository;
+		this.electoralBoardRepository = electoralBoardRepository;
+		this.administrationBoardRepository = administrationBoardRepository;
 		this.jsonReader = jsonReader;
 		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
 		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
@@ -122,7 +122,7 @@ public class PreconfigurationRepository {
 		final Configuration configuration = cantonConfigConfigFileRepository.loadPreconfiguration()
 				.orElseThrow(() -> new IllegalArgumentException(
 						"A configuration-anonymized.xml file in sdm/input is needed for the election event pre-configuration."));
-		checkState(configuration.getHeader().getVoterTotal().intValue() == configuration.getRegister().getVoter().size(),
+		checkState(configuration.getHeader().getVoterTotal() == configuration.getRegister().getVoter().size(),
 				"The counted number of voters in the configuration-anonymized does not equal the voter total.");
 
 		final EncryptionParametersPayload encryptionParametersPayload = encryptionParametersPayloadService.loadPreconfiguration();
@@ -185,14 +185,14 @@ public class PreconfigurationRepository {
 			// save voting card sets
 			saveVotingCardSets(jsonBuilderResult, rootNode);
 
-			// save electoral authorities
-			saveElectoralAuthorities(jsonBuilderResult, rootNode);
+			// save electoral boards
+			saveElectoralBoards(jsonBuilderResult, rootNode);
 
 			// save admin boards
 			saveAdminBoards(jsonBuilderResult, rootNode);
 
 			// because the relations ballot/ballotbox, votingcardset/ballot,
-			// electoralauthority/ballotbox we needed to put them
+			// electoralboard/ballotbox we needed to put them
 			// in the json
 			final JsonObject result = jsonBuilderResult.build();
 			final JsonArray arrayBallots = result.getJsonArray(JsonConstants.BALLOTS);
@@ -203,9 +203,9 @@ public class PreconfigurationRepository {
 			if (!arrayVotingCardSets.isEmpty()) {
 				updateVotingCardSets(arrayVotingCardSets.getValuesAs(JsonString.class));
 			}
-			final JsonArray arrayElectoralAuthorities = result.getJsonArray(JsonConstants.ELECTORAL_AUTHORITIES);
-			if (!arrayElectoralAuthorities.isEmpty()) {
-				updateElectoralAuthorities(arrayElectoralAuthorities.getValuesAs(JsonString.class));
+			final JsonArray arrayElectoralBoards = result.getJsonArray(JsonConstants.ELECTORAL_BOARDS);
+			if (!arrayElectoralBoards.isEmpty()) {
+				updateElectoralBoards(arrayElectoralBoards.getValuesAs(JsonString.class));
 			}
 			final JsonArray arrayBallotBoxes = result.getJsonArray(JsonConstants.BALLOT_BOXES);
 			if (!arrayBallotBoxes.isEmpty()) {
@@ -217,16 +217,16 @@ public class PreconfigurationRepository {
 
 	// save admin boards
 	private void saveAdminBoards(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ADMINISTRATION_AUTHORITIES),
-				administrationAuthorityRepository, Status.class);
-		jsonBuilderResult.add(JsonConstants.ADMINISTRATION_AUTHORITIES, jsonArraySaved);
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ADMINISTRATION_BOARDS),
+				administrationBoardRepository, Status.class);
+		jsonBuilderResult.add(JsonConstants.ADMINISTRATION_BOARDS, jsonArraySaved);
 	}
 
-	// save electoral authorities
-	private void saveElectoralAuthorities(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ELECTORAL_AUTHORITIES), electoralAuthorityRepository,
+	// save electoral boards
+	private void saveElectoralBoards(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ELECTORAL_BOARDS), electoralBoardRepository,
 				Status.class);
-		jsonBuilderResult.add(JsonConstants.ELECTORAL_AUTHORITIES, jsonArraySaved);
+		jsonBuilderResult.add(JsonConstants.ELECTORAL_BOARDS, jsonArraySaved);
 	}
 
 	// save voting card sets
@@ -422,9 +422,9 @@ public class PreconfigurationRepository {
 		ballotBoxRepository.updateRelatedBallotAlias(list);
 	}
 
-	private void updateElectoralAuthorities(final List<JsonString> ids) {
+	private void updateElectoralBoards(final List<JsonString> ids) {
 		final List<String> list = ids.stream().map(JsonString::getString).toList();
-		electoralAuthorityRepository.updateRelatedBallotBox(list);
+		electoralBoardRepository.updateRelatedBallotBox(list);
 	}
 
 }

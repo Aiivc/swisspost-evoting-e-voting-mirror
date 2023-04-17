@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
@@ -24,6 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 @DisplayName("Calling deriveExtendedAuthenticationChallenge")
 class DeriveBaseAuthenticationChallengeAlgorithmTest {
@@ -46,8 +47,8 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = random.genRandomBase16String(32);
-		startVotingKey = random.genRandomBase32String(24).toLowerCase(Locale.ENGLISH);
+		electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+		startVotingKey = random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH);
 		extendedAuthenticationFactor = random.genUniqueDecimalStrings(8, 1).get(0);
 	}
 

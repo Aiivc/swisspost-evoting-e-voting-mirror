@@ -1,29 +1,24 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Injectable } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
 import {
+  AuthenticateVoterResponse,
+  BackendConfig,
   BackendError,
-  BallotResponseStatus,
-  ErrorMessage,
-  IBackendConfig,
-  IBallot,
-  IBallotResponse,
-  IBallotUserData,
-  IConfirmVote,
-  IConfirmVoteResponse,
-  IOvApi,
-  ISendVoteResponse,
-  IVoter,
+  Ballot,
+  BallotUserData,
+  OvApi,
+  Voter,
 } from '@swiss-post/types';
 import { BackendService } from '../backend.service';
 import { RepresentationBuilderService } from '../representation-builder/representation-builder.service';
 
 declare global {
-  const OvApi: (config: IBackendConfig) => IOvApi;
+  const OvApi: () => OvApi;
+
   interface Window {
-    ovApi: IOvApi;
+    ovApi: OvApi;
   }
 }
 
@@ -35,147 +30,81 @@ function deepClone<T>(obj: T): T {
   providedIn: 'root',
 })
 export class OvBackendService implements BackendService {
-  ballot: IBallot | null = null;
-  private _ovApi?: IOvApi;
-
-  private set ovApi(value: IOvApi) {
-    this._ovApi = window.ovApi = value;
-  }
-
-  private get ovApi(): IOvApi {
-    if (this._ovApi === undefined) {
-      throw new BackendError({
-        validationErrorMsg: ErrorMessage.OV_NOT_INITIALIZED,
-      });
-    }
-    return this._ovApi;
-  }
-
   constructor(
-    private readonly translate: TranslateService,
-    private readonly representationBuilder: RepresentationBuilderService
-  ) {}
+    private readonly representationBuilder: RepresentationBuilderService,
+  ) {
+  }
 
-  async authenticate(voter: IVoter, config: IBackendConfig): Promise<string> {
+  private get ovApi(): OvApi {
+    return window.ovApi;
+  }
+
+  async authenticateVoter(voter: Voter, config: BackendConfig): Promise<AuthenticateVoterResponse> {
+    let authenticateVoterResponse: AuthenticateVoterResponse;
     try {
-      await this.initializeOv(config);
-      return await this.ovApi.authenticate(
-        voter.initializationCode.toLowerCase(),
-        voter.dobOrYob,
-        config.tenantId,
-        config.electionEventId
+      this.initializeOvApi();
+      authenticateVoterResponse = await this.ovApi.authenticateVoter(
+        voter.startVotingKey,
+        voter.extendedFactor,
+        config.electionEventId,
       );
     } catch (error) {
       throw new BackendError(error);
     }
+
+    if ('ballot' in authenticateVoterResponse) {
+      // this object has cyclic properties (parent), so it can not be 'serialized'.
+      this.removeAllPropertiesNamedParent(authenticateVoterResponse.ballot);
+    }
+
+    return authenticateVoterResponse;
   }
 
-  async requestBallot(startVotingKey: string): Promise<IBallotResponse> {
+  async translateBallot(ballot: Ballot, lang: string): Promise<Ballot> {
+    const mutableBallot = deepClone(ballot);
+
     try {
-      const rawBallot = await this.ovApi.requestBallot(startVotingKey);
-      this.ballot = this.ovApi.parseBallot(rawBallot);
+      this.ovApi.translateBallot(mutableBallot, `${lang}-CH`);
     } catch (error) {
       throw new BackendError(error);
     }
 
-    if (
-      this.ballot &&
-      [
-        BallotResponseStatus.BLOCKED,
-        BallotResponseStatus.WRONG_BALLOT_CASTING_KEY,
-      ].includes(this.ballot.status)
-    ) {
-      throw new BackendError({ validationErrorMsg: ErrorMessage.INACTIVE_KEY });
-    }
-
-    // this object has cyclic properties (parent), so it can not be 'serialized'.
-    this.removeAllPropertiesNamedParent(this.ballot);
-
-    this.ovApi.translateBallot(this.ballot, `${this.translate.currentLang}-CH`);
-
-    // The object has to be cloned because it will be immutable after inserted in the ngrx state store.
-    // The ovApi does an "in place" translate.
-    return { ballot: deepClone(this.ballot) };
-  }
-
-  async translateBallot(
-    ballot: IBallotResponse,
-    lang: string
-  ): Promise<IBallotResponse> {
-    if (this.ballot) {
-      this.ovApi.translateBallot(this.ballot, `${lang}-CH`);
-      return { ballot: deepClone(this.ballot) };
-    }
-
-    return ballot;
+    return mutableBallot;
   }
 
   async sendVote(
-    ballotResponse: IBallotResponse,
-    ballotUserData: IBallotUserData
-  ): Promise<ISendVoteResponse> {
-    const { primes, writeIns } =
-      this.representationBuilder.getPrimesAndWriteIns(
-        ballotResponse.ballot,
-        ballotUserData
-      );
+    ballot: Ballot,
+    ballotUserData: BallotUserData,
+  ): Promise<string[]> {
+    const { primes, writeIns } = this.representationBuilder.getPrimesAndWriteIns(ballot, ballotUserData);
+
     try {
-      const choiceCodes = await this.ovApi.sendVote(
-        primes,
-        writeIns,
-        ballotResponse.ballot.correctnessIds
-      );
-      return { choiceCodes };
+      const { choiceReturnCodes } = await this.ovApi.sendVote(primes, writeIns);
+      return choiceReturnCodes;
     } catch (error) {
       throw new BackendError(error);
     }
   }
 
-  async confirmVote(confirmVote: IConfirmVote): Promise<IConfirmVoteResponse> {
+  async confirmVote(confirmationKey: string): Promise<string> {
     try {
-      const { voteCastCode } = await this.ovApi.confirmVote(
-        confirmVote.ballotCastingKey
-      );
-      return { voteCastCode };
+      const { voteCastReturnCode } = await this.ovApi.confirmVote(confirmationKey);
+      return voteCastReturnCode;
     } catch (error) {
       throw new BackendError(error);
     }
   }
 
-  async requestChoiceCodes(): Promise<ISendVoteResponse> {
-    try {
-      const choiceCodes = await this.ovApi.requestChoiceCodes();
-      return { choiceCodes };
-    } catch (error) {
-      throw new BackendError(error);
-    }
+  private initializeOvApi(): void {
+    window.ovApi = OvApi();
   }
 
-  async requestVoteCastCode(): Promise<IConfirmVoteResponse> {
-    try {
-      const { voteCastCode } = await this.ovApi.requestVoteCastCode();
-      return { voteCastCode };
-    } catch (error) {
-      throw new BackendError(error);
-    }
-  }
+  private removeAllPropertiesNamedParent(object: object) {
+    if (object && typeof object === 'object') {
+      delete object['parent' as keyof typeof object];
 
-  private async initializeOv(config: IBackendConfig): Promise<void> {
-    if (typeof window.ovApi !== 'undefined' && window.ovApi) {
-      this.ovApi.terminate();
-    }
-
-    this.ovApi = OvApi(config);
-
-    await this.ovApi.init();
-  }
-
-  private removeAllPropertiesNamedParent(obj: unknown) {
-    if (obj && typeof obj === 'object') {
-      delete obj['parent' as keyof typeof obj];
-
-      Object.keys(obj).forEach((key) => {
-        this.removeAllPropertiesNamedParent(obj[key as keyof typeof obj]);
+      Object.keys(object).forEach((key) => {
+        this.removeAllPropertiesNamedParent(object[key as keyof typeof object]);
       });
     }
   }

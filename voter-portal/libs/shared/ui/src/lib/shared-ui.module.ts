@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
@@ -19,7 +19,7 @@ import { MarkdownPipe } from './markdown/markdown.pipe';
 import { MultilineInputDirective } from './multiline-input/multiline-input.directive';
 import { MultilineMaskDirective } from './multiline-input/multiline-mask.directive';
 import { ParagraphsDirective } from './paragraphs/paragraphs.directive';
-import { ProgressModalComponent } from './progress/progress-modal/progress-modal.component';
+import { ReplacePlaceholdersPipe } from './placeholder/replace-placeholders.pipe';
 
 @NgModule({
   imports: [
@@ -34,7 +34,6 @@ import { ProgressModalComponent } from './progress/progress-modal/progress-modal
   declarations: [
     FAQModalComponent,
     BackendErrorComponent,
-    ProgressModalComponent,
     MarkdownPipe,
     ContestAccordionComponent,
     ClearableInputComponent,
@@ -44,11 +43,11 @@ import { ProgressModalComponent } from './progress/progress-modal/progress-modal
     ConditionallyDescribedByDirective,
     MultilineInputDirective,
     MultilineMaskDirective,
+    ReplacePlaceholdersPipe,
   ],
   exports: [
     FAQModalComponent,
     BackendErrorComponent,
-    ProgressModalComponent,
     MarkdownPipe,
     ContestAccordionComponent,
     ClearableInputComponent,
@@ -58,6 +57,7 @@ import { ProgressModalComponent } from './progress/progress-modal/progress-modal
     ConditionallyDescribedByDirective,
     MultilineInputDirective,
     MultilineMaskDirective,
+    ReplacePlaceholdersPipe,
   ],
 })
 export class SharedUiModule {

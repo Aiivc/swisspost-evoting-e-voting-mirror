@@ -46,6 +46,15 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
@@ -131,6 +140,54 @@ public class SecureDataManagerConfig {
 	@Bean
 	Symmetric symmetric() {
 		return SymmetricFactory.createSymmetric();
+	}
+
+	@Bean
+	GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm() {
+		return new GetActualVotingOptionsAlgorithm();
+	}
+
+	@Bean
+	FactorizeAlgorithm factorizeAlgorithm() {
+		return new FactorizeAlgorithm();
+	}
+
+	@Bean
+	IsWriteInOptionAlgorithm isWriteInOptionAlgorithm() {
+		return new IsWriteInOptionAlgorithm();
+	}
+
+	@Bean
+	IntegerToWriteInAlgorithm integerToWriteInAlgorithm() {
+		return new IntegerToWriteInAlgorithm();
+	}
+
+	@Bean
+	QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm(final IntegerToWriteInAlgorithm integerToWriteInAlgorithm) {
+		return new QuadraticResidueToWriteInAlgorithm(integerToWriteInAlgorithm);
+	}
+
+	@Bean
+	DecodeWriteInsAlgorithm decodeWriteInsAlgorithm(final IsWriteInOptionAlgorithm isWriteInOptionAlgorithm,
+			final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm) {
+		return new DecodeWriteInsAlgorithm(isWriteInOptionAlgorithm, quadraticResidueToWriteInAlgorithm);
+	}
+
+	@Bean
+	GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm(final ElGamal elGamal) {
+		return new GetMixnetInitialCiphertextsAlgorithm(elGamal);
+	}
+	
+	@Bean
+	VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm(final ElGamal elGamal,
+			final Mixnet mixnet,
+			final ZeroKnowledgeProof zeroKnowledgeProof) {
+		return new VerifyMixDecOfflineAlgorithm(elGamal, mixnet, zeroKnowledgeProof);
+	}
+
+	@Bean
+	VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof) {
+		return new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof);
 	}
 
 	@Bean

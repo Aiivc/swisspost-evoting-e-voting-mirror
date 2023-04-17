@@ -19,7 +19,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.Ballo
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -82,8 +82,8 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public ElectoralAuthorityRepository electoralAuthorityRepository() {
-		return mock(ElectoralAuthorityRepository.class);
+	public ElectoralBoardRepository electoralAuthorityRepository() {
+		return mock(ElectoralBoardRepository.class);
 	}
 
 	@Bean
@@ -122,8 +122,14 @@ public class VotingCardSetServiceTestSpringConfig {
 
 	@Bean
 	public VotingCardSetSignService votingCardSetSignService(
+			final ElectionEventContextPersistenceService electionEventContextPersistenceService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetSignService(configurationEntityStatusService);
+		return new VotingCardSetSignService(electionEventContextPersistenceService, configurationEntityStatusService);
+	}
+
+	@Bean
+	public ElectionEventContextPersistenceService electionEventContextPersistenceService() {
+		return mock(ElectionEventContextPersistenceService.class);
 	}
 
 	@Bean

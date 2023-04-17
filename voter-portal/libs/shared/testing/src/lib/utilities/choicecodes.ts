@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {IBallot} from '@swiss-post/types';
+import { Ballot } from '@swiss-post/types';
 
 let choiceCodeIndex = 0;
 
@@ -10,25 +10,25 @@ const MockChoiceCode = (): string => {
   return `choicecode-${choiceCodeIndex}`;
 };
 
-export const MockChoiceCodes = (ballot: IBallot): string[] => {
-  return ballot.contests.reduce((allChoiceCodes, contest) => {
-    let choiceCodes: string[] = [];
+export const MockChoiceReturnCodes = (ballot: Ballot): string[] => {
+  return ballot.contests.reduce((allChoiceReturnCodes, contest) => {
+    let choiceReturnCodes: string[] = [];
 
     if (contest.questions) {
-      const questionChoiceCodes = contest.questions.map(MockChoiceCode);
-      choiceCodes = [...choiceCodes, ...questionChoiceCodes];
+      const questionChoiceReturnCodes = contest.questions.map(MockChoiceCode);
+      choiceReturnCodes = [ ...choiceReturnCodes, ...questionChoiceReturnCodes ];
     }
 
     if (contest.listQuestion?.maxChoices) {
-      const listChoiceCodes = Array.from({length: contest.listQuestion?.maxChoices}, MockChoiceCode);
-      choiceCodes = [...choiceCodes, ...listChoiceCodes];
+      const listChoiceReturnCodes = Array.from({ length: contest.listQuestion?.maxChoices }, MockChoiceCode);
+      choiceReturnCodes = [ ...choiceReturnCodes, ...listChoiceReturnCodes ];
     }
 
     if (contest.candidatesQuestion?.maxChoices) {
-      const candidateChoiceCodes = Array.from({length: contest.candidatesQuestion?.maxChoices}, MockChoiceCode);
-      choiceCodes = [...choiceCodes, ...candidateChoiceCodes];
+      const candidateChoiceReturnCodes = Array.from({ length: contest.candidatesQuestion?.maxChoices }, MockChoiceCode);
+      choiceReturnCodes = [ ...choiceReturnCodes, ...candidateChoiceReturnCodes ];
     }
 
-    return [...allChoiceCodes, ...choiceCodes];
+    return [ ...allChoiceReturnCodes, ...choiceReturnCodes ];
   }, [] as string[]);
 };

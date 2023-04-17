@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup} from '@angular/forms';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {
   ElectionContest,
-  ICandidate,
-  ICandidateFilters,
-  IContestUserData
+  Candidate,
+  CandidateFilters,
+  ContestUserData
 } from '@swiss-post/types';
 import {Subscription} from 'rxjs';
 
@@ -19,11 +19,11 @@ import {Subscription} from 'rxjs';
 })
 export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
   @Input() contest!: ElectionContest;
-  @Input() contestUserData!: IContestUserData;
+  @Input() contestUserData!: ContestUserData;
   @Input() candidateIndex!: number;
-  candidatesByList!: ReadonlyMap<string, ICandidate[]>;
-  candidates!: ICandidate[];
-  filteredCandidates!: ICandidate[];
+  candidatesByList!: ReadonlyMap<string, Candidate[]>;
+  candidates!: Candidate[];
+  filteredCandidates!: Candidate[];
   filters: FormGroup;
   filtersSubscription!: Subscription;
 
@@ -60,22 +60,22 @@ export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
     this.filtersSubscription.unsubscribe();
   }
 
-  private getCandidatesByList(): Map<string, ICandidate[]> {
+  private getCandidatesByList(): Map<string, Candidate[]> {
     return this.contest.realLists.reduce((candidatesByList, list) => {
       const listCandidates = list.candidates.filter(candidate => !candidate.isBlank && !candidate.isWriteIn);
       return candidatesByList.set(list.id, listCandidates);
     }, new Map());
   }
 
-  private getAllCandidates(): ICandidate[] {
+  private getAllCandidates(): Candidate[] {
     return Array.from(this.candidatesByList.values()).reduce((allCandidates, listCandidates) => {
       return [...allCandidates, ...listCandidates];
     }, []);
   }
 
-  private filterCandidates(filters: ICandidateFilters): void {
+  private filterCandidates(filters: CandidateFilters): void {
     const candidates = filters.listId && this.candidatesByList.has(filters.listId)
-      ? this.candidatesByList.get(filters.listId) as ICandidate[]
+      ? this.candidatesByList.get(filters.listId) as Candidate[]
       : this.candidates;
 
     this.filteredCandidates = candidates.filter(candidate => {
@@ -87,7 +87,7 @@ export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
     });
   }
 
-  private isSelected(candidate: ICandidate): boolean {
+  private isSelected(candidate: Candidate): boolean {
     return !!this.contestUserData.candidates?.find(({candidateId}) => candidateId === candidate.id);
   }
 }

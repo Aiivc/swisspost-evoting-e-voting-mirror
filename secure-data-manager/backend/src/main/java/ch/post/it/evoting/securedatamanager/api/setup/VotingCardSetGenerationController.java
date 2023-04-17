@@ -36,9 +36,6 @@ import io.swagger.annotations.ApiResponses;
 public class VotingCardSetGenerationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetGenerationController.class);
-
-	private static final String VOTING_CARD_SET_URL_PATH = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}";
-
 	private final VotingCardSetGenerateService votingCardSetGenerateService;
 
 	public VotingCardSetGenerationController(final VotingCardSetGenerateService votingCardSetGenerateService) {
@@ -53,7 +50,7 @@ public class VotingCardSetGenerationController {
 	 * @return a list of ids of the created voting card sets.
 	 * @throws InvalidStatusTransitionException
 	 */
-	@PostMapping(value = VOTING_CARD_SET_URL_PATH, produces = "application/json")
+	@PostMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}", produces = "application/json")
 	@ApiOperation(value = "Create voting card set", notes = "Service to create a voting card set.")
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
 	public ResponseEntity<Object> generateVotingCardSet(

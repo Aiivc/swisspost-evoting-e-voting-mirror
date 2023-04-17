@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
 import java.util.Arrays;
@@ -22,6 +23,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
@@ -57,9 +59,11 @@ class GenCredDatAlgorithmTest {
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int size = srand.nextInt(bound) + 1;
-	private final List<String> verificationCardIds = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+	private final List<String> verificationCardIds = Stream.generate(
+					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(size).toList();
-	private final List<String> startVotingKeys = Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH)).limit(size)
+	private final List<String> startVotingKeys = Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH))
+			.limit(size)
 			.toList();
 	private final int delta = srand.nextInt(bound) + 1;
 	private final int psi = srand.nextInt(bound) + 1;
@@ -76,11 +80,14 @@ class GenCredDatAlgorithmTest {
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 	private final String electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	private final String verificationCardSetId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final List<String> actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+	private final List<String> actualVotingOptions = Stream.generate(
+					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(maxSize).toList();
-	private final List<String> ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+	private final List<String> ciSelections = Stream.generate(
+					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(maxSize).toList();
-	private final List<String> ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+	private final List<String> ciVotingOptions = Stream.generate(
+					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(maxSize).toList();
 	private final Hash hash = HashFactory.createHash();
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
@@ -104,7 +111,7 @@ class GenCredDatAlgorithmTest {
 
 	@Test
 	void happyPath() {
-		GenCredDatOutput output = genCredDatAlgorithm.genCredDat(context, input);
+		final GenCredDatOutput output = genCredDatAlgorithm.genCredDat(context, input);
 
 		assertNotNull(output, "output is null");
 		assertNotNull(output.verificationCardKeystores(), "output.verificationCardKeystores() is null");
@@ -123,7 +130,7 @@ class GenCredDatAlgorithmTest {
 
 	@ParameterizedTest
 	@MethodSource("generateActualVotingOptionsData")
-	void test(List<String> actualVotingOptions ) {
+	void test(List<String> actualVotingOptions) {
 		context = buildCredDataContextWithSuppliedVotingOptions(actualVotingOptions);
 		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
 
@@ -132,28 +139,28 @@ class GenCredDatAlgorithmTest {
 
 		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64, argon2);
 
-		IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, ()->genCredDatAlgorithm.genCredDat(context, input));
-		assertEquals(String.format("Voting options should match a valid xml xs:token",
-				actualVotingOptions), Throwables.getRootCause(illegalArgumentException).getMessage());
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
+				() -> genCredDatAlgorithm.genCredDat(context, input));
+		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}
 
 	static Stream<Arguments> generateActualVotingOptionsData() {
 		return Stream.of(
-				Arguments.of(Arrays.asList("a  b", "b", "c","d")),
+				Arguments.of(Arrays.asList("a  b", "b", "c", "d")),
 				Arguments.of(Arrays.asList("x", "<xyz>", "z", "a"))
 		);
 	}
 
 	@Test
 	void invalidActualVotingOptionsLengthCheck() {
-		List<String> fiftyOne = List.of("a","b","c", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY");
+		final List<String> fiftyOne = List.of("a", "b", "c", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY");
 
 		context = buildCredDataContextWithSuppliedVotingOptions(fiftyOne);
 
 		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
-		IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () -> genCredDatAlgorithm.genCredDat(context, input));
-		assertEquals(String.format("The actual voting option length must not exceed 50 characters.",
-				actualVotingOptions), Throwables.getRootCause(illegalArgumentException).getMessage());
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
+				() -> genCredDatAlgorithm.genCredDat(context, input));
+		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}
 
 	private GenCredDatContext buildCredDataContextWithSuppliedVotingOptions(List<String> actualVotingOptions) {

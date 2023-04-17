@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {IContestVerifyData, TemplateType} from '@swiss-post/types';
+import {ContestVerifyData, TemplateType} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-verify-contest-container',
@@ -12,5 +12,5 @@ import {IContestVerifyData, TemplateType} from '@swiss-post/types';
 export class VerifyContestContainerComponent {
   readonly TemplateType = TemplateType;
 
-  @Input() contestVerifyData: IContestVerifyData | undefined;
+  @Input() contestVerifyData: ContestVerifyData | undefined;
 }

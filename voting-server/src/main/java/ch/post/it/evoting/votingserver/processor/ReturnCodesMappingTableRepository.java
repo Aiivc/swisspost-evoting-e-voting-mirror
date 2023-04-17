@@ -11,5 +11,4 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 @Transactional(propagation = Propagation.MANDATORY)
 public interface ReturnCodesMappingTableRepository extends CrudRepository<ReturnCodesMappingTableEntity, String> {
-
 }

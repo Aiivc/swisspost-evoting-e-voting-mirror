@@ -1,16 +1,16 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, Input} from '@angular/core';
-import {IContestVerifyData} from '@swiss-post/types';
+import { Component, Input } from '@angular/core';
+import { ContestVerifyData } from '@swiss-post/types';
 
 @Component({
   selector: 'swp-verify-candidate-list',
   templateUrl: './verify-candidate-list.component.html',
-  styleUrls: ['./verify-candidate-list.component.scss'],
+  styleUrls: [ './verify-candidate-list.component.scss' ],
 })
 export class VerifyCandidateListComponent {
-  @Input() contestVerifyData: IContestVerifyData | undefined;
+  @Input() contestVerifyData: ContestVerifyData | undefined;
 
   get hasList(): boolean {
     const listMaxChoices = this.contestVerifyData?.contest.listQuestion?.maxChoices ?? 0;
@@ -19,10 +19,10 @@ export class VerifyCandidateListComponent {
 
   getCandidateChoiceCode(candidateIndex: number): string {
     const choiceCodeIndex = this.hasList ? candidateIndex + 1 : candidateIndex;
-    return this.contestVerifyData?.choiceCodes[choiceCodeIndex] ?? '';
+    return this.contestVerifyData?.choiceReturnCodes[choiceCodeIndex] ?? '';
   }
 
   getListChoiceCode(): string {
-    return this.contestVerifyData?.choiceCodes[0] ?? '';
+    return this.contestVerifyData?.choiceReturnCodes[0] ?? '';
   }
 }

@@ -3,8 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,14 +34,14 @@ class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void signReturnsFalseWhenTheRequestedSetIsAlreadySigned() throws ResourceNotFoundException {
-		assertFalse(votingCardSetSignService.sign(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
+	void signReturnsFalseWhenTheRequestedSetIsAlreadySigned() {
+		assertDoesNotThrow(() -> votingCardSetSignService.sign(ELECTION_EVENT_ID));
 	}
 
 	@Test
 	void sign() throws ResourceNotFoundException {
 		setStatusForVotingCardSetFromRepository("GENERATED", votingCardSetRepositoryMock);
 
-		assertTrue(votingCardSetSignService.sign(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
+		assertDoesNotThrow(() -> votingCardSetSignService.sign(ELECTION_EVENT_ID));
 	}
 }

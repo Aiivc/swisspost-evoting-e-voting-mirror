@@ -21,61 +21,73 @@
 				{
 					"id": "b0d3b29435f048dcaa63e4e63ea95c25",
 					"representation": "7",
+					"semantics": "semantic information",
 					"attribute": "074e7b49465744b08214474198860446"
 				},
 				{
 					"id": "fbd16c2e895c403eb21387571321a539",
 					"representation": "13",
+					"semantics": "semantic information",
 					"attribute": "c6b058d045da4921850ffb2243f6fa3d"
 				},
 				{
 					"id": "b717e1aa15eb4cf1b636c071357379ad",
 					"representation": "19",
+					"semantics": "semantic information",
 					"attribute": "251d799291f0436eae0f6d043abbac17"
 				},
 				{
 					"id": "2c1f694cb1734bd09b6ed43d7cbee3b7",
 					"representation": "31",
+					"semantics": "semantic information",
 					"attribute": "7f73b47439ea415b9ca6adde40f5f197"
 				},
 				{
 					"id": "e6935267134a4ee2b0557b72389c3e8d",
 					"representation": "37",
+					"semantics": "semantic information",
 					"attribute": "ef18f789d9d04df688c6777f0f5f24cc"
 				},
 				{
 					"id": "045d590908d54580abb889b1d679c4bd",
 					"representation": "41",
+					"semantics": "semantic information",
 					"attribute": "55efd6a28f9d4138a7b5802b3165f8c5"
 				},
 				{
 					"id": "bc311f711b594083ac9df025f11a7408",
 					"representation": "59",
+					"semantics": "semantic information",
 					"attribute": "7270a6bd2a5d415ebd9c0cff9f6baaf8"
 				},
 				{
 					"id": "c0a915f0a245437da1809a12263256e6",
 					"representation": "61",
+					"semantics": "semantic information",
 					"attribute": "6c297af3f3dd4eddb87177f8ad6dc84b"
 				},
 				{
 					"id": "948a15baae6240d596afe86b67527059",
 					"representation": "71",
+					"semantics": "semantic information",
 					"attribute": "650a0cc7fb9243afbdf6142a319a11ff"
 				},
 				{
 					"id": "65fbbb4a31104d409882ce9906c533e6",
 					"representation": "73",
+					"semantics": "semantic information",
 					"attribute": "c94419d71fcf4dd7b15b0cac16b68394"
 				},
 				{
 					"id": "db5117bd9cf54b73a80c0c62843af733",
 					"representation": "79",
+					"semantics": "semantic information",
 					"attribute": "388ff487f3d84c6aba2972ac2d104956"
 				},
 				{
 					"id": "3a4442feb0814c4abfeb6a492b8bc884",
 					"representation": "89",
+					"semantics": "semantic information",
 					"attribute": "fc86441a650046979765af2565a3552e"
 				}
 			],
@@ -242,6 +254,7 @@
 					"writeIn": "false",
 					"blankAttribute": "074e7b49465744b08214474198860446",
 					"writeInAttribute": "84765917c13d4c53ad90e842fa0f37af",
+					"semantics": "semantic information",
 					"attribute": "c789c3455f5e44d0bde7a83af6fd62b2",
 					"fusions": []
 				},
@@ -253,6 +266,7 @@
 					"writeIn": "false",
 					"blankAttribute": "55efd6a28f9d4138a7b5802b3165f8c5",
 					"writeInAttribute": "41f6005b4f8642898d7c43b0dbc62605",
+					"semantics": "semantic information",
 					"attribute": "1de1311d60d7418096abdf8834142ed9",
 					"fusions": []
 				},
@@ -264,6 +278,7 @@
 					"writeIn": "false",
 					"blankAttribute": "7270a6bd2a5d415ebd9c0cff9f6baaf8",
 					"writeInAttribute": "222e97db7a304072be2e461ada009fef",
+					"semantics": "semantic information",
 					"attribute": "7e6d90695674444399a8d933ff4d61c9",
 					"fusions": []
 				},
@@ -275,6 +290,7 @@
 					"writeIn": "false",
 					"blankAttribute": "fc86441a650046979765af2565a3552e",
 					"writeInAttribute": "6ac0efddf5734c98b0c478de4229de19",
+					"semantics": "semantic information",
 					"attribute": "86995408b9dd4e0e8e9d3cb296e686f5",
 					"fusions": []
 				}
@@ -294,246 +310,295 @@
 				{
 					"id": "c3147a48a50e463bb4b47ec3cae1d8de",
 					"representation": "101",
+					"semantics": "semantic information",
 					"attribute": "d6952695e55f4fc6a3bc523d9e018078"
 				},
 				{
 					"id": "952ee700846c45f19d4863ca40a29d46",
 					"representation": "103",
+					"semantics": "semantic information",
 					"attribute": "9a5173a9d1014fde809bf4e7edecbd31"
 				},
 				{
 					"id": "907f0ff8c0074b929b62102717733e95",
 					"representation": "107",
+					"semantics": "semantic information",
 					"attribute": "cf97b1b114d14a5a86d34f3ccecfa5ff"
 				},
 				{
 					"id": "55bba543d489437689a56bab9d369d8e",
 					"representation": "113",
+					"semantics": "semantic information",
 					"attribute": "6be44b94395f4e23b3db1eb73f44d001"
 				},
 				{
 					"id": "5ea0c907f42245d1843118e4a0c4f810",
 					"representation": "131",
+					"semantics": "semantic information",
 					"attribute": "5dc786b3da0240228bd839ec67c844a1"
 				},
 				{
 					"id": "ae916dd531194bdaa810095cee521868",
 					"representation": "151",
+					"semantics": "semantic information",
 					"attribute": "3c6c64e4a53649fa958ae084f2912a6d"
 				},
 				{
 					"id": "ce09309ccc904424a99f693a5683513d",
 					"representation": "181",
+					"semantics": "semantic information",
 					"attribute": "cf97b1b114d14a5a86d34f3ccecfa5ff"
 				},
 				{
 					"id": "10c83f406d36429895322904ad59cc10",
 					"representation": "211",
+					"semantics": "semantic information",
 					"attribute": "3c6c64e4a53649fa958ae084f2912a6d"
 				},
 				{
 					"id": "4f95b6fbc6484a5796648e00b7bc85c2",
 					"representation": "223",
+					"semantics": "semantic information",
 					"attribute": "f5eae4512148442582b998b53d7b1c72"
 				},
 				{
 					"id": "bb01013bda9f498bb63c78b6780d58b6",
 					"representation": "241",
+					"semantics": "semantic information",
 					"attribute": "b1a6e691e8d6409a99158df18cce273a"
 				},
 				{
 					"id": "cdf6afb24a2946a4befa062ba151e746",
 					"representation": "251",
+					"semantics": "semantic information",
 					"attribute": "8ed7edee67da48d79156781802348806"
 				},
 				{
 					"id": "1ce7eb4dc30d496d873e6200864663c8",
 					"representation": "257",
+					"semantics": "semantic information",
 					"attribute": "8bee5e3f1d6a40dba3b0ef597dee2186"
 				},
 				{
 					"id": "c4679a0482234d17a9d60f631ded4cb4",
 					"representation": "263",
+					"semantics": "semantic information",
 					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
 				},
 				{
 					"id": "bdfd6f89cdec49548c494e006d7d82d0",
 					"representation": "271",
+					"semantics": "semantic information",
 					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
 				},
 				{
 					"id": "76d6c4aeb8f4466b8a53439d5400c2d9",
 					"representation": "281",
+					"semantics": "semantic information",
 					"attribute": "aa1cbf5ca777463d9902c8e530c47fcc"
 				},
 				{
 					"id": "327558a6fce641aa9d13d4a7e66b0f82",
 					"representation": "283",
+					"semantics": "semantic information",
 					"attribute": "a3cf2c12bee5412089adfb242f675998"
 				},
 				{
 					"id": "c0a8fc2e073a452eb00f306dd3f315e4",
 					"representation": "313",
+					"semantics": "semantic information",
 					"attribute": "9a5173a9d1014fde809bf4e7edecbd31"
 				},
 				{
 					"id": "803178a388864893a78a1d2bb447d2bd",
 					"representation": "317",
+					"semantics": "semantic information",
 					"attribute": "aa1cbf5ca777463d9902c8e530c47fcc"
 				},
 				{
 					"id": "dfbefcc5348641c38f19db8412c5c46e",
 					"representation": "331",
+					"semantics": "semantic information",
 					"attribute": "96e2e40d816c43e69bcf9b6f05ea0a25"
 				},
 				{
 					"id": "dbc475a5a0c64ac4bb2aa9270c45951a",
 					"representation": "337",
+					"semantics": "semantic information",
 					"attribute": "5dc786b3da0240228bd839ec67c844a1"
 				},
 				{
 					"id": "a5b227e7e30e4dfea2736c9ff915ccfb",
 					"representation": "353",
+					"semantics": "semantic information",
 					"attribute": "e1d7103b84e1421bb57e949460637347"
 				},
 				{
 					"id": "8288d97c9b4e4f84b67cfed61dc9f9c2",
 					"representation": "359",
+					"semantics": "semantic information",
 					"attribute": "1da0e217cfdc4305910a96e497c4a460"
 				},
 				{
 					"id": "caf35ffd770d4ea2843b60506d23473e",
 					"representation": "379",
+					"semantics": "semantic information",
 					"attribute": "e15067f592a74707b3db51fadeef4e2b"
 				},
 				{
 					"id": "ff20e7e6c3c948cdbf7301d13414aed5",
 					"representation": "383",
+					"semantics": "semantic information",
 					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
 				},
 				{
 					"id": "4e6e3c4986ef4acfbade2121c5ce178d",
 					"representation": "409",
+					"semantics": "semantic information",
 					"attribute": "e15067f592a74707b3db51fadeef4e2b"
 				},
 				{
 					"id": "73db86c4f3694166aeeefce3ec756658",
 					"representation": "419",
+					"semantics": "semantic information",
 					"attribute": "8ed7edee67da48d79156781802348806"
 				},
 				{
 					"id": "3b32789869894ac0a6fdfe11320022da",
 					"representation": "421",
+					"semantics": "semantic information",
 					"attribute": "b1a6e691e8d6409a99158df18cce273a"
 				},
 				{
 					"id": "ebcae6f88b5a4cf3b15c1ef41ec09f7b",
 					"representation": "433",
+					"semantics": "semantic information",
 					"attribute": "d6952695e55f4fc6a3bc523d9e018078"
 				},
 				{
 					"id": "9b447a5b3ed843fd914983669316bbaf",
 					"representation": "443",
+					"semantics": "semantic information",
 					"attribute": "6be44b94395f4e23b3db1eb73f44d001"
 				},
 				{
 					"id": "f2c7e75bb3974b8eb8d47bece546bb05",
 					"representation": "467",
+					"semantics": "semantic information",
 					"attribute": "3e69fd8c729843f488b73a03f93c4704"
 				},
 				{
 					"id": "6b2f00f50d3f49a8aeb90391add55350",
 					"representation": "479",
+					"semantics": "semantic information",
 					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
 				},
 				{
 					"id": "1a6a9f02b3af4f6588de1b5620669b9a",
 					"representation": "491",
+					"semantics": "semantic information",
 					"attribute": "f5eae4512148442582b998b53d7b1c72"
 				},
 				{
 					"id": "ed51cb1348a847ed81935256f5bd6462",
 					"representation": "499",
+					"semantics": "semantic information",
 					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
 				},
 				{
 					"id": "567ebac7d64f432c8ea7aae7713b104b",
 					"representation": "503",
+					"semantics": "semantic information",
 					"attribute": "8bee5e3f1d6a40dba3b0ef597dee2186"
 				},
 				{
 					"id": "1c80e4422e334d29827cec93395a3db8",
 					"representation": "521",
+					"semantics": "semantic information",
 					"attribute": "3f712dad095142ae8af1fffbd452a8aa"
 				},
 				{
 					"id": "905efadab78d4dc488a91d01579ae55f",
 					"representation": "523",
+					"semantics": "semantic information",
 					"attribute": "3f712dad095142ae8af1fffbd452a8aa"
 				},
 				{
 					"id": "30ed4d15aa06447f9038a61d0c697a59",
 					"representation": "541",
+					"semantics": "semantic information",
 					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
 				},
 				{
 					"id": "b98fa1d428e74b6fabb016397cf5f888",
 					"representation": "547",
+					"semantics": "semantic information",
 					"attribute": "e1d7103b84e1421bb57e949460637347"
 				},
 				{
 					"id": "401e5fa5f1d546cd8fb7212f6c6a5309",
 					"representation": "557",
+					"semantics": "semantic information",
 					"attribute": "96e2e40d816c43e69bcf9b6f05ea0a25"
 				},
 				{
 					"id": "2bdc5ceb807a4fe5a8e8ddcc256bf8cd",
 					"representation": "563",
+					"semantics": "semantic information",
 					"attribute": "a3cf2c12bee5412089adfb242f675998"
 				},
 				{
 					"id": "27106b82b83e477dad9d2ddaf7c8a37f",
 					"representation": "571",
+					"semantics": "semantic information",
 					"attribute": "8c00752d4a824ed29d21dcfd440a3634"
 				},
 				{
 					"id": "c0a9332a2d674ff7bd8d65ad915b4cce",
 					"representation": "577",
+					"semantics": "semantic information",
 					"attribute": "3e69fd8c729843f488b73a03f93c4704"
 				},
 				{
 					"id": "c8e6cae7b0fe4fea9ba3fd698a8f77c4",
 					"representation": "593",
+					"semantics": "semantic information",
 					"attribute": "8c00752d4a824ed29d21dcfd440a3634"
 				},
 				{
 					"id": "2ef769b6a48b4412ba4f1ef841da72a7",
 					"representation": "619",
+					"semantics": "semantic information",
 					"attribute": "1da0e217cfdc4305910a96e497c4a460"
 				},
 				{
 					"id": "ecb3ef2717544839a2e596b0ded4edb5",
 					"representation": "641",
+					"semantics": "semantic information",
 					"attribute": "d4068bbb281f4642a8a56ff544e644f5"
 				},
 				{
 					"id": "abb827b579fa4e1fa7c48154420b8398",
 					"representation": "643",
+					"semantics": "semantic information",
 					"attribute": "7c77e41d78c0476989a9e3d40fe9b27d"
 				},
 				{
 					"id": "e837a2b9d47f4776852ce24939639506",
 					"representation": "647",
+					"semantics": "semantic information",
 					"attribute": "9aaef71f34774aacbe5d18e19f612031"
 				},
 				{
 					"id": "27f9ef2b9bd14f959134a52afac70452",
 					"representation": "653",
+					"semantics": "semantic information",
 					"attribute": "7d1a57a41e034726a2ca180d0fdce889"
 				},
 				{
 					"id": "39776c44498548089835c189da7420da",
 					"representation": "659",
+					"semantics": "semantic information",
 					"attribute": "4aac9f61cd904f58b7a3484d42f5b578"
 				}
 			],
@@ -795,6 +860,7 @@
 					"writeIn": "false",
 					"blankAttribute": "310ff03477c945e5bdcdbb39cbe66b91",
 					"writeInAttribute": "a8109f5563d148aabda8631b4fb87e9e",
+					"semantics": "semantic information",
 					"attribute": "7f53f345a09d4533bb7c654561ba66fb",
 					"fusions": []
 				},
@@ -806,6 +872,7 @@
 					"writeIn": "false",
 					"blankAttribute": "7d1a57a41e034726a2ca180d0fdce889",
 					"writeInAttribute": "92f1d73b0a2d4436a99fac2fb0bde546",
+					"semantics": "semantic information",
 					"attribute": "a32f1f8448b149cba602493344a97403",
 					"fusions": []
 				}
@@ -825,21 +892,25 @@
 				{
 					"id": "cbbafccb1854433188e0150f6ea30216",
 					"representation": "661",
+					"semantics": "semantic information",
 					"attribute": "b8f9e9746d554a70bf8607b0d43cae44"
 				},
 				{
 					"id": "9b502676564e4fbc88026b6214b8702d",
 					"representation": "673",
+					"semantics": "semantic information",
 					"attribute": "3156b594b7ea4b039175a031ada06c64"
 				},
 				{
 					"id": "2340496c73454abaab11de757c909469",
 					"representation": "677",
+					"semantics": "semantic information",
 					"attribute": "c7f108b93d454a4397e78771f9db95bc"
 				},
 				{
 					"id": "b1b5dd0ce60b49e5952d3ab8c1eb5925",
 					"representation": "683",
+					"semantics": "semantic information",
 					"attribute": "f40ae41f078745b99a3466558de31fd6"
 				}
 			],
@@ -906,6 +977,7 @@
 					"writeIn": "true",
 					"blankAttribute": "c7f108b93d454a4397e78771f9db95bc",
 					"writeInAttribute": "3156b594b7ea4b039175a031ada06c64",
+					"semantics": "semantic information",
 					"attribute": "9819282901ff4a759e5c7f03502bc985",
 					"fusions": []
 				}

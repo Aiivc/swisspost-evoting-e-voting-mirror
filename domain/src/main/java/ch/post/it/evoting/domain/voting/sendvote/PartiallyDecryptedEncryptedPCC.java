@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
-import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 public record PartiallyDecryptedEncryptedPCC(ContextIds contextIds,
 											 int nodeId,

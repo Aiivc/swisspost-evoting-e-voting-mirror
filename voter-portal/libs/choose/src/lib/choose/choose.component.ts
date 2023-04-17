@@ -1,36 +1,27 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, OnDestroy, OnInit} from '@angular/core';
-import {Store} from '@ngrx/store';
-import {
-  getContests,
-  getContestsAndContestsUserData,
-} from '@swiss-post/shared/state';
-import {
-  ICandidatesQuestion,
-  IContest,
-  IQuestion,
-  TemplateType,
-} from '@swiss-post/types';
-import {FormArray, FormBuilder, FormGroup} from '@angular/forms';
-import * as Actions from '@swiss-post/shared/state';
-import {ProcessCancellationService} from '@swiss-post/shared/ui';
-import {take} from 'rxjs/operators';
+import { Component, OnInit } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { ChooseActions, getContests, getContestsAndContestsUserData } from '@swiss-post/shared/state';
+import { ProcessCancellationService } from '@swiss-post/shared/ui';
+import { CandidatesQuestion, Contest, Question, TemplateType } from '@swiss-post/types';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'swp-choose',
   templateUrl: './choose.component.html',
-  styleUrls: ['./choose.component.scss'],
+  styleUrls: [ './choose.component.scss' ],
 })
-export class ChooseComponent implements OnInit, OnDestroy {
+export class ChooseComponent implements OnInit {
   ballotFormGroup!: FormGroup;
   contests$ = this.store.select(getContests);
 
   constructor(
     private readonly store: Store,
     private readonly cancelProcessService: ProcessCancellationService,
-    private readonly fb: FormBuilder
+    private readonly fb: FormBuilder,
   ) {
   }
 
@@ -49,12 +40,6 @@ export class ChooseComponent implements OnInit, OnDestroy {
       });
   }
 
-  ngOnDestroy(): void {
-    this.store.dispatch(
-      Actions.saveForm({ballotUserData: this.ballotFormGroup.value})
-    );
-  }
-
   confirmCancel() {
     this.cancelProcessService.cancelVote();
   }
@@ -67,9 +52,8 @@ export class ChooseComponent implements OnInit, OnDestroy {
       }
       return;
     }
-    this.store.dispatch(
-      Actions.review()
-    );
+
+    this.store.dispatch(ChooseActions.reviewClicked({ ballotUserData: this.ballotFormGroup.value }));
   }
 
   getContestFormGroup(index: number): FormGroup {
@@ -77,9 +61,9 @@ export class ChooseComponent implements OnInit, OnDestroy {
     return contestFromArray.controls[index] as FormGroup;
   }
 
-  private getContestsFormArray(contests: IContest[] | undefined): FormArray {
+  private getContestsFormArray(contests: Contest[] | undefined): FormArray {
     const contestsFormGroups = contests?.map((contest) => {
-      if (contest.template === TemplateType.OPTIONS) {
+      if (contest.template === TemplateType.Options) {
         return this.fb.group({
           questions: this.getOptionsFormArray(contest.questions),
         });
@@ -100,7 +84,7 @@ export class ChooseComponent implements OnInit, OnDestroy {
   }
 
   private getCandidatesFormArray(
-    candidateQuestions: ICandidatesQuestion | undefined
+    candidateQuestions: CandidatesQuestion | undefined
   ): FormArray {
     const candidateFormGroups = Array.from(
       {length: candidateQuestions?.maxChoices || 0},
@@ -115,7 +99,7 @@ export class ChooseComponent implements OnInit, OnDestroy {
     return this.fb.array(candidateFormGroups);
   }
 
-  private getOptionsFormArray(questions: IQuestion[] | undefined): FormArray {
+  private getOptionsFormArray(questions: Question[] | undefined): FormArray {
     const questionFormGroups = questions?.map((question) => {
       return this.fb.group({
         id: this.fb.control(question.id),

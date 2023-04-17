@@ -16,6 +16,7 @@ import org.springframework.web.client.RestTemplate;
 
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventContextPersistenceService;
 import ch.post.it.evoting.securedatamanager.services.application.service.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetDownloadService;
@@ -82,8 +83,9 @@ public class SdmDatabaseConfig {
 
 	@Bean
 	public VotingCardSetSignService votingCardSetSignService(
+			final ElectionEventContextPersistenceService electionEventContextPersistenceService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetSignService(configurationEntityStatusService);
+		return new VotingCardSetSignService(electionEventContextPersistenceService, configurationEntityStatusService);
 	}
 
 	@Bean

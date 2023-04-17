@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Collections.singletonMap;
 
 import java.util.HashMap;
@@ -22,11 +23,12 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.VotingCardSet;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.votingcardset.VotingCardSet;
+import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -150,6 +152,30 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	}
 
 	/**
+	 * Finds all voting card set ids related to the given election event id and {@link Status}.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @param status          the status for which to retrieve the voting card sets ids.
+	 * @return a list of all voting card set ids related to the {@code electionEventId} and {@code status}.
+	 * @throws NullPointerException      if either parameter is null.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 */
+	public List<String> findAllVotingCardSetIdsByStatus(final String electionEventId, final Status status) {
+		validateUUID(electionEventId);
+		checkNotNull(status);
+
+		final String json = listByElectionEvent(electionEventId);
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+
+		return array.stream()
+				.map(JsonObject.class::cast)
+				.filter(votingCardSet -> status.toString().equals(votingCardSet.getJsonString(JsonConstants.STATUS).getString()))
+				.map(votingCardSet -> votingCardSet.getJsonString(JsonConstants.ID))
+				.map(JsonString::getString)
+				.toList();
+	}
+
+	/**
 	 * Checks if for the given election event id, the given voting card set id exists.
 	 *
 	 * @param electionEventId the election event id for which to check. Must be non-null.
@@ -258,7 +284,28 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to get voting card set alias.", e);
 		}
-		return documents.isEmpty() ? "" : documents.get(0).field("alias", String.class);
+		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.ALIAS, String.class);
+	}
+
+	/**
+	 * Returns the voting card set default description related to the given voting card set id.
+	 *
+	 * @param votingCardSetId identifies the voting card set where to search. Must be non-null and a valid UUID.
+	 * @return the voting card set default description
+	 * @throws FailedValidationException if {@code votingCardSetId} is null or not a valid UUID.
+	 */
+	public String getVotingCardSetDefaultDescription(final String votingCardSetId) {
+		validateUUID(votingCardSetId);
+
+		final String sql = "select defaultDescription from " + entityName() + " where id = :id";
+		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
+		final List<ODocument> documents;
+		try {
+			documents = selectDocuments(sql, parameters, 1);
+		} catch (final OException e) {
+			throw new DatabaseException("Failed to get voting card set default description.", e);
+		}
+		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.DEFAULT_DESCRIPTION, String.class);
 	}
 
 	/**

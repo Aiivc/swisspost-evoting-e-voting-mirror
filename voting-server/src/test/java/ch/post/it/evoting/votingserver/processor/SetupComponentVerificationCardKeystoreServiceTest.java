@@ -38,15 +38,17 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 	private SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository;
 	private ElectionEventContextService electionEventContextService;
 	private SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
+	private VerificationCardService verificationCardSetService;
 
 	@BeforeEach
 	void setUp() {
 		setupComponentVerificationCardKeystoreRepository = Mockito.mock(SetupComponentVerificationCardKeystoreRepository.class);
 		electionEventContextService = Mockito.mock(ElectionEventContextService.class);
 		final ElectionEventService electionEventService = Mockito.mock(ElectionEventService.class);
+		verificationCardSetService = mock(VerificationCardService.class);
 
 		setupComponentVerificationCardKeystoreService = new SetupComponentVerificationCardKeystoreService(objectMapper,
-				setupComponentVerificationCardKeystoreRepository, electionEventContextService, electionEventService);
+				verificationCardSetService, setupComponentVerificationCardKeystoreRepository, electionEventContextService, electionEventService);
 	}
 
 	@ParameterizedTest
@@ -56,9 +58,8 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 		// given
 		setupCommonMocks(start, finish);
 
-		final var setupComponentVerificationCardKeystoreEntity = new SetupComponentVerificationCardKeystoreEntity();
-		setupComponentVerificationCardKeystoreEntity.setVerificationCardKeystore(
-				objectMapper.writeValueAsBytes(new VerificationCardKeystore(DUMMY_UUID, DUMMY_UUID)));
+		final var setupComponentVerificationCardKeystoreEntity = new SetupComponentVerificationCardKeystoreEntity(
+				new VerificationCardEntity(), objectMapper.writeValueAsBytes(new VerificationCardKeystore(DUMMY_UUID, DUMMY_UUID)));
 		when(setupComponentVerificationCardKeystoreRepository.findById(any())).thenReturn(Optional.of(setupComponentVerificationCardKeystoreEntity));
 
 		// when

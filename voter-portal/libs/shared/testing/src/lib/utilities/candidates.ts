@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {
   ElectionContest,
-  ICandidate,
-  ICandidateList,
-  IContest,
-  IContestUserData,
+  Candidate,
+  CandidateList,
+  Contest,
+  ContestUserData,
   TemplateType,
 } from '@swiss-post/types';
 import {RandomItemOrUndefined} from './random';
@@ -16,9 +16,9 @@ let candidateIndex = 0;
 let listIndex = 0;
 
 export const MockCandidatesContestUserData = (
-  contest: IContest
-): IContestUserData => {
-  const contestUserData: IContestUserData = {};
+  contest: Contest
+): ContestUserData => {
+  const contestUserData: ContestUserData = {};
   const electionContest = new ElectionContest(contest);
 
   if (!electionContest.lists) {
@@ -62,12 +62,12 @@ export const MockCandidatesContest = (options: {
   numCandidatesPerList: number;
   numSeats: number;
   hasListQuestion: boolean;
-}): IContest => {
+}): Contest => {
   contestIndex++;
 
-  const contest: IContest = {
+  const contest: Contest = {
     id: `contest-${contestIndex}`,
-    template: TemplateType.LISTS_AND_CANDIDATES,
+    template: TemplateType.ListsAndCandidates,
     allowFullBlank: true,
     title: `title-${contestIndex}`,
     howToVote: `howToVote-${contestIndex}`,
@@ -124,7 +124,7 @@ const MockCandidateList = (options: {
   isWriteIN: boolean;
   numCandidates: number;
   cumulAllowed: boolean;
-}): ICandidateList => {
+}): CandidateList => {
   listIndex++;
 
   const candidates = Array.from({length: options.numCandidates}, () => {
@@ -148,10 +148,10 @@ const MockCandidate = (options: {
   isBlank?: boolean;
   isWriteIn?: boolean;
   cumulAllowed?: boolean;
-}): ICandidate => {
+}): Candidate => {
   candidateIndex++;
 
-  const candidate: ICandidate = {
+  const candidate: Candidate = {
     id: `candidate-${candidateIndex}`,
     isBlank: options.isBlank ?? false,
     isWriteIn: options.isWriteIn ?? false,

@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
 import {
   ElectionContest,
-  IBallot,
-  IBallotUserData,
-  ICandidate,
-  IContest,
-  IContestUserData,
+  Ballot,
+  BallotUserData,
+  Candidate,
+  Contest,
+  ContestUserData,
   TemplateType,
 } from '@swiss-post/types';
 
@@ -34,8 +34,8 @@ export class RepresentationBuilderService {
   private writeInsSeparator = '#';
 
   public getPrimesAndWriteIns(
-    ballot: IBallot,
-    ballotUserData: IBallotUserData
+    ballot: Ballot,
+    ballotUserData: BallotUserData
   ): PrimesAndWriteIns {
     let allRepresentations: Representation[] = [];
     let allWriteIns: string[] = [];
@@ -63,15 +63,15 @@ export class RepresentationBuilderService {
   }
 
   private getRepresentationsAndWriteIns(
-    contest: IContest,
-    contestUserData: IContestUserData
+    contest: Contest,
+    contestUserData: ContestUserData
   ): RepresentationsAndWriteIns {
     switch (contest.template) {
-      case TemplateType.OPTIONS: {
+      case TemplateType.Options: {
         const representations = this.getOptionRepresentations(contest, contestUserData);
         return {representations, writeIns: []};
       }
-      case TemplateType.LISTS_AND_CANDIDATES: {
+      case TemplateType.ListsAndCandidates: {
         const electionContest = new ElectionContest(contest);
         return this.getListAndCandidateRepresentations(electionContest, contestUserData);
       }
@@ -82,7 +82,7 @@ export class RepresentationBuilderService {
 
   private getListAndCandidateRepresentations(
     contest: ElectionContest,
-    contestUserData: IContestUserData
+    contestUserData: ContestUserData
   ): RepresentationsAndWriteIns {
     const {representations, writeIns} = this.getCandidateRepresentationsAndWriteIns(contest, contestUserData);
 
@@ -103,7 +103,7 @@ export class RepresentationBuilderService {
 
   private getCandidateRepresentationsAndWriteIns(
     contest: ElectionContest,
-    contestUserData: IContestUserData
+    contestUserData: ContestUserData
   ): RepresentationsAndWriteIns {
     if (!contestUserData.candidates?.length) {
       return {
@@ -140,7 +140,7 @@ export class RepresentationBuilderService {
 
   private getCandidateUnusedRepresentation(
     uniqueRepresentations: Representation[],
-    candidate: ICandidate
+    candidate: Candidate
   ): Representation {
     if (!candidate.allIds?.length || !candidate.allRepresentations?.length) {
       return {
@@ -168,8 +168,8 @@ export class RepresentationBuilderService {
   }
 
   private getOptionRepresentations(
-    contest: IContest,
-    contestUserData: IContestUserData
+    contest: Contest,
+    contestUserData: ContestUserData
   ): Representation[] {
     const questions = contest.questions ?? [];
     return questions

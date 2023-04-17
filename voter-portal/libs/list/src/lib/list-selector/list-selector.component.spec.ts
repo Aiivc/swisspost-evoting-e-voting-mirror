@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {NgbActiveModal, NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
 import {IconComponent} from '@swiss-post/shared/icons';
-import {ICandidate, ICandidateList} from '@swiss-post/types';
+import {Candidate, CandidateList} from '@swiss-post/types';
 import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ListDetailsComponent} from '../list-details/list-details.component';
@@ -36,8 +36,8 @@ describe('ListSelectorComponent', () => {
 
     component.list = {
       details: {},
-      candidates: [] as ICandidate[]
-    } as ICandidateList;
+      candidates: [] as Candidate[]
+    } as CandidateList;
 
     fixture.detectChanges();
   });

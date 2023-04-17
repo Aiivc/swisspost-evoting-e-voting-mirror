@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPubli
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
-import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
@@ -185,11 +185,21 @@ public class ElectionEventService {
 	}
 
 	/**
-	 * This method returns election event alias based on the given id
+	 * @return the election event alias based on the given id.
 	 */
 	public String getElectionEventAlias(final String electionEventId) {
+		validateUUID(electionEventId);
 
 		return electionEventRepository.getElectionEventAlias(electionEventId);
+	}
+
+	/**
+	 * @return the election event description based on the given id.
+	 */
+	public String getElectionEventDescription(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return electionEventRepository.getElectionEventDescription(electionEventId);
 	}
 
 	public LocalDateTime getDateFrom(final String electionEventId) {

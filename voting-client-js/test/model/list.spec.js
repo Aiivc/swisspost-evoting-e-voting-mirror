@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-/* global OV */
 
+const {List, Candidate} = require('../../src/model/ballot');
 describe('List model', function () {
 	'use strict';
 
@@ -17,20 +17,20 @@ describe('List model', function () {
 	};
 
 	it('should init a list', function () {
-		const l1 = new OV.List(list1);
+		const l1 = new List(list1);
 
 		expect(l1.id).toBe('001');
 	});
 
 	it('should init a list with min, max, attr1 and attr2', function () {
-		const l1 = new OV.List(list2);
+		const l1 = new List(list2);
 
 		expect(l1.id).toBe('002');
 	});
 
 	it('should add candidates', function () {
-		const l1 = new OV.List(list2);
-		const c1 = new OV.Candidate('001');
+		const l1 = new List(list2);
+		const c1 = new Candidate('001');
 
 		l1.addCandidate(c1);
 		expect(l1.candidates.length).toBe(1);

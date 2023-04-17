@@ -41,7 +41,7 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
-import ch.post.it.evoting.controlcomponent.IdentifierValidator;
+import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.Messages;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
@@ -53,14 +53,14 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
-import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
-import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @Service
 public class LongVoteCastReturnCodesShareVerifyProcessor {
@@ -76,7 +76,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
 	private final Hash hash;
 	private final VerificationCardSetService verificationCardSetService;
-	private final IdentifierValidator identifierValidator;
+	private final IdentifierValidationService identifierValidationService;
 	private String responseQueue;
 
 	@Value("${nodeID}")
@@ -92,7 +92,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
 			final Hash hash,
 			final VerificationCardSetService verificationCardSetService,
-			final IdentifierValidator identifierValidator) {
+			final IdentifierValidationService identifierValidationService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
@@ -102,7 +102,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 		this.hash = hash;
 		this.verificationCardSetService = verificationCardSetService;
-		this.identifierValidator = identifierValidator;
+		this.identifierValidationService = identifierValidationService;
 	}
 
 	@PostConstruct
@@ -133,7 +133,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		final ContextIds contextIds = controlComponenthlVCCPayloads.get(0).getConfirmationKey().contextIds();
 
-		identifierValidator.validateContextIds(contextIds);
+		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardId = contextIds.verificationCardId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();

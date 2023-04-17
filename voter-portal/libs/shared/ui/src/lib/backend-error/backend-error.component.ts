@@ -1,54 +1,62 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component, Input } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
-import { PlaceholderService } from '@swiss-post/shared/ui';
-import { BackendError, ErrorMessage } from '@swiss-post/types';
+import { getBackendError, getLoading } from '@swiss-post/shared/state';
+import { BackendError, ErrorStatus } from '@swiss-post/types';
+import { Observable } from 'rxjs';
+import { filter } from 'rxjs/operators';
+
+function matches(error: BackendError, errorMessages: ErrorStatus | ErrorStatus[]): boolean {
+  return typeof errorMessages === 'string'
+    ? error.errorStatus === errorMessages
+    : errorMessages.includes(error.errorStatus as ErrorStatus);
+}
 
 @Component({
   selector: 'swp-backenderror',
   templateUrl: './backend-error.component.html',
-  styleUrls: ['./backend-error.component.scss'],
+  styleUrls: [ './backend-error.component.scss' ],
 })
 export class BackendErrorComponent {
-  errorMessageKey: string | undefined;
-  errorMessageArgs: Record<string, unknown>;
-
-  @Input() set error(value: BackendError | null | undefined) {
-    if (value) {
-      let key: string;
-      switch (value?.validationErrorMsg) {
-        case ErrorMessage.ELECTION_OVER_DATE:
-        case ErrorMessage.AUTH_TOKEN_EXPIRED:
-        case ErrorMessage.ELECTION_NOT_STARTED:
-        case ErrorMessage.ERROR_NORETRIES:
-        case ErrorMessage.INACTIVE_KEY:
-        case ErrorMessage.CONNECTION_ERROR:
-        case ErrorMessage.WRONG_BALLOT_CASTING_KEY_FORMAT:
-        case ErrorMessage.WRONG_BALLOT_CASTING_KEY:
-        case ErrorMessage.BCK_ATTEMPTS_EXCEEDED:
-        case ErrorMessage.VALIDATION_ERROR:
-          key = value.validationErrorMsg;
-          break;
-        case ErrorMessage.ERROR_RETRY:
-          key = `ERROR_RETRY.${this.configurationService.configuration?.identification}`;
-          break;
-        default:
-          key = 'default';
-      }
-
-      this.errorMessageKey = `backenderror.${key}`;
-      this.errorMessageArgs['retries'] = value.numberOfRemainingAttempts;
-    }
-  }
+  @Input() exclude: ErrorStatus | ErrorStatus[] = [];
+  @Input() includeOnly: ErrorStatus | ErrorStatus[] = Object.values(ErrorStatus);
+  @Input() alertId: string | undefined;
+  loading$: Observable<boolean> = this.store.select(getLoading);
+  error$: Observable<BackendError | null | undefined>;
 
   constructor(
-      public readonly translate: TranslateService,
-      public readonly placeholders: PlaceholderService,
-      private readonly configurationService: ConfigurationService,
+    public readonly translate: TranslateService,
+    private readonly configuration: ConfigurationService,
+    private readonly store: Store,
   ) {
-    this.errorMessageArgs = this.placeholders.currentValue ?? {};
+    this.error$ = this.store.select(getBackendError)
+      .pipe(
+        filter(error => {
+          return !error || (matches(error, this.includeOnly) && !matches(error, this.exclude));
+        }),
+      );
+  }
+
+  getErrorMessageKey({ errorStatus }: BackendError) {
+    switch (errorStatus) {
+      case ErrorStatus.StartVotingKeyInvalid:
+      case ErrorStatus.BallotBoxEnded:
+      case ErrorStatus.BallotBoxNotStarted:
+      case ErrorStatus.AuthenticationAttemptsExceeded:
+      case ErrorStatus.VotingCardBlocked:
+      case ErrorStatus.ConnectionError:
+      case ErrorStatus.ConfirmationKeyInvalid:
+      case ErrorStatus.ConfirmationAttemptsExceeded:
+      case ErrorStatus.VoteInvalid:
+        return `backenderror.${errorStatus}`;
+      case ErrorStatus.ExtendedFactorInvalid:
+        return `backenderror.${errorStatus}.${this.configuration.identification}`;
+      default:
+        return `backenderror.${ErrorStatus.Default}`;
+    }
   }
 }

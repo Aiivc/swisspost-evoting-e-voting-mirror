@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
@@ -23,23 +24,30 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
-import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+import ch.post.it.evoting.votingserver.processor.ElectionEventService;
+import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
-import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreEntity;
-import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeException;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 /**
- * Generate the short choice return codes based on the encrypted partial choice return codes - in interaction with the control components.
+ * Generate the short Choice Return Codes based on the encrypted partial choice return codes - in interaction with the control components.
  */
 @Service
 public class ChoiceReturnCodesService {
@@ -50,41 +58,62 @@ public class ChoiceReturnCodesService {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final OrchestratorFacade orchestratorFacade;
-	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
+	private final ElectionEventService electionEventService;
+	private final VerificationCardService verificationCardService;
+	private final IdentifierValidationService identifierValidationService;
+	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
 	ChoiceReturnCodesService(
 			final ExtractCRCAlgorithm extractCRCAlgorithm,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final OrchestratorFacade orchestratorFacade,
-			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
-
+			final ElectionEventService electionEventService,
+			final VerificationCardService verificationCardService,
+			final IdentifierValidationService identifierValidationService,
+			final VoterAuthenticationDataService voterAuthenticationDataService,
+			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
 		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.orchestratorFacade = orchestratorFacade;
-		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
+		this.electionEventService = electionEventService;
+		this.verificationCardService = verificationCardService;
+		this.identifierValidationService = identifierValidationService;
+		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
 	/**
-	 * Retrieves the Short Choice Return Codes from the vote with the help of the control components.
+	 * Retrieves the short Choice Return Codes from the vote with the help of the control components.
 	 *
+	 * @param contextIds              the context ids.
 	 * @param encryptedVerifiableVote the encrypted verifiable vote from which to get the Short Choice Return Codes.
-	 * @return the Short Choice Return Codes.
-	 * @throws IllegalStateException if an error occurs signing the voting server encrypted vote payload.
+	 * @param authenticationChallenge the {@link AuthenticationChallenge} containing the credential id and derived authentication challenge.
+	 * @return the list of short Choice Return Codes.
+	 * @throws NullPointerException                   if any parameter is null.
+	 * @throws VerifyAuthenticationChallengeException if the verification of the authentication challenge fails.
 	 */
 	@SuppressWarnings("java:S117")
-	public List<String> retrieveShortChoiceReturnCodes(final EncryptedVerifiableVote encryptedVerifiableVote, final String ballotId) {
+	public List<String> retrieveShortChoiceReturnCodes(final ContextIds contextIds, final EncryptedVerifiableVote encryptedVerifiableVote,
+			final AuthenticationChallenge authenticationChallenge) {
 
-		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
+		checkNotNull(encryptedVerifiableVote);
+		checkNotNull(authenticationChallenge);
+
+		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
+		identifierValidationService.validateContextIds(contextIds, credentialId);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = setupComponentVerificationCardKeystoreService.load(
-				electionEventId, verificationCardId);
-		checkArgument(verificationCardSetId.equals(setupComponentVerificationCardKeystoreEntity.getVerificationCardSetId()));
-		checkArgument(verificationCardId.equals(setupComponentVerificationCardKeystoreEntity.getVerificationCardId()));
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+		checkArgument(encryptionGroup.equals(encryptedVerifiableVote.encryptedVote().getGroup()),
+				"The encryption group does not match the encrypted verifiable vote's group. [contextIds: %s]", contextIds);
+
+		// Verify authentication challenge.
+		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, authenticationChallenge);
 
 		LOGGER.debug("Requesting Long Choice Return Codes to the control components... [contextIds: {}]", contextIds);
 
@@ -110,6 +139,11 @@ public class ChoiceReturnCodesService {
 		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads = retrieveLongChoiceReturnCodesShares(contextIds,
 				combinedPCCPayloads);
 
+		// Retrieve corresponding ballot id.
+		final SetupComponentVoterAuthenticationData voterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
+				electionEventId, credentialId);
+		final String ballotId = voterAuthenticationData.ballotId();
+
 		// Retrieve short Choice Return Codes by combining CCR shares and looking up the CMTable.
 		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(controlComponentLCCSharePayloads);
 		final ExtractCRCContext extractCRCContext = new ExtractCRCContext.Builder()
@@ -118,7 +152,7 @@ public class ChoiceReturnCodesService {
 				.setBallotId(ballotId)
 				.build();
 
-		final SortedMap<String, String> CMtable = returnCodesMappingTableService.retrieveReturnCodesMappingTable(verificationCardSetId);
+		final SortedMap<String, String> CMtable = returnCodesMappingTableService.getReturnCodesMappingTable(verificationCardSetId);
 		final ExtractCRCInput extractCRCInput = new ExtractCRCInput.Builder()
 				.setLongChoiceReturnCodeShares(lCCShares)
 				.setVerificationCardId(verificationCardId)
@@ -126,9 +160,14 @@ public class ChoiceReturnCodesService {
 				.build();
 
 		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCAlgorithm.extractCRC(extractCRCContext, extractCRCInput);
-		LOGGER.info("Short Choice Return Codes successfully retrieved. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully retrieved short Choice Return Codes successfully. [contextIds: {}]", contextIds);
 
-		return shortChoiceReturnCodesOutput.getShortChoiceReturnCodes();
+		// Save the short Choice Return Codes for later use in case of a re-login.
+		final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesOutput.getShortChoiceReturnCodes();
+		verificationCardService.saveShortChoiceReturnCodes(verificationCardId, shortChoiceReturnCodes);
+		LOGGER.info("Successfully saved short Choice Return Codes. [contextIds: {}]", contextIds);
+
+		return shortChoiceReturnCodes;
 	}
 
 	private CryptoPrimitivesSignature getPayloadSignature(final VotingServerEncryptedVotePayload payload) {

@@ -37,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
-import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @SecurityLevelTestingOnly
@@ -81,7 +81,8 @@ class ControlComponentPublicKeysConfigServiceTest {
 		@Test
 		@DisplayName("existing election event returns all payloads")
 		void loadExistingElectionEvent() {
-			final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.loadOrderByNodeId(ELECTION_EVENT_ID);
+			final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.loadOrderByNodeId(
+					ELECTION_EVENT_ID);
 
 			final List<Integer> payloadsNodeIds = controlComponentPublicKeys.stream()
 					.map(ControlComponentPublicKeys::nodeId)

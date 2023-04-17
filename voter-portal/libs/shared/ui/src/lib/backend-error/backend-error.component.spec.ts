@@ -1,14 +1,16 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import { MockDirective } from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import {HttpClientTestingModule} from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import '@angular/localize/init';
+import { provideMockStore } from '@ngrx/store/testing';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { MockDirective, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ParagraphsDirective } from '../paragraphs/paragraphs.directive';
 
-import {BackendErrorComponent} from './backend-error.component';
+import { BackendErrorComponent } from './backend-error.component';
 
 describe('BackendErrorComponent', () => {
     let component: BackendErrorComponent;
@@ -22,7 +24,11 @@ describe('BackendErrorComponent', () => {
             ],
             declarations: [
                 BackendErrorComponent,
-                MockDirective(ParagraphsDirective)
+                MockDirective(ParagraphsDirective),
+            ],
+            providers: [
+                MockProvider(ConfigurationService),
+                provideMockStore({}),
             ],
         }).compileComponents();
     });

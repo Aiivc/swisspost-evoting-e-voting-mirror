@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration;
 
-import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.BallotContestFactory.Contest;
+import static ch.post.it.evoting.cryptoprimitives.domain.election.Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.ElectionsConfigFactory.ElectionTypeAttributeIds;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.ElectionsConfigFactory.VoteTypeAttributeIds;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.TranslationsFactory.Translation;
@@ -26,6 +26,10 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Question;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -58,10 +62,15 @@ class TranslationsFactoryTest {
 					RANDOM.genRandomBase16String(32),
 					IntStream.range(0, ANSWER_TYPE.size()).boxed()
 							.collect(Collectors.toMap(i -> ANSWER_IDENTIFICATION + i, ignored -> RANDOM.genRandomBase16String(32)))));
+	private static final String attributeId = RANDOM.genRandomBase16String(32);
+	private static final ElectionOption option = new ElectionOption(RANDOM.genRandomBase16String(32), attributeId,
+			"Fünf-Kandidat-Eberhard-1992-01-01", "1");
+	private static final ElectionAttributes attribute = new ElectionAttributes(attributeId, "3a89019a-87ba-45b6-ac92-501ace75d05f", List.of(), true);
+	private static final Question question = new Question(RANDOM.genRandomBase16String(32), 1, 0, 1, false, RANDOM.genRandomBase16String(32),
+			WRITE_IN_ATTRIBUTE_NO_WRITE_IN, attributeId, List.of());
 	private static final Map<String, List<Contest>> domainOfInfluenceToContests = Map.of(DOMAIN_OF_INFLUENCE,
-			List.of(new Contest(OBJECT_MAPPER.createObjectNode()
-					.put(JsonConstants.ID, RANDOM.genRandomBase16String(32))
-					.put(JsonConstants.ALIAS, VOTE_IDENTIFICATION))));
+			List.of(new Contest(RANDOM.genRandomBase16String(32), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE, false,
+					List.of(option), List.of(attribute), List.of(question))));
 
 	@Test
 	@DisplayName("null parameters throws NullPointerException.")
@@ -127,7 +136,7 @@ class TranslationsFactoryTest {
 
 					final ObjectNode texts = OBJECT_MAPPER.createObjectNode();
 					texts.set(voteTypeAttributeIds.attributeQuestionId(), OBJECT_MAPPER.createArrayNode().add(questionIdObject));
-					texts.set(domainOfInfluenceToContests.get(voteDomainOfInfluence).get(0).getContestId(), contestIdObject);
+					texts.set(domainOfInfluenceToContests.get(voteDomainOfInfluence).get(0).id(), contestIdObject);
 					texts.setAll(answerIdObjects);
 					return new Translation(languageType.value() + "-CH", texts);
 				}).toList();
@@ -154,7 +163,7 @@ class TranslationsFactoryTest {
 				.mapToObj(i -> {
 					final StandardAnswerType standardAnswerType = new StandardAnswerType();
 					standardAnswerType.setAnswerIdentification(ANSWER_IDENTIFICATION + i);
-					standardAnswerType.setAnswerPosition(BigInteger.valueOf(i + 1));
+					standardAnswerType.setAnswerPosition(i + 1);
 					standardAnswerType.setStandardAnswerType(ANSWER_TYPE.get(i));
 					standardAnswerType.setAnswerInfo(Arrays.stream(LanguageType.values())
 							.map(languageType -> {
@@ -171,7 +180,7 @@ class TranslationsFactoryTest {
 		// Create ballot
 		final BallotType ballotType = new BallotType();
 		ballotType.setBallotIdentification("1000000000");
-		ballotType.setBallotPosition(BigInteger.ONE);
+		ballotType.setBallotPosition(1);
 		ballotType.setStandardBallot(standardBallotType);
 
 		// Create vote

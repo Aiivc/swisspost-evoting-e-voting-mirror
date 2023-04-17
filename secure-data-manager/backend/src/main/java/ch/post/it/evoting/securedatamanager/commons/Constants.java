@@ -131,6 +131,7 @@ public final class Constants {
 
 	public static final int SVK_LENGTH = 24;
 	public static final int BASE16_ID_LENGTH = 32;
+	public static final int BASE64_ENCODE_HASH_OUTPUT_LENGTH = 44;
 	private static final int BIRTH_YEAR_LENGTH = 4;
 	private static final int BIRTH_DATE_LENGTH = 8;
 	public static final List<Integer> EXTENDED_AUTHENTICATION_FACTOR_LENGTHS = List.of(BIRTH_YEAR_LENGTH, BIRTH_DATE_LENGTH);

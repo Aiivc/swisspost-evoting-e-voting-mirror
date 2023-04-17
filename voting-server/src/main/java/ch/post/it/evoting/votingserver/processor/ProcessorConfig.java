@@ -13,6 +13,9 @@ import org.springframework.context.annotation.FullyQualifiedAnnotationBeanNameGe
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -49,4 +52,8 @@ public class ProcessorConfig {
 		return SymmetricFactory.createSymmetric();
 	}
 
+	@Bean
+	public Argon2 argon2() {
+		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY.getContext());
+	}
 }

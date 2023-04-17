@@ -26,7 +26,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 @Service
@@ -35,18 +35,17 @@ public class ElectoralBoardConfigService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConfigService.class);
 
 	private final BoardPasswordHashService boardPasswordHashService;
-	private final ElectoralAuthorityRepository electoralAuthorityRepository;
+	private final ElectoralBoardRepository electoralBoardRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectoralBoardConstitutionService electoralBoardConstitutionService;
 
-
 	public ElectoralBoardConfigService(
 			final BoardPasswordHashService boardPasswordHashService,
-			final ElectoralAuthorityRepository electoralAuthorityRepository,
+			final ElectoralBoardRepository electoralBoardRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectoralBoardConstitutionService electoralBoardConstitutionService) {
 		this.boardPasswordHashService = boardPasswordHashService;
-		this.electoralAuthorityRepository = electoralAuthorityRepository;
+		this.electoralBoardRepository = electoralBoardRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electoralBoardConstitutionService = electoralBoardConstitutionService;
 	}
@@ -104,7 +103,7 @@ public class ElectoralBoardConfigService {
 			if (Status.READY.name().equals(status)) {
 				LOGGER.debug("Changing the status of the electoral board... [electionEventId: {}, electoralBoardId: {}]", electionEventId,
 						electoralBoardId);
-				configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), electoralBoardId, electoralAuthorityRepository,
+				configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), electoralBoardId, electoralBoardRepository,
 						SynchronizeStatus.PENDING);
 
 				LOGGER.info("The electoral board is successfully signed. [electionEventId: {}, electoralBoardId: {}]", electionEventId,
@@ -135,7 +134,7 @@ public class ElectoralBoardConfigService {
 			return false;
 		}
 
-		configurationEntityStatusService.update(Status.READY.name(), electoralBoardId, electoralAuthorityRepository);
+		configurationEntityStatusService.update(Status.READY.name(), electoralBoardId, electoralBoardRepository);
 		LOGGER.debug("Updated status of electoral board from LOCKED to READY. [electoralBoardId: {}]", electoralBoardId);
 		return true;
 	}
@@ -148,7 +147,7 @@ public class ElectoralBoardConfigService {
 	 * @throws ResourceNotFoundException if the electoral board json object could not be retrieved.
 	 */
 	private JsonObject loadElectoralBoardJsonObject(final String electoralBoardId) throws ResourceNotFoundException {
-		final String electoralBoardJSON = electoralAuthorityRepository.find(electoralBoardId);
+		final String electoralBoardJSON = electoralBoardRepository.find(electoralBoardId);
 		if (StringUtils.isEmpty(electoralBoardJSON) || JsonConstants.EMPTY_OBJECT.equals(electoralBoardJSON)) {
 			throw new ResourceNotFoundException(String.format("Electoral Board not found. [electoralBoardId: %s]", electoralBoardId));
 		}

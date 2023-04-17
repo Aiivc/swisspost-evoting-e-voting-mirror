@@ -8,36 +8,44 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 
-/**
- * Saves the election event context - in interaction with the control components.
- */
 @Service
 public class ElectionEventContextService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextService.class);
 
-	private final ElectionEventService electionEventService;
-	private final ElectionEventContextRepository electionEventContextRepository;
 	private final OrchestratorFacade orchestratorFacade;
+	private final ElectionEventService electionEventService;
+	private final VerificationCardSetService verificationCardSetService;
+	private final ElectionEventContextRepository electionEventContextRepository;
+	private final int electionEventLimitNumber;
 
-	ElectionEventContextService(
+	public ElectionEventContextService(
+			final OrchestratorFacade orchestratorFacade,
 			final ElectionEventService electionEventService,
+			final VerificationCardSetService verificationCardSetService,
 			final ElectionEventContextRepository electionEventContextRepository,
-			final OrchestratorFacade orchestratorFacade) {
-		this.electionEventService = electionEventService;
-		this.electionEventContextRepository = electionEventContextRepository;
+			@Value("${election-event.limit.number}")
+			final int electionEventLimitNumber) {
 		this.orchestratorFacade = orchestratorFacade;
+		this.electionEventService = electionEventService;
+		this.verificationCardSetService = verificationCardSetService;
+		this.electionEventContextRepository = electionEventContextRepository;
+		this.electionEventLimitNumber = electionEventLimitNumber;
 	}
 
 	/**
@@ -64,6 +72,10 @@ public class ElectionEventContextService {
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
 		LOGGER.info("Election event context successfully saved. [electionEventId: {}]", electionEventId);
 
+		// Save verification card sets.
+		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
+
 		// Upload election event context to control components.
 		orchestratorFacade.uploadElectionEventContext(electionEventId, electionEventContextPayload);
 
@@ -81,7 +93,8 @@ public class ElectionEventContextService {
 	@Transactional
 	public ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventEntity electionEventEntity) {
 		checkNotNull(electionEventEntity);
-		return electionEventContextRepository.findByElectionEventId(electionEventEntity.getElectionEventId())
+
+		return electionEventContextRepository.findById(electionEventEntity.getElectionEventId())
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("No election event context entity found. [electionEventId: %s]", electionEventEntity.getElectionEventId())));
 	}
@@ -89,7 +102,27 @@ public class ElectionEventContextService {
 	private ElectionEventContextEntity createElectionEventContextEntity(final ElectionEventContext electionEventContext) {
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
 
-		return new ElectionEventContextEntity(electionEventEntity, electionEventContext.startTime(), electionEventContext.finishTime());
+		return new ElectionEventContextEntity(electionEventEntity, electionEventContext.startTime(), electionEventContext.finishTime(),
+				electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription());
+	}
+
+
+	/**
+	 * Retrieves all election events.
+	 *
+	 * @return all election events as long as there are less than the predefined limit.
+	 * @throws TooManyElectionEventsException if there are more election events than the predefined limit.
+	 */
+	@Transactional
+	public List<ElectionEventDTO> retrieveAll() throws TooManyElectionEventsException {
+		final long count = electionEventContextRepository.count();
+
+		if (count > electionEventLimitNumber) {
+			throw new TooManyElectionEventsException(
+					String.format("Too many election events found. [limit: %s, found: %s]", electionEventLimitNumber, count));
+		}
+
+		return electionEventContextRepository.findAllElectionEvents();
 	}
 
 }

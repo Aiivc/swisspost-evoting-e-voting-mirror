@@ -10,7 +10,7 @@ import java.util.List;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 public record ConfirmationKey(ContextIds contextIds,
 							  GqElement element) implements HashableList {

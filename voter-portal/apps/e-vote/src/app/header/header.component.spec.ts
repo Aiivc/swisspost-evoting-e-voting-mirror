@@ -1,65 +1,66 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {DebugElement} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By, Title} from '@angular/platform-browser';
-import {RouterTestingModule} from '@angular/router/testing';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {TranslateService} from '@ngx-translate/core';
-import {environment} from '@swiss-post/backend';
-import {IconComponent} from '@swiss-post/shared/icons';
-import * as Actions from '@swiss-post/shared/state';
-import {SHARED_FEATURE_KEY} from '@swiss-post/shared/state';
-import {RandomArray, RandomItem} from '@swiss-post/shared/testing';
-import {FAQService, PlaceholderService} from '@swiss-post/shared/ui';
-import {Identification, IVoterPortalConfig, Language} from '@swiss-post/types';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By, Title } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { TranslateService } from '@ngx-translate/core';
+import { environment } from '@swiss-post/backend';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { IconComponent } from '@swiss-post/shared/icons';
+import { LanguageSelectorActions, SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
+import { RandomArray, RandomItem } from '@swiss-post/shared/testing';
+import { FAQService, ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
+import { ExtendedFactor, Language, VoterPortalConfig } from '@swiss-post/types';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {HeaderComponent} from './header.component';
-import {ConfigurationService} from "@swiss-post/shared/configuration";
+import { HeaderComponent } from './header.component';
 
 // Mock environment configuration
 jest.mock('@swiss-post/backend');
 environment.availableLanguages = RandomArray((i) => {
-  return {id: `lang-${i}`, label: `Language ${i}`};
+  return { id: `lang-${i}`, label: `Language ${i}` };
 }, 6, 3);
 
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
-  let voterPortalConfig: IVoterPortalConfig;
+  let voterPortalConfig: VoterPortalConfig;
 
   const defaultLanguage: Language = RandomItem(environment.availableLanguages);
 
   beforeEach(async () => {
     voterPortalConfig = {
-      identification: Identification.YEAR_OF_BIRTH,
+      identification: ExtendedFactor.YearOfBirth,
       contestsCapabilities: {
         writeIns: true,
       },
-      platformRootCA: '',
       header: {
-        logoPath: {desktop: "", mobile: ""},
-        logoHeight: {desktop: 0, mobile: 0}
-      }
+        logoPath: { desktop: '', mobile: '' },
+        logoHeight: { desktop: 0, mobile: 0 },
+      },
     };
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         TranslateTestingModule
           .withTranslations({})
-          .withDefaultLanguage(defaultLanguage.id)
+          .withDefaultLanguage(defaultLanguage.id),
+        MockModule(NgbCollapseModule),
       ],
-      declarations: [HeaderComponent, MockComponent(IconComponent)],
+      declarations: [
+        HeaderComponent,
+        MockComponent(IconComponent),
+        MockPipe(ReplacePlaceholdersPipe),
+      ],
       providers: [
-        provideMockStore({initialState: {}}),
+        provideMockStore({ initialState: {} }),
         MockProvider(FAQService),
         MockProvider(Title),
-        MockProvider(PlaceholderService),
-        MockProvider(ConfigurationService, {
-          configuration: voterPortalConfig
-        }),
+        MockProvider(ConfigurationService, voterPortalConfig),
       ],
     }).compileComponents();
   });
@@ -148,7 +149,10 @@ describe('HeaderComponent', () => {
 
         newLanguageButton.click();
 
-        expect(dispatchSpy).toHaveBeenNthCalledWith(1, Actions.setLanguage({lang: newLanguage.id}));
+        expect(dispatchSpy).toHaveBeenNthCalledWith(
+          1,
+          LanguageSelectorActions.languageClicked({ lang: newLanguage.id }),
+        );
       });
 
       it('should display the selected language as active', () => {

@@ -39,12 +39,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeyType;
@@ -58,8 +58,10 @@ import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersCo
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.CantonConfigConfigService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.DeriveCredentialIdAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GetVoterAuthenticationDataAlgorithm;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GetVoterAuthenticationDataInput;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GetVoterAuthenticationDataOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKey;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKeyPayload;
@@ -75,7 +77,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComp
 @ConditionalOnProperty("role.isSetup")
 public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCardSetService {
 
-	public static final String VOTING_CARD_SUFFIX = "a13eca37fa";
+	public static final String VOTING_CARD_SUFFIX = "A13ECA37FA";
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationPersistenceService.class);
 	private static final String EA_BIRTH_YEAR = "birthYear";
 	private static final String EA_BIRTH_DATE = "birthDate";
@@ -90,7 +92,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService;
 	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	private final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
-	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm;
+	private final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm;
 
 	@Autowired
 	public VotingCardSetPrecomputationPersistenceService(
@@ -105,7 +107,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
 			final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService,
-			final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm) {
+			final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm) {
 
 		this.electionEventService = electionEventService;
 		this.encryptionParametersConfigService = encryptionParametersConfigService;
@@ -117,7 +119,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
 		this.setupComponentVoterAuthenticationPayloadService = setupComponentVoterAuthenticationPayloadService;
-		this.deriveCredentialIdAlgorithm = deriveCredentialIdAlgorithm;
+		this.getVoterAuthenticationDataAlgorithm = getVoterAuthenticationDataAlgorithm;
 	}
 
 	/**
@@ -139,6 +141,12 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		checkArgument(electionEventService.exists(electionEventId), "The election event id of the given context does not exist.");
 
 		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(precomputeContext.electionEventId());
+		final List<VoterType> voters = getVotersFromConfigurationAnonymized(electionEventId, verificationCardSetId, ballotId, ballotAlias);
+		final List<String> extendedAuthenticationFactors = voters.stream()
+				.map(VoterType::getExtendedAuthenticationKeys)
+				.map(ExtendedAuthenticationKeysType::getExtendedAuthenticationKey)
+				.map(extendedAuthenticationKeyTypes -> parseExtendedAuthenticationFactor(extendedAuthenticationKeyTypes.get(0)))
+				.toList();
 		final List<String> verificationCardIds = genVerDatOutputs.stream()
 				.map(GenVerDatOutput::getVerificationCardIds)
 				.flatMap(List::stream)
@@ -152,14 +160,19 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 				.flatMap(List::stream)
 				.toList();
 
+		checkArgument(voters.size() == startVotingKeys.size(),
+				"The number of start voting keys does not correspond to the number of voters. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
+
 		// Build and persist payloads to request the return code generation (choice return codes and vote cast return code) from the control components.
 		persistSetupComponentVerificationData(precomputeContext, encryptionGroup, genVerDatOutputs, ballot);
 		persistVerificationCardSecretKeyPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs);
-		persistVoterInitialCodesPayload(precomputeContext, genVerDatOutputs, verificationCardIds, startVotingKeys, ballotId, ballotAlias);
+		persistVoterInitialCodesPayload(precomputeContext, genVerDatOutputs, verificationCardIds, startVotingKeys, voters,
+				extendedAuthenticationFactors);
 		persistSetupComponentTallyDataPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs,
 				ballotBoxesByElectionEvent);
 		persistPrimesMappingTable(precomputeContext, genVerDatOutputs);
-		persistVoterAuthenticationData(precomputeContext, verificationCardIds, startVotingKeys, ballotId);
+		persistVoterAuthenticationData(precomputeContext, verificationCardIds, startVotingKeys, extendedAuthenticationFactors, ballotId);
 
 		LOGGER.info("Successfully persisted all pre-computation payloads. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
@@ -220,23 +233,14 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	}
 
 	private void persistVoterInitialCodesPayload(final VerificationCardSet precomputeContext, final List<GenVerDatOutput> genVerDatOutputs,
-			final List<String> verificationCardIds, final List<String> startVotingKeys, final String ballotId, final String ballotAlias) {
+			final List<String> verificationCardIds, final List<String> startVotingKeys, final List<VoterType> voters,
+			final List<String> extendedAuthenticationFactors) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final String votingCardSetId = precomputeContext.votingCardSetId();
 
-		final List<VoterType> voters = getVotersFromConfigurationAnonymized(electionEventId, verificationCardSetId, ballotId, ballotAlias);
-		checkArgument(voters.size() == startVotingKeys.size(),
-				"The number of start voting keys does not correspond to the number of voters. [electionEventId: %s, verificationCardSetId: %s]",
-				electionEventId, verificationCardSetId);
-
 		final List<String> voterIdentifications = voters.stream()
 				.map(VoterType::getVoterIdentification)
-				.toList();
-		final List<String> extendedAuthenticationFactors = voters.stream()
-				.map(VoterType::getExtendedAuthenticationKeys)
-				.map(ExtendedAuthenticationKeysType::getExtendedAuthenticationKey)
-				.map(extendedAuthenticationKeyTypes -> parseExtendedAuthenticationFactor(extendedAuthenticationKeyTypes.get(0)))
 				.toList();
 		final List<String> ballotCastingKeys = genVerDatOutputs.stream()
 				.map(GenVerDatOutput::getBallotCastingKeys)
@@ -348,20 +352,29 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	}
 
 	private void persistVoterAuthenticationData(final VerificationCardSet precomputeContext, final List<String> verificationCardIds,
-			final List<String> startVotingKeys, final String ballotId) {
+			final List<String> startVotingKeys, final List<String> extendedAuthenticationFactors, final String ballotId) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final String votingCardSetId = precomputeContext.votingCardSetId();
 		final String ballotBoxId = precomputeContext.ballotBoxId();
 
+		checkArgument(verificationCardIds.size() == startVotingKeys.size(),
+				"The number of start voting keys does not correspond to the number of verification card ids. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
+
+		final GetVoterAuthenticationDataInput voterAuthenticationDataInput = new GetVoterAuthenticationDataInput(startVotingKeys,
+				extendedAuthenticationFactors);
+		final GetVoterAuthenticationDataOutput getVoterAuthenticationDataOutput = getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(
+				electionEventId, voterAuthenticationDataInput);
 		final List<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationData = IntStream.range(0, verificationCardIds.size())
 				.parallel()
 				.mapToObj(i -> {
 					final String verificationCardId = verificationCardIds.get(i);
-					final String startVotingKey = startVotingKeys.get(i);
-					final String credentialId = deriveCredentialIdAlgorithm.deriveCredentialId(electionEventId, startVotingKey);
+					final String votingCardId = getVotingCardId(verificationCardId);
+					final String credentialId = getVoterAuthenticationDataOutput.derivedVoterIdentifiers().get(i);
+					final String baseAuthenticationChallenge = getVoterAuthenticationDataOutput.baseAuthenticationChallenges().get(i);
 					return new SetupComponentVoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, ballotId,
-							verificationCardId, verificationCardId, credentialId);
+							verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 				})
 				.toList();
 		final SetupComponentVoterAuthenticationDataPayload payload = new SetupComponentVoterAuthenticationDataPayload(

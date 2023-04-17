@@ -43,7 +43,7 @@ class BallotBoxServiceTest {
 		statusServiceMock = mock(ConfigurationEntityStatusService.class);
 		ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 
-		ballotBoxService = new BallotBoxService(DomainObjectMapper.getNewInstance(), pathResolver, ballotBoxRepositoryMock, statusServiceMock);
+		ballotBoxService = new BallotBoxService(DomainObjectMapper.getNewInstance(), ballotBoxRepositoryMock, statusServiceMock);
 	}
 
 	@AfterEach

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 export * from './lib/shared-testing.module';
 
@@ -11,4 +11,4 @@ export * from './lib/utilities/random';
 export * from './lib/utilities/candidates';
 export * from './lib/utilities/choicecodes';
 export * from './lib/utilities/election-event-id';
-export * from './lib/utilities/initialization-code';
+export * from './lib/utilities/start-voting-key';

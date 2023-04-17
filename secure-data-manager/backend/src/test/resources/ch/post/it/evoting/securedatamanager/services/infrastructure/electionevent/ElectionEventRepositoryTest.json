@@ -7,7 +7,7 @@
     "dateFrom": "2016-10-13T10:00:00Z",
     "dateTo": "2026-11-05T09:00:00Z",
     "gracePeriod": "600",
-    "administrationAuthority": {
+    "administrationBoard": {
       "id": "d9d126787f114787b2f96c54493567cc"
     },
     "status": "READY",
@@ -39,7 +39,7 @@
     "dateFrom": "2017-10-13T10:00:00Z",
     "dateTo": "2027-11-05T09:00:00Z",
     "gracePeriod": "600",
-    "administrationAuthority": {
+    "administrationBoard": {
       "id": "d9d126787f114787b2f96c54493567cc"
     },
     "status": "READY",

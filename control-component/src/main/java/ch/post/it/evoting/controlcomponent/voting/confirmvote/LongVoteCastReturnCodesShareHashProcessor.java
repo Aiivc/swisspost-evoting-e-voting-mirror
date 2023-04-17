@@ -34,7 +34,7 @@ import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
-import ch.post.it.evoting.controlcomponent.IdentifierValidator;
+import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -45,12 +45,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
-import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
-import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @Service
 public class LongVoteCastReturnCodesShareHashProcessor {
@@ -59,7 +59,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final IdentifierValidator identifierValidator;
+	private final IdentifierValidationService identifierValidationService;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
@@ -74,7 +74,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	LongVoteCastReturnCodesShareHashProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
-			final IdentifierValidator identifierValidator,
+			final IdentifierValidationService identifierValidationService,
 			final ElectionEventService electionEventService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final SignatureKeystore<Alias> signatureKeystoreService,
@@ -86,7 +86,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		this.rabbitTemplate = rabbitTemplate;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.electionEventService = electionEventService;
-		this.identifierValidator = identifierValidator;
+		this.identifierValidationService = identifierValidationService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.createLVCCShareAlgorithm = createLVCCShareAlgorithm;
@@ -116,7 +116,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 		final ContextIds contextIds = votingServerConfirmPayload.getConfirmationKey().contextIds();
 
-		identifierValidator.validateContextIds(contextIds);
+		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();

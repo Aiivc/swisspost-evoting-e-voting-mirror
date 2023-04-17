@@ -1,10 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-export interface IBackendConfig {
+export interface BackendConfig {
   lib: string;
   lang: string;
-  tenantId: string;
   electionEventId: string;
-  platformRootCA: string;
 }

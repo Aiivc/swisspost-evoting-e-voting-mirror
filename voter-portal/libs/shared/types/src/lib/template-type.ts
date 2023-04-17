@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 export enum TemplateType {
-  LISTS_AND_CANDIDATES = 'listsAndCandidates',
-  OPTIONS = 'options',
+  ListsAndCandidates = 'listsAndCandidates',
+  Options = 'options',
 }

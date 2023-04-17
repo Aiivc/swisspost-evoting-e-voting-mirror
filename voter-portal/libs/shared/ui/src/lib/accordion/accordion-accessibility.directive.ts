@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { AfterViewInit, Directive, ElementRef, Input, Renderer2 } from '@angular/core';
 import { NgbAccordion } from '@ng-bootstrap/ng-bootstrap';

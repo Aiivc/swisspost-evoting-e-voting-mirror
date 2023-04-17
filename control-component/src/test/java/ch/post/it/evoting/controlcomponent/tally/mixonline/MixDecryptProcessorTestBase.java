@@ -124,20 +124,29 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 				gqGroup, 1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
 					final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+					final String verificationCardSetAlias = verificationCardSetId + "_alias";
+					final String verificationCardSetDescription = verificationCardSetId + "_description";
 					final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900, primesMappingTable);
+					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
+					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
+					return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
+							ballotBoxStartTime, ballotBoxFinishTime, true, 1, 10, 900, primesMappingTable);
 				})
 				.limit(verificationCardSetContextNbr)
 				.toList();
 
-		final LocalDateTime startTime = LocalDateTime.now();
+		final String electionEventAlias = electionEventId + "_alias";
+		final String electionEventDescription = electionEventId + "_description";
+
+		final LocalDateTime startTime = LocalDateTime.now().minusMinutes(15);
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 
-		return new ElectionEventContext(electionEventId, verificationCardSetContexts, startTime, finishTime);
+		return new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
+				finishTime);
 	}
 
 	private static SetupComponentPublicKeys createSetupComponentPublicKeys(final int l) {
@@ -163,7 +172,8 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmEBElectionPublicKeys);
 
-		return new SetupComponentPublicKeys(combinedControlComponentPublicKeys, electoralBoardPublicKey, electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesPublicKey);
+		return new SetupComponentPublicKeys(combinedControlComponentPublicKeys, electoralBoardPublicKey, electoralBoardSchnorrProofs,
+				electionPublicKey, choiceReturnCodesPublicKey);
 	}
 
 	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId, final int l) {

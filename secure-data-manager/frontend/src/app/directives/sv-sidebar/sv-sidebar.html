@@ -47,11 +47,10 @@
             <span>({{entitiesCounterService.numberOfVotingCards}})</span>
         </md-button>
         <md-button ng-class="{'current':state=='electoral-board-list'}" ng-click="setState('electoral-board-list')">
-            <md-icon aria-label="{{'Electoral Boards' | translate}}" md-svg-src="assets/icons/ic_supervisor_account_24px.svg"></md-icon>
+            <md-icon aria-label="{{'Electoral Board' | translate}}" md-svg-src="assets/icons/ic_supervisor_account_24px.svg"></md-icon>
             <span class="sv-button-label hide-xs hide-sm">
-        <span translate>Electoral Boards</span>
+        <span translate>Electoral Board</span>
       </span>
-            <span>({{entitiesCounterService.numberOfElectoralBoards}})</span>
         </md-button>
         <md-button ng-class="{'current':state=='ballot-boxes'}" ng-click="setState('ballot-boxes')">
             <md-icon aria-label="{{'Ballot Boxes' | translate}}" md-svg-src="assets/icons/ic_move_to_inbox_24px.svg"></md-icon>

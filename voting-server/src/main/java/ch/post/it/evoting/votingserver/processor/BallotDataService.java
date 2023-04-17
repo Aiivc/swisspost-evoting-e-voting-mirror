@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,21 +21,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.configuration.BallotDataPayload;
 
-/**
- * Saves and retrieves the ballot data.
- */
 @Service
 public class BallotDataService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotDataService.class);
 
 	private final ObjectMapper objectMapper;
+	private final ElectionEventService electionEventService;
 	private final BallotDataRepository ballotDataRepository;
 
 	public BallotDataService(
 			final ObjectMapper objectMapper,
+			final ElectionEventService electionEventService,
 			final BallotDataRepository ballotDataRepository) {
 		this.objectMapper = objectMapper;
+		this.electionEventService = electionEventService;
 		this.ballotDataRepository = ballotDataRepository;
 	}
 
@@ -44,6 +45,7 @@ public class BallotDataService {
 	 * @param ballotDataPayload the ballot data payload. Must be non-null.
 	 * @throws UncheckedIOException if an error occurs while serializing the ballot.
 	 */
+	@Transactional
 	public void saveBallotData(final BallotDataPayload ballotDataPayload) throws UncheckedIOException {
 		checkNotNull(ballotDataPayload);
 
@@ -54,37 +56,43 @@ public class BallotDataService {
 			throw new UncheckedIOException("Failed to serialize ballot.", e);
 		}
 
-		final BallotDataEntity ballotDataEntity = new BallotDataEntity.Builder()
-				.setBallotId(ballotDataPayload.ballotId())
-				.setElectionEventId(ballotDataPayload.electionEventId())
-				.setBallotJson(serializedBallot)
-				.setBallotTextsJson(ballotDataPayload.ballotTextsJson().getBytes(StandardCharsets.UTF_8))
-				.build();
+		final String electionEventId = ballotDataPayload.electionEventId();
+		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
+
+		final String ballotId = ballotDataPayload.ballotId();
+		final BallotDataEntity ballotDataEntity = new BallotDataEntity(ballotId, electionEventEntity, serializedBallot,
+				ballotDataPayload.ballotTextsJson().getBytes(StandardCharsets.UTF_8));
 
 		ballotDataRepository.save(ballotDataEntity);
-		LOGGER.info("Ballot and ballotTexts successfully saved. [electionEventId: {}, ballotId: {}]",
-				ballotDataEntity.getElectionEventId(), ballotDataEntity.getBallotId());
+		LOGGER.info("Ballot and ballotTexts successfully saved. [electionEventId: {}, ballotId: {}]", electionEventId, ballotId);
 	}
 
+	@Transactional
 	public Ballot findBallotByElectionEventIdAndBallotId(final String electionEventId, final String ballotId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+
 		final BallotDataEntity ballotDataEntity = findBallotDataEntity(electionEventId, ballotId);
 
 		try {
 			return objectMapper.readValue(ballotDataEntity.getBallotJson(), Ballot.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
-					String.format("Cannot deserialize the ballot from ballot data. [electionEventId: %s, ballotId: %s]",
-							ballotDataEntity.getElectionEventId(), ballotDataEntity.getBallotId()), e);
+					String.format("Cannot deserialize the ballot from ballot data. [electionEventId: %s, ballotId: %s]", electionEventId,
+							ballotId), e);
 		}
 	}
 
+	@Transactional
 	public String findBallotTextByElectionEventIdAndBallotId(final String electionEventId, final String ballotId) {
-		final BallotDataEntity ballotDataEntity = findBallotDataEntity(electionEventId, ballotId);
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
 
-		return new String(ballotDataEntity.getBallotTextsJson(), StandardCharsets.UTF_8);
+		return findBallotDataEntity(electionEventId, ballotId).getBallotTextsJson();
 	}
 
-	private BallotDataEntity findBallotDataEntity(final String electionEventId, final String ballotId) {
+	@Transactional
+	public BallotDataEntity findBallotDataEntity(final String electionEventId, final String ballotId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 
@@ -93,4 +101,5 @@ public class BallotDataService {
 						() -> new IllegalStateException(String.format("Ballot data not found. [electionEventId: %s, ballotId: %s]", electionEventId,
 								ballotId)));
 	}
+
 }

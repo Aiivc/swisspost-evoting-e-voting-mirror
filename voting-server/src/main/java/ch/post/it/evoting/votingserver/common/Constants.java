@@ -28,9 +28,13 @@ public final class Constants {
 
 	public static final String VERIFICATION_CARD_ID = "verificationCardId";
 
+	public static final String PARTIAL_VERIFICATION_CARD_ID = "partialVerificationCardId";
+
 	public static final String PARAMETER_VALUE_CHUNK_ID = "chunkId";
 
 	public static final String PARAMETER_VALUE_CHUNK_COUNT = "chunkCount";
+
+	public static final String VOTING_CARD_ID = "votingCardId";
 
 	// Avoid instantiation.
 	private Constants() {

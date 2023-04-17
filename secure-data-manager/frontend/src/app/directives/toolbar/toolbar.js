@@ -41,7 +41,7 @@ angular
                         case 'voting-cards':
                             return gettext('Voting Card Sets');
                         case 'electoral-board-list':
-                            return gettext('Electoral Authorities');
+                            return gettext('Electoral Board');
                         case 'ballot-boxes':
                             return gettext('Ballot Boxes');
                         default:
@@ -58,6 +58,10 @@ angular
                 };
 
                 scope.showImport = function () {
+                    return $state.current.name === electionEventListName;
+                };
+
+                scope.showPreconfigure = function () {
                     return $state.current.name === electionEventListName;
                 };
 

@@ -1,21 +1,23 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {NgModule} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {ConfirmComponent} from './confirm/confirm.component';
-import {ConfirmRoutingModule} from './confirm-routing/confirm-routing.module';
-import {TranslateModule} from '@ngx-translate/core';
-import {SharedIconsModule} from '@swiss-post/shared/icons';
+import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { SharedIconsModule } from '@swiss-post/shared/icons';
+import { SharedUiModule } from '@swiss-post/shared/ui';
+import { ConfirmRoutingModule } from './confirm-routing/confirm-routing.module';
+import { ConfirmComponent } from './confirm/confirm.component';
 
 @NgModule({
   imports: [
     CommonModule,
     ConfirmRoutingModule,
     TranslateModule,
-    SharedIconsModule
+    SharedUiModule,
+    SharedIconsModule,
   ],
-  declarations: [ConfirmComponent],
+  declarations: [ ConfirmComponent ],
 })
 export class ConfirmModule {
 }

@@ -52,7 +52,7 @@ class ElectionEventRepositoryTest {
 	@Test
 	void testGetElectionEventAliasNotFound() {
 		final String electionEventId = "301549c5a4a04c7b88a0cb9be8ab3df6";
-		assertTrue(repository.getElectionEventAlias(electionEventId).isEmpty());
+		assertThrows(IllegalStateException.class, () -> repository.getElectionEventAlias(electionEventId));
 	}
 
 	@Test

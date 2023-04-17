@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {IContestAndContestUserData} from '@swiss-post/types';
+import {ContestAndContestUserData} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-review-candidate-list',
@@ -10,7 +10,7 @@ import {IContestAndContestUserData} from '@swiss-post/types';
   styleUrls: ['./review-candidate-list.component.scss'],
 })
 export class ReviewCandidateListComponent {
-  @Input() contestAndValues: IContestAndContestUserData | undefined;
+  @Input() contestAndValues: ContestAndContestUserData | undefined;
 
   get showList() {
     return this.contestAndValues?.contest?.listQuestion && this.contestAndValues.contest.listQuestion.maxChoices > 0;

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -21,12 +21,12 @@ import io.swagger.annotations.ApiOperation;
  */
 @RestController
 @RequestMapping("/sdm-backend/electoralboard-management")
-@Api(value = "Electoral boards REST API")
+@Api(value = "Electoral board REST API")
 public class ElectoralBoardController {
-	private final ElectoralAuthorityRepository electoralAuthorityRepository;
+	private final ElectoralBoardRepository electoralBoardRepository;
 
-	public ElectoralBoardController(final ElectoralAuthorityRepository electoralAuthorityRepository) {
-		this.electoralAuthorityRepository = electoralAuthorityRepository;
+	public ElectoralBoardController(final ElectoralBoardRepository electoralBoardRepository) {
+		this.electoralBoardRepository = electoralBoardRepository;
 	}
 
 	/**
@@ -44,6 +44,6 @@ public class ElectoralBoardController {
 
 		validateUUID(electionEventId);
 
-		return electoralAuthorityRepository.listByElectionEvent(electionEventId);
+		return electoralBoardRepository.listByElectionEvent(electionEventId);
 	}
 }

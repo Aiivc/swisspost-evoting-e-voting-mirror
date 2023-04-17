@@ -4,21 +4,6 @@
 
 /*jshint maxparams: 12 */
 
-import dialogViewBallotTemplate from '../dialogs/dialog-view-ballot.html';
-
-function DialogController($scope, $mdDialog) {
-  'use strict';
-  $scope.hide = function () {
-    $mdDialog.hide();
-  };
-  $scope.cancel = function () {
-    $mdDialog.cancel();
-  };
-  $scope.answer = function (answer) {
-    $mdDialog.hide(answer);
-  };
-}
-
 export default angular
   .module('ballots', [])
   .controller('ballots', function (
@@ -34,7 +19,6 @@ export default angular
     settler,
     CustomDialog,
     gettextCatalog,
-    ballotprinter,
     toastCustom,
     adminBoardActivationService
   ) {
@@ -45,17 +29,16 @@ export default angular
 
     const BALLOT_MSG_ID = 'Ballot';
     const BALLOT_SELECT_FIRST_MSG_ID = 'Please select first a Ballot';
-    const BALLOT_VIEW_MSG_ID = 'View ballot(s)';
-    const BALLOT_SELECT_TO_VIEW_MSG_ID = 'Please, select some ballots to view from the list.';
     const BALLOT_UPDATING_MSG_ID = 'Ballot updating';
     const BALLOT_UPDATING_ERROR_MSG_ID = 'Some ballot(s) could not be updated. Please review the list';
-    const BALLOT_SELECT_TO_UPDATE_MSG_ID = 'Please, select some ballots to update from the list';
     const BALLOT_UPDATED_MSG_ID = 'Ballot(s) updated!';
     const ADMIN_BOARD_ACTIVATE_MSG_ID = 'Please, activate the administration board';
     const ADMIN_BOARD_ACTIVATE_OK_MSG_ID = 'Activate now';
     const ADMIN_BOARD_WRONG_ACTIVATED_MSG_ID = 'Wrong Administration Board activated';
     const ADMIN_BOARD_WRONG_ACTIVATED_EXPLANATION_MSG_ID = 'The active Administration Board does not belong to the Election Event that you are' +
       ' trying to operate. Please deactivate it and activate the corresponding Administration Board for the Election Event';
+
+    $scope.updateInProgress = false;
 
     $scope.selectBallotText = function () {
       return gettextCatalog.getString(BALLOT_SELECT_FIRST_MSG_ID);
@@ -82,69 +65,6 @@ export default angular
       );
     };
 
-    const showBallots = function (ev) {
-      $mdDialog
-        .show({
-          controller: DialogController,
-          template: dialogViewBallotTemplate,
-          parent: angular.element(document.body),
-          targetEvent: ev,
-          scope: $scope,
-          clickOutsideToClose: true,
-          escapeToClose: true,
-          preserveScope: true,
-        })
-        .then(function () {
-          //
-        });
-    };
-
-    $scope.viewBallot = function (ballotId, ev) {
-      // get ballot to display
-
-      $scope.ballotsToView = [];
-      $scope.ballots.result.forEach(function (ballot) {
-        if (ballot.id === ballotId) {
-          $scope.ballotsToView.push(ballot);
-        }
-      });
-
-      // no selection?
-
-      if ($scope.ballotsToView.length <= 0) {
-        $mdDialog.show(
-          $mdDialog.customAlert({
-            locals: {
-              title: gettextCatalog.getString(BALLOT_VIEW_MSG_ID),
-              content: gettextCatalog.getString(BALLOT_SELECT_TO_VIEW_MSG_ID),
-            },
-          }),
-        );
-        return;
-      }
-
-      // collect corresponding ballot texts
-
-      $q.allSettled(
-        $scope.ballotsToView.map(function (ballot) {
-          const url = (endpoints.host() + endpoints.ballottexts)
-            .replace(electionEventIdPattern, $scope.selectedElectionEventId)
-            .replace(ballotIdPattern, ballot.id);
-          return $http.get(url);
-        }),
-      ).then(function (responses) {
-        const settled = settler.settle(responses);
-        $scope.ballotTextsToView = settled.fulfilled.map(function (response) {
-          return response.data.result;
-        });
-
-        // show the ballots
-
-        ballotprinter.print($scope.ballotsToView);
-        showBallots(ev);
-      });
-    };
-
     $scope.getBallotTexts = function (ballotid) {
       return _.find($scope.ballotTextsToView, function (text) {
         return ballotid === text[0]['ballot']['id'];
@@ -166,27 +86,11 @@ export default angular
       $scope.errors.ballotApprovalError = false;
 
       const ballotsToUpdate = [];
-      const ballotsSelected = [];
       $scope.ballots.result.forEach(function (ballot) {
-        if (ballot.selected && ballot.status === 'LOCKED') {
+        if (ballot.status === 'LOCKED') {
           ballotsToUpdate.push(ballot);
         }
-        if (ballot.selected) {
-          ballotsSelected.push(ballot);
-        }
       });
-
-      if (ballotsSelected.length <= 0) {
-        $mdDialog.show(
-          $mdDialog.customAlert({
-            locals: {
-              title: gettextCatalog.getString(BALLOT_UPDATING_MSG_ID),
-              content: gettextCatalog.getString(BALLOT_SELECT_TO_UPDATE_MSG_ID),
-            },
-          }),
-        );
-        return;
-      }
 
       if (ballotsToUpdate.length <= 0) {
         new CustomDialog()
@@ -230,6 +134,7 @@ export default angular
 
       $scope.ballotApprovalResults = [];
       $scope.ballotApprovalError = false;
+      $scope.updateInProgress = true;
 
       $q.allSettled(
         ballotsToUpdate.map(function (ballot) {
@@ -255,6 +160,8 @@ export default angular
         if (settled.error) {
           showBallotApprovalError();
         }
+
+        $scope.updateInProgress = false;
       });
 
       $scope.unselectAll();
@@ -289,23 +196,18 @@ export default angular
       return lowerCaseString.charAt(0).toUpperCase() + lowerCaseString.slice(1);
     };
 
-    $scope.isThereNoBallotSelected = function () {
-      let noBallotSelected = true;
+    $scope.isThereLockedBallot = function () {
+      let lockedBallot = false;
 
       if ($scope.ballots) {
         $scope.ballots.result.forEach(function (ballot) {
-          if (ballot.selected) {
-            noBallotSelected = false;
+          if (ballot.status === 'LOCKED') {
+            lockedBallot = true;
           }
         });
       }
 
-      return noBallotSelected;
-    };
-
-    $scope.getTextIsBallotSelected = function () {
-      const check = $scope.isThereNoBallotSelected();
-      return check ? $scope.selectBallotText() : '';
+      return lockedBallot;
     };
 
     //initialize && populate view

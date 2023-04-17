@@ -28,6 +28,7 @@ export default angular
 
 		const refreshElectionEventsState = 'refresh-election-events';
 		$scope.data = {};
+		$scope.preconfigureInProgress = false;
 		$scope.administrationBoardsList = {};
 
 		// set state to be used in the HTML template
@@ -37,48 +38,45 @@ export default angular
 		});
 
 		/*
-		Launch the endpoint responsible for synchronizing the application status
+		Launch the endpoint responsible for preconfiguring the election
 		*/
-		$scope.synchronize = function () {
-			sessionService.startSync();
-			$scope.errors = {};
-
-			const URLsToSynchronize = [
-				endpoints.host() + endpoints.preconfiguration
-			];
-
-			try {
-				$q.allSettled(
-					URLsToSynchronize.map(function (URL) {
-						return $http.post(URL);
-					}),
-				).then(function (responses) {
-					sessionService.stopSync();
-					$rootScope.$broadcast(refreshElectionEventsState);
-					const settled = settler.settle(responses);
-					if (settled.ok) {
-						$scope.listAdminBoards();
-						entitiesCounterService.getTheMainItemsCount();
-					}
-					if (settled.error) {
-						$scope.errors.synchronizeFailed = true;
-						$mdDialog.show(
-							$mdDialog.customAlert({
-								locals: {
-									title: gettextCatalog.getString('Preconfigure'),
-									content: gettextCatalog.getString(
-										'Only the Setup SDM can preconfigure an election.',
-									),
-								},
-							}),
-						);
-					}
-				});
-			} catch (e) {
-				$rootScope.$broadcast(refreshElectionEventsState);
-				sessionService.stopSync();
-				$scope.data.message = e;
+		$scope.preconfigure = function () {
+			if (!sessionService.isSetupMode()) {
+				return;
 			}
+
+			$scope.preconfigureInProgress = true;
+
+			$mdToast.show(
+				toastCustom.topCenter(
+					gettextCatalog.getString('Election preconfiguration started'),
+					'success',
+				),
+			);
+
+			$http.post(endpoints.host() + endpoints.preconfiguration)
+				.then(function () {
+					$rootScope.$broadcast(refreshElectionEventsState);
+					$scope.listAdminBoards();
+					entitiesCounterService.getTheMainItemsCount();
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString('Election preconfigured!'),
+							'success',
+						),
+					);
+					$scope.preconfigureInProgress = false;
+				})
+				.catch(function () {
+					$rootScope.$broadcast(refreshElectionEventsState);
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString('Failed to preconfigure election. Please check input files.'),
+							'error',
+						),
+					);
+					$scope.preconfigureInProgress = false;
+				});
 		};
 
 		$scope.import = function (input) {
@@ -140,7 +138,6 @@ export default angular
 					try {
 						sessionService.setAdminBoards(data.result);
 						$scope.administrationBoardsList = data.result;
-						$scope.checkAutoSynch();
 					} catch (e) {
 						console.log(e);
 						$scope.data.message = e.message;
@@ -153,28 +150,16 @@ export default angular
 			);
 		};
 
-		let alreadySync = false;
-
-		$scope.checkAutoSynch = function () {
-			if (sessionService.isSync()) {
-				alreadySync = true;
-			}
-
-			// perform auto-sync if needed
-
-			if (
-				!alreadySync &&
-				(!$scope.administrationBoardsList ||
-					$scope.administrationBoardsList.length === 0)
-			) {
-				alreadySync = true;
-				$scope.synchronize();
-			}
-		};
-
 		$scope.isPreconfigureEnabled = function () {
 			return sessionService.isSetupMode();
 		};
 
-		$scope.listAdminBoards();
+		const autoPreconfigure = function () {
+			if (!sessionService.isAutoPreconfigured()) {
+				sessionService.setAutoPreconfigured(true);
+				$scope.preconfigure();
+			}
+		}
+
+		autoPreconfigure();
 	});

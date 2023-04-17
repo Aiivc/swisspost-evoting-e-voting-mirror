@@ -1,37 +1,31 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {PlaceholderService} from '@swiss-post/shared/ui';
-import {MockProvider} from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockPipe } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { ReplacePlaceholdersPipe } from '../../../../../libs/shared/ui/src/lib/placeholder/replace-placeholders.pipe';
 
-import {PageNotFoundComponent} from './page-not-found.component';
+import { PageNotFoundComponent } from './page-not-found.component';
 
 describe('PageNotFoundComponent', () => {
   let fixture: ComponentFixture<PageNotFoundComponent>;
-  let placeholderService: PlaceholderService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslateTestingModule.withTranslations({})],
-      declarations: [PageNotFoundComponent],
-      providers: [MockProvider(PlaceholderService)]
+      imports: [
+        TranslateTestingModule.withTranslations({}),
+      ],
+      declarations: [
+        PageNotFoundComponent,
+        MockPipe(ReplacePlaceholdersPipe, value => value),
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PageNotFoundComponent);
-    placeholderService = TestBed.inject(PlaceholderService);
     fixture.detectChanges();
-  });
-
-  it('should the configured placeholders', () => {
-    const currentValueGetterSpy = jest.spyOn(placeholderService, 'currentValue', 'get');
-
-    fixture.detectChanges();
-
-    expect(currentValueGetterSpy).toHaveBeenCalled();
   });
 
   it('should show message incorrecturl', () => {

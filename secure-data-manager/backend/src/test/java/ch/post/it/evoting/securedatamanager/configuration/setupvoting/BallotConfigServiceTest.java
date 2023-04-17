@@ -21,6 +21,9 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -41,7 +44,6 @@ class BallotConfigServiceTest {
 	private static final String ELECTION_EVENT_ID = "bf346e85f64747dda4f37a64439bc942";
 
 	private static String JSON_BALLOT_WITHOUT_REPRESENTATIONS;
-	private static String BALLOT_TEXT;
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -66,7 +68,6 @@ class BallotConfigServiceTest {
 		final ClassLoader classLoader = BallotConfigServiceTest.class.getClassLoader();
 		JSON_BALLOT_WITHOUT_REPRESENTATIONS = IOUtils
 				.toString(classLoader.getResource("ballot_result_without_representations.json").openStream(), StandardCharsets.UTF_8);
-		BALLOT_TEXT = IOUtils.toString(classLoader.getResource("ballotText_result.json").openStream(), StandardCharsets.UTF_8);
 
 		Security.addProvider(new BouncyCastleProvider());
 	}
@@ -186,7 +187,6 @@ class BallotConfigServiceTest {
 		final JsonObject jsonObject = JsonUtils.getJsonObject(value);
 
 		when(ballotUpdateService.updateOptionsRepresentation(anyString(), any())).thenReturn(jsonObject);
-		when(ballotUpdateService.updateBlankVotingOptionsAlias(anyString(), any())).thenReturn(jsonObject);
 
 		when(ballotRepositoryMock.list(anyMap())).thenReturn(JSON_BALLOT_WITHOUT_REPRESENTATIONS);
 
@@ -202,30 +202,15 @@ class BallotConfigServiceTest {
 		assertThrows(DatabaseException.class, () -> ballotConfigService.updateBallot(ELECTION_EVENT_ID, ballotId));
 	}
 
-	@Test
-	void signEmptyJsonBallot() {
+	@ParameterizedTest
+	@NullSource
+	@ValueSource(strings = {"{}", ""})
+	void signBallot(String returnValue) {
 		final String ballotId = "8365b61d3f194c11bbd03e421462b6ad";
 
-		when(ballotRepositoryMock.list(anyMap())).thenReturn("{}");
+		when(ballotRepositoryMock.list(anyMap())).thenReturn(returnValue);
 
 		assertThrows(ResourceNotFoundException.class, () -> ballotConfigService.updateBallot(ELECTION_EVENT_ID, ballotId));
-	}
 
-	@Test
-	void signEmptyStringBallot() {
-		final String ballotId = "8365b61d3f194c11bbd03e421462b6ad";
-
-		when(ballotRepositoryMock.list(anyMap())).thenReturn("");
-
-		assertThrows(ResourceNotFoundException.class, () -> ballotConfigService.updateBallot(ELECTION_EVENT_ID, ballotId));
-	}
-
-	@Test
-	void signNullBallot() {
-		final String ballotId = "8365b61d3f194c11bbd03e421462b6ad";
-
-		when(ballotRepositoryMock.list(anyMap())).thenReturn(null);
-
-		assertThrows(ResourceNotFoundException.class, () -> ballotConfigService.updateBallot(ELECTION_EVENT_ID, ballotId));
 	}
 }

@@ -1,44 +1,44 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {ICandidate, ICandidateList, IContest} from './ballot-response';
+import { Candidate, CandidateList, Contest } from './ballot';
 
-export interface IBallotUserData {
-  contests: IContestUserData[];
+export interface BallotUserData {
+  contests: ContestUserData[];
 }
 
-export interface IContestUserData {
-  questions?: IQuestionUserData[];
-  candidates?: ICandidateUserData[];
+export interface ContestUserData {
+  questions?: QuestionUserData[];
+  candidates?: CandidateUserData[];
   listId?: string | null;
 }
 
-export interface ICandidateUserData {
+export interface CandidateUserData {
   candidateId: string | null;
   writeIn: string | null;
 }
 
-export interface IQuestionUserData {
+export interface QuestionUserData {
   id: string;
   chosenOption: string | null;
 }
 
-export interface IContestAndContestUserData {
-  contest: IContest;
-  contestUserData: IContestUserData;
+export interface ContestAndContestUserData {
+  contest: Contest;
+  contestUserData: ContestUserData;
 }
 
-export interface IContestVerifyData {
-  contest: IContest;
-  contestUserData?: IContestUserData;
-  choiceCodes: string[];
+export interface ContestVerifyData {
+  contest: Contest;
+  contestUserData?: ContestUserData;
+  choiceReturnCodes: string[];
 }
 
-export interface ICandidateSlotData {
-  candidate?: ICandidate;
+export interface CandidateSlotData {
+  candidate?: Candidate;
   canCumulate?: boolean;
 }
 
-export interface IListSlotData {
-  list?: ICandidateList;
+export interface ListSlotData {
+  list?: CandidateList;
 }

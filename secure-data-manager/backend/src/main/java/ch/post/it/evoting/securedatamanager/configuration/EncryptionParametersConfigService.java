@@ -14,14 +14,13 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
 
 /**
@@ -62,7 +61,7 @@ public class EncryptionParametersConfigService {
 		return encryptionParametersPayload.getEncryptionGroup();
 	}
 
-	private void validateSignature(EncryptionParametersPayload encryptionParametersPayload) {
+	private void validateSignature(final EncryptionParametersPayload encryptionParametersPayload) {
 		final CryptoPrimitivesSignature signature = encryptionParametersPayload.getSignature();
 
 		checkState(signature != null, "The signature of the encryption parameters payload is null.");
@@ -73,8 +72,7 @@ public class EncryptionParametersConfigService {
 					encryptionParametersPayload.getSignature().signatureContents());
 
 			if (!isSignatureValid) {
-				throw new InvalidPayloadSignatureException(ControlComponentCodeSharesPayload.class,
-						"Invalid signature of EncryptionParametersPayload");
+				throw new InvalidPayloadSignatureException(EncryptionParametersPayload.class);
 			}
 		} catch (final SignatureException e) {
 			throw new IllegalStateException("Unable to verify signature of EncryptionParametersPayload", e);

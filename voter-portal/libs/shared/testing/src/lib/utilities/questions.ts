@@ -1,15 +1,23 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {BallotResponseStatus, IBallot, IContest, IContestUserData, IOption, IQuestion, IQuestionUserData, TemplateType} from '@swiss-post/types';
-import {RandomArray, RandomBetween, RandomItem} from './random';
+import {
+  Ballot,
+  Contest,
+  ContestUserData,
+  Option,
+  Question,
+  QuestionUserData,
+  TemplateType,
+} from '@swiss-post/types';
+import { RandomArray, RandomBetween, RandomItem } from './random';
 
 let contestIndex = 0;
 let questionIndex = 0;
 let optionIndex = 0;
 let ballotIndex = 0;
 
-const MockOption = (isBlank = false): IOption => {
+const MockOption = (isBlank = false): Option => {
   optionIndex++;
 
   return {
@@ -26,7 +34,7 @@ const MockOption = (isBlank = false): IOption => {
   };
 };
 
-const MockQuestion = (text: string): IQuestion => {
+const MockQuestion = (text: string): Question => {
   questionIndex++;
 
   return {
@@ -44,9 +52,9 @@ const MockQuestion = (text: string): IQuestion => {
 };
 
 const MockQuestionUserData = (
-  question: IQuestion,
+  question: Question,
   blankAnswerProbability = 1 / (question.options.length + 1)
-): IQuestionUserData => {
+): QuestionUserData => {
   const optionIds: string[] = question.options.map(option => option.id);
   return {
     id: question.id,
@@ -54,37 +62,36 @@ const MockQuestionUserData = (
   };
 };
 
-export const MockContest = (questions: IQuestion[]): IContest => {
+export const MockContest = (questions: Question[]): Contest => {
   contestIndex++;
 
   return {
     id: `contest-${contestIndex}`,
-    template: TemplateType.OPTIONS,
+    template: TemplateType.Options,
     questions,
     title: `contest-${contestIndex}-title`,
   }
 };
 
-export const MockBallot = (contests: IContest[]): IBallot => {
+export const MockBallot = (contests: Contest[]): Ballot => {
   ballotIndex++;
 
   return {
     id: `ballot-${ballotIndex}`,
     contests: contests,
     correctnessIds: {},
-    status: BallotResponseStatus.NOT_SENT,
     writeInAlphabet: '# \'(),-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ',
   };
 };
 
-export const MockQuestions = (questionTexts: string[]): IQuestion[] => {
+export const MockQuestions = (questionTexts: string[]): Question[] => {
   return questionTexts.map(text => MockQuestion(text))
 };
 
 export const MockContestUserData = (
-  questions: IQuestion[],
+  questions: Question[],
   options: { noBlankAnswers?: boolean, blankAnswerOnly?: boolean } = {}
-): IContestUserData => {
+): ContestUserData => {
   if (questions.length && options.noBlankAnswers && options.blankAnswerOnly) {
     throw new Error('It is not possible to have only blank answers while having no blank answers!');
   }

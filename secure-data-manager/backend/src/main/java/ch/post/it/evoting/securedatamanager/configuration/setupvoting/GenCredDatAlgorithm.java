@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
-import static ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry.VALID_XML_TOKEN_PATTERN;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
@@ -22,6 +20,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.Streams;
 import com.google.common.primitives.Bytes;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionObjectValidations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
@@ -76,8 +75,7 @@ public class GenCredDatAlgorithm {
 
 		checkArgument(context.encryptionGroup().hasSameOrderAs(input.verificationCardSecretKeys().getGroup()),
 				"The context and input must have the same GqGroup.");
-		checkArgument(context.actualVotingOptions().stream().allMatch(v-> v.length() <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH), "The actual voting option length must not exceed 50 characters.");
-		checkArgument(context.actualVotingOptions().stream().allMatch(v-> VALID_XML_TOKEN_PATTERN.matcher(v).matches()), "Voting options should match a valid xml xs:token");
+		context.actualVotingOptions().forEach(ElectionObjectValidations::validateActualVotingOption);
 
 		final GqGroup encryptionGroup = context.encryptionGroup();
 		final BigInteger p = encryptionGroup.getP();

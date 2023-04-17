@@ -1,28 +1,28 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {DebugElement} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
-import {RouterTestingModule} from '@angular/router/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {IconComponent} from '@swiss-post/shared/icons';
-import {SHARED_FEATURE_KEY} from '@swiss-post/shared/state';
-import {MockContest, MockContestUserData, MockQuestions, RandomArray} from '@swiss-post/shared/testing';
-import {ProcessCancellationService} from '@swiss-post/shared/ui';
-import {IContest, IContestUserData} from '@swiss-post/types';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {ChooseContestContainerComponent} from '../choose-contest-container/choose-contest-container.component';
-import {ChooseComponent} from './choose.component';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { IconComponent } from '@swiss-post/shared/icons';
+import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
+import { MockContest, MockContestUserData, MockQuestions, RandomArray } from '@swiss-post/shared/testing';
+import { ProcessCancellationService } from '@swiss-post/shared/ui';
+import { Contest, ContestUserData } from '@swiss-post/types';
+import { MockComponent, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { ChooseContestContainerComponent } from '../choose-contest-container/choose-contest-container.component';
+import { ChooseComponent } from './choose.component';
 
 class MockState {
-  ballot: { ballot: { contests: IContest[] } };
-  ballotUserData: ({ contests: IContestUserData[] }) | undefined;
+  ballot: { contests: Contest[] };
+  ballotUserData: ({ contests: ContestUserData[] }) | undefined;
 
   constructor() {
-    this.ballot = {ballot: {contests: []}};
+    this.ballot = { contests: [] };
   }
 }
 
@@ -30,8 +30,8 @@ describe('ChooseComponent', () => {
   let fixture: ComponentFixture<ChooseComponent>;
   let store: MockStore;
   let currentState: MockState;
-  let contests: IContest[];
-  let contestsUserData: IContestUserData[];
+  let contests: Contest[];
+  let contestsUserData: ContestUserData[];
   let contestContainerComponents: DebugElement[];
 
   function setContests(): void {
@@ -43,8 +43,8 @@ describe('ChooseComponent', () => {
       return MockContest(MockQuestions(questionTexts));
     }, 5, 1);
 
-    currentState.ballot.ballot.contests = contests;
-    store.setState({[SHARED_FEATURE_KEY]: currentState});
+    currentState.ballot.contests = contests;
+    store.setState({ [SHARED_FEATURE_KEY]: currentState });
   }
 
   function setContestsUserData(): void {

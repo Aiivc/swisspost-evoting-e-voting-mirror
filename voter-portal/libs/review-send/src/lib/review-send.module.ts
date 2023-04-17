@@ -1,19 +1,20 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {NgModule} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {TranslateModule} from '@ngx-translate/core';
-import {ListModule} from '@swiss-post/list';
-import {SharedIconsModule} from '@swiss-post/shared/icons';
-import {SharedUiModule} from '@swiss-post/shared/ui';
-import {ReviewQuestionsComponent} from './review-questions/review-questions.component';
-import {ReviewSendRoutingModule} from './review-send-routing.module';
-import {ReviewComponent} from './review/review.component';
-import {ReviewContestContainerComponent} from './review-contest-container/review-contest-container.component';
-import {QuestionsModule} from '@swiss-post/questions';
-import {ReviewCandidateListComponent} from './review-candidate-list/review-candidate-list.component';
-import {CandidateModule} from '@swiss-post/candidate';
+import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { CandidateModule } from '@swiss-post/candidate';
+import { ListModule } from '@swiss-post/list';
+import { QuestionsModule } from '@swiss-post/questions';
+import { SharedIconsModule } from '@swiss-post/shared/icons';
+import { SharedUiModule } from '@swiss-post/shared/ui';
+import { ReviewCandidateListComponent } from './review-candidate-list/review-candidate-list.component';
+import { ReviewContestContainerComponent } from './review-contest-container/review-contest-container.component';
+import { ReviewQuestionsComponent } from './review-questions/review-questions.component';
+import { ReviewSendRoutingModule } from './review-send-routing.module';
+import { ReviewComponent } from './review/review.component';
+import { SendVoteModalComponent } from './send-vote-modal/send-vote-modal.component';
 
 @NgModule({
   imports: [
@@ -31,6 +32,7 @@ import {CandidateModule} from '@swiss-post/candidate';
     ReviewContestContainerComponent,
     ReviewQuestionsComponent,
     ReviewCandidateListComponent,
+    SendVoteModalComponent,
   ],
 })
 export class ReviewSendModule {

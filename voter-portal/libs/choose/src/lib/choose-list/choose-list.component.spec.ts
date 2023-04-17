@@ -1,7 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import {ElectionContest} from '@swiss-post/types';
 
 import {ChooseListComponent} from './choose-list.component';
@@ -21,6 +22,10 @@ describe('ChooseListComponent', () => {
     component = fixture.componentInstance;
 
     component.electionContest = {} as ElectionContest;
+    component.contestFormGroup = new FormGroup({
+      listId: new FormControl(),
+      candidates: new FormArray([])
+    });
 
     fixture.detectChanges();
   });

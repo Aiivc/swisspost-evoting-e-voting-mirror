@@ -74,7 +74,8 @@ class PrimesMappingTableServiceTest {
 
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 					encryptionGroup, 1);
-			primesMappingTable = PrimesMappingTable.from(List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+			primesMappingTable = PrimesMappingTable.from(
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
 		}
 
 		@Test
@@ -122,7 +123,7 @@ class PrimesMappingTableServiceTest {
 				final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 						encryptionGroup, 1);
 				final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-						List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+						List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
 
 				primesMappingTableFileEntity = new PrimesMappingTableFileEntity(encryptionGroup, electionEventId, verificationCardSetId,
 						primesMappingTable);

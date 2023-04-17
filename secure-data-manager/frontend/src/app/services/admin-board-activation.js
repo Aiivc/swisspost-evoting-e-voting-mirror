@@ -11,7 +11,7 @@ angular
     function activateAdminBoard(controllerScope, phase) {
       const deferred = $q.defer();
       const selectedEvent = sessionService.getSelectedElectionEvent();
-      const adminBoardId = selectedEvent.administrationAuthority.id;
+      const adminBoardId = selectedEvent.administrationBoard.id;
       const adminBoard = sessionService.getAdminBoards().find(el => el.id === adminBoardId);
 
       const phaseValidationEndpoint = phase === 'setup' ? endpoints.adminBoardPasswordValidateSetup : endpoints.adminBoardPasswordValidateTally;
@@ -20,7 +20,7 @@ angular
       controllerScope.bmpConfig = {
         membersPasswordsMode: 'activation',
         selectedBoard: adminBoard,
-        selectedBoardMembers: adminBoard.administrationBoard,
+        selectedBoardMembers: adminBoard.boardMembers,
         membersPasswordsThreshold: adminBoard.minimumThreshold,
         membersPasswordsValidationUrl: validationUrl
       };

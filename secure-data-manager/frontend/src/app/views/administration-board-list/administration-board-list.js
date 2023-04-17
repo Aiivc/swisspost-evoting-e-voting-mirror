@@ -27,6 +27,8 @@ export default angular
     // initialize & populate view
     $scope.administrationBoardsList = [];
 
+    $scope.isConstituting = false;
+
     $scope.listAdminBoards = function () {
       $http.get(endpoints.host() + endpoints.adminBoardList).then(
         function (response) {
@@ -46,7 +48,7 @@ export default angular
         'Administration Board Members',
       );
 
-      $scope.listOfMembers = adminBoard.administrationBoard;
+      $scope.listOfMembers = adminBoard.boardMembers;
       $scope.closeDialog = () => $mdDialog.cancel();
       $mdDialog.show({
         template: dialogShowMembersTemplate,
@@ -98,8 +100,10 @@ export default angular
       $scope.bmpConfig = {
         membersPasswordsMode: 'constitution',
         selectedBoard: selectedAdminBoard,
-        selectedBoardMembers: selectedAdminBoard.administrationBoard
+        selectedBoardMembers: selectedAdminBoard.boardMembers
       };
+
+      $scope.isConstituting = true;
 
       // Members passwords modal display
       $mdDialog.show({
@@ -113,7 +117,7 @@ export default angular
         scope: $scope
       }).then(
         (membersPasswords) => {
-          if (membersPasswords.length === selectedAdminBoard.administrationBoard.length) {
+          if (membersPasswords.length === selectedAdminBoard.boardMembers.length) {
             const passwords = [];
             membersPasswords.forEach(pwd => passwords.push([...pwd]));
 
@@ -123,8 +127,10 @@ export default angular
             $http.post(constituteEndpoint, passwords).then(constituteSuccess, constituteError);
           }
         },
-        () => null
-      );
+        () => {
+          $scope.isConstituting = false;
+        }
+      )
     };
 
     function constituteSuccess() {
@@ -136,6 +142,8 @@ export default angular
           'success',
         ),
       );
+
+      $scope.isConstituting = false;
     }
 
     function constituteError() {
@@ -143,6 +151,8 @@ export default angular
         .title('Error')
         .error()
         .show();
+
+      $scope.isConstituting = false;
     }
 
     function getSelectedAdminBoard() {

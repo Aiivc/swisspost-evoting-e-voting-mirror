@@ -27,12 +27,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ElectionEventContextRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationboard.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballottext.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,7 +47,9 @@ class ImportExportOrientDbServiceTest {
 	@Mock
 	private BallotRepository ballotRepository;
 	@Mock
-	private AdministrationAuthorityRepository administrationAuthorityRepository;
+	private AdministrationBoardRepository administrationBoardRepository;
+	@Mock
+	private ElectionEventContextRepository electionEventContextRepository;
 	@Mock
 	private ElectionEventRepository electionEventRepository;
 	@Mock
@@ -54,7 +57,7 @@ class ImportExportOrientDbServiceTest {
 	@Mock
 	private BallotBoxRepository ballotBoxRepository;
 	@Mock
-	private ElectoralAuthorityRepository electoralAuthorityRepository;
+	private ElectoralBoardRepository electoralBoardRepository;
 	@TempDir
 	private Path workingDirectory;
 
@@ -64,7 +67,7 @@ class ImportExportOrientDbServiceTest {
 	private String ballotJson;
 	private String ballotTextJson;
 	private String ballotBoxJson;
-	private String electoralAuthorityJson;
+	private String electoralBoardJson;
 	private ImportExportOrientDbService importExportOrientDbService;
 
 	private static Path getPathOfFileInResources(final String path) throws URISyntaxException {
@@ -81,20 +84,21 @@ class ImportExportOrientDbServiceTest {
 				ballotRepository,
 				ballotTextRepository,
 				votingCardSetRepository,
-				electoralAuthorityRepository,
-				administrationAuthorityRepository));
+				electoralBoardRepository,
+				administrationBoardRepository,
+				electionEventContextRepository));
 	}
 
 	@Test
 	void exportOrientDb() throws IOException, ResourceNotFoundException {
 
 		// given
-		when(administrationAuthorityRepository.list()).thenReturn(getAdministrationBoardJson());
+		when(administrationBoardRepository.list()).thenReturn(getAdministrationBoardJson());
 		when(electionEventRepository.find(anyString())).thenReturn(getElectionEventJson());
 		when(ballotRepository.listByElectionEvent(anyString())).thenReturn(getBallotJson());
 		when(ballotTextRepository.list(any())).thenReturn(getBallotTextJson());
 		when(ballotBoxRepository.listByElectionEvent(any())).thenReturn(getBallotBoxJson());
-		when(electoralAuthorityRepository.listByElectionEvent(anyString())).thenReturn(getElectoralAuthorityJson());
+		when(electoralBoardRepository.listByElectionEvent(anyString())).thenReturn(getElectoralBoardJson());
 		when(votingCardSetRepository.listByElectionEvent(anyString())).thenReturn(getVotingCardSetJson());
 
 		// when
@@ -117,7 +121,7 @@ class ImportExportOrientDbServiceTest {
 
 	private String getAdministrationBoardJson() throws IOException {
 		if (null == administrationBoardJson) {
-			administrationBoardJson = readJson("administrationAuthorities.json");
+			administrationBoardJson = readJson("administrationBoards.json");
 		}
 
 		return administrationBoardJson;
@@ -155,12 +159,12 @@ class ImportExportOrientDbServiceTest {
 		return ballotBoxJson;
 	}
 
-	private String getElectoralAuthorityJson() throws IOException {
-		if (null == electoralAuthorityJson) {
-			electoralAuthorityJson = readJson("electoralAuthority_result.json");
+	private String getElectoralBoardJson() throws IOException {
+		if (null == electoralBoardJson) {
+			electoralBoardJson = readJson("electoralBoard_result.json");
 		}
 
-		return electoralAuthorityJson;
+		return electoralBoardJson;
 	}
 
 	private String readJson(String fileName) throws IOException {

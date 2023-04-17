@@ -35,6 +35,8 @@ class ElectionEventContextServiceTest {
 	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
 	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
 	private static final OrchestratorFacade ORCHESTRATOR_FACADE = mock(OrchestratorFacade.class);
+	private static final VerificationCardSetService VERIFICATION_CARD_SET_SERVICE = mock(VerificationCardSetService.class);
+	private static final int ELECTION_EVENT_LIMIT_NUMBER = 10;
 
 	private static ElectionEventContextService electionEventContextService;
 	private static ElectionEventContextPayload electionEventContextPayload;
@@ -46,14 +48,14 @@ class ElectionEventContextServiceTest {
 				"/processor/electionEventContextServiceTest/election-event-context-payload.json");
 		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		electionEventContextService = new ElectionEventContextService(ELECTION_EVENT_SERVICE, ELECTION_EVENT_CONTEXT_REPOSITORY,
-				ORCHESTRATOR_FACADE);
+		electionEventContextService = new ElectionEventContextService(ORCHESTRATOR_FACADE, ELECTION_EVENT_SERVICE,
+				VERIFICATION_CARD_SET_SERVICE, ELECTION_EVENT_CONTEXT_REPOSITORY, ELECTION_EVENT_LIMIT_NUMBER);
 
-		final byte[] encryptionGroupBytes = mapper.writeValueAsBytes(electionEventContextPayload.getEncryptionGroup());
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, electionEventContextPayload.getEncryptionGroup());
 		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(),
-				LocalDateTime.now());
-		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEventId(electionEventEntity.getElectionEventId())).thenReturn(
+				LocalDateTime.now(), electionEventContextPayload.getElectionEventContext().electionEventAlias(),
+				electionEventContextPayload.getElectionEventContext().electionEventDescription());
+		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findById(electionEventEntity.getElectionEventId())).thenReturn(
 				Optional.of(electionEventContextEntity));
 
 		when(ELECTION_EVENT_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);

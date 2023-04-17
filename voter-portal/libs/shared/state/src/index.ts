@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-export * from './lib/+state/shared-state.selectors';
-export * from './lib/+state/shared-state.operators';
-export * from './lib/+state/shared-state.reducer';
-export * from './lib/+state/shared-state.actions';
-export * from './lib/+state/meta-reducer';
+export * from './lib/actions/shared-state.actions';
+export * from './lib/operators/shared-state.operators';
+export * from './lib/reducer/shared-state.reducer';
+export * from './lib/selectors/shared-state.selectors';
+export * from './lib/meta-reducer';
 export * from './lib/shared-state.module';

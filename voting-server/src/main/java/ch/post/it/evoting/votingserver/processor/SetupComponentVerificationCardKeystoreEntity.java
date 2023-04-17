@@ -3,8 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
@@ -15,53 +21,34 @@ public class SetupComponentVerificationCardKeystoreEntity {
 	@Id
 	private String verificationCardId;
 
-	private String electionEventId;
-
-	private String verificationCardSetId;
+	@MapsId
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_ID", referencedColumnName = "VERIFICATION_CARD_ID")
+	private VerificationCardEntity verificationCardEntity;
 
 	private byte[] verificationCardKeystore;
 
 	@Version
 	private Integer changeControlId;
 
+	public SetupComponentVerificationCardKeystoreEntity() {
+	}
+
+	public SetupComponentVerificationCardKeystoreEntity(final VerificationCardEntity verificationCardEntity, final byte[] verificationCardKeystore) {
+		this.verificationCardEntity = checkNotNull(verificationCardEntity);
+		this.verificationCardKeystore = checkNotNull(verificationCardKeystore);
+	}
+
 	public String getVerificationCardId() {
 		return verificationCardId;
 	}
 
-	public void setVerificationCardId(final String verificationCardId) {
-		this.verificationCardId = verificationCardId;
-	}
-
-	public String getElectionEventId() {
-		return electionEventId;
-	}
-
-	public void setElectionEventId(final String electionEventId) {
-		this.electionEventId = electionEventId;
-	}
-
-	public String getVerificationCardSetId() {
-		return verificationCardSetId;
-	}
-
-	public void setVerificationCardSetId(final String verificationCardSetId) {
-		this.verificationCardSetId = verificationCardSetId;
+	public VerificationCardEntity getVerificationCardEntity() {
+		return verificationCardEntity;
 	}
 
 	public byte[] getVerificationCardKeystore() {
 		return verificationCardKeystore;
-	}
-
-	public void setVerificationCardKeystore(final byte[] verificationCardKeyStore) {
-		this.verificationCardKeystore = verificationCardKeyStore;
-	}
-
-	public Integer getChangeControlId() {
-		return changeControlId;
-	}
-
-	public void setChangeControlId(final Integer changeControlId) {
-		this.changeControlId = changeControlId;
 	}
 
 }

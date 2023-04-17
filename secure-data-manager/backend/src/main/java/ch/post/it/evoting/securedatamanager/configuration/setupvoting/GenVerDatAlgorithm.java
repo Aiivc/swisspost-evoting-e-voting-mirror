@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
-import static ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry.VALID_XML_TOKEN_PATTERN;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInteger;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -14,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.stream.IntStream;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -24,8 +21,10 @@ import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionObjectValidations;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -60,7 +59,6 @@ public class GenVerDatAlgorithm {
 	private final Base64 base64;
 
 	public GenVerDatAlgorithm(
-
 			final ElGamal elGamal,
 			final Hash hash,
 			final BallotConfigService ballotConfigService,
@@ -81,34 +79,34 @@ public class GenVerDatAlgorithm {
 	 * @param eligibleVoters       N<sub>E</sub>, the number of eligible voters. Must be strictly greater than 0.
 	 * @param encodedVotingOptions p&#771;, the encoded voting options as prime numbers. Must be non-null.
 	 * @param actualVotingOptions  v&#771;, the actual voting options. Must be non-null.
+	 * @param semanticInformation  sigma, the semantic information. Must be non-null.
 	 * @param verificationCardSet  the corresponding verification card set. Must be non-null.
 	 * @param setupPublicKey       pk<sub>setup</sub>, the setup public key. Must be non-null.
 	 * @return the generated verification data as a {@link GenVerDatOutput}.
 	 * @throws NullPointerException     if any non-nullable input is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
-	 *                                      <li>{@code encodedVotingOptions} or {@code actualVotingOptions} contains any null element.</li>
-	 *                                      <li>{@code encodedVotingOptions} and {@code actualVotingOptions} do not have the same size.</li>
+	 *                                      <li>{@code encodedVotingOptions}, {@code actualVotingOptions} or {@code semanticInformation} contains any null element.</li>
+	 *                                      <li>{@code encodedVotingOptions}, {@code actualVotingOptions} and {@code semanticInformation} do not have the same size.</li>
 	 *                                      <li>{@code eligibleVoters} is not strictly greater than 0.</li>
 	 *                                      <li>The number of voting options is greater than the secret key length.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public GenVerDatOutput genVerDat(final int eligibleVoters, final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
-			final List<String> actualVotingOptions, final VerificationCardSet verificationCardSet,
+			final List<String> actualVotingOptions, final List<String> semanticInformation, final VerificationCardSet verificationCardSet,
 			final ElGamalMultiRecipientPublicKey setupPublicKey) {
 
 		final int N_E = eligibleVoters;
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(actualVotingOptions);
-		checkArgument(actualVotingOptions.stream().allMatch(Objects::nonNull), "The actual voting options must contains only non-null elements.");
-		checkArgument(actualVotingOptions.stream().allMatch(v -> v.length() <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH),
-				"The actual voting option length must not exceed 50 characters.");
-		checkArgument(actualVotingOptions.stream().allMatch(v -> VALID_XML_TOKEN_PATTERN.matcher(v).matches()),
-				"Voting options should match a valid xml xs:token");
+		checkNotNull(semanticInformation);
+		actualVotingOptions.stream().parallel().forEach(ElectionObjectValidations::validateActualVotingOption);
+		semanticInformation.stream().parallel().forEach(Validations::validateNonBlankUCS);
 
 		final List<PrimeGqElement> p_tilde = List.copyOf(encodedVotingOptions);
 		final List<String> v_tilde = List.copyOf(actualVotingOptions);
+		final List<String> sigma = List.copyOf(semanticInformation);
 
 		final ElGamalMultiRecipientPublicKey pk_setup = checkNotNull(setupPublicKey);
 		final GqGroup gqGroup = setupPublicKey.getGroup();
@@ -120,9 +118,9 @@ public class GenVerDatAlgorithm {
 
 		checkArgument(eligibleVoters > 0, "The number of eligible voters must be strictly greater than 0.");
 
-		checkArgument(n == v_tilde.size(),
-				"The encoded voting options and the actual voting options must have the same size [p_tilde_size: %s, v_tilde_size: %s]", n,
-				v_tilde.size());
+		checkArgument(n == v_tilde.size() && n == sigma.size(),
+				"The encoded voting options, the actual voting options and the semantic information must have the same size [p_tilde_size: %s, v_tilde_size: %s, sigma_size: %s]",
+				n, v_tilde.size(), sigma.size());
 
 		// Require.
 		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup secret key length.");
@@ -193,7 +191,7 @@ public class GenVerDatAlgorithm {
 		List<String> L_pCC = verificationData.stream().flatMap(v -> v.L_pCC_id.stream()).toList();
 		L_pCC = order(new ArrayList<>(L_pCC));
 		final List<PrimesMappingTableEntry> pTable_entries = IntStream.rangeClosed(0, n - 1)
-				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i), sigma.get(i)))
 				.toList();
 
 		// Outputs.

@@ -38,12 +38,16 @@ class ReturnCodesMappingTableControllerTest {
 	private static SetupComponentCMTablePayload setupComponentCMTablePayload;
 	private static String electionEventId;
 	private static String verificationCardSetId;
+
 	@Mock
 	private final SignatureKeystore<Alias> signatureKeystoreService = mock(SignatureKeystore.class);
+
 	@InjectMocks
-	ReturnCodesMappingTableController returnCodesMappingTableController;
+	private ReturnCodesMappingTableController returnCodesMappingTableController;
+
 	@Mock
 	private ReturnCodesMappingTableService returnCodesMappingTableService;
+
 	@Mock
 	private ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 

@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnInit} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {ElectionContest, ICandidate, IContestUserData} from '@swiss-post/types';
+import {ElectionContest, Candidate, ContestUserData} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-candidate-selector',
@@ -12,9 +12,9 @@ import {ElectionContest, ICandidate, IContestUserData} from '@swiss-post/types';
 })
 export class CandidateSelectorComponent implements OnInit {
   @Input() electionContest!: ElectionContest;
-  @Input() contestUserData!: IContestUserData;
+  @Input() contestUserData!: ContestUserData;
   @Input() candidateIndex!: number;
-  @Input() candidate!: ICandidate;
+  @Input() candidate!: Candidate;
   candidateCumul!: number;
   isAliasSelected!: boolean;
 

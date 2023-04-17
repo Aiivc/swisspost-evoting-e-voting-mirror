@@ -64,6 +64,7 @@ class ImportExportFileSystemServiceTest {
 	}
 
 	private void initializeSourceDirectory(final Path baseDirectory) throws IOException {
+		final String adminBoardsDirectory = "config/admin-boards/";
 		final String electionEventDirectory = "config/ddfd6b5267534b47ba7ff1bbe8bee855/";
 		final String customer = electionEventDirectory + "CUSTOMER/";
 		final String online = electionEventDirectory + "ONLINE/";
@@ -71,6 +72,9 @@ class ImportExportFileSystemServiceTest {
 
 		/*sdmConfig root*/
 		createTestFile(baseDirectory, "sdmConfig/elections_config.json");
+
+		/*admin-boards directory*/
+		createTestFile(baseDirectory, adminBoardsDirectory + "a7ff1bbe8bee855ddfd6b5267534b47b/setupComponentAdminBoardHashesPayload.json");
 
 		/*election root*/
 		createTestFile(baseDirectory, electionEventDirectory + "controlComponentPublicKeysPayload.0.json"); // unwanted file
@@ -122,6 +126,7 @@ class ImportExportFileSystemServiceTest {
 	}
 
 	private void validateTargetDirectory(final Path baseDirectory) throws IOException {
+		final String adminBoardsDirectory = "config/admin-boards/";
 		final String electionEventDirectory = "config/ddfd6b5267534b47ba7ff1bbe8bee855/";
 		final String customer = electionEventDirectory + "CUSTOMER/";
 		final String online = electionEventDirectory + "ONLINE/";
@@ -129,6 +134,10 @@ class ImportExportFileSystemServiceTest {
 
 		/*sdmConfig root*/
 		assertThat(baseDirectory.resolve("sdmConfig/elections_config.json")).exists();
+
+		/*admin-boards directory*/
+		assertThat(
+				baseDirectory.resolve(adminBoardsDirectory + "a7ff1bbe8bee855ddfd6b5267534b47b/setupComponentAdminBoardHashesPayload.json")).exists();
 
 		/*election root*/
 		assertThat(baseDirectory.resolve(electionEventDirectory + "controlComponentPublicKeysPayload.0.json")).doesNotExist();

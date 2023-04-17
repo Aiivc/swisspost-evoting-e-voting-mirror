@@ -28,7 +28,7 @@ public class TestKeyStoreInitializer implements ApplicationContextInitializer<Co
 	public void initialize(final ConfigurableApplicationContext applicationContext) {
 		try {
 			if (Files.notExists(KEYSTORE_FILENAME_PATH) || Files.notExists(KEYSTORE_PASSWORD_FILENAME_PATH)) {
-				FileSystemUtils.deleteRecursively(KEYSTORE_DIRECTORY_PATH); //TODO add spring-core to pom?
+				FileSystemUtils.deleteRecursively(KEYSTORE_DIRECTORY_PATH);
 			}
 			Files.createDirectories(KEYSTORE_DIRECTORY_PATH);
 

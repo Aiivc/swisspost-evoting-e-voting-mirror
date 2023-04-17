@@ -50,8 +50,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -72,17 +74,23 @@ import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadServic
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.CantonConfigConfigService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.DeriveBaseAuthenticationChallengeAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.DeriveCredentialIdAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GetVoterAuthenticationDataAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetServiceTestBase {
@@ -109,7 +117,16 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 
 	@Spy
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private final Hash hash = HashFactory.createHash();
+	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
+	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
+			argon2);
+	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
+			hash, argon2, BaseEncodingFactory.createBase64());
+	@Spy
+	private GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = new GetVoterAuthenticationDataAlgorithm(
+			deriveCredentialIdAlgorithm, deriveBaseAuthenticationChallengeAlgorithm);
 	@Mock
 	private ElectionEventService electionEventService;
 	@Mock
@@ -130,9 +147,14 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	@Mock
 	private SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
-	@Spy
-	private DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
-			BaseEncodingFactory.createBase16(), Argon2Factory.createArgon2(Argon2Profile.TEST.getContext()));
+	@Mock
+	private ElectionEventContextPayloadService electionEventContextPayloadServiceMock;
+	@Mock
+	private BallotBoxRepository ballotBoxRepositoryMock;
+	@Mock
+	private BallotConfigService ballotConfigServiceMock;
+	@Mock
+	private VotingCardSetRepository votingCardSetRepositoryMock;
 	@InjectMocks
 	private VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService;
 
@@ -196,7 +218,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					+ "\", "
 					+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\","
 					+ "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
-					+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralAuthority\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
+					+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
 					+ "}"
 					+ "]}";
 			final Ballot ballot = objectMapper.readValue(
@@ -288,7 +310,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
 			final GroupVector<PrimeGqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
 			final PrimesMappingTable pTable = IntStream.range(0, 3)
-					.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i)))
+					.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i), "semantics"))
 					.collect(Collectors.collectingAndThen(Collectors.toList(), PrimesMappingTable::from));
 
 			return new GenVerDatOutput.Builder()

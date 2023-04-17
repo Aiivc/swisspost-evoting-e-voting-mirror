@@ -3,55 +3,56 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import javax.json.JsonObject;
+import static com.google.common.base.Preconditions.checkState;
+
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
  * This is an application service that manages voting card sets.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class VotingCardSetSignService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetSignService.class);
 
+	final ElectionEventContextPersistenceService electionEventContextPersistenceService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public VotingCardSetSignService(
+			final ElectionEventContextPersistenceService electionEventContextPersistenceService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
 	/**
-	 * Change the state of the voting card set from generated to SIGNED for a given election event and voting card set id.
+	 * Persist the election event context and change the state of the voting card sets from generated to SIGNED for a given election event.
 	 *
 	 * @param electionEventId the election event id.
-	 * @param votingCardSetId the voting card set id.
-	 * @return true if the status is successfully changed to signed. Otherwise, false.
-	 * @throws ResourceNotFoundException if the voting card set is not found.
 	 */
-	public boolean sign(final String electionEventId, final String votingCardSetId) throws ResourceNotFoundException {
+	public void sign(final String electionEventId) {
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.GENERATED);
+		checkState(votingCardSetRepository.findAllVotingCardSetIds(electionEventId).size() == votingCardSetIds.size(),
+				"The voting card sets are not all generated. [electionEventId: %s, votingCardSetIds: %s]", electionEventId, votingCardSetIds);
 
-		final JsonObject votingCardSetJson = votingCardSetRepository.getVotingCardSetJson(electionEventId, votingCardSetId);
+		electionEventContextPersistenceService.persist(electionEventId);
+		LOGGER.info("Successfully persisted election event context. [electionEventId: {}]", electionEventId);
 
-		if (votingCardSetJson != null && votingCardSetJson.containsKey(JsonConstants.STATUS)) {
-			final String status = votingCardSetJson.getString(JsonConstants.STATUS);
-			if (Status.GENERATED.name().equals(status)) {
-				configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), votingCardSetId, votingCardSetRepository,
-						SynchronizeStatus.PENDING);
-				LOGGER.info("Changed the status of the voting card set. [votingCardSetId: {}]", votingCardSetId);
-				return true;
-			}
-		}
-
-		return false;
+		votingCardSetIds.stream().parallel()
+				.forEach(votingCardSetId -> {
+					configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), votingCardSetId, votingCardSetRepository,
+							SynchronizeStatus.PENDING);
+					LOGGER.info("Changed the status of the voting card set. [votingCardSetId: {}]", votingCardSetId);
+				});
 	}
 }

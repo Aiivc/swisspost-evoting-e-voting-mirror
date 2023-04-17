@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {LocationStrategy} from '@angular/common';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {RouterTestingModule} from '@angular/router/testing';
-import {Store} from '@ngrx/store';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import * as Actions from '@swiss-post/shared/state';
-import {ProcessCancellationService} from '@swiss-post/shared/ui';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { LocationStrategy } from '@angular/common';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { SharedActions } from '@swiss-post/shared/state';
+import { ProcessCancellationService } from '@swiss-post/shared/ui';
+import { MockComponent, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {AppComponent} from './app.component';
-import {HeaderComponent} from './header/header.component';
-import {StepperComponent} from './stepper/stepper.component';
+import { AppComponent } from './app.component';
+import { HeaderComponent } from './header/header.component';
+import { StepperComponent } from './stepper/stepper.component';
 
 describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
@@ -87,7 +87,7 @@ describe('AppComponent', () => {
 
       window.dispatchEvent(new Event('beforeunload'));
 
-      expect(dispatchSpy).toHaveBeenNthCalledWith(1, Actions.logout());
+      expect(dispatchSpy).toHaveBeenNthCalledWith(1, SharedActions.loggedOut());
     });
   });
 });

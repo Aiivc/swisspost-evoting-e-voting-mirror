@@ -1,32 +1,22 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {IconComponent} from '@swiss-post/shared/icons';
-import {
-  ProcessCancellationService,
-  PlaceholderService,
-  FAQService,
-} from '@swiss-post/shared/ui';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import {ConfirmComponent} from './confirm.component';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
+import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import '@angular/localize/init';
-import {FAQSection, IConfirmVoteResponse} from '@swiss-post/types';
-import {SHARED_FEATURE_KEY} from '@swiss-post/shared/state';
-import {By} from '@angular/platform-browser';
-import {DebugElement} from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { IconComponent } from '@swiss-post/shared/icons';
+import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
+import { FAQService, ProcessCancellationService, ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
+import { FAQSection } from '@swiss-post/types';
+import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { ConfirmComponent } from './confirm.component';
 
 class MockState {
-  confirmVoteResponse?: IConfirmVoteResponse | null;
+  voteCastReturnCode = '12345678';
   cast = false;
-
-  constructor() {
-    this.confirmVoteResponse = {
-      voteCastCode: '12345678',
-    };
-  }
 }
 
 describe('ConfirmComponent', () => {
@@ -39,13 +29,18 @@ describe('ConfirmComponent', () => {
   beforeEach(async () => {
 
     await TestBed.configureTestingModule({
-      declarations: [ConfirmComponent, MockComponent(IconComponent)],
-      imports: [TranslateTestingModule.withTranslations({})],
+      declarations: [
+        ConfirmComponent,
+        MockComponent(IconComponent),
+        MockPipe(ReplacePlaceholdersPipe),
+      ],
+      imports: [
+        TranslateTestingModule.withTranslations({}),
+      ],
       providers: [
         provideMockStore({
-          initialState: {[SHARED_FEATURE_KEY]: initialState},
+          initialState: { [SHARED_FEATURE_KEY]: initialState },
         }),
-        MockProvider(PlaceholderService),
         MockProvider(ProcessCancellationService),
         MockProvider(FAQService),
       ],

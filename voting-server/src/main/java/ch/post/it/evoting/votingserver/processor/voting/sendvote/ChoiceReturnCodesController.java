@@ -7,8 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,16 +17,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.votingserver.common.Constants;
-import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.processor.ElectionEventService;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
 
 /**
  * Web service for retrieving the short Choice Return Codes (in collaboration with the control components).
@@ -38,31 +31,24 @@ public class ChoiceReturnCodesController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesController.class);
 
-	private final ObjectMapper objectMapper;
-	private final ElectionEventService electionEventService;
 	private final ChoiceReturnCodesService choiceReturnCodesService;
 
-	public ChoiceReturnCodesController(
-			final ObjectMapper objectMapper,
-			final ElectionEventService electionEventService,
-			final ChoiceReturnCodesService choiceReturnCodesService) {
-		this.objectMapper = objectMapper;
-		this.electionEventService = electionEventService;
+	public ChoiceReturnCodesController(final ChoiceReturnCodesService choiceReturnCodesService) {
 		this.choiceReturnCodesService = choiceReturnCodesService;
 	}
 
 	/**
 	 * Retrieves the short Choice Return Codes for a given election event id and voting card id using a vote.
 	 *
-	 * @param electionEventId       the election event identifier.
-	 * @param verificationCardSetId the verification card set identifier.
+	 * @param electionEventId       the election event id.
+	 * @param verificationCardSetId the verification card set id.
 	 * @param credentialId          the credential id
-	 * @param verificationCardId    the verification card identifier
-	 * @param voteWithBallotIdJson  the vote json containing the ballot id.
-	 * @return the short Vote Cast Return Code.
+	 * @param verificationCardId    the verification card id.
+	 * @param sendVotePayload       the payload containing the vote, needed ids and authentication data.
+	 * @return the short Choice Return Codes.
 	 */
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
-	public ChoiceReturnCodesResponsePayload retrieveShortChoiceReturnCodes(
+	public SendVoteResponsePayload retrieveShortChoiceReturnCodes(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
@@ -72,54 +58,33 @@ public class ChoiceReturnCodesController {
 			@PathVariable(Constants.PARAMETER_VALUE_VERIFICATION_CARD_ID)
 			final String verificationCardId,
 			@RequestBody
-			final String voteWithBallotIdJson) throws IOException {
+			final SendVotePayload sendVotePayload) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(credentialId);
 		validateUUID(verificationCardId);
-		checkNotNull(voteWithBallotIdJson);
+		checkNotNull(sendVotePayload);
 
-		// For now the ballot id comes aside the vote.
-		final JsonNode voteWithBallotIdNode = objectMapper.readTree(voteWithBallotIdJson);
-		final String ballotId = voteWithBallotIdNode.get("ballotId").asText();
-		final String encryptedVerifiableVoteJson = voteWithBallotIdNode.get("encryptedVerifiableVote").toString();
-
-		final EncryptedVerifiableVote encryptedVerifiableVote = deserializeEncryptedVerifiableVote(electionEventId, encryptedVerifiableVoteJson);
-
-		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
+		final ContextIds contextIds = sendVotePayload.contextIds();
 		checkArgument(electionEventId.equals(contextIds.electionEventId()),
-				"The request election event id does not match the voter information election event id.");
+				"The request election event id does not match the payload election event id.");
 		checkArgument(verificationCardSetId.equals(contextIds.verificationCardSetId()),
-				"The request verification card set id does not match the confirmation key verification card set id.");
+				"The request verification card set id does not match the payload verification card set id.");
 		checkArgument(verificationCardId.equals(contextIds.verificationCardId()),
-				"The request verification card id does not match the confirmation key verification card id.");
+				"The request verification card id does not match the payload verification card id.");
 
-		LOGGER.debug("Retrieving the short Choice Return Codes... [contextIds: {}]", contextIds);
+		final AuthenticationChallenge authenticationChallenge = sendVotePayload.authenticationChallenge();
+		final String payloadCredentialId = authenticationChallenge.derivedVoterIdentifier();
+		checkArgument(credentialId.equals(payloadCredentialId), "The request credential id does not match the payload credential id.");
 
-		return new ChoiceReturnCodesResponsePayload(choiceReturnCodesService.retrieveShortChoiceReturnCodes(encryptedVerifiableVote, ballotId));
-	}
+		LOGGER.info("Received request to retrieve short Choice Return Codes. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
 
-	private EncryptedVerifiableVote deserializeEncryptedVerifiableVote(final String electionEventId, final String encryptedVerifiableVoteJson) {
-		// Retrieve group data from database.
-		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
+		final EncryptedVerifiableVote encryptedVerifiableVote = sendVotePayload.encryptedVerifiableVote();
+		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, encryptedVerifiableVote,
+				authenticationChallenge);
 
-		final JsonNode encryptionGroupNode;
-		try {
-			encryptionGroupNode = objectMapper.readTree(electionEventEntity.getEncryptionGroup());
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize encryption group node. [electionEventId: %s]", electionEventId), e);
-		}
-		// Deserialize it through cache.
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
-
-		try {
-			return objectMapper.reader()
-					.withAttribute("group", encryptionGroup)
-					.readValue(encryptedVerifiableVoteJson, EncryptedVerifiableVote.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Failed to deserialize encrypted verifiable vote.", e);
-		}
+		return new SendVoteResponsePayload(shortChoiceReturnCodes);
 	}
 
 }

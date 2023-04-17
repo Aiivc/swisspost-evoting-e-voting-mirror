@@ -1,7 +1,7 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-export interface ICandidateFilters {
+export interface CandidateFilters {
   searchTerm: string;
   listId?: string;
   selectedCandidatesOnly: boolean;

@@ -1,15 +1,14 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component, Input, OnInit, TemplateRef } from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { FAQService } from '@swiss-post/shared/ui';
-import { ElectionContest, FAQSection, ICandidate, IContest, IContestUserData } from '@swiss-post/types';
-import { merge, Observable, of } from 'rxjs';
+import { ElectionContest, FAQSection, Candidate, Contest, ContestUserData } from '@swiss-post/types';
 
 interface ICandidateTemplateContext {
-  candidate: ICandidate | null;
+  candidate: Candidate | null;
   candidateIndex: number;
 }
 
@@ -25,39 +24,40 @@ export class CandidatesComponent implements OnInit {
   @Input() rightColumnTemplate: TemplateRef<ICandidateTemplateContext> | undefined;
   @Input() showCandidateDetails = false;
   @Input() showErrors = false;
-  candidateSelection!: (ICandidate | null)[];
+  candidateSelection!: (Candidate | null)[];
 
   constructor(
     public readonly faqService: FAQService,
     private readonly translate: TranslateService
   ) {}
 
-  private _contestUserData: IContestUserData | undefined;
+  private _contestUserData: ContestUserData | undefined;
 
-  get contestUserData(): IContestUserData | undefined {
+  get contestUserData(): ContestUserData | undefined {
     return this._contestUserData || this.contestFormGroup?.value;
   }
 
-  trackByIndex = (index: number) => index;
-
-  @Input() set contestUserData(value: IContestUserData | undefined) {
+  @Input() set contestUserData(value: ContestUserData | undefined) {
     this._contestUserData = value;
   }
 
-  @Input() set contest(value: IContest | undefined) {
+  @Input() set contest(value: Contest | undefined) {
     if (value) {
       this.electionContest = new ElectionContest(value);
     }
   }
 
+  trackByIndex = (index: number) => index;
+
   ngOnInit() {
-    merge(of(this.contestUserData), this.contestFormGroup?.valueChanges as Observable<IContestUserData>)
-      .subscribe(() => {
-        this.candidateSelection = Array.from(
-          { length: this.electionContest.candidatesQuestion?.maxChoices ?? 0 },
-          (_, i) => this.getCandidate(i),
-        );
-      });
+    if (this.contestFormGroup) {
+      this.contestFormGroup.valueChanges
+        .subscribe(() => {
+          this.candidateSelection = this.getCandidateSelection();
+        });
+    }
+
+    this.candidateSelection = this.getCandidateSelection();
   }
 
   getWriteInControl(candidateIndex: number): FormControl | undefined {
@@ -89,11 +89,18 @@ export class CandidatesComponent implements OnInit {
       : null;
   }
 
-  private getCandidate(candidateIndex: number): ICandidate | null {
+  private getCandidate(candidateIndex: number): Candidate | null {
     const candidateId = this.contestUserData?.candidates
       ? this.contestUserData.candidates[candidateIndex]?.candidateId
       : null;
 
     return this.electionContest.getCandidate(candidateId);
+  }
+
+  private getCandidateSelection(): (Candidate | null)[] {
+    return Array.from(
+      { length: this.electionContest.candidatesQuestion?.maxChoices ?? 0 },
+      (_, i) => this.getCandidate(i),
+    );
   }
 }

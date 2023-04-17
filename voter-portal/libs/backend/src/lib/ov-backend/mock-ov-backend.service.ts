@@ -1,19 +1,16 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { RandomInt } from '@swiss-post/shared/testing';
 import {
+  AuthenticateVoterResponse,
+  BackendConfig,
   BackendError,
-  BallotResponseStatus,
-  ErrorMessage,
-  IBackendConfig,
-  IBallot,
-  IBallotResponse,
-  IBallotUserData,
-  IConfirmVote,
-  IConfirmVoteResponse,
-  ISendVoteResponse,
-  IVoter,
+  Ballot,
+  BallotUserData,
+  ErrorStatus,
+  Voter,
+  VotingCardState,
 } from '@swiss-post/types';
 import { of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
@@ -76,161 +73,96 @@ function getMockTranslation(
   return null;
 }
 
-enum TokenExpiredScenario {
-  None,
-  ExpiredReview,
-  ExpiredVerify,
-}
-
 class MockOvBackendService implements BackendService {
-  ballotScenario: BallotResponseStatus = BallotResponseStatus.NOT_SENT;
-  tokenExpiredScenario = TokenExpiredScenario.None;
-
-  async requestChoiceCodes(): Promise<ISendVoteResponse> {
-    const choiceCodes = await this.getChoiceCodes();
-
-    const choiceCodesResponse: ISendVoteResponse = {
-      choiceCodes,
-    };
-    return of(choiceCodesResponse).pipe(delay(500)).toPromise();
-  }
-
-  requestVoteCastCode(): Promise<IConfirmVoteResponse> {
-    const voteCastCode: IConfirmVoteResponse = {
-      voteCastCode: generateId(8),
-    };
-    return of(voteCastCode).pipe(delay(500)).toPromise();
-  }
-
-  requestBallot(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    startVotingKey: string,
-  ): Promise<IBallotResponse> {
-    const ballot: IBallotResponse = {
-      ballot: {...mockBallot, status: this.ballotScenario} as IBallot,
-    };
-
-    const ballotObservable = of(ballot);
-    return ballotObservable.pipe(delay(500)).toPromise();
+  get ballot(): Ballot {
+    return { ...mockBallot } as Ballot;
   }
 
   translateBallot(
-    ballot: IBallotResponse,
+    ballot: Ballot,
     lang: string,
-  ): Promise<IBallotResponse> {
-    return of(getMockTranslation(ballot, lang) as IBallotResponse)
-      .pipe(delay(500))
-      .toPromise();
+  ): Promise<Ballot> {
+    return of(getMockTranslation(ballot, lang) as Ballot).toPromise();
   }
 
-  authenticate(
+  async authenticateVoter(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    voter: IVoter, config: IBackendConfig,
-  ): Promise<string> {
-    this.ballotScenario = BallotResponseStatus.NOT_SENT;
-    this.tokenExpiredScenario = TokenExpiredScenario.None;
-
-    if (voter.initializationCode.substring(0, 1) === 's') {
-      this.ballotScenario = BallotResponseStatus.SENT_BUT_NOT_CAST;
-    } else if (voter.initializationCode.substring(0, 1) === 'c') {
-      this.ballotScenario = BallotResponseStatus.CAST;
+    voter: Voter, config: BackendConfig,
+  ): Promise<AuthenticateVoterResponse> {
+    if (voter.startVotingKey.substring(0, 1) === 's') {
+      return of({
+        votingCardState: VotingCardState.Sent,
+        ballot: this.ballot,
+        choiceReturnCodes: this.getChoiceReturnCodes(),
+      }).pipe(delay(500)).toPromise();
     }
 
-    if (voter.initializationCode.substring(1, 2) === 'r') {
-      this.tokenExpiredScenario = TokenExpiredScenario.ExpiredReview;
-    } else if (voter.initializationCode.substring(1, 2) === 'v') {
-      this.tokenExpiredScenario = TokenExpiredScenario.ExpiredVerify;
+    if (voter.startVotingKey.substring(0, 1) === 'c') {
+      return of({
+        votingCardState: VotingCardState.Confirmed,
+        voteCastReturnCode: generateId(8),
+      }).pipe(delay(500)).toPromise();
     }
 
-    const startVotingKey = of('mocking-backend-service');
-    return startVotingKey
-      .pipe(
-        delay(500),
-        map((token) => {
-          if (voter.initializationCode.substring(2, 3) === 'r') {
-            throwBackendError({
-              numberOfRemainingAttempts: 3,
-              validationErrorMsg: ErrorMessage.ERROR_RETRY,
-              badKey: false,
-            });
-          } else if (voter.initializationCode.substring(2, 3) === 'b') {
-            throwBackendError({
-              validationErrorMsg: ErrorMessage.VALIDATION_ERROR,
-              badKey: true,
-            });
-          }
+    return of({
+      votingCardState: VotingCardState.Initial,
+      ballot: this.ballot,
+    }).pipe(
+      map((ballot) => {
+        if (voter.startVotingKey.substring(2, 3) === 'r') {
+          throwBackendError({
+            numberOfRemainingAttempts: 3,
+            errorStatus: ErrorStatus.ExtendedFactorInvalid,
+          });
+        } else if (voter.startVotingKey.substring(2, 3) === 'b') {
+          throwBackendError({
+            errorStatus: ErrorStatus.StartVotingKeyInvalid,
+          });
+        }
 
-          return token;
-        }),
-      )
-      .toPromise();
+        return ballot;
+      }),
+      delay(500),
+    ).toPromise();
   }
 
   async sendVote(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    ballotResponse: IBallotResponse, userData: IBallotUserData,
-  ): Promise<ISendVoteResponse> {
-    const choiceCodes = await this.getChoiceCodes();
-
-    const response: ISendVoteResponse = {
-      choiceCodes,
-    };
-    return of(response)
+    ballot: Ballot, userData: BallotUserData,
+  ): Promise<string[]> {
+    return of(this.getChoiceReturnCodes())
       .pipe(
-        delay(100),
+        delay(3000),
         map((sendVoteResponse) => {
-          if (
-            this.tokenExpiredScenario === TokenExpiredScenario.ExpiredReview
-          ) {
-            throwBackendError({
-              validationErrorMsg: ErrorMessage.AUTH_TOKEN_EXPIRED,
-              badKey: false,
-              authTokenExpired: true,
-            });
-          }
           return sendVoteResponse;
         }),
       )
       .toPromise();
   }
 
-  confirmVote(confirmVote: IConfirmVote): Promise<IConfirmVoteResponse> {
-    const response: IConfirmVoteResponse = {
-      voteCastCode: generateId(8),
-    };
-    return of(response)
+  confirmVote(confirmationKey: string): Promise<string> {
+    return of(generateId(8))
       .pipe(
-        delay(3000),
-        map((confirmVoteResponse) => {
-          if (
-            this.tokenExpiredScenario === TokenExpiredScenario.ExpiredVerify
-          ) {
+        delay(500),
+        map((voteCastReturnCode) => {
+          if (confirmationKey.substring(0, 1) === '9') {
             throwBackendError({
-              validationErrorMsg: ErrorMessage.AUTH_TOKEN_EXPIRED,
-              badKey: false,
-              authTokenExpired: true,
+              errorStatus: ErrorStatus.ConnectionError,
             });
-          } else if (confirmVote.ballotCastingKey.substring(0, 1) === '9') {
-            throwBackendError({
-              validationErrorMsg: ErrorMessage.CONNECTION_ERROR,
-              badKey: false,
-            });
-          } else if (confirmVote.ballotCastingKey.substring(0, 1) === '8') {
+          } else if (confirmationKey.substring(0, 1) === '8') {
             throwBackendError({
               numberOfRemainingAttempts: 3,
-              validationErrorMsg: ErrorMessage.BCK_ATTEMPTS_EXCEEDED,
-              badKey: true,
+              errorStatus: ErrorStatus.ConfirmationAttemptsExceeded,
             });
           }
-          return confirmVoteResponse;
+          return voteCastReturnCode;
         }),
       )
       .toPromise();
   }
 
-  private async getChoiceCodes(): Promise<string[]> {
-    const ballotResponse = await this.requestBallot('');
-    return ballotResponse.ballot.contests.reduce((choices, contest) => {
+  private getChoiceReturnCodes(): string[] {
+    return this.ballot.contests.reduce((choices, contest) => {
       let numChoiceCodeForContest = 0;
       numChoiceCodeForContest += contest.questions?.length ?? 0;
       numChoiceCodeForContest += contest.listQuestion?.maxChoices ?? 0;

@@ -20,6 +20,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -53,10 +54,10 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
@@ -76,11 +77,11 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
-	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+	private final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
 	private final String ballotBoxAlias = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String votingCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+	private final String votingCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
 	private final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
 	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService = mock(
 			VerificationCardSecretKeyPayloadService.class);
@@ -190,8 +191,9 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
 
 			final String actualVotingOption = "actualVotingOption";
+			final String semanticInformation = "semantics";
 			final PrimesMappingTable primesMappingTable = new PrimesMappingTable(
-					GroupVector.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption)));
+					GroupVector.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation)));
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
@@ -239,7 +241,12 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			when(setupComponentTallyDataPayloadService.load(anyString(), anyString())).thenReturn(setupComponentTallyDataPayload);
 			when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 0,
+			final String verificationCardSetAlias = verificationCardSetId + "_alias";
+			final String verificationCardSetDescription = verificationCardSetId + "_description";
+			final LocalDateTime startTime = LocalDateTime.now();
+			final LocalDateTime finishTime = startTime.plusDays(5);
+			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId,
+					verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime, finishTime, true, 0,
 					10, 900, primesMappingTable);
 			when(electionEventContextPayloadService.load(electionEventId).getElectionEventContext().verificationCardSetContexts()).thenReturn(
 					List.of(verificationCardSetContext));

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component, ElementRef, Renderer2 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -51,7 +51,6 @@ describe('AccordionDirective', () => {
   });
 
   it('should render the accordion button with an id', () => {
-    console.log(accordionButton.id);
     expect(accordionButton.id).toBeTruthy();
   });
 

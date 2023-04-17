@@ -6,10 +6,16 @@
 	},
 	"electionEventContext": {
 		"electionEventId": "b643acd93ccc453db5b1ed3ed910f4b2",
+		"electionEventAlias": "b643acd93ccc453db5b1ed3ed910f4b2_alias",
+		"electionEventDescription": "b643acd93ccc453db5b1ed3ed910f4b2_description",
 		"verificationCardSetContexts": [
 			{
 				"verificationCardSetId": "c2270ff347bf4d3daec7317f89824792",
+				"verificationCardSetAlias": "c2270ff347bf4d3daec7317f89824792_alias",
+				"verificationCardSetDescription": "c2270ff347bf4d3daec7317f89824792_description",
 				"ballotBoxId": "13e6c0de7fd4422cbfdf9fd5325a2b80",
+				"ballotBoxStartTime": "2022-08-01T14:00:00",
+				"ballotBoxFinishTime": "2023-03-31T15:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
@@ -18,14 +24,17 @@
 					"pTable": [
 						{
 							"actualVotingOption": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 19
 						},
 						{
 							"actualVotingOption": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 17
 						},
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 5
 						}
 					]
@@ -33,7 +42,11 @@
 			},
 			{
 				"verificationCardSetId": "5ff0fc8c2e97469a96c8ec3998f2b69c",
+				"verificationCardSetAlias": "5ff0fc8c2e97469a96c8ec3998f2b69c_alias",
+				"verificationCardSetDescription": "5ff0fc8c2e97469a96c8ec3998f2b69c_description",
 				"ballotBoxId": "14aa46269c6944d3a764a1ee83b34bd2",
+				"ballotBoxStartTime": "2022-08-01T14:00:00",
+				"ballotBoxFinishTime": "2023-03-31T15:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
@@ -42,38 +55,47 @@
 					"pTable": [
 						{
 							"actualVotingOption": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 19
 						},
 						{
 							"actualVotingOption": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 17
 						},
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 5
 						},
 						{
 							"actualVotingOption": "BLANK_a3abe71b2bb2482f95d3044b838bec0e",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 53
 						},
 						{
 							"actualVotingOption": "1-1",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 37
 						},
 						{
 							"actualVotingOption": "1-2",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 61
 						},
 						{
 							"actualVotingOption": "1-3",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 41
 						},
 						{
 							"actualVotingOption": "1-4",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 59
 						},
 						{
 							"actualVotingOption": "1-5",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 43
 						}
 					]
@@ -81,7 +103,11 @@
 			},
 			{
 				"verificationCardSetId": "619a0e530a7d456593c8754a055858f1",
+				"verificationCardSetAlias": "619a0e530a7d456593c8754a055858f1_alias",
+				"verificationCardSetDescription": "619a0e530a7d456593c8754a055858f1_description",
 				"ballotBoxId": "cc76466e6ec94fd58ca3ff75eef1c7f8",
+				"ballotBoxStartTime": "2022-08-01T14:00:00",
+				"ballotBoxFinishTime": "2023-03-31T15:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
@@ -90,14 +116,17 @@
 					"pTable": [
 						{
 							"actualVotingOption": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 19
 						},
 						{
 							"actualVotingOption": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 17
 						},
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 5
 						}
 					]
@@ -105,7 +134,11 @@
 			},
 			{
 				"verificationCardSetId": "2c15d8b9407c4895a6b7aa4ac3d5c811",
+				"verificationCardSetAlias": "2c15d8b9407c4895a6b7aa4ac3d5c811_alias",
+				"verificationCardSetDescription": "2c15d8b9407c4895a6b7aa4ac3d5c811_description",
 				"ballotBoxId": "b2a84dce235d471899c220686da827af",
+				"ballotBoxStartTime": "2022-08-01T14:00:00",
+				"ballotBoxFinishTime": "2023-03-31T15:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
@@ -114,38 +147,47 @@
 					"pTable": [
 						{
 							"actualVotingOption": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 19
 						},
 						{
 							"actualVotingOption": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 17
 						},
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 5
 						},
 						{
 							"actualVotingOption": "BLANK_a3abe71b2bb2482f95d3044b838bec0e",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 53
 						},
 						{
 							"actualVotingOption": "1-1",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 37
 						},
 						{
 							"actualVotingOption": "1-2",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 61
 						},
 						{
 							"actualVotingOption": "1-3",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 41
 						},
 						{
 							"actualVotingOption": "1-4",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 59
 						},
 						{
 							"actualVotingOption": "1-5",
+							"semanticInformation": "semantic information",
 							"encodedVotingOption": 43
 						}
 					]

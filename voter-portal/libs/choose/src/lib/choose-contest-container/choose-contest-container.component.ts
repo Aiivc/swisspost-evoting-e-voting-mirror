@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {FormArray, FormGroup} from '@angular/forms';
 import {TranslateService} from '@ngx-translate/core';
-import {ICandidateUserData, IContest, TemplateType} from '@swiss-post/types';
+import {CandidateUserData, Contest, TemplateType} from '@swiss-post/types';
 import {BehaviorSubject, Subject} from 'rxjs';
 import {startWith, takeUntil} from 'rxjs/operators';
 
@@ -14,7 +14,7 @@ import {startWith, takeUntil} from 'rxjs/operators';
   styleUrls: ['./choose-contest-container.component.scss'],
 })
 export class ChooseContestContainerComponent implements OnInit, OnDestroy {
-  @Input() contest!: IContest;
+  @Input() contest!: Contest;
   @Input() contestFormGroup!: FormGroup;
   @Input() formSubmitted: boolean | undefined;
   readonly TemplateType = TemplateType;
@@ -31,13 +31,13 @@ export class ChooseContestContainerComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    if (this.contest.template === TemplateType.LISTS_AND_CANDIDATES) {
+    if (this.contest.template === TemplateType.ListsAndCandidates) {
       this.candidates.valueChanges
         .pipe(
           takeUntil(this.destroy$),
-          startWith(this.candidates.value as ICandidateUserData[])
+          startWith(this.candidates.value as CandidateUserData[])
         )
-        .subscribe((candidatesUserData: ICandidateUserData[]) => {
+        .subscribe((candidatesUserData: CandidateUserData[]) => {
           const selectedCandidateCount = candidatesUserData.filter(({candidateId}) => !!candidateId).length;
           const interpolateParams = {
             nbChoices: selectedCandidateCount,

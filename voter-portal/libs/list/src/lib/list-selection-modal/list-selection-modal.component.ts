@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {FormBuilder, FormControl} from '@angular/forms';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {ElectionContest, ICandidateList} from '@swiss-post/types';
+import {ElectionContest, CandidateList} from '@swiss-post/types';
 import {Subscription} from 'rxjs';
 
 @Component({
@@ -16,8 +16,8 @@ export class ListSelectionModalComponent implements OnInit, OnDestroy {
   @Input() electionContest!: ElectionContest;
   searchTerm: FormControl;
   searchTermSubscription!: Subscription;
-  lists!: ICandidateList[];
-  filteredLists!: ICandidateList[];
+  lists!: CandidateList[];
+  filteredLists!: CandidateList[];
 
   get searchResultsArgs(): object {
     return {

@@ -67,8 +67,8 @@ class BallotBoxRepositoryTest {
 	}
 
 	@Test
-	void testFindByElectoralAuthority() {
-		final String json = repository.findByElectoralAuthority("331279febbb0423298d44ee58702d581");
+	void testFindByElectoralBoard() {
+		final String json = repository.findByElectoralBoard("331279febbb0423298d44ee58702d581");
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(2, array.size());
 
@@ -80,8 +80,8 @@ class BallotBoxRepositoryTest {
 	}
 
 	@Test
-	void testFindByElectoralAuthorityNotFound() {
-		final String json = repository.findByElectoralAuthority("unknownElectoralAuthority");
+	void testFindByElectoralBoardNotFound() {
+		final String json = repository.findByElectoralBoard("unknownElectoralBoard");
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());
 	}

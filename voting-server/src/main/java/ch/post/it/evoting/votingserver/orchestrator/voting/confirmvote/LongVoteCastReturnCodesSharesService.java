@@ -26,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
+import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
 
@@ -87,7 +88,8 @@ public class LongVoteCastReturnCodesSharesService {
 				verifyLVCCCommand);
 
 		if (!controlComponentlVCCSharePayloads.stream().allMatch(ControlComponentlVCCSharePayload::isVerified)) {
-			throw new IllegalStateException(String.format("The ControlComponentlVCCSharePayload are not all verified. [contextId: %s]", contextId));
+			throw new ConfirmationKeyInvalidException(
+					String.format("The ControlComponentlVCCSharePayload are not all verified. [contextId: %s]", contextId));
 		}
 
 		return controlComponentlVCCSharePayloads;

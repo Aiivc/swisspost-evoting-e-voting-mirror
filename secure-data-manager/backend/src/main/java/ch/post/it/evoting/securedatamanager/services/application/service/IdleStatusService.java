@@ -38,8 +38,8 @@ public class IdleStatusService {
 	 *
 	 * @param id
 	 */
-	public void freeIdLock(final String id) {
-		lockedIds.get(id).set(false);
+	public synchronized void freeIdLock(final String id) {
+		lockedIds.computeIfPresent(id, (key, lock) -> new AtomicBoolean(false));
 	}
 
 }

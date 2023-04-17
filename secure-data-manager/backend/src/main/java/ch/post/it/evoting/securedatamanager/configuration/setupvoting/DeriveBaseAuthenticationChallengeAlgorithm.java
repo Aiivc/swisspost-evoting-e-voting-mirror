@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
@@ -42,22 +42,25 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 	/**
 	 * Derives the base authentication challenge for the given election event from the given start voting key and extended authentication factor
 	 *
-	 * @param electionEventId ee, the identifier of the election event. Must be a valid UUID.
-	 * @param startVotingKey SVK<sub>id</sub>, a start voting key. Must be a valid Base32 string without padding of length l<sub>SVK</sub>.
-	 * @param extendedAuthenticationFactor EA<sub>id</sub>, an extended authentication factor. Must be a valid Base10 string of length l<sub>EA</sub>.
+	 * @param electionEventId              ee, the identifier of the election event. Must be a valid UUID.
+	 * @param startVotingKey               SVK<sub>id</sub>, a start voting key. Must be a valid Base32 string without padding of length
+	 *                                     l<sub>SVK</sub>.
+	 * @param extendedAuthenticationFactor EA<sub>id</sub>, an extended authentication factor. Must be a valid Base10 string of length
+	 *                                     l<sub>EA</sub>.
 	 * @return the base authentication challenge as a string.
-	 * @throws NullPointerException if any of the inputs is null.
+	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws FailedValidationException if
-	 * <ul>
-	 *     <li>the election event id is not a valid UUID</li>
-	 *     <li>the start voting key is not a valid Base32 string</li>
-	 * </ul>
-	 * @throws IllegalArgumentException if
-	 * <ul>
-	 *     <li>the start voting key is not of size l<sub>SVK</sub></li>
-	 *     <li>the extended authentication factor is not a valid Base10 string</li>
-	 * </ul>
+	 *                                   <ul>
+	 *                                       <li>the election event id is not a valid UUID</li>
+	 *                                       <li>the start voting key is not a valid Base32 string</li>
+	 *                                   </ul>
+	 * @throws IllegalArgumentException  if
+	 *                                   <ul>
+	 *                                       <li>the start voting key is not of size l<sub>SVK</sub></li>
+	 *                                       <li>the extended authentication factor is not a valid Base10 string</li>
+	 *                                   </ul>
 	 */
+	@SuppressWarnings("java:S117")
 	public String deriveBaseAuthenticationChallenge(final String electionEventId, final String startVotingKey,
 			final String extendedAuthenticationFactor) {
 		final String ee = validateUUID(electionEventId);

@@ -12,12 +12,13 @@
 
 		<md-dialog-content>
 			<div class="md-dialog-content">
-				<p translate>Please input the following code to confirm the operation</p>
+				<p translate style="white-space: pre-line; text-align:center;">Please input the following code to confirm the operation</p>
 				<h2 class="text-center">{{expectedMixingConfirmationCode}}</h2>
 				<p>
 					<md-input-container>
 						<label for="confirmationCode" translate>Confirmation code</label>
-						<input autocomplete="off" id="confirmationCode" ng-model="inputMixingConfirmationCode" type="text">
+						<input autocomplete="off" id="confirmationCode" ng-model="inputMixingConfirmationCode" type="text"
+						ng-keydown="$event.key === 'Enter' && expectedMixingConfirmationCode === inputMixingConfirmationCode ? answer() : true">
 					</md-input-container>
 				</p>
 			</div>

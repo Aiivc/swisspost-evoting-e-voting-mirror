@@ -16,19 +16,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationResult;
-import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsData;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsOutputCode;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport.ImportExportService;
 
@@ -46,25 +44,20 @@ public class OperationsController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(OperationsController.class);
 	private static final String REQUEST_CAN_NOT_BE_PERFORMED = "The request can not be performed for the current resource";
 	private final ElectionEventService electionEventService;
-	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final ImportExportService importExportService;
 
 	public OperationsController(
 			final ElectionEventService electionEventService,
-			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final ImportExportService importExportService) {
 		this.electionEventService = electionEventService;
-		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.importExportService = importExportService;
 	}
 
-	@PostMapping(value = "/export/{electionEventId}")
+	@GetMapping(value = "/export/{electionEventId}")
 	public ResponseEntity<StreamingResponseBody> exportOperation(
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String electionEventId,
-			@RequestBody
-			final OperationsData request) {
+			final String electionEventId) {
 
 		validateUUID(electionEventId);
 

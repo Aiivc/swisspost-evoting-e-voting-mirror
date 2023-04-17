@@ -29,6 +29,14 @@ angular
 			return this.serverMode === 'SERVER_MODE_SETUP' || this.serverMode === 'SERVER_MODE_TESTING';
 		};
 
+		const setAutoPreconfigured = function (autoPreconfigured) {
+			this.autoPreconfigured = autoPreconfigured;
+		};
+
+		const isAutoPreconfigured = function () {
+			return this.autoPreconfigured;
+		};
+
 		const setAdminBoards = function (adminBoards) {
 			this.adminBoards = adminBoards;
 		};
@@ -65,26 +73,12 @@ angular
 			return this.activatedAdminBoard;
 		};
 
-		let synchronizing = 0;
-
-		const startSync = function () {
-			synchronizing++;
-		};
-
-		const stopSync = function () {
-			synchronizing--;
-		};
-
-		const isSync = function () {
-			return synchronizing > 0;
-		};
-
 		const doesActivatedABBelongToSelectedEE = function () {
 			const electionEvent = this.getSelectedElectionEvent();
 			const adminBoard = this.getActivatedAdminBoard();
 
 			if (electionEvent && adminBoard) {
-				return electionEvent.administrationAuthority.id === adminBoard.id;
+				return electionEvent.administrationBoard.id === adminBoard.id;
 			}
 		};
 
@@ -94,6 +88,8 @@ angular
 			isOnlineMode: isOnlineMode,
 			isSetupMode: isSetupMode,
 			isTallyMode: isTallyMode,
+			isAutoPreconfigured: isAutoPreconfigured,
+			setAutoPreconfigured: setAutoPreconfigured,
 			setAdminBoards: setAdminBoards,
 			getAdminBoards: getAdminBoards,
 			setElectoralBoards: setElectoralBoards,
@@ -103,9 +99,6 @@ angular
 			getSelectedElectionEvent: getSelectedElectionEvent,
 			setSelectedElectionEvent: setSelectedElectionEvent,
 			clearSelectedElectionEvent: clearSelectedElectionEvent,
-			startSync: startSync,
-			stopSync: stopSync,
-			isSync: isSync,
 			doesActivatedABBelongToSelectedEE: doesActivatedABBelongToSelectedEE
 		};
 	});

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateNonBlankUCS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
@@ -21,28 +22,38 @@ import javax.persistence.Version;
 public class ElectionEventContextEntity {
 
 	@Id
-	private Long id;
+	private String electionEventId;
 
-	@OneToOne(fetch = FetchType.LAZY)
 	@MapsId
-	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "ELECTION_EVENT_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
 	private LocalDateTime startTime;
 
 	private LocalDateTime finishTime;
 
+	private String electionEventAlias;
+
+	private String electionEventDescription;
+
 	@Version
 	private Integer changeControlId;
 
 	public ElectionEventContextEntity() {
-		// needed by the repository.
 	}
 
-	public ElectionEventContextEntity(final ElectionEventEntity electionEventEntity, final LocalDateTime startTime, final LocalDateTime finishTime) {
+	public ElectionEventContextEntity(final ElectionEventEntity electionEventEntity, final LocalDateTime startTime, final LocalDateTime finishTime,
+			final String electionEventAlias, final String electionEventDescription) {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.startTime = checkNotNull(startTime);
 		this.finishTime = checkNotNull(finishTime);
+		this.electionEventAlias = validateNonBlankUCS(electionEventAlias);
+		this.electionEventDescription = validateNonBlankUCS(electionEventDescription);
+	}
+
+	public String getElectionEventId() {
+		return electionEventId;
 	}
 
 	public ElectionEventEntity getElectionEventEntity() {
@@ -57,8 +68,11 @@ public class ElectionEventContextEntity {
 		return finishTime;
 	}
 
-	public Integer getChangeControlId() {
-		return changeControlId;
+	public String getElectionEventAlias() {
+		return electionEventAlias;
 	}
 
+	public String getElectionEventDescription() {
+		return electionEventDescription;
+	}
 }

@@ -1,0 +1,86 @@
+<!--
+  (c) Copyright 2023 Swiss Post Ltd.
+-->
+<!-- Date of birth -->
+<div *ngIf="configuration.identification === ExtendedFactor.DateOfBirth" class="mt-5">
+  <h2 class="h4">
+    <label for="dateOfBirth">
+      {{ 'startvoting.dob' | translate }}
+    </label>
+  </h2>
+  <div *ngIf="dateOfBirthMask$ | async as dateOfBirthMask" class="input-group input-group-lg">
+    <swp-clearable-input buttonLabel="startvoting.dob.clear">
+      <!-- using a standalone ngModel to prevent ngbDate validators from being added to the dobOrYof form control -->
+      <input
+          #datepicker="ngbDatepicker"
+          (dateSelect)="datePickerSelectedDate = $event"
+          (ngModelChange)="extendedFactor.setValue($event)"
+          [class.is-invalid]="showErrors && extendedFactor.invalid"
+          [inputMask]="dateOfBirthMask"
+          [maxDate]="datepickerMaxDate"
+          [minDate]="datepickerMinDate"
+          [ngModelOptions]="{standalone: true}"
+          [placeholder]="'datepicker.placeholder' | translate"
+          [startDate]="datePickerSelectedDate || datepickerDefaultDate"
+          aria-describedby="dateOfBirth-required extended-factor-invalid"
+          class="form-control form-control-lg form-control-monospace"
+          id="dateOfBirth"
+          inputmode="numeric"
+              ngbDatepicker
+              ngModel
+              required
+      >
+    </swp-clearable-input>
+    <button class="btn btn-outline-dark" (click)="datepicker.toggle()" type="button">
+      <swp-icon name="calendar"></swp-icon>
+      <span class="visually-hidden">{{'datepicker.open' | translate}}</span>
+    </button>
+  </div>
+
+  <p
+      id="dateOfBirth-required"
+      class="alert alert-warning mt-3"
+      *ngIf="showErrors && extendedFactor?.invalid"
+  >
+    {{ 'startvoting.validation.dob.required' | translate }}
+  </p>
+</div>
+
+<!-- Year of birth -->
+<div *ngIf="configuration.identification === ExtendedFactor.YearOfBirth" class="mt-5">
+  <h2 class="h4">
+    <label for="yearOfBirth">
+      {{ 'startvoting.yob' | translate }}
+    </label>
+  </h2>
+
+  <swp-clearable-input buttonLabel="startvoting.yob.clear">
+    <input
+        [class.is-invalid]="showErrors && extendedFactor?.invalid"
+        [formControl]="extendedFactor"
+        [inputMask]="yearOfBirthMask"
+        aria-describedby="yearOfBirth-required extended-factor-invalid"
+        class="form-control form-control-lg form-control-monospace"
+        id="yearOfBirth"
+        inputmode="numeric"
+        placeholder="____"
+        required
+        type="text"
+    />
+  </swp-clearable-input>
+
+  <p
+      id="yearOfBirth-required"
+      class="alert alert-warning mt-3"
+      *ngIf="showErrors && extendedFactor?.invalid"
+  >
+    {{ 'startvoting.validation.yob.required' | translate }}
+  </p>
+</div>
+
+<!-- ExtendedFactor error -->
+<swp-backenderror
+    [includeOnly]="ErrorMessage.ExtendedFactorInvalid"
+    alertId="extended-factor-invalid"
+    class="mt-3"
+></swp-backenderror>

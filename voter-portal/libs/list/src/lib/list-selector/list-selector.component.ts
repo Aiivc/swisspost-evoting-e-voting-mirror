@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input, OnInit} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {ICandidate, ICandidateList} from '@swiss-post/types';
+import {Candidate, CandidateList} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-list-selector',
@@ -11,8 +11,8 @@ import {ICandidate, ICandidateList} from '@swiss-post/types';
   styleUrls: ['./list-selector.component.scss'],
 })
 export class ListSelectorComponent implements OnInit {
-  @Input() list!: ICandidateList;
-  candidates: ICandidate[] = [];
+  @Input() list!: CandidateList;
+  candidates: Candidate[] = [];
   areDetailsCollapsed = true;
 
   constructor(

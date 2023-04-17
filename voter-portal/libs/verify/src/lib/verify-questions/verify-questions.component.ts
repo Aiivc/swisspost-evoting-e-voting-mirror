@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {IContestVerifyData} from '@swiss-post/types';
+import {ContestVerifyData} from '@swiss-post/types';
 
 @Component({
   selector: 'swp-verify-questions',
@@ -10,5 +10,5 @@ import {IContestVerifyData} from '@swiss-post/types';
   styleUrls: ['./verify-questions.component.scss'],
 })
 export class VerifyQuestionsComponent {
-  @Input() contestVerifyData: IContestVerifyData | undefined;
+  @Input() contestVerifyData: ContestVerifyData | undefined;
 }

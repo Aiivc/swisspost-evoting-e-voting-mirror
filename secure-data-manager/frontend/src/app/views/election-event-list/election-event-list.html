@@ -7,9 +7,13 @@
 						   class="md-primary md-raised"
 						   id="request-cc-keys"
 						   ng-click="requestCCKeys()"
-						   ng-disabled="checkSelected()"
-						   title="{{'Request Control Components keys' || translate}}">
-					<md-icon aria-label="{{'Request CC keys' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
+						   ng-disabled="checkSelected() || isRequestCCKeysInProgress || isSecureInProgress">
+					<span ng-if="!isRequestCCKeysInProgress">
+						<md-icon aria-label="{{'Request CC keys' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
+					</span>
+					<span ng-if="isRequestCCKeysInProgress">
+						<md-icon aria-label="{{'Request CC keys' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+					</span>
 					<span class="hide-xs" translate>Request CC keys</span>
 				</md-button>
 			</span>
@@ -17,10 +21,14 @@
 				<md-button aria-label="{{'Secure' || translate}}"
 						   class="md-primary md-raised"
 						   id="Secure"
-						   ng-attr-title="{{getTextIsEESelected()}}"
 						   ng-click="secureElectionEvent()"
-						   ng-disabled="checkSelected()">
-					<md-icon aria-label="{{'Secure' | translate}}" md-svg-src="assets/icons/ic_security_24px.svg"></md-icon>
+						   ng-disabled="checkSelected() || isRequestCCKeysInProgress || isSecureInProgress">
+					<span ng-if="!isSecureInProgress">
+						<md-icon aria-label="{{'Secure' | translate}}" md-svg-src="assets/icons/ic_security_24px.svg"></md-icon>
+					</span>
+					<span ng-if="isSecureInProgress">
+						<md-icon aria-label="{{'Secure' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+					</span>
 					<span class="hide-xs" translate>Secure</span>
 				</md-button>
 			</span>
@@ -30,7 +38,7 @@
 						class="md-primary md-raised"
 						id="export"
 						ng-click="exportConfig()"
-						ng-disabled="checkOneSelected()">
+						ng-disabled="checkOneSelected() || isRequestCCKeysInProgress || isSecureInProgress">
                     <md-icon aria-label="{{'Export' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
                     <span class="hide-xs" translate>Export</span>
                 </md-button>
@@ -81,7 +89,7 @@
 			</td>
 			<td class="grow-2">{{electionEvent.id}}</td>
 			<td>{{electionEvent.alias}}</td>
-			<td class="grow-2">{{getAdminBoardTitle(electionEvent.administrationAuthority.id)}}</td>
+			<td class="grow-2">{{getAdminBoardTitle(electionEvent.administrationBoard.id)}}</td>
 			<td>
 				<span class="no-wrap"
 					  title="{{capitalizeFirstLetter(electionEvent.status) | translate}}">{{capitalizeFirstLetter(electionEvent.status) | translate}}</span>

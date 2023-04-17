@@ -40,8 +40,6 @@ public class VotingCardSetController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetController.class);
 
-	private static final String VOTING_CARD_SET_URL_PATH = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}";
-
 	private final VotingCardSetRepository votingCardSetRepository;
 
 	public VotingCardSetController(final VotingCardSetRepository votingCardSetRepository) {
@@ -55,7 +53,7 @@ public class VotingCardSetController {
 	 * @param votingCardSetId the voting card set id.
 	 * @return An voting card set identified by election event and its id.
 	 */
-	@GetMapping(value = VOTING_CARD_SET_URL_PATH, produces = "application/json")
+	@GetMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}", produces = "application/json")
 	@ResponseBody
 	@ApiOperation(value = "Get voting card set", notes = "Service to retrieve a given voting card set.", response = String.class)
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })

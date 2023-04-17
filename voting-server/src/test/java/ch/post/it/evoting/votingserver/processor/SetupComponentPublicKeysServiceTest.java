@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -15,7 +16,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.Optional;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -51,16 +51,15 @@ class SetupComponentPublicKeysServiceTest {
 		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadUrl, SetupComponentPublicKeysPayload.class);
 		setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
-		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, ELECTION_EVENT_SERVICE, ORCHESTRATOR_FACADE,
+		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, ORCHESTRATOR_FACADE, ELECTION_EVENT_SERVICE,
 				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY);
 
-		final byte[] encryptionGroupBytes = mapper.writeValueAsBytes(setupComponentPublicKeysPayload.getEncryptionGroup());
-		electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
+		electionEventEntity = new ElectionEventEntity(electionEventId, setupComponentPublicKeysPayload.getEncryptionGroup());
 		final byte[] electionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey());
 		final byte[] ccrEncryptionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey());
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity(electionEventEntity, new byte[] {},
 				new byte[] {}, new byte[] {}, electionPublicKey, ccrEncryptionPublicKey);
-		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEventId(electionEventId)).thenReturn(Optional.of(setupComponentPublicKeysEntity));
+		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findById(electionEventId)).thenReturn(Optional.of(setupComponentPublicKeysEntity));
 
 		when(ELECTION_EVENT_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 	}
@@ -79,7 +78,7 @@ class SetupComponentPublicKeysServiceTest {
 	@Test
 	@DisplayName("Retrieving not saved election event context throws")
 	void retrievingNotSavedElectionEventContextThrows() {
-		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEventId(electionEventId)).thenReturn(Optional.empty());
+		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findById(electionEventId)).thenReturn(Optional.empty());
 		assertThrows(IllegalStateException.class, () -> setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId));
 	}
 
@@ -90,9 +89,8 @@ class SetupComponentPublicKeysServiceTest {
 				setupComponentPublicKeys.electionPublicKey(), setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey());
 
 		final VotingClientPublicKeys result;
-		result = Assertions.assertDoesNotThrow(
-				() -> setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId));
-		verify(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, times(1)).findByElectionEventId(electionEventId);
+		result = assertDoesNotThrow(() -> setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId));
+		verify(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, times(1)).findById(electionEventId);
 		assertEquals(expected.encryptionParameters(), result.encryptionParameters());
 		assertEquals(expected.electionPublicKey().getKeyElements(), result.electionPublicKey().getKeyElements());
 		assertEquals(expected.choiceReturnCodesEncryptionPublicKey().getKeyElements(),

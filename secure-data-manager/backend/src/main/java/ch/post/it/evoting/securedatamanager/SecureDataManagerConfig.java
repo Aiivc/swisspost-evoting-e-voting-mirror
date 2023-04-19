@@ -48,6 +48,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
@@ -143,8 +145,18 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
+	GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm() {
+		return new GetEncodedVotingOptionsAlgorithm();
+	}
+
+	@Bean
 	GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm() {
 		return new GetActualVotingOptionsAlgorithm();
+	}
+
+	@Bean
+	GetSemanticInformationAlgorithm getSemanticInformationAlgorithm() {
+		return new GetSemanticInformationAlgorithm();
 	}
 
 	@Bean
@@ -177,7 +189,7 @@ public class SecureDataManagerConfig {
 	GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm(final ElGamal elGamal) {
 		return new GetMixnetInitialCiphertextsAlgorithm(elGamal);
 	}
-	
+
 	@Bean
 	VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm(final ElGamal elGamal,
 			final Mixnet mixnet,
@@ -186,8 +198,12 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof) {
-		return new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof);
+	VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof,
+			final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm,
+			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm,
+			final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm) {
+		return new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof, getEncodedVotingOptionsAlgorithm, getActualVotingOptionsAlgorithm,
+				getSemanticInformationAlgorithm);
 	}
 
 	@Bean

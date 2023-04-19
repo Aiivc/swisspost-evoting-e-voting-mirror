@@ -312,6 +312,17 @@
 			"1-4",
 			"1-5"
 		],
+		"semanticInformation": [
+			"Eins-Kandidat-Anton-1982-01-01",
+			"Eins-Kandidat-Anton-1982-01-01",
+			"Zweiundzwanzig-Kandidat-Horst-1986-01-01",
+			"Zweiundzwanzig-Kandidat-Horst-1986-01-01",
+			"Partei 10",
+			"Partei 03",
+			"Partei 02",
+			"Partei 01",
+			"Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION"
+		],
 		"ciSelections": [
 			"b0f09fe293c3422e80ced973d1534b76",
 			"67edf81481ba4f5fa601d080f790314a"

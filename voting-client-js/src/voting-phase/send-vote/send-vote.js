@@ -38,7 +38,8 @@ module.exports = (function () {
         electionEventId: validateUUID(voterAuthenticationData.electionEventId),
         numberOfSelectableVotingOptions: primitivesParams.correctnessInformationSelections.length,
         encodedVotingOptions: primitivesParams.encodedVotingOptions,
-        actualVotingOptions: primitivesParams.actualVotingOptions
+        actualVotingOptions: primitivesParams.actualVotingOptions,
+        semanticInformation: primitivesParams.semanticInformation
       },
       validateUUID(voterAuthenticationData.verificationCardId),
       convertSelectedVotingOptionsToPrimeGqElements(selectedVotingOptions, primitivesParams.encryptionGroup),

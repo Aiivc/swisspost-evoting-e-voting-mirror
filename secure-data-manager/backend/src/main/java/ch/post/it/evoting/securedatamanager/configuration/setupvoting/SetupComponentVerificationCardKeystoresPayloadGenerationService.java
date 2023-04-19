@@ -24,7 +24,6 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
@@ -32,9 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -132,16 +129,6 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 							.filter(vcsContext -> vcsContext.verificationCardSetId().equals(verificationCardSetId))
 							.collect(MoreCollectors.onlyElement());
 
-					final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = verificationCardSetContext.primesMappingTable().getPTable();
-
-					final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.stream()
-							.map(PrimesMappingTableEntry::encodedVotingOption)
-							.collect(toGroupVector());
-
-					final List<String> actualVotingOptions = pTable.stream()
-							.map(PrimesMappingTableEntry::actualVotingOption)
-							.toList();
-
 					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
 							verificationCardSetId);
 					final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
@@ -169,8 +156,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 							.setVerificationCardSetId(verificationCardSetId)
 							.setElectionPublicKey(electionPublicKey)
 							.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-							.setEncodedVotingOptions(encodedVotingOptions)
-							.setActualVotingOptions(actualVotingOptions)
+							.setPrimesMappingTable(verificationCardSetContext.primesMappingTable())
 							.setCorrectnessInformationSelections(getCorrectnessInformationSelections(combinedCorrectnessInformation))
 							.setCorrectnessInformationVotingOptions(getCorrectnessInformationVotingOptions(combinedCorrectnessInformation))
 							.build();

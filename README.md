@@ -40,7 +40,7 @@ To improve code quality, we focus on the following tools:
 
 We parametrize SonarQube with the built-in Sonar way quality profile. The SonarQube analysis of the e-voting code reveals 0 bugs and 0 vulnerabilities.
 Moreover, we manually reviewed the security hotspots and identified no security issues. While we significantly reduced the number from the source code
-of 2019, we still have 45 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
+of 2019, we still have 44 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
 robustness. An example would be a method that contains too many if/else statements, therefore has a high cognitive complexity, hence is difficult to
 maintain. We plan to fix code smells continuously in future versions of the e-voting solution.
 

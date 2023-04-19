@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -49,7 +52,7 @@ class GenCredDatContextTest {
 	private String verificationCardSetId;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-	private GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
+	private PrimesMappingTable primesMappingTable;
 	private List<String> actualVotingOptions;
 	private List<String> ciSelections;
 	private List<String> ciVotingOptions;
@@ -61,11 +64,21 @@ class GenCredDatContextTest {
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
-		GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
-		encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize).collect(GroupVector.toGroupVector());
-		actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(maxSize).toList();
-		ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize).toList();
-		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize).toList();
+
+		final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
+				.distinct()
+				.collect(GroupVector.toGroupVector());
+		actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(encodedVotingOptions.size())
+				.toList();
+		primesMappingTable = PrimesMappingTable.from(IntStream.range(0, encodedVotingOptions.size())
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information"))
+				.toList());
+
+		ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
+				.toList();
+		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
+				.toList();
 	}
 
 	@Test
@@ -76,8 +89,7 @@ class GenCredDatContextTest {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.setEncodedVotingOptions(encodedVotingOptions)
-				.setActualVotingOptions(actualVotingOptions)
+				.setPrimesMappingTable(primesMappingTable)
 				.setCorrectnessInformationSelections(ciSelections)
 				.setCorrectnessInformationVotingOptions(ciVotingOptions)
 				.build());
@@ -88,10 +100,8 @@ class GenCredDatContextTest {
 				"Input electionPublicKey has different GqGroup");
 		assertTrue(context.electionPublicKey().stream().allMatch(elt -> electionPublicKey.stream().anyMatch(elt2 -> elt2.equals(elt))),
 				"Input electionPublicKey does not contains all elements");
-		assertTrue(context.encodedVotingOptions().containsAll(encodedVotingOptions.stream().toList()),
-				"Input encodedVotingOptions does not contains all elements");
-		assertTrue(context.actualVotingOptions().stream().allMatch(elt -> actualVotingOptions.stream().anyMatch(elt2 -> elt2.equals(elt))),
-				"Input actualVotingOptions does not contains all elements");
+		assertTrue(context.primesMappingTable().getPTable().containsAll(primesMappingTable.getPTable()),
+				"Input primes mapping table does not contains all elements");
 	}
 
 	@Nested
@@ -118,8 +128,7 @@ class GenCredDatContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions);
+					.setPrimesMappingTable(primesMappingTable);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -136,8 +145,7 @@ class GenCredDatContextTest {
 					.setElectionEventId(electionEventId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions);
+					.setPrimesMappingTable(primesMappingTable);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -154,8 +162,7 @@ class GenCredDatContextTest {
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions);
+					.setPrimesMappingTable(primesMappingTable);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -172,8 +179,7 @@ class GenCredDatContextTest {
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions);
+					.setPrimesMappingTable(primesMappingTable);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -183,33 +189,14 @@ class GenCredDatContextTest {
 		}
 
 		@Test
-		@DisplayName("encodedVotingOptions argument null")
+		@DisplayName("primesMappingTable argument null")
 		void constructWithEncodedVotingOptions() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setActualVotingOptions(actualVotingOptions);
-
-			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
-
-			final String expectedMessage = null;
-
-			assertEquals(expectedMessage, ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("actualVotingOptions argument null")
-		void constructWithActualVotingOptions() {
-			final GenCredDatContext.Builder builder = new GenCredDatContext
-					.Builder()
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions);
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -242,8 +229,7 @@ class GenCredDatContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions);
+					.setPrimesMappingTable(primesMappingTable);
 
 			FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
@@ -266,8 +252,7 @@ class GenCredDatContextTest {
 					.setVerificationCardSetId(invalidVerificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions)
+					.setPrimesMappingTable(primesMappingTable)
 					.setCorrectnessInformationSelections(ciSelections)
 					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
@@ -291,8 +276,7 @@ class GenCredDatContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey2)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions)
+					.setPrimesMappingTable(primesMappingTable)
 					.setCorrectnessInformationSelections(ciSelections)
 					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
@@ -315,8 +299,7 @@ class GenCredDatContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey2)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions)
+					.setPrimesMappingTable(primesMappingTable)
 					.setCorrectnessInformationSelections(ciSelections)
 					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
@@ -328,7 +311,7 @@ class GenCredDatContextTest {
 		}
 
 		@Test
-		@DisplayName("encodedVotingOptions and electionPublicKey have the same GqGroup.")
+		@DisplayName("primesMappingTable and electionPublicKey have the same GqGroup.")
 		void encodedVotingOptionsGqGroupTest() {
 			GqGroup gqGroup2 = GroupTestData.getGqGroup();
 
@@ -337,8 +320,13 @@ class GenCredDatContextTest {
 			}
 			final GqGroupGenerator gqGroupGenerator2 = new GqGroupGenerator(gqGroup2);
 
-			GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsDifferentGqGroup =
-					Stream.generate(gqGroupGenerator2::genSmallPrimeMember).limit(4).collect(GroupVector.toGroupVector());
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsDifferentGqGroup =
+					Stream.generate(gqGroupGenerator2::genSmallPrimeMember).limit(actualVotingOptions.size()).distinct().collect(GroupVector.toGroupVector());
+			final PrimesMappingTable primesMappingTableDifferentGqGroup = PrimesMappingTable.from(
+					IntStream.range(0, encodedVotingOptionsDifferentGqGroup.size())
+							.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptionsDifferentGqGroup.get(i),
+									"semantic information"))
+							.toList());
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
@@ -346,141 +334,13 @@ class GenCredDatContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptionsDifferentGqGroup)
-					.setActualVotingOptions(actualVotingOptions)
+					.setPrimesMappingTable(primesMappingTableDifferentGqGroup)
 					.setCorrectnessInformationSelections(ciSelections)
 					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "Vectors encodedVotingOptions elements and electionPublicKey must have the same group.";
-
-			assertEquals(expectedMessage, ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("actualVotingOptions argument empty")
-		void emptyActualVotingOptionsTest() {
-			final GenCredDatContext.Builder builder = new GenCredDatContext
-					.Builder()
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(List.of())
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
-
-			final String expectedMessage = "The actualVotingOptions must not be empty.";
-
-			assertEquals(expectedMessage, ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("actualVotingOptions argument elements")
-		void emptyElementActualVotingOptionsTest() {
-			List<String> actualVotingOptions = List.of(
-					rand.genRandomBase16String(Constants.BASE16_ID_LENGTH),
-					rand.genRandomBase16String(Constants.BASE16_ID_LENGTH),
-					"",
-					rand.genRandomBase16String(Constants.BASE16_ID_LENGTH));
-
-			final GenCredDatContext.Builder builder = new GenCredDatContext
-					.Builder()
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions)
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
-
-			final String expectedMessage = "The elements of the actualVotingOptions must contain at least one character.";
-
-			assertEquals(expectedMessage, ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("electionPublicKey and encodedVotingOptions must have same GqGroup")
-		void invalidGroupEncodedVotingOptionsTest() {
-			final GqGroup gqGroup2 = GroupTestData.getDifferentGqGroup(gqGroup);
-			final GqGroupGenerator generator = new GqGroupGenerator(gqGroup2);
-			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions2 = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
-					.collect(GroupVector.toGroupVector());
-
-			final GenCredDatContext.Builder builder = new GenCredDatContext
-					.Builder()
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions2)
-					.setActualVotingOptions(actualVotingOptions)
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
-
-			final String expectedMessage = "Vectors encodedVotingOptions elements and electionPublicKey must have the same group.";
-
-			assertEquals(expectedMessage, ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("encodedVotingOptions argument /= size")
-		void invalidEncodedVotingOptionsTest() {
-			final GqGroupGenerator groupGenerator = new GqGroupGenerator(gqGroup);
-			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions2 =
-					Stream.generate(groupGenerator::genSmallPrimeMember)
-							.limit(encodedVotingOptions.size() + 1)
-							.collect(GroupVector.toGroupVector());
-
-			final GenCredDatContext.Builder builder = new GenCredDatContext
-					.Builder()
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions2)
-					.setActualVotingOptions(actualVotingOptions)
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
-
-			final String expectedMessage = "Vectors encodedVotingOptions and actualVotingOptions must have the same size.";
-
-			assertEquals(expectedMessage, ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("actualVotingOptions argument /= size")
-		void invalidActualVotingOptionsTest() {
-			final List<String> actualVotingOptions2 =
-					List.copyOf(
-							Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(actualVotingOptions.size() + 1)
-									.toList());
-
-			final GenCredDatContext.Builder builder = new GenCredDatContext
-					.Builder()
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions2)
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
-
-			final String expectedMessage = "Vectors encodedVotingOptions and actualVotingOptions must have the same size.";
+			final String expectedMessage = "The primesMappingTable and electionPublicKey must have the same group.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}

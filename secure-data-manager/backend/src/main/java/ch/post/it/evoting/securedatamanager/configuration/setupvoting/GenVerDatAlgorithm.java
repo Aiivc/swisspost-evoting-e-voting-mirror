@@ -21,9 +21,11 @@ import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionObjectValidations;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -83,14 +85,20 @@ public class GenVerDatAlgorithm {
 	 * @param verificationCardSet  the corresponding verification card set. Must be non-null.
 	 * @param setupPublicKey       pk<sub>setup</sub>, the setup public key. Must be non-null.
 	 * @return the generated verification data as a {@link GenVerDatOutput}.
-	 * @throws NullPointerException     if any non-nullable input is null.
-	 * @throws IllegalArgumentException if
-	 *                                  <ul>
-	 *                                      <li>{@code encodedVotingOptions}, {@code actualVotingOptions} or {@code semanticInformation} contains any null element.</li>
-	 *                                      <li>{@code encodedVotingOptions}, {@code actualVotingOptions} and {@code semanticInformation} do not have the same size.</li>
-	 *                                      <li>{@code eligibleVoters} is not strictly greater than 0.</li>
-	 *                                      <li>The number of voting options is greater than the secret key length.</li>
-	 *                                  </ul>
+	 * @throws NullPointerException      if any non-nullable input is null.
+	 * @throws FailedValidationException if
+	 *                                   <ul>
+	 *                                    	<li>{@code actualVotingOptions} is not a valid xs:token or a concatenation of two valid xs:token joined
+	 *                                    		with {@value ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}.</li>
+	 *                                    	<li>{@code semanticInformation} is not a valid non blank UTF8 string.</li>
+	 *                                   </ul>
+	 * @throws IllegalArgumentException  if
+	 *                                   <ul>
+	 *                                       <li>{@code encodedVotingOptions}, {@code actualVotingOptions} or {@code semanticInformation} contains any null element.</li>
+	 *                                       <li>{@code encodedVotingOptions}, {@code actualVotingOptions} and {@code semanticInformation} do not have the same size.</li>
+	 *                                       <li>{@code eligibleVoters} is not strictly greater than 0.</li>
+	 *                                       <li>The number of voting options is greater than the secret key length.</li>
+	 *                                   </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public GenVerDatOutput genVerDat(final int eligibleVoters, final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,

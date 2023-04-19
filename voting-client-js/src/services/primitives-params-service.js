@@ -55,6 +55,7 @@ module.exports = (function () {
      * @property {GqGroup} encryptionGroup encryptionGroup, the encryption group.
      * @property {GroupVector<PrimeGqElement>} encodedVotingOptions encodedVotingOptions, the ballot encoded voting options.
      * @property {string[]} actualVotingOptions actualVotingOptions, the ballot actual voting options.
+     * @property {string[]} semanticInformation semanticInformation, the ballot semantic information.
      * @property {string[]} correctnessInformationSelections ciSelections, the correctness information for selections.
      * @property {string[]} correctnessInformationVotingOptions ciVotingOptions, the correctness information for voting options.
      * @property {number} totalNumberOfWriteIns totalNumberOfWriteIns, the total number write-ins.
@@ -65,6 +66,7 @@ module.exports = (function () {
       encryptionGroup: encryptionParameters,
       encodedVotingOptions: encodedVotingOptions,
       actualVotingOptions: authenticateVoterResponsePayload.verificationCard.actualVotingOptions,
+      semanticInformation: authenticateVoterResponsePayload.verificationCard.semanticInformation,
       correctnessInformationSelections: authenticateVoterResponsePayload.verificationCard.ciSelections,
       correctnessInformationVotingOptions: authenticateVoterResponsePayload.verificationCard.ciVotingOptions,
       totalNumberOfWriteIns: authenticateVoterResponsePayload.verificationCard.totalNumberOfWriteIns,

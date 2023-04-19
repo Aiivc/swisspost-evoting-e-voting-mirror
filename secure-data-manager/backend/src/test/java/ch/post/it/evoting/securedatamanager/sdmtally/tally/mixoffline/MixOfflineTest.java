@@ -50,6 +50,8 @@ import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTa
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
@@ -63,7 +65,6 @@ import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKe
 import ch.post.it.evoting.securedatamanager.sdmcommon.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.tally.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
@@ -177,7 +178,7 @@ class MixOfflineTest {
 
 	@Test
 	@DisplayName("happy path does not throw.")
-	void happyPathDoesNotThrow() throws CheckedIllegalStateException, ResourceNotFoundException {
+	void happyPathDoesNotThrow() throws CheckedIllegalStateException {
 		final List<char[]> passwords = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 		mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, passwords);
 
@@ -199,7 +200,7 @@ class MixOfflineTest {
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
-		ballotBoxId = verificationCardSetContexts.get(1).ballotBoxId();
+		ballotBoxId = verificationCardSetContexts.get(2).ballotBoxId();
 
 		final URL setupComponentPublicKeysPayloadUrl = MixOfflineFacadeTest.class.getResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");
@@ -248,7 +249,11 @@ class MixOfflineTest {
 						controlComponentShufflePayloads.get(nodeId - 1)));
 
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
-		final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof);
+		final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
+		final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
+		final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();
+		final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof,
+				getEncodedVotingOptionsAlgorithm, getActualVotingOptionsAlgorithm, getSemanticInformationAlgorithm);
 
 		verifyMixDecOfflineAlgorithm = mock(VerifyMixDecOfflineAlgorithm.class);
 		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(true);
@@ -276,6 +281,7 @@ class MixOfflineTest {
 
 	void setUpProcessPlaintexts() {
 		final FactorizeAlgorithm factorizeService = new FactorizeAlgorithm();
+		final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
 		final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
 		final IntegerToWriteInAlgorithm integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
 		final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm = new QuadraticResidueToWriteInAlgorithm(
@@ -284,7 +290,7 @@ class MixOfflineTest {
 		final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(new IsWriteInOptionAlgorithm(),
 				quadraticResidueToWriteInAlgorithm);
 		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(elGamal, factorizeService,
-				decodeWriteInsAlgorithm, getActualVotingOptionsAlgorithm
+				decodeWriteInsAlgorithm, getEncodedVotingOptionsAlgorithm, getActualVotingOptionsAlgorithm
 		);
 
 		when(encryptionParametersTallyService.loadEncryptionGroup(electionEventId)).thenReturn(encryptionParametersPayload.getEncryptionGroup());

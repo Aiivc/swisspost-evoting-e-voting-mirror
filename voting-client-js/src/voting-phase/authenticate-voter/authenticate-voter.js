@@ -67,6 +67,7 @@ module.exports = (function () {
         choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
         encodedVotingOptions: primitivesParams.encodedVotingOptions,
         actualVotingOptions: primitivesParams.actualVotingOptions,
+        semanticInformation: primitivesParams.semanticInformation,
         ciSelections: primitivesParams.correctnessInformationSelections,
         ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
         characterLengthOfTheStartVotingKey: CHARACTER_LENGTH_OF_START_VOTING_KEY

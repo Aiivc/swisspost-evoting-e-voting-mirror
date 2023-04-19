@@ -147,7 +147,7 @@ public abstract class MessageBrokerIntegrationTestBase {
 	protected static final String verificationCardSetId = "e77dbe3c70874ea584c490a0c6ac0ca4";
 	protected static final String verificationCardId = "dd4063884c144446a6dfb63c42eb9e86";
 
-	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.7-management")
+	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.11.13-management")
 			.withNetworkAliases("bridge")
 			.withExposedPorts(5672, 15672)
 			.withStartupTimeout(Duration.of(240, SECONDS))

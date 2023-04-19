@@ -11,7 +11,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -20,6 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithmInput;
 
@@ -32,16 +32,19 @@ public final class ProcessPlaintextsAlgorithm {
 	private final ElGamal elGamal;
 	private final FactorizeAlgorithm factorizeAlgorithm;
 	private final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm;
+	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
 	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
 
 	public ProcessPlaintextsAlgorithm(
 			final ElGamal elGamal,
 			final FactorizeAlgorithm factorizeAlgorithm,
 			final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm,
+			final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm,
 			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm) {
 		this.elGamal = elGamal;
 		this.factorizeAlgorithm = factorizeAlgorithm;
 		this.decodeWriteInsAlgorithm = decodeWriteInsAlgorithm;
+		this.getEncodedVotingOptionsAlgorithm = getEncodedVotingOptionsAlgorithm;
 		this.getActualVotingOptionsAlgorithm = getActualVotingOptionsAlgorithm;
 	}
 
@@ -77,9 +80,6 @@ public final class ProcessPlaintextsAlgorithm {
 		// Context
 		final GqGroup group = context.encryptionGroup();
 		final PrimesMappingTable pTable = context.primesMappingTable();
-		final GroupVector<PrimeGqElement, GqGroup> p_tilde = pTable.getPTable().stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.collect(GroupVector.toGroupVector());
 
 		// Input
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = input.getPlaintextVotes();
@@ -114,7 +114,8 @@ public final class ProcessPlaintextsAlgorithm {
 				.filter(m_i -> !m_i.equals(one_vector))
 				.map(m_i -> {
 					final GqElement phi_i_0 = m_i.get(0);
-					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(phi_i_0, p_tilde, psi);
+					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(phi_i_0,
+							getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(pTable, List.of()), psi);
 					final List<String> v_k_hat = getActualVotingOptionsAlgorithm.getActualVotingOptions(pTable, p_k_hat);
 
 					final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, l);

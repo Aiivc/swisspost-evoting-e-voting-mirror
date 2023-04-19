@@ -107,8 +107,7 @@ public class ProcessPlaintextsService {
 				.build();
 
 		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(
-				processPlaintextsContext,
-				processPlaintextsInput);
+				processPlaintextsContext, processPlaintextsInput);
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_votes();
 		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_decodedVotes();

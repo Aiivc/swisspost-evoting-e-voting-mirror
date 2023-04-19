@@ -31,6 +31,7 @@ module.exports = (function () {
    * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey pk_CCR, the Choice Return Codes encryption public key.
    * @property {GroupVector<PrimeGqElement>} encodedVotingOptions p_tilde, the encoded voting options.
    * @property {string[]} actualVotingOptions v_tilde, the actual voting options.
+   * @property {string[]} semanticInformation sigma, the semantic information.
    * @property {string[]} ciSelections ciSelections, the correctness information for selections.
    * @property {string[]} ciVotingOptions ciVotingOptions, the correctness information for voting options.
    * @property {number} characterLengthOfTheStartVotingKey l_SVK, the length of the Start Voting Key.
@@ -63,6 +64,7 @@ module.exports = (function () {
     const p_tilde = checkNotNull(context.encodedVotingOptions);
     const v_tilde = checkNotNull(context.actualVotingOptions);
     validateActualVotingOptions(v_tilde);
+    const sigma = checkNotNull(context.semanticInformation);
     const ciSelections = checkNotNull(context.ciSelections);
     const ciVotingOptions = checkNotNull(context.ciVotingOptions);
     const l_SVK = checkNotNull(context.characterLengthOfTheStartVotingKey);
@@ -91,8 +93,10 @@ module.exports = (function () {
     // Operation.
     const h_aux = ImmutableArray.of(
       "Context", p, q, g, ee, vcs, "ELpk", ...EL_pk.stream().map(e => e.value),
-      "pkCCR", ...pk_CCR.stream().map(e => e.value), "EncodedVotingOptions", ...p_tilde.elements.map(e => e.value),
-      "VotingOptions", ...v_tilde,
+      "pkCCR", ...pk_CCR.stream().map(e => e.value),
+      "EncodedVotingOptions", ...p_tilde.elements.map(e => e.value),
+      "ActualVotingOptions", ...v_tilde,
+      "SemanticInformation", ...sigma,
       "ciSelections", ...ciSelections,
       "ciVotingOptions", ...ciVotingOptions);
     const i_aux = base64Service.base64Encode(hashService.recursiveHash(h_aux).value());

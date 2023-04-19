@@ -40,6 +40,7 @@ public class AuthenticationService {
 	private static final String CI_SELECTIONS = "ciSelections";
 	private static final String CI_VOTING_OPTIONS = "ciVotingOptions";
 	private static final String ACTUAL_VOTING_OPTIONS = "actualVotingOptions";
+	private static final String SEMANTIC_INFORMATION = "semanticInformation";
 	private static final String ENCODED_VOTING_OPTIONS = "encodedVotingOptions";
 	private static final String TOTAL_NUMBER_OF_WRITE_INS = "totalNumberOfWriteIns";
 	private static final String VERIFICATION_CARD_KEYSTORE = "verificationCardKeystore";
@@ -148,11 +149,13 @@ public class AuthenticationService {
 
 		final JsonNode encodedVotingOptionsJson;
 		final JsonNode actualVotingOptionsJson;
+		final JsonNode semanticInformationJson;
 		final JsonNode ciSelectionsJson;
 		final JsonNode ciVotingOptionsJson;
 		try {
 			encodedVotingOptionsJson = objectMapper.readTree(objectMapper.writeValueAsString(ballot.getEncodedVotingOptions()));
 			actualVotingOptionsJson = objectMapper.readTree(objectMapper.writeValueAsString(ballot.getActualVotingOptions()));
+			semanticInformationJson = objectMapper.readTree(objectMapper.writeValueAsString(ballot.getSemanticInformation()));
 
 			ciSelectionsJson = objectMapper.readTree(
 					objectMapper.writeValueAsString(combinedCorrectnessInformation.getCorrectnessInformationSelections()));
@@ -167,6 +170,7 @@ public class AuthenticationService {
 		verificationCardNode.put(VERIFICATION_CARD_KEYSTORE, verificationCardKeystore.verificationCardKeystore());
 		verificationCardNode.set(ENCODED_VOTING_OPTIONS, encodedVotingOptionsJson);
 		verificationCardNode.set(ACTUAL_VOTING_OPTIONS, actualVotingOptionsJson);
+		verificationCardNode.set(SEMANTIC_INFORMATION, semanticInformationJson);
 		verificationCardNode.set(CI_SELECTIONS, ciSelectionsJson);
 		verificationCardNode.set(CI_VOTING_OPTIONS, ciVotingOptionsJson);
 		verificationCardNode.put(TOTAL_NUMBER_OF_WRITE_INS, combinedCorrectnessInformation.getTotalNumberOfWriteInOptions());

@@ -28,6 +28,7 @@ module.exports = (function () {
    * @property {number} numberOfSelectableVotingOptions psi, the number of selectable voting options.
    * @property {GroupVector<PrimeGqElement>} encodedVotingOptions p_tilde, the encoded voting options.
    * @property {string[]} actualVotingOptions v_tilde, the actual voting options.
+   * @property {string[]} semanticInformation sigma, the semanticInformation.
    */
 
   /**
@@ -58,6 +59,7 @@ module.exports = (function () {
     const p_tilde = checkNotNull(context.encodedVotingOptions);
     const v_tilde = checkNotNull(context.actualVotingOptions);
     validateActualVotingOptions(v_tilde);
+    const sigma = checkNotNull(context.semanticInformation);
 
     const vc_id = validateUUID(verificationCardId);
     const p_id_hat = checkNotNull(selectedEncodedVotingOptions);
@@ -136,7 +138,8 @@ module.exports = (function () {
     const i_aux = ["CreateVote", ee, vc_id, ...EL_pk_toString,
       ...phi_1_toString,
       "EncodedVotingOptions", ...p_tilde_toString,
-      "VotingOptions", ...v_tilde];
+      "ActualVotingOptions", ...v_tilde,
+      "SemanticInformation", ...sigma];
 
     const bases = GroupVector.of(encryptionGroup.generator, E1.gamma, E1.get(0));
     const gamma_1_k_id = E1_tilde.gamma;

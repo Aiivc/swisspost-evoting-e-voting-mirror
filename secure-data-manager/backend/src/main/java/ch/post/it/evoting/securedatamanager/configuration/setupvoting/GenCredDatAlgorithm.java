@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.Streams;
 import com.google.common.primitives.Bytes;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionObjectValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
@@ -32,11 +32,13 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 
 /**
  * Implements the GenCredDat algorithm described in the cryptographic protocol.
@@ -48,16 +50,25 @@ public class GenCredDatAlgorithm {
 	private final Symmetric symmetric;
 	private final Base64 base64;
 	private final Argon2 argon2;
+	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
+	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
+	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm;
 
 	public GenCredDatAlgorithm(final Hash hash,
 			final Symmetric symmetric,
 			final Base64 base64,
 			@Qualifier("argon2LessMemory")
-			final Argon2 argon2) {
+			final Argon2 argon2,
+			final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm,
+			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm,
+			final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm) {
 		this.hash = hash;
 		this.symmetric = symmetric;
 		this.base64 = base64;
 		this.argon2 = argon2;
+		this.getEncodedVotingOptionsAlgorithm = getEncodedVotingOptionsAlgorithm;
+		this.getActualVotingOptionsAlgorithm = getActualVotingOptionsAlgorithm;
+		this.getSemanticInformationAlgorithm = getSemanticInformationAlgorithm;
 	}
 
 	/**
@@ -75,7 +86,6 @@ public class GenCredDatAlgorithm {
 
 		checkArgument(context.encryptionGroup().hasSameOrderAs(input.verificationCardSecretKeys().getGroup()),
 				"The context and input must have the same GqGroup.");
-		context.actualVotingOptions().forEach(ElectionObjectValidations::validateActualVotingOption);
 
 		final GqGroup encryptionGroup = context.encryptionGroup();
 		final BigInteger p = encryptionGroup.getP();
@@ -85,8 +95,7 @@ public class GenCredDatAlgorithm {
 		final String vcs = context.verificationCardSetId();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.choiceReturnCodesEncryptionPublicKey();
-		final GroupVector<PrimeGqElement, GqGroup> p_tilde = context.encodedVotingOptions();
-		final List<String> v_tilde = context.actualVotingOptions();
+		final PrimesMappingTable pTable = context.primesMappingTable();
 		final List<String> ciSelections = context.correctnessInformationSelections();
 		final List<String> ciVotingOptions = context.correctnessInformationVotingOptions();
 
@@ -101,8 +110,12 @@ public class GenCredDatAlgorithm {
 				Stream.of(from("Context"), HashableBigInteger.from(p), HashableBigInteger.from(q), HashableBigInteger.from(g), from(ee), from(vcs)),
 				Stream.of(from("ELpk")), EL_pk.toHashableForm().stream(),
 				Stream.of(from("pkCCR")), pk_CCR.toHashableForm().stream(),
-				Stream.of(from("EncodedVotingOptions")), p_tilde.toHashableForm().stream(),
-				Stream.of(from("VotingOptions")), v_tilde.stream().map(HashableString::from),
+				Stream.of(from("EncodedVotingOptions")),
+				getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(pTable, List.of()).toHashableForm().stream(),
+				Stream.of(from("ActualVotingOptions")),
+				getActualVotingOptionsAlgorithm.getActualVotingOptions(pTable, GroupVector.of()).stream().map(HashableString::from),
+				Stream.of(from("SemanticInformation")),
+				getSemanticInformationAlgorithm.getSemanticInformation(pTable).stream().map(HashableString::from),
 				Stream.of(from("ciSelections")), ciSelections.stream().map(HashableString::from),
 				Stream.of(from("ciVotingOptions")), ciVotingOptions.stream().map(HashableString::from)
 		).collect(HashableList.toHashableList());

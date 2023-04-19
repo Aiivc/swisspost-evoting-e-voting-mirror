@@ -51,6 +51,7 @@ done
 rm -rf e-voting
 rm -rf evoting-e2e-dev
 rm -rf crypto-primitives*
+rm -rf e-voting-libraries
 
 echo "Cloning e-voting $evoting_version branch..."
 

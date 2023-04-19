@@ -10,19 +10,17 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 import java.util.Objects;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 public final class GenCredDatContext {
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
-	private final List<String> actualVotingOptions;
+	private final PrimesMappingTable primesMappingTable;
 	private final List<String> correctnessInformationSelections;
 	private final List<String> correctnessInformationVotingOptions;
 	private final GqGroup encryptionGroup;
@@ -32,8 +30,7 @@ public final class GenCredDatContext {
 			final String verificationCardSetId,
 			final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
-			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
-			final List<String> actualVotingOptions,
+			final PrimesMappingTable primesMappingTable,
 			final List<String> correctnessInformationSelections,
 			final List<String> correctnessInformationVotingOptions,
 			final GqGroup encryptionGroup) {
@@ -41,8 +38,7 @@ public final class GenCredDatContext {
 		this.verificationCardSetId = verificationCardSetId;
 		this.electionPublicKey = electionPublicKey;
 		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
-		this.encodedVotingOptions = encodedVotingOptions;
-		this.actualVotingOptions = actualVotingOptions;
+		this.primesMappingTable = primesMappingTable;
 		this.correctnessInformationSelections = correctnessInformationSelections;
 		this.correctnessInformationVotingOptions = correctnessInformationVotingOptions;
 		this.encryptionGroup = encryptionGroup;
@@ -64,12 +60,8 @@ public final class GenCredDatContext {
 		return choiceReturnCodesEncryptionPublicKey;
 	}
 
-	public GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions() {
-		return encodedVotingOptions;
-	}
-
-	public List<String> actualVotingOptions() {
-		return actualVotingOptions;
+	public PrimesMappingTable primesMappingTable() {
+		return primesMappingTable;
 	}
 
 	public List<String> correctnessInformationSelections() {
@@ -95,16 +87,16 @@ public final class GenCredDatContext {
 		final GenCredDatContext that = (GenCredDatContext) o;
 		return Objects.equals(electionEventId, that.electionEventId) && Objects.equals(verificationCardSetId,
 				that.verificationCardSetId) && Objects.equals(electionPublicKey, that.electionPublicKey) && Objects.equals(
-				choiceReturnCodesEncryptionPublicKey, that.choiceReturnCodesEncryptionPublicKey) && Objects.equals(encodedVotingOptions,
-				that.encodedVotingOptions) && Objects.equals(actualVotingOptions, that.actualVotingOptions) && Objects.equals(
-				correctnessInformationSelections, that.correctnessInformationSelections) && Objects.equals(correctnessInformationVotingOptions,
-				that.correctnessInformationVotingOptions) && Objects.equals(encryptionGroup, that.encryptionGroup);
+				choiceReturnCodesEncryptionPublicKey, that.choiceReturnCodesEncryptionPublicKey) && Objects.equals(primesMappingTable,
+				that.primesMappingTable) && Objects.equals(correctnessInformationSelections, that.correctnessInformationSelections)
+				&& Objects.equals(correctnessInformationVotingOptions, that.correctnessInformationVotingOptions)
+				&& Objects.equals(encryptionGroup, that.encryptionGroup);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey, encodedVotingOptions,
-				actualVotingOptions, correctnessInformationSelections, correctnessInformationVotingOptions, encryptionGroup);
+		return Objects.hash(electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey, primesMappingTable,
+				correctnessInformationSelections, correctnessInformationVotingOptions, encryptionGroup);
 	}
 
 	@Override
@@ -114,8 +106,7 @@ public final class GenCredDatContext {
 				", verificationCardSetId='" + verificationCardSetId + '\'' +
 				", electionPublicKey=" + electionPublicKey +
 				", choiceReturnCodesEncryptionPublicKey=" + choiceReturnCodesEncryptionPublicKey +
-				", encodedVotingOptions=" + encodedVotingOptions +
-				", actualVotingOptions=" + actualVotingOptions +
+				", primesMappingTable=" + primesMappingTable +
 				", correctnessInformationSelections=" + correctnessInformationSelections +
 				", correctnessInformationVotingOptions=" + correctnessInformationVotingOptions +
 				", encryptionGroup=" + encryptionGroup +
@@ -128,8 +119,7 @@ public final class GenCredDatContext {
 		private String verificationCardSetId;
 		private ElGamalMultiRecipientPublicKey electionPublicKey;
 		private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-		private GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
-		private List<String> actualVotingOptions;
+		private PrimesMappingTable primesMappingTable;
 		private List<String> correctnessInformationSelections;
 		private List<String> correctnessInformationVotingOptions;
 
@@ -139,8 +129,7 @@ public final class GenCredDatContext {
 			validateUUID(verificationCardSetId);
 			checkNotNull(electionPublicKey);
 			checkNotNull(choiceReturnCodesEncryptionPublicKey);
-			checkNotNull(encodedVotingOptions);
-			checkNotNull(actualVotingOptions);
+			checkNotNull(primesMappingTable);
 			checkNotNull(correctnessInformationSelections);
 			checkNotNull(correctnessInformationVotingOptions);
 
@@ -148,22 +137,14 @@ public final class GenCredDatContext {
 
 			checkArgument(choiceReturnCodesEncryptionPublicKey.getGroup().equals(gqGroup),
 					"The choiceReturnCodesEncryptionPublicKey and electionPublicKey must have the same group.");
-			checkArgument(encodedVotingOptions.getGroup().equals(gqGroup),
-					"Vectors encodedVotingOptions elements and electionPublicKey must have the same group.");
+			checkArgument(primesMappingTable.getPTable().getGroup().equals(gqGroup),
+					"The primesMappingTable and electionPublicKey must have the same group.");
 
-			checkArgument(!encodedVotingOptions.isEmpty(), "The encodedVotingOptions must not be empty.");
-			checkArgument(!actualVotingOptions.isEmpty(), "The actualVotingOptions must not be empty.");
+			// The constructor of the PrimesMappingTable ensures the pTable is not empty, and the list of actualVotingOptions, encodedVotingOptions
+			// and semanticInformation have the same size
 
-			checkArgument(encodedVotingOptions.stream().allMatch(Objects::nonNull),
-					"The encoded voting options must contains only non-null elements.");
-			checkArgument(actualVotingOptions.stream().allMatch(Objects::nonNull),
-					"The actual voting options must contains only non-null elements.");
-
-			checkArgument(encodedVotingOptions.size() == actualVotingOptions.size(),
-					"Vectors encodedVotingOptions and actualVotingOptions must have the same size.");
-
-			checkArgument(actualVotingOptions.stream().allMatch(e -> e.length() > 0),
-					"The elements of the actualVotingOptions must contain at least one character.");
+			// The constructor of the PrimesMappingTableEntries ensures the actualVotingOptions, encodedVotingOptions and semanticInformation does
+			// not contain null elements.
 
 			checkArgument(correctnessInformationSelections.stream().allMatch(Objects::nonNull),
 					"The correctness information selections must contains only non-null elements.");
@@ -174,7 +155,7 @@ public final class GenCredDatContext {
 			correctnessInformationVotingOptions.forEach(Validations::validateUUID);
 
 			return new GenCredDatContext(electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
-					encodedVotingOptions, actualVotingOptions, correctnessInformationSelections, correctnessInformationVotingOptions, gqGroup);
+					primesMappingTable, correctnessInformationSelections, correctnessInformationVotingOptions, gqGroup);
 		}
 
 		public Builder setElectionEventId(final String electionEventId) {
@@ -197,13 +178,8 @@ public final class GenCredDatContext {
 			return this;
 		}
 
-		public Builder setEncodedVotingOptions(final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-			this.encodedVotingOptions = encodedVotingOptions;
-			return this;
-		}
-
-		public Builder setActualVotingOptions(final List<String> actualVotingOptions) {
-			this.actualVotingOptions = List.copyOf(actualVotingOptions);
+		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
+			this.primesMappingTable = primesMappingTable;
 			return this;
 		}
 

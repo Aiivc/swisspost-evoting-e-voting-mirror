@@ -23,11 +23,12 @@ describe('Get key algorithm', function () {
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,
 				actualVotingOptions: primitivesParams.actualVotingOptions,
+				semanticInformation: primitivesParams.semanticInformation,
 				ciSelections: primitivesParams.correctnessInformationSelections,
 				ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
 				characterLengthOfTheStartVotingKey: 24
 			},
-			'b47k7tvika5o6n4vtv6yhau2',
+			'qy7qinbqzu2mwntvqkyugeuj',
 			authResponse.verificationCard.verificationCardKeystore,
 			authResponse.verificationCard.id
 		);

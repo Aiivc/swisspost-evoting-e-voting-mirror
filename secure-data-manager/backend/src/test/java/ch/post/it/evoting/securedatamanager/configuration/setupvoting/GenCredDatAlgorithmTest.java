@@ -6,24 +6,19 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
-import com.google.common.base.Throwables;
-
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
@@ -45,6 +40,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
@@ -76,13 +74,17 @@ class GenCredDatAlgorithmTest {
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 	private final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
 	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
+			.distinct()
 			.collect(GroupVector.toGroupVector());
+	private final List<String> actualVotingOptions = Stream.generate(
+					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+			.limit(encodedVotingOptions.size()).toList();
+	private final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(IntStream.range(0, actualVotingOptions.size())
+			.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information"))
+			.toList());
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 	private final String electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	private final String verificationCardSetId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final List<String> actualVotingOptions = Stream.generate(
-					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
-			.limit(maxSize).toList();
 	private final List<String> ciSelections = Stream.generate(
 					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(maxSize).toList();
@@ -93,6 +95,9 @@ class GenCredDatAlgorithmTest {
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
 	private final Base64 base64 = BaseEncodingFactory.createBase64();
 	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
+	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
+	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();
 
 	private GenCredDatContext context;
 	private GenCredDatInput input;
@@ -100,13 +105,14 @@ class GenCredDatAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		context = buildCredDataContextWithSuppliedVotingOptions(actualVotingOptions);
+		context = buildCredDataContext();
 		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
 
 		assertNotNull(hash, "hashService");
 		assertNotNull(symmetric, "symmetricService");
 
-		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64, argon2);
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64, argon2, getEncodedVotingOptionsAlgorithm,
+				getActualVotingOptionsAlgorithm, getSemanticInformationAlgorithm);
 	}
 
 	@Test
@@ -128,50 +134,14 @@ class GenCredDatAlgorithmTest {
 		assertThrows(NullPointerException.class, () -> genCredDatAlgorithm.genCredDat(context, null));
 	}
 
-	@ParameterizedTest
-	@MethodSource("generateActualVotingOptionsData")
-	void test(List<String> actualVotingOptions) {
-		context = buildCredDataContextWithSuppliedVotingOptions(actualVotingOptions);
-		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
-
-		assertNotNull(hash, "hashService");
-		assertNotNull(symmetric, "symmetricService");
-
-		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64, argon2);
-
-		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> genCredDatAlgorithm.genCredDat(context, input));
-		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
-	}
-
-	static Stream<Arguments> generateActualVotingOptionsData() {
-		return Stream.of(
-				Arguments.of(Arrays.asList("a  b", "b", "c", "d")),
-				Arguments.of(Arrays.asList("x", "<xyz>", "z", "a"))
-		);
-	}
-
-	@Test
-	void invalidActualVotingOptionsLengthCheck() {
-		final List<String> fiftyOne = List.of("a", "b", "c", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY");
-
-		context = buildCredDataContextWithSuppliedVotingOptions(fiftyOne);
-
-		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
-		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> genCredDatAlgorithm.genCredDat(context, input));
-		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
-	}
-
-	private GenCredDatContext buildCredDataContextWithSuppliedVotingOptions(List<String> actualVotingOptions) {
+	private GenCredDatContext buildCredDataContext() {
 		return new GenCredDatContext
 				.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.setEncodedVotingOptions(encodedVotingOptions)
-				.setActualVotingOptions(actualVotingOptions)
+				.setPrimesMappingTable(primesMappingTable)
 				.setCorrectnessInformationSelections(ciSelections)
 				.setCorrectnessInformationVotingOptions(ciVotingOptions)
 				.build();

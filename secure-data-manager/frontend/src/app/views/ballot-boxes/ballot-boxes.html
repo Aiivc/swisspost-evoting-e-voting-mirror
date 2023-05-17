@@ -10,7 +10,7 @@
 					   id="sign"
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="signBallotBoxes()"
-					   ng-disabled="isThereNoBallotBoxSelected()"
+					   ng-disabled="!areAllBallotBoxesReady()"
 					   ng-if="tableFilter === 'READY'">
 				<md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Sign</span>
@@ -34,7 +34,7 @@
 					   id="Mix"
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="confirmMixing($event)"
-					   ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing || uploadInProgress"
+					   ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing || uploadInProgress || !areAllBallotBoxesSigned() || !areAllBallotBoxesUploaded()"
 					   ng-if="tableFilter === 'SIGNED'">
 				<md-icon aria-label="{{'Mix' | translate}}" md-svg-src="assets/icons/ic_shuffle_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Mix</span>
@@ -44,7 +44,7 @@
 					   id="UpdateMixingStatus"
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="updateMixingStatuses($event)"
-					   ng-disabled="isThereNoBallotBoxSelected()"
+					   ng-disabled="!areSomeBallotBoxesMixing()"
 					   ng-if="tableFilter === 'MIXING'">
 				<md-icon aria-label="{{'Update mixing status' | translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Update mixing status</span>
@@ -108,18 +108,27 @@
 				<md-checkbox aria-label="{{'Checkbox'|translate}}" class="md-datatable-theme md-primary" data-ng-model="selectAll"
 							 ng-change="onSelectAll(selectAll)"
 							 ng-disabled="filteredRows.length === 0"
-							 ng-hide="tableFilter === 'DECRYPTED'"></md-checkbox>
+							 ng-hide="tableFilter === 'READY' || tableFilter === 'MIXING' || tableFilter === 'DECRYPTED'"></md-checkbox>
 			</td>
-			<th class="col" scope="col">
+			<th class="grow-3" scope="col">
 				<span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
 			</th>
-			<th scope="col">
+			<th class="grow-3" scope="col">
 				<span class="no-wrap" title="{{'Alias'|translate}}" translate>Alias</span>
 			</th>
-			<th scope="col">
+			<th class="grow-3" scope="col">
 				<span class="no-wrap" title="{{'Ballot Box ID'|translate}}" translate>Ballot Box ID</span>
 			</th>
-			<th scope="col">
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Date from'|translate}}" translate>Date from</span>
+			</th>
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Date to'|translate}}" translate>Date to</span>
+			</th>
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Grace period'|translate}}" translate>Grace period</span>
+			</th>
+			<th class="grow-2" scope="col">
 				<span class="no-wrap" title="{{'Details'|translate}}" translate>Details</span>
 			</th>
 		</tr>
@@ -129,19 +138,25 @@
 			<td class="table-batchselector">
 				<md-checkbox aria-label="{{'Select' | translate}}" class="md-datatable-theme md-primary"
 							 ng-change="updateSelectAll(ballotBox.selected)"
-							 ng-hide="tableFilter === 'DECRYPTED'"
+							 ng-hide="tableFilter === 'READY' || tableFilter === 'MIXING' || tableFilter === 'DECRYPTED'"
 							 ng-model="ballotBox.selected"></md-checkbox>
 			</td>
-			<td class="col">{{ballotBox.defaultTitle}}</td>
-			<td>{{ballotBox.alias}}</td>
-			<td>{{ballotBox.id}}</td>
-			<td>
+			<td class="grow-3">{{ballotBox.defaultTitle}}</td>
+			<td class="grow-3">{{ballotBox.alias}}</td>
+			<td class="grow-3">{{ballotBox.id}}</td>
+			<td class="grow-2">{{formatDate(ballotBox.dateFrom)}}</td>
+			<td class="grow-2">{{formatDate(ballotBox.dateTo)}}</td>
+			<td class="grow-2">{{ballotBox.gracePeriod}}</td>
+			<td class="grow-2">
 				<div class="no-wrap" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
 				<div data-ng-if="ballotBox.status=='SIGNED' && getMixingStatus(ballotBox.id) === 'ERROR'">
 					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>
 				</div>
 				<div data-ng-if="ballotBox.status=='MIXING' && getMixingStatus(ballotBox.id) === 'PROCESSING'">
-					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>
+					<span>
+						<md-icon class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+						<em class="fss no-wrap">{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</em>
+					</span>
 				</div>
 				<div data-ng-if="ballotBox.status=='MIXING' && getMixingStatus(ballotBox.id) === 'ERROR'">
 					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>

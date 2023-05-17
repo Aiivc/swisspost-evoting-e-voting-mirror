@@ -37,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.LongVoteCastReturnCodesAllowListUploadService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 
@@ -86,7 +87,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(messageBrokerOrchestratorClientMock.uploadLongVoteCastReturnCodesAllowList(any(), any(), any())).thenReturn(responseBody);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock);
+				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock, true);
 
 		assertDoesNotThrow(() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
@@ -103,7 +104,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(messageBrokerOrchestratorClientMock.uploadLongVoteCastReturnCodesAllowList(any(), any(), any())).thenReturn(responseBody);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock);
+				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock, true);
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
@@ -118,15 +119,11 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	void differentInputsThrowing() {
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				mock(SetupComponentLVCCAllowListPayloadService.class), mock(MessageBrokerOrchestratorClient.class));
+				mock(SetupComponentLVCCAllowListPayloadService.class), mock(MessageBrokerOrchestratorClient.class), true);
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
 						() -> longVoteCastReturnCodesAllowListUploadService.upload(null, VERIFICATION_CARD_SET_ID)),
-				() -> assertDoesNotThrow(
-						() -> longVoteCastReturnCodesAllowListUploadService.upload("", VERIFICATION_CARD_SET_ID)),
-				() -> assertDoesNotThrow(
-						() -> longVoteCastReturnCodesAllowListUploadService.upload(" ", VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(FailedValidationException.class,
 						() -> longVoteCastReturnCodesAllowListUploadService.upload("invalidElectionEventId", VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(NullPointerException.class,

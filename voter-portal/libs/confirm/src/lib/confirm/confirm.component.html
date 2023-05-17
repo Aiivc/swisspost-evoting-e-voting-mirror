@@ -4,7 +4,7 @@
 <div class="container">
   <p
       id="message-vote-casted"
-      class="alert alert-success my-5 d-flex align-items-center gap-3"
+      class="alert alert-success my-5 d-flex align-items-start gap-3"
       role="alert"
   >
     <swp-icon name="check-lg"></swp-icon>
@@ -52,7 +52,7 @@
 
     <button
         (click)="showFAQ(FAQSection.WhatIfCodesDoNotMatch)"
-        class="btn btn-link aligned-with-text"
+        class="btn btn-link align-with-text"
         id="show-faq-codes-do-not-match-link"
         type="button"
     >
@@ -65,7 +65,7 @@
 
   <p [innerHTML]="'confirm.main.securityinfo' | translate"></p>
 
-  <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
+  <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-4">
     <button
         id="quit-button"
         type="submit"

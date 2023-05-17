@@ -3,16 +3,23 @@
  */
 export * from './lib/shared-ui.module';
 
-export * from './lib/accordion/contest-accordion/contest-accordion.component';
-export * from './lib/clearable-input/clearable-input.component';
-export * from './lib/confirmation/confirmation.service';
-export * from './lib/confirmation/confirmation-modal/confirmation-modal.component';
-export * from './lib/datepicker/datepicker-adapter/datepicker-adapter.service';
-export * from './lib/datepicker/datepicker-formatter/datepicker-formatter.service';
-export * from './lib/datepicker/datepicker-i18n/datepicker-i18n.service';
-export * from './lib/backend-error/backend-error.component';
-export * from './lib/faq/faq.service';
-export * from './lib/faq/faq-modal/faq-modal.component';
-export * from './lib/markdown/markdown.pipe';
-export * from './lib/placeholder/replace-placeholders.pipe';
-export * from './lib/process-cancellation/process-cancellation.service';
+export * from './lib/components/backend-error/backend-error.component';
+export * from './lib/components/clearable-input/clearable-input.component';
+export * from './lib/components/confirmation-modal/confirmation-modal.component';
+export * from './lib/components/contest-accordion/contest-accordion.component';
+export * from './lib/components/faq-modal/faq-modal.component';
+
+export * from './lib/directives/accordion-accessibility/accordion-accessibility.directive';
+export * from './lib/directives/conditionally-described-by.directive';
+export * from './lib/directives/multiline-input.directive';
+export * from './lib/directives/paragraphs.directive';
+
+export * from './lib/pipes/markdown/markdown.pipe';
+export * from './lib/pipes/replace-placeholders.pipe';
+
+export * from './lib/services/confirmation/confirmation.service';
+export * from './lib/services/datepicker/datepicker-adapter/datepicker-adapter.service';
+export * from './lib/services/datepicker/datepicker-formatter/datepicker-formatter.service';
+export * from './lib/services/datepicker/datepicker-i18n/datepicker-i18n.service';
+export * from './lib/services/faq/faq.service';
+export * from './lib/services/process-cancellation/process-cancellation.service';

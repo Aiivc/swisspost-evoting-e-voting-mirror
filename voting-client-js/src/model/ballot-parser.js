@@ -4,45 +4,45 @@
 /* global require */
 /* jshint maxlen: 666  */
 
-const _ = require('lodash');
-const {getText} = require('./util.js');
-const {WRITE_IN_ALPHABET} = require("../write-ins/write-in-alphabet");
+const _ = require("lodash");
+const { getText } = require("./util.js");
+const { WRITE_IN_ALPHABET } = require("../write-ins/write-in-alphabet");
 
-const {Ballot} = require("./ballot");
+const { Ballot } = require("./ballot");
 
 const parsers = {
-  listsAndCandidates: require('./lists-and-candidates-parser'),
-  options: require('./options-parser'),
+  listsAndCandidates: require("./lists-and-candidates-parser"),
+  options: require("./options-parser")
 };
 
-const getParser = function (contestType) {
+const getParser = function(contestType) {
   const parser = parsers[contestType];
   if (parser) {
     return parser;
   } else {
-    console.error('Undefined contest type: ' + contestType);
-    throw new Error('Undefined contest type: ' + contestType);
+    console.error("Undefined contest type: " + contestType);
+    throw new Error("Undefined contest type: " + contestType);
   }
 };
 
-module.exports = (function () {
-  'use strict';
+module.exports = (function() {
+  "use strict";
 
   let i18nTexts = null;
 
-  const parseContest = function (contestJson) {
+  const parseContest = function(contestJson) {
     const parser = getParser(contestJson.template);
     return parser.parse(contestJson);
   };
 
-  const parseCorrectnessIds = function (correctnessIds, option, attributes) {
+  const parseCorrectnessIds = function(correctnessIds, option, attributes) {
     const attrMap = _.reduce(
       attributes,
-      function (acc, attr) {
+      function(acc, attr) {
         acc[attr.id] = attr;
         return acc;
       },
-      {},
+      {}
     );
 
     const prime = option.representation;
@@ -55,12 +55,12 @@ module.exports = (function () {
 
       const related = [attribute.id].concat(attribute.related);
 
-      _.each(related, function (rel) {
+      _.each(related, function(rel) {
         if (
           attrMap[rel] &&
           attrMap[rel].correctness &&
           ((attrMap[rel].correctness === true) ||
-            (attrMap[rel].correctness === 'true'))
+            (attrMap[rel].correctness === "true"))
         ) {
           correctnessIds[prime].push(rel);
         }
@@ -68,16 +68,26 @@ module.exports = (function () {
     }
   };
 
-  const parseBallot = function (ballotJson) {
+  const removeAllPropertiesNamedParent = function(object) {
+    if (object && typeof object === "object") {
+      delete object["parent"];
+
+      Object.keys(object).forEach((key) => {
+        removeAllPropertiesNamedParent(object[key]);
+      });
+    }
+  };
+
+  const parseBallotJson = function(ballotJson) {
     const ballot = new Ballot(ballotJson.id);
 
-    _.each(ballotJson.contests, function (c) {
+    _.each(ballotJson.contests, function(c) {
       ballot.addContest(parseContest(c));
     });
 
     const correctnessIds = {};
-    _.each(ballotJson.contests, function (contest) {
-      _.each(contest.options, function (option) {
+    _.each(ballotJson.contests, function(contest) {
+      _.each(contest.options, function(option) {
         if (option.representation) {
           parseCorrectnessIds(correctnessIds, option, contest.attributes);
         }
@@ -87,35 +97,36 @@ module.exports = (function () {
     ballot.correctnessIds = correctnessIds;
 
     // Add write-ins alphabet
-    ballot.writeInAlphabet = WRITE_IN_ALPHABET.join('');
+    ballot.writeInAlphabet = WRITE_IN_ALPHABET.join("");
 
+    removeAllPropertiesNamedParent(ballot);
     return ballot;
   };
 
-  const getLocaleText = function (locale) {
+  const getLocaleText = function(locale) {
     let i18n = _.find(i18nTexts, {
-      locale: locale,
+      locale: locale
     });
     if (!i18n) {
       i18n = _.find(i18nTexts, {
-        locale: locale.replace('-', '_'),
+        locale: locale.replace("-", "_")
       });
     }
 
     return i18n ? i18n.texts : {};
   };
 
-  const setLocale = function (ballot, locale) {
+  const translateBallot = function(ballot, locale) {
     const txt = getLocaleText(locale);
 
-    _.each(ballot.contests, function (contest) {
-      ballot.title = getText(txt, ballot.id, 'title', null, 'ballot');
+    _.each(ballot.contests, function(contest) {
+      ballot.title = getText(txt, ballot.id, "title", null, "ballot");
       ballot.description = getText(
         txt,
         ballot.id,
-        'description',
+        "description",
         null,
-        'ballot',
+        "ballot"
       );
 
       const parser = getParser(contest.template);
@@ -123,26 +134,25 @@ module.exports = (function () {
     });
   };
 
-  const parseTexts = function (ballot, ballotTextsJson) {
+  /**
+   * Provides a parsed and translated ballot.
+   * @param ballotJson
+   * @param ballotTextsJson
+   * @param lang
+   * @returns {object} parsedBallot
+   */
+  const parseBallot = function(ballotJson, ballotTextsJson, lang) {
+    const parsedBallot = parseBallotJson(ballotJson);
+
     i18nTexts = ballotTextsJson;
-    if (ballotTextsJson[0].locale) {
-      setLocale(ballot, ballotTextsJson[0].locale);
-    } else {
-      console.log('Ballot i18n not found');
-    }
-  };
+    translateBallot(parsedBallot, lang);
 
-  const parseBallotResponse = function (response) {
-    const ballot = parseBallot(response.ballot);
-    parseTexts(ballot, response.ballotTexts);
-
-    return ballot;
+    return parsedBallot;
   };
 
 
   return {
-    setLocale: setLocale,
-    parseBallot: parseBallot,
-    parseBallotResponse: parseBallotResponse
+    translateBallot: translateBallot,
+    parseBallot: parseBallot
   };
 })();

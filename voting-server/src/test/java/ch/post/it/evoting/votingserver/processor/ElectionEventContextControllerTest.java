@@ -30,9 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
-@SecurityLevelTestingOnly
 @DisplayName("ElectionEventContextController")
 @ExtendWith(MockitoExtension.class)
 class ElectionEventContextControllerTest {

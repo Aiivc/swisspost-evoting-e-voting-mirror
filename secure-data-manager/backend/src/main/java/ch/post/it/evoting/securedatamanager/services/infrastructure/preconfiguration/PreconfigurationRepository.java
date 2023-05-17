@@ -329,7 +329,7 @@ public class PreconfigurationRepository {
 				final String json = node.toString();
 				final JsonObject object = JsonUtils.getJsonObject(json);
 				final JsonObject jsonObjectWithStatus = JsonUtils.jsonObjectToBuilder(object)
-						.add(JsonConstants.DETAILS, LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm:ss")))
+						.add(JsonConstants.DETAILS, LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.uuuu HH:mm:ss")))
 						.add(JsonConstants.SYNCHRONIZED, Boolean.TRUE.toString()).build();
 				final Optional<String> optionalId = saveOrUpdate(jsonObjectWithStatus, repository, enumClazz);
 				optionalId.ifPresent(jsonArraySaved::add);

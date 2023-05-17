@@ -9,27 +9,11 @@ public final class Constants {
 
 	// ////////////////////////////////////
 	//
-	// characters
-	//
-	// ////////////////////////////////////
-
-	public static final String EMPTY = "";
-
-	// ////////////////////////////////////
-	//
 	// file extensions
 	//
 	// ////////////////////////////////////
 
-	public static final String CSV = ".csv";
-
 	public static final String JSON = ".json";
-
-	public static final String PEM = ".pem";
-
-	public static final String SEPARATOR_BEFORE_CHUNK_ID = ".";
-
-	public static final String SIGN = ".sign";
 
 	// ////////////////////////////////////
 	//
@@ -109,8 +93,6 @@ public final class Constants {
 
 	public static final String CONFIG_DIR_NAME_VOTEVERIFICATION = "voteVerification";
 
-	public static final String CSR_FOLDER = "csr";
-
 	public static final String SDM_DIR_NAME = "sdm";
 
 	public static final String SDM_LANGS_DIR_NAME = "langs";
@@ -146,8 +128,6 @@ public final class Constants {
 
 	public static final String BALLOT_ID = "ballotId";
 
-	public static final String SETUP_COMPONENT_VERIFICATION_DATA_FILENAME = "setupComponentVerificationDataPayload";
-
 	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
 
 	public static final String CHUNK_ID_PARAM = "chunkId";
@@ -156,13 +136,9 @@ public final class Constants {
 
 	public static final String ELECTION_EVENT_ID = "electionEventId";
 
-	public static final String MESSAGE_DIGEST_ALGORITHM = "SHA-256";
-
 	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetID";
 
 	public static final String VERIFICATION_CARD_SET_ID_PARAM = "verificationCardSetId";
-
-	public static final String VOTING_CARD_SET_ID = "votingCardSetId";
 
 	private Constants() {
 	}

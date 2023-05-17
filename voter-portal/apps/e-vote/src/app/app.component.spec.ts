@@ -4,9 +4,8 @@
 import { LocationStrategy } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { SharedActions } from '@swiss-post/shared/state';
+import { SHARED_FEATURE_KEY, SharedActions } from '@swiss-post/shared/state';
 import { ProcessCancellationService } from '@swiss-post/shared/ui';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
@@ -18,7 +17,7 @@ import { StepperComponent } from './stepper/stepper.component';
 describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let app: AppComponent;
-  let store: Store;
+  let store: MockStore;
   let popStateCallback: () => void;
 
   beforeEach(async () => {
@@ -35,9 +34,9 @@ describe('AppComponent', () => {
         MockComponent(StepperComponent),
       ],
       providers: [
-        provideMockStore({}),
+        provideMockStore({ initialState: { [SHARED_FEATURE_KEY]: {} } }),
         MockProvider(ProcessCancellationService),
-        MockProvider(LocationStrategy, {onPopState}),
+        MockProvider(LocationStrategy, { onPopState }),
       ],
     }).compileComponents();
   });
@@ -47,6 +46,10 @@ describe('AppComponent', () => {
     app = fixture.componentInstance;
     store = TestBed.inject(MockStore);
   });
+
+  function setState(newState: object) {
+    store.setState({ [SHARED_FEATURE_KEY]: newState });
+  }
 
   describe('store registration', () => {
     it('should not register a store in the window object if "Cypress" is undefined', () => {
@@ -82,12 +85,22 @@ describe('AppComponent', () => {
       expect(cancellationService.backButtonPressed).toBeTruthy();
     });
 
-    it('should dispatch a logout action with every new "beforeunload" event', () => {
+    it('should dispatch a logout action on init when the user is authenticated', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      window.dispatchEvent(new Event('beforeunload'));
+      setState({ isAuthenticated: true });
+      app.ngOnInit();
 
-      expect(dispatchSpy).toHaveBeenNthCalledWith(1, SharedActions.loggedOut());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedActions.loggedOut());
     });
+  });
+
+  it('should not dispatch a logout action on init when the user is not authenticated ', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    setState({ isAuthenticated: false });
+    app.ngOnInit();
+
+    expect(dispatchSpy).not.toHaveBeenCalledWith(SharedActions.loggedOut());
   });
 });

@@ -41,9 +41,6 @@ export default angular
 		Launch the endpoint responsible for preconfiguring the election
 		*/
 		$scope.preconfigure = function () {
-			if (!sessionService.isSetupMode()) {
-				return;
-			}
 
 			$scope.preconfigureInProgress = true;
 
@@ -154,12 +151,4 @@ export default angular
 			return sessionService.isSetupMode();
 		};
 
-		const autoPreconfigure = function () {
-			if (!sessionService.isAutoPreconfigured()) {
-				sessionService.setAutoPreconfigured(true);
-				$scope.preconfigure();
-			}
-		}
-
-		autoPreconfigure();
 	});

@@ -57,8 +57,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadSt
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
-import io.jsonwebtoken.lang.Strings;
-
 @DisplayName("EncryptedNodeLongCodeSharesService")
 class EncryptedNodeLongReturnCodeSharesServiceTest {
 
@@ -366,7 +364,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 			final Throwable e = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-			assertTrue(Strings.startsWithIgnoreCase(Throwables.getRootCause(e).getMessage(),
+			assertTrue(Throwables.getRootCause(e).getMessage().startsWith(
 					"The ControlComponentCodeSharesPayload does not have the same encryption group as the SetupComponentVerificationDataPayload."));
 		}
 
@@ -378,7 +376,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 			final Throwable e = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-			assertTrue(Strings.startsWithIgnoreCase(Throwables.getRootCause(e).getMessage(),
+			assertTrue(Throwables.getRootCause(e).getMessage().startsWith(
 					"The ControlComponentCodeSharesPayload does not have the same encryption group as the SetupComponentVerificationDataPayload."));
 		}
 
@@ -395,7 +393,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 			final Throwable e = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-			assertTrue(Strings.startsWithIgnoreCase(Throwables.getRootCause(e).getMessage(),
+			assertTrue(Throwables.getRootCause(e).getMessage().startsWith(
 					"The ControlComponentCodeSharesPayload does not have the same verification card ids as the SetupComponentVerificationDataPayload."));
 		}
 
@@ -416,7 +414,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 			final Throwable e = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-			assertTrue(Strings.startsWithIgnoreCase(Throwables.getRootCause(e).getMessage(),
+			assertTrue(Throwables.getRootCause(e).getMessage().startsWith(
 					"The ControlComponentCodeSharesPayload does not have the same verification card ids as the SetupComponentVerificationDataPayload."));
 		}
 
@@ -433,7 +431,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 			final Throwable e = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-			assertTrue(Strings.startsWithIgnoreCase(Throwables.getRootCause(e).getMessage(),
+			assertTrue(Throwables.getRootCause(e).getMessage().startsWith(
 					"The ControlComponentCodeSharesPayload does not have the same verification card ids as the SetupComponentVerificationDataPayload."));
 		}
 
@@ -450,7 +448,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 			final Throwable e = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-			assertTrue(Strings.startsWithIgnoreCase(Throwables.getRootCause(e).getMessage(),
+			assertTrue(Throwables.getRootCause(e).getMessage().startsWith(
 					"The ControlComponentCodeSharesPayload does not have the same verification card ids as the SetupComponentVerificationDataPayload."));
 		}
 	}

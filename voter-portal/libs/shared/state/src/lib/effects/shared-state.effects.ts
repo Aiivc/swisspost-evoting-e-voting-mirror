@@ -2,7 +2,6 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { Actions, concatLatestFrom, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { BackendService } from '@swiss-post/backend';
@@ -15,9 +14,8 @@ import {
   VotingCardState,
 } from '@swiss-post/types';
 import { from, merge, of } from 'rxjs';
-import { catchError, exhaustMap, filter, map, share, tap } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, map, share } from 'rxjs/operators';
 import {
-  ChooseActions,
   LanguageSelectorActions,
   LegalTermsActions,
   ReviewActions,
@@ -140,53 +138,10 @@ export class SharedStateEffects {
     ),
   );
 
-  navigateToChoose$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(StartVotingActions.ballotLoaded),
-        tap(() => this.router.navigate([ '/choose' ])),
-      ),
-    { dispatch: false },
-  );
-
-  navigateToReview$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ChooseActions.reviewClicked),
-        tap(() => this.router.navigate([ '/review' ])),
-      ),
-    { dispatch: false },
-  );
-
-  navigateToVerify$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(
-          ReviewActions.sealedVoteLoaded,
-          StartVotingActions.choiceReturnCodesLoaded,
-        ),
-        tap(() => this.router.navigate([ '/verify' ])),
-      ),
-    { dispatch: false },
-  );
-
-  navigateToConfirm$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(
-          VerifyActions.castVoteLoaded,
-          StartVotingActions.voteCastReturnCodeLoaded,
-        ),
-        tap(() => this.router.navigate([ '/confirm' ])),
-      ),
-    { dispatch: false },
-  );
-
   constructor(
     private readonly actions$: Actions,
     private readonly store: Store<SharedReducers.SharedState>,
     private readonly backendService: BackendService,
-    private readonly router: Router,
   ) {
   }
 }

@@ -99,7 +99,8 @@ export default angular
       $scope.bmpConfig = {
         membersPasswordsMode: 'constitution',
         selectedBoard: selectedElectoralBoard,
-        selectedBoardMembers: selectedElectoralBoard.boardMembers
+        selectedBoardMembers: selectedElectoralBoard.boardMembers,
+        boardType: 'electoral'
       }
 
       // Members passwords modal display

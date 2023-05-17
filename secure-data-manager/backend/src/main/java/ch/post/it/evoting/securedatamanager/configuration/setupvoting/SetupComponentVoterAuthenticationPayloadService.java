@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -96,12 +95,6 @@ public class SetupComponentVoterAuthenticationPayloadService {
 	 *                                   valid UUID.
 	 */
 	public void upload(final String electionEventId, final String verificationCardSetId) {
-		if (StringUtils.isBlank(electionEventId)) {
-			LOGGER.info(
-					"Blank election event id input for setup component voter authentication payload upload request. Returning without uploading.");
-			return;
-		}
-
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
@@ -121,7 +114,8 @@ public class SetupComponentVoterAuthenticationPayloadService {
 
 		RemoteService.call(voteVerificationClient.uploadVoterAuthenticationData(electionEventId, verificationCardSetId, requestBody))
 				.networkErrorMessage("Failed to communicate with vote verification.")
-				.unsuccessfulResponseErrorMessage("Request for uploading voter authentication payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
+				.unsuccessfulResponseErrorMessage(
+						"Request for uploading voter authentication payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
 						electionEventId, verificationCardSetId)
 				.execute();
 

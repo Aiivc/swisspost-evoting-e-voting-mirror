@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import javax.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -46,14 +48,18 @@ public class BallotBoxService {
 	private final ObjectMapper objectMapper;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ConfigurationEntityStatusService statusService;
+	private final boolean isVotingPortalEnabled;
 
 	public BallotBoxService(
 			final ObjectMapper objectMapper,
 			final BallotBoxRepository ballotBoxRepository,
-			final ConfigurationEntityStatusService statusService) {
+			final ConfigurationEntityStatusService statusService,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.objectMapper = objectMapper;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.statusService = statusService;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -68,6 +74,8 @@ public class BallotBoxService {
 
 	public void updateSynchronizationStatuses(final String electionEventId) {
 		validateUUID(electionEventId);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final JsonArray ballotBoxes = getBallotBoxesReadyToSynchronize(electionEventId);
 
 		for (int i = 0; i < ballotBoxes.size(); i++) {
@@ -196,6 +204,19 @@ public class BallotBoxService {
 	public boolean isTestBallotBox(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 		return ballotBoxRepository.isTestBallotBox(ballotBoxId);
+	}
+
+	/**
+	 * Returns the date until which the ballot box identified by the given ballotBoxId is valid.
+	 *
+	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
+	 * @return the ballot box finish date.
+	 * @throws NullPointerException      if {@code ballotId} is null.
+	 * @throws FailedValidationException if {@code ballotId} is not a valid UUID.
+	 */
+	public LocalDateTime getDateTo(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+		return ballotBoxRepository.getDateTo(ballotBoxId);
 	}
 
 	/**

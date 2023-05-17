@@ -7,8 +7,8 @@
 $outline-width: map.get(app.$border-widths, 2);
 
 @mixin outer() {
-  box-shadow: 0 0 0 $outline-width var(--bs-body-bg);
-  outline: $outline-width solid var(--bs-body-color);
+  box-shadow: 0 0 0 $outline-width var(--ev-body-bg);
+  outline: $outline-width solid var(--ev-body-color);
   outline-offset: $outline-width;
 
   @media (forced-colors: active) {
@@ -17,8 +17,8 @@ $outline-width: map.get(app.$border-widths, 2);
 }
 
 @mixin inner() {
-  box-shadow: inset 0 0 0 (2 * $outline-width - app.$border-width) var(--bs-body-bg);
-  outline: $outline-width solid var(--bs-body-color);
+  box-shadow: inset 0 0 0 (2 * $outline-width - app.$border-width) var(--ev-body-bg);
+  outline: $outline-width solid var(--ev-body-color);
   outline-offset: -1 * $outline-width;
 
   @media (forced-colors: active) {

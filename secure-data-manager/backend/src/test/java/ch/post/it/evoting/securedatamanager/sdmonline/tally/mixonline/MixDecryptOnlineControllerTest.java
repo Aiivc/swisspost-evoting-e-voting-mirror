@@ -52,9 +52,20 @@ class MixDecryptOnlineControllerTest {
 
 	@Test
 	void mixOnlineHappyPath() {
+		when(mixDecryptOnlineService.startOnlineMixing(ELECTION_EVENT_ID, BALLOT_BOX_ID)).thenReturn(true);
+
 		final ResponseEntity<Void> actual = mixDecryptOnlineController.mixOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID);
 
 		assertEquals(HttpStatus.OK, actual.getStatusCode());
+	}
+
+	@Test
+	void mixOnlineBallotBoxNotClosed() {
+		when(mixDecryptOnlineService.startOnlineMixing(ELECTION_EVENT_ID, BALLOT_BOX_ID)).thenReturn(false);
+
+		final ResponseEntity<Void> actual = mixDecryptOnlineController.mixOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID);
+
+		assertEquals(HttpStatus.CONFLICT, actual.getStatusCode());
 	}
 
 	@Test

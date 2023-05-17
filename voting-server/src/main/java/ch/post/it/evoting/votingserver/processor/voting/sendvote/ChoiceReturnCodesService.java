@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 import java.util.List;
-import java.util.SortedMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,11 +37,13 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
-import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardState;
 import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
+import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeException;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
@@ -56,32 +57,32 @@ public class ChoiceReturnCodesService {
 
 	private final ExtractCRCAlgorithm extractCRCAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final OrchestratorFacade orchestratorFacade;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
 	private final IdentifierValidationService identifierValidationService;
 	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
 	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
 	ChoiceReturnCodesService(
 			final ExtractCRCAlgorithm extractCRCAlgorithm,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final OrchestratorFacade orchestratorFacade,
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
 			final IdentifierValidationService identifierValidationService,
 			final VoterAuthenticationDataService voterAuthenticationDataService,
+			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
 			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
 		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.orchestratorFacade = orchestratorFacade;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
 		this.identifierValidationService = identifierValidationService;
 		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
 		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
@@ -144,28 +145,24 @@ public class ChoiceReturnCodesService {
 				electionEventId, credentialId);
 		final String ballotId = voterAuthenticationData.ballotId();
 
-		// Retrieve short Choice Return Codes by combining CCR shares and looking up the CMTable.
-		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(controlComponentLCCSharePayloads);
+		// Retrieve short Choice Return Codes by combining CCR shares and looking up the Return Codes Mapping Table.
 		final ExtractCRCContext extractCRCContext = new ExtractCRCContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
 				.setBallotId(ballotId)
 				.build();
 
-		final SortedMap<String, String> CMtable = returnCodesMappingTableService.getReturnCodesMappingTable(verificationCardSetId);
-		final ExtractCRCInput extractCRCInput = new ExtractCRCInput.Builder()
-				.setLongChoiceReturnCodeShares(lCCShares)
-				.setVerificationCardId(verificationCardId)
-				.setReturnCodesMappingTable(CMtable)
-				.build();
+		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(controlComponentLCCSharePayloads);
+		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
+		final ExtractCRCInput extractCRCInput = new ExtractCRCInput(lCCShares, verificationCardId, returnCodesMappingTable);
 
 		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCAlgorithm.extractCRC(extractCRCContext, extractCRCInput);
-		LOGGER.info("Successfully retrieved short Choice Return Codes successfully. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully retrieved short Choice Return Codes. [contextIds: {}]", contextIds);
 
-		// Save the short Choice Return Codes for later use in case of a re-login.
+		// Save the short Choice Return Codes for later use in case of a re-login and transition to SENT.
 		final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesOutput.getShortChoiceReturnCodes();
-		verificationCardService.saveShortChoiceReturnCodes(verificationCardId, shortChoiceReturnCodes);
-		LOGGER.info("Successfully saved short Choice Return Codes. [contextIds: {}]", contextIds);
+		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
+		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.SENT);
 
 		return shortChoiceReturnCodes;
 	}

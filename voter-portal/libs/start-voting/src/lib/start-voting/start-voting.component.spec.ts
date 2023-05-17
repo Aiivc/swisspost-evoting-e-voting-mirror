@@ -8,7 +8,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
-import { InputMaskModule } from '@ngneat/input-mask';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { SharedIconsModule } from '@swiss-post/shared/icons';
@@ -23,6 +22,7 @@ import {
 } from '@swiss-post/shared/ui';
 import { ExtendedFactor } from '@swiss-post/types';
 import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { NgxMaskModule } from 'ngx-mask';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ExtendedFactorComponent } from '../extended-factor/extended-factor.component';
 
@@ -38,9 +38,9 @@ describe('StartVotingComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         ReactiveFormsModule,
-        InputMaskModule,
         MockModule(SharedIconsModule),
         MockModule(NgbDatepickerModule),
+        MockModule(NgxMaskModule),
         HttpClientTestingModule,
         RouterTestingModule,
         TranslateTestingModule.withTranslations({}),

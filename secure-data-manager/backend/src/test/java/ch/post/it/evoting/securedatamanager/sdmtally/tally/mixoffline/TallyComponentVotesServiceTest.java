@@ -29,13 +29,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
-import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.TallyComponentVotesFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.TallyComponentVotesService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@SecurityLevelTestingOnly
 @ExtendWith(MockitoExtension.class)
 class TallyComponentVotesServiceTest {
 

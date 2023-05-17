@@ -6,11 +6,11 @@
 </div>
 <div class="sv-toolbar-path">
     <h1>
-        <span>{{getMainTitle()}}</span>
+        <span>{{getMainTitle() | translate}}</span>
         <span ng-if="enableElectionEventSection()">
-        <md-icon md-svg-src="assets/icons/ic_chevron_right_24px.svg"></md-icon>
-        <span>{{getElectionEventSection()}}</span>
-    </span>
+            <md-icon md-svg-src="assets/icons/ic_chevron_right_24px.svg"></md-icon>
+            <span>{{getElectionEventSection() | translate}}</span>
+        </span>
     </h1>
 </div>
 <ng-transclude class="sv-toolbar-action"></ng-transclude>

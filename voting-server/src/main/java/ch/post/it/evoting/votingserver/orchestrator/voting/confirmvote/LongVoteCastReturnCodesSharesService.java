@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver.orchestrator.voting.confirmvote;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
+import static ch.post.it.evoting.votingserver.common.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -29,6 +30,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
+import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 
 @Service
 public class LongVoteCastReturnCodesSharesService {
@@ -37,14 +39,17 @@ public class LongVoteCastReturnCodesSharesService {
 
 	private final Hash hash;
 	private final ObjectMapper objectMapper;
+	private final VerificationCardService verificationCardService;
 	private final BroadcastCommandProducer broadcastProducerService;
 
 	public LongVoteCastReturnCodesSharesService(
 			final Hash hash,
 			final ObjectMapper objectMapper,
+			final VerificationCardService verificationCardService,
 			final BroadcastCommandProducer broadcastProducerService) {
 		this.hash = hash;
 		this.objectMapper = objectMapper;
+		this.verificationCardService = verificationCardService;
 		this.broadcastProducerService = broadcastProducerService;
 	}
 
@@ -88,8 +93,11 @@ public class LongVoteCastReturnCodesSharesService {
 				verifyLVCCCommand);
 
 		if (!controlComponentlVCCSharePayloads.stream().allMatch(ControlComponentlVCCSharePayload::isVerified)) {
+			final int confirmationAttempt = verificationCardService.incrementConfirmationAttempts(verificationCardId);
+			final int remainingAttempts = MAX_CONFIRMATION_ATTEMPTS - confirmationAttempt;
+
 			throw new ConfirmationKeyInvalidException(
-					String.format("The ControlComponentlVCCSharePayload are not all verified. [contextId: %s]", contextId));
+					String.format("The ControlComponentlVCCSharePayload are not all verified. [contextId: %s]", contextId), remainingAttempts);
 		}
 
 		return controlComponentlVCCSharePayloads;

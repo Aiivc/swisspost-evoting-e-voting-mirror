@@ -30,7 +30,6 @@ export class BackendError extends Error {
     if (error && typeof error === 'object') {
       if ('numberOfRemainingAttempts' in error) {
         this.numberOfRemainingAttempts = (error as OvApiNumberOfAttemptsError).numberOfRemainingAttempts;
-        this.errorStatus = ErrorStatus.ExtendedFactorInvalid;
       }
 
       if ('errorStatus' in error) {

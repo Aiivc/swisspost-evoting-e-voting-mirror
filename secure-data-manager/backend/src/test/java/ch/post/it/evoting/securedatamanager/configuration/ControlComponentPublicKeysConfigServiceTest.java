@@ -36,11 +36,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@SecurityLevelTestingOnly
 @DisplayName("A ControlComponentPublicKeysConfigService")
 class ControlComponentPublicKeysConfigServiceTest {
 

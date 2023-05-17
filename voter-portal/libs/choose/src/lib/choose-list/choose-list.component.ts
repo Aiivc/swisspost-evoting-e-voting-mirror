@@ -2,20 +2,20 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import {FormArray, FormControl, FormGroup} from '@angular/forms';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {ConfirmationService} from '@swiss-post/shared/ui';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ListSelectionModalComponent } from '@swiss-post/list';
+import { ConfirmationService } from '@swiss-post/shared/ui';
 import {
-  ConfirmationModalConfig,
-  ElectionContest,
   Candidate,
-  CandidateList, CandidateUserData,
+  CandidateList,
+  CandidateUserData,
+  ConfirmationModalConfig,
   ContestUserData,
+  ElectionContest,
 } from '@swiss-post/types';
-import { EMPTY, Observable, of, Subscription } from 'rxjs';
-import {fromPromise} from 'rxjs/internal-compatibility';
+import { EMPTY, from, Observable, of, Subscription } from 'rxjs';
 import { catchError, filter, map, switchMap } from 'rxjs/operators';
-import {ListSelectionModalComponent} from '@swiss-post/list';
 
 @Component({
   selector: 'swp-choose-list',
@@ -70,7 +70,7 @@ export class ChooseListComponent implements OnInit, OnDestroy {
         (candidate) => !!candidate.candidateId
       );
 
-    fromPromise(modalRef.result)
+    from(modalRef.result)
       .pipe(
         switchMap((selectedList) =>
           !hasListOrCandidatesSelection

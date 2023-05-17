@@ -32,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
@@ -55,6 +56,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 	private static final Hash hash = HashFactory.createHash();
 	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
+	private static final BigInteger TWO_POW_256 = new BigInteger("115792089237316195423570985008687907853269984665640564039457584007913129639936");
 
 	private static VerificationCardService verificationCardService;
 	private static VerifyAuthenticationChallengeAlgorithm algorithm;
@@ -77,7 +79,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 		final String credentialId = random.genRandomBase16String(UUID_LENGTH);
 		final String derivedAuthenticationChallenge = random.genRandomBase64String(BASE64_LENGTH);
 		final String baseAuthenticationChallenge = random.genRandomBase64String(BASE64_LENGTH);
-		input = new VerifyAuthenticationChallengeInput(credentialId, derivedAuthenticationChallenge, baseAuthenticationChallenge);
+		input = new VerifyAuthenticationChallengeInput(credentialId, derivedAuthenticationChallenge, baseAuthenticationChallenge, BigInteger.ONE);
 	}
 
 	@Test
@@ -92,8 +94,8 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 	void verifyAuthenticationChallengeWithCorrectInputReturnsTrue() {
 		when(verificationCardService.getAuthenticationAttempts(input.credentialId())).thenReturn(4);
 		when(verificationCardService.getLastTimeStep(input.credentialId())).thenReturn(getTimeStep() - 1);
-		when(verificationCardService.getLastSuccessfulAuthenticationChallenge(input.credentialId())).thenReturn(
-				random.genRandomBase64String(40));
+		when(verificationCardService.getSuccessfulAuthenticationChallenges(input.credentialId())).thenReturn(
+				List.of(random.genRandomBase64String(40)));
 		final VerifyAuthenticationChallengeInput verifyingInput = getAuthenticationChallenge(context.electionEventId(), input.credentialId(),
 				context.authenticationStep(), input.baseAuthenticationChallenge());
 		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, verifyingInput));
@@ -105,8 +107,8 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 	void verifyAuthenticationChallengeWithCorrectInputReturnsFalse() {
 		when(verificationCardService.getAuthenticationAttempts(input.credentialId())).thenReturn(4);
 		when(verificationCardService.getLastTimeStep(input.credentialId())).thenReturn(getTimeStep() - 1);
-		when(verificationCardService.getLastSuccessfulAuthenticationChallenge(input.credentialId())).thenReturn(
-				random.genRandomBase64String(40));
+		when(verificationCardService.getSuccessfulAuthenticationChallenges(input.credentialId())).thenReturn(
+				List.of(random.genRandomBase64String(40)));
 		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, input));
 		assertNotEquals(VerifyAuthenticationChallengeOutput.success(), output);
 
@@ -114,50 +116,32 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 	}
 
 	@Test
+	@DisplayName("derived authentication challenge in list of successful attempts returns false")
+	void verifyAuthenticationChallengeWithAuthenticationChallengeAlreadyInListReturnsFalse() {
+		when(verificationCardService.getAuthenticationAttempts(input.credentialId())).thenReturn(4);
+		when(verificationCardService.getLastTimeStep(input.credentialId())).thenReturn(getTimeStep() - 1);
+		when(verificationCardService.getSuccessfulAuthenticationChallenges(input.credentialId())).thenReturn(
+				List.of(input.derivedAuthenticationChallenge()));
+		final String errorMessage = String.format(
+				"The derivedAuthenticationChallenge %s for the credentialId %s was already used and is no longer allowed to authenticate.",
+				input.derivedAuthenticationChallenge(), input.credentialId());
+
+		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, input));
+		assertEquals(VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage), output);
+
+		verify(verificationCardService, Mockito.times(0)).incrementAuthenticationAttempts(input.credentialId());
+	}
+
+	@Test
 	@DisplayName("number of attempts equals 5 or greater returns false")
 	void verifyAuthenticationChallengeWithNumberOfAttemptsEqualsFiveReturnsFalse() {
 		when(verificationCardService.getAuthenticationAttempts(input.credentialId())).thenReturn(5);
 		when(verificationCardService.getLastTimeStep(input.credentialId())).thenReturn(getTimeStep() - 1);
-		when(verificationCardService.getLastSuccessfulAuthenticationChallenge(input.credentialId())).thenReturn(
-				random.genRandomBase64String(40));
+		when(verificationCardService.getSuccessfulAuthenticationChallenges(input.credentialId())).thenReturn(
+				List.of(random.genRandomBase64String(40)));
 		final String errorMessage = String.format(
 				"The credentialId %s already used the maximum number of authentication attempts and is no longer allowed to authenticate.",
 				input.credentialId());
-
-		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, input));
-		assertEquals(VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage), output);
-
-		verify(verificationCardService, Mockito.times(0)).incrementAuthenticationAttempts(input.credentialId());
-	}
-
-	@Test
-	@DisplayName("last timestamp greater than current timestamp returns false")
-	void verifyAuthenticationChallengeWithLastTimestampGreaterThanCurrentTimestampReturnsFalse() {
-		when(verificationCardService.getAuthenticationAttempts(input.credentialId())).thenReturn(4);
-		final long lastTimeStep = getTimeStep();
-		when(verificationCardService.getLastTimeStep(input.credentialId())).thenReturn(lastTimeStep + 1);
-		when(verificationCardService.getLastSuccessfulAuthenticationChallenge(input.credentialId())).thenReturn(
-				random.genRandomBase64String(40));
-		final String errorMessage = String.format(
-				"For the credentialID %s the time step (%d) of the current authentication attempt equals or is less than the time step of the last successful authentication attempt. The voter must wait for the next time step before the next authentication attempt.",
-				input.credentialId(), lastTimeStep);
-
-		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, input));
-		assertEquals(VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage), output);
-
-		verify(verificationCardService, Mockito.times(0)).incrementAuthenticationAttempts(input.credentialId());
-	}
-
-	@Test
-	@DisplayName("current authentication challenge equals last authentication attempt")
-	void verifyAuthenticationChallengeWithLastChallengeEqualsCurrentChallengeReturnsFalse() {
-		when(verificationCardService.getAuthenticationAttempts(input.credentialId())).thenReturn(4);
-		when(verificationCardService.getLastTimeStep(input.credentialId())).thenReturn(getTimeStep() - 1);
-		when(verificationCardService.getLastSuccessfulAuthenticationChallenge(input.credentialId())).thenReturn(
-				input.derivedAuthenticationChallenge());
-		final String errorMessage = String.format(
-				"The current authentication challenge (%s) equals the last authentication attempt. The voter must wait for the next time step before the next authentication attempt.",
-				input.derivedAuthenticationChallenge());
 
 		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, input));
 		assertEquals(VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage), output);
@@ -171,14 +155,15 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 
 	private VerifyAuthenticationChallengeInput getAuthenticationChallenge(final String electionEventId, final String credentialId,
 			final AuthenticationStep authenticationStep, final String baseAuthenticationChallenge) {
+		final BigInteger nonce = random.genRandomInteger(TWO_POW_256);
 		final byte[] salt = cutToBitLength(
 				hash.recursiveHash(HashableString.from(electionEventId), HashableString.from(credentialId), HashableString.from("dAuth"),
-						HashableString.from(authenticationStep.getName())), 128);
-		final BigInteger timestamp = BigInteger.valueOf(getTimeStep());
-		final byte[] authenticationBytes = argon2.getArgon2id(concat(stringToByteArray(baseAuthenticationChallenge), integerToByteArray(timestamp)),
+						HashableString.from(authenticationStep.getName()), HashableBigInteger.from(nonce)), 128);
+		final BigInteger timeStep = BigInteger.valueOf(getTimeStep());
+		final byte[] authenticationBytes = argon2.getArgon2id(concat(stringToByteArray(baseAuthenticationChallenge), integerToByteArray(timeStep)),
 				salt);
 		final String derivedAuthenticationChallenge = base64.base64Encode(authenticationBytes);
 
-		return new VerifyAuthenticationChallengeInput(credentialId, derivedAuthenticationChallenge, baseAuthenticationChallenge);
+		return new VerifyAuthenticationChallengeInput(credentialId, derivedAuthenticationChallenge, baseAuthenticationChallenge, nonce);
 	}
 }

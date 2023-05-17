@@ -5,14 +5,14 @@
   "identification": "dob",
   "header": {
     "logoPath": {
-      "desktop": "logo-post.png",
-      "mobile": "logo-post.png"
+      "desktop": "post-logo.svg",
+      "mobile": "post-logo.svg"
     },
     "logoHeight": {
-      "desktop": 84,
-      "mobile": 60
+      "desktop": 72,
+      "mobile": 56
     },
-    "background": "#ffcc00"
+    "background": "#fff"
   },
   "translatePlaceholders": {
     "en": {

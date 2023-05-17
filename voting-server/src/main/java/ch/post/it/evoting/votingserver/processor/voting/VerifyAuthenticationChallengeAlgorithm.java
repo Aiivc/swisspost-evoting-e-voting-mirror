@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
@@ -73,13 +74,12 @@ public class VerifyAuthenticationChallengeAlgorithm {
 		final String credentialID_id = input.credentialId();
 		final String hhAuth_id = input.derivedAuthenticationChallenge();
 		final String hAuth_id = input.baseAuthenticationChallenge();
+		final BigInteger nonce = input.authenticationNonce();
 
 		final long TS = getTimeStamp();
 		final long T_1 = TS / 30;
 		final long T_0 = T_1 - 1;
 		final int attempts_id = verificationCardService.getAuthenticationAttempts(credentialID_id);
-		final long T_last = verificationCardService.getLastTimeStep(credentialID_id);
-		final String hhAuth_id_last = verificationCardService.getLastSuccessfulAuthenticationChallenge(credentialID_id);
 
 		if (attempts_id >= 5) {
 			final String errorMessage = String.format(
@@ -87,23 +87,17 @@ public class VerifyAuthenticationChallengeAlgorithm {
 					credentialID_id);
 			return VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage);
 		}
-		if (T_last >= T_1) {
-			final String errorMessage = String.format(
-					"For the credentialID %s the time step (%d) of the current authentication attempt equals or is less than the time step of the last successful authentication attempt. The voter must wait for the next time step before the next authentication attempt.",
-					credentialID_id, T_1);
-			return VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage);
-		}
-		if (hhAuth_id_last.equals(hhAuth_id)) {
-			final String errorMessage = String.format(
-					"The current authentication challenge (%s) equals the last authentication attempt. The voter must wait for the next time step before the next authentication attempt.",
-					hhAuth_id);
+		if (verificationCardService.getSuccessfulAuthenticationChallenges(credentialID_id).contains(hhAuth_id)) {
+			final String errorMessage = String.format("The derivedAuthenticationChallenge %s for the credentialId %s was already used and is no longer allowed to authenticate.",
+					hhAuth_id, credentialID_id);
 			return VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage);
 		}
 
 		final byte[] salt_id = cutToBitLength(hash.recursiveHash(HashableString.from(ee),
 						HashableString.from(credentialID_id),
 						HashableString.from("dAuth"),
-						HashableString.from(authStep)),
+						HashableString.from(authStep),
+						HashableBigInteger.from(nonce)),
 				128);
 		final byte[] bhhAuth_id_1_prime = argon2.getArgon2id(concat(stringToByteArray(hAuth_id), integerToByteArray(BigInteger.valueOf(T_1))),
 				salt_id);

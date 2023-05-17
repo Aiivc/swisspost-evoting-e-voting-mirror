@@ -3,13 +3,25 @@
  */
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { createMask } from '@ngneat/input-mask';
 import { Store } from '@ngrx/store';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
-import { getElectionEventId, getLoading, SharedActions, StartVotingActions } from '@swiss-post/shared/state';
+import {
+  getBackendError,
+  getElectionEventId,
+  getLoading,
+  SharedActions,
+  StartVotingActions,
+} from '@swiss-post/shared/state';
 import { CancelState, FAQService, ProcessCancellationService } from '@swiss-post/shared/ui';
-import { ErrorStatus, ExtendedFactor, FAQSection } from '@swiss-post/types';
-import { Observable } from 'rxjs';
+import { ErrorStatus, FAQSection } from '@swiss-post/types';
+import { Observable, take } from 'rxjs';
+
+function focusFirstInvalidControl() {
+  setTimeout(() => {
+    const firstInvalid = document.querySelector<HTMLInputElement>('.form-control.is-invalid');
+    firstInvalid?.focus();
+  });
+}
 
 @Component({
   selector: 'swp-start-voting',
@@ -18,16 +30,12 @@ import { Observable } from 'rxjs';
 })
 export class StartVotingComponent implements OnInit {
   @ViewChild('startVotingInput') startVotingInput: ElementRef<HTMLInputElement> | null = null;
-  readonly ExtendedFactor = ExtendedFactor;
   readonly CancelState = CancelState;
   readonly ErrorMessage = ErrorStatus;
   isLoading$: Observable<boolean> = this.store.select(getLoading);
   electionEventId$: Observable<string | null | undefined> = this.store.select(getElectionEventId);
   voterForm: FormGroup;
-  startVotingKeyMask = createMask({
-    mask: '**** **** **** **** **** ****',
-    parser: (value: string) => value.replace(/[^a-zA-Z0-9]/g, '').toLowerCase(),
-  });
+  formSubmitted = false;
 
   constructor(
     public readonly configuration: ConfigurationService,
@@ -53,21 +61,29 @@ export class StartVotingComponent implements OnInit {
     if (this.cancelProcessService.cancelState !== CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS) {
       this.store.dispatch(SharedActions.serverErrorCleared());
     }
-    this.store.dispatch(SharedActions.loggedOut());
+  }
+
+  submitFormOnEnter(): void {
+    if (this.voterForm.get('extendedFactor')?.value) {
+      this.start();
+    }
   }
 
   start(): void {
+    this.formSubmitted = true;
     if (this.voterForm.invalid) {
       this.resetInvalidControls();
-      const firstInvalid = document.querySelector<HTMLInputElement>('input.ng-invalid');
-      if (firstInvalid) {
-        firstInvalid.focus();
-      }
+      focusFirstInvalidControl();
       return;
     }
 
     this.cancelProcessService.reset();
     this.store.dispatch(StartVotingActions.startClicked({ voter: this.voterForm.value }));
+    this.store.select(getBackendError)
+      .pipe(take(1))
+      .subscribe(() => {
+        focusFirstInvalidControl();
+      });
   }
 
   showFAQ(): void {

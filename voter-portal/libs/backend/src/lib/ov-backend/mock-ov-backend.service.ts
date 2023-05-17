@@ -12,7 +12,7 @@ import {
   Voter,
   VotingCardState,
 } from '@swiss-post/types';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { BackendService } from '../backend.service';
 import mockBallot from './mock-ballot.json';
@@ -82,7 +82,8 @@ class MockOvBackendService implements BackendService {
     ballot: Ballot,
     lang: string,
   ): Promise<Ballot> {
-    return of(getMockTranslation(ballot, lang) as Ballot).toPromise();
+    const translatedBallot$ = of(getMockTranslation(ballot, lang) as Ballot);
+    return firstValueFrom(translatedBallot$);
   }
 
   async authenticateVoter(
@@ -90,21 +91,25 @@ class MockOvBackendService implements BackendService {
     voter: Voter, config: BackendConfig,
   ): Promise<AuthenticateVoterResponse> {
     if (voter.startVotingKey.substring(0, 1) === 's') {
-      return of({
+      const verifyResponse$ = of({
         votingCardState: VotingCardState.Sent,
         ballot: this.ballot,
         choiceReturnCodes: this.getChoiceReturnCodes(),
-      }).pipe(delay(500)).toPromise();
+      }).pipe(delay(500));
+
+      return firstValueFrom(verifyResponse$);
     }
 
     if (voter.startVotingKey.substring(0, 1) === 'c') {
-      return of({
+      const confirmResponse$ = of({
         votingCardState: VotingCardState.Confirmed,
         voteCastReturnCode: generateId(8),
-      }).pipe(delay(500)).toPromise();
+      }).pipe(delay(500));
+
+      return firstValueFrom(confirmResponse$);
     }
 
-    return of({
+    const chooseResponse$ = of({
       votingCardState: VotingCardState.Initial,
       ballot: this.ballot,
     }).pipe(
@@ -123,25 +128,28 @@ class MockOvBackendService implements BackendService {
         return ballot;
       }),
       delay(500),
-    ).toPromise();
+    );
+
+    return firstValueFrom(chooseResponse$);
   }
 
   async sendVote(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     ballot: Ballot, userData: BallotUserData,
   ): Promise<string[]> {
-    return of(this.getChoiceReturnCodes())
+    const choiceReturnCodes$ = of(this.getChoiceReturnCodes())
       .pipe(
         delay(3000),
         map((sendVoteResponse) => {
           return sendVoteResponse;
         }),
-      )
-      .toPromise();
+      );
+
+    return firstValueFrom(choiceReturnCodes$);
   }
 
   confirmVote(confirmationKey: string): Promise<string> {
-    return of(generateId(8))
+    const confirmationCode$ = of(generateId(8))
       .pipe(
         delay(500),
         map((voteCastReturnCode) => {
@@ -157,8 +165,9 @@ class MockOvBackendService implements BackendService {
           }
           return voteCastReturnCode;
         }),
-      )
-      .toPromise();
+      );
+
+    return firstValueFrom(confirmationCode$);
   }
 
   private getChoiceReturnCodes(): string[] {

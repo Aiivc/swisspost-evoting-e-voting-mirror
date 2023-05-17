@@ -41,6 +41,9 @@
                 <span class="no-wrap" title="{{'Status'|translate}}" translate>Status</span>
             </th>
             <th scope="col">
+                <span class="no-wrap" title="{{'Linked Contests'|translate}}" translate>Linked Contests</span>
+            </th>
+            <th scope="col">
                 <span class="no-wrap" title="{{'Details'|translate}}" translate>Details</span>
             </th>
         </tr>
@@ -56,6 +59,7 @@
             <td class="col">{{ballot.ballotBoxes | sparse}}</td>
             <td><span class="no-wrap" title="{{capitalizeFirstLetter(ballot.status) | translate}}">{{capitalizeFirstLetter(ballot.status) | translate}}</span>
             </td>
+            <td><span class="no-wrap" ng-bind-html="linkedContests(ballot.contests)"></span></td>
             <td><span class="no-wrap" title="{{ballot.details | translate}}">{{ballot.details | translate}}</span></td>
         </tr>
         </tbody>

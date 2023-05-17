@@ -37,17 +37,17 @@
       ></swp-choose-contest-container>
     </div>
 
-    <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
-      <button type="submit" class="btn btn-dark btn-lg">
-        {{ 'choose.main.continuetoreview' | translate }}
-      </button>
+    <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-4">
+        <button type="submit" class="btn btn-dark btn-lg">
+            {{ 'choose.main.continuetoreview' | translate }}
+        </button>
 
-      <button
-          type="button"
-          class="btn btn-link btn-lg"
-          (click)="confirmCancel()"
-      >
-        <swp-icon name="x-lg"></swp-icon>
+        <button
+            type="button"
+            class="btn btn-link btn-lg"
+            (click)="confirmCancel()"
+        >
+            <swp-icon name="x-lg"></swp-icon>
         <span>{{ 'common.cancelprocess' | translate }}</span>
       </button>
     </div>

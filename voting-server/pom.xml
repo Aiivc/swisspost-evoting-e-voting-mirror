@@ -6,13 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.3.0.0</version>
+		<version>1.3.1.0-RC1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver</groupId>
 	<artifactId>voting-server</artifactId>
-	<version>1.3.0.0</version>
+	<version>1.3.1.0-RC1</version>
 	<packaging>jar</packaging>
 	<name>Voting Server</name>
 
@@ -26,11 +26,6 @@
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-webflux</artifactId>
-				<version>${spring-boot.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-actuator</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
@@ -271,9 +266,6 @@
 						<testBuildDirectory>${project.build.testOutputDirectory}</testBuildDirectory>
 						<testResourcesDirectory>${project.basedir}/src/test/resources</testResourcesDirectory>
 					</systemPropertyVariables>
-					<environmentVariables>
-						<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
-					</environmentVariables>
 					<!-- Spring-boot tests need to use the compiled classes rather instead of the repackaged jar -->
 					<classesDirectory>${project.build.outputDirectory}</classesDirectory>
 				</configuration>

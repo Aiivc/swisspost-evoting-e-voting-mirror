@@ -45,7 +45,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
 /**
  * These test are here to simulate multiple JVMs accessing the same shared resources on the database. This is the case when the control components are
@@ -54,7 +53,6 @@ import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
  * this bug in testing. The second test is to make sure that two simultaneous updates to the same record are atomic, ie doesn't lead to an
  * inconsistent state. Optimistic locking put in place guarantees that.
  */
-@SecurityLevelTestingOnly
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")

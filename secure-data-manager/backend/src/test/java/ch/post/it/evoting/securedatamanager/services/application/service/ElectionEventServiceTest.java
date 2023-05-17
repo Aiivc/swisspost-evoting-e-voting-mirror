@@ -27,15 +27,14 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
@@ -51,7 +50,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
@@ -64,12 +62,12 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.CCKey
 import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEventDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 import retrofit2.Call;
 import retrofit2.Response;
 
-@SecurityLevelTestingOnly
 @DisplayName("An electionEventService")
 @ExtendWith(MockitoExtension.class)
 class ElectionEventServiceTest {
@@ -100,8 +98,14 @@ class ElectionEventServiceTest {
 	@Mock
 	private MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 
-	@InjectMocks
 	private ElectionEventService electionEventService;
+
+	@BeforeEach
+	void setUp() {
+		electionEventService = new ElectionEventService(mapper, pathResolver, messageBrokerOrchestratorClient, setupKeyPairService, mock(
+				ElectionEventRepository.class), encryptionParametersPayloadServiceMock, genSetupEncryptionKeysAlgorithm,
+				configurationEntityStatusService, electionEventDataGeneratorServiceMock, controlComponentPublicKeysService, true);
+	}
 
 	@BeforeAll
 	static void setUpAll() {
@@ -112,7 +116,6 @@ class ElectionEventServiceTest {
 	@DisplayName("executing create(), with an unsuccessful election event generation, returns an unsuccessful response.")
 	@Test
 	void createElectionEventGenerateFails() throws IOException, CCKeysNotExistException {
-
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(pathResolver.resolveOfflinePath(anyString())).thenReturn(Paths.get("test"));
 		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
@@ -171,7 +174,6 @@ class ElectionEventServiceTest {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
 		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
-		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
 				.skip(1) // skips the first element to have an invalid number of returned payloads.
@@ -199,7 +201,6 @@ class ElectionEventServiceTest {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
 		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
-		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
 				.skip(1)
@@ -226,7 +227,6 @@ class ElectionEventServiceTest {
 	void requestCCKeysAlreadyExist() {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
-		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final CCKeysAlreadyExistException ccKeysAlreadyExistException =
 				assertThrows(CCKeysAlreadyExistException.class, () -> electionEventService.requestCCKeys(ELECTION_EVENT_ID));
@@ -243,7 +243,6 @@ class ElectionEventServiceTest {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
 		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
-		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
 				.map(this::createControlComponentPayload)

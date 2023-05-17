@@ -2,14 +2,13 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
 import { getContestsAndContestsUserData, getLoading, ReviewActions } from '@swiss-post/shared/state';
 import { ConfirmationService, ProcessCancellationService } from '@swiss-post/shared/ui';
 import { ConfirmationModalConfig, ContestAndContestUserData } from '@swiss-post/types';
 import { Observable, partition } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.component';
 
 @Component({
@@ -26,7 +25,6 @@ export class ReviewComponent {
     private readonly modalService: NgbModal,
     private readonly cancelProcessService: ProcessCancellationService,
     private readonly confirmationService: ConfirmationService,
-    private readonly router: Router,
   ) {
     this.contestsAndValues$ = this.store
       .select(getContestsAndContestsUserData)
@@ -61,16 +59,22 @@ export class ReviewComponent {
     );
 
     sealingConfirmed$.subscribe(() => this.seal());
-    sealingRejected$.subscribe(() => this.router.navigate(['/choose']));
+    sealingRejected$.subscribe(() => this.store.dispatch(ReviewActions.sealVoteCanceled()));
   }
 
   private seal() {
-    this.store.dispatch(ReviewActions.sealVoteClicked());
-
-    this.modalService.open(SendVoteModalComponent, {
+    const modalRef = this.modalService.open(SendVoteModalComponent, {
       size: 'lg',
       backdrop: 'static',
       keyboard: false,
     });
+
+    modalRef.shown
+      .pipe(
+        take(1),
+      )
+      .subscribe(() => {
+        this.store.dispatch(ReviewActions.sealVoteClicked());
+      });
   }
 }

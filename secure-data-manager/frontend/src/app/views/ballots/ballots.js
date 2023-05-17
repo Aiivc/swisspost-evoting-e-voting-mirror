@@ -11,6 +11,7 @@ export default angular
     $rootScope,
     $mdDialog,
     $mdToast,
+    $sce,
     sessionService,
     endpoints,
     $http,
@@ -195,6 +196,10 @@ export default angular
       const lowerCaseString = string.toLowerCase();
       return lowerCaseString.charAt(0).toUpperCase() + lowerCaseString.slice(1);
     };
+
+    $scope.linkedContests = function (arr) {
+      return $sce.trustAsHtml(arr.map(e => e.alias).join('<br>'));
+    }
 
     $scope.isThereLockedBallot = function () {
       let lockedBallot = false;

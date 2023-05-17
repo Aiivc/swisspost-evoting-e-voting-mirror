@@ -6,12 +6,12 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.3.0.0</version>
+		<version>1.3.1.0-RC1</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>config-cryptographic-parameters-tool</artifactId>
-	<version>1.3.0.0</version>
+	<version>1.3.1.0-RC1</version>
 	<name>Config Cryptographic Parameter Tool</name>
 	<description>Command Line Tool for generating verifiable encryption parameters and selecting primes to encode voting
 		options
@@ -75,10 +75,6 @@
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>javax.xml.bind</groupId>

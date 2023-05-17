@@ -6,13 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.3.0.0</version>
+		<version>1.3.1.0-RC1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.domain</groupId>
 	<artifactId>domain</artifactId>
-	<version>1.3.0.0</version>
+	<version>1.3.1.0-RC1</version>
 	<packaging>jar</packaging>
 	<name>Domain</name>
 
@@ -105,15 +105,6 @@
 
 	<build>
 		<plugins>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-surefire-plugin</artifactId>
-				<configuration>
-					<environmentVariables>
-						<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
-					</environmentVariables>
-				</configuration>
-			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>

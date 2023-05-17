@@ -25,9 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
-@SecurityLevelTestingOnly
 @DisplayName("ElectionContextServiceTest")
 class ElectionContextServiceTest {
 	private static final ElectionContextRepository electionContextRepository = mock(ElectionContextRepository.class);

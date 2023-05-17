@@ -101,7 +101,7 @@ class ExactlyOnceCommandExecutorTest {
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> processor.process(processingInput));
-		assertEquals("Failed to obtain response payload", exception.getMessage());
+		assertEquals("Failed to execute exactly once command", exception.getMessage());
 		assertEquals(BAD_INPUT_ID, Throwables.getRootCause(exception).getMessage());
 
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());

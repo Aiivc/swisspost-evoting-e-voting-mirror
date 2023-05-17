@@ -1,26 +1,26 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, OnDestroy, OnInit} from '@angular/core';
-import {Title} from '@angular/platform-browser';
-import {ActivatedRoute, NavigationEnd, Route, Router} from '@angular/router';
-import {concatLatestFrom} from '@ngrx/effects';
-import {TranslateService} from '@ngx-translate/core';
-import {Nullable} from "@swiss-post/types";
-import {Subject} from 'rxjs';
-import {filter, map, switchMap, takeUntil} from 'rxjs/operators';
-import {routes} from '../app-routing.module';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, NavigationEnd, Route, Router } from '@angular/router';
+import { concatLatestFrom } from '@ngrx/effects';
+import { TranslateService } from '@ngx-translate/core';
+import { Nullable } from '@swiss-post/types';
+import { Subject } from 'rxjs';
+import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
+import { routes } from '../app-routing.module';
 
 @Component({
   selector: 'swp-stepper',
   templateUrl: './stepper.component.html',
-  styleUrls: ['./stepper.component.scss']
+  styleUrls: [ './stepper.component.scss' ],
 })
 export class StepperComponent implements OnInit, OnDestroy {
   steps: string[] = [];
   currentStep: string | undefined;
   currentStepIndex: number | undefined;
-  destroy$ = new Subject();
+  destroy$ = new Subject<void>();
 
   constructor(
     private readonly router: Router,
@@ -50,7 +50,8 @@ export class StepperComponent implements OnInit, OnDestroy {
     });
 
     currentStepChanges$.pipe(
-      switchMap(currentStep => this.translate.stream(currentStep ?? '')),
+      filter((currentStep): currentStep is string => !!currentStep),
+      switchMap(currentStep => this.translate.stream(currentStep)),
       concatLatestFrom(() => this.translate.get('common.pageTitle')),
       takeUntil(this.destroy$),
     ).subscribe(([stepName, pageTitle]) => {

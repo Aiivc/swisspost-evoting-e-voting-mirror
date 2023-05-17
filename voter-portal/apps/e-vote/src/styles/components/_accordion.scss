@@ -6,14 +6,18 @@
 @use "apps/e-vote/src/styles/functions/forced-colors";
 
 .accordion-button {
+  &:not(.collapsed) {
+    box-shadow: none;
+  }
+
   &:focus-visible {
     @include outline.inner;
   }
 
   @media (forced-colors: active) {
-    --bs-accordion-active-color: Highlight;
-    --bs-accordion-transition: none;
-    --bs-accordion-btn-icon: #{forced-colors.button-text(app.$accordion-button-icon, app.$accordion-icon-color)};
-    --bs-accordion-btn-active-icon: #{forced-colors.highlight(app.$accordion-button-active-icon, app.$accordion-icon-active-color)};
+    --ev-accordion-active-color: Highlight;
+    --ev-accordion-transition: none;
+    --ev-accordion-btn-icon: #{forced-colors.button-text(app.$accordion-button-icon, app.$accordion-icon-color)};
+    --ev-accordion-btn-active-icon: #{forced-colors.highlight(app.$accordion-button-active-icon, app.$accordion-icon-active-color)};
   }
 }

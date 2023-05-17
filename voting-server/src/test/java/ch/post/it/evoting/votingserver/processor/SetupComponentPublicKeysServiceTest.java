@@ -26,10 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicK
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 
-@SecurityLevelTestingOnly
 @DisplayName("ElectionEventContextServiceTest")
 class SetupComponentPublicKeysServiceTest {
 

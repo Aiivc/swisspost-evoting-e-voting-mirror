@@ -75,12 +75,20 @@ public class VotingControllerAdvice {
 	}
 
 	@ExceptionHandler(ConfirmationKeyInvalidException.class)
-	protected ResponseEntity<String> handleConfirmationKeyInvalidException() {
+	protected ResponseEntity<String> handleConfirmationKeyInvalidException(final ConfirmationKeyInvalidException e) {
 
 		LOGGER.error("Invalid confirmation key.");
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, CONFIRMATION_KEY_INVALID);
+
+		final int remainingAttempts = e.getRemainingAttempts();
+		if (remainingAttempts == 0) {
+			// When attempts are exhausted, return a blocked status instead of 0 remaining attempts.
+			responseNode.put(ERROR_STATUS, VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED.name());
+		} else {
+			responseNode.put("numberOfRemainingAttempts", remainingAttempts);
+		}
 
 		return ResponseEntity
 				.status(HttpStatus.UNAUTHORIZED)

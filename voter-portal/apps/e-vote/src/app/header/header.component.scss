@@ -29,6 +29,18 @@
   position: relative;
 }
 
+.navbar-toggler {
+  --ev-navbar-toggler-focus-width: 0;
+
+  > swp-icon {
+    transition: transform 0.2s ease-in-out;
+
+    &.collapsed {
+      transform: rotate(180deg);
+    }
+  }
+}
+
 @media (forced-colors: active) {
   .navbar {
     border: app.$border-width solid ButtonText;

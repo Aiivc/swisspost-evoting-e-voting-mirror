@@ -100,7 +100,8 @@ export default angular
       $scope.bmpConfig = {
         membersPasswordsMode: 'constitution',
         selectedBoard: selectedAdminBoard,
-        selectedBoardMembers: selectedAdminBoard.boardMembers
+        selectedBoardMembers: selectedAdminBoard.boardMembers,
+        boardType: 'administration'
       };
 
       $scope.isConstituting = true;

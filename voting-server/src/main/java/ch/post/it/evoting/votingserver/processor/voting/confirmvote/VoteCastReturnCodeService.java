@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 import java.util.List;
-import java.util.SortedMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,10 +31,12 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
-import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardState;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
+import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 /**
@@ -52,7 +53,7 @@ public class VoteCastReturnCodeService {
 	private final VerificationCardService verificationCardService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final IdentifierValidationService identifierValidationService;
-	private final ReturnCodesMappingTableService returnCodesMappingTableService;
+	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
 	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
 	public VoteCastReturnCodeService(
@@ -62,15 +63,15 @@ public class VoteCastReturnCodeService {
 			final VerificationCardService verificationCardService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final IdentifierValidationService identifierValidationService,
-			final ReturnCodesMappingTableService returnCodesMappingTableService,
+			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
 			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
 		this.extractVCCAlgorithm = extractVCCAlgorithm;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.orchestratorFacade = orchestratorFacade;
 		this.identifierValidationService = identifierValidationService;
+		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
 		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
@@ -114,26 +115,22 @@ public class VoteCastReturnCodeService {
 		final List<LongVoteCastReturnCodesShare> longVoteCastReturnCodesShares = collectLongVoteCastReturnCodeShares(contextIds,
 				votingServerConfirmPayload);
 
-		// Retrieve short codes by combining CCR shares and looking up the CMTable.
+		// Retrieve short codes by combining CCR shares and looking up the Return Codes Mapping Table.
+		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(votingServerConfirmPayload.getEncryptionGroup(), electionEventId);
+
 		final GroupVector<GqElement, GqGroup> lVCCShares = longVoteCastReturnCodesShares.stream()
 				.map(LongVoteCastReturnCodesShare::longVoteCastReturnCodeShare)
 				.collect(GroupVector.toGroupVector());
+		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
+		final ExtractVCCInput extractVCCInput = new ExtractVCCInput(lVCCShares, verificationCardId, returnCodesMappingTable);
 
-		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(votingServerConfirmPayload.getEncryptionGroup(), electionEventId);
-
-		final SortedMap<String, String> CMtable = returnCodesMappingTableService.getReturnCodesMappingTable(verificationCardSetId);
-		final ExtractVCCInput extractVCCInput = new ExtractVCCInput.Builder()
-				.setLongVoteCastReturnCodeShares(lVCCShares)
-				.setVerificationCardId(verificationCardId)
-				.setReturnCodesMappingTable(CMtable)
-				.build();
 		final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCAlgorithm.extractVCC(extractVCCContext, extractVCCInput);
 		LOGGER.info("Short Vote Cast Return Code successfully retrieved. [contextIds: {}]", contextIds);
 
-		// Save the short Vote Cast Return Code for later use in case of a re-login.
+		// Save the short Vote Cast Return Code for later use in case of a re-login and transition to CONFIRMED.
 		final String shortVoteCastReturnCode = voteCastReturnCodeOutput.shortVoteCastReturnCode();
-		verificationCardService.saveShortVoteCastReturnCode(verificationCardId, shortVoteCastReturnCode);
-		LOGGER.info("Successfully saved short Vote Cast Return Code. [contextIds: {}]", contextIds);
+		verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode);
+		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.CONFIRMED);
 
 		return shortVoteCastReturnCode;
 	}

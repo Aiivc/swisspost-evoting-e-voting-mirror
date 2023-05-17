@@ -2,7 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { BackendError, BackendConfig, Ballot, BallotUserData, Voter } from '@swiss-post/types';
+import { BackendConfig, BackendError, Ballot, BallotUserData, Voter } from '@swiss-post/types';
 
 export const LanguageSelectorActions = createActionGroup({
   source: 'Language Selector',
@@ -42,6 +42,7 @@ export const ReviewActions = createActionGroup({
   source: 'Review Page',
   events: {
     'Seal Vote Clicked': emptyProps(),
+    'Seal Vote Canceled': emptyProps(),
     'Sealed Vote Loaded': props<{ choiceReturnCodes: string[] }>(),
     'Sealed Vote Load Failed': props<{ error: BackendError }>(),
   },

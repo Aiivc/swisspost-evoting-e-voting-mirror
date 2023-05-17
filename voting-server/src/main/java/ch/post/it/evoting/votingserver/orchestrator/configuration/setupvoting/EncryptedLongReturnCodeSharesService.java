@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -17,22 +18,45 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
+import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
+import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
 
 @Service
 public class EncryptedLongReturnCodeSharesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesService.class);
 
+	private final BroadcastCommandProducer broadcastCommandProducer;
 	private final ObjectMapper objectMapper;
 	private final EncLongCodeShareRepository encLongCodeShareRepository;
 
+
 	public EncryptedLongReturnCodeSharesService(
+			final BroadcastCommandProducer broadcastCommandProducer,
 			final ObjectMapper objectMapper,
 			final EncLongCodeShareRepository encLongCodeShareRepository) {
+		this.broadcastCommandProducer = broadcastCommandProducer;
 		this.objectMapper = objectMapper;
 		this.encLongCodeShareRepository = encLongCodeShareRepository;
+	}
+
+	void computeGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,final int chunkId,
+			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
+
+		final BroadcastCommand<SetupComponentVerificationDataPayload> broadcastCommand = new BroadcastCommand.Builder<SetupComponentVerificationDataPayload>()
+				.contextId(contextId)
+				.context(Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES)
+				.payload(setupComponentVerificationDataPayload)
+				.pattern(GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN)
+				.build();
+
+		broadcastCommandProducer.sendMessagesAndForget(broadcastCommand);
 	}
 
 	@Transactional

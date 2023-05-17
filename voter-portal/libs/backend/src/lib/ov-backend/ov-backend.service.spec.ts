@@ -77,19 +77,6 @@ describe('BackendService', () => {
         backendService.authenticateVoter({} as Voter, {} as BackendConfig),
       ).rejects.toBeInstanceOf(BackendError);
     });
-
-    it('should remove the "parent" properties from the ballot if there is one in the OvApi response', async () => {
-      const mockBallot = {
-        parent: 'should be removed',
-        otherProperty: 'should not be removed',
-      };
-
-      mockOvApi.authenticateVoter.mockReturnValueOnce({ ballot: mockBallot });
-      const response = await backendService.authenticateVoter({} as Voter, {} as BackendConfig);
-
-      const { parent, ...expectedBallot } = mockBallot;
-      expect(response).toEqual({ ballot: expectedBallot });
-    });
   });
 
   describe('translateBallot', () => {

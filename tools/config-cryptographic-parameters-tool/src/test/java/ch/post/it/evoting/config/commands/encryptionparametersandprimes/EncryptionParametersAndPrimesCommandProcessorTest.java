@@ -29,6 +29,7 @@ import ch.post.it.evoting.config.CommandParameter;
 import ch.post.it.evoting.config.Config;
 import ch.post.it.evoting.config.Parameters;
 import ch.post.it.evoting.config.integrationtests.keystore.TestKeyStoreInitializer;
+import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 
 @SpringJUnitConfig(classes = Application.class)
 @ContextConfiguration(classes = Config.class, loader = AnnotationConfigContextLoader.class, initializers = TestKeyStoreInitializer.class)
@@ -51,7 +52,7 @@ class EncryptionParametersAndPrimesCommandProcessorTest {
 
 		final Parameters parameters = mapToParameters(parametersMap);
 
-		processor.getConfigEncryptionParametersGenerator().setOmega(10);
+		processor.getConfigEncryptionParametersGenerator().setOmega(VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 		// when
 		processor.accept(parameters);

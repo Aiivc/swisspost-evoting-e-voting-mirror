@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.3.0.0</version>
+		<version>1.3.1.0-RC1</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>1.3.0.0</version>
+	<version>1.3.1.0-RC1</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -34,9 +34,9 @@
 		<bouncycastle.version>1.72</bouncycastle.version>
 		<build.version>${project.version}</build.version>
 		<byte-buddy.version>1.14.4</byte-buddy.version>
-		<crypto-primitives.version>1.3.0.0</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.3.0.0</crypto-primitives-domain.version>
-		<crypto-primitives-ts.version>1.3.0.0</crypto-primitives-ts.version>
+		<crypto-primitives.version>1.3.1.0-RC1</crypto-primitives.version>
+		<crypto-primitives-domain.version>1.3.1.0-RC1</crypto-primitives-domain.version>
+		<crypto-primitives-ts.version>1.3.1.0-RC1</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>
@@ -44,17 +44,15 @@
 		<commons-lang3.version>3.12.0</commons-lang3.version>
 		<commons-pool2.version>2.11.1</commons-pool2.version>
 		<download-maven-plugin.version>1.6.8</download-maven-plugin.version>
-		<e-voting-libraries.version>1.3.1.0</e-voting-libraries.version>
+		<e-voting-libraries.version>1.3.2.0-RC1</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
 		<flyway-core.version>9.16.3</flyway-core.version>
-		<gson.version>2.10.1</gson.version>
 		<guava.version>31.1-jre</guava.version>
 		<h2.version>2.1.214</h2.version>
 		<hamcrest.version>2.2</hamcrest.version>
 		<httpclient.version>4.5.14</httpclient.version>
 		<jackson.version>2.14.2</jackson.version>
 		<jakarta.validation-api.version>3.0.2</jakarta.validation-api.version>
-		<javaee-api.version>6.0-6</javaee-api.version>
 		<javassist.version>3.29.2-GA</javassist.version>
 		<javax.annotation.version>1.3.2</javax.annotation.version>
 		<javax.json.version>1.1.4</javax.json.version>
@@ -67,10 +65,8 @@
 		<jaxb-runtime.version>4.0.2</jaxb-runtime.version>
 		<jcommander.version>1.82</jcommander.version>
 		<jersey.version>2.38</jersey.version>
-		<jjwt.version>0.9.1</jjwt.version>
 		<jsonpath.version>2.8.0</jsonpath.version>
 		<jsoup.version>1.15.4</jsoup.version>
-		<junit.version>4.13.2</junit.version>
 		<junit-jupiter.version>5.9.2</junit-jupiter.version>
 		<junit-platform-suite.version>1.9.2</junit-platform-suite.version>
 		<assertj.version>3.24.2</assertj.version>
@@ -95,9 +91,9 @@
 		<retrofit.version>2.9.0</retrofit.version>
 		<slf4j.version>1.7.36</slf4j.version>
 		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
-		<spring-boot.version>2.7.8</spring-boot.version>
+		<spring-boot.version>2.7.11</spring-boot.version>
 		<spring-integration.version>6.0.2</spring-integration.version>
-		<spring.version>5.3.25</spring.version>
+		<spring.version>5.3.27</spring.version>
 		<system-stubs-jupiter.version>2.0.2</system-stubs-jupiter.version>
 		<swagger-annotations.version>1.6.10</swagger-annotations.version>
 		<testcontainers.version>1.18.0</testcontainers.version>
@@ -236,11 +232,6 @@
 				<artifactId>guava</artifactId>
 				<version>${guava.version}</version>
 			</dependency>
-			<dependency>
-				<groupId>com.google.code.gson</groupId>
-				<artifactId>gson</artifactId>
-				<version>${gson.version}</version>
-			</dependency>
 
 			<!-- com.fasterxml.jackson -->
 			<dependency>
@@ -326,12 +317,6 @@
 				<artifactId>assertj-core</artifactId>
 				<version>${assertj.version}</version>
 			</dependency>
-			<!-- Needed for now because junit-vintage works only for JUnit 4.12+ -->
-			<dependency>
-				<groupId>junit</groupId>
-				<artifactId>junit</artifactId>
-				<version>${junit.version}</version>
-			</dependency>
 			<dependency>
 				<groupId>org.mockito</groupId>
 				<artifactId>mockito-bom</artifactId>
@@ -350,11 +335,6 @@
 				<groupId>org.apache.commons</groupId>
 				<artifactId>commons-lang3</artifactId>
 				<version>${commons-lang3.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.openejb</groupId>
-				<artifactId>javaee-api</artifactId>
-				<version>${javaee-api.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.apache.logging.log4j</groupId>
@@ -484,6 +464,11 @@
 				<artifactId>spring-boot-starter-log4j2</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-actuator</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
 
 			<!-- Other com.* -->
 			<dependency>
@@ -579,11 +564,6 @@
 
 			<!-- Others -->
 			<dependency>
-				<groupId>io.jsonwebtoken</groupId>
-				<artifactId>jjwt</artifactId>
-				<version>${jjwt.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>io.swagger</groupId>
 				<artifactId>swagger-annotations</artifactId>
 				<version>${swagger-annotations.version}</version>
@@ -626,26 +606,14 @@
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>${maven-surefire-plugin.version}</version>
-					<executions>
-						<execution>
-							<id>security-level-testing-only-test</id>
-							<goals>
-								<goal>test</goal>
-							</goals>
-							<configuration>
-								<groups>security-level-testing-only</groups>
-								<environmentVariables>
-									<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
-								</environmentVariables>
-							</configuration>
-						</execution>
-					</executions>
 					<configuration>
-						<groups>!security-level-testing-only</groups>
 						<argLine>@{argLine} -Xmx256m -Dstorage.diskCache.bufferSize=7800</argLine>
 						<systemPropertyVariables>
 							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
 						</systemPropertyVariables>
+						<environmentVariables>
+							<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
+						</environmentVariables>
 					</configuration>
 				</plugin>
 				<plugin>
@@ -653,18 +621,6 @@
 					<artifactId>maven-failsafe-plugin</artifactId>
 					<version>${maven-failsafe-plugin.version}</version>
 					<executions>
-						<execution>
-							<id>security-level-testing-only-integration-test</id>
-							<goals>
-								<goal>integration-test</goal>
-							</goals>
-							<configuration>
-								<groups>security-level-testing-only</groups>
-								<environmentVariables>
-									<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
-								</environmentVariables>
-							</configuration>
-						</execution>
 						<execution>
 							<id>integration-test</id>
 							<goals>
@@ -674,10 +630,12 @@
 						</execution>
 					</executions>
 					<configuration>
-						<groups>!security-level-testing-only</groups>
 						<systemPropertyVariables>
 							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
 						</systemPropertyVariables>
+						<environmentVariables>
+							<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
+						</environmentVariables>
 					</configuration>
 				</plugin>
 				<plugin>
@@ -797,11 +755,11 @@
 			<properties>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk-17.0.5+8-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk-17.0.7+7-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.5%2B8/OpenJDK17U-jre_x64_windows_hotspot_17.0.5_8.zip
+					https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.7%2B7/OpenJDK17U-jre_x64_windows_hotspot_17.0.7_7.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>d25a2d44c1bd9c57d49c5e98de274cd40970ab057fe304b52eb459de4ee5d8a5</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>62e82c1afa7509424813e9cb22d8becfec4346d7505e6d2fc8770af4dcd5b9a0</openjdk-jre.win64.sha256>
 
 				<!-- docker registry for failsafe testContainers -->
 				<docker.registry/>

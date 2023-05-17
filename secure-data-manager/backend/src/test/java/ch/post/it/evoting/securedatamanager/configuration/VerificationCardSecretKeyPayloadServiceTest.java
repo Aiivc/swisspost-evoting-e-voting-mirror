@@ -31,13 +31,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKey;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKeyPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@SecurityLevelTestingOnly
 @DisplayName("A VerificationCardSecretKeyService")
 class VerificationCardSecretKeyPayloadServiceTest {
 

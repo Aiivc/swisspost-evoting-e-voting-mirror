@@ -7,7 +7,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import '@angular/localize/init';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { InputMaskModule } from '@ngneat/input-mask';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { IconComponent } from '@swiss-post/shared/icons';
 import { SHARED_FEATURE_KEY, VerifyActions } from '@swiss-post/shared/state';
@@ -25,8 +24,9 @@ import {
   ProcessCancellationService,
   ReplacePlaceholdersPipe,
 } from '@swiss-post/shared/ui';
-import { FAQSection, Ballot, Contest, ContestUserData } from '@swiss-post/types';
+import { Ballot, Contest, ContestUserData, FAQSection } from '@swiss-post/types';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { NgxMaskModule } from 'ngx-mask';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { VerifyContestContainerComponent } from '../verify-contest-container/verify-contest-container.component';
 import { VerifyComponent } from './verify.component';
@@ -59,9 +59,9 @@ describe('VerifyComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         ReactiveFormsModule,
-        InputMaskModule,
         RouterTestingModule,
-        TranslateTestingModule.withTranslations({})
+        TranslateTestingModule.withTranslations({}),
+        NgxMaskModule.forRoot(),
       ],
       declarations: [
         VerifyComponent,

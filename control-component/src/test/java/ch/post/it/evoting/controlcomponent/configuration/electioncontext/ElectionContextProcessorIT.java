@@ -51,9 +51,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
-@SecurityLevelTestingOnly
 @DisplayName("ElectionContextProcessor consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {

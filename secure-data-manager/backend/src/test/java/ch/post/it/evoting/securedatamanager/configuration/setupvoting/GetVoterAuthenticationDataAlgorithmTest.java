@@ -26,10 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
-@SecurityLevelTestingOnly
 @DisplayName("GetVoterAuthenticationDataAlgorithm")
 class GetVoterAuthenticationDataAlgorithmTest {
 

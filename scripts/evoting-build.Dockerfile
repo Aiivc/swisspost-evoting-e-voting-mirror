@@ -4,9 +4,9 @@ USER root
 
 RUN yum install glibc.i686 git bzip2 unzip -y
 
-ARG JAVA_URL=https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.5%2B8/OpenJDK17U-jdk_x64_linux_hotspot_17.0.5_8.tar.gz
+ARG JAVA_URL=https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.5%2B8/OpenJDK17U-jdk_x64_linux_hotspot_17.0.7_7.tar.gz
 ARG MAVEN_URL=https://archive.apache.org/dist/maven/maven-3/3.8.6/binaries/apache-maven-3.8.6-bin.tar.gz
-ARG NODE_URL=https://nodejs.org/dist/v14.17.5/node-v14.17.5-linux-x64.tar.xz
+ARG NODE_URL=https://nodejs.org/dist/v16.20.0/node-v16.20.0-linux-x64.tar.xz
 ARG CHROMIUM_URL=https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
 ARG YUM_DOCKER_URL=https://download.docker.com/linux/centos/docker-ce.repo
 ARG WINE_BINARIES_CENTOS7_URL=https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/package_files/35844850/download
@@ -14,7 +14,7 @@ ARG USE_DOCKER_HOST
 
 #JAVA
 RUN mkdir -p /opt/customtools/java && curl -ksSL -o jdk.tar.gz $JAVA_URL && tar xvzf jdk.tar.gz -C /opt/customtools/java && rm jdk.tar.gz
-ENV JAVA_HOME="/opt/customtools/java/jdk-17.0.5+8/"
+ENV JAVA_HOME="/opt/customtools/java/jdk-17.0.7+7/"
 
 #MAVEN
 RUN mkdir -p /opt/customtools/maven && curl -sSL -o maven.tar.gz $MAVEN_URL && tar xvzf maven.tar.gz -C /opt/customtools/maven && rm maven.tar.gz
@@ -22,7 +22,7 @@ ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.8.6/"
 
 #NODE
 RUN mkdir -p /opt/customtools/node && curl -sSL -o node.tar.xz $NODE_URL && tar -xf node.tar.xz -C /opt/customtools/node && rm node.tar.xz
-ENV NODE_HOME="/opt/customtools/node/node-v14.17.5-linux-x64/"
+ENV NODE_HOME="/opt/customtools/node/node-v16.20.0-linux-x64/"
 
 #CHROMIUM
 RUN curl -sSL -o google-chrome.rpm $CHROMIUM_URL && yum install google-chrome.rpm -y && rm google-chrome.rpm

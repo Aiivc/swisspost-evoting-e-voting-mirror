@@ -1,7 +1,7 @@
 # Building guide
 
 To easily build the e-voting system, we provide a Docker image available
-on [GitLab](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/container_registry/3223064). This is the recommended way to build the
+on [GitLab](https://gitlab.com/swisspost-evoting/e-voting/infrastructure/container_registry/3223064). This is the recommended way to build the
 e-voting system
 since it requires no installation nor configuration on the user machine, except having to install Docker.
 
@@ -17,20 +17,20 @@ since it requires no installation nor configuration on the user machine, except 
   
 - **Availability of a published compatible end-to-end**
 
-  Please check if the corresponding version of "evoting-e2e-dev" exists.
+  Please check if the corresponding version of "infrastructure" exists.
 
 ## Pull the Docker image
 
 Run the command
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:<VERSION>
+docker pull registry.gitlab.com/swisspost-evoting/e-voting/infrastructure/ev/evoting-build:<VERSION>
 ```
 
 For example, if you want to build e-voting 1.3.0.x, you need to run
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.3.0
+docker pull registry.gitlab.com/swisspost-evoting/e-voting/infrastructure/ev/evoting-build:1.3.0
 ```
 
 ## Run the Docker image in a container
@@ -38,13 +38,13 @@ docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/ev
 Run the command
 
 ```sh
-docker run -v <SHARED_VOLUME>:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:<VERSION>
+docker run -v <SHARED_VOLUME>:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/infrastructure/ev/evoting-build:<VERSION>
 ```
 
 For example, if you want to share `c:/tmp` and use the evoting-build Docker image 1.3.0 on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.3.0
+winpty docker run -v c:\\tmp:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/infrastructure/ev/evoting-build:1.3.0
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than the CMD console that ships with Windows. The MinTTY terminal emulator is not compatible with Windows console programs unless you prefix your commands with winpty.
@@ -77,5 +77,5 @@ In the shared volume of your machine (for example `c:/tmp`), there will be
 ## Remarks
 
 - For detailed instructions on how to use the e2e.sh script, please refer to
-  the [README.md](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/README.md) of the end-to-end repository.
+  the [README.md](https://gitlab.com/swisspost-evoting/e-voting/infrastructure/-/blob/master/README.md) of the end-to-end repository.
 - Our build is fully [reproducible](https://reproducible-builds.org/), allowing researchers to verify the path from source code to binaries.

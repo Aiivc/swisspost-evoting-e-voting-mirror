@@ -32,12 +32,10 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@SecurityLevelTestingOnly
 @DisplayName("A VoterInitialCodesPayloadService")
 class VoterInitialCodesPayloadServiceTest {
 	private static final Random random = RandomFactory.createRandom();

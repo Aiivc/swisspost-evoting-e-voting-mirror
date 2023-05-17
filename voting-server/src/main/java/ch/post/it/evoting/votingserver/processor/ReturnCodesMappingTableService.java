@@ -6,19 +6,15 @@ package ch.post.it.evoting.votingserver.processor;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
+import java.util.Optional;
 import java.util.SortedMap;
-import java.util.TreeMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 
@@ -27,15 +23,12 @@ public class ReturnCodesMappingTableService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesMappingTableService.class);
 
-	private final ObjectMapper objectMapper;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 
 	public ReturnCodesMappingTableService(
-			final ObjectMapper objectMapper,
 			final VerificationCardSetService verificationCardSetService,
 			final ReturnCodesMappingTableRepository returnCodesMappingTableRepository) {
-		this.objectMapper = objectMapper;
 		this.verificationCardSetService = verificationCardSetService;
 		this.returnCodesMappingTableRepository = returnCodesMappingTableRepository;
 	}
@@ -54,43 +47,23 @@ public class ReturnCodesMappingTableService {
 		final String verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
 
-		final byte[] serializedReturnCodesMappingTable;
-		try {
-			serializedReturnCodesMappingTable = objectMapper.writeValueAsBytes(
-					new TreeMap<>(setupComponentCMTablePayload.getReturnCodesMappingTable()));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to serialize return codes mapping table. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
-							verificationCardSetId), e);
-		}
-		final ReturnCodesMappingTableEntity returnCodesMappingTableEntity = new ReturnCodesMappingTableEntity(verificationCardSetEntity,
-				serializedReturnCodesMappingTable);
+		final SortedMap<String, String> returnCodesMappingTable = setupComponentCMTablePayload.getReturnCodesMappingTable();
 
-		returnCodesMappingTableRepository.save(returnCodesMappingTableEntity);
+		final List<ReturnCodesMappingTableEntryEntity> returnCodesMappingTableEntryEntities = returnCodesMappingTable.entrySet().stream()
+				.map(entry -> new ReturnCodesMappingTableEntryEntity(verificationCardSetEntity, entry.getKey(), entry.getValue()))
+				.toList();
+
+		returnCodesMappingTableRepository.saveAll(returnCodesMappingTableEntryEntities);
 		LOGGER.info("Return codes mapping table successfully saved. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 	}
 
 	@Transactional
-	public SortedMap<String, String> getReturnCodesMappingTable(final String verificationCardSetId) {
+	public Optional<String> getEncryptedShortReturnCode(final String verificationCardSetId, final String hashLongReturnCode) {
 		validateUUID(verificationCardSetId);
+		checkNotNull(hashLongReturnCode);
 
-		final byte[] returnCodesMappingTableBytes = returnCodesMappingTableRepository.findById(verificationCardSetId)
-				.orElseThrow(() -> new IllegalStateException(
-						String.format("Return codes mapping table not found. [verificationCardSetId: %s]", verificationCardSetId)))
-				.getReturnCodesMappingTable();
-
-		final SortedMap<String, String> returnCodesMappingTable;
-		try {
-			returnCodesMappingTable = objectMapper.readValue(returnCodesMappingTableBytes, new TypeReference<>() {
-			});
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize return codes mapping table. [verificationCardSetId: %s]", verificationCardSetId), e);
-		}
-
-		LOGGER.info("Successfully retrieved return codes mapping table. [verificationCardSetId: {}]", verificationCardSetId);
-		return returnCodesMappingTable;
+		return returnCodesMappingTableRepository.findByHashedLongReturnCode(verificationCardSetId, hashLongReturnCode);
 	}
 
 }

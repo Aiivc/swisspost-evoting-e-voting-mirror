@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.common;
 
+import java.math.BigInteger;
+
 /**
  * Class for holding constants used in the rest web services.
  */
@@ -28,13 +30,19 @@ public final class Constants {
 
 	public static final String VERIFICATION_CARD_ID = "verificationCardId";
 
-	public static final String PARTIAL_VERIFICATION_CARD_ID = "partialVerificationCardId";
+	public static final String PARTIAL_VOTING_CARD_ID = "partialVotingCardId";
 
 	public static final String PARAMETER_VALUE_CHUNK_ID = "chunkId";
 
 	public static final String PARAMETER_VALUE_CHUNK_COUNT = "chunkCount";
 
 	public static final String VOTING_CARD_ID = "votingCardId";
+
+	public static final int MAX_AUTHENTICATION_ATTEMPTS = 5;
+
+	public static final int MAX_CONFIRMATION_ATTEMPTS = 5;
+
+	public static final BigInteger TWO_POW_256 = BigInteger.ONE.shiftLeft(256);
 
 	// Avoid instantiation.
 	private Constants() {

@@ -48,9 +48,6 @@ class ReturnCodesMappingTableControllerTest {
 	@Mock
 	private ReturnCodesMappingTableService returnCodesMappingTableService;
 
-	@Mock
-	private ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
-
 	@BeforeAll
 	static void setUpAll() throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();

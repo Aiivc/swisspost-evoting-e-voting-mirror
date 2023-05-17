@@ -33,13 +33,9 @@ public class EncryptedLongReturnCodeSharesController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesController.class);
 
-	private final BroadcastCommandProducer broadcastCommandProducer;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
-	public EncryptedLongReturnCodeSharesController(
-			final BroadcastCommandProducer broadcastCommandProducer,
-			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
-		this.broadcastCommandProducer = broadcastCommandProducer;
+	public EncryptedLongReturnCodeSharesController(final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 	}
 
@@ -60,16 +56,8 @@ public class EncryptedLongReturnCodeSharesController {
 		LOGGER.debug("Received request to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 				electionEventId, verificationCardSetId, chunkId);
 
-		final String contextId = String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
-
-		final BroadcastCommand<SetupComponentVerificationDataPayload> broadcastCommand = new BroadcastCommand.Builder<SetupComponentVerificationDataPayload>()
-				.contextId(contextId)
-				.context(Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES)
-				.payload(setupComponentVerificationDataPayload)
-				.pattern(GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN)
-				.build();
-
-		broadcastCommandProducer.sendMessagesAndForget(broadcastCommand);
+		encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
+				setupComponentVerificationDataPayload);
 
 		LOGGER.info("Broadcasted requests to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 				electionEventId, verificationCardSetId, chunkId);

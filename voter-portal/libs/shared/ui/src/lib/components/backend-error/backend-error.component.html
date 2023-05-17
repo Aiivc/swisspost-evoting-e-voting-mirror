@@ -1,0 +1,13 @@
+<!--
+  (c) Copyright 2023 Swiss Post Ltd.
+-->
+<div
+    *ngIf="(loading$ | async) !== true && error"
+    [id]="alertId"
+    class="alert alert-danger"
+    role="alert"
+>
+  <p *swpParagraphs="getErrorMessageKey(error); paragraphKey as errorParagraph">
+    {{ errorParagraph | translate: { retries: error.numberOfRemainingAttempts } | replacePlaceholders }}
+  </p>
+</div>

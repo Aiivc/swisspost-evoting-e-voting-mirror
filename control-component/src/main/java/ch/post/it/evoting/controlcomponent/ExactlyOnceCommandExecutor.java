@@ -89,7 +89,7 @@ public class ExactlyOnceCommandExecutor {
 			try {
 				result = task.call();
 			} catch (Exception e) {
-				throw new IllegalStateException("Failed to obtain response payload", e);
+				throw new IllegalStateException("Failed to execute exactly once command", e);
 			}
 
 			commandService.save(commandId, requestContent, requestDateTime, result, LocalDateTime.now());

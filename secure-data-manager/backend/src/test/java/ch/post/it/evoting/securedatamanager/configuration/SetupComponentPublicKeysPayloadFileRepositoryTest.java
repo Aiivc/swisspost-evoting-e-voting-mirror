@@ -44,11 +44,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@SecurityLevelTestingOnly
 @DisplayName("SetupComponentPublicKeysPayloadFileRepository")
 class SetupComponentPublicKeysPayloadFileRepositoryTest {
 

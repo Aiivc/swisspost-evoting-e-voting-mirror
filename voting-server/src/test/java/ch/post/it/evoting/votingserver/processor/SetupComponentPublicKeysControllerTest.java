@@ -30,9 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
-@SecurityLevelTestingOnly
 @DisplayName("ElectionEventContextController")
 @ExtendWith(MockitoExtension.class)
 class SetupComponentPublicKeysControllerTest {

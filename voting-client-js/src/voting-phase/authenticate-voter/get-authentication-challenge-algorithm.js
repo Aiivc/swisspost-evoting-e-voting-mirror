@@ -15,11 +15,13 @@ const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_bi
 const {ImmutableUint8Array} = require("crypto-primitives-ts/lib/cjs/immutable_uint8Array");
 const {checkArgument, checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
 const {stringToByteArray, integerToByteArray} = require("crypto-primitives-ts/lib/cjs/conversions");
+const {RandomService} = require("crypto-primitives-ts/lib/cjs/math/random_service");
 
 module.exports = (function () {
 	'use strict';
 
 	const AUTHENTICATION_STEPS = ['authenticateVoter', 'sendVote', 'confirmVote'];
+	const TWO_POW_256 = ImmutableBigInteger.fromString("115792089237316195423570985008687907853269984665640564039457584007913129639936");
 
 	/**
 	 * @typedef {object} AuthenticationChallengeContext
@@ -54,9 +56,10 @@ module.exports = (function () {
 
 		const credentialID_id = await deriveCredentialId(ee, SVK_id);
 		const hAuth_id = await deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id);
+		const nonce = new RandomService().genRandomInteger(TWO_POW_256);
 		const TS = getTimeStamp();
 		const T = Math.floor(TS / 30);
-		const salt_id = cutToBitLength(hashService.recursiveHash(ee, credentialID_id, "dAuth", authStep), 128);
+		const salt_id = cutToBitLength(hashService.recursiveHash(ee, credentialID_id, "dAuth", authStep, nonce), 128);
 		const bhhAuth_id = await argon2Service.getArgon2id(ImmutableUint8Array.from([...stringToByteArray(hAuth_id).value(), ...integerToByteArray(ImmutableBigInteger.fromNumber(T)).value()]), salt_id);
 		const hhAuth_id = base64Service.base64Encode(bhhAuth_id.value());
 
@@ -67,7 +70,8 @@ module.exports = (function () {
 		 */
 		return {
 			derivedVoterIdentifier: credentialID_id,
-			derivedAuthenticationChallenge: hhAuth_id
+			derivedAuthenticationChallenge: hhAuth_id,
+			authenticationNonce: nonce.toString(10)
 		}
 	}
 

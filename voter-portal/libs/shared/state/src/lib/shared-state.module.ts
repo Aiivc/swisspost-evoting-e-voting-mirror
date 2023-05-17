@@ -6,6 +6,7 @@ import { NgModule } from '@angular/core';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { BackendModule } from '@swiss-post/backend';
+import { NavigationEffects } from './effects/navigation.effects';
 import { SharedStateEffects } from './effects/shared-state.effects';
 import * as fromSharedState from './reducer/shared-state.reducer';
 
@@ -16,7 +17,7 @@ import * as fromSharedState from './reducer/shared-state.reducer';
       fromSharedState.SHARED_FEATURE_KEY,
       fromSharedState.reducer,
     ),
-    EffectsModule.forFeature([ SharedStateEffects ]),
+    EffectsModule.forFeature([ SharedStateEffects, NavigationEffects ]),
     BackendModule,
   ],
 })

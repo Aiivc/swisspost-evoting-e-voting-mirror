@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -60,22 +61,34 @@ public class MixDecryptOnlineService {
 	 *
 	 * @param electionEventId the election event id of the ballot box.
 	 * @param ballotBoxId     the id of the ballot box to mix.
+	 * @return {@code true} if the mixing was started and {@code false} if it hasn't because the ballot box was not yet closed.
 	 * @throws UncheckedIOException if the communication with the orchestrator fails.
 	 */
-	public void startOnlineMixing(final String electionEventId, final String ballotBoxId) {
+	public boolean startOnlineMixing(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
+		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
+		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
+
+		if (!isTestBallotBox && LocalDateTime.now().isBefore(ballotBoxFinishDate)) {
+			LOGGER.error("The ballot box is not yet closed and cannot be mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
+					ballotBoxId);
+			return false;
+		}
+
 		RemoteService.call(messageBrokerOrchestratorClient.createMixDecryptOnline(electionEventId, ballotBoxId))
 				.networkErrorMessage(COMMUNICATION_FAILURE_MESSAGE)
-				.unsuccessfulResponseErrorMessage("Failed to start online mixing. [electionEventId:{}, ballotBoxId:{}]", electionEventId, ballotBoxId)
+				.unsuccessfulResponseErrorMessage("Failed to start online mixing. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
+						ballotBoxId)
 				.execute();
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.MIXING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}, status: {}", ballotBoxId, BallotBoxStatus.MIXING);
 
+		return true;
 	}
 
 	/**

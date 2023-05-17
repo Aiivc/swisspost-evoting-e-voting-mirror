@@ -30,9 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicK
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
-@SecurityLevelTestingOnly
 @DisplayName("SetupComponentPublicKeysServiceTest")
 class SetupComponentPublicKeysServiceTest {
 

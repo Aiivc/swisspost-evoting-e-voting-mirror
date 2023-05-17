@@ -47,14 +47,10 @@ export class OvBackendService implements BackendService {
         voter.startVotingKey,
         voter.extendedFactor,
         config.electionEventId,
+        `${config.lang}-CH`,
       );
     } catch (error) {
       throw new BackendError(error);
-    }
-
-    if ('ballot' in authenticateVoterResponse) {
-      // this object has cyclic properties (parent), so it can not be 'serialized'.
-      this.removeAllPropertiesNamedParent(authenticateVoterResponse.ballot);
     }
 
     return authenticateVoterResponse;
@@ -97,15 +93,5 @@ export class OvBackendService implements BackendService {
 
   private initializeOvApi(): void {
     window.ovApi = OvApi();
-  }
-
-  private removeAllPropertiesNamedParent(object: object) {
-    if (object && typeof object === 'object') {
-      delete object['parent' as keyof typeof object];
-
-      Object.keys(object).forEach((key) => {
-        this.removeAllPropertiesNamedParent(object[key as keyof typeof object]);
-      });
-    }
   }
 }

@@ -24,9 +24,9 @@ check_version() {
 
 echo "Checking tools and versions. Please wait..."
 
-check_version "$(java -version 2>&1)" 'version "17.0.5' 2 'java version'
+check_version "$(java -version 2>&1)" 'version "17.0.7' 2 'java version'
 check_version "$(mvn -v)" 'Apache Maven 3.8.6' 3 'maven version'
-check_version "$(node -v)" 'v14.17.5' 3 'node version'
+check_version "$(node -v)" 'v16.20.0' 3 'node version'
 check_version "$(npm -v)" '6.14.14' 3 'npm version'
 check_version "$(grunt -v)" 'v1.3.2' 3 'grunt version'
 check_version "$(gulp -v)" 'CLI version: 2.3.0' 3 'gulp version'

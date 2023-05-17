@@ -4,12 +4,14 @@
 @use "sass:map";
 @import "bootstrap/scss/functions";
 
+$prefix: 'ev-';
+
 // Color system variables
 $blue: #256188;
 $green: #3d614c;
 $accent: #ffcc00;
 $custom-colors: (
-    "accent": $accent,
+        "accent": $accent,
 );
 
 @import "bootstrap/scss/variables";
@@ -71,15 +73,24 @@ $accordion-button-focus-border-color: $input-focus-border-color;
 
 $form-check-margin-bottom: map.get($spacers, 1);
 
+// Modals
+$modal-header-border-color: transparent;
+$modal-footer-border-color: transparent;
+
+// Spinners
+$spinner-border-width: 0.75em;
+$spinner-border-width-sm: 0.125em;
+$spinner-animation-speed: 1.5s;
+
 @import "bootstrap/scss/maps";
 @import "bootstrap/scss/mixins";
 @import "bootstrap/scss/utilities";
 
 $custom-utilities: (
-    "bg-opacity": (
-        css-var: true,
-        class: bg-opacity,
-        values: (
+        "bg-opacity": (
+                css-var: true,
+                class: bg-opacity,
+                values: (
             5: .05,
             10: .1,
             25: .25,

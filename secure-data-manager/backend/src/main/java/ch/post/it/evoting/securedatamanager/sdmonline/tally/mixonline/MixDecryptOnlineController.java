@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -63,10 +64,13 @@ public class MixDecryptOnlineController {
 
 		LOGGER.info("Received request to mix. [ballotBoxId: {}].", ballotBoxId);
 
-		mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId);
-		LOGGER.info("Started mixing ballot box. [ballotBoxId: {}]", ballotBoxId);
-
-		return ResponseEntity.ok().build();
+		if (mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId)) {
+			LOGGER.info("Started mixing ballot box. [ballotBoxId: {}]", ballotBoxId);
+			return ResponseEntity.ok().build();
+		} else {
+			LOGGER.error("Mixing of ballot box not started. [ballotBoxId: {}]", ballotBoxId);
+			return ResponseEntity.status(HttpStatus.CONFLICT).build();
+		}
 	}
 
 	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/updateStatus", produces = "application/json")

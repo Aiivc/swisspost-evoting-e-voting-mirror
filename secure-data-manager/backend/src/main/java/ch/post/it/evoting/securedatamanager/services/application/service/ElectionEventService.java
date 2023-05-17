@@ -64,9 +64,7 @@ public class ElectionEventService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
-
-	@Value("${voting.portal.enabled}")
-	private boolean isVotingPortalEnabled;
+	private final boolean isVotingPortalEnabled;
 
 	public ElectionEventService(
 			final ObjectMapper mapper,
@@ -78,7 +76,9 @@ public class ElectionEventService {
 			final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
-			final ControlComponentPublicKeysService controlComponentPublicKeysService) {
+			final ControlComponentPublicKeysService controlComponentPublicKeysService,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.mapper = mapper;
 		this.pathResolver = pathResolver;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
@@ -89,6 +89,7 @@ public class ElectionEventService {
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**

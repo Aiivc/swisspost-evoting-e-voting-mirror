@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,7 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
@@ -53,7 +53,6 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
 
-@SecurityLevelTestingOnly
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Use MixDecryptOnlineService to ")
 class MixDecryptOnlineServiceTest extends TestGroupSetup {
@@ -101,6 +100,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("startOnlineMixing response is unsuccessful")
 		void startOnlineMixingTest_response_unsuccessful() throws IOException {
+			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTime.now().minusDays(1));
 
 			final Call<Void> callMock = (Call<Void>) Mockito.mock(Call.class);
 			when(callMock.execute()).thenReturn(Response.error(500, ResponseBody.create("", MediaType.parse("application/json"))));
@@ -116,6 +116,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("happyPath")
 		void startOnlineMixingTest_happyPath() throws IOException {
+			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTime.now().minusDays(1));
 
 			final Call<Void> callMock = (Call<Void>) Mockito.mock(Call.class);
 			when(callMock.execute()).thenReturn(Response.success(null));

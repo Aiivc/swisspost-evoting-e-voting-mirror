@@ -22,7 +22,8 @@ angular
         selectedBoard: adminBoard,
         selectedBoardMembers: adminBoard.boardMembers,
         membersPasswordsThreshold: adminBoard.minimumThreshold,
-        membersPasswordsValidationUrl: validationUrl
+        membersPasswordsValidationUrl: validationUrl,
+        boardType: 'administration'
       };
 
       $mdDialog.show({

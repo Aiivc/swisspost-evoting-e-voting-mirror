@@ -58,8 +58,5 @@ public class EncryptedLongReturnCodeSharesConsumer {
 				nodeId);
 
 		encryptedLongReturnCodeSharesService.saveControlComponentCodeSharesPayload(controlComponentCodeSharesPayload);
-
-		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES, nodeId);
-
 	}
 }

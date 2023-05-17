@@ -31,3 +31,8 @@
     }
   }
 }
+
+.was-validated textarea.form-control:invalid,
+textarea.form-control.is-invalid {
+  background-position-y: center;
+}

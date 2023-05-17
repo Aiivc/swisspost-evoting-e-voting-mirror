@@ -1,19 +1,19 @@
 {
 	"result": [
 		{
-			"id": "54E6AFC8B8FEFDD262ABD3A73905A307",
+			"id": "C489792E57DD7895790F34A0860B3060",
 			"defaultTitle": "CH_Testurne1",
 			"defaultDescription": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 			"alias": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 			"status": "DECRYPTED",
 			"electionEvent": {
-				"id": "48866EA22534078F988AA1AAA1ECB8B6"
+				"id": "2D446D729DB3815AECD3649ACA2B101F"
 			},
 			"ballot": {
-				"id": "BB98F539CDBF3D8D7B594F6459A64824"
+				"id": "50BC7B08C783F89FADC33271E6F73CEA"
 			},
 			"electoralBoard": {
-				"id": "D38A6DABB50E3F24135A203301C0EE2F"
+				"id": "11580EF824CC7FCC2DDA419682521CE9"
 			},
 			"dateFrom": "2022-12-14T07:00:00+01:00",
 			"dateTo": "2023-12-14T23:00:00+01:00",
@@ -24,19 +24,19 @@
 			"ballotAlias": "ballot_1"
 		},
 		{
-			"id": "30B90FAB625F989432F339B679F30825",
+			"id": "89EC0CDD6B55F644375EC6D47E92BA9D",
 			"defaultTitle": "CH_Testurne2",
 			"defaultDescription": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 			"alias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 			"status": "DECRYPTED",
 			"electionEvent": {
-				"id": "48866EA22534078F988AA1AAA1ECB8B6"
+				"id": "2D446D729DB3815AECD3649ACA2B101F"
 			},
 			"ballot": {
-				"id": "4735B22F212F14FEAC05DA232CADD5D9"
+				"id": "7AF3CECB9C0D305C58EC7EED913E8B48"
 			},
 			"electoralBoard": {
-				"id": "D38A6DABB50E3F24135A203301C0EE2F"
+				"id": "11580EF824CC7FCC2DDA419682521CE9"
 			},
 			"dateFrom": "2022-12-14T07:00:00+01:00",
 			"dateTo": "2023-12-14T23:00:00+01:00",
@@ -47,19 +47,19 @@
 			"ballotAlias": "ballot_2"
 		},
 		{
-			"id": "09960E7D2C435AAD0834A53BE2B51728",
+			"id": "CFFDFE772AED7E89DC85FB102F679482",
 			"defaultTitle": "CH_Testurne3",
 			"defaultDescription": "7228df42-9812-3434-a123-7af149a88672",
 			"alias": "7228df42-9812-3434-a123-7af149a88672",
 			"status": "DECRYPTED",
 			"electionEvent": {
-				"id": "48866EA22534078F988AA1AAA1ECB8B6"
+				"id": "2D446D729DB3815AECD3649ACA2B101F"
 			},
 			"ballot": {
-				"id": "5304FBD2287E014B4AA4791D72828952"
+				"id": "3ED469C96DB7535888132064A0D5260C"
 			},
 			"electoralBoard": {
-				"id": "D38A6DABB50E3F24135A203301C0EE2F"
+				"id": "11580EF824CC7FCC2DDA419682521CE9"
 			},
 			"dateFrom": "2022-12-14T07:00:00+01:00",
 			"dateTo": "2023-12-14T23:00:00+01:00",
@@ -70,19 +70,19 @@
 			"ballotAlias": "ballot_3"
 		},
 		{
-			"id": "7D8E3FB1F83E8D5D50247FE65D17BF13",
+			"id": "26D16E59E3A6D32145054613FFABE101",
 			"defaultTitle": "CH_Testurne4",
 			"defaultDescription": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 			"alias": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 			"status": "DECRYPTED",
 			"electionEvent": {
-				"id": "48866EA22534078F988AA1AAA1ECB8B6"
+				"id": "2D446D729DB3815AECD3649ACA2B101F"
 			},
 			"ballot": {
-				"id": "D511C2A9C102895ED22AC2B6AB6DC341"
+				"id": "CEDE4B2802D7FB23084795EB060AFA3E"
 			},
 			"electoralBoard": {
-				"id": "D38A6DABB50E3F24135A203301C0EE2F"
+				"id": "11580EF824CC7FCC2DDA419682521CE9"
 			},
 			"dateFrom": "2022-12-14T07:00:00+01:00",
 			"dateTo": "2023-12-14T23:00:00+01:00",

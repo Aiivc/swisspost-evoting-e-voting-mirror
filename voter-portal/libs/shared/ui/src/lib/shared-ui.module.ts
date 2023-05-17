@@ -8,18 +8,19 @@ import { NgbAccordionModule, NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
 import { SharedConfigurationModule } from '@swiss-post/shared/configuration';
 import { SharedIconsModule } from '@swiss-post/shared/icons';
-import { AccordionAccessibilityDirective } from './accordion/accordion-accessibility.directive';
-import { ContestAccordionComponent } from './accordion/contest-accordion/contest-accordion.component';
-import { BackendErrorComponent } from './backend-error/backend-error.component';
-import { ClearableInputComponent } from './clearable-input/clearable-input.component';
-import { ConditionallyDescribedByDirective } from './conditionally-described-by.directive';
-import { ConfirmationModalComponent } from './confirmation/confirmation-modal/confirmation-modal.component';
-import { FAQModalComponent } from './faq/faq-modal/faq-modal.component';
-import { MarkdownPipe } from './markdown/markdown.pipe';
-import { MultilineInputDirective } from './multiline-input/multiline-input.directive';
-import { MultilineMaskDirective } from './multiline-input/multiline-mask.directive';
-import { ParagraphsDirective } from './paragraphs/paragraphs.directive';
-import { ReplacePlaceholdersPipe } from './placeholder/replace-placeholders.pipe';
+import { BackendErrorComponent } from './components/backend-error/backend-error.component';
+import { ClearableInputComponent } from './components/clearable-input/clearable-input.component';
+import { ConfirmationModalComponent } from './components/confirmation-modal/confirmation-modal.component';
+import { ContestAccordionComponent } from './components/contest-accordion/contest-accordion.component';
+import { FAQModalComponent } from './components/faq-modal/faq-modal.component';
+import {
+  AccordionAccessibilityDirective,
+} from './directives/accordion-accessibility/accordion-accessibility.directive';
+import { ConditionallyDescribedByDirective } from './directives/conditionally-described-by.directive';
+import { MultilineInputDirective } from './directives/multiline-input.directive';
+import { ParagraphsDirective } from './directives/paragraphs.directive';
+import { MarkdownPipe } from './pipes/markdown/markdown.pipe';
+import { ReplacePlaceholdersPipe } from './pipes/replace-placeholders.pipe';
 
 @NgModule({
   imports: [
@@ -42,7 +43,6 @@ import { ReplacePlaceholdersPipe } from './placeholder/replace-placeholders.pipe
     AccordionAccessibilityDirective,
     ConditionallyDescribedByDirective,
     MultilineInputDirective,
-    MultilineMaskDirective,
     ReplacePlaceholdersPipe,
   ],
   exports: [
@@ -56,7 +56,6 @@ import { ReplacePlaceholdersPipe } from './placeholder/replace-placeholders.pipe
     AccordionAccessibilityDirective,
     ConditionallyDescribedByDirective,
     MultilineInputDirective,
-    MultilineMaskDirective,
     ReplacePlaceholdersPipe,
   ],
 })

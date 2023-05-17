@@ -205,7 +205,7 @@ public class ImportExportOrientDbService {
 					repository.delete(id);
 					repository.save(entity.toString());
 				} else {
-					LOGGER.warn("Entity {} can't be updated", id);
+					LOGGER.debug("Entity can't be updated. [id: {}, class: {}]", id, enumClazz.getName());
 				}
 			} catch (final IllegalArgumentException e) {
 				LOGGER.error("Not supported entity status found. You might need a new version of this tool that supports such type.", e);

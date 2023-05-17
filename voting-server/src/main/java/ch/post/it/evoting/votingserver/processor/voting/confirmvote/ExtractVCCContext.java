@@ -15,7 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 public record ExtractVCCContext(GqGroup encryptionGroup, String electionEventId) {
 	/**
 	 * @throws NullPointerException      if any of the fields is null.
-	 * @throws FailedValidationException if the {@code electionEventId} do not comply the UUID format.
+	 * @throws FailedValidationException if {@code electionEventId} is an invalid UUID.
 	 */
 	public ExtractVCCContext {
 		checkNotNull(encryptionGroup);

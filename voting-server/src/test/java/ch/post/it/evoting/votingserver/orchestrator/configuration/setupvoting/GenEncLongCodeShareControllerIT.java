@@ -17,6 +17,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -57,7 +58,7 @@ class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 
 	@Test
 	@DisplayName("Simulate GenEncLongCodeShare Compute Request ")
-	void firstTimeCommand() throws IOException {
+	void firstTimeCommand() throws IOException, InterruptedException, TimeoutException {
 
 		final Context context = Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES;
 
@@ -88,9 +89,9 @@ class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 			webClientCountDownLatch.countDown();
 		});
 
-		final String contextId = String.join("-", electionEventId, verificationCardSetId, chunkId);
-
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
+		if (!webClientCountDownLatch.await(30, SECONDS)) {
+			throw new TimeoutException("Timed out waiting for request to be sent. ");
+		}
 
 		List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = NODE_IDS.stream()
 				.map(nodeId -> {

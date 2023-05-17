@@ -34,14 +34,12 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFac
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 
 /**
  * Tests of GenVerDatAlgorithm.
  */
-@SecurityLevelTestingOnly
 @DisplayName("GenVerDatAlgorithm")
 @ExtendWith(MockitoExtension.class)
 class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {

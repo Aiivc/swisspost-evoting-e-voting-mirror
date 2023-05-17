@@ -11,7 +11,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.TreeMap;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -26,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.votingserver.processor.BallotDataService;
+import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 
 /**
  * Implements the ExtractCRC algorithm.
@@ -51,10 +52,10 @@ public class ExtractCRCAlgorithm {
 			final KeyDerivation keyDerivation,
 			final BallotDataService ballotDataService) {
 		this.hash = hash;
-		this.ballotDataService = ballotDataService;
+		this.base64 = base64;
 		this.symmetric = symmetric;
 		this.keyDerivation = keyDerivation;
-		this.base64 = base64;
+		this.ballotDataService = ballotDataService;
 	}
 
 	/**
@@ -75,12 +76,12 @@ public class ExtractCRCAlgorithm {
 		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Variables.
-		final int psi = input.getLongChoiceReturnCodeShares().get(0).size();
+		final int psi = input.longChoiceReturnCodeShares().get(0).size();
 		final GqGroup gqGroup = context.encryptionGroup();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
 		final String ee = context.electionEventId();
-		final String vc_id = input.getVerificationCardId();
-		final TreeMap<String, String> CMtable = new TreeMap<>(input.getReturnCodesMappingTable());
+		final String vc_id = input.verificationCardId();
+		final ReturnCodesMappingTable CMtable = input.returnCodesMappingTable();
 
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(context));
 
@@ -90,7 +91,7 @@ public class ExtractCRCAlgorithm {
 		for (int i = 0; i < psi; i++) {
 
 			final int final_i = i;
-			final GqElement pC_id_i = input.getLongChoiceReturnCodeShares().stream().map(lCC_j_id -> lCC_j_id.get(final_i))
+			final GqElement pC_id_i = input.longChoiceReturnCodeShares().stream().map(lCC_j_id -> lCC_j_id.get(final_i))
 					.reduce(identity, GqElement::multiply);
 
 			final byte[] lCC_id_i = hash.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee),
@@ -98,14 +99,15 @@ public class ExtractCRCAlgorithm {
 
 			final String key = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lCC_id_i)));
 
-			if (!CMtable.containsKey(key)) {
+			final Optional<String> encryptedShortChoiceReturnCode = CMtable.get(key);
+			if (encryptedShortChoiceReturnCode.isEmpty()) {
 				throw new IllegalStateException(
 						String.format(
 								"Encrypted short Choice Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s, index: %s]",
-								context.electionEventId(), input.getVerificationCardId(), i));
+								ee, vc_id, i));
 
 			} else {
-				final String ctCC_id_i_encoded = CMtable.get(key);
+				final String ctCC_id_i_encoded = encryptedShortChoiceReturnCode.get();
 
 				final byte[] ctCC_id_i_combined = base64.base64Decode(ctCC_id_i_encoded);
 

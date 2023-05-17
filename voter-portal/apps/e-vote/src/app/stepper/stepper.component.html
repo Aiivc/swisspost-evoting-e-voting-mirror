@@ -16,7 +16,10 @@
           [attr.tabindex]="step === currentStep ? -1 : undefined"
           class="stepper-item"
       >
-        <span>{{ step | translate }}</span>
+        <span>
+          <span class="visually-hidden">{{ 'stepper.stepindex' | translate: { index: i + 1 } }}</span>
+          {{ step | translate }}
+        </span>
 
         <ng-container *ngIf="currentStepIndex && i < currentStepIndex; else stepIndex">
           <span class="visually-hidden">&nbsp;{{ 'stepper.completed' | translate }}</span>

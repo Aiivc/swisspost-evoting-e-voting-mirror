@@ -2,8 +2,8 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-const {setLocale} = require('./model/ballot-parser');
 const {sendVotePhase} = require('./voting-phase/send-vote/send-vote');
+const {translateBallot} = require('./model/ballot-parser');
 const {confirmVotePhase} = require('./voting-phase/confirm-vote/confirm-vote');
 const {authenticateVoterPhase} = require('./voting-phase/authenticate-voter/authenticate-voter');
 
@@ -19,10 +19,11 @@ window.OvApi = function () {
      * @param {string} startVotingKey, the start voting key of a voter.
      * @param {string} extendedAuthenticationFactor, the extended authentication factor, such as a year of birth OR date of birth.
      * @param {string} electionEventId, the related election event identifier.
+     * @param {string} lang, the supported language code.
      * @returns {Promise<AuthenticateVoterResponse>} the authenticateVoter response.
      */
-    authenticateVoter: function (startVotingKey, extendedAuthenticationFactor, electionEventId) {
-      return authenticateVoterPhase(startVotingKey, extendedAuthenticationFactor, electionEventId)
+    authenticateVoter: function (startVotingKey, extendedAuthenticationFactor, electionEventId, lang) {
+      return authenticateVoterPhase(startVotingKey, extendedAuthenticationFactor, electionEventId, lang)
         .then(authenticateVoterResponse => Promise.resolve(authenticateVoterResponse))
         .catch(authenticateVoterResponseError => Promise.reject(authenticateVoterResponseError.errorResponse));
     },
@@ -53,13 +54,13 @@ window.OvApi = function () {
     },
 
     /**
-     * Selects the i18n texts associated to the locale on the supplied ballot
-     * @param {Ballot} ballot The ballot object
-     * @param {string} lang The supported language code.
+     * Selects the i18n texts associated to the locale on the supplied ballot.
+     * @param {Ballot} ballot, the ballot object
+     * @param {string} lang, the supported language code.
      * @returns {void}
      */
     translateBallot: function (ballot, lang) {
-      setLocale(ballot, lang);
+      translateBallot(ballot, lang);
     },
   };
 };

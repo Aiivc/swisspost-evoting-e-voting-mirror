@@ -15,13 +15,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 public record ExtractCRCContext(GqGroup encryptionGroup, String electionEventId, String ballotId) {
 	/**
 	 * @throws NullPointerException      if any of the fields is null.
-	 * @throws FailedValidationException if the {@code tenantId}, {@code electionEventId} and {@code ballotId} do not comply the UUID format.
+	 * @throws FailedValidationException if any id is invalid.
 	 */
 	public ExtractCRCContext {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
-
 	}
 
 	public static class Builder {
@@ -31,22 +30,24 @@ public record ExtractCRCContext(GqGroup encryptionGroup, String electionEventId,
 		private String ballotId;
 
 		public Builder setEncryptionGroup(final GqGroup encryptionGroup) {
-			this.encryptionGroup = encryptionGroup;
+			this.encryptionGroup = checkNotNull(encryptionGroup);
 			return this;
 		}
 
 		public Builder setElectionEventId(final String electionEventId) {
-			this.electionEventId = electionEventId;
+			this.electionEventId = validateUUID(electionEventId);
 			return this;
 		}
 
 		public Builder setBallotId(final String ballotId) {
-			this.ballotId = ballotId;
+			this.ballotId = validateUUID(ballotId);
 			return this;
 		}
 
 		public ExtractCRCContext build() {
 			return new ExtractCRCContext(encryptionGroup, electionEventId, ballotId);
 		}
+
 	}
+
 }

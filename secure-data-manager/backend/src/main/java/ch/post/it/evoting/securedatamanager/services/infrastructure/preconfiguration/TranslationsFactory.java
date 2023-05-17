@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -65,6 +66,7 @@ public class TranslationsFactory {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TranslationsFactory.class);
 	private static final String TYPE_TEXT = "text";
 	private static final String SUFFIX_LANGUAGE_CH = "-CH";
+	private static final Set<String> ANSWER_INFO_BLANK = Set.of("Leer", "Blanc", "Bianco", "Vid");
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	private TranslationsFactory() {
@@ -425,8 +427,9 @@ public class TranslationsFactory {
 							AnswerInformationType::getAnswer);
 
 					final ArrayNode textAnswer = objectMapper.createArrayNode();
+					final boolean isBlank = ANSWER_INFO_BLANK.contains(answerInfo);
 					textAnswer.add(objectMapper.createObjectNode()
-							.put(JsonConstants.ANSWER_TYPE_TEXT, answerInfo));
+							.put(isBlank ? JsonConstants.TEXT : JsonConstants.ANSWER_TYPE_TEXT, answerInfo));
 
 					return (ObjectNode) objectMapper.createObjectNode()
 							.set(attributeAnswerId, textAnswer);

@@ -77,15 +77,15 @@ The Voter Portal header can be customized to display for example a specific logo
 {
   "header": {
     "logoPath": {
-      "desktop": "logo-post.png",
-      "mobile": "logo-post.png"
+      "desktop": "post-logo.svg",
+      "mobile": "post-logo.svg"
     },
     "logoHeight": {
-      "desktop": 84,
-      "mobile": 50
+      "desktop": 72,
+      "mobile": 56
     },
     "reverse": false,
-    "background": "#ffcc00",
+    "background": "#fff",
     "bars": [
       {
         "height": {

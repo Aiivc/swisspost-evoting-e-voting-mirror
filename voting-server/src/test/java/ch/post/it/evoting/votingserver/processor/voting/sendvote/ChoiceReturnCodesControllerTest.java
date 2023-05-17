@@ -34,17 +34,16 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
 
-@SecurityLevelTestingOnly
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ChoiceReturnCodesController")
 class ChoiceReturnCodesControllerTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
 
 	private static SendVotePayload sendVotePayload;
 	private static ChoiceReturnCodesController choiceReturnCodesController;
@@ -128,11 +127,12 @@ class ChoiceReturnCodesControllerTest extends TestGroupSetup {
 
 	private static SendVotePayload createSendVotePayload(final String verificationCardSetId, final String verificationCardId) {
 		final String derivedAuthenticationChallenge = random.genRandomBase64String(44);
+		final BigInteger authenticationNonce = random.genRandomInteger(new BigInteger(TWO_POW_256));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(elGamalGenerator, contextIds);
-		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge);
+		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge, authenticationNonce);
 
 		return new SendVotePayload(contextIds, gqGroup, encryptedVerifiableVote, authenticationChallenge);
 	}

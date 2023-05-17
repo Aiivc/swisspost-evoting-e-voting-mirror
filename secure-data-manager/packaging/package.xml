@@ -10,7 +10,7 @@
 		<!-- Win 64 SDM -->
 		<!-- electron executable -->
 		<fileSet>
-			<directory>${project.build.directory}/install/win64</directory>
+			<directory>${project.basedir}/../frontend/target/electron/win-unpacked</directory>
 			<outputDirectory/>
 		</fileSet>
 		<!-- sdm & sdmConfig folder -->
@@ -19,7 +19,7 @@
 			<outputDirectory>sdm</outputDirectory>
 		</fileSet>
 		<fileSet>
-			<directory>${project.build.directory}/install/langs</directory>
+			<directory>${project.basedir}/../frontend/langs</directory>
 			<outputDirectory>sdm/langs</outputDirectory>
 		</fileSet>
 		<!-- OpenJDK jre -->

@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,7 +82,7 @@ public class SdmConfigService {
 	private Language processLocaleName(final String localeName) {
 		final String languageTag = localeName.replace('_', '-');
 		final Locale locale = Locale.forLanguageTag(languageTag);
-		return new Language(locale.toString(), locale.getDisplayLanguage(locale));
+		return new Language(locale.toString(), StringUtils.capitalize(locale.getDisplayLanguage(locale)));
 	}
 
 	private String extractLocaleNameFromFile(final String localeFileName) throws IOException {

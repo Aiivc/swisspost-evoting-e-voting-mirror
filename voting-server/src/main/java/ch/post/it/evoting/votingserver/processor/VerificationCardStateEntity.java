@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -32,9 +31,12 @@ public class VerificationCardStateEntity {
 
 	private int authenticationAttempts;
 
-	private long lastTimeStep;
+	private long lastSuccessfulAuthenticationTimeStep;
 
-	private String lastSuccessfulAuthenticationAttempt;
+	@Convert(converter = SuccessfulAuthenticationAttemptsConverter.class)
+	private SuccessfulAuthenticationAttempts successfulAuthenticationAttempts;
+
+	private int confirmationAttempts;
 
 	private LocalDateTime stateDate;
 
@@ -48,8 +50,9 @@ public class VerificationCardStateEntity {
 		this.verificationCardId = verificationCardId;
 		this.state = VerificationCardState.INITIAL;
 		this.authenticationAttempts = 0;
-		this.lastTimeStep = 0;
-		this.lastSuccessfulAuthenticationAttempt = "dummyString";
+		this.lastSuccessfulAuthenticationTimeStep = 0;
+		this.successfulAuthenticationAttempts = new SuccessfulAuthenticationAttempts(List.of());
+		this.confirmationAttempts = 0;
 		this.stateDate = LocalDateTime.now();
 	}
 
@@ -93,22 +96,30 @@ public class VerificationCardStateEntity {
 		this.authenticationAttempts = authenticationAttempts;
 	}
 
-	public long getLastTimeStep() {
-		return lastTimeStep;
+	public long getLastSuccessfulAuthenticationTimeStep() {
+		return lastSuccessfulAuthenticationTimeStep;
 	}
 
-	public void setLastTimeStep(final long lastTimeStep) {
+	public void setLastSuccessfulAuthenticationTimeStep(final long lastTimeStep) {
 		checkArgument(lastTimeStep >= 0, "Last time step must be positive.");
-		this.lastTimeStep = lastTimeStep;
+		this.lastSuccessfulAuthenticationTimeStep = lastTimeStep;
 	}
 
-	public String getLastSuccessfulAuthenticationAttempt() {
-		return lastSuccessfulAuthenticationAttempt;
+	public SuccessfulAuthenticationAttempts getSuccessfulAuthenticationAttempts() {
+		return successfulAuthenticationAttempts;
 	}
 
-	public void setLastSuccessfulAuthenticationAttempt(final String lastSuccessfulAuthenticationChallenge) {
-		validateBase64Encoded(lastSuccessfulAuthenticationChallenge);
-		this.lastSuccessfulAuthenticationAttempt = lastSuccessfulAuthenticationChallenge;
+	public void setSuccessfulAuthenticationAttempts(final SuccessfulAuthenticationAttempts lastSuccessfulAuthenticationChallenge) {
+		this.successfulAuthenticationAttempts = lastSuccessfulAuthenticationChallenge;
+	}
+
+	public int getConfirmationAttempts() {
+		return confirmationAttempts;
+	}
+
+	public void setConfirmationAttempts(final int confirmationAttempts) {
+		checkArgument(confirmationAttempts > 0 && confirmationAttempts <= 5, "Confirmation attempt must be in ]0,5].");
+		this.confirmationAttempts = confirmationAttempts;
 	}
 
 	public LocalDateTime getStateDate() {

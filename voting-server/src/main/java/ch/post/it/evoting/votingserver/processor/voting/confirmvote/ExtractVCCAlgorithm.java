@@ -11,8 +11,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
-import java.util.SortedMap;
-import java.util.TreeMap;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -23,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
+import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 
 /**
  * Implements the ExtractVCC algorithm.
@@ -38,10 +38,13 @@ public class ExtractVCCAlgorithm {
 	private final Symmetric symmetric;
 	private final KeyDerivation keyDerivation;
 
-	public ExtractVCCAlgorithm(final Hash hash, final Symmetric symmetric, final KeyDerivation keyDerivation) {
+	public ExtractVCCAlgorithm(
+			final Hash hash,
+			final Symmetric symmetric,
+			final KeyDerivation keyDerivation) {
 		this.hash = hash;
-		this.keyDerivation = keyDerivation;
 		this.symmetric = symmetric;
+		this.keyDerivation = keyDerivation;
 	}
 
 	/**
@@ -66,9 +69,9 @@ public class ExtractVCCAlgorithm {
 		final GqGroup gqGroup = context.encryptionGroup();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
 		final String ee = context.electionEventId();
-		final String vc_id = input.getVerificationCardId();
-		final List<GqElement> lVCC_id_vector = input.getLongVoteCastReturnCodeShares();
-		final SortedMap<String, String> CMtable = new TreeMap<>(input.getReturnCodesMappingTable());
+		final String vc_id = input.verificationCardId();
+		final List<GqElement> lVCC_id_vector = input.longVoteCastReturnCodeShares();
+		final ReturnCodesMappingTable CMtable = input.returnCodesMappingTable();
 
 		// Operations.
 		final GqElement pVCC_id = lVCC_id_vector.stream().reduce(identity, GqElement::multiply);
@@ -77,13 +80,14 @@ public class ExtractVCCAlgorithm {
 
 		final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
 
-		if (!CMtable.containsKey(key)) {
+		final Optional<String> encryptedVoteCastReturnCode = CMtable.get(key);
+		if (encryptedVoteCastReturnCode.isEmpty()) {
 			throw new IllegalStateException(
-					String.format("Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]",
-							context.electionEventId(), input.getVerificationCardId()));
+					String.format("Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]", ee,
+							vc_id));
 
 		} else {
-			final String ctVCC_id_i_encoded = CMtable.get(key);
+			final String ctVCC_id_i_encoded = encryptedVoteCastReturnCode.get();
 
 			final byte[] ctVCC_id_combined = Base64.getDecoder().decode(ctVCC_id_i_encoded);
 

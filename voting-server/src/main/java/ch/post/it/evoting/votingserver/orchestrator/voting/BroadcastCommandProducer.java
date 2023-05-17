@@ -81,7 +81,7 @@ public class BroadcastCommandProducer {
 		final CompletableFuture<String> completableFuture = new CompletableFuture<>();
 		inFlightRequests.put(correlationId, completableFuture);
 
-		sendAllMessages(command.getContextId(), command.getContext(), correlationId, command.getPayload(), command.getPattern());
+		sendAllMessages(command.getContextId(), command.getContext(), correlationId, command.getPayload(), command.getPattern(), true);
 
 		// Wait for all contributions to have returned or timeout.
 		try {
@@ -108,14 +108,15 @@ public class BroadcastCommandProducer {
 				.toList();
 	}
 
-	public <R> void sendMessagesAndForget(BroadcastCommand<R> command) {
+	//Note: The response must be saved in a specific repository and not use the command table
+	public void sendMessagesAndForget(BroadcastCommand<?> command) {
 		checkNotNull(command);
 
 		final String correlationId = UUID.randomUUID().toString();
 
 		LOGGER.info("Starting calculations. [contextId: {}, correlationId: {}]", command.getContextId(), correlationId);
 
-		sendAllMessages(command.getContextId(), command.getContext(), correlationId, command.getPayload(), command.getPattern());
+		sendAllMessages(command.getContextId(), command.getContext(), correlationId, command.getPayload(), command.getPattern(), false);
 
 		LOGGER.info("Send all calculations to nodes. [contextId: {}, correlationId: {}]", command.getContextId(), correlationId);
 	}
@@ -128,10 +129,11 @@ public class BroadcastCommandProducer {
 	 * @param correlationId  the correlation id that must be used by the responses. Must be non-null.
 	 * @param requestPayload the request payload to be sent. Must be non-null.
 	 * @param queuePattern   the name pattern of the queue to which to send the message. Must be non-null.
+	 * @param saveRequest	whether to save the content of the request or not.
 	 * @throws NullPointerException if any of the inputs is null.
 	 */
 	private void sendAllMessages(final String contextId, final Context context, final String correlationId, final Object requestPayload,
-			final String queuePattern) {
+			final String queuePattern, boolean saveRequest) {
 		checkNotNull(contextId);
 		checkNotNull(context);
 		checkNotNull(correlationId);
@@ -150,7 +152,9 @@ public class BroadcastCommandProducer {
 		}
 
 		NODE_IDS.forEach(nodeId -> {
-			commandFacade.saveRequest(payload, correlationId, contextId, context, nodeId);
+			if (saveRequest) {
+				commandFacade.saveRequest(payload, correlationId, contextId, context, nodeId);
+			}
 			MessageProperties messageProperties = new MessageProperties();
 			messageProperties.setCorrelationId(correlationId);
 			Message message = new Message(payload, messageProperties);

@@ -13,17 +13,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import javax.json.Json;
+import javax.json.JsonArray;
+import javax.json.JsonObject;
+import javax.json.JsonObjectBuilder;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
@@ -68,10 +70,11 @@ public class EncryptedLongReturnCodeSharesService {
 		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
 
 		RemoteService.call(messageBrokerOrchestratorClient.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
-				setupComponentVerificationDataPayload))
+						setupComponentVerificationDataPayload))
 				.networkErrorMessage("Failed to communicate with orchestrator")
-				.unsuccessfulResponseErrorMessage("Compute unsuccessful. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
-		verificationCardSetId, chunkId)
+				.unsuccessfulResponseErrorMessage("Compute unsuccessful. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+						electionEventId,
+						verificationCardSetId, chunkId)
 				.execute();
 	}
 
@@ -90,11 +93,11 @@ public class EncryptedLongReturnCodeSharesService {
 		votingCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 
 		final String votingCardSetJSON = votingCardSetRepository.list(votingCardSetsParams);
-		final JsonArray votingCardSets = JsonParser.parseString(votingCardSetJSON).getAsJsonObject().get(JsonConstants.RESULT).getAsJsonArray();
+		final JsonArray votingCardSets = JsonUtils.getJsonObject(votingCardSetJSON).getJsonArray(JsonConstants.RESULT);
 
 		for (int i = 0; i < votingCardSets.size(); i++) {
-			final JsonObject votingCardSetInArray = votingCardSets.get(i).getAsJsonObject();
-			final String verificationCardSetId = votingCardSetInArray.get(JsonConstants.VERIFICATION_CARD_SET_ID).getAsString();
+			final JsonObject votingCardSetInArray = votingCardSets.getJsonObject(i);
+			final String verificationCardSetId = votingCardSetInArray.getString(JsonConstants.VERIFICATION_CARD_SET_ID);
 
 			final int chunkCount;
 			try {
@@ -103,10 +106,12 @@ public class EncryptedLongReturnCodeSharesService {
 				throw new IllegalStateException(e);
 			}
 
-			final Response<ComputingStatus> computingStatusResponse = RemoteService.call(messageBrokerOrchestratorClient.checkGenEncLongCodeSharesStatus(electionEventId,
-					verificationCardSetId, chunkCount))
+			final Response<ComputingStatus> computingStatusResponse = RemoteService.call(
+							messageBrokerOrchestratorClient.checkGenEncLongCodeSharesStatus(electionEventId,
+									verificationCardSetId, chunkCount))
 					.networkErrorMessage("Failed to communicate with orchestrator")
-					.unsuccessfulResponseErrorMessage("Get status unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkCount: %s]", electionEventId,
+					.unsuccessfulResponseErrorMessage("Get status unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkCount: %s]",
+							electionEventId,
 							verificationCardSetId, chunkCount)
 					.execute();
 
@@ -115,8 +120,10 @@ public class EncryptedLongReturnCodeSharesService {
 
 			final ComputingStatus computingStatus = computingStatusResponse.body();
 
-			votingCardSetInArray.addProperty(JsonConstants.STATUS, computingStatus.toString());
-			votingCardSetRepository.update(votingCardSetInArray.toString());
+			final JsonObjectBuilder builder = Json.createObjectBuilder(votingCardSetInArray);
+			builder.add(JsonConstants.STATUS, computingStatus.toString());
+
+			votingCardSetRepository.update(builder.build().toString());
 		}
 	}
 
@@ -131,10 +138,12 @@ public class EncryptedLongReturnCodeSharesService {
 		checkArgument(chunkId >= 0);
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		final Response<List<ControlComponentCodeSharesPayload>> response = RemoteService.call(messageBrokerOrchestratorClient.downloadGenEncLongCodeShares(
-				electionEventId, verificationCardSetId, chunkId))
+		final Response<List<ControlComponentCodeSharesPayload>> response = RemoteService.call(
+						messageBrokerOrchestratorClient.downloadGenEncLongCodeShares(
+								electionEventId, verificationCardSetId, chunkId))
 				.networkErrorMessage("Failed to communicated with orchestrator")
-				.unsuccessfulResponseErrorMessage("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId, verificationCardSetId,
+				.unsuccessfulResponseErrorMessage("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+						electionEventId, verificationCardSetId,
 						chunkId)
 				.execute();
 

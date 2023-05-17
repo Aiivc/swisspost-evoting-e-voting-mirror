@@ -11,6 +11,7 @@ import {
   TranslatePlaceholders,
   VoterPortalConfig,
 } from '@swiss-post/types';
+import { firstValueFrom } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
 @Injectable({
@@ -28,9 +29,10 @@ export class ConfigurationService implements VoterPortalConfig {
   }
 
   fetchPortalConfiguration(): Promise<VoterPortalConfig> {
-    return this.http
+    const voterPortalConfig$ = this.http
       .get<VoterPortalConfig>(environment.voterPortalConfig)
-      .pipe(tap(configuration => Object.assign(this, configuration)))
-      .toPromise();
+      .pipe(tap(configuration => Object.assign(this, configuration)));
+
+    return firstValueFrom(voterPortalConfig$);
   }
 }

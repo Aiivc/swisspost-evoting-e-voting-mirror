@@ -42,6 +42,5 @@ export class LegalTermsComponent implements OnInit {
     };
 
     this.store.dispatch(LegalTermsActions.agreeClicked({ config }));
-    this.router.navigate([ '/start-voting' ]);
   }
 }

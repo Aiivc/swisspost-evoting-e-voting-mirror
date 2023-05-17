@@ -9,8 +9,8 @@ import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChal
 
 public class VerifyAuthenticationChallengeException extends RuntimeException {
 
-	private final transient VerifyAuthenticationChallengeStatus errorStatus;
-	private final transient Integer remainingAttempts;
+	private final VerifyAuthenticationChallengeStatus errorStatus;
+	private final Integer remainingAttempts;
 
 	public VerifyAuthenticationChallengeException(final VerifyAuthenticationChallengeStatus errorStatus) {
 		this.errorStatus = errorStatus;

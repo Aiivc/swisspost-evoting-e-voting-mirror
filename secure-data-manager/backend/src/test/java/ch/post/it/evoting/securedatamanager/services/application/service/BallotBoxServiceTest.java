@@ -43,7 +43,7 @@ class BallotBoxServiceTest {
 		statusServiceMock = mock(ConfigurationEntityStatusService.class);
 		ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 
-		ballotBoxService = new BallotBoxService(DomainObjectMapper.getNewInstance(), ballotBoxRepositoryMock, statusServiceMock);
+		ballotBoxService = new BallotBoxService(DomainObjectMapper.getNewInstance(), ballotBoxRepositoryMock, statusServiceMock, true);
 	}
 
 	@AfterEach
@@ -58,7 +58,8 @@ class BallotBoxServiceTest {
 		when(pathResolver.resolveBallotBoxPath(any(), any(), any())).thenReturn(Paths.get(
 				"src/test/resources/ballotboxservice/" + ELECTION_EVENT_ID + "/ONLINE/electionInformation/ballots/" + BALLOT_ID + "/ballotBoxes/"
 						+ BALLOT_BOX_ID));
-		when(statusServiceMock.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), BALLOT_BOX_ID, ballotBoxRepositoryMock, SynchronizeStatus.PENDING))
+		when(statusServiceMock.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), BALLOT_BOX_ID, ballotBoxRepositoryMock,
+				SynchronizeStatus.PENDING))
 				.thenReturn("");
 
 		// when
@@ -74,7 +75,8 @@ class BallotBoxServiceTest {
 	@Test
 	void sign() {
 		when(ballotBoxRepositoryMock.list(anyMap())).thenReturn(BALLOT_BOX_READY);
-		when(statusServiceMock.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), BALLOT_BOX_ID, ballotBoxRepositoryMock, SynchronizeStatus.PENDING))
+		when(statusServiceMock.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), BALLOT_BOX_ID, ballotBoxRepositoryMock,
+				SynchronizeStatus.PENDING))
 				.thenReturn("");
 
 		assertDoesNotThrow(() -> ballotBoxService.sign(BALLOT_BOX_ID));

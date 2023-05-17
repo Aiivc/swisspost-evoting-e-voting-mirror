@@ -1,9 +1,7 @@
 # Generated directories
 node_modules/
 build/
-release/
 dist/
-ov-api*tgz
 **/target/
 coverage/
 vendor/

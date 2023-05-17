@@ -105,7 +105,6 @@ public class ElectionEventContextService {
 				electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription());
 	}
 
-
 	/**
 	 * Retrieves all election events.
 	 *

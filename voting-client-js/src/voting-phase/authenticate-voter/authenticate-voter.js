@@ -3,11 +3,11 @@
  */
 /* global require */
 
-const ballotParser = require("../../model/ballot-parser");
-const {validateUUID, validateBase32StringWithoutPadding, validateExtendedAuthenticationFactor} = require("../../services/validation-service");
+const {parseBallot} = require("../../model/ballot-parser");
+const {validateUUID, validateBase32StringWithoutPadding} = require("../../services/validation-service");
 const sessionService = require("../../services/session-service");
 const getKeyAlgorithm = require("./get-key-algorithm");
-const endpointService = require('../../services/endpoint-service.js');
+const endpointService = require("../../services/endpoint-service.js");
 const primitivesParamsParser = require("../../services/primitives-params-service");
 const {VotingServerResponseError} = require("../../services/voting-server-response-error");
 const getAuthenticationChallengeAlgorithm = require("./get-authentication-challenge-algorithm");
@@ -15,191 +15,198 @@ const {CHARACTER_LENGTH_OF_START_VOTING_KEY, START_VOTING_KEY_INVALID_ERROR_CODE
 const {VoterPortalInputError} = require("../../services/voter-portal-input-error");
 
 module.exports = (function () {
-  'use strict';
+	"use strict";
 
-  /**
-   * Implements the authenticateVoter phase of the protocol.
-   *
-   * @param {string} startVotingKey, the voter start voting key.
-   * @param {string} extendedAuthenticationFactor, the voter extended authentication factor (i.e. birthdate).
-   * @param {string} electionEventId, the election event id.
-   * @returns {Promise<AuthenticateVoterResponse>}, the authenticateVoter response expected by the Voter-Portal.
-   */
-  async function authenticateVoterPhase(startVotingKey, extendedAuthenticationFactor, electionEventId) {
+	/**
+	 * Implements the authenticateVoter phase of the protocol.
+	 *
+	 * @param {string} startVotingKey, the voter start voting key.
+	 * @param {string} extendedAuthenticationFactor, the voter extended authentication factor (i.e. birthdate).
+	 * @param {string} electionEventId, the election event id.
+	 * @param {string} lang, the supported language code.
+	 * @returns {Promise<AuthenticateVoterResponse>}, the authenticateVoter response expected by the Voter-Portal.
+	 */
+	async function authenticateVoterPhase(startVotingKey, extendedAuthenticationFactor, electionEventId, lang) {
 
-    validateStartVotingKeyInput(startVotingKey);
+		validateStartVotingKeyInput(startVotingKey);
 
-    // Call GetAuthenticationChallenge algorithm.
-    const authenticationChallenge = await getAuthenticationChallengeAlgorithm.getAuthenticationChallenge(
-      {
-        electionEventId: electionEventId,
-        authenticationStep: 'authenticateVoter'
-      },
-      startVotingKey,
-      extendedAuthenticationFactor
-    );
+		// Call GetAuthenticationChallenge algorithm.
+		const authenticationChallenge = await getAuthenticationChallengeAlgorithm.getAuthenticationChallenge(
+			{
+				electionEventId: electionEventId,
+				authenticationStep: "authenticateVoter"
+			},
+			startVotingKey,
+			extendedAuthenticationFactor
+		);
 
-    // Store authentication challenge inputs in session.
-    sessionService.startVotingKey(startVotingKey);
-    sessionService.extendedAuthenticationFactor(extendedAuthenticationFactor);
+		// Store authentication challenge inputs in session.
+		sessionService.startVotingKey(startVotingKey);
+		sessionService.extendedAuthenticationFactor(extendedAuthenticationFactor);
 
-    // Prepare and post payload to the Voting Server.
-    const authenticateVoterResponsePayload = await authenticateVoterToVotingServer(electionEventId, authenticationChallenge);
+		// Prepare and post payload to the Voting Server.
+		const authenticateVoterResponsePayload = await authenticateVoterToVotingServer(electionEventId, authenticationChallenge);
 
-    // The verificationCard in the payload is escaped as string, we must convert it before returning its value.
-    authenticateVoterResponsePayload.verificationCard = JSON.parse(authenticateVoterResponsePayload.verificationCard);
+		// If the verification card is already CONFIRMED (happens in a re-login), there is nothing left to calculate.
+		const verificationCardState = authenticateVoterResponsePayload.verificationCardState;
 
-    // Store ids in session.
-    sessionService.voterAuthenticationData(authenticateVoterResponsePayload.voterAuthenticationData);
+		/**
+		 * @typedef {object} AuthenticateVoterResponse.
+		 * @property {string} votingCardState, the voting card state.
+		 * @property {object} [ballot], the parsed ballot.
+		 * @property {string[]} [choiceReturnCodes], the short choice return codes.
+		 * @property {string} [voteCastReturnCode], the short vote cast return code.
+		 */
+		const authenticateVoterResponse = {
+			votingCardState: verificationCardState
+		};
 
-    // Parse the primitives params.
-    const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authenticateVoterResponsePayload);
-    sessionService.primitivesParams(primitivesParams);
+		if (verificationCardState === "INITIAL" || verificationCardState === "SENT") {
+			// The verificationCard in the payload is escaped as string, we must convert it before returning its value.
+			authenticateVoterResponsePayload.verificationCard = JSON.parse(authenticateVoterResponsePayload.verificationCard);
 
-    // Call GetKey algorithm.
-    // NOSONAR
-    const verificationCardSecretKey = await getKeyAlgorithm.getKey(
-      {
-        encryptionGroup: primitivesParams.encryptionGroup,
-        electionEventId: validateUUID(authenticateVoterResponsePayload.voterAuthenticationData.electionEventId),
-        verificationCardSetId: authenticateVoterResponsePayload.voterAuthenticationData.verificationCardSetId,
-        electionPublicKey: primitivesParams.electionPublicKey,
-        choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
-        encodedVotingOptions: primitivesParams.encodedVotingOptions,
-        actualVotingOptions: primitivesParams.actualVotingOptions,
-        semanticInformation: primitivesParams.semanticInformation,
-        ciSelections: primitivesParams.correctnessInformationSelections,
-        ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
-        characterLengthOfTheStartVotingKey: CHARACTER_LENGTH_OF_START_VOTING_KEY
-      },
-      startVotingKey,
-      authenticateVoterResponsePayload.verificationCard.verificationCardKeystore,
-      authenticateVoterResponsePayload.verificationCard.id
-    );
+			// Store ids in session.
+			sessionService.voterAuthenticationData(authenticateVoterResponsePayload.voterAuthenticationData);
 
-    // Store the verification card secret key in session.
-    sessionService.verificationCardSecretKey(verificationCardSecretKey);
+			// Parse the primitives params.
+			const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authenticateVoterResponsePayload);
+			sessionService.primitivesParams(primitivesParams);
 
-    /**
-     * @typedef {object} AuthenticateVoterResponse.
-     * @property {string} votingCardState, the voting card state.
-     * @property {object} [ballot], the parsed ballot.
-     * @property {string[]} [choiceReturnCodes], the short choice return codes.
-     * @property {string} [voteCastReturnCode], the short vote cast return code.
-     */
-    const authenticateVoterResponse = {
-      votingCardState: authenticateVoterResponsePayload.verificationCardState
-    };
+			// Call GetKey algorithm.
+			// NOSONAR
+			const verificationCardSecretKey = await getKeyAlgorithm.getKey(
+				{
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: validateUUID(authenticateVoterResponsePayload.voterAuthenticationData.electionEventId),
+					verificationCardSetId: authenticateVoterResponsePayload.voterAuthenticationData.verificationCardSetId,
+					electionPublicKey: primitivesParams.electionPublicKey,
+					choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
+					encodedVotingOptions: primitivesParams.encodedVotingOptions,
+					actualVotingOptions: primitivesParams.actualVotingOptions,
+					semanticInformation: primitivesParams.semanticInformation,
+					ciSelections: primitivesParams.correctnessInformationSelections,
+					ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
+					characterLengthOfTheStartVotingKey: CHARACTER_LENGTH_OF_START_VOTING_KEY
+				},
+				startVotingKey,
+				authenticateVoterResponsePayload.verificationCard.verificationCardKeystore,
+				authenticateVoterResponsePayload.verificationCard.id
+			);
 
-    if ('ballot' in authenticateVoterResponsePayload.voterMaterial) {
-      // The ballotTexts in the payload is escaped as string, we must convert it before returning its value.
-      authenticateVoterResponsePayload.voterMaterial.ballotTexts = JSON.parse(authenticateVoterResponsePayload.voterMaterial.ballotTexts);
-      // The ballot must be parsed to integrate the ballotTexts and prepare a specific ballot for the Voter-Portal.
-      authenticateVoterResponse.ballot = ballotParser.parseBallotResponse(authenticateVoterResponsePayload.voterMaterial);
-    }
+			// Store the verification card secret key in session.
+			sessionService.verificationCardSecretKey(verificationCardSecretKey);
 
-    if ('shortChoiceReturnCodes' in authenticateVoterResponsePayload.voterMaterial) {
-      authenticateVoterResponse.choiceReturnCodes = authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes;
-    }
+			// The ballotTexts in the payload is escaped as string, we must convert it before returning its value.
+			authenticateVoterResponsePayload.voterMaterial.ballotTexts = JSON.parse(authenticateVoterResponsePayload.voterMaterial.ballotTexts);
+			// The ballot must be parsed to integrate the ballotTexts and prepare a specific ballot for the Voter-Portal.
+			authenticateVoterResponse.ballot = parseBallot(authenticateVoterResponsePayload.voterMaterial.ballot,
+				authenticateVoterResponsePayload.voterMaterial.ballotTexts, lang);
 
-    if ('shortVoteCastReturnCode' in authenticateVoterResponsePayload.voterMaterial) {
-      authenticateVoterResponse.voteCastReturnCode = authenticateVoterResponsePayload.voterMaterial.shortVoteCastReturnCode;
-    }
+			// In the SENT state, we also have the Choice Return Codes to return.
+			if (verificationCardState === "SENT") {
+				authenticateVoterResponse.choiceReturnCodes = authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes;
+			}
+		}
 
-    return authenticateVoterResponse;
-  }
+		// In the CONFIRMED state, we do not need to perform getKey algorithm. Only the Cast Return Code is needed.
+		if (verificationCardState === "CONFIRMED") {
+			authenticateVoterResponse.voteCastReturnCode = authenticateVoterResponsePayload.voterMaterial.shortVoteCastReturnCode;
+		}
 
-  /**
-   * Throws a Voter Portal input error if the start voting key is not valid.
-   * @param {string} startVotingKey, the voter start voting key.
-   */
-  function validateStartVotingKeyInput(startVotingKey) {
-    try {
-      validateBase32StringWithoutPadding(startVotingKey, CHARACTER_LENGTH_OF_START_VOTING_KEY);
-    } catch (_error) {
-      throw new VoterPortalInputError(START_VOTING_KEY_INVALID_ERROR_CODE);
-    }
-  }
+		return authenticateVoterResponse;
+	}
 
-  /**
-   * Authenticates the voter to the Voting-Server.
-   *
-   * @param {string} electionEventId, the election event id.
-   * @param {AuthenticationChallenge} authenticationChallenge, the authentication challenge.
-   * @returns {AuthenticateVoterResponsePayload}, the authenticateVoter response payload produced by the Voting-Server.
-   */
-  async function authenticateVoterToVotingServer(electionEventId, authenticationChallenge) {
+	/**
+	 * Throws a Voter Portal input error if the start voting key is not valid.
+	 * @param {string} startVotingKey, the voter start voting key.
+	 */
+	function validateStartVotingKeyInput(startVotingKey) {
+		try {
+			validateBase32StringWithoutPadding(startVotingKey, CHARACTER_LENGTH_OF_START_VOTING_KEY);
+		} catch (_error) {
+			throw new VoterPortalInputError(START_VOTING_KEY_INVALID_ERROR_CODE);
+		}
+	}
 
-    /**
-     * @typedef {object} AuthenticateVoterPayload.
-     * @property {string} electionEventId, the election event id.
-     * @property {AuthenticationChallenge} authenticationChallenge, the authentication challenge.
-     */
-    const authenticateVoterPayload = {
-      electionEventId: electionEventId,
-      authenticationChallenge: authenticationChallenge
-    }
+	/**
+	 * Authenticates the voter to the Voting-Server.
+	 *
+	 * @param {string} electionEventId, the election event id.
+	 * @param {AuthenticationChallenge} authenticationChallenge, the authentication challenge.
+	 * @returns {AuthenticateVoterResponsePayload}, the authenticateVoter response payload produced by the Voting-Server.
+	 */
+	async function authenticateVoterToVotingServer(electionEventId, authenticationChallenge) {
 
-    // Prepare endpoint
-    const authenticateVoterEndpoint = endpointService.authenticateVoter(
-      electionEventId,
-      authenticationChallenge.derivedVoterIdentifier
-    );
+		/**
+		 * @typedef {object} AuthenticateVoterPayload.
+		 * @property {string} electionEventId, the election event id.
+		 * @property {AuthenticationChallenge} authenticationChallenge, the authentication challenge.
+		 */
+		const authenticateVoterPayload = {
+			electionEventId: electionEventId,
+			authenticationChallenge: authenticationChallenge
+		};
 
-    // Post the payload
-    const response = await fetch(authenticateVoterEndpoint,
-      {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8'
-        },
-        body: JSON.stringify(authenticateVoterPayload)
-      }
-    );
+		// Prepare endpoint
+		const authenticateVoterEndpoint = endpointService.authenticateVoter(
+			electionEventId,
+			authenticationChallenge.derivedVoterIdentifier
+		);
 
-    // Check if errors
-    if (!response.ok) {
-      const errorJson = await response.json();
-      throw new VotingServerResponseError(errorJson);
-    }
+		// Post the payload
+		const response = await fetch(authenticateVoterEndpoint,
+			{
+				method: "POST",
+				headers: {
+					"Accept": "application/json",
+					"Content-Type": "application/json;charset=UTF-8"
+				},
+				body: JSON.stringify(authenticateVoterPayload)
+			}
+		);
 
-    /**
-     * @typedef {object} VoterAuthenticationData.
-     * @property {string} electionEventId, the election event id.
-     * @property {string} verificationCardSetId, the verification card set id.
-     * @property {string} votingCardSetId, the svoting card set id.
-     * @property {string} ballotBoxId, the ballot box id.
-     * @property {string} ballotId, the ballot id.
-     * @property {string} verificationCardId, the verification card id.
-     * @property {string} ballotBoxId, the voting card id.
-     * @property {string} credentialId, the credential id.
-     */
-    /**
-     * @typedef {object} VotingClientPublicKeys.
-     * @property {string} encryptionParameters, the serialized encryption parameters.
-     * @property {string[]} electionPublicKey, the serialized election public key.
-     * @property {string[]} choiceReturnCodesEncryptionPublicKey, the serialized choice return codes encryption public key.
-     */
-    /**
-     * @typedef {object} VoterMaterial.
-     * @property {object} [ballot], the ballot of the voter.
-     * @property {object} [ballotTexts], the ballot translations.
-     * @property {string[]} [shortChoiceReturnCodes], the short choice return codes.
-     * @property {string} [shortVoteCastReturnCode], the short vote cast return code.
-     */
-    /**
-     * @typedef {object} AuthenticateVoterResponsePayload.
-     * @property {string} verificationCardState, the verification card state.
-     * @property {VoterAuthenticationData} voterAuthenticationData, the voter context ids.
-     * @property {object} verificationCard, all the verification card information.
-     * @property {VotingClientPublicKeys} votingClientPublicKeys, contains the public keys.
-     * @property {VoterMaterial} voterMaterial, the voter material.
-     */
-    return response.json();
-  }
+		// Check if errors
+		if (!response.ok) {
+			const errorJson = await response.json();
+			throw new VotingServerResponseError(errorJson);
+		}
 
-  return {
-    authenticateVoterPhase: authenticateVoterPhase,
-  };
+		/**
+		 * @typedef {object} VoterAuthenticationData.
+		 * @property {string} electionEventId, the election event id.
+		 * @property {string} verificationCardSetId, the verification card set id.
+		 * @property {string} votingCardSetId, the svoting card set id.
+		 * @property {string} ballotBoxId, the ballot box id.
+		 * @property {string} ballotId, the ballot id.
+		 * @property {string} verificationCardId, the verification card id.
+		 * @property {string} ballotBoxId, the voting card id.
+		 * @property {string} credentialId, the credential id.
+		 */
+		/**
+		 * @typedef {object} VotingClientPublicKeys.
+		 * @property {string} encryptionParameters, the serialized encryption parameters.
+		 * @property {string[]} electionPublicKey, the serialized election public key.
+		 * @property {string[]} choiceReturnCodesEncryptionPublicKey, the serialized choice return codes encryption public key.
+		 */
+		/**
+		 * @typedef {object} VoterMaterial.
+		 * @property {object} [ballot], the ballot of the voter.
+		 * @property {object} [ballotTexts], the ballot translations.
+		 * @property {string[]} [shortChoiceReturnCodes], the short choice return codes.
+		 * @property {string} [shortVoteCastReturnCode], the short vote cast return code.
+		 */
+		/**
+		 * @typedef {object} AuthenticateVoterResponsePayload.
+		 * @property {string} verificationCardState, the verification card state.
+		 * @property {VoterAuthenticationData} voterAuthenticationData, the voter context ids.
+		 * @property {object} verificationCard, all the verification card information.
+		 * @property {VotingClientPublicKeys} votingClientPublicKeys, contains the public keys.
+		 * @property {VoterMaterial} voterMaterial, the voter material.
+		 */
+		return response.json();
+	}
+
+	return {
+		authenticateVoterPhase: authenticateVoterPhase
+	};
 })();

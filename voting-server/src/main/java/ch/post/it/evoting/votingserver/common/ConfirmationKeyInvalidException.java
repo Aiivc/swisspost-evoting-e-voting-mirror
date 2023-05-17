@@ -4,7 +4,16 @@
 package ch.post.it.evoting.votingserver.common;
 
 public class ConfirmationKeyInvalidException extends RuntimeException {
-	public ConfirmationKeyInvalidException(final String message) {
+
+	private final int remainingAttempts;
+
+	public ConfirmationKeyInvalidException(final String message, final int remainingAttempts) {
 		super(message);
+		this.remainingAttempts = remainingAttempts;
 	}
+
+	public int getRemainingAttempts() {
+		return remainingAttempts;
+	}
+
 }

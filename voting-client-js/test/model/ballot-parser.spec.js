@@ -3,6 +3,7 @@
  */
 
 const {parseBallot} = require('../../src/model/ballot-parser');
+const response = require("./mocks/ballot.json");
 
 describe('Ballot parser api', function () {
 	'use strict';
@@ -12,7 +13,7 @@ describe('Ballot parser api', function () {
 	it('should parse a ballot', function () {
 		expect(response).toBeDefined();
 
-		const ballot = parseBallot(response.ballot);
+		const ballot = parseBallot(response.ballot, response.ballotTexts, "fr-CH");
 
 		expect(ballot.correctnessIds).toEqual({
 			10009: ['11ea5166652f492180f819c7d804ba68'],

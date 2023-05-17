@@ -5,7 +5,15 @@
 @use "apps/e-vote/src/styles/mixins/outline";
 @use "apps/e-vote/src/styles/functions/forced-colors";
 
+.form-check,
+.form-check-input,
 .form-check-label {
+  cursor: pointer;
+}
+
+.form-check-label {
+  hyphens: auto;
+
   @media (forced-colors: active) {
     color: ButtonText;
 

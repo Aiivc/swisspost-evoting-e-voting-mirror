@@ -94,48 +94,54 @@ public class AuthenticationService {
 		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.AUTHENTICATE_VOTER,
 				authenticationChallenge);
 
-		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
-
+		// Construct response VoterAuthenticationData, which does not contain the baseAuthenticationChallenge.
 		final SetupComponentVoterAuthenticationData setupComponentVoterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
 				electionEventId, credentialId);
 
-		// Get verification card as a json.
 		final String verificationCardSetId = setupComponentVoterAuthenticationData.verificationCardSetId();
 		final String verificationCardId = setupComponentVoterAuthenticationData.verificationCardId();
 		final String ballotId = setupComponentVoterAuthenticationData.ballotId();
-		final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId, ballotId);
-
-		final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
-
-		// Construct voter material depending on the verification card state (re-login).
-		final VoterMaterial voterMaterial = switch (verificationCardState) {
-			case INITIAL -> {
-				final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String ballotTexts = ballotDataService.findBallotTextByElectionEventIdAndBallotId(electionEventId, ballotId);
-
-				yield new VoterMaterial(ballot, ballotTexts);
-			}
-			case SENT -> {
-				final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String ballotTexts = ballotDataService.findBallotTextByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final List<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
-
-				yield new VoterMaterial(ballot, ballotTexts, shortChoiceReturnCodes);
-			}
-			case CONFIRMED -> new VoterMaterial(verificationCardService.getShortVoteCastReturnCode(credentialId));
-			default -> throw new IllegalStateException(
-					String.format("Invalid verification card state. [verificationCardId: %s, verificationCardState: %s]", verificationCardId,
-							verificationCardState));
-		};
-
 		final String votingCardSetId = setupComponentVoterAuthenticationData.votingCardSetId();
 		final String ballotBoxId = setupComponentVoterAuthenticationData.ballotBoxId();
 		final String votingCardId = setupComponentVoterAuthenticationData.votingCardId();
 		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId,
 				ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId);
 
-		return new AuthenticateVoterResponsePayload(verificationCardState, voterAuthenticationData, verificationCardJson, votingClientPublicKeys,
-				voterMaterial);
+		// Construct authenticate voter response payload depending on the verification card state (re-login).
+		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
+
+		return switch (verificationCardState) {
+			case INITIAL -> {
+				final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
+				final String ballotTexts = ballotDataService.findBallotTextByElectionEventIdAndBallotId(electionEventId, ballotId);
+				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId, ballotId);
+				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
+				final VoterMaterial voterMaterial = new VoterMaterial(ballot, ballotTexts);
+
+				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardJson,
+						votingClientPublicKeys);
+			}
+			case SENT -> {
+				final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
+				final String ballotTexts = ballotDataService.findBallotTextByElectionEventIdAndBallotId(electionEventId, ballotId);
+				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId, ballotId);
+				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
+
+				final List<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
+				final VoterMaterial voterMaterial = new VoterMaterial(ballot, ballotTexts, shortChoiceReturnCodes);
+
+				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardJson,
+						votingClientPublicKeys);
+			}
+			case CONFIRMED -> {
+				final VoterMaterial voterMaterial = new VoterMaterial(verificationCardService.getShortVoteCastReturnCode(credentialId));
+
+				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial);
+			}
+			default -> throw new IllegalStateException(
+					String.format("Invalid verification card state. [verificationCardId: %s, verificationCardState: %s]", verificationCardId,
+							verificationCardState));
+		};
 	}
 
 	private String getVerificationCardJson(final String electionEventId, final String verificationCardSetId, final String verificationCardId,

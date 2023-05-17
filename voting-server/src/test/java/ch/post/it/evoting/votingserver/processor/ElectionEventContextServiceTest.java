@@ -25,10 +25,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 
-@SecurityLevelTestingOnly
 @DisplayName("ElectionEventContextServiceTest")
 class ElectionEventContextServiceTest {
 

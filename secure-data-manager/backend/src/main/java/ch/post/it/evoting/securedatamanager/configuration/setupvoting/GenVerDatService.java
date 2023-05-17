@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations.prepareFixBaseOptimizations;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -10,6 +11,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -100,6 +102,13 @@ public class GenVerDatService extends BaseVotingCardSetService {
 				.collect(GroupVector.toGroupVector());
 		final List<String> actualVotingOptions = ballot.getActualVotingOptions();
 		final List<String> semanticInformation = ballot.getSemanticInformation();
+
+		// Add to the GMP cache the fixed-base exponentiation
+		// For the moment we limit the number of encoded voting options we save in the cache
+		final int maximumEncodedVotingOptions = Integer.min(encodedVotingOptions.size(), 50);
+		IntStream.range(0, maximumEncodedVotingOptions)
+				.parallel()
+				.forEach(i -> prepareFixBaseOptimizations(encodedVotingOptions.get(i).getValue(), encryptionGroup.getP()));
 
 		final List<GenVerDatOutput> genVerDatOutputs = new ArrayList<>();
 

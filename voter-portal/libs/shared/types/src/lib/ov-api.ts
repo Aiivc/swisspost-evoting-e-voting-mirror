@@ -9,6 +9,7 @@ export interface OvApi {
     svk: string,
     extendedFactor: string,
     electionEventId: string,
+    lang: string,
   ): Promise<AuthenticateVoterResponse>;
 
   sendVote(

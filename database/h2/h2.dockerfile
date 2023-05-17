@@ -1,5 +1,5 @@
 ARG DOCKER_REGISTRY
-FROM $DOCKER_REGISTRY/ev/java:17.0.6
+FROM $DOCKER_REGISTRY/ev/java:17.0.7
 
 ENV HOME=/home/evote/
 WORKDIR /home/evote/

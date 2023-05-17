@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-const paths = require('./paths.json');
 const istanbul = require('browserify-istanbul');
 module.exports = function (config) {
 
@@ -9,7 +8,7 @@ module.exports = function (config) {
 
 		basePath: '',
 
-		frameworks: ['browserify', 'jasmine', 'es6-shim'],
+		frameworks: ['browserify', 'jasmine'],
 
 		// Possible browsers: 'FirefoxHeadless', 'ChromeHeadless', 'ChromeHeadlessNoSandbox'
 		// NOTE: For "Windows Subsystem for Linux", only 'ChromeHeadlessNoSandbox' is presently
@@ -24,13 +23,13 @@ module.exports = function (config) {
 		},
 
 		files: [
-			paths.js.entryFile,
-			`${paths.unitTests.baseDir}/**/*.spec.js`,
+			'./src/api.js',
+			'test/**/*.spec.js',
 		],
 
 		preprocessors: {
-			[paths.js.entryFile]: ['browserify'],
-			[`${paths.unitTests.baseDir}/**/*.js`]: ['browserify'],
+			['./src/api.js']: ['browserify'],
+			['test/**/*.js']: ['browserify'],
 		},
 
 		browserify: {

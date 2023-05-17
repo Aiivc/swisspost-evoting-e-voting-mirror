@@ -34,7 +34,7 @@
 					   ng-disabled="isThereNoVCSComputing()"
 					   ng-if="tableFilter === 'COMPUTING'">
 				<md-icon aria-label="{{'Update computing status' | translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg"></md-icon>
-				<span class="hide-xs" translate>Update computing status</span>
+				<span class="hide-xs">{{'Update computing status' | translate}}</span>
 			</md-button>
 			<md-button aria-label="{{'Download all voting card sets' | translate}}"
 					   class="md-primary md-raised"
@@ -101,7 +101,6 @@
 				</span>
 				<span class="hide-xs" translate>Upload</span>
 			</md-button>
-
 		</div>
 	</div>
 </div>
@@ -115,16 +114,19 @@
 							 ng-change="onSelectAll(selectAll)" ng-disabled="filteredRows.length === 0"
 							 ng-hide="true"></md-checkbox>
 			</td>
-			<th class="col" scope="col">
+			<th class="grow-3" scope="col">
 				<span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
 			</th>
-			<th scope="col">
+			<th class="grow-3" scope="col">
 				<span class="no-wrap" title="{{'Verification Card Set ID'|translate}}" translate>Verification Card Set ID</span>
 			</th>
-			<th scope="col">
+			<th class="grow-3" scope="col">
 				<span class="no-wrap" title="{{'Ballot Box'|translate}}" translate>Ballot Box</span>
 			</th>
-			<th class="col" scope="col">
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Number of Voting Cards'|translate}}" translate>Number of Voting Cards</span>
+			</th>
+			<th class="grow-3" scope="col">
 				<span class="no-wrap" title="{{'Details'|translate}}" translate>Details</span>
 			</th>
 		</tr>
@@ -136,12 +138,18 @@
 							 id="check_{{votingCardSet.id}}" ng-change="updateSelectAll(votingCardSet.selected)"
 							 ng-hide="true"></md-checkbox>
 			</td>
-			<td class="col">{{votingCardSet.defaultTitle}}</td>
-			<td>{{votingCardSet.verificationCardSetId}}</td>
-			<td>{{votingCardSet.ballotBoxAlias}}</td>
-			<td class="col">
+			<td class="grow-3">{{votingCardSet.defaultTitle}}</td>
+			<td class="grow-3">{{votingCardSet.verificationCardSetId}}</td>
+			<td class="grow-3">{{votingCardSet.ballotBoxAlias}}</td>
+			<td class="grow-2">{{votingCardSet.numberOfVotingCardsToGenerate}}</td>
+			<td class="grow-3">
 				<div>
 					<span class="no-wrap" title="{{votingCardSet.details | translate}}">{{votingCardSet.details | translate}}</span>
+				</div>
+				<div>
+					<md-icon class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg" ng-if="votingCardSet.status=='COMPUTING' || votingCardSet.status=='GENERATING'"></md-icon>
+					<em class="fss no-wrap" data-ng-if="votingCardSet.status=='COMPUTING'" title="{{'Computing...' | translate}}" translate>Computing...</em>
+					<em class="fss no-wrap" data-ng-if="votingCardSet.status=='GENERATING'" title="{{'Generating...' | translate}}" translate>Generating...</em>
 				</div>
 				<div data-ng-if="votingCardSet.processing">
 					<em class="fss no-wrap" data-ng-if="votingCardSet.status=='LOCKED'" title="{{'Pre-computing...' | translate}}"

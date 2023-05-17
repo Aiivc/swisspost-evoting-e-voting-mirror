@@ -29,14 +29,6 @@ angular
 			return this.serverMode === 'SERVER_MODE_SETUP' || this.serverMode === 'SERVER_MODE_TESTING';
 		};
 
-		const setAutoPreconfigured = function (autoPreconfigured) {
-			this.autoPreconfigured = autoPreconfigured;
-		};
-
-		const isAutoPreconfigured = function () {
-			return this.autoPreconfigured;
-		};
-
 		const setAdminBoards = function (adminBoards) {
 			this.adminBoards = adminBoards;
 		};
@@ -88,8 +80,6 @@ angular
 			isOnlineMode: isOnlineMode,
 			isSetupMode: isSetupMode,
 			isTallyMode: isTallyMode,
-			isAutoPreconfigured: isAutoPreconfigured,
-			setAutoPreconfigured: setAutoPreconfigured,
 			setAdminBoards: setAdminBoards,
 			getAdminBoards: getAdminBoards,
 			setElectoralBoards: setElectoralBoards,

@@ -247,22 +247,6 @@ describe('RepresentationBuilderService', () => {
       ];
     });
 
-    it('should get representations for options, no blank option chosen', () => {
-      //act
-      const representation = service.getPrimesAndWriteIns(ballot, ballotUserData);
-
-      //assert
-      expect(representation.primes.length).toBe(5);
-
-      allQuestions.forEach((question, i) => {
-        const chosenOptionId = allQuestionsUserData[i].chosenOption;
-        const chosenOption = question.options.find(
-          (option) => option.id === chosenOptionId
-        );
-        expect(representation.primes[i]).toBe(chosenOption?.prime);
-      });
-    });
-
     it('should get representations for options, blank options chosen', () => {
       //setup
       allQuestionsUserData.forEach(

@@ -48,7 +48,7 @@ public class PreconfigurationController {
 
 		final String lockId = "preconfiguration";
 		if (!idleStatusService.getIdLock(lockId)) {
-			LOGGER.info("The election preconfiguration is already processing, doing nothing.");
+			LOGGER.warn("The election preconfiguration is already processing, doing nothing.");
 			return "";
 		}
 

@@ -164,7 +164,7 @@ export default angular
 
 							$scope.isDownloadInProgress = false;
 						},
-						function (failure) {
+						function () {
 							// Remove the processing flag.
 							delete votingCardSet.processing;
 							// Show error message

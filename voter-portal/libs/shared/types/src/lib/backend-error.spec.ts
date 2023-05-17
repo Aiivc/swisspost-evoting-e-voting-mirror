@@ -53,7 +53,6 @@ describe('BackendError', () => {
     it('should create corret message for OvApiNumberOfAttemptsError', () => {
       const error = new BackendError({ numberOfRemainingAttempts: 3 });
       expect(error.numberOfRemainingAttempts).toBe(3);
-      expect(error.errorStatus).toBe(ErrorStatus.ExtendedFactorInvalid);
     });
 
     it('should create corret message for OvApiShortValidationError', () => {

@@ -6,22 +6,39 @@
 @use "styles/mixins/outline";
 
 .btn {
-  --#{app.$prefix}btn-hover-border-color: transparent;
-  --#{app.$prefix}btn-active-border-color: transparent;
+  --ev-btn-gap: #{map.get(app.$spacers, 2)};
+  --ev-btn-hover-border-color: transparent;
+  --ev-btn-active-border-color: transparent;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: map.get(app.$spacers, 2);
+  gap: var(--ev-btn-gap);
 
-  &.aligned-with-text {
-    margin-right: calc(-1 * var(--bs-btn-padding-x));
-    margin-left: calc(-1 * var(--bs-btn-padding-x));
+  &.btn-lg {
+    --ev-btn-gap: #{map.get(app.$spacers, 3)};
+  }
+
+  &:not(.btn-link) {
+    --ev-btn-padding-x: #{map.get(app.$spacers, 3)};
+
+    &.btn-lg {
+      --ev-btn-padding-x: #{map.get(app.$spacers, 4)};
+    }
+  }
+
+  &.btn-link {
+    --ev-btn-padding-x: var(--ev-btn-padding-y);
+  }
+
+  &.align-with-text {
+    margin-right: calc(-1 * var(--ev-btn-padding-x));
+    margin-left: calc(-1 * var(--ev-btn-padding-x));
   }
 
   &:focus-visible {
     @include outline.outer;
-    border-color: var(--bs-btn-border-color);
+    border-color: var(--ev-btn-border-color);
   }
 
   &:disabled,
@@ -33,30 +50,31 @@
 
 .btn-check:focus + .btn,
 .btn:focus {
-  color: var(--bs-btn-color);
-  background-color: var(--bs-btn-bg);
+  color: var(--ev-btn-color);
+  background-color: var(--ev-btn-bg);
 }
 
 @media (forced-colors: active) {
   .btn {
     transition: none;
-    --bs-btn-border-color: ButtonText;
-    --bs-btn-hover-color: Highlight;
-    --bs-btn-hover-border-color: Highlight;
-    --bs-btn-active-color: Highlight;
-    --bs-btn-active-border-color: Highlight;
-    --bs-btn-disabled-border-color: GrayText;
+    --ev-btn-border-color: ButtonText;
+    --ev-btn-hover-color: Highlight;
+    --ev-btn-hover-border-color: Highlight;
+    --ev-btn-active-color: Highlight;
+    --ev-btn-active-border-color: Highlight;
+    --ev-btn-disabled-border-color: GrayText;
 
     &:focus:not(:focus-visible) {
-      color: var(--bs-btn-hover-color);
-      border-color: var(--bs-btn-hover-color);
+      color: var(--ev-btn-hover-color);
+      border-color: var(--ev-btn-hover-color);
     }
 
-    &.btn-link {
-      --bs-btn-color: LinkText;
-      --bs-btn-border-color: Window;
-      --bs-btn-hover-border-color: Window;
-      --bs-btn-active-border-color: Window;
+    &.btn-link,
+    &.btn-light {
+      --ev-btn-color: LinkText;
+      --ev-btn-border-color: Window;
+      --ev-btn-hover-border-color: Window;
+      --ev-btn-active-border-color: Window;
     }
   }
 }

@@ -12,7 +12,6 @@ angular
         $state,
         ToolbarTitle,
         sessionService,
-        gettext,
     ) {
         'use strict';
         const electionEventListName = 'election-event-list';
@@ -26,9 +25,9 @@ angular
                 scope.getMainTitle = function () {
                     switch ($state.current.name) {
                         case electionEventListName:
-                            return gettext('Election Events');
+                            return 'Election Events';
                         case administrationBoardListName:
-                            return gettext('Administration Boards');
+                            return 'Administration Boards';
                         default:
                             return sessionService.getSelectedElectionEvent().defaultTitle;
                     }
@@ -37,15 +36,15 @@ angular
                 scope.getElectionEventSection = function () {
                     switch ($state.current.name) {
                         case 'ballots':
-                            return gettext('Ballots');
+                            return 'Ballots';
                         case 'voting-cards':
-                            return gettext('Voting Card Sets');
+                            return'Voting Card Sets';
                         case 'electoral-board-list':
-                            return gettext('Electoral Board');
+                            return 'Electoral Board';
                         case 'ballot-boxes':
-                            return gettext('Ballot Boxes');
+                            return 'Ballot Boxes';
                         default:
-                            return gettext('Ballots');
+                            return 'Ballots';
                     }
                 };
 

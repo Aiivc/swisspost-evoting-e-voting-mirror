@@ -146,7 +146,7 @@
             ],
             "scripts": [
               {
-                "input": "vendor/voting-client-js/dist/doc/src/ov-api.js",
+                "input": "vendor/voting-client-js/dist/ov-api.min.js",
                 "bundleName": "crypto.ov-api.min",
                 "inject": true
               }
@@ -166,7 +166,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
+                  "maximumWarning": "2000kb",
                   "maximumError": "10mb"
                 },
                 {

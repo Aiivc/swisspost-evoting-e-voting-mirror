@@ -17,15 +17,30 @@
 
     <ng-template #chooseCandidate>
       <span aria-hidden="true">{{ 'listandcandidates.choose' | translate }}</span>
-      <span class="visually-hidden">{{ 'listandcandidates.choosecandidate.screenreader' | translate: { position: candidateIndex + 1 } }}</span>
+      <span class="visually-hidden">{{ 'listandcandidates.choosecandidate.screenreader' | translate: {
+        position: candidateIndex +
+            1
+      } }}</span>
     </ng-template>
   </button>
 
-  <p *ngIf="showSelectionMessage" class="visually-hidden" id="candidate-{{candidateIndex}}-selected">
+  <p
+      *ngIf="showSelectionMessage"
+      aria-live="polite"
+      class="visually-hidden"
+      id="candidate-{{candidateIndex}}-selected"
+      role="region"
+  >
     {{ 'listandcandidates.choosecomplete.screenreader' | translate }}
   </p>
 
-  <p *ngIf="showDeletionMessage" class="visually-hidden" id="candidate-{{candidateIndex}}-deleted">
+  <p
+      *ngIf="showDeletionMessage"
+      aria-live="polite"
+      class="visually-hidden"
+      id="candidate-{{candidateIndex}}-deleted"
+      role="region"
+  >
     {{ 'listandcandidates.clearcomplete.screenreader' | translate }}
   </p>
 
@@ -44,15 +59,33 @@
         <span class="visually-hidden">{{ 'listandcandidates.currentcandidateis' | translate }} {{ candidate?.details?.candidateType_attribute1 }}</span>
       </button>
 
-      <p *ngIf="showCumulationMessage" class="visually-hidden" id="candidate-{{candidateIndex}}-cumulated">
+      <p
+          *ngIf="showCumulationMessage"
+          aria-live="polite"
+          class="visually-hidden"
+          id="candidate-{{candidateIndex}}-cumulated"
+          role="region"
+      >
         {{ 'listandcandidates.cumulatecomplete.screenreader' | translate: { candidate: candidate } }}
       </p>
 
-      <p *ngIf="!candidateCanCumulate" class="visually-hidden" id="candidate-{{candidateIndex}}-max-cumul-reached">
+      <p
+          *ngIf="!candidateCanCumulate"
+          aria-live="polite"
+          class="visually-hidden"
+          id="candidate-{{candidateIndex}}-max-cumul-reached"
+          role="region"
+      >
         {{ 'listandcandidates.maxcumulreached.screenreader' | translate }}
       </p>
 
-      <p *ngIf="!unoccupiedSeat" class="visually-hidden" id="candidate-{{candidateIndex}}-no-more-seat">
+      <p
+          *ngIf="!unoccupiedSeat"
+          aria-live="polite"
+          class="visually-hidden"
+          id="candidate-{{candidateIndex}}-no-more-seat"
+          role="region"
+      >
         {{ 'listandcandidates.nomoreavailableseat.screenreader' | translate }}
       </p>
     </ng-container>

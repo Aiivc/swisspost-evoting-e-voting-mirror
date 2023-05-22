@@ -131,7 +131,7 @@ public class GenVerDatAlgorithm {
 				n, v_tilde.size(), sigma.size());
 
 		// Require.
-		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup secret key length.");
+		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup public key length.");
 
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(verificationCardSet));
@@ -170,8 +170,10 @@ public class GenVerDatAlgorithm {
 					}
 					final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(GroupVector.from(hpCC_id_elements));
 
+					final BigInteger smallExponentUpperBound = BigInteger.ONE.shiftLeft(256);
+
 					// Compute c_pCC_id.
-					final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
+					final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(smallExponentUpperBound), zqGroup);
 					final ElGamalMultiRecipientCiphertext c_pCC_id = elGamal.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
 
 					// Generate BCK_id.
@@ -189,7 +191,7 @@ public class GenVerDatAlgorithm {
 					final ElGamalMultiRecipientMessage hCK_id = new ElGamalMultiRecipientMessage(
 							GroupVector.of(hash.hashAndSquare(CK_id.getValue(), gqGroup)));
 
-					final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
+					final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(smallExponentUpperBound), zqGroup);
 					final ElGamalMultiRecipientCiphertext c_ck_id = elGamal.getCiphertext(hCK_id, hCKExponent, pk_setup);
 
 					return new VerificationData(vc_id, SVK_id, K_id_k_id, L_pCC_id, BCK_id, c_pCC_id, c_ck_id);

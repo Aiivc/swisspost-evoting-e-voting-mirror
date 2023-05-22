@@ -736,6 +736,10 @@ export default angular
 			return $scope.ballotBoxes.result.every(bb => bb.status === 'SIGNED');
 		};
 
+		$scope.areSomeBallotBoxesSigned = function () {
+			return $scope.ballotBoxes.result.some(bb => bb.status === 'SIGNED');
+		};
+
 		$scope.areAllBallotBoxesReady = function () {
 			return $scope.ballotBoxes.result.every(bb => bb.status === 'READY');
 		};

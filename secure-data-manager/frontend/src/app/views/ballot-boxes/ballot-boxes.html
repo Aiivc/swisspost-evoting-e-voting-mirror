@@ -34,7 +34,7 @@
 					   id="Mix"
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="confirmMixing($event)"
-					   ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing || uploadInProgress || !areAllBallotBoxesSigned() || !areAllBallotBoxesUploaded()"
+					   ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing || uploadInProgress || !areSomeBallotBoxesSigned() || !areAllBallotBoxesUploaded()"
 					   ng-if="tableFilter === 'SIGNED'">
 				<md-icon aria-label="{{'Mix' | translate}}" md-svg-src="assets/icons/ic_shuffle_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Mix</span>

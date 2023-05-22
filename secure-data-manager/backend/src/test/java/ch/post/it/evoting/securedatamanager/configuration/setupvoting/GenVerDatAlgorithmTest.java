@@ -96,7 +96,7 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genVerDatAlgorithm.genVerDat(2, encodedVotingOptions, actualVotingOptions, semantics, verificationCardSet, setupPublicKey));
-		assertEquals("The number of voting options must be smaller than or equal to the setup secret key length.",
+		assertEquals("The number of voting options must be smaller than or equal to the setup public key length.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 

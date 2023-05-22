@@ -86,7 +86,7 @@
   "backenderror.BALLOT_BOX_NOT_STARTED.p1": "L’urne électronique n’est pas encore ouverte.\r\nVeuillez contacter {{support}} pour plus de détails.",
   "backenderror.BALLOT_BOX_NOT_STARTED.p2": "",
   "backenderror.EXTENDED_FACTOR_INVALID.dob": "Saisie incorrecte de votre date de naissance. Il vous reste {{retries}} tentatives. Veuillez la contrôler et réessayer.",
-  "backenderror.EXTENDED_FACTOR_INVALID.yob": "Saisie incorrecte de votre année de naissance. Il vous reste {{retries}} tentative(s). Vérifiez la contrôler et réessayez.",
+  "backenderror.EXTENDED_FACTOR_INVALID.yob": "Saisie incorrecte de votre année de naissance. Il vous reste {{retries}} tentative(s). Veuillez la contrôler et réessayez.",
   "backenderror.AUTHENTICATION_ATTEMPTS_EXCEEDED": "Vous avez atteint le nombre maximal de tentatives autorisées pour saisir votre code d'initialisation et votre identifiant d'authentification. Vous pouvez encore voter par correspondance ou à l’urne.",
   "backenderror.VOTING_CARD_BLOCKED": "{{voting_card_3}} est inactive. Veuillez contacter {{support}} pour plus de détails.",
   "backenderror.CONNECTION_ERROR": "La connexion à Internet a été perdue. Veuillez réessayer ultérieurement.",

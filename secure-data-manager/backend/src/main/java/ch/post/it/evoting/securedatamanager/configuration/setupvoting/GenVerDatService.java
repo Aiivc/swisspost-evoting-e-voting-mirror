@@ -6,6 +6,8 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations.prepareFixBaseOptimizations;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+import static java.lang.Integer.min;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -58,6 +60,9 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	@Value("${choiceCodeGenerationChunkSize:100}")
 	private int chunkSize;
 
+	@Value("${genVerDatCacheSize:500}")
+	private int cacheSize;
+
 	@Autowired
 	public GenVerDatService(
 			final ObjectMapper objectMapper,
@@ -103,12 +108,8 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		final List<String> actualVotingOptions = ballot.getActualVotingOptions();
 		final List<String> semanticInformation = ballot.getSemanticInformation();
 
-		// Add to the GMP cache the fixed-base exponentiation
-		// For the moment we limit the number of encoded voting options we save in the cache
-		final int maximumEncodedVotingOptions = Integer.min(encodedVotingOptions.size(), 50);
-		IntStream.range(0, maximumEncodedVotingOptions)
-				.parallel()
-				.forEach(i -> prepareFixBaseOptimizations(encodedVotingOptions.get(i).getValue(), encryptionGroup.getP()));
+		// Add to the GMP cache the fixed-base exponentiation.
+		prepareFixedBaseOptimizations(encryptionGroup, setupPublicKey, encodedVotingOptions);
 
 		final List<GenVerDatOutput> genVerDatOutputs = new ArrayList<>();
 
@@ -161,6 +162,29 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to deserialize setup secret key.", e);
 		}
+	}
+
+	/**
+	 * We limit the number of elements saved in the cache. We first save k=min(n, cacheSize) encoded voting options. Then, if the cache size allows
+	 * it, we save at most k setup public key's elements.
+	 */
+	private void prepareFixedBaseOptimizations(final GqGroup encryptionGroup, final ElGamalMultiRecipientPublicKey setupPublicKey,
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
+		final int maximumEncodedVotingOptions = min(encodedVotingOptions.size(), cacheSize);
+		final int maximumSetupPublicKeyElements = min(encodedVotingOptions.size(), cacheSize - maximumEncodedVotingOptions);
+		checkState(maximumSetupPublicKeyElements <= setupPublicKey.size(),
+				"The number of encoded voting options must be smaller than or equal to the setup public key length.");
+
+		LOGGER.debug(
+				"Preparing for fixed-base optimizations if supported. [cacheSize: {}, maximumEncodedVotingOptions: {}, maximumSetupPublicKeyElements: {}]",
+				cacheSize, maximumEncodedVotingOptions, maximumSetupPublicKeyElements);
+
+		IntStream.range(0, maximumEncodedVotingOptions)
+				.parallel()
+				.forEach(i -> prepareFixBaseOptimizations(encodedVotingOptions.get(i).getValue(), encryptionGroup.getP()));
+		IntStream.range(0, maximumSetupPublicKeyElements)
+				.parallel()
+				.forEach(i -> prepareFixBaseOptimizations(setupPublicKey.get(i).getValue(), encryptionGroup.getP()));
 	}
 
 }

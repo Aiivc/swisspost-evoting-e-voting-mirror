@@ -198,7 +198,7 @@ export default angular
     };
 
     $scope.linkedContests = function (arr) {
-      return $sce.trustAsHtml(arr.map(e => e.alias).join('<br>'));
+      return $sce.trustAsHtml(arr.map(e => e.defaultTitle).join('<br>'));
     }
 
     $scope.isThereLockedBallot = function () {

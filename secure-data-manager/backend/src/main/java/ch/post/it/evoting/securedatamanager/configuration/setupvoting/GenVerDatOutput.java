@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -14,14 +15,13 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
  * Holds the output of the genVerDat algorithm.
  */
 @SuppressWarnings("java:S115")
 public class GenVerDatOutput {
-
-	private static final int l_HB64 = 44;
 
 	private final int size;
 	private final GqGroup gqGroup;
@@ -70,8 +70,9 @@ public class GenVerDatOutput {
 		checkArgument(partialChoiceReturnCodesAllowListCopy.size() == n * this.size,
 				String.format("There must be %d elements in the allow list.", n * this.size));
 
-		partialChoiceReturnCodesAllowListCopy.forEach(element -> checkArgument(element.length() == l_HB64,
-				String.format("Elements in allowList must be of length %s.", l_HB64)));
+		partialChoiceReturnCodesAllowListCopy.forEach(
+				element -> checkArgument(validateBase64Encoded(element).length() == Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH,
+						String.format("Elements in allowList must be of length %s.", Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH)));
 
 		final GqGroup group = verificationCardKeyPairsCopy.get(0).getGroup();
 		checkArgument(group.equals(encryptedHashedPartialChoiceReturnCodes.get(0).getGroup()) && group

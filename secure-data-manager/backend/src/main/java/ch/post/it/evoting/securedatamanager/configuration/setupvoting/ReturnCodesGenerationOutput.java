@@ -76,7 +76,7 @@ public class ReturnCodesGenerationOutput {
 	}
 
 	public SortedMap<String, String> getReturnCodesMappingTable() {
-		return returnCodesMappingTable;
+		return ImmutableSortedMap.copyOf(returnCodesMappingTable);
 	}
 
 	public List<List<String>> getShortChoiceReturnCodes() {

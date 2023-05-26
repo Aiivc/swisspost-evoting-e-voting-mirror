@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -111,22 +112,27 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		// Add to the GMP cache the fixed-base exponentiation.
 		prepareFixedBaseOptimizations(encryptionGroup, setupPublicKey, encodedVotingOptions);
 
-		final List<GenVerDatOutput> genVerDatOutputs = new ArrayList<>();
-
 		// Build full-sized chunks (i.e. with `chunkSize` elements)
 		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
-		for (int chunkId = 0; chunkId < fullChunkCount; chunkId++) {
-			LOGGER.debug("Generating verification data... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
-					verificationCardSetId, chunkId);
-			// Generate verification data. Since we chunk the payloads, we are not directly working with the number of eligible voters (N_E),
-			// but rather with the chunk size as input of the algorithm.
-			genVerDatOutputs.add(
-					genVerDatAlgorithm.genVerDat(chunkSize, encodedVotingOptions, actualVotingOptions, semanticInformation, precomputeContext,
-							setupPublicKey));
-			LOGGER.info(
-					"Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
-					verificationCardSetId, chunkId);
-		}
+		final List<GenVerDatOutput> genVerDatOutputs = IntStream.range(0, fullChunkCount).parallel()
+				.mapToObj(chunkId -> {
+
+					LOGGER.debug("Generating verification data... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
+							verificationCardSetId, chunkId);
+
+					// Generate verification data. Since we chunk the payloads, we are not directly working with the number of eligible voters (N_E),
+					// but rather with the chunk size as input of the algorithm.
+					final GenVerDatOutput genVerDatOutput =
+							genVerDatAlgorithm.genVerDat(chunkSize, encodedVotingOptions, actualVotingOptions, semanticInformation, precomputeContext,
+									setupPublicKey);
+
+					LOGGER.debug(
+							"Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+							electionEventId, verificationCardSetId, chunkId);
+
+					return genVerDatOutput;
+				})
+				.collect(Collectors.toCollection(ArrayList::new));
 
 		// Build an eventual last chunk with the remaining elements.
 		final int lastChunkSize = numberOfVotingCardsToGenerate % chunkSize;
@@ -140,6 +146,10 @@ public class GenVerDatService extends BaseVotingCardSetService {
 					"Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 					verificationCardSetId, fullChunkCount);
 		}
+
+		LOGGER.info(
+				"Successfully executed the GenVerDat algorithm. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+				verificationCardSetId);
 
 		return genVerDatOutputs;
 	}

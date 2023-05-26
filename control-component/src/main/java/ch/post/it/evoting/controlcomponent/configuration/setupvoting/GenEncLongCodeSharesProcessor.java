@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
 import static ch.post.it.evoting.controlcomponent.ControlComponentsApplicationBootstrap.RABBITMQ_EXCHANGE;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -325,7 +326,7 @@ public class GenEncLongCodeSharesProcessor {
 		checkArgument(totalNumberOfVotingOptions * numberOfVotingCards == payloadAllowList.size(), String.format(
 				"The total number of voting options times the number of voting cards must be equal to the size of the partial Choice Return Codes allow list. [voting options: %s, voting cards: %s, allow list: %s]",
 				totalNumberOfVotingOptions, numberOfVotingCards, payloadAllowList.size()));
-		payloadAllowList.forEach(element -> checkArgument(element.length() == l_HB64, String.format(
+		payloadAllowList.forEach(element -> checkArgument(validateBase64Encoded(element).length() == l_HB64, String.format(
 				"At least one element in the partial Choice Return Codes allow list has incorrect length. [element: %s, allowed length: %s]", element,
 				l_HB64)));
 		final ArrayList<String> payloadAllowListCopy = new ArrayList<>(payloadAllowList);

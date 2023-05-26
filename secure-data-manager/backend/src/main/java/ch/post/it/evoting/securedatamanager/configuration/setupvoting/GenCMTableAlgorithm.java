@@ -49,7 +49,8 @@ public class GenCMTableAlgorithm {
 	static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
 	static final int CHOICE_RETURN_CODES_LENGTH = 4;
 	static final int VOTE_CAST_RETURN_CODE_LENGTH = 8;
-	static final int BASE64_ENCODE_HASH_OUTPUT_LENGTH = 44;
+	static final int ENCODED_CHOICE_RETURN_CODE_LENGTH = 44;
+	static final int ENCODED_CAST_RETURN_CODE_LENGTH = 48;
 
 	private static final int KEY_DERIVATION_BYTE_LENGTH = 32;
 

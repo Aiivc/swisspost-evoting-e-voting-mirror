@@ -3,11 +3,10 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,19 +16,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.common.Constants;
 
 @RestController
 @RequestMapping("api/v1/voting-card-manager/")
 public class VotingCardManagerController {
 
-	private static final Pattern PARTIAL_UUID_PATTERN;
-	private static final String PARTIAL_UUID_REGEX = String.format("^[%s]%s$", "0123456789abcdefABCDEF", "{3,32}");
-
-	static {
-		PARTIAL_UUID_PATTERN = Pattern.compile(PARTIAL_UUID_REGEX);
-	}
+	private static final int MIN_PARTIAL_UUID_LENGTH = 3;
 
 	private final VerificationCardService verificationCardService;
 
@@ -38,7 +31,7 @@ public class VotingCardManagerController {
 	}
 
 	/**
-	 * @param partialVotingCardId partial voting card id. Must be non-null and a valid partial UUID.
+	 * @param partialVotingCardId partial voting card id. Must be non-null and a valid partial UUID with minimal length of {@value MIN_PARTIAL_UUID_LENGTH}.
 	 * @return a list of VotingCardDto corresponding to the partial voting id searched.
 	 */
 	@GetMapping("voting-cards/{partialVotingCardId}")
@@ -47,7 +40,7 @@ public class VotingCardManagerController {
 			@PathVariable(Constants.PARTIAL_VOTING_CARD_ID)
 			final String partialVotingCardId) throws TooManyVerificationCardsException {
 
-		validatePartialUUID(partialVotingCardId);
+		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
 
 		return verificationCardService.searchVotingCards(partialVotingCardId);
 	}
@@ -67,15 +60,6 @@ public class VotingCardManagerController {
 		validateUUID(votingCardId);
 
 		return verificationCardService.blockVotingCard(votingCardId);
-	}
-
-	private static void validatePartialUUID(final String toValidate) {
-		checkNotNull(toValidate);
-		if (!VotingCardManagerController.PARTIAL_UUID_PATTERN.matcher(toValidate).matches()) {
-			throw new FailedValidationException(
-					String.format("The given string does not comply with the required format. [string: %s, format: %s].", toValidate,
-							VotingCardManagerController.PARTIAL_UUID_PATTERN.pattern()));
-		}
 	}
 
 	/**

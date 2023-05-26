@@ -53,6 +53,7 @@ public class GetVoterAuthenticationDataAlgorithm {
 
 		// Operation.
 		final List<VoterAuthenticationData> voterAuthenticationData = IntStream.range(0, N_E)
+				.parallel()
 				.mapToObj(id -> {
 					final String SVK_id = SVK.get(id);
 					final String credentialID_id = deriveCredentialIdAlgorithm.deriveCredentialId(ee, SVK_id);
@@ -63,9 +64,15 @@ public class GetVoterAuthenticationDataAlgorithm {
 					return new VoterAuthenticationData(credentialID_id, hAuth_id);
 				}).toList();
 
-		final List<String> credentialID = voterAuthenticationData.stream().map(VoterAuthenticationData::credentialID_id).toList();
+		final List<String> credentialID = voterAuthenticationData.stream()
+				.parallel()
+				.map(VoterAuthenticationData::credentialID_id)
+				.toList();
 
-		final List<String> hAuth = voterAuthenticationData.stream().map(VoterAuthenticationData::hAuth_id).toList();
+		final List<String> hAuth = voterAuthenticationData.stream()
+				.parallel()
+				.map(VoterAuthenticationData::hAuth_id)
+				.toList();
 
 		return new GetVoterAuthenticationDataOutput(credentialID, hAuth);
 	}

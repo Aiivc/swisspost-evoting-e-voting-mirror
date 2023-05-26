@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -14,6 +16,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import com.google.common.collect.ImmutableSortedMap;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -25,6 +28,10 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "returnCodesMappingTable", "signature" })
 public class SetupComponentCMTablePayload implements SignedPayload {
 
+	private static final int BASE64_ENCODED_HASH_OUTPUT_LENGTH = 44;
+	private static final int ENCODED_CHOICE_RETURN_CODE_SIZE = 44;
+	private static final int ENCODED_CAST_RETURN_CODE_SIZE = 48;
+
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final SortedMap<String, String> returnCodesMappingTable;
@@ -34,8 +41,18 @@ public class SetupComponentCMTablePayload implements SignedPayload {
 			final SortedMap<String, String> returnCodesMappingTable, final CryptoPrimitivesSignature signature) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.returnCodesMappingTable = checkNotNull(returnCodesMappingTable, "returnCodesMappingTable must not be null");
+		this.returnCodesMappingTable = ImmutableSortedMap.copyOf(checkNotNull(returnCodesMappingTable));
 		this.signature = signature; // signature may be null
+
+		checkArgument(this.returnCodesMappingTable.keySet().stream().parallel()
+						.allMatch(key -> validateBase64Encoded(key).length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH),
+				String.format("The CM table's keys must be valid Base64 string of length %s.", BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+
+		checkArgument(this.returnCodesMappingTable.values().stream().parallel()
+						.allMatch(value -> validateBase64Encoded(value).length() == ENCODED_CHOICE_RETURN_CODE_SIZE
+								|| value.length() == ENCODED_CAST_RETURN_CODE_SIZE),
+				String.format("The CM table's values must be valid Base64 string of length %s or %s.", ENCODED_CHOICE_RETURN_CODE_SIZE,
+						ENCODED_CAST_RETURN_CODE_SIZE));
 	}
 
 	public String getElectionEventId() {
@@ -47,7 +64,7 @@ public class SetupComponentCMTablePayload implements SignedPayload {
 	}
 
 	public SortedMap<String, String> getReturnCodesMappingTable() {
-		return returnCodesMappingTable;
+		return ImmutableSortedMap.copyOf(returnCodesMappingTable);
 	}
 
 	public CryptoPrimitivesSignature getSignature() {

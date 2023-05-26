@@ -143,19 +143,23 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(precomputeContext.electionEventId());
 		final List<VoterType> voters = getVotersFromConfigurationAnonymized(electionEventId, verificationCardSetId, ballotId, ballotAlias);
 		final List<String> extendedAuthenticationFactors = voters.stream()
+				.parallel()
 				.map(VoterType::getExtendedAuthenticationKeys)
 				.map(ExtendedAuthenticationKeysType::getExtendedAuthenticationKey)
 				.map(extendedAuthenticationKeyTypes -> parseExtendedAuthenticationFactor(extendedAuthenticationKeyTypes.get(0)))
 				.toList();
 		final List<String> verificationCardIds = genVerDatOutputs.stream()
+				.parallel()
 				.map(GenVerDatOutput::getVerificationCardIds)
 				.flatMap(List::stream)
 				.toList();
 		final List<String> startVotingKeys = genVerDatOutputs.stream()
+				.parallel()
 				.map(GenVerDatOutput::getStartVotingKeys)
 				.flatMap(List::stream)
 				.toList();
 		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = genVerDatOutputs.stream()
+				.parallel()
 				.map(GenVerDatOutput::getVerificationCardKeyPairs)
 				.flatMap(List::stream)
 				.toList();
@@ -192,6 +196,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 				.forEach(chunkId -> {
 					final GenVerDatOutput genVerDatOutput = genVerDatOutputs.get(chunkId);
 					final List<SetupComponentVerificationData> setupComponentVerificationData = IntStream.range(0, genVerDatOutput.size())
+							.parallel()
 							.mapToObj(i -> new SetupComponentVerificationData(
 									genVerDatOutput.getVerificationCardIds().get(i),
 									genVerDatOutput.getEncryptedHashedConfirmationKeys().get(i),
@@ -240,9 +245,11 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		final String votingCardSetId = precomputeContext.votingCardSetId();
 
 		final List<String> voterIdentifications = voters.stream()
+				.parallel()
 				.map(VoterType::getVoterIdentification)
 				.toList();
 		final List<String> ballotCastingKeys = genVerDatOutputs.stream()
+				.parallel()
 				.map(GenVerDatOutput::getBallotCastingKeys)
 				.flatMap(List::stream)
 				.toList();
@@ -317,12 +324,14 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 
 		final JsonArray ballotBoxesJsonArray = JsonUtils.getJsonObject(ballotBoxesByElectionEvent).getJsonArray(JsonConstants.RESULT);
 		final String ballotBoxDefaultTitle = ballotBoxesJsonArray.stream()
+				.parallel()
 				.map(JsonObject.class::cast)
 				.filter(ballotBoxJsonObject -> ballotBoxId.equals(ballotBoxJsonObject.getString(JsonConstants.ID)))
 				.map(ballotBoxJsonObject -> ballotBoxJsonObject.getString(JsonConstants.DEFAULT_TITLE))
 				.collect(MoreCollectors.onlyElement());
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = verificationCardKeyPairs.stream()
+				.parallel()
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 

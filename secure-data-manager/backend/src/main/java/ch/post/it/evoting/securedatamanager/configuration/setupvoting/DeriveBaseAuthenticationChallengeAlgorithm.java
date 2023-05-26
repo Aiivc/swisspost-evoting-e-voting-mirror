@@ -66,6 +66,7 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 		final String ee = validateUUID(electionEventId);
 		final String SVK_id = validateBase32NoPadAlphabet(startVotingKey, Constants.SVK_LENGTH);
 		final Predicate<String> isDigitOfCorrectSize = ea -> Constants.EXTENDED_AUTHENTICATION_FACTOR_LENGTHS.stream()
+				.parallel()
 				.anyMatch(extendedAuthenticationFactorLength -> ea.matches(String.format("^\\d{%s}$", extendedAuthenticationFactorLength)));
 		checkArgument(isDigitOfCorrectSize.test(extendedAuthenticationFactor),
 				"The extended authentication factor must be a digit of correct size.");

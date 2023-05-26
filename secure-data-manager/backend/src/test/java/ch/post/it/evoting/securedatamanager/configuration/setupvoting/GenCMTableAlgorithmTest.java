@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableAlgorithm.BASE64_ENCODE_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.securedatamanager.commons.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableAlgorithm.CHOICE_RETURN_CODES_LENGTH;
 import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableAlgorithm.OMEGA;
 import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableAlgorithm.VOTE_CAST_RETURN_CODE_LENGTH;
@@ -107,12 +107,12 @@ class GenCMTableAlgorithmTest {
 				.stream().map(ElGamalMultiRecipientCiphertext::getGamma).collect(Collectors.toList()));
 
 		CMtable = new TreeMap<>();
-		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash1");
-		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash2");
-		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash3");
-		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash4");
-		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash5");
-		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash6");
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
 
 		final List<String> choiceCodes = Arrays.asList(random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH),
 				random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH));
@@ -393,12 +393,14 @@ class GenCMTableAlgorithmTest {
 		@DisplayName("calling GenCMTableOutput constructor with invalid key length throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidKeyLengthThrows() {
 			final SortedMap<String, String> invalidCMtable = new TreeMap<>();
-			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash");
-			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH + 1), "hash");
+			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
+					random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1),
+					random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(invalidCMtable)
 					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals(String.format("Return Codes Mapping table keys must have a length of %s.", BASE64_ENCODE_HASH_OUTPUT_LENGTH),
+			assertEquals(String.format("The CM table's keys must be valid Base64 string of length %s.", BASE64_ENCODED_HASH_OUTPUT_LENGTH),
 					exception.getMessage());
 		}
 
@@ -442,7 +444,8 @@ class GenCMTableAlgorithmTest {
 		@DisplayName("calling GenCMTableOutput constructor with invalid code mapping table size throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidCodeMappingTableSizeThrows() {
 			final SortedMap<String, String> invalidCMtable = new TreeMap<>(CMtable);
-			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash7");
+			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
+					random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
 			final int expectedReturnCodesMappingTableSize = shortCC.size() * (shortCC.get(0).size() + 1);
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(invalidCMtable)
 					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC);

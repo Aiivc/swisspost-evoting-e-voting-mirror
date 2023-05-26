@@ -172,7 +172,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final List<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfVotingCardsToGenerate);
 
 		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(precomputeContext.electionEventId());
-		checkState(genVerDatOutputs.stream().map(GenVerDatOutput::getGroup).allMatch(group -> group.equals(encryptionGroup)),
+		checkState(genVerDatOutputs.stream().parallel().map(GenVerDatOutput::getGroup).allMatch(group -> group.equals(encryptionGroup)),
 				"The group from the GenVerDat outputs does not correspond to the encryption group.");
 
 		final String ballotBoxesByElectionEvent = ballotBoxService.listByElectionEvent(electionEventId);

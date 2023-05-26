@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -13,12 +14,14 @@ import java.util.SortedMap;
 
 import com.google.common.collect.ImmutableSortedMap;
 
+import ch.post.it.evoting.securedatamanager.commons.Constants;
+
 /**
  * Regroups the outputs produced by the GenCMTable algorithm.
  */
 @SuppressWarnings("java:S115")
 public class GenCMTableOutput {
-	private static final int l_HB64 = GenCMTableAlgorithm.BASE64_ENCODE_HASH_OUTPUT_LENGTH;
+	private static final int l_HB64 = Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 
 	private final ImmutableSortedMap<String, String> returnCodesMappingTable;
 	private final List<List<String>> shortChoiceReturnCodes;
@@ -32,9 +35,9 @@ public class GenCMTableOutput {
 	 *                                      <li>The size of {@code shortChoiceReturnCodes} is zero.</li>
 	 *                                      <li>The size of any {@code shortChoiceReturnCodes} element is zero.</li>
 	 *                                      <li>The size of {@code shortVoteCastReturnCodesCopy} is zero.</li>
-	 *                                      <li>The Return Codes Mapping table key length is not {@value l_HB64}.</li>
-	 *                                      <li>The short Choice Return Codes elements length is not {@value CHOICE_RETURN_CODES_LENGTH}.</li>
-	 *                                      <li>The short Vote Cast Return elements length is not {@value VOTE_CAST_RETURN_CODE_LENGTH}.</li>
+	 *                                      <li>The Return Codes Mapping table key length is not {@value GenCMTableOutput#l_HB64}.</li>
+	 *                                      <li>The short Choice Return Codes elements length is not {@value GenCMTableAlgorithm#CHOICE_RETURN_CODES_LENGTH}.</li>
+	 *                                      <li>The short Vote Cast Return elements length is not {@value GenCMTableAlgorithm#VOTE_CAST_RETURN_CODE_LENGTH}.</li>
 	 *                                      <li>The number of elements of {@code shortChoiceReturnCodes} and {@code shortVoteCastReturnCodes} are not equal.</li>
 	 *                                      <li>The {@code returnCodesMappingTable} size is not equal to N_E * (n + 1).</li>
 	 *                                  </ul>
@@ -60,8 +63,14 @@ public class GenCMTableOutput {
 		checkArgument(!shortVoteCastReturnCodesCopy.isEmpty(), "Vote Cast Return Codes must not be empty.");
 
 		// Values length check
-		checkArgument(returnCodesMappingTableCopy.keySet().stream().allMatch(key -> key.length() == l_HB64),
-				String.format("Return Codes Mapping table keys must have a length of %s.", l_HB64));
+		checkArgument(returnCodesMappingTableCopy.keySet().stream().parallel()
+						.allMatch(key -> validateBase64Encoded(key).length() == l_HB64),
+				String.format("The CM table's keys must be valid Base64 string of length %s.", l_HB64));
+		checkArgument(returnCodesMappingTableCopy.values().stream().parallel()
+						.allMatch(value -> validateBase64Encoded(value).length() == GenCMTableAlgorithm.ENCODED_CHOICE_RETURN_CODE_LENGTH
+								|| value.length() == GenCMTableAlgorithm.ENCODED_CAST_RETURN_CODE_LENGTH),
+				String.format("The CM table's values must be valid Base64 string of length %s or %s.",
+						GenCMTableAlgorithm.ENCODED_CHOICE_RETURN_CODE_LENGTH, GenCMTableAlgorithm.ENCODED_CAST_RETURN_CODE_LENGTH));
 		checkArgument(
 				shortChoiceReturnCodesCopy.stream().flatMap(
 						Collection::stream).allMatch(cc -> cc.length() == GenCMTableAlgorithm.CHOICE_RETURN_CODES_LENGTH),
@@ -84,7 +93,7 @@ public class GenCMTableOutput {
 	}
 
 	public SortedMap<String, String> getReturnCodesMappingTable() {
-		return returnCodesMappingTable;
+		return ImmutableSortedMap.copyOf(returnCodesMappingTable);
 	}
 
 	public List<List<String>> getShortChoiceReturnCodes() {

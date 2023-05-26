@@ -28,7 +28,7 @@ public record GetVoterAuthenticationDataOutput(List<String> derivedVoterIdentifi
 		final List<String> baseAuthenticationChallengesCopy = List.copyOf(checkNotNull(baseAuthenticationChallenges));
 		checkArgument(!baseAuthenticationChallengesCopy.isEmpty(), "The hAuth must not be empty.");
 		checkArgument(baseAuthenticationChallengesCopy.stream()
-						.allMatch(challenge -> validateBase64Encoded(challenge).length() == Constants.BASE64_ENCODE_HASH_OUTPUT_LENGTH),
+						.allMatch(challenge -> validateBase64Encoded(challenge).length() == Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH),
 				"The base authentication challenge must be a valid Base64 string of size l_HB64.");
 
 		checkArgument(derivedVoterIdentifiersCopy.size() == baseAuthenticationChallengesCopy.size(),

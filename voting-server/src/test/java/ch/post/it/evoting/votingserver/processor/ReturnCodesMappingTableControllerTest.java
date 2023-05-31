@@ -52,7 +52,7 @@ class ReturnCodesMappingTableControllerTest {
 	static void setUpAll() throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL returnCodesMappingTablePayloadUrl = ReturnCodesMappingTableControllerTest.class.getResource(
-				"/processor/returnCodesMappingTableResourceTest/setupComponentCMtablePayload.json");
+				"/processor/returnCodesMappingTableResourceTest/setupComponentCMTablePayload.0.json");
 		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTablePayloadUrl, SetupComponentCMTablePayload.class);
 		electionEventId = setupComponentCMTablePayload.getElectionEventId();
 		verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();

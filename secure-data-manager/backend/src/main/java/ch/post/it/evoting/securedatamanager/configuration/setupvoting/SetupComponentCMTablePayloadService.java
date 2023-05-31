@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 
 /**
  * Allows to generate and persist {@link SetupComponentCMTablePayload}.
@@ -28,35 +29,36 @@ public class SetupComponentCMTablePayloadService {
 	}
 
 	/**
-	 * Persists a {@link SetupComponentCMTablePayload}.
+	 * Persists a list of {@link SetupComponentCMTablePayload}.
 	 *
-	 * @param payload, the payload to be saved. Must be non-null.
-	 * @throws NullPointerException if the payload is null.
+	 * @param setupComponentCMTablePayloadChunks, the payloads to be saved. Must be non-null.
+	 * @throws NullPointerException any payload is null.
 	 */
-	public void save(final SetupComponentCMTablePayload payload) {
-		checkNotNull(payload);
-		setupComponentCMTablePayloadFileRepository.save(payload);
-		LOGGER.info("Return codes mapping table successfully saved. [electionEventId: {}, verificationCardSetId: {}]", payload.getElectionEventId(),
-				payload.getVerificationCardSetId());
+	public void save(final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks) {
+		checkNotNull(setupComponentCMTablePayloadChunks);
+
+		setupComponentCMTablePayloadChunks.payloads().stream().parallel().forEach(setupComponentCMTablePayloadFileRepository::save);
+		LOGGER.info("Return codes mapping table successfully saved. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
+				setupComponentCMTablePayloadChunks.getElectionEventId(), setupComponentCMTablePayloadChunks.getVerificationCardSetId(),
+				setupComponentCMTablePayloadChunks.getChunkCount());
 	}
 
 	/**
-	 * Loads the {@link SetupComponentCMTablePayload} for the given the election event and verification card set.
+	 * Loads all the {@link SetupComponentCMTablePayload} for the given the election event and verification card set.
 	 *
 	 * @param electionEventId,       the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId, the verification card set id. Must be non-null and a valid UUID.
-	 * @return a {@link SetupComponentCMTablePayload}.
+	 * @return the list of {@link SetupComponentCMTablePayload}.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
-	 * @throws IllegalStateException     if the requested setup component CMTable payload is not present.
+	 * @throws IllegalStateException     if the requested setup component CMTable payloads are not present.
 	 */
-	public SetupComponentCMTablePayload load(final String electionEventId, final String verificationCardSetId) {
+	public SetupComponentCMTablePayloadChunks load(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		return setupComponentCMTablePayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(
-						electionEventId, verificationCardSetId)
+		return setupComponentCMTablePayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Requested setup component CMTable payload is not present. [electionEventId: %s, verificationCardSetId: %s]",
+						String.format("Requested setup component CMTable payloads are not present. [electionEventId: %s, verificationCardSetId: %s]",
 								electionEventId, verificationCardSetId)));
 	}
 

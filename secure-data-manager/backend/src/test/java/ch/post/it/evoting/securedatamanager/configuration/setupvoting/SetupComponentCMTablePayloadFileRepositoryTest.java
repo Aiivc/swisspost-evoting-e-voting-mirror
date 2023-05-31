@@ -16,7 +16,6 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -118,8 +117,8 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(setupComponentCMTablePayload));
 
 			final String errorMessage = String.format(
-					"Unable to write the setup component CMTable payload file. [electionEventId: %s, verificationCardSetId: %s]",
-					ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
+					"Unable to write the setup component CMTable payload file. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+					ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0);
 
 			assertEquals(errorMessage, exception.getMessage());
 		}
@@ -155,50 +154,6 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
 					() -> setupComponentCMTablePayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(CORRUPTED_ELECTION_EVENT_ID,
 							CORRUPTED_VERIFICATION_CARD_SET_ID));
-
-			final String errorMessage = String.format(
-					"Failed to deserialize setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
-					CORRUPTED_ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID);
-
-			assertEquals(errorMessage, exception.getMessage());
-		}
-
-	}
-
-	@Nested
-	@DisplayName("calling findAll")
-	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-	class FindAllTest {
-
-		@Test
-		@DisplayName("for existing payload returns it")
-		void existingPayload() {
-			final List<SetupComponentCMTablePayload> result = setupComponentCMTablePayloadFileRepository.findAllByElectionEventId(
-					ELECTION_EVENT_ID);
-			assertEquals(1, result.size());
-		}
-
-		@Test
-		@DisplayName("for empty verification card set folder returns empty")
-		void emptyFolder() {
-			final List<SetupComponentCMTablePayload> result = setupComponentCMTablePayloadFileRepository.findAllByElectionEventId(
-					EMPTY_ELECTION_EVENT_ID);
-			assertEquals(0, result.size());
-		}
-
-		@Test
-		@DisplayName("for not existing payload return empty list")
-		void nonExistingPayload() {
-			final List<SetupComponentCMTablePayload> result = setupComponentCMTablePayloadFileRepository.findAllByElectionEventId(
-					NON_EXISTING_ID);
-			assertTrue(result.isEmpty());
-		}
-
-		@Test
-		@DisplayName("for corrupted payload throws UncheckedIOException")
-		void corruptedPayload() {
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-					() -> setupComponentCMTablePayloadFileRepository.findAllByElectionEventId(CORRUPTED_ELECTION_EVENT_ID));
 
 			final String errorMessage = String.format(
 					"Failed to deserialize setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",

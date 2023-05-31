@@ -115,7 +115,9 @@ public class EncryptedNodeLongReturnCodeSharesService {
 		try {
 			final String votingCardSetId = votingCardSetRepository.getVotingCardSetId(verificationCardSetId);
 			final int numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
-			encryptedSingleNodeLongReturnCodesGenerationValues.forEach(e -> checkState(e.getVerificationCardIds().size() == numberOfVotingCards,
+			encryptedSingleNodeLongReturnCodesGenerationValues.stream()
+					.parallel()
+					.forEach(e -> checkState(e.getVerificationCardIds().size() == numberOfVotingCards,
 					"The number of verification card ids does not match the expected number of voting cards for this verification card set ID. "
 							+ "[electionEventId: %s, verificationCardSetId: %s, actualVerificationCardSetIdsCount: %s, expectedVerificationCardSetIdsCount: %s]",
 					electionEventId, verificationCardSetId, e.getVerificationCardIds().size(), numberOfVotingCards));
@@ -207,6 +209,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		final List<String> setupComponentVerificationCardIds = setupComponentVerificationDataPayload.getSetupComponentVerificationData()
 				.stream()
+				.parallel()
 				.map(SetupComponentVerificationData::verificationCardId)
 				.toList();
 
@@ -222,6 +225,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 							electionEventId, verificationCardSetId, chunkId, nodeId);
 
 					final List<String> controlComponentVerificationCardIds = nodePayload.getControlComponentCodeShares().stream()
+							.parallel()
 							.map(ControlComponentCodeShare::verificationCardId)
 							.toList();
 					// The ControlComponentCodeShare payload ensures no verificationCardId duplicates.

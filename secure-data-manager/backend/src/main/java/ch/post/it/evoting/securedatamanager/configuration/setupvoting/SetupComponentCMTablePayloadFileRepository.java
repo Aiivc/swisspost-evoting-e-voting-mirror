@@ -5,15 +5,17 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static java.nio.file.Files.newDirectoryStream;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +25,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -31,16 +34,14 @@ public class SetupComponentCMTablePayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadFileRepository.class);
 
-	private static final String FILE_NAME = "setupComponentCMtablePayload" + Constants.JSON;
-
 	private final ObjectMapper objectMapper;
-	private final PathResolver payloadResolver;
+	private final PathResolver pathResolver;
 
 	public SetupComponentCMTablePayloadFileRepository(
 			final ObjectMapper objectMapper,
-			final PathResolver payloadResolver) {
+			final PathResolver pathResolver) {
 		this.objectMapper = objectMapper;
-		this.payloadResolver = payloadResolver;
+		this.pathResolver = pathResolver;
 	}
 
 	/**
@@ -56,96 +57,77 @@ public class SetupComponentCMTablePayloadFileRepository {
 
 		final String electionEventId = validateUUID(payload.getElectionEventId());
 		final String verificationCardSetId = validateUUID(payload.getVerificationCardSetId());
+		final int chunkId = payload.getChunkId();
 
-		final Path payloadPath = payloadPath(electionEventId, verificationCardSetId);
+		final Path payloadPath = payloadPath(electionEventId, verificationCardSetId, chunkId);
 
 		try {
 			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
 			final Path filePath = Files.write(payloadPath, payloadBytes);
 
-			LOGGER.debug("Successfully persisted setup component CMTable payload. [electionEventId: {}, verificationCardSetId: {}]",
-					electionEventId, verificationCardSetId);
+			LOGGER.debug("Successfully persisted setup component CMTable payload. [electionEventId: {}, verificationCardSetId: {}, chunkId {}]",
+					electionEventId, verificationCardSetId, chunkId);
 
 			return filePath;
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
-					String.format("Unable to write the setup component CMTable payload file. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId), e);
+					String.format(
+							"Unable to write the setup component CMTable payload file. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+							electionEventId, verificationCardSetId, chunkId), e);
 		}
 	}
 
 	/**
-	 * Retrieves from the file system a setup component CMTable payload by election event and verification card set ids.
+	 * Retrieves from the file system the setup component CMTable payloads by election event and verification card set id.
 	 *
-	 * @param electionEventId       the payload's election event id.
-	 * @param verificationCardSetId the payload's verification card set id.
-	 * @return the setup component CMTable payload with the given ids or {@link Optional#empty} if not found.
+	 * @param electionEventId       the payloads' election event id.
+	 * @param verificationCardSetId the payloads' verification card set id.
+	 * @return all setup component CMTable payloads with the given ids or {@link Optional#empty} if not found.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 * @throws UncheckedIOException      if the deserialization of the payload fails.
 	 */
-	public Optional<SetupComponentCMTablePayload> findByElectionEventIdAndVerificationCardSetId(final String electionEventId,
+	public Optional<SetupComponentCMTablePayloadChunks> findByElectionEventIdAndVerificationCardSetId(final String electionEventId,
 			final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		final Path payloadPath = payloadPath(electionEventId, verificationCardSetId);
+		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
+		final DirectoryStream.Filter<? super Path> filter = SetupComponentCMTablePayloadFileRepository::isPayloadFile;
 
-		if (!Files.exists(payloadPath)) {
-			LOGGER.warn("Requested setup component CMTable payload does not exist. [electionEventId: {}, verificationCardSetId: {}]",
-					electionEventId, verificationCardSetId);
-			return Optional.empty();
-		}
-
-		try {
-			return Optional.of(objectMapper.readValue(payloadPath.toFile(), SetupComponentCMTablePayload.class));
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId), e);
-		}
-	}
-
-	/**
-	 * Retrieves from the file system all setup component CMTable payloads by election event id.
-	 *
-	 * @param electionEventId the payload's election event id.
-	 * @return the list setup component CMTable payloads for the given election event.
-	 * @throws FailedValidationException if {@code electionEventId} is invalid.
-	 * @throws UncheckedIOException      if the deserialization of the payload fails.
-	 */
-	public List<SetupComponentCMTablePayload> findAllByElectionEventId(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		final Path voteVerificationPath = payloadResolver.resolveVoteVerificationPath(electionEventId);
-
-		if (!Files.exists(voteVerificationPath)) {
-			LOGGER.debug("Request vote verification path does not exist. [electionEventId: {}, path: {}]", electionEventId, voteVerificationPath);
-			return Collections.emptyList();
-		}
-
-		try (final Stream<Path> paths = Files.walk(voteVerificationPath, 2)) {
-			return paths.filter(p -> Files.isDirectory(p) && !voteVerificationPath.equals(p))
-					.map(verificationCardSetFolderPath -> verificationCardSetFolderPath.resolve(FILE_NAME))
-					.filter(Files::exists)
+		try (final DirectoryStream<Path> payloadPaths = newDirectoryStream(verificationCardSetPath, filter)) {
+			final List<SetupComponentCMTablePayload> setupComponentCMTablePayloads = StreamSupport.stream(payloadPaths.spliterator(), true)
+					.sorted(Comparator.comparing(SetupComponentCMTablePayloadFileRepository::getChunkId))
 					.map(payloadPath -> {
 						try {
 							return objectMapper.readValue(payloadPath.toFile(), SetupComponentCMTablePayload.class);
 						} catch (final IOException e) {
-							throw new UncheckedIOException(String.format(
-									"Failed to deserialize setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
-									electionEventId, payloadPath.getParent().getFileName()), e);
+							throw new UncheckedIOException(
+									String.format(
+											"Failed to deserialize setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
+											electionEventId, verificationCardSetId), e);
 						}
-					}).toList();
+					})
+					.toList();
+			return Optional.of(new SetupComponentCMTablePayloadChunks(setupComponentCMTablePayloads));
 		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to walk vote verification directory. [electionEventId: %s, path: %s]", electionEventId,
-							voteVerificationPath), e);
+			LOGGER.warn("Failed to find the setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}]",
+					electionEventId, verificationCardSetId);
+			return Optional.empty();
 		}
-
 	}
 
-	private Path payloadPath(final String electionEventId, final String verificationCardSetId) {
-		final Path verificationCardSetPath = payloadResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
-		return verificationCardSetPath.resolve(FILE_NAME);
+	private Path payloadPath(final String electionEventId, final String verificationCardSetId, final int chunkId) {
+		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
+		return verificationCardSetPath.resolve(Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_CM_TABLE_PAYLOAD + chunkId + Constants.JSON);
+	}
+
+	private static boolean isPayloadFile(final Path file) {
+		final String name = file.getFileName().toString();
+		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_CM_TABLE_PAYLOAD) && name.endsWith(Constants.JSON);
+	}
+
+	private static int getChunkId(final Path file) {
+		final String name = file.getFileName().toString();
+		return Integer.parseInt(name.substring(name.indexOf(".") + 1, name.indexOf(Constants.JSON)));
 	}
 }

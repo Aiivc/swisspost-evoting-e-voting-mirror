@@ -30,8 +30,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 class NodeContributionsResponsesFileRepositoryTest {
 
 	private static final String WRONG_ID = "0123456789abcdef0123456789abcdef";
-	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
-	private static final String VERIFICATION_CARD_SET_ID = "cf6e7db5681b48a19d36ae875b2d532e";
+	private static final String ELECTION_EVENT_ID = "7E6225DF3A10F4A5D63D76EA7E0E7916";
+	private static final String VERIFICATION_CARD_SET_ID = "5B78F34995FAE5EA69DBD3A7608F5397";
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
@@ -68,7 +68,7 @@ class NodeContributionsResponsesFileRepositoryTest {
 				() -> assertThrows(FailedValidationException.class,
 						() -> nodeContributionsResponsesRepository.findAllOrderByChunkId("invalidId", VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> nodeContributionsResponsesRepository.findAllOrderByChunkId("invalidId", VERIFICATION_CARD_SET_ID))
+						() -> nodeContributionsResponsesRepository.findAllOrderByChunkId(ELECTION_EVENT_ID, "invalidId"))
 		);
 	}
 

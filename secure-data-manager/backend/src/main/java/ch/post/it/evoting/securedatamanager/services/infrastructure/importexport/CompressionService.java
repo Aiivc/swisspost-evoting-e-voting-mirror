@@ -118,14 +118,17 @@ public class CompressionService {
 			while ((entry = zipInputStream.getNextEntry()) != null) {
 				final String fileName = entry.getFileName();
 				final Path fileLocation = destinationDirectory.resolve(fileName);
-				if (!Files.exists(fileLocation.getParent())) {
-					Files.createDirectories(fileLocation.getParent());
-				}
 
 				final String canonicalDestinationDirPath = destinationDirectory.toFile().getCanonicalPath();
 				final String canonicalFileLocation = fileLocation.toFile().getCanonicalPath();
 
 				if (canonicalFileLocation.startsWith(canonicalDestinationDirPath + File.separator)) {
+					final Path directoryLocation = fileLocation.getParent();
+					if (!Files.exists(directoryLocation)) {
+						Files.createDirectories(directoryLocation);
+						LOGGER.info("Directories created.[path: {}]", directoryLocation);
+					}
+
 					try (final FileOutputStream fileOutputStream = new FileOutputStream(fileLocation.toFile())) {
 						zipInputStream.transferTo(fileOutputStream);
 					}

@@ -93,12 +93,15 @@ public class GenEncLongCodeSharesAlgorithm {
 		final int N_E = vc.size();
 
 		// Require
-		vc.forEach(vc_id -> checkArgument(!verificationCardService.exists(vc_id), "Voting cards have already been generated."));
+		vc.stream()
+				.parallel()
+				.forEach(vc_id -> checkArgument(!verificationCardService.exists(vc_id), "Voting cards have already been generated."));
 
 		// Operation.
 		final byte[] PRK = integerToByteArray(k_j_prime.getValue());
 
-		final List<EncLongCodeShare> encLongCodeShares = IntStream.range(0, N_E).parallel()
+		final List<EncLongCodeShare> encLongCodeShares = IntStream.range(0, N_E)
+				.parallel()
 				.mapToObj(id -> {
 					final String vc_id = vc.get(id);
 
@@ -120,7 +123,7 @@ public class GenEncLongCodeSharesAlgorithm {
 					final List<String> i_aux = Arrays.asList(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
 
 					final GroupVector<GqElement, GqGroup> g_c_pCC_id = Streams.concat(Stream.of(g), c_pCC_id.stream()).collect(toGroupVector());
-					GroupVector<GqElement, GqGroup> k_j_id_c_expPCC_j_id = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream())
+					final GroupVector<GqElement, GqGroup> k_j_id_c_expPCC_j_id = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream())
 							.collect(toGroupVector());
 					final ExponentiationProof pi_expPCC_j_id = zeroKnowledgeProof.genExponentiationProof(g_c_pCC_id, k_j_id, k_j_id_c_expPCC_j_id,
 							i_aux);
@@ -143,17 +146,36 @@ public class GenEncLongCodeSharesAlgorithm {
 				.toList();
 
 		// Save all verification cards. Equivalent to performing L_genVC,j ← L_genVC,j ∪ vc_id for all id.
-		verificationCardService.saveAll(encLongCodeShares.stream().map(EncLongCodeShare::l_genVC_j_id).toList());
+		verificationCardService.saveAll(encLongCodeShares.stream()
+				.parallel()
+				.map(EncLongCodeShare::l_genVC_j_id)
+				.toList());
 
 		return new GenEncLongCodeSharesOutput.Builder()
-				.setVoterChoiceReturnCodeGenerationPublicKeys(encLongCodeShares.stream().map(EncLongCodeShare::K_j_id).toList())
-				.setVoterVoteCastReturnCodeGenerationPublicKeys(encLongCodeShares.stream().map(EncLongCodeShare::Kc_j_id).toList())
+				.setVoterChoiceReturnCodeGenerationPublicKeys(encLongCodeShares.stream()
+						.parallel()
+						.map(EncLongCodeShare::K_j_id)
+						.toList())
+				.setVoterVoteCastReturnCodeGenerationPublicKeys(encLongCodeShares.stream()
+						.parallel()
+						.map(EncLongCodeShare::Kc_j_id)
+						.toList())
 				.setExponentiatedEncryptedHashedPartialChoiceReturnCodes(encLongCodeShares.stream()
-						.map(EncLongCodeShare::c_expPCC_j_id).collect(toGroupVector()))
-				.setProofsCorrectExponentiationPartialChoiceReturnCodes(encLongCodeShares.stream().map(EncLongCodeShare::pi_expPCC_j_id).toList())
+						.parallel()
+						.map(EncLongCodeShare::c_expPCC_j_id)
+						.collect(toGroupVector()))
+				.setProofsCorrectExponentiationPartialChoiceReturnCodes(encLongCodeShares.stream()
+						.parallel()
+						.map(EncLongCodeShare::pi_expPCC_j_id)
+						.toList())
 				.setExponentiatedEncryptedHashedConfirmationKeys(encLongCodeShares.stream()
-						.map(EncLongCodeShare::c_expCK_j_id).collect(toGroupVector()))
-				.setProofsCorrectExponentiationConfirmationKeys(encLongCodeShares.stream().map(EncLongCodeShare::pi_expCK_j_id).toList())
+						.parallel()
+						.map(EncLongCodeShare::c_expCK_j_id)
+						.collect(toGroupVector()))
+				.setProofsCorrectExponentiationConfirmationKeys(encLongCodeShares.stream()
+						.parallel()
+						.map(EncLongCodeShare::pi_expCK_j_id)
+						.toList())
 				.build();
 	}
 

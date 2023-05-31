@@ -42,9 +42,11 @@ public class ImportExportFileSystemService {
 			StandardCopyOption.COPY_ATTRIBUTES };
 
 	private final PathResolver pathResolver;
+	private final WhiteList whiteList;
 
-	public ImportExportFileSystemService(final PathResolver pathResolver) {
+	public ImportExportFileSystemService(final PathResolver pathResolver, final WhiteList whiteList) {
 		this.pathResolver = pathResolver;
+		this.whiteList = whiteList;
 	}
 
 	/**
@@ -60,7 +62,7 @@ public class ImportExportFileSystemService {
 
 		checkArgument(Files.isDirectory(localSdmDirectory), "localSdmDirectory is not a directory. [%s]", localSdmDirectory);
 
-		WhiteList.getImportList().stream()
+		whiteList.getImportList().stream()
 				.flatMap(pattern -> getEligibleFiles(usbDirectory, pattern).stream())
 				.forEach(file -> copyFileIfNotExist().accept(usbDirectory.resolve(file), localSdmDirectory.resolve(file)));
 	}
@@ -96,7 +98,7 @@ public class ImportExportFileSystemService {
 
 		checkArgument(Files.isDirectory(localSdmDirectory), "localSdmDirectory is not a directory. [%s]", localSdmDirectory);
 
-		WhiteList.getExportList(electionEventId).stream()
+		whiteList.getExportList(electionEventId).stream()
 				.flatMap(pattern -> getEligibleFiles(localSdmDirectory, pattern).stream())
 				.forEach(file -> copyFile().accept(localSdmDirectory.resolve(file), usbDirectory.resolve(file)));
 	}

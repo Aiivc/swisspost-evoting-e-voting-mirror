@@ -110,9 +110,13 @@ public class CombineEncLongCodeSharesAlgorithm {
 					}
 
 					// pVCC_id ← ∏ lVCC_id_j
-					final GqElement pVCC_id = lVCC_id.stream().reduce(group.getIdentity(), GqElement::multiply);
+					final GqElement pVCC_id = lVCC_id.stream()
+							.parallel()
+							.reduce(group.getIdentity(), GqElement::multiply);
 
-					final HashableList i_aux_2 = HashableList.of(HashableString.from("VerifyLVCCHash"), HashableString.from(ee),
+					final HashableList i_aux_2 = HashableList.of(
+							HashableString.from("VerifyLVCCHash"),
+							HashableString.from(ee),
 							HashableString.from(vcs),
 							HashableString.from(vc_id));
 
@@ -125,10 +129,18 @@ public class CombineEncLongCodeSharesAlgorithm {
 				.toList();
 
 		return new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(
-						voterCombinedCodes.stream().map(VoterCombinedCodes::c_pC_id).collect(GroupVector.toGroupVector()))
-				.setPreVoteCastReturnCodesVector(voterCombinedCodes.stream().map(VoterCombinedCodes::pVCC_id).collect(GroupVector.toGroupVector()))
-				.setLongVoteCastReturnCodesAllowList(voterCombinedCodes.stream().map(VoterCombinedCodes::hlVCC_id).toList())
+				.setEncryptedPreChoiceReturnCodesVector(voterCombinedCodes.stream()
+						.parallel()
+						.map(VoterCombinedCodes::c_pC_id)
+						.collect(GroupVector.toGroupVector()))
+				.setPreVoteCastReturnCodesVector(voterCombinedCodes.stream()
+						.parallel()
+						.map(VoterCombinedCodes::pVCC_id)
+						.collect(GroupVector.toGroupVector()))
+				.setLongVoteCastReturnCodesAllowList(voterCombinedCodes.stream()
+						.parallel()
+						.map(VoterCombinedCodes::hlVCC_id)
+						.toList())
 				.build();
 	}
 

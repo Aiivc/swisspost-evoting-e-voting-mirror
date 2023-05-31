@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 
@@ -36,31 +37,32 @@ public class ReturnCodesPayloadsPersistenceService {
 	/**
 	 * Persists on the file system the following payloads:
 	 * <ul>
-	 *     <li>Setup component CMTable payload</li>
+	 *     <li>Setup component CMTable payloads</li>
 	 *     <li>Voter Return Codes payload</li>
 	 *     <li>Setup component LVCC allow list payload</li>
 	 * </ul>
 	 *
-	 * @param electionEventId                         the election event id. Must be non-null and a valid UUID.
-	 * @param votingCardSetId                         the voting card set id. Must be non-null and a valid UUID.
-	 * @param setupComponentCMTablePayload          the {@link SetupComponentCMTablePayload}. Must be non-null.
-	 * @param voterReturnCodesPayload                 the {@link VoterReturnCodesPayload}. Must be non-null.
+	 * @param electionEventId                    the election event id. Must be non-null and a valid UUID.
+	 * @param votingCardSetId                    the voting card set id. Must be non-null and a valid UUID.
+	 * @param setupComponentCMTablePayloadChunks the list of {@link SetupComponentCMTablePayload}. Must be non-null.
+	 * @param voterReturnCodesPayload            the {@link VoterReturnCodesPayload}. Must be non-null.
 	 * @param setupComponentLVCCAllowListPayload the {@link SetupComponentLVCCAllowListPayload}. Must be non-null.
 	 * @throws NullPointerException      if any of the input is null.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code votingCardSetId} is invalid.
 	 */
-	public void save(final String electionEventId, final String votingCardSetId, final SetupComponentCMTablePayload setupComponentCMTablePayload,
+	public void save(final String electionEventId, final String votingCardSetId,
+			final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks,
 			final VoterReturnCodesPayload voterReturnCodesPayload,
 			final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);
-		checkNotNull(setupComponentCMTablePayload);
+		checkNotNull(setupComponentCMTablePayloadChunks);
 		checkNotNull(voterReturnCodesPayload);
 		checkNotNull(setupComponentLVCCAllowListPayload);
 
-		setupComponentCMTablePayloadService.save(setupComponentCMTablePayload);
-		LOGGER.info("Setup component CMTable payload successfully persisted. [electionEventId: {}, votingCardSetId: {}]", electionEventId,
-				votingCardSetId);
+		setupComponentCMTablePayloadService.save(setupComponentCMTablePayloadChunks);
+		LOGGER.info("Setup component CMTable payloads successfully persisted. [electionEventId: {}, votingCardSetId: {}, chunkCount: {}]",
+				electionEventId, votingCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
 
 		voterReturnCodesPayloadService.save(voterReturnCodesPayload, votingCardSetId);
 		LOGGER.info("Voter return codes payload successfully persisted. [electionEventId: {}, votingCardSetId: {}]", electionEventId,

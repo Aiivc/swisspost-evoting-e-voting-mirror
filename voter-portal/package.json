@@ -1,6 +1,6 @@
 {
   "name": "swiss-post",
-  "version": "1.3.1-0-RC3",
+  "version": "1.3.1-0-RC4",
   "license": "MIT",
   "scripts": {
     "force-resolutions": "npx npm-force-resolutions",

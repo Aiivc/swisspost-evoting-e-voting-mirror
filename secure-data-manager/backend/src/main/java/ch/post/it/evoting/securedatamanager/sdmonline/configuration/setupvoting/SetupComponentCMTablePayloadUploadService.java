@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentCMTablePayloadService;
 
 /**
@@ -49,17 +49,17 @@ public class SetupComponentCMTablePayloadUploadService {
 		validateUUID(verificationCardSetId);
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
-		LOGGER.debug("Uploading setup component CMTable payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+		LOGGER.debug("Uploading setup component CMTable payloads... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 
-		final SetupComponentCMTablePayload setupComponentCMTablePayload = setupComponentCMTablePayloadService.load(electionEventId,
+		final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks = setupComponentCMTablePayloadService.load(electionEventId,
 				verificationCardSetId);
 
 		setupComponentCMTablePayloadUploadRepository.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId,
-				setupComponentCMTablePayload);
+				setupComponentCMTablePayloadChunks);
 
-		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-				verificationCardSetId);
+		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount{}]",
+				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
 	}
 
 }

@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
 import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
@@ -47,38 +48,47 @@ public class SetupComponentCMTablePayloadUploadRepository {
 	/**
 	 * Uploads the setup component CMTable payload to the vote verification.
 	 *
-	 * @param electionEventId              the election event id. Must be non-null and a valid UUID.
-	 * @param verificationCardSetId        the verification card set id. Must be non-null and a valid UUID.
-	 * @param setupComponentCMTablePayload the {@link SetupComponentCMTablePayload} to upload. Must be non-null.
+	 * @param electionEventId                    the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId              the verification card set id. Must be non-null and a valid UUID.
+	 * @param setupComponentCMTablePayloadChunks the list of {@link SetupComponentCMTablePayload} to upload. Must be non-null.
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
 	public void uploadReturnCodesMappingTable(final String electionEventId, final String verificationCardSetId,
-			final SetupComponentCMTablePayload setupComponentCMTablePayload) {
+			final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkNotNull(setupComponentCMTablePayload);
+		checkNotNull(setupComponentCMTablePayloadChunks);
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
-		final byte[] setupComponentCMTablePayloadBytes;
-		try {
-			setupComponentCMTablePayloadBytes = objectMapper.writeValueAsBytes(setupComponentCMTablePayload);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to serialize SetupComponentCMTablePayload. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId), e);
-		}
-		final RequestBody requestBody = ChunkedRequestBodyCreator.forJsonPayload(setupComponentCMTablePayloadBytes);
+		setupComponentCMTablePayloadChunks.payloads().stream()
+				.parallel()
+				.forEach(setupComponentCMTablePayload -> {
+					final int chunkId = setupComponentCMTablePayload.getChunkId();
+					LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+							electionEventId, verificationCardSetId, chunkId);
 
-		RemoteService.call(voteVerificationClient.saveReturnCodeMappingTable(electionEventId, verificationCardSetId, requestBody))
-				.networkErrorMessage("Failed to communicate with vote verification.")
-				.unsuccessfulResponseErrorMessage(
-						"Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
-						electionEventId, verificationCardSetId)
-				.execute();
+					final byte[] setupComponentCMTablePayloadBytes;
+					try {
+						setupComponentCMTablePayloadBytes = objectMapper.writeValueAsBytes(setupComponentCMTablePayload);
+					} catch (final JsonProcessingException e) {
+						throw new UncheckedIOException(
+								String.format(
+										"Failed to serialize SetupComponentCMTablePayload. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+										electionEventId, verificationCardSetId, chunkId), e);
+					}
+					final RequestBody requestBody = ChunkedRequestBodyCreator.forJsonPayload(setupComponentCMTablePayloadBytes);
 
-		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}}]", electionEventId,
-				verificationCardSetId);
+					RemoteService.call(voteVerificationClient.saveReturnCodeMappingTable(electionEventId, verificationCardSetId, requestBody))
+							.networkErrorMessage("Failed to communicate with vote verification.")
+							.unsuccessfulResponseErrorMessage(
+									"Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+									electionEventId, verificationCardSetId, chunkId)
+							.execute();
+				});
+
+		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
+				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
 	}
 
 }

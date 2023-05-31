@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure.importexport;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -13,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,9 +35,12 @@ class ImportExportFileSystemServiceTest {
 	private Path usbDirectory;
 	private ImportExportFileSystemService importExportFilesystemService;
 
+	private WhiteList whiteList;
+
 	@BeforeEach
 	void setUp() {
-		importExportFilesystemService = new ImportExportFileSystemService(pathResolver);
+		whiteList = new WhiteList(pathResolver, true);
+		importExportFilesystemService = new ImportExportFileSystemService(pathResolver, whiteList);
 		when(pathResolver.resolveSdmPath()).thenReturn(sdmDirectory);
 	}
 
@@ -53,11 +58,16 @@ class ImportExportFileSystemServiceTest {
 
 	@Test
 	void exportFileSystem() throws IOException {
+
+		final String electionEventId = "ddfd6b5267534b47ba7ff1bbe8bee855";
+
+		when(pathResolver.resolveElectionEventPath(any())).thenReturn(sdmDirectory.resolve("config").resolve(electionEventId));
+
 		// given
 		initializeSourceDirectory(sdmDirectory);
 
 		// when
-		importExportFilesystemService.exportFileSystem("ddfd6b5267534b47ba7ff1bbe8bee855", usbDirectory);
+		importExportFilesystemService.exportFileSystem(electionEventId, usbDirectory);
 
 		// then
 		validateTargetDirectory(usbDirectory);
@@ -173,8 +183,8 @@ class ImportExportFileSystemServiceTest {
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentShufflePayload_3.json")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentShufflePayload_4.json")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentShufflePayload_5.json")).doesNotExist();
-			assertThat(baseDirectory.resolve(ballotBoxDirectory + "tallyComponentShufflePayload.json")).exists();
-			assertThat(baseDirectory.resolve(ballotBoxDirectory + "tallyComponentVotesPayload.json")).exists();
+			assertThat(baseDirectory.resolve(ballotBoxDirectory + "tallyComponentShufflePayload.json")).doesNotExist();
+			assertThat(baseDirectory.resolve(ballotBoxDirectory + "tallyComponentVotesPayload.json")).doesNotExist();
 		}
 
 		final String sdmConfig = "sdmConfig/";

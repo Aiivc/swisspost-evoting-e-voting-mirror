@@ -17,6 +17,7 @@ import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import javax.annotation.PostConstruct;
 import javax.persistence.PersistenceException;
@@ -218,34 +219,36 @@ public class GenEncLongCodeSharesProcessor {
 			final GqGroup gqGroup, final SetupComponentVerificationDataPayload payload, final GenEncLongCodeSharesOutput output) {
 
 		final List<String> vc = getVerificationCardIDs(payload);
-		final List<ControlComponentCodeShare> returnCodeGenerationOutputs = new ArrayList<>();
 
 		checkArgument(vc.size() == output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size());
 
-		for (int id = 0; id < output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size(); id++) {
-			final String vc_id = vc.get(id);
-			final GqElement voterChoiceReturnCodeGenerationPublicKeys = output.getVoterChoiceReturnCodeGenerationPublicKeys().get(id);
-			final GqElement voterVoteCastReturnCodeGenerationPublicKeys = output.getVoterVoteCastReturnCodeGenerationPublicKeys().get(id);
-			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedPartialChoiceReturnCodes =
-					output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().get(id);
-			final ExponentiationProof proofsCorrectExponentiationPartialChoiceReturnCodes =
-					output.getProofsCorrectExponentiationPartialChoiceReturnCodes().get(id);
-			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedConfirmationKeys =
-					output.getExponentiatedEncryptedHashedConfirmationKeys().get(id);
-			final ExponentiationProof proofsCorrectExponentiationConfirmationKeys =
-					output.getProofsCorrectExponentiationConfirmationKeys().get(id);
+		final List<ControlComponentCodeShare> returnCodeGenerationOutputs =
+				IntStream.range(0, output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size())
+						.parallel()
+						.mapToObj(id -> {
+							final String vc_id = vc.get(id);
+							final GqElement voterChoiceReturnCodeGenerationPublicKeys = output.getVoterChoiceReturnCodeGenerationPublicKeys().get(id);
+							final GqElement voterVoteCastReturnCodeGenerationPublicKeys = output.getVoterVoteCastReturnCodeGenerationPublicKeys()
+									.get(id);
+							final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedPartialChoiceReturnCodes =
+									output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().get(id);
+							final ExponentiationProof proofsCorrectExponentiationPartialChoiceReturnCodes =
+									output.getProofsCorrectExponentiationPartialChoiceReturnCodes().get(id);
+							final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedConfirmationKeys =
+									output.getExponentiatedEncryptedHashedConfirmationKeys().get(id);
+							final ExponentiationProof proofsCorrectExponentiationConfirmationKeys =
+									output.getProofsCorrectExponentiationConfirmationKeys().get(id);
 
-			final ControlComponentCodeShare returnCodeGenerationOutput = new ControlComponentCodeShare(
-					vc_id,
-					new ElGamalMultiRecipientPublicKey(GroupVector.of(voterChoiceReturnCodeGenerationPublicKeys)),
-					new ElGamalMultiRecipientPublicKey(GroupVector.of(voterVoteCastReturnCodeGenerationPublicKeys)),
-					exponentiatedEncryptedHashedPartialChoiceReturnCodes,
-					proofsCorrectExponentiationPartialChoiceReturnCodes,
-					exponentiatedEncryptedHashedConfirmationKeys,
-					proofsCorrectExponentiationConfirmationKeys);
-
-			returnCodeGenerationOutputs.add(returnCodeGenerationOutput);
-		}
+							return new ControlComponentCodeShare(
+									vc_id,
+									new ElGamalMultiRecipientPublicKey(GroupVector.of(voterChoiceReturnCodeGenerationPublicKeys)),
+									new ElGamalMultiRecipientPublicKey(GroupVector.of(voterVoteCastReturnCodeGenerationPublicKeys)),
+									exponentiatedEncryptedHashedPartialChoiceReturnCodes,
+									proofsCorrectExponentiationPartialChoiceReturnCodes,
+									exponentiatedEncryptedHashedConfirmationKeys,
+									proofsCorrectExponentiationConfirmationKeys);
+						})
+						.toList();
 
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload =
 				new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, payload.getChunkId(), gqGroup,
@@ -262,7 +265,10 @@ public class GenEncLongCodeSharesProcessor {
 	private List<String> getVerificationCardIDs(final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardId).toList();
+		return returnCodeGenerationInputs.stream()
+				.parallel()
+				.map(SetupComponentVerificationData::verificationCardId)
+				.toList();
 	}
 
 	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys(final SetupComponentVerificationDataPayload payload) {
@@ -326,7 +332,9 @@ public class GenEncLongCodeSharesProcessor {
 		checkArgument(totalNumberOfVotingOptions * numberOfVotingCards == payloadAllowList.size(), String.format(
 				"The total number of voting options times the number of voting cards must be equal to the size of the partial Choice Return Codes allow list. [voting options: %s, voting cards: %s, allow list: %s]",
 				totalNumberOfVotingOptions, numberOfVotingCards, payloadAllowList.size()));
-		payloadAllowList.forEach(element -> checkArgument(validateBase64Encoded(element).length() == l_HB64, String.format(
+		payloadAllowList.stream()
+				.parallel()
+				.forEach(element -> checkArgument(validateBase64Encoded(element).length() == l_HB64, String.format(
 				"At least one element in the partial Choice Return Codes allow list has incorrect length. [element: %s, allowed length: %s]", element,
 				l_HB64)));
 		final ArrayList<String> payloadAllowListCopy = new ArrayList<>(payloadAllowList);

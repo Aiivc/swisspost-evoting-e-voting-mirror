@@ -61,8 +61,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 	private static final String WRONG_ID = "0123456789abcdef0123456789abcdef";
-	private static final String ELECTION_EVENT_ID = "9428588bfa504d37bd2a61088346d53d";
-	private static final String VERIFICATION_CARD_SET_ID = "3880a1b0f49341d68f3c9fec15782063";
+	private static final String ELECTION_EVENT_ID = "7E6225DF3A10F4A5D63D76EA7E0E7916";
+	private static final String VERIFICATION_CARD_SET_ID = "5B78F34995FAE5EA69DBD3A7608F5397";
 
 	private EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
@@ -102,7 +102,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 	@DisplayName("Combine node contributions")
 	void combine() throws SignatureException, ResourceNotFoundException {
 		final int expectedNodeSize = 4;
-		final int expectedListSize = 5;
+		final int expectedListSize = 3;
 
 		when(sdmSignatureKeystoreServiceSdmConfig.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(votingCardSetRepository.getNumberOfVotingCards(any(), any())).thenReturn(expectedListSize);
@@ -156,7 +156,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 			throws SignatureException, URISyntaxException, ResourceNotFoundException, IOException, PayloadStorageException {
 		final int expectedListSize = 10;
 
-		prepare("invalid-different-length");
+		prepare("invalid-length");
 		when(sdmSignatureKeystoreServiceSdmConfig.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(votingCardSetRepository.getNumberOfVotingCards(any(), any())).thenReturn(expectedListSize);
 
@@ -170,7 +170,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 	@Test
 	@DisplayName("Combine node contributions with interrupted chunks")
 	void combineWithInterruptedChunks() throws SignatureException, URISyntaxException, IOException, PayloadStorageException {
-		prepare("invalid-interrupted-chunks");
+		prepare("invalid-chunks");
 		when(sdmSignatureKeystoreServiceSdmConfig.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		final IllegalStateException ex1 = assertThrows(IllegalStateException.class,

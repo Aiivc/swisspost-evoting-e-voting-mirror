@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.importexport;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -111,7 +110,8 @@ public class WhiteList {
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json",
 						SyncExportPhase.AFTER_COMPUTE_DOWNLOAD),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentCMTablePayload\\.[0-9]+\\.json", SyncExportPhase.AFTER_GENERATE_SIGN),
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentCMTablePayload\\.[0-9]+\\.json",
+						SyncExportPhase.AFTER_GENERATE_SIGN),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentLVCCAllowListPayload\\.json",
 						SyncExportPhase.AFTER_GENERATE_SIGN),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json", SyncExportPhase.AFTER_PRE_COMPUTE,
@@ -140,11 +140,11 @@ public class WhiteList {
 	}
 
 	private boolean fileExists(final String existingFileRegex, final String electionEventId) {
+		final Pattern pattern = Pattern.compile(existingFileRegex);
 		try (final Stream<Path> walkStream = Files.walk(pathResolver.resolveElectionEventPath(electionEventId)).parallel()) {
 			return walkStream
-					.map(Path::toFile)
-					.filter(File::isFile)
-					.anyMatch(file -> file.getName().matches(existingFileRegex));
+					.filter(Files::exists)
+					.anyMatch(path -> pattern.matcher(path.getFileName().toString()).matches());
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("unable to check if the file exists in electionEventId directory. [regex: %s, electionEventId: %s]",

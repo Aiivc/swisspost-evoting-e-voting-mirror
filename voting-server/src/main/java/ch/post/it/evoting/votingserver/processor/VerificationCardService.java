@@ -28,20 +28,16 @@ public class VerificationCardService {
 	private final VerificationCardStateService verificationCardStateService;
 	private final VerificationCardStateRepository verificationCardStateRepository;
 	private final int votingCardLimitNumber;
-	private final int usedVotingCardLimitNumber;
 
 	public VerificationCardService(final VerificationCardRepository verificationCardRepository,
 			final VerificationCardStateService verificationCardStateService,
 			final VerificationCardStateRepository verificationCardStateRepository,
 			@Value("${voting-card.limit.number}")
-			final int votingCardLimitNumber,
-			@Value("${used-voting-card.limit.number}")
-			final int usedVotingCardLimitNumber) {
+			final int votingCardLimitNumber) {
 		this.verificationCardRepository = verificationCardRepository;
 		this.verificationCardStateService = verificationCardStateService;
 		this.verificationCardStateRepository = verificationCardStateRepository;
 		this.votingCardLimitNumber = votingCardLimitNumber;
-		this.usedVotingCardLimitNumber = usedVotingCardLimitNumber;
 	}
 
 	@Transactional
@@ -291,16 +287,8 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(final String electionEventId) throws TooManyVerificationCardsException {
-
+	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(final String electionEventId) {
 		validateUUID(electionEventId);
-
-		final long count = verificationCardRepository.countAllUsedByElectionEventId(electionEventId);
-
-		if (count > usedVotingCardLimitNumber) {
-			throw new TooManyVerificationCardsException(
-					String.format("Too many voting cards match the partialId. [limit: %s, found: %s]", votingCardLimitNumber, count));
-		}
 
 		return verificationCardRepository.findAllUsedByElectionEventId(electionEventId);
 	}

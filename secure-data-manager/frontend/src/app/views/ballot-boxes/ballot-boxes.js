@@ -766,6 +766,14 @@ export default angular
 			return !generatedBallotBoxSelected;
 		};
 
+		$scope.isSetupMode = function () {
+			return sessionService.isSetupMode();
+		};
+
+		$scope.isOnlineMode = function () {
+			return sessionService.isOnlineMode();
+		};
+
 		$scope.isTallyMode = function () {
 			return sessionService.isTallyMode();
 		}

@@ -4,7 +4,7 @@
 
 	<ov-toolbar class="sv-toolbar">
 
-		<div ng-if="!isAdminBoardActivated()">
+		<div ng-if="!isAdminBoardActivated() && (isSetupMode() || isTallyMode())">
 			<md-button class="md-raised md-secondary"
 					   id="activate"
 					   ng-click="activateAdminBoard()"
@@ -14,7 +14,7 @@
 			</md-button>
 		</div>
 
-		<div ng-if="isAdminBoardActivated()">
+		<div ng-if="isAdminBoardActivated() && (isSetupMode() || isTallyMode())">
 			<md-button class="md-raised md-secondary"
 					   id="deactivate"
 					   ng-click="deactivateAdminBoard()"

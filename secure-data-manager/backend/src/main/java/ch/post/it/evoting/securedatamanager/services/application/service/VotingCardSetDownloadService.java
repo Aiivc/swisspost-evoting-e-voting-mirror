@@ -7,16 +7,19 @@ import static java.nio.file.Files.delete;
 import static java.nio.file.Files.newDirectoryStream;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.DirectoryStream.Filter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import javax.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
@@ -44,18 +47,22 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
+	private final boolean parallelVotingCardSetChunkDownloadEnable;
 
 	public VotingCardSetDownloadService(
 			final PathResolver pathResolver,
 			final IdleStatusService idleStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
+			@Value("${parallel-voting-card-set-chunk-download.enable}")
+			final boolean parallelVotingCardSetChunkDownloadEnable) {
 		this.pathResolver = pathResolver;
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
+		this.parallelVotingCardSetChunkDownloadEnable = parallelVotingCardSetChunkDownloadEnable;
 	}
 
 	/**
@@ -90,11 +97,24 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 				throw new IllegalStateException("Failed to get the chunk count.", e);
 			}
 
-			for (int chunkId = 0; chunkId < chunkCount; chunkId++) {
+			final IntStream chunksStream;
+			if (parallelVotingCardSetChunkDownloadEnable) {
+				chunksStream = IntStream.range(0, chunkCount).parallel();
+				LOGGER.debug("Downloading of the chunks will be done in parallel. [electionEventId: {}, votingCardSetId: {}]", electionEventId,
+						votingCardSetId);
+			} else {
+				chunksStream = IntStream.range(0, chunkCount);
+			}
+
+			chunksStream.forEach(chunkId -> {
 				final List<ControlComponentCodeSharesPayload> contributions = encryptedLongReturnCodeSharesService.downloadGenEncLongCodeShares(
 						electionEventId, verificationCardSetId, chunkId);
-				writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
-			}
+				try {
+					writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
+				} catch (final IOException e) {
+					throw new UncheckedIOException(e);
+				}
+			});
 
 			configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);
 

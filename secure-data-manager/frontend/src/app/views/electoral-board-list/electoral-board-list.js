@@ -164,6 +164,10 @@ export default angular
       return selectedElectoralBoard.status === 'READY';
     }
 
+    $scope.isSetupMode = function () {
+      return sessionService.isSetupMode();
+    };
+
     /***
      * Electoral Board signing
      */

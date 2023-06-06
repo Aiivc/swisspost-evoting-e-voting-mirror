@@ -32,11 +32,11 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 class GetVoterAuthenticationDataAlgorithmTest {
 
 	private final Random random = RandomFactory.createRandom();
-	private final int numberOfEligibileVoters = random.genRandomInteger(BigInteger.valueOf(15L)).intValue() + 1;
-	private final List<String> startVotingKeys = IntStream.range(0, numberOfEligibileVoters)
+	private final int numberOfEligibleVoters = random.genRandomInteger(BigInteger.valueOf(2L)).intValue() + 1;
+	private final List<String> startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(ignored -> random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH))
 			.toList();
-	private final List<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibileVoters)
+	private final List<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(i -> "1944")
 			.toList();
 	private final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors);

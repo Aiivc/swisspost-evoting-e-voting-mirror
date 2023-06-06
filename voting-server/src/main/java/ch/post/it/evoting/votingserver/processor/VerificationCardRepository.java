@@ -38,9 +38,4 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 	@Query("select count(v) from VerificationCardEntity v where v.votingCardId LIKE %?1%")
 	long countAllByPartialVotingCardId(final String partialVotingCardId);
 
-	@Query("select count(vcst) "
-			+ "from VerificationCardStateEntity vcst "
-			+ "join VerificationCardEntity vc on vcst.verificationCardId = vc.verificationCardId "
-			+ "where vc.verificationCardSetEntity.electionEventEntity.electionEventId like %?1% and vcst.state <> 0")
-	long countAllUsedByElectionEventId(final String electionEventId);
 }

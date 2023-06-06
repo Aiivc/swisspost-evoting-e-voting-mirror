@@ -10,7 +10,6 @@ import 'angular-animate';
 import 'angular-aria';
 import 'angular-gettext/dist/angular-gettext';
 import 'angular-material';
-import 'angular-promise-extras';
 import 'ng-file-upload/dist/ng-file-upload';
 import 'oclazyload';
 

@@ -99,7 +99,7 @@ public class VotingCardSetServiceTestSpringConfig {
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		return new VotingCardSetDownloadService(pathResolver, idleStatusService, encryptedLongReturnCodeSharesService,
-				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository);
+				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository, true);
 	}
 
 	@Bean

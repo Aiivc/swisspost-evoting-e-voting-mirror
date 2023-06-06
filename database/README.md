@@ -9,4 +9,4 @@ environment.
 
 ## Usage
 
-Used in the [end-to-end](https://gitlab.com/swisspost-evoting/e-voting/infrastructure/-/blob/master/README.md) repository.
+Used in the [end-to-end](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/README.md) repository.

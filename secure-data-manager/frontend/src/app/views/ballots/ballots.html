@@ -6,7 +6,8 @@
                        class="md-primary md-raised"
                        id="update"
                        ng-click="update()"
-                       ng-disabled="!isThereLockedBallot() || updateInProgress">
+                       ng-disabled="!isThereLockedBallot() || updateInProgress"
+                       ng-if="isSetupMode()">
                 <span ng-if="!updateInProgress">
                     <md-icon aria-label="{{'Update' | translate}}" md-svg-src="assets/icons/ic_link_24px.svg"></md-icon>
                 </span>

@@ -58,9 +58,11 @@ public class SdmDatabaseConfig {
 			final IdleStatusService idleStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
+			@Value("${parallel-voting-card-set-chunk-download.enable}")
+			final boolean parallelVotingCardSetChunkDownloadEnable) {
 		return new VotingCardSetDownloadService(pathResolver, idleStatusService, encryptedLongReturnCodeSharesService,
-				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository);
+				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository, parallelVotingCardSetChunkDownloadEnable);
 	}
 
 	@Bean

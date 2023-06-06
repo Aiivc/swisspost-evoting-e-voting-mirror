@@ -207,7 +207,12 @@
       $http.put(passwordValidationEndpoint, [...bmpCtrl.mainPassword.value]).then(
         () => setCurrentMemberStatusToDone(),
         () => {
-          toast('The password is wrong', 'error');
+          $mdToast.show(
+              toastCustom.topCenter(
+                  gettextCatalog.getString('The password is wrong.'),
+                  'error'
+              )
+          );
           bmpCtrl.isMemberInSelectionProcess = false;
         }
       );
@@ -275,11 +280,6 @@
       bmpCtrl.isPasswordUppercaseError = false;
     }
 
-    function toast(text, type) {
-      $mdToast.show(
-        toastCustom.topCenter(text, type),
-      );
-    }
   }
 
 })();

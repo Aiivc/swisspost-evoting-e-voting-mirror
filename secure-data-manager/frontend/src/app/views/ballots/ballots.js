@@ -201,6 +201,10 @@ export default angular
       return $sce.trustAsHtml(arr.map(e => e.defaultTitle).join('<br>'));
     }
 
+    $scope.isSetupMode = function () {
+      return sessionService.isSetupMode();
+    };
+
     $scope.isThereLockedBallot = function () {
       let lockedBallot = false;
 

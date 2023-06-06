@@ -136,6 +136,7 @@ public class EncryptedLongReturnCodeSharesService {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkId >= 0);
+
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final Response<List<ControlComponentCodeSharesPayload>> response = RemoteService.call(
@@ -143,27 +144,31 @@ public class EncryptedLongReturnCodeSharesService {
 								electionEventId, verificationCardSetId, chunkId))
 				.networkErrorMessage("Failed to communicated with orchestrator")
 				.unsuccessfulResponseErrorMessage("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-						electionEventId, verificationCardSetId,
-						chunkId)
+						electionEventId, verificationCardSetId, chunkId)
 				.execute();
 
 		checkNotNull(response.body(), "Download response null. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
 				electionEventId, verificationCardSetId, chunkId);
+
 		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = response.body();
 
-		controlComponentCodeSharesPayloads.forEach(responsePayload -> checkState(responsePayload.getElectionEventId().equals(electionEventId),
-				"The controlComponentCodeSharesPayload's election event id does not correspond to the election event id of the request"));
-		controlComponentCodeSharesPayloads.forEach(
-				responsePayload -> checkState(responsePayload.getVerificationCardSetId().equals(verificationCardSetId),
-						"The controlComponentCodeSharesPayload's verification card set id does not correspond to the verification card set id of the request"));
-
 		checkState(ControlComponentConstants.NODE_IDS.equals(controlComponentCodeSharesPayloads.stream()
-						.map(ControlComponentCodeSharesPayload::getNodeId)
+						.parallel()
+						.map(controlComponentCodeSharesPayload -> {
+
+							checkState(controlComponentCodeSharesPayload.getElectionEventId().equals(electionEventId),
+									"The controlComponentCodeSharesPayload's election event id does not correspond to the election event id of the request");
+
+							checkState(controlComponentCodeSharesPayload.getVerificationCardSetId().equals(verificationCardSetId),
+									"The controlComponentCodeSharesPayload's verification card set id does not correspond to the verification card set id of the request");
+
+							checkState(controlComponentCodeSharesPayload.getChunkId() == chunkId,
+									"The control component code shares payloads must have the expected chunk id");
+
+							return controlComponentCodeSharesPayload.getNodeId();
+						})
 						.collect(Collectors.toSet())),
 				"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
-		controlComponentCodeSharesPayloads.forEach(
-				controlComponentCodeSharesPayload -> checkState(controlComponentCodeSharesPayload.getChunkId() == chunkId,
-						"The control component code shares payloads must have the expected chunk id"));
 
 		return controlComponentCodeSharesPayloads;
 	}

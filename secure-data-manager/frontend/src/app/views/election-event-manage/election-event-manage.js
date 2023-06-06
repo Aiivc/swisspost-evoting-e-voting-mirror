@@ -45,6 +45,14 @@ export default angular
 			return sessionService.isOnlineMode();
 		};
 
+		$scope.isSetupMode = function () {
+			return sessionService.isSetupMode();
+		};
+
+		$scope.isTallyMode = function () {
+			return sessionService.isTallyMode();
+		};
+
 		$scope.isPreconfigureEnabled = function () {
 			return sessionService.isSetupMode();
 		};

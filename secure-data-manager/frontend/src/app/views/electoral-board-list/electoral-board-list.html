@@ -6,7 +6,8 @@
                        class="md-primary md-raised"
                        id="constitute"
                        ng-click="constituteElectoralBoard()"
-                       ng-disabled="!isBoardReadyToConstitute() || isConstitutionInProgress">
+                       ng-disabled="!isBoardReadyToConstitute() || isConstitutionInProgress"
+                       ng-if="isSetupMode()">
                 <span ng-if="!isConstitutionInProgress">
                     <md-icon aria-label="{{'Constitute' | translate}}" md-svg-src="assets/icons/ic_person_24px.svg"></md-icon>
                 </span>
@@ -19,7 +20,8 @@
                        class="md-primary md-raised"
                        id="sign"
                        ng-click="signElectoralBoard()"
-                       ng-disabled="!isBoardReadyToSign() || isSigningInProgress">
+                       ng-disabled="!isBoardReadyToSign() || isSigningInProgress"
+                       ng-if="isSetupMode()">
                 <span ng-if="!isSigningInProgress">
                     <md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
                 </span>

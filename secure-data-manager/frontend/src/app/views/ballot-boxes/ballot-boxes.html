@@ -11,7 +11,7 @@
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="signBallotBoxes()"
 					   ng-disabled="!areAllBallotBoxesReady()"
-					   ng-if="tableFilter === 'READY'">
+					   ng-if="tableFilter === 'READY' && isSetupMode()">
 				<md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Sign</span>
 			</md-button>
@@ -35,7 +35,7 @@
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="confirmMixing($event)"
 					   ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing || uploadInProgress || !areSomeBallotBoxesSigned() || !areAllBallotBoxesUploaded()"
-					   ng-if="tableFilter === 'SIGNED'">
+					   ng-if="tableFilter === 'SIGNED' && isOnline()">
 				<md-icon aria-label="{{'Mix' | translate}}" md-svg-src="assets/icons/ic_shuffle_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Mix</span>
 			</md-button>
@@ -45,7 +45,7 @@
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="updateMixingStatuses($event)"
 					   ng-disabled="!areSomeBallotBoxesMixing()"
-					   ng-if="tableFilter === 'MIXING'">
+					   ng-if="tableFilter === 'MIXING' && isOnline()">
 				<md-icon aria-label="{{'Update mixing status' | translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Update mixing status</span>
 			</md-button>
@@ -55,7 +55,7 @@
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="downloadBallotBox()"
 					   ng-disabled="isThereNoBallotBoxSelected()"
-					   ng-if="tableFilter === 'MIXED'">
+					   ng-if="tableFilter === 'MIXED' && isOnline()">
 				<md-icon aria-label="{{'Download' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Download</span>
 			</md-button>
@@ -80,7 +80,7 @@
 					   ng-attr-title="{{getTextTallyFilesGeneration()}}"
 					   ng-click="generateTallyFiles()"
 					   ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration() || isGenerateTallyFilesInProgress"
-					   ng-if="tableFilter === 'DECRYPTED'">
+					   ng-if="tableFilter === 'DECRYPTED' && isTallyMode()">
 				<span ng-if="!isGenerateTallyFilesInProgress">
 					<md-icon aria-label="{{'Tally files generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
 				</span>

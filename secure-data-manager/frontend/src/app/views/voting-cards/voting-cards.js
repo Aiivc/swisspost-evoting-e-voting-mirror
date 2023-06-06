@@ -51,6 +51,7 @@ export default angular
 		$scope.uploadInProgress = false;
 		$scope.isPrecomputeInProgress = false;
 		$scope.isDownloadInProgress = false;
+		$scope.isBallotsFetchingInProgress = false;
 
 		// manage status filters
 		$scope.filterItem = 'votingCards';
@@ -79,6 +80,7 @@ export default angular
 		$scope.tableFilter = activeFilters.getActiveFilter($scope.filterItem).code;
 
 		$scope.data = {};
+		$scope.ballots = {};
 
 		/**
 		 * Out of the selected voting card sets, gather a list of the ones in a
@@ -295,6 +297,41 @@ export default angular
 			}
 		};
 
+		$scope.areAllBallotsUpdated = function () {
+			if ($scope.isBallotsFetchingInProgress) {
+				return false;
+			}
+
+			if(Object.keys($scope.ballots).length !== 0) {
+				return $scope.isEveryBallotUpdated($scope.ballots);
+			}
+
+			$scope.isBallotsFetchingInProgress = true;
+
+			const url =
+				endpoints.host() +
+				endpoints.ballots.replace(
+					electionEventIdPattern,
+					$scope.selectedElectionEventId,
+				);
+			$http.get(url).then(
+				function (response) {
+					$scope.ballots = response.data.result;
+					$scope.isBallotsFetchingInProgress = false;
+					return $scope.isEveryBallotUpdated($scope.ballots);
+				},
+				function (error) {
+					// By default, in error case, we assume the ballots are updated.
+					$scope.isBallotsFetchingInProgress = false;
+					return true;
+				},
+			);
+		};
+
+		$scope.isEveryBallotUpdated = function (ballots) {
+			return ballots.every(ballot => ballot.status === 'UPDATED')
+		};
+
 		$scope.precomputeInProgress = function () {
 			if ($scope.data && $scope.data.votingCardSets) {
 				return $scope.data.votingCardSets.result.some(vcs => vcs.processing === true);
@@ -303,9 +340,9 @@ export default angular
 			}
 		};
 
-		$scope.allVotingCardSetsPrecomputed = function () {
+		$scope.someVotingCardSetsPrecomputed = function () {
 			if ($scope.data && $scope.data.votingCardSets) {
-				return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'PRECOMPUTED');
+				return $scope.data.votingCardSets.result.some(vcs => vcs.status === 'PRECOMPUTED');
 			} else {
 				return false;
 			}
@@ -315,8 +352,8 @@ export default angular
 			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'GENERATED');
 		};
 
-		$scope.allVotingCardSetsComputed = function () {
-			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'COMPUTED');
+		$scope.someVotingCardSetsComputed = function () {
+			return $scope.data.votingCardSets.result.some(vcs => vcs.status === 'COMPUTED');
 		};
 
 		$scope.allVotingCardSetsDownloaded = function () {
@@ -566,6 +603,14 @@ export default angular
 		$scope.isGeneratingPrintFiles = function () {
 			return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId];
 		}
+
+		$scope.isSetupMode = function () {
+			return sessionService.isSetupMode();
+		};
+
+		$scope.isOnlineMode = function () {
+			return sessionService.isOnlineMode();
+		};
 
 		$scope.completePrintFilesGeneration = function () {
 			return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId] = false;

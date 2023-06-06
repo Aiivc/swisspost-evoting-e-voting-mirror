@@ -8,8 +8,8 @@
 					   class="md-primary md-raised"
 					   id="precompute"
 					   ng-click="precomputeVotingCardSets()"
-					   ng-disabled="getLockedVotingCardSets().length === 0 || isPrecomputeInProgress"
-					   ng-if=" tableFilter === 'LOCKED'">
+					   ng-disabled="getLockedVotingCardSets().length === 0 || isPrecomputeInProgress || !areAllBallotsUpdated()"
+					   ng-if=" tableFilter === 'LOCKED' && isSetupMode()">
 				<span ng-if="!isPrecomputeInProgress">
 					<md-icon aria-label="{{'Precompute' | translate}}" md-svg-src="assets/icons/ic_menu_24px.svg"></md-icon>
 				</span>
@@ -22,8 +22,8 @@
 					   class="md-primary md-raised"
 					   id="compute"
 					   ng-click="computeVotingCardSet()"
-					   ng-disabled="!allVotingCardSetsPrecomputed()"
-					   ng-if=" tableFilter === 'PRECOMPUTED'">
+					   ng-disabled="!someVotingCardSetsPrecomputed()"
+					   ng-if=" tableFilter === 'PRECOMPUTED' && isOnlineMode()">
 				<md-icon aria-label="{{'Compute' | translate}}" md-svg-src="assets/icons/ic_list_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Compute</span>
 			</md-button>
@@ -32,7 +32,7 @@
 					   id="updateComputingStatus"
 					   ng-click="updateComputingStatus()"
 					   ng-disabled="isThereNoVCSComputing()"
-					   ng-if="tableFilter === 'COMPUTING'">
+					   ng-if="tableFilter === 'COMPUTING' && isOnlineMode()">
 				<md-icon aria-label="{{'Update computing status' | translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg"></md-icon>
 				<span class="hide-xs">{{'Update computing status' | translate}}</span>
 			</md-button>
@@ -40,8 +40,8 @@
 					   class="md-primary md-raised"
 					   id="download"
 					   ng-click="downloadVotingCardSet()"
-					   ng-disabled="!allVotingCardSetsComputed() || isDownloadInProgress"
-					   ng-if="tableFilter === 'COMPUTED'">
+					   ng-disabled="!someVotingCardSetsComputed() || isDownloadInProgress"
+					   ng-if="tableFilter === 'COMPUTED' && isOnlineMode()">
 				<span ng-if="!isDownloadInProgress">
 					<md-icon aria-label="{{'Download all voting card sets' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
 				</span>
@@ -55,7 +55,7 @@
 					   id="generate"
 					   ng-click="generateVotingCardSet()"
 					   ng-disabled="!allVotingCardSetsDownloaded()"
-					   ng-if="tableFilter === 'VCS_DOWNLOADED'">
+					   ng-if="tableFilter === 'VCS_DOWNLOADED' && isSetupMode()">
 				<md-icon aria-label="{{'Generate' | translate}}" md-svg-src="assets/icons/ic_wrap_text_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Generate</span>
 			</md-button>
@@ -64,7 +64,7 @@
 					   id="updateGeneratingStatus"
 					   ng-click="updateGeneratingStatus()"
 					   ng-disabled="isThereNoVCSGenerating()"
-					   ng-if="tableFilter === 'GENERATING'">
+					   ng-if="tableFilter === 'GENERATING' && isSetupMode()">
 				<md-icon aria-label="{{'Update generating status' | translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Update generating status</span>
 			</md-button>
@@ -73,7 +73,7 @@
 					   id="sign"
 					   ng-click="signVotingCardSets()"
 					   ng-disabled="!allVotingCardSetsGenerated() || signInProgress"
-					   ng-if="tableFilter === 'GENERATED'">
+					   ng-if="tableFilter === 'GENERATED' && isSetupMode()">
 				<md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Sign</span>
 			</md-button>
@@ -83,7 +83,7 @@
 					   ng-attr-title="{{getTextPrintFilesGeneration()}}"
 					   ng-click="generatePrintFiles()"
 					   ng-disabled="!areAllVotingCardsReadyForPrintFilesGeneration() || uploadInProgress"
-					   ng-if="tableFilter === 'SIGNED'">
+					   ng-if="tableFilter === 'SIGNED' && isSetupMode()">
 				<md-icon aria-label="{{'Print file generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Print file generation</span>
 			</md-button>

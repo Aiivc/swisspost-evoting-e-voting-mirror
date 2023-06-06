@@ -34,7 +34,6 @@ class ElectionEventContextServiceTest {
 	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
 	private static final OrchestratorFacade ORCHESTRATOR_FACADE = mock(OrchestratorFacade.class);
 	private static final VerificationCardSetService VERIFICATION_CARD_SET_SERVICE = mock(VerificationCardSetService.class);
-	private static final int ELECTION_EVENT_LIMIT_NUMBER = 10;
 
 	private static ElectionEventContextService electionEventContextService;
 	private static ElectionEventContextPayload electionEventContextPayload;
@@ -47,7 +46,7 @@ class ElectionEventContextServiceTest {
 		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		electionEventContextService = new ElectionEventContextService(ORCHESTRATOR_FACADE, ELECTION_EVENT_SERVICE,
-				VERIFICATION_CARD_SET_SERVICE, ELECTION_EVENT_CONTEXT_REPOSITORY, ELECTION_EVENT_LIMIT_NUMBER);
+				VERIFICATION_CARD_SET_SERVICE, ELECTION_EVENT_CONTEXT_REPOSITORY);
 
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, electionEventContextPayload.getEncryptionGroup());
 		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(),

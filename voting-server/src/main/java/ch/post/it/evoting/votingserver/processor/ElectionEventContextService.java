@@ -12,7 +12,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,20 +30,16 @@ public class ElectionEventContextService {
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ElectionEventContextRepository electionEventContextRepository;
-	private final int electionEventLimitNumber;
 
 	public ElectionEventContextService(
 			final OrchestratorFacade orchestratorFacade,
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
-			final ElectionEventContextRepository electionEventContextRepository,
-			@Value("${election-event.limit.number}")
-			final int electionEventLimitNumber) {
+			final ElectionEventContextRepository electionEventContextRepository) {
 		this.orchestratorFacade = orchestratorFacade;
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextRepository = electionEventContextRepository;
-		this.electionEventLimitNumber = electionEventLimitNumber;
 	}
 
 	/**
@@ -107,19 +102,9 @@ public class ElectionEventContextService {
 
 	/**
 	 * Retrieves all election events.
-	 *
-	 * @return all election events as long as there are less than the predefined limit.
-	 * @throws TooManyElectionEventsException if there are more election events than the predefined limit.
 	 */
 	@Transactional
-	public List<ElectionEventDTO> retrieveAll() throws TooManyElectionEventsException {
-		final long count = electionEventContextRepository.count();
-
-		if (count > electionEventLimitNumber) {
-			throw new TooManyElectionEventsException(
-					String.format("Too many election events found. [limit: %s, found: %s]", electionEventLimitNumber, count));
-		}
-
+	public List<ElectionEventDTO> retrieveAll() {
 		return electionEventContextRepository.findAllElectionEvents();
 	}
 

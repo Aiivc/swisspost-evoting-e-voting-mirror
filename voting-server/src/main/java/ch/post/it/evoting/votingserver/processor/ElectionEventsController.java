@@ -25,11 +25,10 @@ public class ElectionEventsController {
 	 * Lists all election events.
 	 *
 	 * @return The list of all election events.
-	 * @throws TooManyElectionEventsException if there are more election events than the predefined limit.
 	 */
 	@GetMapping(value = "overview", produces = "application/json")
 	@ResponseStatus(HttpStatus.OK)
-	public List<ElectionEventDTO> getAllElectionEvents() throws TooManyElectionEventsException {
+	public List<ElectionEventDTO> getAllElectionEvents(){
 		return electionEventContextService.retrieveAll();
 	}
 }

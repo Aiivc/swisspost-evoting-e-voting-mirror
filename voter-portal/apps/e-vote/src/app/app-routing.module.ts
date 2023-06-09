@@ -1,63 +1,59 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {NgModule} from '@angular/core';
-import {PreloadAllModules, RouterModule, Routes} from '@angular/router';
-import {
-  BackButtonGuard,
-  BackendGuard,
-  ElectionEventIdGuard,
-} from '@swiss-post/guards';
-import {BackAction, RouteData} from '@swiss-post/types';
-import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
-import {LegalTermsComponent} from "../../../../libs/legal-terms/src/lib/legal-terms/legal-terms.component";
-import {StartVotingComponent} from "../../../../libs/start-voting/src/lib/start-voting/start-voting.component";
-import {ChooseComponent} from "../../../../libs/choose/src/lib/choose/choose.component";
-import {ReviewComponent} from "../../../../libs/review-send/src/lib/review/review.component";
-import {VerifyComponent} from "../../../../libs/verify/src/lib/verify/verify.component";
-import {ConfirmComponent} from "../../../../libs/confirm/src/lib/confirm/confirm.component";
+import { NgModule } from '@angular/core';
+import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { AuthenticationGuard, DeactivationGuard, ElectionEventIdGuard } from '@swiss-post/shared/ui';
+import { BackAction, RouteData } from '@swiss-post/types';
+import { ChooseComponent } from '../../../../libs/choose/src/lib/choose/choose.component';
+import { ConfirmComponent } from '../../../../libs/confirm/src/lib/confirm/confirm.component';
+import { LegalTermsComponent } from '../../../../libs/legal-terms/src/lib/legal-terms/legal-terms.component';
+import { ReviewComponent } from '../../../../libs/review-send/src/lib/review/review.component';
+import { StartVotingComponent } from '../../../../libs/start-voting/src/lib/start-voting/start-voting.component';
+import { VerifyComponent } from '../../../../libs/verify/src/lib/verify/verify.component';
+import { PageNotFoundComponent } from './page-not-found/page-not-found.component';
 
 export const routes: Routes = [
   {
     path: 'legal-terms/:electionEventId',
     data: {
       stepKey: 'stepper.termsAndConditions',
-      allowedBackPaths: ['start-voting'],
+      allowedBackPaths: [ 'start-voting' ],
     } as RouteData,
-    canActivate: [ElectionEventIdGuard],
-    canDeactivate: [BackButtonGuard],
-    component: LegalTermsComponent
+    canActivate: [ ElectionEventIdGuard ],
+    canDeactivate: [ DeactivationGuard ],
+    component: LegalTermsComponent,
   },
   {
     path: 'start-voting',
     data: {
       stepKey: 'stepper.startVoting',
-      allowedBackPaths: ['legal-terms'],
+      allowedBackPaths: [ 'legal-terms' ],
       backAction: BackAction.GoToLegalTermsPage,
     } as RouteData,
-    canDeactivate: [BackButtonGuard],
-    component: StartVotingComponent
+    canDeactivate: [ DeactivationGuard ],
+    component: StartVotingComponent,
   },
   {
     path: 'choose',
     data: {
       stepKey: 'stepper.selectAnswers',
-      allowedBackPaths: ['review'],
+      allowedBackPaths: [ 'review' ],
       backAction: BackAction.ShowCancelVoteDialog,
     } as RouteData,
-    canLoad: [BackendGuard],
-    canDeactivate: [BackButtonGuard],
-    component: ChooseComponent
+    canLoad: [ AuthenticationGuard ],
+    canDeactivate: [ DeactivationGuard ],
+    component: ChooseComponent,
   },
   {
     path: 'review',
     data: {
       stepKey: 'stepper.reviewAndSeal',
-      allowedBackPaths: ['choose'],
+      allowedBackPaths: [ 'choose' ],
     } as RouteData,
-    canLoad: [BackendGuard],
-    canDeactivate: [BackButtonGuard],
-    component: ReviewComponent
+    canLoad: [ AuthenticationGuard ],
+    canDeactivate: [ DeactivationGuard ],
+    component: ReviewComponent,
   },
   {
     path: 'verify',
@@ -66,9 +62,9 @@ export const routes: Routes = [
       allowedBackPaths: [],
       backAction: BackAction.ShowLeaveProcessDialog,
     } as RouteData,
-    canLoad: [BackendGuard],
-    canDeactivate: [BackButtonGuard],
-    component: VerifyComponent
+    canLoad: [ AuthenticationGuard ],
+    canDeactivate: [ DeactivationGuard ],
+    component: VerifyComponent,
   },
   {
     path: 'confirm',
@@ -77,9 +73,9 @@ export const routes: Routes = [
       allowedBackPaths: [],
       backAction: BackAction.GoToStartVotingPage,
     } as RouteData,
-    canLoad: [BackendGuard],
-    canDeactivate: [BackButtonGuard],
-    component: ConfirmComponent
+    canLoad: [ AuthenticationGuard ],
+    canDeactivate: [ DeactivationGuard ],
+    component: ConfirmComponent,
   },
   {
     path: 'page-not-found',

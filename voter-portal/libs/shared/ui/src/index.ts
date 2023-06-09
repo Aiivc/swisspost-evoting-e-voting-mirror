@@ -14,6 +14,10 @@ export * from './lib/directives/conditionally-described-by.directive';
 export * from './lib/directives/multiline-input.directive';
 export * from './lib/directives/paragraphs.directive';
 
+export * from './lib/guards/authentication.guard';
+export * from './lib/guards/deactivation.guard';
+export * from './lib/guards/election-event-id.guard';
+
 export * from './lib/pipes/markdown/markdown.pipe';
 export * from './lib/pipes/replace-placeholders.pipe';
 

@@ -291,34 +291,6 @@
         "e-vote"
       ]
     },
-    "guards": {
-      "projectType": "library",
-      "root": "libs/guards",
-      "sourceRoot": "libs/guards/src",
-      "prefix": "swp",
-      "architect": {
-        "test": {
-          "builder": "@nrwl/jest:jest",
-          "outputs": [
-            "coverage/libs/guards"
-          ],
-          "options": {
-            "jestConfig": "libs/guards/jest.config.js",
-            "passWithNoTests": true
-          }
-        },
-        "lint": {
-          "builder": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": [
-              "libs/guards/src/**/*.ts",
-              "libs/guards/src/**/*.html"
-            ]
-          }
-        }
-      },
-      "tags": []
-    },
     "legal-terms": {
       "projectType": "library",
       "root": "libs/legal-terms",

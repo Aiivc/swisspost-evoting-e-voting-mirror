@@ -1,12 +1,12 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {TestBed} from '@angular/core/testing';
-import {ActivatedRouteSnapshot, convertToParamMap, UrlTree} from '@angular/router';
-import {RouterTestingModule} from '@angular/router/testing';
-import {RandomElectionEventId} from '@swiss-post/shared/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, convertToParamMap, UrlTree } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { RandomElectionEventId } from '@swiss-post/shared/testing';
 
-import {ElectionEventIdGuard} from './election-event-id.guard';
+import { ElectionEventIdGuard } from './election-event-id.guard';
 
 describe('VotingProcessGuard', () => {
   let guard: ElectionEventIdGuard;
@@ -14,7 +14,7 @@ describe('VotingProcessGuard', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [ RouterTestingModule ],
     });
 
     guard = TestBed.inject(ElectionEventIdGuard);

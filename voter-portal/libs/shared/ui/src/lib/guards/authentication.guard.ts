@@ -1,24 +1,24 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
-import {CanLoad, Router, UrlTree} from '@angular/router';
-import {Store} from '@ngrx/store';
-import {merge, Observable, partition} from 'rxjs';
-import {getConfig, getIsAuthenticated} from '@swiss-post/shared/state';
-import {map, mergeMap} from 'rxjs/operators';
+import { Injectable } from '@angular/core';
+import { CanLoad, Router, UrlTree } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { getConfig, getIsAuthenticated } from '@swiss-post/shared/state';
+import { merge, Observable, partition } from 'rxjs';
+import { map, mergeMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
-export class BackendGuard implements CanLoad {
+export class AuthenticationGuard implements CanLoad {
   constructor(private readonly store: Store, private readonly router: Router) {
   }
 
   canLoad(): Observable<boolean | UrlTree> {
-    const [canLoad$, cannotLoad$] = partition(
+    const [ canLoad$, cannotLoad$ ] = partition(
       this.store.select(getIsAuthenticated),
-      Boolean
+      Boolean,
     );
 
     const redirectToLandingPage$ = cannotLoad$.pipe(

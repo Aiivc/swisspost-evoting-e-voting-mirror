@@ -1,40 +1,36 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {TestBed} from '@angular/core/testing';
-import {RouterTestingModule} from '@angular/router/testing';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {ProcessCancellationService} from '@swiss-post/shared/ui';
-import {BackButtonGuard} from './back-button.guard';
-import {MockProvider} from 'ng-mocks';
-import {Component} from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  RouterStateSnapshot,
-  UrlTree,
-} from '@angular/router';
-import {BackAction} from '@swiss-post/types';
-import {getElectionEventId} from '@swiss-post/shared/state';
-import {Observable} from 'rxjs';
-import {take} from 'rxjs/operators';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { getElectionEventId } from '@swiss-post/shared/state';
+import { ProcessCancellationService } from '@swiss-post/shared/ui';
+import { BackAction } from '@swiss-post/types';
+import { MockProvider } from 'ng-mocks';
+import { Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { DeactivationGuard } from './deactivation.guard';
 
-describe('BackButtonGuard', () => {
-  let guard: BackButtonGuard;
+describe('DeactivationGuard', () => {
+  let guard: DeactivationGuard;
   let store: MockStore;
   let cancellationService: ProcessCancellationService;
   let hasOpenModals = false;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [ RouterTestingModule ],
       providers: [
         provideMockStore({}),
         MockProvider(ProcessCancellationService),
-        MockProvider(NgbModal, {hasOpenModals: () => hasOpenModals}),
+        MockProvider(NgbModal, { hasOpenModals: () => hasOpenModals }),
       ],
     });
-    guard = TestBed.inject(BackButtonGuard);
+    guard = TestBed.inject(DeactivationGuard);
     store = TestBed.inject(MockStore);
     cancellationService = TestBed.inject(ProcessCancellationService);
     cancellationService.backButtonPressed = true;

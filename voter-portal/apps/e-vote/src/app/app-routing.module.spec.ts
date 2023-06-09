@@ -1,16 +1,16 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Location} from '@angular/common';
-import {fakeAsync, TestBed, tick} from '@angular/core/testing';
-import {Router} from '@angular/router';
-import {RouterTestingModule} from '@angular/router/testing';
-import {BackendGuard, ElectionEventIdGuard} from '@swiss-post/guards';
-import {RandomElectionEventId} from '@swiss-post/shared/testing';
-import {MockProvider} from 'ng-mocks';
-import {of} from 'rxjs';
+import { Location } from '@angular/common';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { RandomElectionEventId } from '@swiss-post/shared/testing';
+import { AuthenticationGuard, ElectionEventIdGuard } from '@swiss-post/shared/ui';
+import { MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
 
-import {routes} from './app-routing.module';
+import { routes } from './app-routing.module';
 
 describe('AppRoutingModule', () => {
   let router: Router;
@@ -22,8 +22,8 @@ describe('AppRoutingModule', () => {
         RouterTestingModule.withRoutes(routes),
       ],
       providers: [
-        MockProvider(BackendGuard, {canLoad: () => of(true)}),
-        MockProvider(ElectionEventIdGuard, {canActivate: () => true}),
+        MockProvider(AuthenticationGuard, { canLoad: () => of(true) }),
+        MockProvider(ElectionEventIdGuard, { canActivate: () => true }),
       ],
     }).compileComponents();
   });

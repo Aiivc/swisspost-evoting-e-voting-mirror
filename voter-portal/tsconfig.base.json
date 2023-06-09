@@ -32,9 +32,6 @@
       "@swiss-post/confirm": [
         "libs/confirm/src/index.ts"
       ],
-      "@swiss-post/guards": [
-        "libs/guards/src/index.ts"
-      ],
       "@swiss-post/legal-terms": [
         "libs/legal-terms/src/index.ts"
       ],

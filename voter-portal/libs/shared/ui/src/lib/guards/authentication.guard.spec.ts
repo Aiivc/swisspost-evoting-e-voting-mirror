@@ -6,10 +6,10 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { getConfig, getIsAuthenticated } from '@swiss-post/shared/state';
 import { take } from 'rxjs/operators';
-import { BackendGuard } from './backend.guard';
+import { AuthenticationGuard } from './authentication.guard';
 
-describe('BackendGuard', () => {
-  let guard: BackendGuard;
+describe('AuthenticationGuard', () => {
+  let guard: AuthenticationGuard;
   let store: MockStore;
 
   beforeEach(() => {
@@ -17,7 +17,7 @@ describe('BackendGuard', () => {
       imports: [ RouterTestingModule ],
       providers: [ provideMockStore({}) ],
     });
-    guard = TestBed.inject(BackendGuard);
+    guard = TestBed.inject(AuthenticationGuard);
     store = TestBed.inject(MockStore);
   });
 

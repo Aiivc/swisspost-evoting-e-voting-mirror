@@ -2,12 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Injectable } from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  CanActivate,
-  Router,
-  UrlTree,
-} from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
 
 @Injectable({
   providedIn: 'root',
@@ -17,14 +12,12 @@ export class ElectionEventIdGuard implements CanActivate {
 
   canActivate(route: ActivatedRouteSnapshot): boolean | UrlTree {
     const electionEventId = route.paramMap.get('electionEventId');
-    const invalidElectionEventId =
-      !electionEventId ||
-      (electionEventId && !/^[0-9a-fA-F]{32}$/.test(electionEventId));
+    const isElectionEventIdValid = electionEventId && /^[0-9a-fA-F]{32}$/.test(electionEventId);
 
-    if (invalidElectionEventId) {
-      return this.router.createUrlTree(['page-not-found']);
+    if (isElectionEventIdValid) {
+      return true;
     }
 
-    return true;
+    return this.router.createUrlTree([ 'page-not-found' ]);
   }
 }

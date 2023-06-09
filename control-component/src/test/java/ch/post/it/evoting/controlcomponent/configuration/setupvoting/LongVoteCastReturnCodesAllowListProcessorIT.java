@@ -133,8 +133,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 
 		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onMessage(any());
 
-		assertEquals(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST,
-				verificationCardSetService.getVerificationCardSet(VERIFICATION_CARD_SET_ID).getLongVoteCastReturnCodesAllowList());
+		assertEquals(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST, verificationCardSetService.getLongVoteCastReturnCodesAllowList(VERIFICATION_CARD_SET_ID));
 
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =
 				objectMapper.readValue(responseMessage.getBody(), LongVoteCastReturnCodesAllowListResponsePayload.class);

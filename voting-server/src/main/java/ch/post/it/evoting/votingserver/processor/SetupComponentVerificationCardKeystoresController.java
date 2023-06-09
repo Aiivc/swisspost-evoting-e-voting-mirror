@@ -26,6 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
 
 /**
  * Web service for saving setup component verification card keystores.
@@ -44,12 +46,15 @@ public class SetupComponentVerificationCardKeystoresController {
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
 
 	public SetupComponentVerificationCardKeystoresController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
+			final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.idempotenceService = idempotenceService;
 	}
 
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
@@ -73,7 +78,10 @@ public class SetupComponentVerificationCardKeystoresController {
 
 		verifySignature(setupComponentVerificationCardKeystoresPayload);
 
-		setupComponentVerificationCardKeystoreService.save(setupComponentVerificationCardKeystoresPayload);
+		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES,
+				String.format("%s-%s", electionEventId, verificationCardSetId),
+				() -> setupComponentVerificationCardKeystoreService.save(setupComponentVerificationCardKeystoresPayload));
+
 		LOGGER.info("Successfully saved the setup component verification card keystores. [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, verificationCardSetId);
 	}

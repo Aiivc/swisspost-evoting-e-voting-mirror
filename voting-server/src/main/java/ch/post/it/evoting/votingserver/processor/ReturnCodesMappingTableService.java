@@ -66,7 +66,7 @@ public class ReturnCodesMappingTableService {
 
 		// Save the CMTable in batches
 		List<ReturnCodesMappingTableEntryEntity> entities = new ArrayList<>(batchSize);
-		for (int i = 0; i < returnCodesMappingTable.size(); i++) {
+		while (iterator.hasNext()) {
 			final Map.Entry<String, String> entry = iterator.next();
 			entities.add(new ReturnCodesMappingTableEntryEntity(verificationCardSetEntity, entry.getKey(), entry.getValue()));
 			if (entities.size() == batchSize || !iterator.hasNext()) {
@@ -76,8 +76,6 @@ public class ReturnCodesMappingTableService {
 				entities = new ArrayList<>(batchSize);
 			}
 		}
-		entityManager.flush();
-		entityManager.clear();
 
 		LOGGER.info("Return codes mapping table successfully saved. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 				verificationCardSetId, setupComponentCMTablePayload.getChunkId());

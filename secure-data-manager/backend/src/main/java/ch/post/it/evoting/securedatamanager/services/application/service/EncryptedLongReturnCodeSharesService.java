@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -150,7 +151,9 @@ public class EncryptedLongReturnCodeSharesService {
 		checkNotNull(response.body(), "Download response null. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
 				electionEventId, verificationCardSetId, chunkId);
 
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = response.body();
+		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = response.body().stream()
+				.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
+				.toList();
 
 		checkState(ControlComponentConstants.NODE_IDS.equals(controlComponentCodeSharesPayloads.stream()
 						.parallel()

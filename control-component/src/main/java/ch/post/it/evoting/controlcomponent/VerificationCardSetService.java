@@ -6,7 +6,6 @@ package ch.post.it.evoting.controlcomponent;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Collection;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -14,8 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.controlcomponent.configuration.setupvoting.PCCAllowListChunkEntity;
-import ch.post.it.evoting.controlcomponent.configuration.setupvoting.PCCAllowListChunkService;
+import ch.post.it.evoting.controlcomponent.configuration.setupvoting.PCCAllowListEntryService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 
 @Service
@@ -24,16 +22,19 @@ public class VerificationCardSetService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetService.class);
 
 	private final ElectionEventService electionEventService;
-	private final PCCAllowListChunkService pccAllowListChunkService;
+	private final PCCAllowListEntryService pccAllowListEntryService;
 	private final VerificationCardSetRepository verificationCardSetRepository;
+	private final LVCCAllowListEntryService lvccAllowListEntryService;
 
 	public VerificationCardSetService(
 			final ElectionEventService electionEventService,
-			final PCCAllowListChunkService pccAllowListChunkService,
-			final VerificationCardSetRepository verificationCardSetRepository) {
+			final PCCAllowListEntryService pccAllowListEntryService,
+			final VerificationCardSetRepository verificationCardSetRepository,
+			final LVCCAllowListEntryService lvccAllowListEntryService) {
 		this.electionEventService = electionEventService;
-		this.pccAllowListChunkService = pccAllowListChunkService;
+		this.pccAllowListEntryService = pccAllowListEntryService;
 		this.verificationCardSetRepository = verificationCardSetRepository;
+		this.lvccAllowListEntryService = lvccAllowListEntryService;
 	}
 
 	@Transactional
@@ -99,15 +100,10 @@ public class VerificationCardSetService {
 	 * @return the partial Choice Return Codes allow list.
 	 */
 	@Transactional
-	public List<String> getPartialChoiceReturnCodesAllowList(final String verificationCardSetId) {
+	public PartialChoiceReturnCodeAllowList getPartialChoiceReturnCodesAllowList(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		final List<PCCAllowListChunkEntity> chunksByVerificationCardId = pccAllowListChunkService.getPCCAllowLists(verificationCardSetId);
-
-		return chunksByVerificationCardId.stream()
-				.map(PCCAllowListChunkEntity::getPartialChoiceReturnCodesAllowList)
-				.flatMap(Collection::stream)
-				.toList();
+		return partialChoiceReturnCode -> pccAllowListEntryService.exists(verificationCardSetId, partialChoiceReturnCode);
 	}
 
 	/**
@@ -130,9 +126,18 @@ public class VerificationCardSetService {
 								String.format("Could not find any matching verification card set [verificationCardSetId: %s]",
 										verificationCardSetId)));
 
-		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowListImmutableCopy);
+		final List<LVCCAllowListEntryEntity> longVoteCastReturnCodeEntities = longVoteCastReturnCodesAllowListImmutableCopy.stream().parallel()
+				.map(castCode -> new LVCCAllowListEntryEntity(verificationCardSetEntity, castCode))
+				.toList();
+		lvccAllowListEntryService.saveAll(longVoteCastReturnCodeEntities);
 
 		LOGGER.info("Successfully updated verification card set with long vote cast return codes allow list. [verificationCardSetId: {}]",
 				verificationCardSetId);
+	}
+
+	@Transactional
+	public List<String> getLongVoteCastReturnCodesAllowList(final String verificationCardSetId) {
+		return lvccAllowListEntryService.getLongVoteCastReturnCodeEntities(verificationCardSetId).stream()
+				.map(LVCCAllowListEntryEntity::getLongVoteCastReturnCode).toList();
 	}
 }

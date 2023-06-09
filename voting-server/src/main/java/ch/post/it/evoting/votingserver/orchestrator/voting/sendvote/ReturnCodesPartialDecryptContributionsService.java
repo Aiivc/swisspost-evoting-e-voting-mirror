@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -53,7 +54,13 @@ public class ReturnCodesPartialDecryptContributionsService {
 				.deserialization(this::deserializePayload)
 				.build();
 
-		return broadcastCommandProducer.sendMessagesAwaitingNotification(broadcastCommand);
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = broadcastCommandProducer.sendMessagesAwaitingNotification(
+				broadcastCommand);
+
+		return controlComponentPartialDecryptPayloads.stream()
+				.sorted(Comparator.comparingInt(
+						controlComponentPartialDecryptPayload -> controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId()))
+				.toList();
 	}
 
 	private ControlComponentPartialDecryptPayload deserializePayload(final byte[] payload) {

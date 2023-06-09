@@ -18,10 +18,6 @@ import java.security.SignatureException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -30,41 +26,60 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotentExecutionRepository;
 
 @DisplayName("ReturnCodesMappingTableController")
-@ExtendWith(MockitoExtension.class)
 class ReturnCodesMappingTableControllerTest {
 
 	private static SetupComponentCMTablePayload setupComponentCMTablePayload;
 	private static String electionEventId;
 	private static String verificationCardSetId;
-
-	@Mock
-	private final SignatureKeystore<Alias> signatureKeystoreService = mock(SignatureKeystore.class);
-
-	@InjectMocks
-	private ReturnCodesMappingTableController returnCodesMappingTableController;
-
-	@Mock
-	private ReturnCodesMappingTableService returnCodesMappingTableService;
+	private static int chunkId;
+	private static SignatureKeystore<Alias> signatureKeystoreService;
+	private static IdempotentExecutionRepository idempotentExecutionRepository;
+	private static IdempotenceService idempotenceService;
+	private static ReturnCodesMappingTableService returnCodesMappingTableService;
+	private static ReturnCodesMappingTableController returnCodesMappingTableController;
 
 	@BeforeAll
 	static void setUpAll() throws IOException {
+		signatureKeystoreService = mock(SignatureKeystore.class);
+		idempotentExecutionRepository = mock(IdempotentExecutionRepository.class);
+		idempotenceService = new IdempotenceService(idempotentExecutionRepository);
+		returnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
+		returnCodesMappingTableController = new ReturnCodesMappingTableController(
+				signatureKeystoreService,
+				returnCodesMappingTableService, idempotenceService);
+
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL returnCodesMappingTablePayloadUrl = ReturnCodesMappingTableControllerTest.class.getResource(
 				"/processor/returnCodesMappingTableResourceTest/setupComponentCMTablePayload.0.json");
 		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTablePayloadUrl, SetupComponentCMTablePayload.class);
 		electionEventId = setupComponentCMTablePayload.getElectionEventId();
 		verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
+		chunkId = setupComponentCMTablePayload.getChunkId();
 	}
 
 	@Test
 	@DisplayName("calling save with valid parameters")
 	void saveReturnCodesMappingTableHappyPath() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-		returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId, setupComponentCMTablePayload);
+		when(idempotentExecutionRepository.existsById(any())).thenReturn(false);
+		returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId, chunkId, setupComponentCMTablePayload);
 
 		verify(returnCodesMappingTableService, times(1)).saveReturnCodesMappingTable(any());
+	}
+
+	@Test
+	@DisplayName("calling save with valid parameters but idempotent service say it was already executed")
+	void saveReturnCodesMappingTableIdempotentAlreadyExist() throws SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
+		when(idempotentExecutionRepository.existsById(any())).thenReturn(true);
+		returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId, chunkId, setupComponentCMTablePayload);
+
+		verify(returnCodesMappingTableService, times(0)).saveReturnCodesMappingTable(any());
+		verify(idempotentExecutionRepository, times(1)).existsById(any());
 	}
 
 	@Test
@@ -73,7 +88,7 @@ class ReturnCodesMappingTableControllerTest {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
 
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
-				() -> returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId,
+				() -> returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId, chunkId,
 						setupComponentCMTablePayload));
 
 		final String errorMessage = String.format("Signature of payload %s is invalid. [electionEventId: %s, verificationCardSetId: %s]",
@@ -89,7 +104,7 @@ class ReturnCodesMappingTableControllerTest {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenThrow(SignatureException.class);
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId,
+				() -> returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId, chunkId,
 						setupComponentCMTablePayload));
 
 		final String errorMessage = String.format(

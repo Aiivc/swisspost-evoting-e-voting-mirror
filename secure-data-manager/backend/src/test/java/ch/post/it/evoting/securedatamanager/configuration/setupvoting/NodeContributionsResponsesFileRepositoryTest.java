@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -50,15 +49,10 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@Test
 	@DisplayName("Find all")
 	void findAll() {
-		final List<List<ControlComponentCodeSharesPayload>> nodeContributions = nodeContributionsResponsesRepository.findAllOrderByChunkId(
+		final List<Path> nodeContributionsPath = nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(
 				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-		assertAll(
-				() -> assertEquals(1, nodeContributions.size()),
-				() -> assertEquals(4, nodeContributions.get(0).size()),
-				() -> assertEquals(ELECTION_EVENT_ID, nodeContributions.get(0).get(0).getElectionEventId()),
-				() -> assertEquals(VERIFICATION_CARD_SET_ID, nodeContributions.get(0).get(0).getVerificationCardSetId())
-		);
+		assertEquals(1, nodeContributionsPath.size());
 	}
 
 	@Test
@@ -66,9 +60,9 @@ class NodeContributionsResponsesFileRepositoryTest {
 	void findAllWithInvalidIds() {
 		assertAll(
 				() -> assertThrows(FailedValidationException.class,
-						() -> nodeContributionsResponsesRepository.findAllOrderByChunkId("invalidId", VERIFICATION_CARD_SET_ID)),
+						() -> nodeContributionsResponsesRepository.findAllPathsOrderByChunkId("invalidId", VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> nodeContributionsResponsesRepository.findAllOrderByChunkId(ELECTION_EVENT_ID, "invalidId"))
+						() -> nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(ELECTION_EVENT_ID, "invalidId"))
 		);
 	}
 
@@ -77,24 +71,26 @@ class NodeContributionsResponsesFileRepositoryTest {
 	void findAllWithWrongPath() {
 		assertAll(
 				() -> assertEquals(Collections.emptyList(),
-						nodeContributionsResponsesRepository.findAllOrderByChunkId(WRONG_ID, VERIFICATION_CARD_SET_ID)),
-				() -> assertEquals(Collections.emptyList(), nodeContributionsResponsesRepository.findAllOrderByChunkId(ELECTION_EVENT_ID, WRONG_ID))
+						nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(WRONG_ID, VERIFICATION_CARD_SET_ID)),
+				() -> assertEquals(Collections.emptyList(), nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(ELECTION_EVENT_ID, WRONG_ID))
 		);
 	}
 
 	@Test
-	@DisplayName("Find all with invalid node contribution throws")
-	void findAllWithInvalidNodeContributions() throws URISyntaxException {
+	@DisplayName("get payload with invalid node contribution throws")
+	void getPayloadsWithInvalidNodeContributions() throws URISyntaxException {
 		final Path path = Paths.get(
 				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/invalid").toURI());
 		final PathResolver pathResolver = new PathResolver(path.toString());
 
 		final NodeContributionsResponsesFileRepository repository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
 
-		final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-				() -> repository.findAllOrderByChunkId(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
+		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-		assertTrue(exception.getMessage().startsWith("Failed to deserialize the node contributions."));
+		final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+				() -> repository.getControlComponentCodeSharesPayloads(verificationCardSetPath.resolve("controlComponentCodeSharesPayload.0.json")));
+
+		assertTrue(exception.getMessage().startsWith("Failed to deserialize the ControlComponentCodeSharesPayloads."));
 	}
 
 }

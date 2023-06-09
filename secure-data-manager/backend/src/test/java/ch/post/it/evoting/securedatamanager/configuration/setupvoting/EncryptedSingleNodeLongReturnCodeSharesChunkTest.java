@@ -27,11 +27,13 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 
-@DisplayName("EncryptedSingleNodeLongReturnCodeShares")
-class EncryptedSingleNodeLongReturnCodeSharesTest {
+@DisplayName("EncryptedSingleNodeLongReturnCodeSharesChunk")
+class EncryptedSingleNodeLongReturnCodeSharesChunkTest {
 
 	private static final String VERIFICATION_CARD_ID = "1de81acb944d4161a7148a2240edea47";
 	private static final String VALID_ID = "2de81acb944d4161a7148a2240edea47";
+
+	private static final int VALID_CHUNK_ID = 1;
 	private static ElGamalMultiRecipientCiphertext ciphertext;
 
 	@BeforeAll
@@ -44,14 +46,24 @@ class EncryptedSingleNodeLongReturnCodeSharesTest {
 	@Test
 	@DisplayName("calling builder with invalid node id values throws IllegalArgumentException")
 	void buildWithInvalidNodeIdThrows() {
-		final EncryptedSingleNodeLongReturnCodeShares.Builder builder_0 = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder_0 = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(0);
-		final EncryptedSingleNodeLongReturnCodeShares.Builder builder_N_plus_1 = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder_N_plus_1 = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(NODE_IDS.size() + 1);
 		assertAll(
 				() -> assertThrows(IllegalArgumentException.class, builder_0::build),
 				() -> assertThrows(IllegalArgumentException.class, builder_N_plus_1::build)
 		);
+	}
+
+	@Test
+	@DisplayName("calling builder with invalid chunk id values throws IllegalArgumentException")
+	void buildWithInvalidChunkIdThrows() {
+		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder_minus_1 = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
+				.setNodeId(1)
+				.setChunkId(-1);
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, builder_minus_1::build);
+		assertEquals("Control component chunk id must be positive. [chunkId: -1]", illegalArgumentException.getMessage());
 	}
 
 	private static Stream<Arguments> provideNullInputsForEncryptedSingleNodeLongReturnCodeShares() {
@@ -67,8 +79,9 @@ class EncryptedSingleNodeLongReturnCodeSharesTest {
 	@DisplayName("calling builder with null values throws NullPointerException")
 	void buildWithInvalidValuesThrows(final List<String> verificationCardIds, final List<ElGamalMultiRecipientCiphertext> partialChoiceReturnCodes,
 			final List<ElGamalMultiRecipientCiphertext> confirmationKeys) {
-		final EncryptedSingleNodeLongReturnCodeShares.Builder builder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(1)
+				.setChunkId(VALID_CHUNK_ID)
 				.setVerificationCardIds(verificationCardIds)
 				.setExponentiatedEncryptedPartialChoiceReturnCodes(partialChoiceReturnCodes)
 				.setExponentiatedEncryptedConfirmationKeys(confirmationKeys);
@@ -78,8 +91,9 @@ class EncryptedSingleNodeLongReturnCodeSharesTest {
 	@Test
 	@DisplayName("calling builder with invalid verification card ids values throws FailedValidationException")
 	void buildWithInvalidVerificationCardIdsThrows() {
-		final EncryptedSingleNodeLongReturnCodeShares.Builder builder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(1)
+				.setChunkId(VALID_CHUNK_ID)
 				.setVerificationCardIds(Arrays.asList(VERIFICATION_CARD_ID, "invalid verification card id"));
 		assertThrows(FailedValidationException.class, builder::build);
 	}
@@ -111,7 +125,7 @@ class EncryptedSingleNodeLongReturnCodeSharesTest {
 	void buildWithWrongSizeListInputsThrows(final List<String> verificationCardIds,
 			final List<ElGamalMultiRecipientCiphertext> partialChoiceReturnCodes,
 			final List<ElGamalMultiRecipientCiphertext> confirmationKeys) {
-		final EncryptedSingleNodeLongReturnCodeShares.Builder builder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(1)
 				.setVerificationCardIds(verificationCardIds)
 				.setExponentiatedEncryptedPartialChoiceReturnCodes(partialChoiceReturnCodes)
@@ -122,8 +136,9 @@ class EncryptedSingleNodeLongReturnCodeSharesTest {
 	@Test
 	@DisplayName("calling builder with non distinct values does throw IllegalArgumentException")
 	void buildWithNonDistinctValues() {
-		final EncryptedSingleNodeLongReturnCodeShares.Builder builder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(1)
+				.setChunkId(VALID_CHUNK_ID)
 				.setVerificationCardIds(Arrays.asList(VERIFICATION_CARD_ID, VERIFICATION_CARD_ID))
 				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
 				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
@@ -134,8 +149,9 @@ class EncryptedSingleNodeLongReturnCodeSharesTest {
 	@Test
 	@DisplayName("calling builder with valid values does not throw")
 	void buildWithValidValues() {
-		final EncryptedSingleNodeLongReturnCodeShares.Builder builder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(1)
+				.setChunkId(VALID_CHUNK_ID)
 				.setVerificationCardIds(Arrays.asList(VERIFICATION_CARD_ID, VALID_ID))
 				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
 				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));

@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -26,6 +27,8 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.votingserver.common.Constants;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
 
 /**
  * Web service for retrieving the voting client public keys.
@@ -38,12 +41,15 @@ public class SetupComponentPublicKeysController {
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
 
 	public SetupComponentPublicKeysController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
+            final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
+		this.idempotenceService = idempotenceService;
 	}
 
 	@PostMapping("setupkeys/electionevent/{electionEventId}")
@@ -55,8 +61,11 @@ public class SetupComponentPublicKeysController {
 
 		validateUUID(electionEventId);
 		verifyPayloadSignature(setupComponentPublicKeysPayload);
+		checkArgument(electionEventId.equals(setupComponentPublicKeysPayload.getElectionEventId()));
 
-		setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload);
+		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_PUBLIC_KEYS, electionEventId,
+				() -> setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload));
+
 		LOGGER.info("Successfully uploaded and saved the setup component public keys. [electionEventId: {}]", electionEventId);
 	}
 

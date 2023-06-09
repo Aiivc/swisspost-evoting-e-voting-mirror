@@ -5,7 +5,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.3.1.0-RC5</version>
+	<version>1.3.1.0-RC6</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -44,10 +44,10 @@
 		<maven-javadoc-plugin.version>3.5.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.0</maven-release-plugin.version>
 		<versions-maven-plugin.version>2.15.0</versions-maven-plugin.version>
-		<spring-boot-maven-plugin.version>2.7.10</spring-boot-maven-plugin.version>
+		<spring-boot-maven-plugin.version>2.7.12</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2023-06-06T10:34:53+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2023-06-09T10:07:44+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

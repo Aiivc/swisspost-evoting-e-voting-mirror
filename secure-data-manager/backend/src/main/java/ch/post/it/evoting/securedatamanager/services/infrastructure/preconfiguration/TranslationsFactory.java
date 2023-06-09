@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -55,6 +54,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescripti
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.BallotContestFactory.ContestWithPosition;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.ElectionsConfigFactory.ElectionTypeAttributeIds;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.ElectionsConfigFactory.VoteTypeAttributeIds;
 
@@ -81,7 +81,7 @@ public class TranslationsFactory {
 	 */
 	public static Map<String, List<Translation>> createTranslationsWithoutBallotId(final Configuration configuration,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap,
-			final Map<String, List<Contest>> domainOfInfluenceToContests,
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests,
 			final Map<String, ElectionTypeAttributeIds> electionTypeAttributeIdsMap) {
 		checkNotNull(configuration);
 		checkNotNull(voteTypeAttributeIdsMap);
@@ -131,7 +131,7 @@ public class TranslationsFactory {
 	}
 
 	private static Stream<Translation> createElectionTranslations(final ElectionInformationType electionInformationType,
-			final Map<String, List<Contest>> domainOfInfluenceToContests, final ElectionTypeAttributeIds electionTypeAttributeIds,
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests, final ElectionTypeAttributeIds electionTypeAttributeIds,
 			final String domainOfInfluence) {
 		final ElectionType electionType = electionInformationType.getElection();
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
@@ -260,13 +260,12 @@ public class TranslationsFactory {
 
 	private static ObjectNode createElectionTranslationTextListUnion(final String listUnionAttribute, final BigInteger listUnionType,
 			final List<ListUnionType> listUnionTypes, final String listIdentification, final LanguageType languageType) {
-		final Optional<ListUnionType> optionalListUnion = listUnionTypes.stream()
+		final String unionDescription = listUnionTypes.stream()
 				.filter(type -> type.getListUnionType().equals(listUnionType))
-				.findAny();
-		final String unionDescription = optionalListUnion
 				.filter(listUnion -> listUnion.getReferencedList().stream().anyMatch(listIdentification::equals))
 				.map(listUnion -> getInLanguage(languageType, listUnion.getListUnionDescription().getListUnionDescriptionInfo(),
 						ListUnionDescriptionInfo::getLanguage, ListUnionDescriptionInfo::getListUnionDescription))
+				.findAny()
 				.orElse("");
 		return objectMapper.createObjectNode()
 				.put(listUnionAttribute, unionDescription);
@@ -349,7 +348,8 @@ public class TranslationsFactory {
 				}).collect(MoreCollectors.onlyElement());
 	}
 
-	private static Stream<Translation> createVoteTranslations(final VoteType voteType, final Map<String, List<Contest>> domainOfInfluenceToContests,
+	private static Stream<Translation> createVoteTranslations(final VoteType voteType,
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
 		return Arrays.stream(LanguageType.values())
 				.map(languageType -> {
@@ -451,10 +451,11 @@ public class TranslationsFactory {
 	}
 
 	private static String getContestId(final String domainOfInfluence, final String identification,
-			final Map<String, List<Contest>> domainOfInfluenceToContests) {
-		final List<Contest> contests = checkNotNull(domainOfInfluenceToContests.get(domainOfInfluence),
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests) {
+		final List<ContestWithPosition> contests = checkNotNull(domainOfInfluenceToContests.get(domainOfInfluence),
 				"The contest for the given domain of influence does not exist.");
 		return contests.stream()
+				.map(ContestWithPosition::contest)
 				.filter(contest -> contest.alias().equals(identification))
 				.map(Contest::id)
 				.collect(MoreCollectors.onlyElement());

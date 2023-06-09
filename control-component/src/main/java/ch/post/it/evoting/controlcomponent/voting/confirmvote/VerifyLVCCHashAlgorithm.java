@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.controlcomponent.LongVoteCastReturnCodesAllowList;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -66,7 +67,7 @@ public class VerifyLVCCHashAlgorithm {
 		final int l_HB64 = context.getlHB64();
 
 		// Input.
-		final List<String> L_lVCC = input.getLongVoteCastReturnCodesAllowList();
+		final LongVoteCastReturnCodesAllowList L_lVCC = input.getLongVoteCastReturnCodesAllowList();
 		final String h_lVCC_id_j = input.getCcrjHashedLongVoteCastReturnCode();
 		final List<String> h_lVCC_id_j_hat = input.getOtherCCRsHashedLongVoteCastReturnCodes();
 		final List<String> hlVCC_id = getOrderedhlVCC(j, h_lVCC_id_j, h_lVCC_id_j_hat);
@@ -96,7 +97,7 @@ public class VerifyLVCCHashAlgorithm {
 		final HashableString hlVCC_id_4 = HashableString.from(hlVCC_id.get(3));
 		final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 
-		if (L_lVCC.contains(hhlVCC_id)) {
+		if (L_lVCC.exists(hhlVCC_id)) {
 			// L_confirmedVotes,j = L_confirmedVotes,j ∪ (vc_id)
 			verificationCardStateService.setConfirmedVote(vc_id);
 			return true;

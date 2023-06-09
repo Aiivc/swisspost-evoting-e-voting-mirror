@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.cc;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD;
 import static java.nio.file.Files.createDirectories;
 import static java.nio.file.Files.deleteIfExists;
 import static java.nio.file.Files.exists;
@@ -16,8 +18,15 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.DirectoryStream.Filter;
+import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.ToIntFunction;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +36,7 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -36,16 +46,23 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
  */
 @Repository
 public class SetupComponentVerificationDataPayloadFileRepository {
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationDataPayloadFileRepository.class);
+	private static final Pattern FILE_PATTERN = Pattern.compile(
+			"^" + CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + "([\\d]+)\\.json$");
+
+	private static final ToIntFunction<Path> EXTRACT_CHUNK_ID_FROM_PATH = chunkFilePath -> {
+		final Matcher matcher = FILE_PATTERN.matcher(chunkFilePath.getFileName().toString());
+		if (matcher.find()) {
+			return Integer.parseInt(matcher.group(1));
+		}
+		throw new IllegalStateException(String.format("No chunk id found. [path: %s]", chunkFilePath));
+	};
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
 	@Autowired
-	public SetupComponentVerificationDataPayloadFileRepository(
-			final ObjectMapper objectMapper,
-			final PathResolver pathResolver) {
+	public SetupComponentVerificationDataPayloadFileRepository(final ObjectMapper objectMapper, final PathResolver pathResolver) {
 		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
@@ -58,7 +75,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 * @param chunkId               the chunk identifier
 	 */
 	private Path getStoragePath(final String electionEventId, final String verificationCardSetId, final int chunkId) {
-		final String fileName = Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + chunkId + Constants.JSON;
+		final String fileName = CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + chunkId + Constants.JSON;
 		return getVerificationCardSetFolder(electionEventId, verificationCardSetId).resolve(fileName);
 	}
 
@@ -68,8 +85,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 
 	private static boolean isPayloadFile(final Path file) {
 		final String name = file.getFileName().toString();
-		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD) && name
-				.endsWith(Constants.JSON);
+		return name.startsWith(CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD) && name.endsWith(Constants.JSON);
 	}
 
 	/**
@@ -165,14 +181,40 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 		try (final DirectoryStream<Path> files = getPayloadFiles(electionEventId, verificationCardSetId)) {
 			for (
 					@SuppressWarnings("unused")
-					final
-					Path file : files) {
+					final Path file : files) {
 				count++;
 			}
 		} catch (final IOException e) {
 			throw new PayloadStorageException(e);
 		}
 		return count;
+	}
+
+	/**
+	 * Retrieves all setup component verification data chunk paths corresponding to the given election event id and verification card set id.
+	 *
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @return all setup component verification data chunk paths.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
+	 */
+	public List<Path> findAllPathsOrderByChunkId(final String electionEventId, final String verificationCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+
+		final Path verificationCardSetPath = getVerificationCardSetFolder(electionEventId, verificationCardSetId);
+		try (final Stream<Path> paths = Files.walk(verificationCardSetPath, 1)) {
+			return paths.filter(SetupComponentVerificationDataPayloadFileRepository::isPayloadFile)
+					.sorted(Comparator.comparingInt(EXTRACT_CHUNK_ID_FROM_PATH)).toList();
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to walk verification card set directory. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
+							electionEventId, verificationCardSetId, verificationCardSetPath), e);
+		}
+	}
+
+	public int getChunkId(Path path) {
+		return EXTRACT_CHUNK_ID_FROM_PATH.applyAsInt(path);
 	}
 
 	private DirectoryStream<Path> getPayloadFiles(final String electionEventId, final String verificationCardSetId) throws IOException {

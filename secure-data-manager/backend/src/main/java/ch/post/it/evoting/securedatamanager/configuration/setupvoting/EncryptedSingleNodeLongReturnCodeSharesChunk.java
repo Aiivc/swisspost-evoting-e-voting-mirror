@@ -21,18 +21,20 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
  * All control components generate encrypted long return code shares during the configuration phase. The encrypted long return code shares contain
  * both the exponentiated encrypted partial choice return codes and the exponentiated encrypted confirmation keys.
  */
-public class EncryptedSingleNodeLongReturnCodeShares {
+public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 
 	private final int nodeId;
+	private final int chunkId;
 	private final List<String> verificationCardIds;
 	private final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes;
 	private final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys;
 
-	private EncryptedSingleNodeLongReturnCodeShares(final int nodeId,
+	private EncryptedSingleNodeLongReturnCodeSharesChunk(final int nodeId, final int chunkId,
 			final List<String> verificationCardIds,
 			final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes,
 			final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys) {
 		this.nodeId = nodeId;
+		this.chunkId = chunkId;
 		this.verificationCardIds = verificationCardIds;
 		this.exponentiatedEncryptedPartialChoiceReturnCodes = exponentiatedEncryptedPartialChoiceReturnCodes;
 		this.exponentiatedEncryptedConfirmationKeys = exponentiatedEncryptedConfirmationKeys;
@@ -40,6 +42,10 @@ public class EncryptedSingleNodeLongReturnCodeShares {
 
 	public int getNodeId() {
 		return nodeId;
+	}
+
+	public int getChunkId() {
+		return chunkId;
 	}
 
 	public List<String> getVerificationCardIds() {
@@ -56,12 +62,18 @@ public class EncryptedSingleNodeLongReturnCodeShares {
 
 	public static class Builder {
 		private int nodeId;
+		private int chunkId;
 		private List<String> verificationCardIds;
 		private List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes;
 		private List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys;
 
 		public Builder setNodeId(final int nodeId) {
 			this.nodeId = nodeId;
+			return this;
+		}
+
+		public Builder setChunkId(final int chunkId) {
+			this.chunkId = chunkId;
 			return this;
 		}
 
@@ -90,6 +102,7 @@ public class EncryptedSingleNodeLongReturnCodeShares {
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
 		 *                                       <li>the return codes contributions node ids are invalid (size or values).</li>
+		 *                                       <li>the return codes contributions chunk ids are not positive.</li>
 		 *                                       <li>the {@code verificationCardIds}, {@code exponentiatedEncryptedPartialChoiceReturnCodes} and {@code exponentiatedEncryptedConfirmationKey} do not have the same size.</li>
 		 *                                       <li>the {@code verificationCardIds} do not only contains distinct elements.</li>
 		 *                                   </ul>
@@ -100,9 +113,10 @@ public class EncryptedSingleNodeLongReturnCodeShares {
 		 *                                       <li>{@code verificationCardIds} contains an id with an invalid UUID format.</li>
 		 *                                   </ul>
 		 */
-		public EncryptedSingleNodeLongReturnCodeShares build() {
+		public EncryptedSingleNodeLongReturnCodeSharesChunk build() {
 			checkArgument(NODE_IDS.contains(nodeId),
 					String.format("Control component node id is incorrect. [required node ids: %s, found: %s]", NODE_IDS, nodeId));
+			checkArgument(chunkId >= 0, String.format("Control component chunk id must be positive. [chunkId: %s]", chunkId));
 			checkNotNull(verificationCardIds);
 			verificationCardIds.forEach(Validations::validateUUID);
 			checkNotNull(exponentiatedEncryptedPartialChoiceReturnCodes);
@@ -111,14 +125,13 @@ public class EncryptedSingleNodeLongReturnCodeShares {
 			checkArgument(of(verificationCardIds, exponentiatedEncryptedPartialChoiceReturnCodes, exponentiatedEncryptedConfirmationKeys)
 					.map(List::size)
 					.collect(toSet())
-					.size()
-					== 1, "The flattened contributions of a single control component node must the same size.");
+					.size() == 1, "The flattened contributions of a single control component node must the same size.");
 
 			checkArgument(this.verificationCardIds.stream().distinct().count() == this.verificationCardIds.size(),
 					"All verification card ids must be distinct.");
 
-			return new EncryptedSingleNodeLongReturnCodeShares(nodeId, verificationCardIds, exponentiatedEncryptedPartialChoiceReturnCodes,
-					exponentiatedEncryptedConfirmationKeys);
+			return new EncryptedSingleNodeLongReturnCodeSharesChunk(nodeId, chunkId, verificationCardIds,
+					exponentiatedEncryptedPartialChoiceReturnCodes, exponentiatedEncryptedConfirmationKeys);
 		}
 	}
 }

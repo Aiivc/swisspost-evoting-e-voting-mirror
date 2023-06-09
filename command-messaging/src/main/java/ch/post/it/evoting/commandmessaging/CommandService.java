@@ -6,6 +6,7 @@ package ch.post.it.evoting.commandmessaging;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -91,7 +92,11 @@ public class CommandService {
 	public List<Command> findAllCommandsWithResponsePayload(final String correlationId) {
 		checkNotNull(correlationId);
 
-		return commandRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
+		final List<Command> allByCorrelationIdAndResponsePayloadIsNotNull = commandRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(
+				correlationId);
+		return allByCorrelationIdAndResponsePayloadIsNotNull.stream()
+				.sorted(Comparator.comparingInt(Command::getNodeId))
+				.toList();
 	}
 
 	/**

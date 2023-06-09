@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants.ALIAS_PREFIX_WRITE_IN;
+import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.BallotContestFactory.ContestWithPosition;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.BallotContestFactory.createContest;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.TranslationsFactory.Translation;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.TranslationsFactory.createTranslationsWithoutBallotId;
@@ -13,6 +14,7 @@ import static java.util.function.Predicate.not;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -101,7 +103,7 @@ public class ElectionsConfigFactory {
 		final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap = generateVoteTypeAttributeIdsMap(configuration);
 		final Map<String, ElectionTypeAttributeIds> electionTypeAttributeIdsMap = generateElectionTypeAttributeIds(configuration);
 
-		final Map<String, List<Contest>> domainOfInfluenceToContests = createContest(configuration, voteTypeAttributeIdsMap,
+		final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests = createContest(configuration, voteTypeAttributeIdsMap,
 				electionTypeAttributeIdsMap);
 		final Map<String, List<Translation>> domainOfInfluenceToTranslations = createTranslationsWithoutBallotId(configuration,
 				voteTypeAttributeIdsMap, domainOfInfluenceToContests, electionTypeAttributeIdsMap);
@@ -293,7 +295,8 @@ public class ElectionsConfigFactory {
 	}
 
 	private static ArrayNode createBallots(final List<AuthorizationType> authorizationTypes, final ObjectNode electionEventId,
-			final Map<String, AuthorizationTypeIds> authorizationTypeIdsMap, final Map<String, List<Contest>> domainOfInfluenceToContests) {
+			final Map<String, AuthorizationTypeIds> authorizationTypeIdsMap,
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests) {
 		return IntStream.range(0, authorizationTypes.size())
 				.mapToObj(index -> {
 					final AuthorizationType authorizationType = authorizationTypes.get(index);
@@ -305,13 +308,16 @@ public class ElectionsConfigFactory {
 	}
 
 	private static JsonNode createBallot(final AuthorizationType authorizationType, final ObjectNode electionEventId, final ObjectNode ballotId,
-			final int index, final Map<String, List<Contest>> domainOfInfluenceToContests) {
+			final int index, final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests) {
 		final Identifier electionEvent = new Identifier(electionEventId.get(JsonConstants.ELECTION_EVENT).get(JsonConstants.ID).asText());
 		final List<Contest> contests = authorizationType.getAuthorizationObject().stream()
 				.map(AuthorizationObjectType::getDomainOfInfluence)
 				.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
 				.flatMap(domainOfInfluenceType -> checkNotNull(domainOfInfluenceToContests.get(domainOfInfluenceType),
 						"The domain of influence id of the authorization object does not exist.").stream())
+				.sorted(Comparator.comparingInt(ContestWithPosition::position)
+						.thenComparing(contestWithPosition -> contestWithPosition.contest().template()))
+				.map(ContestWithPosition::contest)
 				.toList();
 
 		final Ballot ballot = new Ballot.BallotBuilder()

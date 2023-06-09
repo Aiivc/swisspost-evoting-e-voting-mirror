@@ -10,6 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -61,6 +62,8 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 		this.longVoteCastReturnCodesAllowList = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
 
 		checkArgument(!this.longVoteCastReturnCodesAllowList.isEmpty(), "The long Vote Cast Return Codes Allow List must not be empty.");
+		checkArgument(this.longVoteCastReturnCodesAllowList.stream().map(String::length).collect(Collectors.toSet()).size() == 1,
+				"The length of all long Vote Cast Return Codes allow list entries must be equal.");
 		checkArgument(this.longVoteCastReturnCodesAllowList.stream().allMatch(Objects::nonNull),
 				"The long Vote Cast Return Codes Allow List must not contain null elements.");
 		checkArgument(this.longVoteCastReturnCodesAllowList.stream().noneMatch(String::isBlank),

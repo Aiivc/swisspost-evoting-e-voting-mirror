@@ -15,6 +15,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.controlcomponent.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
@@ -91,7 +92,7 @@ public class CreateLCCShareAlgorithm {
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
 		final int psi = context.numberOfSelectableVotingOptions();
-		final List<String> L_pCC = context.pCCAllowList();
+		final PartialChoiceReturnCodeAllowList L_pCC = context.pCCAllowList();
 
 		// Input.
 		final GroupVector<GqElement, GqGroup> pCC_id = input.partialChoiceReturnCodes();
@@ -132,7 +133,7 @@ public class CreateLCCShareAlgorithm {
 
 			final byte[] lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee), HashableString.from(ci));
 
-			if (!L_pCC.contains(base64.base64Encode(lpCC_id_i))) {
+			if (!L_pCC.exists(base64.base64Encode(lpCC_id_i))) {
 				throw new IllegalStateException("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");
 			} else {
 				final GqElement lCC_j_id_i = hpCC_id_i.exponentiate(k_j_id);

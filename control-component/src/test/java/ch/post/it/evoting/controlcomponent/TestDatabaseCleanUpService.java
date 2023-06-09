@@ -6,7 +6,6 @@ package ch.post.it.evoting.controlcomponent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.configuration.setupvoting.PCCAllowListChunkRepository;
 import ch.post.it.evoting.controlcomponent.voting.confirmvote.LongVoteCastReturnCodesShareRepository;
 
 @Service
@@ -34,7 +33,7 @@ public class TestDatabaseCleanUpService {
 	private VerificationCardSetRepository verificationCardSetRepository;
 
 	@Autowired
-	private PCCAllowListChunkRepository pccAllowListChunkRepository;
+	private PCCAllowListEntryRepository pccAllowListEntryRepository;
 
 	@Autowired
 	private EncryptedVerifiableVoteRepository encryptedVerifiableVoteRepository;
@@ -45,12 +44,16 @@ public class TestDatabaseCleanUpService {
 	@Autowired
 	private LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository;
 
+	@Autowired
+	private LVCCAllowListEntryRepository lvccAllowListEntryRepository;
+
 	public void cleanUp() {
 		longVoteCastReturnCodesShareRepository.deleteAll();
 		encryptedVerifiableVoteRepository.deleteAll();
 		verificationCardRepository.deleteAll();
 		ballotBoxRepository.deleteAll();
-		pccAllowListChunkRepository.deleteAll();
+		pccAllowListEntryRepository.deleteAll();
+		lvccAllowListEntryRepository.deleteAll();
 		verificationCardSetRepository.deleteAll();
 		ccrjReturnCodesKeysRepository.deleteAll();
 		ccmjElectionKeysRepository.deleteAll();

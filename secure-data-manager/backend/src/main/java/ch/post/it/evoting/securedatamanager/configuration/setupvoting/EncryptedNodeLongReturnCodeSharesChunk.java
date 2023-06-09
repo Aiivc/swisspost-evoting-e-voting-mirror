@@ -22,19 +22,23 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
  * All control components generate encrypted long return code shares during the configuration phase. The encrypted long return code shares contain
  * both the exponentiated encrypted partial choice return codes and the exponentiated encrypted confirmation keys.
  */
-public class EncryptedNodeLongReturnCodeShares {
+public class EncryptedNodeLongReturnCodeSharesChunk {
 
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final List<String> verificationCardIds;
-	private final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues;
 
-	private EncryptedNodeLongReturnCodeShares(final String electionEventId, final String verificationCardSetId,
-			final List<String> verificationCardIds,
-			final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues) {
+	private final int chunkId;
+
+	private final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues;
+
+	private EncryptedNodeLongReturnCodeSharesChunk(final String electionEventId, final String verificationCardSetId,
+			final List<String> verificationCardIds, final int chunkId,
+			final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues) {
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
 		this.verificationCardIds = verificationCardIds;
+		this.chunkId = chunkId;
 		this.nodeReturnCodesValues = nodeReturnCodesValues;
 	}
 
@@ -50,7 +54,11 @@ public class EncryptedNodeLongReturnCodeShares {
 		return verificationCardIds;
 	}
 
-	public List<EncryptedSingleNodeLongReturnCodeShares> getNodeReturnCodesValues() {
+	public int getChunkId() {
+		return chunkId;
+	}
+
+	public List<EncryptedSingleNodeLongReturnCodeSharesChunk> getNodeReturnCodesValues() {
 		return nodeReturnCodesValues;
 	}
 
@@ -59,7 +67,9 @@ public class EncryptedNodeLongReturnCodeShares {
 		private String electionEventId;
 		private String verificationCardSetId;
 		private List<String> verificationCardIds;
-		private List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues;
+
+		private int chunkId;
+		private List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues;
 
 		public Builder setElectionEventId(final String electionEventId) {
 			this.electionEventId = electionEventId;
@@ -76,21 +86,27 @@ public class EncryptedNodeLongReturnCodeShares {
 			return this;
 		}
 
-		public Builder setNodeReturnCodesValues(final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues) {
+		public Builder setNodeReturnCodesValues(final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues) {
 			this.nodeReturnCodesValues = nodeReturnCodesValues;
 			return this;
 		}
 
+		public Builder setChunkId(final int chunkId) {
+			this.chunkId = chunkId;
+			return this;
+		}
+
 		/**
-		 * Creates the EncryptedNodeLongCodeShares. All fields must have been set and be non-null.
+		 * Creates the EncryptedNodeLongReturnCodeSharesChunk. All fields must have been set and be non-null.
 		 *
-		 * @return a new EncryptedNodeLongCodeShares.
+		 * @return a new EncryptedNodeLongReturnCodeSharesChunk.
 		 * @throws NullPointerException      if any of the fields is null.
 		 * @throws IllegalArgumentException  <ul>
-		 *     									 <li>if the return codes contributions node ids are invalid (size and values).</li>
-		 *     									 <li>if the nodes does not return the same verification card set ids (size and values).</li>
-		 *     									 <li>if the verification card set ids does not correspond to node's ones (size and values).</li>
-		 * 									 </ul>
+		 *                                   <li>if the return codes contributions node ids are invalid (size and values).</li>
+		 *                                   <li>the return codes contributions chunk ids are not positive.</li>
+		 *                                   <li>if the nodes does not return the same verification card set ids (size and values).</li>
+		 *                                   <li>if the verification card set ids does not correspond to node's ones (size and values).</li>
+		 *                                   </ul>
 		 * @throws FailedValidationException if
 		 *                                   <ul>
 		 *                                       <li>{@code electionEventId} has an invalid UUID format.</li>
@@ -98,14 +114,15 @@ public class EncryptedNodeLongReturnCodeShares {
 		 *                                       <li>{@code verificationCardIds} contains an id with an invalid UUID format.</li>
 		 *                                   </ul>
 		 */
-		public EncryptedNodeLongReturnCodeShares build() {
+		public EncryptedNodeLongReturnCodeSharesChunk build() {
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
+			checkArgument(chunkId >= 0, String.format("Control component chunk id must be positive. [chunkId: %s]", chunkId));
 			verificationCardIds.forEach(Validations::validateUUID);
 			checkNotNull(nodeReturnCodesValues);
 
 			final List<Integer> nodeReturnCodesValuesNodeIds = nodeReturnCodesValues.stream()
-					.map(EncryptedSingleNodeLongReturnCodeShares::getNodeId).toList();
+					.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getNodeId).toList();
 			checkArgument(NODE_IDS.size() == nodeReturnCodesValuesNodeIds.size() && new HashSet<>(nodeReturnCodesValuesNodeIds).containsAll(NODE_IDS),
 					"Wrong number or invalid values of return codes contributions node ids. [required node ids: %s, found: %s]",
 					NODE_IDS, nodeReturnCodesValuesNodeIds);
@@ -114,7 +131,7 @@ public class EncryptedNodeLongReturnCodeShares {
 					"All nodes must return the same number of verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 					verificationCardSetId);
 
-			checkArgument(nodeReturnCodesValues.stream().map(EncryptedSingleNodeLongReturnCodeShares::getVerificationCardIds)
+			checkArgument(nodeReturnCodesValues.stream().map(EncryptedSingleNodeLongReturnCodeSharesChunk::getVerificationCardIds)
 							.collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).values().stream()
 							.allMatch(i -> i == NODE_IDS.size()),
 					"All nodes must return the same verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
@@ -122,11 +139,12 @@ public class EncryptedNodeLongReturnCodeShares {
 
 			final List<String> nodeVerificationCardIds = nodeReturnCodesValues.get(0).getVerificationCardIds();
 			checkArgument(verificationCardIds.size() == nodeVerificationCardIds.size() && new HashSet<>(verificationCardIds).containsAll(
-							nodeReturnCodesValues.get(0).getVerificationCardIds()),
+							nodeVerificationCardIds),
 					"The verificationCardIds must match the verificationCardIds in the nodeReturnCodesValues. [electionEventId: %s, verificationCardSetId: %s]",
 					electionEventId, verificationCardSetId);
 
-			return new EncryptedNodeLongReturnCodeShares(electionEventId, verificationCardSetId, verificationCardIds, nodeReturnCodesValues);
+			return new EncryptedNodeLongReturnCodeSharesChunk(electionEventId, verificationCardSetId, verificationCardIds, chunkId,
+					nodeReturnCodesValues);
 		}
 	}
 }

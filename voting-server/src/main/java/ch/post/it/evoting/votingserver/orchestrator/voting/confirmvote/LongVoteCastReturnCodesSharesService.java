@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -100,7 +101,9 @@ public class LongVoteCastReturnCodesSharesService {
 					String.format("The ControlComponentlVCCSharePayload are not all verified. [contextId: %s]", contextId), remainingAttempts);
 		}
 
-		return controlComponentlVCCSharePayloads;
+		return controlComponentlVCCSharePayloads.stream()
+				.sorted(Comparator.comparingInt(ControlComponentlVCCSharePayload::getNodeId))
+				.toList();
 	}
 
 	private ControlComponenthlVCCPayload deserializeHashPayload(final byte[] payload) {

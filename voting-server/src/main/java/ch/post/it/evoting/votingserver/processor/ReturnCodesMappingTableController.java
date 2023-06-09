@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,8 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
 
 /**
  * Web service for saving and retrieving the return codes mapping table.
@@ -39,25 +42,33 @@ public class ReturnCodesMappingTableController {
 	static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 	@VisibleForTesting
 	static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
+	@VisibleForTesting
+	static final String PARAMETER_VALUE_CHUNK_ID = "chunkId";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesMappingTableController.class);
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
+
 	public ReturnCodesMappingTableController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ReturnCodesMappingTableService returnCodesMappingTableService) {
+			final ReturnCodesMappingTableService returnCodesMappingTableService,
+            final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
+		this.idempotenceService = idempotenceService;
 	}
 
-	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}")
 	public void saveReturnCodesMappingTable(
 			@PathVariable(PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
+			@PathVariable(PARAMETER_VALUE_CHUNK_ID)
+			final int chunkId,
 			@RequestBody
 			final SetupComponentCMTablePayload setupComponentCMTablePayload) {
 
@@ -66,10 +77,13 @@ public class ReturnCodesMappingTableController {
 		checkNotNull(setupComponentCMTablePayload);
 		checkArgument(electionEventId.equals(setupComponentCMTablePayload.getElectionEventId()));
 		checkArgument(verificationCardSetId.equals(setupComponentCMTablePayload.getVerificationCardSetId()));
+		checkArgument(Objects.equals(chunkId, setupComponentCMTablePayload.getChunkId()));
 
 		verifyPayloadSignature(setupComponentCMTablePayload);
 
-		returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload);
+		idempotenceService.execute(IdempotenceContext.SAVE_RETURN_CODES_MAPPING_TABLE,
+				String.format("%s-%s-%s", electionEventId, verificationCardSetId, chunkId),
+				() -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
 		LOGGER.info("Successfully saved the return codes mapping table. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 	}

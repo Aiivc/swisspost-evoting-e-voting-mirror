@@ -44,6 +44,7 @@ import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
+import ch.post.it.evoting.controlcomponent.PCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -80,7 +81,7 @@ public class GenEncLongCodeSharesProcessor {
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
-	private final PCCAllowListChunkService pccAllowListChunkService;
+	private final PCCAllowListEntryService pccAllowListEntryService;
 
 	private String responseQueue;
 	@Value("${nodeID}")
@@ -95,7 +96,7 @@ public class GenEncLongCodeSharesProcessor {
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
-			final PCCAllowListChunkService pccAllowListChunkService) {
+			final PCCAllowListEntryService pccAllowListEntryService) {
 		this.rabbitTemplate = rabbitTemplate;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.objectMapper = objectMapper;
@@ -104,7 +105,7 @@ public class GenEncLongCodeSharesProcessor {
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
-		this.pccAllowListChunkService = pccAllowListChunkService;
+		this.pccAllowListEntryService = pccAllowListEntryService;
 	}
 
 	@PostConstruct
@@ -148,7 +149,7 @@ public class GenEncLongCodeSharesProcessor {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES.toString())
-				.setTask(() -> genEncLongCodeSharesPayload(payload, electionEventId, verificationCardSetId))
+				.setTask(() -> genEncLongCodeSharesPayload(payload, electionEventId, verificationCardSetId, chunkId))
 				.setRequestContent(messageBytes).build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
@@ -161,9 +162,10 @@ public class GenEncLongCodeSharesProcessor {
 	}
 
 	private byte[] genEncLongCodeSharesPayload(final SetupComponentVerificationDataPayload payload, final String electionEventId,
-			final String verificationCardSetId) {
+			final String verificationCardSetId, final int chunkId) {
 		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
 				electionEventId);
+		checkArgument(chunkId == payload.getChunkId(), "The given payload does not correspond to the given chunkId");
 
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final GqGroup gqGroup = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();
@@ -171,16 +173,15 @@ public class GenEncLongCodeSharesProcessor {
 		// Sanity check the partial Choice Return Codes allow list before saving.
 		final List<String> payloadValidatedAllowList = validateAllowList(payload);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = payload.getCombinedCorrectnessInformation();
-		final int chunkId = payload.getChunkId();
 
 		// Save verification card set if not existing.
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getOrCreateVerificationCardSet(electionEventId,
 				verificationCardSetId, combinedCorrectnessInformation);
 
 		// Save allow list chunk.
-		final PCCAllowListChunkEntity pccAllowListChunkEntity = new PCCAllowListChunkEntity(verificationCardSetEntity, payloadValidatedAllowList,
-				chunkId);
-		pccAllowListChunkService.save(pccAllowListChunkEntity);
+		final List<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = payloadValidatedAllowList.stream()
+				.map(partialChoiceCode -> new PCCAllowListEntryEntity(verificationCardSetEntity, partialChoiceCode, chunkId)).toList();
+		pccAllowListEntryService.saveAll(partialChoiceReturnCodeAllowList);
 		LOGGER.info("AllowList saved chunk. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId, verificationCardSetId,
 				chunkId);
 

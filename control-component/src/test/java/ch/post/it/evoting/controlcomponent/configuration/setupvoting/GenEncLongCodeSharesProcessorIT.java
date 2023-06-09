@@ -36,6 +36,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.PCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -61,7 +62,7 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 	private RabbitTemplate rabbitTemplate;
 
 	@Autowired
-	private PCCAllowListChunkService pccAllowListChunkService;
+	private PCCAllowListEntryService PCCAllowListEntryService;
 
 	@SpyBean
 	private GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
@@ -187,8 +188,11 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 		assertNotNull(responseMessage1);
 
 		// In the end, two chunks must have been successfully saved, regardless of concurrency.
-		final List<PCCAllowListChunkEntity> pccAllowListChunks = pccAllowListChunkService.getPCCAllowLists(payload0.getVerificationCardSetId());
-		assertEquals(2, pccAllowListChunks.size());
+		final List<PCCAllowListEntryEntity> pccAllowList = PCCAllowListEntryService.getPCCAllowList(payload0.getVerificationCardSetId());
+		final List<Integer> chunkIds = pccAllowList.stream()
+				.map(PCCAllowListEntryEntity::getChunkId)
+				.distinct().toList();
+		assertEquals(2, chunkIds.size());
 	}
 
 }

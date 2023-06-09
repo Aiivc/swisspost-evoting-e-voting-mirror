@@ -9,9 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Base64;
 import java.util.Collections;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -32,19 +30,22 @@ import org.springframework.test.context.ContextConfiguration;
 
 import com.google.common.base.Strings;
 
+import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.BallotBoxRepository;
+import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
-import ch.post.it.evoting.controlcomponent.VerificationCard;
-import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 
 /**
  * These test are here to simulate multiple JVMs accessing the same shared resources on the database. This is the case when the control components are
@@ -61,7 +62,7 @@ class ConcurrentDatabaseAccessIT {
 
 	private static final String electionEventId = Strings.padEnd("", 32, '0');
 	private static final String verificationCardSetId = Strings.padEnd("", 32, '0');
-	private static final String verificationCardId = Strings.padEnd("", 32, '0');
+	private static final String ballotBoxId = Strings.padEnd("", 32, '0');
 	private static final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 
 	@Autowired
@@ -71,7 +72,10 @@ class ConcurrentDatabaseAccessIT {
 	private VerificationCardSetService verificationCardSetService;
 
 	@Autowired
-	private VerificationCardService verificationCardService;
+	private BallotBoxRepository ballotBoxRepository;
+
+	@Autowired
+	private BallotBoxService ballotBoxService;
 
 	@AfterEach
 	void cleanUp(
@@ -89,12 +93,8 @@ class ConcurrentDatabaseAccessIT {
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(numThreads, new CustomizableThreadFactory("lock-"));
 
-		final CompletableFuture<?> saveFirst = CompletableFuture.runAsync(
-				checkTogetherThenSaveFirst(checkLatch, saveLatch),
-				executorService);
-		final CompletableFuture<?> saveSecond = CompletableFuture.runAsync(
-				checkTogetherThenSaveSecond(checkLatch, saveLatch),
-				executorService);
+		final CompletableFuture<?> saveFirst = CompletableFuture.runAsync(checkTogetherThenSaveFirst(checkLatch, saveLatch), executorService);
+		final CompletableFuture<?> saveSecond = CompletableFuture.runAsync(checkTogetherThenSaveSecond(checkLatch, saveLatch), executorService);
 
 		executorService.shutdown();
 		final boolean normalTermination = executorService.awaitTermination(1, TimeUnit.SECONDS);
@@ -151,13 +151,8 @@ class ConcurrentDatabaseAccessIT {
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(numThreads, new CustomizableThreadFactory("lock-"));
 
-		final int firstUpdateSize = 1;
-		final CompletableFuture<?> updateFirst = CompletableFuture.runAsync(
-				getTogetherThenUpdateFirst(getLatch, saveLatch),
-				executorService);
-		final CompletableFuture<?> updateSecond = CompletableFuture.runAsync(
-				getTogetherThenUpdateSecond(getLatch, saveLatch),
-				executorService);
+		final CompletableFuture<?> updateFirst = CompletableFuture.runAsync(getTogetherThenUpdateFirst(getLatch, saveLatch), executorService);
+		final CompletableFuture<?> updateSecond = CompletableFuture.runAsync(getTogetherThenUpdateSecond(getLatch, saveLatch), executorService);
 
 		executorService.shutdown();
 		final boolean normalTermination = executorService.awaitTermination(1, TimeUnit.SECONDS);
@@ -166,9 +161,9 @@ class ConcurrentDatabaseAccessIT {
 		assertFalse(updateFirst.isCompletedExceptionally());
 		assertTrue(updateSecond.isCompletedExceptionally());
 
-		final VerificationCardSetEntity verificationCardSetEntity = assertDoesNotThrow(
-				() -> verificationCardSetService.getVerificationCardSet(verificationCardId));
-		assertEquals(firstUpdateSize, verificationCardSetEntity.getLongVoteCastReturnCodesAllowList().size());
+		final BallotBoxEntity ballotBoxEntity = assertDoesNotThrow(
+				() -> ballotBoxService.getBallotBox(ballotBoxId));
+		assertTrue(ballotBoxEntity.isMixed());
 
 		final Throwable cause = getCause(updateSecond);
 		assertInstanceOf(OptimisticLockingFailureException.class, cause);
@@ -178,14 +173,13 @@ class ConcurrentDatabaseAccessIT {
 
 		return () -> {
 			try {
-				final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardId);
+				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(ballotBoxId);
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 
-				final List<String> longVoteCastReturnCodesAllowList = List.of(Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }));
-				verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList);
-				verificationCardSetService.save(verificationCardSetEntity);
+				ballotBox.setMixed(true);
+				ballotBoxRepository.save(ballotBox);
 				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {
 			}
@@ -195,15 +189,15 @@ class ConcurrentDatabaseAccessIT {
 	Runnable getTogetherThenUpdateSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
 			try {
-				final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardId);
+				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(ballotBoxId);
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 				awaitOneSecondWithRuntimeException(saveLatch);
 
-				final List<String> longVoteCastReturnCodesAllowList = List.of(Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }));
-				verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList);
-				verificationCardSetService.save(verificationCardSetEntity);
+				ballotBox.setMixed(false);
+				ballotBoxRepository.save(ballotBox);
+				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {
 			}
 		};
@@ -214,15 +208,16 @@ class ConcurrentDatabaseAccessIT {
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		// Save verification card set.
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity, new CombinedCorrectnessInformation(Collections.emptyList()));
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity,
+				new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 
-		// Save verification card.
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
-
-		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
+		// Save ballot box.
+		final GqGroup gqGroup = GroupTestData.getGroupP59();
+		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry("3",
+				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic");
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(GroupVector.of(primesMappingTableEntry));
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
 	}
 
 	private Throwable getCause(final CompletableFuture<?> future) throws InterruptedException {

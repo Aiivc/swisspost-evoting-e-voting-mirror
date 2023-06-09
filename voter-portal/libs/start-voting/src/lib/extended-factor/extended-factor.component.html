@@ -27,22 +27,22 @@
           />
       </swp-clearable-input>
 
+      <input
+              #datepicker="ngbDatepicker"
+              (dateSelect)="datePickerSelectedDate = $event"
+              [maxDate]="datepickerMaxDate"
+              [minDate]="datepickerMinDate"
+              [ngModel]="extendedFactor.value"
+              [positionTarget]="datepickerButton"
+              [startDate]="datePickerSelectedDate || datepickerDefaultDate"
+              aria-hidden="true"
+              ngbDatepicker
+              type="hidden"
+      >
+
       <button #datepickerButton (click)="datepicker.toggle()" class="btn btn-outline-dark" type="button">
           <swp-icon name="calendar"></swp-icon>
           <span class="visually-hidden">{{'datepicker.open' | translate}}</span>
-
-          <input
-                  #datepicker="ngbDatepicker"
-                  (dateSelect)="datePickerSelectedDate = $event"
-                  [maxDate]="datepickerMaxDate"
-                  [minDate]="datepickerMinDate"
-                  [ngModel]="extendedFactor.value"
-                  [positionTarget]="datepickerButton"
-                  [startDate]="datePickerSelectedDate || datepickerDefaultDate"
-                  aria-hidden="true"
-                  ngbDatepicker
-                  type="hidden"
-          >
       </button>
   </div>
 

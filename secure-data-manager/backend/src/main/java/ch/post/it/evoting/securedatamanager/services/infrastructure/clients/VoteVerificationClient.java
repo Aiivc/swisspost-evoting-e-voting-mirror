@@ -35,13 +35,15 @@ public interface VoteVerificationClient {
 			@Body
 			final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload);
 
-	@POST("api/v1/processor/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@POST("api/v1/processor/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}")
 	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
 	Call<ResponseBody> saveReturnCodeMappingTable(
 			@Path(Constants.ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
 			final String verificationCardSetId,
+			@Path(Constants.CHUNK_ID_PARAM)
+			final int chunkId,
 			@Body
 			final RequestBody setupComponentCMTablePayload);
 

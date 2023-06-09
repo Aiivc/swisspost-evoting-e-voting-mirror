@@ -9,7 +9,14 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 
 import javax.json.JsonObject;
 
@@ -29,10 +36,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.NodeContributionsResponsesService.NodeContributionsChunk;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
@@ -47,9 +56,13 @@ public class VotingCardSetDataGenerationService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final SetupKeyPairService setupKeyPairService;
 	private final VotingCardSetRepository votingCardSetRepository;
+
 	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
+	private final NodeContributionsResponsesService nodeContributionsResponsesService;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
+
+	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VotingCardSetDataGenerationService(
 			final GenCMTableAlgorithm genCMTableAlgorithm,
@@ -60,7 +73,9 @@ public class VotingCardSetDataGenerationService {
 			final VotingCardSetRepository votingCardSetRepository,
 			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
-			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService) {
+			final NodeContributionsResponsesService nodeContributionsResponsesService,
+			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService,
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.genCMTableAlgorithm = genCMTableAlgorithm;
 		this.electionEventService = electionEventService;
 		this.ballotConfigService = ballotConfigService;
@@ -69,7 +84,9 @@ public class VotingCardSetDataGenerationService {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
+		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
+		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
 	/**
@@ -94,59 +111,125 @@ public class VotingCardSetDataGenerationService {
 		final String verificationCardSetId = getVerificationCardSetId(electionEventId, votingCardSetId);
 		final String ballotId = getBallotId(votingCardSetId);
 		final int numberOfVotingOptions = getNumberOfVotingOptions(electionEventId, ballotId);
-		final int numberOfEligibleVoters = getNumberOfEligibleVoters(electionEventId, votingCardSetId);
-
-		// Load the node contributions
-		final EncryptedNodeLongReturnCodeShares encryptedNodeLongReturnCodeShares = encryptedNodeLongReturnCodeSharesService.load(electionEventId,
-				verificationCardSetId);
-		LOGGER.info("Encrypted long return code shares successfully loaded. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
-				electionEventId, votingCardSetId, verificationCardSetId);
 
 		// Load Setup secret key
 		final ElGamalMultiRecipientPrivateKey setupSecretKey = setupKeyPairService.load(electionEventId).getPrivateKey();
 
-		// Prepare and call CombineEncLongCodeShares algorithm
-		final CombineEncLongCodeSharesContext combineEncLongCodeSharesContext = new CombineEncLongCodeSharesContext.Builder()
-				.setEncryptionGroup(encryptionGroup)
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
-				.setNumberOfVotingOptions(numberOfVotingOptions)
-				.setNumberOfEligibleVoters(numberOfEligibleVoters)
-				.build();
-		final CombineEncLongCodeSharesInput combineEncLongCodeSharesInput = prepareCombineEncLongCodeSharesInput(
-				encryptedNodeLongReturnCodeShares);
-		final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput = combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(
-				combineEncLongCodeSharesContext, combineEncLongCodeSharesInput);
-		LOGGER.info("Encrypted long return code shares successfully combined. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
-				electionEventId, votingCardSetId, verificationCardSetId);
+		// Load node contributions chunk paths
+		final List<Path> nodeContributionsChunkPaths = nodeContributionsResponsesService.loadAllChunkPaths(electionEventId, verificationCardSetId);
+		verifyChunkPaths(electionEventId, verificationCardSetId, nodeContributionsChunkPaths);
 
-		// Prepare and call genCMTable algorithm
-		final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder()
-				.setEncryptionGroup(encryptionGroup)
-				.setElectionEventId(electionEventId)
-				.setBallotId(ballotId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
-				.build();
-		final GenCMTableInput genCMTableInput = new GenCMTableInput.Builder()
-				.setVerificationCardIds(encryptedNodeLongReturnCodeShares.getVerificationCardIds())
-				.setEncryptedPreChoiceReturnCodes(combineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector())
-				.setPreVoteCastReturnCodes(GroupVector.from(combineEncLongCodeSharesOutput.getPreVoteCastReturnCodesVector()))
-				.build();
-		final GenCMTableOutput genCMTableOutput = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput);
-		LOGGER.info("Return codes mapping table successfully generated. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
-				electionEventId, votingCardSetId, verificationCardSetId);
+		LOGGER.info("Node contributions chunk paths successfully loaded."
+						+ " [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunks: {}]", electionEventId, votingCardSetId,
+				verificationCardSetId, nodeContributionsChunkPaths.size());
+
+		final List<ReturnCodesGenerationOutputChunk> returnCodesGenerationOutputChunks = new ArrayList<>();
+		final Set<String> treatedVerificationCardIds = ConcurrentHashMap.newKeySet();
+
+		nodeContributionsChunkPaths.stream().parallel().forEach(nodeContributionsPath -> {
+			// Load node contributions chunk and convert it
+			final NodeContributionsChunk nodeContributionsChunk = nodeContributionsResponsesService.loadNodeContributionsChunk(nodeContributionsPath);
+			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk = encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(
+					electionEventId, verificationCardSetId, nodeContributionsChunk);
+
+			final int chunkId = encryptedNodeLongReturnCodeSharesChunk.getChunkId();
+
+			// Prepare and call CombineEncLongCodeShares algorithm
+			final CombineEncLongCodeSharesContext combineEncLongCodeSharesContext = new CombineEncLongCodeSharesContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setSetupSecretKey(setupSecretKey)
+					.setNumberOfVotingOptions(numberOfVotingOptions)
+					.setNumberOfEligibleVoters(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds().size())
+					.build();
+			final CombineEncLongCodeSharesInput combineEncLongCodeSharesInput = prepareCombineEncLongCodeSharesInput(
+					encryptedNodeLongReturnCodeSharesChunk);
+			final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput = combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(
+					combineEncLongCodeSharesContext, combineEncLongCodeSharesInput);
+			LOGGER.info(
+					"Encrypted long return code shares successfully combined. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
+					electionEventId, votingCardSetId, verificationCardSetId, chunkId);
+
+			// Prepare and call genCMTable algorithm
+			final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setBallotId(ballotId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setSetupSecretKey(setupSecretKey)
+					.build();
+			final GenCMTableInput genCMTableInput = new GenCMTableInput.Builder()
+					.setVerificationCardIds(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds())
+					.setEncryptedPreChoiceReturnCodes(combineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector())
+					.setPreVoteCastReturnCodes(GroupVector.from(combineEncLongCodeSharesOutput.getPreVoteCastReturnCodesVector()))
+					.build();
+			final GenCMTableOutput genCMTableOutput = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput);
+			LOGGER.info(
+					"Return codes mapping table successfully generated. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
+					electionEventId, votingCardSetId, verificationCardSetId, chunkId);
+
+			returnCodesGenerationOutputChunks.add(
+					new ReturnCodesGenerationOutputChunk(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds(),
+							combineEncLongCodeSharesOutput.getLongVoteCastReturnCodesAllowList(), genCMTableOutput));
+			treatedVerificationCardIds.addAll(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds());
+		});
+
+		final int numberOfEligibleVoters = getNumberOfEligibleVoters(electionEventId, votingCardSetId);
+		checkState(numberOfEligibleVoters == treatedVerificationCardIds.size());
+
+		LOGGER.info("Return codes generation finished. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]", electionEventId,
+				votingCardSetId, verificationCardSetId);
+
+		final List<String> verificationCardIds = new ArrayList<>();
+		final List<String> longVoteCastReturnCodesAllowList = new ArrayList<>();
+		final List<String> shortVoteCastReturnCodes = new ArrayList<>();
+		final List<List<String>> shortChoiceReturnCodes = new ArrayList<>();
+		final SortedMap<String, String> returnCodesMappingTable = new TreeMap<>();
+		returnCodesGenerationOutputChunks.forEach(returnCodesGenerationOutputChunk -> {
+			verificationCardIds.addAll(returnCodesGenerationOutputChunk.verificationCardIds());
+			longVoteCastReturnCodesAllowList.addAll(returnCodesGenerationOutputChunk.longVoteCastReturnCodesAllowList());
+			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().getShortChoiceReturnCodes());
+			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().getShortVoteCastReturnCodes());
+			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().getReturnCodesMappingTable());
+		});
 
 		return new ReturnCodesGenerationOutput.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardIds(encryptedNodeLongReturnCodeShares.getVerificationCardIds())
-				.setShortVoteCastReturnCodes(genCMTableOutput.getShortVoteCastReturnCodes())
-				.setLongVoteCastReturnCodesAllowList(combineEncLongCodeSharesOutput.getLongVoteCastReturnCodesAllowList())
-				.setReturnCodesMappingTable(genCMTableOutput.getReturnCodesMappingTable())
-				.setShortChoiceReturnCodes(genCMTableOutput.getShortChoiceReturnCodes())
+				.setVerificationCardIds(verificationCardIds)
+				.setShortVoteCastReturnCodes(shortVoteCastReturnCodes)
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList)
+				.setReturnCodesMappingTable(returnCodesMappingTable)
+				.setShortChoiceReturnCodes(shortChoiceReturnCodes)
 				.build();
+	}
+
+	/**
+	 * Verifies the consistency of the chunks' paths between the SetupComponentVerificationDataPayloads and ControlComponentCodeSharesPayloads.
+	 */
+	private void verifyChunkPaths(final String electionEventId, final String verificationCardSetId, final List<Path> nodeContributionsChunkPaths) {
+		checkState(!nodeContributionsChunkPaths.isEmpty(), "No node contributions responses. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
+
+		final List<Path> verificationDataPayloadChunkPaths = setupComponentVerificationDataPayloadFileRepository.findAllPathsOrderByChunkId(
+				electionEventId, verificationCardSetId);
+		checkState(nodeContributionsChunkPaths.size() == verificationDataPayloadChunkPaths.size(),
+				"The SetupComponentVerificationDataPayloads and ControlComponentCodeSharesPayloads have different chunk counts. "
+						+ "[electionEventId: %s, verificationCardSetId: %s, setupComponentChunkCount: %s, , controlComponentChunkCount: %s]",
+				electionEventId, verificationCardSetId, verificationDataPayloadChunkPaths.size(), nodeContributionsChunkPaths.size());
+
+		IntStream.range(0, nodeContributionsChunkPaths.size())
+				.forEach(i -> {
+					final Path nodeContributionChunkPath = nodeContributionsChunkPaths.get(i);
+					final Path verificationDataPayloadChunkPath = verificationDataPayloadChunkPaths.get(i);
+					final int nodeContributionsChunkId = nodeContributionsResponsesService.getChunkId(nodeContributionChunkPath);
+					final int verificationDataPayloadChunkId = setupComponentVerificationDataPayloadFileRepository.getChunkId(
+							verificationDataPayloadChunkPath);
+					checkState(i == nodeContributionsChunkId && nodeContributionsChunkId == verificationDataPayloadChunkId,
+							"The chunk ID sequence is interrupted or incomplete. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+							verificationCardSetId);
+				});
 	}
 
 	private String getVerificationCardSetId(final String electionEventId, final String votingCardSetId) {
@@ -179,29 +262,33 @@ public class VotingCardSetDataGenerationService {
 	}
 
 	private CombineEncLongCodeSharesInput prepareCombineEncLongCodeSharesInput(
-			final EncryptedNodeLongReturnCodeShares encryptedNodeLongReturnCodeShares) {
+			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk) {
 
 		// Prepare the input matrix from the node return codes values
-		final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues = encryptedNodeLongReturnCodeShares.getNodeReturnCodesValues();
+		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = encryptedNodeLongReturnCodeSharesChunk.getNodeReturnCodesValues();
 
 		final List<List<ElGamalMultiRecipientCiphertext>> partialChoiceReturnCodesColumns = nodeReturnCodesValues.stream()
 				.parallel()
-				.map(EncryptedSingleNodeLongReturnCodeShares::getExponentiatedEncryptedPartialChoiceReturnCodes)
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedPartialChoiceReturnCodes)
 				.toList();
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> partialChoiceReturnCodesMatrix = GroupMatrix.fromColumns(
 				partialChoiceReturnCodesColumns);
 
 		final List<List<ElGamalMultiRecipientCiphertext>> confirmationKeysColumns = nodeReturnCodesValues.stream()
 				.parallel()
-				.map(EncryptedSingleNodeLongReturnCodeShares::getExponentiatedEncryptedConfirmationKeys)
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedConfirmationKeys)
 				.toList();
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKeysMatrix = GroupMatrix.fromColumns(confirmationKeysColumns);
 
 		return new CombineEncLongCodeSharesInput.Builder()
 				.setExponentiatedEncryptedChoiceReturnCodesMatrix(partialChoiceReturnCodesMatrix)
 				.setExponentiatedEncryptedConfirmationKeysMatrix(confirmationKeysMatrix)
-				.setVerificationCardIds(encryptedNodeLongReturnCodeShares.getVerificationCardIds())
+				.setVerificationCardIds(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds())
 				.build();
+	}
+
+	record ReturnCodesGenerationOutputChunk(List<String> verificationCardIds, List<String> longVoteCastReturnCodesAllowList,
+											GenCMTableOutput genCMTableOutput) {
 	}
 
 }

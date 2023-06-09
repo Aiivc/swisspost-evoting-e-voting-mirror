@@ -6,7 +6,7 @@ package ch.post.it.evoting.controlcomponent;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
+import java.util.Objects;
 
 import javax.persistence.Convert;
 import javax.persistence.Entity;
@@ -37,9 +37,6 @@ public class VerificationCardSetEntity {
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ID")
 	private ElectionEventEntity electionEventEntity;
 
-	@Convert(converter = NullableListConverter.class)
-	private List<String> longVoteCastReturnCodesAllowList;
-
 	@Convert(converter = CombinedCorrectnessInformationConverter.class)
 	private CombinedCorrectnessInformation combinedCorrectnessInformation;
 
@@ -65,20 +62,26 @@ public class VerificationCardSetEntity {
 		return electionEventEntity;
 	}
 
-	public List<String> getLongVoteCastReturnCodesAllowList() {
-		return List.copyOf(longVoteCastReturnCodesAllowList);
-	}
-
-	public void setLongVoteCastReturnCodesAllowList(final List<String> longVoteCastReturnCodesAllowList) {
-		if (this.longVoteCastReturnCodesAllowList != null) {
-			throw new IllegalStateException(
-					String.format("Long vote cast return codes allow list already exists for verification card set. [verificationCardSetId: %s]",
-							verificationCardSetId));
-		}
-		this.longVoteCastReturnCodesAllowList = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
-	}
-
 	public CombinedCorrectnessInformation getCombinedCorrectnessInformation() {
 		return combinedCorrectnessInformation;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) {
+			return true;
+		}
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
+		VerificationCardSetEntity that = (VerificationCardSetEntity) o;
+		return Objects.equals(id, that.id) && Objects.equals(verificationCardSetId, that.verificationCardSetId)
+				&& Objects.equals(electionEventEntity, that.electionEventEntity) && Objects.equals(combinedCorrectnessInformation,
+				that.combinedCorrectnessInformation) && Objects.equals(changeControlId, that.changeControlId);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(id, verificationCardSetId, electionEventEntity, combinedCorrectnessInformation, changeControlId);
 	}
 }

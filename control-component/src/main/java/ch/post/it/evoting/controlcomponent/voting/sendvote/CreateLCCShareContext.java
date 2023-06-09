@@ -9,11 +9,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
-import com.google.common.base.Preconditions;
-
-import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
+import ch.post.it.evoting.controlcomponent.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 /**
@@ -29,19 +25,14 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * </ul>
  */
 public record CreateLCCShareContext(GqGroup encryptionGroup, int nodeId, String electionEventId, String verificationCardSetId,
-									int numberOfSelectableVotingOptions, List<String> pCCAllowList) {
+									int numberOfSelectableVotingOptions, PartialChoiceReturnCodeAllowList pCCAllowList) {
 
 	public CreateLCCShareContext(final GqGroup encryptionGroup, final int nodeId, final String electionEventId, final String verificationCardSetId,
-			final int numberOfSelectableVotingOptions, final List<String> pCCAllowList) {
+			final int numberOfSelectableVotingOptions, final PartialChoiceReturnCodeAllowList pCCAllowList) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-
-		checkNotNull(pCCAllowList);
-		final List<String> pCCAllowListCopy = List.copyOf(pCCAllowList);
-		pCCAllowListCopy.forEach(Preconditions::checkNotNull);
-		pCCAllowListCopy.forEach(pCCAllow -> BaseEncodingFactory.createBase64().base64Decode(pCCAllow));
-		this.pCCAllowList = pCCAllowListCopy;
+		this.pCCAllowList = checkNotNull(pCCAllowList);
 
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;

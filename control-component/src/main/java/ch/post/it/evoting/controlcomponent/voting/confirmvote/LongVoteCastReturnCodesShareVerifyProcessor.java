@@ -21,7 +21,6 @@ import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
@@ -42,8 +41,9 @@ import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
+import ch.post.it.evoting.controlcomponent.LVCCAllowListEntryService;
+import ch.post.it.evoting.controlcomponent.LongVoteCastReturnCodesAllowList;
 import ch.post.it.evoting.controlcomponent.Messages;
-import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -74,6 +74,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventService electionEventService;
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
+	private final LVCCAllowListEntryService lvccAllowListEntryService;
 	private final Hash hash;
 	private final VerificationCardSetService verificationCardSetService;
 	private final IdentifierValidationService identifierValidationService;
@@ -90,6 +91,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventService electionEventService,
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
+			final LVCCAllowListEntryService lvccAllowListEntryService,
 			final Hash hash,
 			final VerificationCardSetService verificationCardSetService,
 			final IdentifierValidationService identifierValidationService) {
@@ -100,6 +102,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventService = electionEventService;
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
+		this.lvccAllowListEntryService = lvccAllowListEntryService;
 		this.hash = hash;
 		this.verificationCardSetService = verificationCardSetService;
 		this.identifierValidationService = identifierValidationService;
@@ -258,15 +261,8 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		return serializePayload(controlComponentlVCCSharePayload);
 	}
 
-	private List<String> getlVCCAllowList(final String verificationCardSetId) {
-		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final List<String> allowList = verificationCardSetEntity.getLongVoteCastReturnCodesAllowList();
-
-		checkState(Objects.nonNull(allowList) && !allowList.isEmpty(),
-				"The long vote cast return codes allow list must exist for verification card set. [verificationCardSetId: %s]",
-				verificationCardSetId);
-
-		return allowList;
+	private LongVoteCastReturnCodesAllowList getlVCCAllowList(final String verificationCardSetId) {
+		return longVoteCastReturnCode -> lvccAllowListEntryService.exists(verificationCardSetId, longVoteCastReturnCode);
 	}
 
 	private VerifyLVCCHashInput buildVerifyLVCCHashInput(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads,

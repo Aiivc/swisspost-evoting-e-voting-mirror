@@ -27,6 +27,8 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthentication
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.votingserver.common.Constants;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
 
 @RestController
 @RequestMapping("api/v1/processor/configuration/setupvoting/voterauthenticationdata")
@@ -36,12 +38,15 @@ public class VoterAuthenticationDataController {
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
 
 	public VoterAuthenticationDataController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final VoterAuthenticationDataService voterAuthenticationDataService) {
+			final VoterAuthenticationDataService voterAuthenticationDataService,
+            final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.idempotenceService = idempotenceService;
 	}
 
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
@@ -66,7 +71,8 @@ public class VoterAuthenticationDataController {
 
 		LOGGER.debug("Saving all voter authentication data... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
-		voterAuthenticationDataService.saveVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload);
+		idempotenceService.execute(IdempotenceContext.SAVE_VOTER_AUTHENTICATION_DATA, String.format("%s-%s", electionEventId, verificationCardSetId),
+				() -> voterAuthenticationDataService.saveVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload));
 	}
 
 	@GetMapping("electionevent/{electionEventId}/credentialid/{credentialId}")

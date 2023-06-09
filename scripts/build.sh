@@ -68,7 +68,7 @@ crypto_primitives_domain_version=$(grep -oP "(?<=<crypto-primitives-domain.versi
 e_voting_libraries_version=$(grep -oP "(?<=<e-voting-libraries.version\>).*(?=</e-voting-libraries.version>)" e-voting/evoting-dependencies/pom.xml)
 evoting-e2e-dev_version=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout -f e-voting/pom.xml)
 
-evoting-e2e-dev_tagInfo="$(git ls-remote --tags ${repository_base_url}e-voting/evoting-e2e-dev.git | grep evoting-e2e-dev-$evoting-e2e-dev_version)" || true
+evoting-e2e-dev_tagInfo="$(git ls-remote --tags ${repository_base_url}e-voting/evoting-e2e-dev.git | grep infrastructure-$evoting-e2e-dev_version)" || true
 
 # Clone each associated crypto-primitives libraries in associated versions
 
@@ -142,7 +142,7 @@ export_default_folders="e-voting/ hashes_256.txt"
 if [ -n "$evoting-e2e-dev_tagInfo" ]; then
   # Clone evoting-e2e-dev
   echo "A compatible version of the end-to-end is available."
-  git clone -b evoting-e2e-dev-$evoting-e2e-dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
+  git clone -b infrastructure-$evoting-e2e-dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
   export_default_folders="${export_default_folders} evoting-e2e-dev/"
   mv evoting-e2e-dev/scripts/e2e.sh ${export_dir}
 else

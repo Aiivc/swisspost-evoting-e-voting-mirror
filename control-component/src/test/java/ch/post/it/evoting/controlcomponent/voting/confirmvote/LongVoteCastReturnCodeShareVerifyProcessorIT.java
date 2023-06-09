@@ -145,8 +145,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity,
 				new CombinedCorrectnessInformation(Collections.emptyList()));
-		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(L_lVCC);
 		verificationCardSetService.save(verificationCardSetEntity);
+		verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, L_lVCC);
 
 		// Create ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);

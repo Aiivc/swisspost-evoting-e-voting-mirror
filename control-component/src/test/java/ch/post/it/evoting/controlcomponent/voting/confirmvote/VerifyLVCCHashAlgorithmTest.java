@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -70,8 +69,9 @@ class VerifyLVCCHashAlgorithmTest {
 		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		context = new LVCCContext(encryptionGroup, NODE_ID, electionEventId, verificationCardSetId);
+		final String longVoteCastCode = random.genRandomBase64String(HLVCC_LENGTH);
 		inputBuilder = new VerifyLVCCHashInput.Builder()
-				.setLongVoteCastReturnCodesAllowList(Collections.singletonList(random.genRandomBase64String(HLVCC_LENGTH)))
+				.setLongVoteCastReturnCodesAllowList(castCode -> castCode.equals(longVoteCastCode))
 				.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
 				.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC)
 				.setVerificationCardId(verificationCardId);
@@ -160,7 +160,7 @@ class VerifyLVCCHashAlgorithmTest {
 		final HashableString hlVCC_id_4 = HashableString.from(otherCCRhlVCC.get(2));
 		final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 
-		inputBuilder.setLongVoteCastReturnCodesAllowList(Collections.singletonList(hhlVCC_id));
+		inputBuilder.setLongVoteCastReturnCodesAllowList(castCode -> hhlVCC_id.equals(castCode));
 		final VerifyLVCCHashInput input = inputBuilder.build();
 
 		assertTrue(verifyLVCCHashAlgorithm.verifyLVCCHash(context, input));

@@ -5,7 +5,6 @@ package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Comparator;
 import java.util.List;
@@ -22,6 +21,7 @@ import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
+import ch.post.it.evoting.controlcomponent.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
@@ -123,10 +123,7 @@ public class LCCShareService {
 		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCAlgorithm.decryptPCC(decryptPCCContext, decryptPCCInput);
 
 		// Create LCC shares.
-		final List<String> allowList = verificationCardSetService.getPartialChoiceReturnCodesAllowList(verificationCardSetId);
-		checkState(!allowList.isEmpty(),
-				"The partial Choice Return Codes allow list must exist for verification card set. [verificationCardSetId: %s]",
-				verificationCardSetId);
+		final PartialChoiceReturnCodeAllowList allowList = verificationCardSetService.getPartialChoiceReturnCodesAllowList(verificationCardSetId);
 		final CreateLCCShareContext createLCCShareContext = new CreateLCCShareContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId,
 				numberOfSelectableVotingOptions, allowList);
 

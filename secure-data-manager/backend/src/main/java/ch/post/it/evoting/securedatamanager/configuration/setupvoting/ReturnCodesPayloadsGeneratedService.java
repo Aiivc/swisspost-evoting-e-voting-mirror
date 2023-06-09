@@ -145,7 +145,7 @@ public class ReturnCodesPayloadsGeneratedService {
 		final SortedMap<String, String> returnCodesMappingTable = returnCodesGenerationOutput.getReturnCodesMappingTable();
 		final Iterator<Map.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
 
-		List<SetupComponentCMTablePayload> payloadChunks = new ArrayList<>();
+		final List<SetupComponentCMTablePayload> payloadChunks = new ArrayList<>();
 		SortedMap<String, String> returnCodesMappingTableChunk = new TreeMap<>();
 		for (int i = 0; i < returnCodesMappingTable.size(); i++) {
 

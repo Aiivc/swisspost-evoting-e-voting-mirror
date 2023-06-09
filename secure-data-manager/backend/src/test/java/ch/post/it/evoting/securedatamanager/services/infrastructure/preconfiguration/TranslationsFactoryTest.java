@@ -68,9 +68,10 @@ class TranslationsFactoryTest {
 	private static final ElectionAttributes attribute = new ElectionAttributes(attributeId, "3a89019a-87ba-45b6-ac92-501ace75d05f", List.of(), true);
 	private static final Question question = new Question(RANDOM.genRandomBase16String(32), 1, 0, 1, false, RANDOM.genRandomBase16String(32),
 			WRITE_IN_ATTRIBUTE_NO_WRITE_IN, attributeId, List.of());
-	private static final Map<String, List<Contest>> domainOfInfluenceToContests = Map.of(DOMAIN_OF_INFLUENCE,
-			List.of(new Contest(RANDOM.genRandomBase16String(32), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE, false,
-					List.of(option), List.of(attribute), List.of(question))));
+	private static final Map<String, List<BallotContestFactory.ContestWithPosition>> domainOfInfluenceToContests = Map.of(DOMAIN_OF_INFLUENCE,
+			List.of(new BallotContestFactory.ContestWithPosition(
+					new Contest(RANDOM.genRandomBase16String(32), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE, false,
+							List.of(option), List.of(attribute), List.of(question)), 1)));
 
 	@Test
 	@DisplayName("null parameters throws NullPointerException.")
@@ -136,7 +137,7 @@ class TranslationsFactoryTest {
 
 					final ObjectNode texts = OBJECT_MAPPER.createObjectNode();
 					texts.set(voteTypeAttributeIds.attributeQuestionId(), OBJECT_MAPPER.createArrayNode().add(questionIdObject));
-					texts.set(domainOfInfluenceToContests.get(voteDomainOfInfluence).get(0).id(), contestIdObject);
+					texts.set(domainOfInfluenceToContests.get(voteDomainOfInfluence).get(0).contest().id(), contestIdObject);
 					texts.setAll(answerIdObjects);
 					return new Translation(languageType.value() + "-CH", texts);
 				}).toList();

@@ -80,9 +80,9 @@ public class BallotContestFactory {
 	 * Creates the ballot contest for all elections and votes.
 	 *
 	 * @param configuration the {@link Configuration} representing the configuration-anonymized. Must be non-null.
-	 * @return the mapping of the domain of influence of the election or vote to the ballot contest.
+	 * @return the mapping of the domain of influence of the election or vote to the ballot contest with its position.
 	 */
-	public static Map<String, List<Contest>> createContest(final Configuration configuration,
+	public static Map<String, List<ContestWithPosition>> createContest(final Configuration configuration,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap,
 			final Map<String, ElectionTypeAttributeIds> electionTypeAttributeIdsMap) {
 		checkNotNull(configuration);
@@ -90,7 +90,7 @@ public class BallotContestFactory {
 		checkNotNull(electionTypeAttributeIdsMap);
 
 		// Create ballot contest for all elections
-		final Map<String, List<Contest>> electionContest = configuration.getContest().getElectionGroupBallot().stream().parallel()
+		final Map<String, List<ContestWithPosition>> electionContest = configuration.getContest().getElectionGroupBallot().stream().parallel()
 				.collect(Collectors.groupingByConcurrent(
 						ElectionGroupBallotType::getDomainOfInfluence,
 						Collectors.mapping(
@@ -99,20 +99,24 @@ public class BallotContestFactory {
 											.collect(MoreCollectors.onlyElement());
 									final ElectionTypeAttributeIds electionTypeAttributeIds = checkNotNull(electionTypeAttributeIdsMap
 											.get(electionInformationType.getElection().getElectionIdentification()));
-									return createElectionContest(electionInformationType, electionTypeAttributeIds);
+									return new ContestWithPosition(createElectionContest(electionInformationType, electionTypeAttributeIds),
+											electionGroupBallotType.getElectionGroupPosition());
 								},
 								Collectors.toList())
 				));
 
 		// Create ballot contest for all votes
-		final Map<String, List<Contest>> voteContest = configuration.getContest().getVoteInformation().stream()
+		final Map<String, List<ContestWithPosition>> voteContest = configuration.getContest().getVoteInformation().stream()
 				.map(VoteInformationType::getVote)
 				.collect(Collectors.groupingBy(
 						VoteType::getDomainOfInfluence,
-						Collectors.mapping(voteType -> createVoteContest(voteType, voteTypeAttributeIdsMap), Collectors.toList())
+						Collectors.mapping(
+								voteType -> new ContestWithPosition(createVoteContest(voteType, voteTypeAttributeIdsMap),
+										voteType.getVotePosition().intValue()),
+								Collectors.toList())
 				));
 
-		final Map<String, List<Contest>> domainOfInfluenceToContest = Stream.of(electionContest, voteContest)
+		final Map<String, List<ContestWithPosition>> domainOfInfluenceToContest = Stream.of(electionContest, voteContest)
 				.flatMap(map -> map.entrySet().stream())
 				.collect(Collectors.toMap(
 						Map.Entry::getKey,
@@ -540,5 +544,8 @@ public class BallotContestFactory {
 			final String writeInAttribute, final String attribute) {
 		final boolean writeIn = !writeInAttribute.equals(Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN);
 		return new Question(id, max, min, accumulation, writeIn, blankAttribute, writeInAttribute, attribute, List.of());
+	}
+
+	record ContestWithPosition(Contest contest, int position) {
 	}
 }

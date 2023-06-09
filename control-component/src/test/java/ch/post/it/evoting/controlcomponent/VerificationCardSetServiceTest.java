@@ -11,7 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
+
+import javax.persistence.PersistenceException;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -36,9 +37,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 @DisplayName("A verificationCardSetService")
 class VerificationCardSetServiceTest {
 	private static final Random random = RandomFactory.createRandom();
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32);
+	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32);
 
 	@Autowired
 	private VerificationCardSetService verificationCardSetService;
@@ -63,7 +64,6 @@ class VerificationCardSetServiceTest {
 
 		final VerificationCardSetEntity verificationCardSet2 = new VerificationCardSetEntity(ALREADY_SET_VERIFICATION_CARD_SET_ID,
 				savedElectionEventEntity, combinedCorrectnessInformation);
-		verificationCardSet2.setLongVoteCastReturnCodesAllowList(Collections.emptyList());
 
 		verificationCardSetRepository.saveAll(Arrays.asList(verificationCardSet1, verificationCardSet2));
 	}
@@ -84,8 +84,7 @@ class VerificationCardSetServiceTest {
 		assertDoesNotThrow(
 				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList));
 
-		assertEquals(longVoteCastReturnCodesAllowList,
-				verificationCardSetService.getVerificationCardSet(VERIFICATION_CARD_SET_ID).getLongVoteCastReturnCodesAllowList());
+		assertEquals(longVoteCastReturnCodesAllowList, verificationCardSetService.getLongVoteCastReturnCodesAllowList(VERIFICATION_CARD_SET_ID));
 	}
 
 	@DisplayName("setting with an invalid input throws.")
@@ -107,7 +106,7 @@ class VerificationCardSetServiceTest {
 	@DisplayName("setting a long vote cast return codes allow list with non-matching verification card set ids throws.")
 	@Test
 	void nonMatchingVerificationCardSetThrows() {
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(32);
 		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
@@ -121,14 +120,13 @@ class VerificationCardSetServiceTest {
 	@DisplayName("setting a long vote cast return codes allow list on a verification card set already containing throws.")
 	@Test
 	void alreadyExistsInputValidationTest() {
-		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
+		final String longVoteCastReturnCode = random.genRandomBase64String(48);
+		final List<String> longVoteCastReturnCodesAllowList = List.of(longVoteCastReturnCode);
+		verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList);
 
-		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+		final PersistenceException exception = assertThrows(PersistenceException.class,
 				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID,
 						longVoteCastReturnCodesAllowList));
-
-		assertEquals(String.format("Long vote cast return codes allow list already exists for verification card set. [verificationCardSetId: %s]",
-				ALREADY_SET_VERIFICATION_CARD_SET_ID), illegalStateException.getMessage());
 	}
 
 }

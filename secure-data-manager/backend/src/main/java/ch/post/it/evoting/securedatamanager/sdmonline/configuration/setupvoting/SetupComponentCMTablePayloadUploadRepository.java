@@ -79,7 +79,8 @@ public class SetupComponentCMTablePayloadUploadRepository {
 					}
 					final RequestBody requestBody = ChunkedRequestBodyCreator.forJsonPayload(setupComponentCMTablePayloadBytes);
 
-					RemoteService.call(voteVerificationClient.saveReturnCodeMappingTable(electionEventId, verificationCardSetId, requestBody))
+					RemoteService.call(
+									voteVerificationClient.saveReturnCodeMappingTable(electionEventId, verificationCardSetId, chunkId, requestBody))
 							.networkErrorMessage("Failed to communicate with vote verification.")
 							.unsuccessfulResponseErrorMessage(
 									"Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",

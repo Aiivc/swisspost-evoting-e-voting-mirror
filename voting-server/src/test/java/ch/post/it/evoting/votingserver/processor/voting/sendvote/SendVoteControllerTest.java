@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -36,17 +37,19 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("ChoiceReturnCodesController")
-class ChoiceReturnCodesControllerTest extends TestGroupSetup {
+@DisplayName("SendVoteController")
+class SendVoteControllerTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
 
 	private static SendVotePayload sendVotePayload;
-	private static ChoiceReturnCodesController choiceReturnCodesController;
+	private static SendVoteController sendVoteController;
 
 	private static String electionEventId;
 	private static String verificationCardSetId;
@@ -55,6 +58,12 @@ class ChoiceReturnCodesControllerTest extends TestGroupSetup {
 
 	@Mock
 	private ChoiceReturnCodesService mockChoiceReturnCodesService;
+
+	@Mock
+	private IdentifierValidationService mockIdentifierValidationService;
+
+	@Mock
+	private VerifyAuthenticationChallengeService mockVerifyAuthenticationChallengeService;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -69,7 +78,8 @@ class ChoiceReturnCodesControllerTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		choiceReturnCodesController = new ChoiceReturnCodesController(mockChoiceReturnCodesService);
+		sendVoteController = new SendVoteController(mockChoiceReturnCodesService, mockIdentifierValidationService,
+				mockVerifyAuthenticationChallengeService);
 	}
 
 	@Test
@@ -78,16 +88,15 @@ class ChoiceReturnCodesControllerTest extends TestGroupSetup {
 		final SendVoteResponsePayload shotChoiceReturnCodes = new SendVoteResponsePayload(List.of("1234"));
 
 		/* Expectations */
-		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), any(EncryptedVerifiableVote.class),
-				any(AuthenticationChallenge.class))).thenReturn(shotChoiceReturnCodes.shortChoiceReturnCodes());
+		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class)))
+				.thenReturn(shotChoiceReturnCodes.shortChoiceReturnCodes());
 
 		/* Execution */
-		final SendVoteResponsePayload response = choiceReturnCodesController.retrieveShortChoiceReturnCodes(electionEventId, verificationCardSetId,
+		final SendVoteResponsePayload response = sendVoteController.retrieveShortChoiceReturnCodes(electionEventId, verificationCardSetId,
 				credentialId, verificationCardId, sendVotePayload);
 
 		/* Verification */
-		verify(mockChoiceReturnCodesService).retrieveShortChoiceReturnCodes(any(ContextIds.class), any(EncryptedVerifiableVote.class),
-				any(AuthenticationChallenge.class));
+		verify(mockChoiceReturnCodesService).retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class));
 
 		assertNotNull(response);
 		assertEquals(shotChoiceReturnCodes, response);
@@ -99,28 +108,28 @@ class ChoiceReturnCodesControllerTest extends TestGroupSetup {
 		/* Execution */
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesController.retrieveShortChoiceReturnCodes(null,
+						() -> sendVoteController.retrieveShortChoiceReturnCodes(null,
 								verificationCardSetId, credentialId, verificationCardId, sendVotePayload)),
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesController.retrieveShortChoiceReturnCodes(electionEventId,
+						() -> sendVoteController.retrieveShortChoiceReturnCodes(electionEventId,
 								null, credentialId, verificationCardId, sendVotePayload)),
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesController.retrieveShortChoiceReturnCodes(electionEventId,
+						() -> sendVoteController.retrieveShortChoiceReturnCodes(electionEventId,
 								verificationCardSetId, null, verificationCardId, sendVotePayload)),
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesController.retrieveShortChoiceReturnCodes(electionEventId,
+						() -> sendVoteController.retrieveShortChoiceReturnCodes(electionEventId,
 								verificationCardSetId, credentialId, null, sendVotePayload)),
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesController.retrieveShortChoiceReturnCodes(electionEventId,
+						() -> sendVoteController.retrieveShortChoiceReturnCodes(electionEventId,
 								verificationCardSetId, credentialId, verificationCardId, null)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> choiceReturnCodesController.retrieveShortChoiceReturnCodes("electionEventId",
+						() -> sendVoteController.retrieveShortChoiceReturnCodes("electionEventId",
 								verificationCardSetId, credentialId, verificationCardId, sendVotePayload)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> choiceReturnCodesController.retrieveShortChoiceReturnCodes(electionEventId,
+						() -> sendVoteController.retrieveShortChoiceReturnCodes(electionEventId,
 								"verificationCardSetId", credentialId, verificationCardId, sendVotePayload)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> choiceReturnCodesController.retrieveShortChoiceReturnCodes(electionEventId,
+						() -> sendVoteController.retrieveShortChoiceReturnCodes(electionEventId,
 								verificationCardSetId, credentialId, "votingCardId", sendVotePayload))
 		);
 	}

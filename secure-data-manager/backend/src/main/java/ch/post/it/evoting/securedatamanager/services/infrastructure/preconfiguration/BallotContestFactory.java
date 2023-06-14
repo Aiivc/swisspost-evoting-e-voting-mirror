@@ -68,6 +68,7 @@ public class BallotContestFactory {
 	private static final String EMPTY = "EMPTY";
 	private static final String ALIAS_PREFIX_DUMMY_LIST = "list_for_";
 	private static final String SEMANTICS_DELIMITER = "-";
+	private static final String ELECTION_DUMMY_VALUE = "-";
 	private static final String SEMANTICS_SUFFIX_WRITE_IN = "WRITE_IN_POSITION";
 	private static final String SEMANTICS_SUFFIX_EMPTY_CANDIDATE = "EMPTY_CANDIDATE_POSITION";
 	private static final Random random = RandomFactory.createRandom();
@@ -320,7 +321,7 @@ public class BallotContestFactory {
 				Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN;
 
 		// create a candidate question
-		questions.add(createGenericQuestion(random.genRandomBase16String(Constants.BASE16_ID_LENGTH),
+		questions.add(createElectionQuestion(random.genRandomBase16String(Constants.BASE16_ID_LENGTH),
 				electionType.getNumberOfMandates(), electionType.getMinimalCandidateSelectionInList(),
 				electionType.getCandidateAccumulation().intValue(), candidateAttributeIdsMap.get(candidateListIdentification), writeInAttributeId,
 				electionTypeAttributeIds.candidatesAttributeId()));
@@ -328,13 +329,18 @@ public class BallotContestFactory {
 		// create a list question if at least one list is not empty
 		if (electionWithLists) {
 			checkState(!writeInsAllowed, "There cannot be write-ins with multiple lists.");
-			questions.add(createGenericQuestion(random.genRandomBase16String(Constants.BASE16_ID_LENGTH), 1, 0, 1,
+			questions.add(createElectionQuestion(random.genRandomBase16String(Constants.BASE16_ID_LENGTH), 1, 0, 1,
 					electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification()),
-					Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN,
-					electionTypeAttributeIds.listsAttributeId()));
+					Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN, electionTypeAttributeIds.listsAttributeId()));
 		}
 
 		return questions;
+	}
+
+	private static Question createElectionQuestion(final String id, final int max, final int min, final int accumulation, final String blankAttribute,
+			final String writeInAttribute, final String attribute) {
+		return createGenericQuestion(id, max, min, accumulation, blankAttribute, writeInAttribute, attribute, ELECTION_DUMMY_VALUE, false,
+				ELECTION_DUMMY_VALUE);
 	}
 
 	private static Contest createVoteContest(final VoteType voteType, final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
@@ -485,6 +491,7 @@ public class BallotContestFactory {
 
 		return voteType.getBallot().stream()
 				.flatMap(ballotType -> {
+					final String ballotIdentification = ballotType.getBallotIdentification();
 					final List<Question> questions = new ArrayList<>();
 
 					// create a question for all standard ballot questions
@@ -492,7 +499,8 @@ public class BallotContestFactory {
 					if (standardBallot != null) {
 						questions.addAll(createGenericVoteContestQuestion(Stream.of(standardBallot),
 								StandardBallotType::getQuestionIdentification, StandardBallotType::getAnswer, isBlankStandardAnswer,
-								StandardAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap));
+								StandardAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap, StandardBallotType::getQuestionNumber, false,
+								ballotIdentification));
 					}
 
 					// create a question for all variant ballot standard questions
@@ -500,14 +508,16 @@ public class BallotContestFactory {
 					if (variantBallot != null) {
 						questions.addAll(createGenericVoteContestQuestion(variantBallot.getStandardQuestion().stream(),
 								StandardQuestionType::getQuestionIdentification, StandardQuestionType::getAnswer, isBlankStandardAnswer,
-								StandardAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap));
+								StandardAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap, StandardQuestionType::getQuestionNumber, true,
+								ballotIdentification));
 
 						// create a question for all variant ballot tie break questions
 						final List<TieBreakQuestionType> tieBreakQuestion = variantBallot.getTieBreakQuestion();
 						if (tieBreakQuestion != null) {
 							questions.addAll(createGenericVoteContestQuestion(variantBallot.getTieBreakQuestion().stream(),
 									TieBreakQuestionType::getQuestionIdentification, TieBreakQuestionType::getAnswer, isBlankTieBreakAnswer,
-									TiebreakAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap));
+									TiebreakAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap, TieBreakQuestionType::getQuestionNumber,
+									true, ballotIdentification));
 						}
 					}
 
@@ -516,9 +526,9 @@ public class BallotContestFactory {
 	}
 
 	private static <S, T> List<Question> createGenericVoteContestQuestion(final Stream<S> questions,
-			final Function<S, String> getQuestionIdentification,
-			final Function<S, List<T>> getAnswer, final Predicate<T> isBlankAnswer, final Function<T, String> getAnswerIdentification,
-			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
+			final Function<S, String> getQuestionIdentification, final Function<S, List<T>> getAnswer, final Predicate<T> isBlankAnswer,
+			final Function<T, String> getAnswerIdentification, final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap,
+			final Function<S, String> getQuestionNumber, final boolean variantBallot, final String ballotIdentification) {
 		return questions
 				.map(question -> {
 					final String questionIdentification = getQuestionIdentification.apply(question);
@@ -529,8 +539,9 @@ public class BallotContestFactory {
 							.filter(isBlankAnswer)
 							.collect(MoreCollectors.onlyElement());
 					final String attributeAnswerIdBlank = attributeIds.attributeAnswerId().get(getAnswerIdentification.apply(blankAnswer));
-					return createGenericQuestion(random.genRandomBase16String(Constants.BASE16_ID_LENGTH), 1, 0, 1,
-							attributeAnswerIdBlank, Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN, attributeQuestionId);
+					final String questionNumber = getQuestionNumber.apply(question);
+					return createGenericQuestion(random.genRandomBase16String(Constants.BASE16_ID_LENGTH), 1, 0, 1, attributeAnswerIdBlank,
+							Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN, attributeQuestionId, questionNumber, variantBallot, ballotIdentification);
 				})
 				.toList();
 	}
@@ -541,9 +552,11 @@ public class BallotContestFactory {
 	}
 
 	private static Question createGenericQuestion(final String id, final int max, final int min, final int accumulation, final String blankAttribute,
-			final String writeInAttribute, final String attribute) {
+			final String writeInAttribute, final String attribute, final String questionNumber, final boolean variantBallot,
+			final String ballotIdentification) {
 		final boolean writeIn = !writeInAttribute.equals(Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN);
-		return new Question(id, max, min, accumulation, writeIn, blankAttribute, writeInAttribute, attribute, List.of());
+		return new Question(id, max, min, accumulation, writeIn, blankAttribute, writeInAttribute, attribute, List.of(), questionNumber,
+				variantBallot, ballotIdentification);
 	}
 
 	record ContestWithPosition(Contest contest, int position) {

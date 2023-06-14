@@ -23,6 +23,8 @@
     const bmpCtrl = this;
     bmpCtrl.config = $scope.bmpConfig;
 
+	const BOARD_PASSWORD_MIN_LENGTH = 24;
+	const BOARD_PASSWORD_MAX_LENGTH = 64;
     const membersPasswordsValues = [];
     let numberOfPasswordsSet = 0;
 
@@ -113,9 +115,9 @@
     }
 
     bmpCtrl.isValidatePasswordButtonDisabled = function () {
-      return bmpCtrl.mainPassword.value.length < 12
+      return bmpCtrl.mainPassword.value.length < BOARD_PASSWORD_MIN_LENGTH
         || bmpCtrl.isMemberInSelectionProcess
-        || (bmpCtrl.isConstitutionMode() && bmpCtrl.confirmPassword.value.length < 12)
+        || (bmpCtrl.isConstitutionMode() && bmpCtrl.confirmPassword.value.length < BOARD_PASSWORD_MIN_LENGTH)
         || (bmpCtrl.isConstitutionMode() && !bmpCtrl.isCurrentMemberPasswordMatch);
     }
 
@@ -161,7 +163,7 @@
       let isValid = true;
 
       // Length validation
-      const lengthValid = /^(.{12,64}$)/gm.test(pwd);
+      const lengthValid = new RegExp(`^(.{${BOARD_PASSWORD_MIN_LENGTH},${BOARD_PASSWORD_MAX_LENGTH }}$)`, "gm").test(pwd);
       isValid &&= lengthValid;
       bmpCtrl.isPasswordLengthError = !lengthValid;
 

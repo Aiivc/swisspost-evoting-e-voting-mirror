@@ -1,14 +1,14 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { TranslateService } from '@ngx-translate/core';
-import { ConfigurationService } from '@swiss-post/shared/configuration';
-import { getBackendError, getLoading } from '@swiss-post/shared/state';
-import { BackendError, ErrorStatus } from '@swiss-post/types';
-import { Observable, Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import {Component, Input, OnChanges, OnDestroy, SimpleChanges} from '@angular/core';
+import {Store} from '@ngrx/store';
+import {TranslateService} from '@ngx-translate/core';
+import {ConfigurationService} from '@swiss-post/shared/configuration';
+import {getBackendError, getLoading} from '@swiss-post/shared/state';
+import {BackendError, ErrorStatus} from '@swiss-post/types';
+import {Observable, Subscription} from 'rxjs';
+import {filter} from 'rxjs/operators';
 
 function matches(error: BackendError, errorMessages: ErrorStatus | ErrorStatus[]): boolean {
   return typeof errorMessages === 'string'
@@ -61,6 +61,7 @@ export class BackendErrorComponent implements OnChanges, OnDestroy {
       case ErrorStatus.AuthenticationAttemptsExceeded:
       case ErrorStatus.VotingCardBlocked:
       case ErrorStatus.ConnectionError:
+      case ErrorStatus.ConfirmationKeyIncorrect:
       case ErrorStatus.ConfirmationKeyInvalid:
       case ErrorStatus.ConfirmationAttemptsExceeded:
       case ErrorStatus.VoteInvalid:

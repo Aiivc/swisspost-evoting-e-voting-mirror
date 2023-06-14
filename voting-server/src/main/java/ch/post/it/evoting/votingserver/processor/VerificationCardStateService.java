@@ -35,7 +35,7 @@ public class VerificationCardStateService {
 		verificationCardStateRepository.save(verificationCardStateEntity);
 	}
 
-	public VerificationCardStateEntity getVerificationCardStateEntity(final String verificationCardId) {
+	private VerificationCardStateEntity getVerificationCardStateEntity(final String verificationCardId) {
 		return verificationCardStateRepository.findById(verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Verification card state not found. [verificationCardId: %s]", verificationCardId)));

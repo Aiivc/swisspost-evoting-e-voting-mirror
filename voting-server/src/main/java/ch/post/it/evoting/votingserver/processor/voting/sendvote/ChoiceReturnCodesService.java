@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -18,6 +19,7 @@ import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -36,16 +38,11 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
-import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardState;
 import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
-import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
-import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
-import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeException;
-import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 /**
  * Generate the short Choice Return Codes based on the encrypted partial choice return codes - in interaction with the control components.
@@ -60,10 +57,8 @@ public class ChoiceReturnCodesService {
 	private final OrchestratorFacade orchestratorFacade;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
-	private final IdentifierValidationService identifierValidationService;
 	private final VoterAuthenticationDataService voterAuthenticationDataService;
 	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
-	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
 	ChoiceReturnCodesService(
 			final ExtractCRCAlgorithm extractCRCAlgorithm,
@@ -71,19 +66,15 @@ public class ChoiceReturnCodesService {
 			final OrchestratorFacade orchestratorFacade,
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
-			final IdentifierValidationService identifierValidationService,
 			final VoterAuthenticationDataService voterAuthenticationDataService,
-			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
-			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
+			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier) {
 		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.orchestratorFacade = orchestratorFacade;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
-		this.identifierValidationService = identifierValidationService;
 		this.voterAuthenticationDataService = voterAuthenticationDataService;
 		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
-		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
 	/**
@@ -91,20 +82,18 @@ public class ChoiceReturnCodesService {
 	 *
 	 * @param contextIds              the context ids.
 	 * @param encryptedVerifiableVote the encrypted verifiable vote from which to get the Short Choice Return Codes.
-	 * @param authenticationChallenge the {@link AuthenticationChallenge} containing the credential id and derived authentication challenge.
+	 * @param credentialId            the credential id.
 	 * @return the list of short Choice Return Codes.
-	 * @throws NullPointerException                   if any parameter is null.
-	 * @throws VerifyAuthenticationChallengeException if the verification of the authentication challenge fails.
+	 * @throws NullPointerException      if any parameter is null.
+	 * @throws FailedValidationException if {@code credentialId} is an invalid UUID.
 	 */
 	@SuppressWarnings("java:S117")
-	public List<String> retrieveShortChoiceReturnCodes(final ContextIds contextIds, final EncryptedVerifiableVote encryptedVerifiableVote,
-			final AuthenticationChallenge authenticationChallenge) {
+	public List<String> retrieveShortChoiceReturnCodes(final ContextIds contextIds, final String credentialId,
+			final EncryptedVerifiableVote encryptedVerifiableVote) {
 
 		checkNotNull(encryptedVerifiableVote);
-		checkNotNull(authenticationChallenge);
+		validateUUID(credentialId);
 
-		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
-		identifierValidationService.validateContextIds(contextIds, credentialId);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -112,9 +101,6 @@ public class ChoiceReturnCodesService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		checkArgument(encryptionGroup.equals(encryptedVerifiableVote.encryptedVote().getGroup()),
 				"The encryption group does not match the encrypted verifiable vote's group. [contextIds: %s]", contextIds);
-
-		// Verify authentication challenge.
-		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, authenticationChallenge);
 
 		LOGGER.debug("Requesting Long Choice Return Codes to the control components... [contextIds: {}]", contextIds);
 

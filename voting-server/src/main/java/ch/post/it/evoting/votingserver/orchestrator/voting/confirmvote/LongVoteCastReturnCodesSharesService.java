@@ -6,7 +6,6 @@ package ch.post.it.evoting.votingserver.orchestrator.voting.confirmvote;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
-import static ch.post.it.evoting.votingserver.common.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -28,7 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
-import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
@@ -90,20 +88,7 @@ public class LongVoteCastReturnCodesSharesService {
 				.deserialization(this::deserializeControlComponentlVCCSharePayload)
 				.build();
 
-		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads = broadcastProducerService.sendMessagesAwaitingNotification(
-				verifyLVCCCommand);
-
-		if (!controlComponentlVCCSharePayloads.stream().allMatch(ControlComponentlVCCSharePayload::isVerified)) {
-			final int confirmationAttempt = verificationCardService.incrementConfirmationAttempts(verificationCardId);
-			final int remainingAttempts = MAX_CONFIRMATION_ATTEMPTS - confirmationAttempt;
-
-			throw new ConfirmationKeyInvalidException(
-					String.format("The ControlComponentlVCCSharePayload are not all verified. [contextId: %s]", contextId), remainingAttempts);
-		}
-
-		return controlComponentlVCCSharePayloads.stream()
-				.sorted(Comparator.comparingInt(ControlComponentlVCCSharePayload::getNodeId))
-				.toList();
+		return broadcastProducerService.sendMessagesAwaitingNotification(verifyLVCCCommand);
 	}
 
 	private ControlComponenthlVCCPayload deserializeHashPayload(final byte[] payload) {

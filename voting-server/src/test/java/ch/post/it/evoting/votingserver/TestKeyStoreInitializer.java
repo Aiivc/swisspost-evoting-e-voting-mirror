@@ -16,7 +16,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.util.FileSystemUtils;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.votingserver.processor.KeystoreFilesCreator;
+import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreFilesCreator;
 
 public class TestKeyStoreInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 

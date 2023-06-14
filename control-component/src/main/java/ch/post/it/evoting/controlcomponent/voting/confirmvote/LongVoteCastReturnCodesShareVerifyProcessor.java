@@ -44,7 +44,6 @@ import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.LVCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.LongVoteCastReturnCodesAllowList;
 import ch.post.it.evoting.controlcomponent.Messages;
-import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -76,7 +75,6 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
 	private final LVCCAllowListEntryService lvccAllowListEntryService;
 	private final Hash hash;
-	private final VerificationCardSetService verificationCardSetService;
 	private final IdentifierValidationService identifierValidationService;
 	private String responseQueue;
 
@@ -93,7 +91,6 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
 			final LVCCAllowListEntryService lvccAllowListEntryService,
 			final Hash hash,
-			final VerificationCardSetService verificationCardSetService,
 			final IdentifierValidationService identifierValidationService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
@@ -104,7 +101,6 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 		this.lvccAllowListEntryService = lvccAllowListEntryService;
 		this.hash = hash;
-		this.verificationCardSetService = verificationCardSetService;
 		this.identifierValidationService = identifierValidationService;
 	}
 

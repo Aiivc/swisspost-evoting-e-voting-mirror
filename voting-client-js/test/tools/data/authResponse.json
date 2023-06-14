@@ -96,6 +96,9 @@
 						"blankAttribute": "e070a0c1c9fc467d99c3d6b12a9dce41",
 						"writeInAttribute": "869ad5278f754d66835d313236c6337c",
 						"attribute": "b0f09fe293c3422e80ced973d1534b76",
+						"questionNumber": "-",
+						"variantBallot": false,
+						"ballotIdentification": "-",
 						"fusions": [],
 						"writeIn": false
 					}
@@ -248,6 +251,9 @@
 						"blankAttribute": "cb74bcb2e4014a658a7144bd60f9d383",
 						"writeInAttribute": "5300e22750be4e6a81cb7fee04208c8d",
 						"attribute": "67edf81481ba4f5fa601d080f790314a",
+						"questionNumber": "-",
+						"variantBallot": false,
+						"ballotIdentification": "-",
 						"fusions": [],
 						"writeIn": false
 					}

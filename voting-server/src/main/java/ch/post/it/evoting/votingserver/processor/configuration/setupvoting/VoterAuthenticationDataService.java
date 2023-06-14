@@ -64,7 +64,6 @@ public class VoterAuthenticationDataService {
 				verificationCardSetId);
 	}
 
-	@Transactional
 	public SetupComponentVoterAuthenticationData getVoterAuthenticationData(final String electionEventId, final String credentialId) {
 		validateUUID(electionEventId);
 		validateUUID(credentialId);

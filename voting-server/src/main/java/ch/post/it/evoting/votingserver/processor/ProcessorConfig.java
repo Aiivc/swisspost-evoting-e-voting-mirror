@@ -5,6 +5,8 @@ package ch.post.it.evoting.votingserver.processor;
 
 import java.io.IOException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -24,12 +26,16 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
+import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
+import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 
 @Configuration
 @ComponentScan(value = "ch.post.it.evoting.votingserver.processor", nameGenerator = FullyQualifiedAnnotationBeanNameGenerator.class)
 @EntityScan(basePackages = "ch.post.it.evoting.votingserver.processor")
 @EnableJpaRepositories(basePackages = "ch.post.it.evoting.votingserver.processor")
 public class ProcessorConfig {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(ProcessorConfig.class);
 
 	@Bean
 	public KeyDerivation keyDerivation() {
@@ -44,7 +50,14 @@ public class ProcessorConfig {
 	@Bean
 	public SignatureKeystore<Alias> keystoreService(final KeystoreRepository repository) throws IOException {
 		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "PKCS12", repository.getKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, repository.getKeystoreAlias()), repository.getKeystoreAlias());
+				keystore -> {
+					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, repository.getKeystoreAlias());
+					if (!result.isVerified()) {
+						LOGGER.error("Keystore validation failed. [alias: {}]", repository.getKeystoreAlias().get());
+						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
+					}
+					return result.isVerified();
+				}, repository.getKeystoreAlias());
 	}
 
 	@Bean

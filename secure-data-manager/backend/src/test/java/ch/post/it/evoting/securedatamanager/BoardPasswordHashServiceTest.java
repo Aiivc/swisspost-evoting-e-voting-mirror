@@ -22,8 +22,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 
 class BoardPasswordHashServiceTest {
 
-	private static final char[] BOARD_PASSWORD_1 = "Password_BP1".toCharArray();
-	private static final char[] BOARD_PASSWORD_2 = "Password_BP2".toCharArray();
+	private static final char[] BOARD_PASSWORD_1 = "Password_LongBoardPassword1".toCharArray();
+	private static final char[] BOARD_PASSWORD_2 = "Password_LongBoardPassword2".toCharArray();
 	private static final List<char[]> BOARD_PASSWORDS = List.of(BOARD_PASSWORD_1, BOARD_PASSWORD_2);
 
 	private static BoardPasswordHashService boardPasswordHashService;

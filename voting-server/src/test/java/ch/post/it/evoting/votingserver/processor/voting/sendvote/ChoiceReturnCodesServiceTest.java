@@ -51,6 +51,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
+import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
@@ -75,10 +76,9 @@ class ChoiceReturnCodesServiceTest {
 
 	private ExtractCRCAlgorithm mockExtractCRCAlgorithm;
 	private ChoiceReturnCodesService choiceReturnCodesService;
-	private IdentifierValidationService mockIdentifierValidationService;
 	private SignatureKeystore<Alias> mockSignatureKeystoreService;
 	private OrchestratorFacade mockOrchestratorFacade;
-	private VerifyAuthenticationChallengeService mockVerifyAuthenticationChallengeService;
+	private ReturnCodesMappingTableService mockReturnCodesMappingTableService;
 	private VoterAuthenticationDataService mockVoterAuthenticationDataService;
 	private VerificationCardService mockVerificationCardService;
 	private ElectionEventService mockElectionEventService;
@@ -106,11 +106,9 @@ class ChoiceReturnCodesServiceTest {
 	@BeforeEach
 	void setUp() throws SignatureException, IOException {
 		mockExtractCRCAlgorithm = mock(ExtractCRCAlgorithm.class);
-		mockIdentifierValidationService = mock(IdentifierValidationService.class);
 		mockSignatureKeystoreService = mock(SignatureKeystore.class);
 		mockOrchestratorFacade = mock(OrchestratorFacade.class);
 		mockVoterAuthenticationDataService = mock(VoterAuthenticationDataService.class);
-		mockVerifyAuthenticationChallengeService = mock(VerifyAuthenticationChallengeService.class);
 		mockVerificationCardService = mock(VerificationCardService.class);
 		mockElectionEventService = mock(ElectionEventService.class);
 		mockReturnCodesMappingTableSupplier = mock(ReturnCodesMappingTableSupplier.class);
@@ -121,16 +119,13 @@ class ChoiceReturnCodesServiceTest {
 				mockOrchestratorFacade,
 				mockElectionEventService,
 				mockVerificationCardService,
-				mockIdentifierValidationService,
 				mockVoterAuthenticationDataService,
-				mockReturnCodesMappingTableSupplier,
-				mockVerifyAuthenticationChallengeService);
+				mockReturnCodesMappingTableSupplier
+		);
 
 		final String dummySignature = "dummySignature";
 		when(mockSignatureKeystoreService.generateSignature(any(), any())).thenReturn(dummySignature.getBytes(StandardCharsets.UTF_8));
 
-		doNothing().when(mockVerifyAuthenticationChallengeService)
-				.verifyAuthenticationChallenge(anyString(), any(AuthenticationStep.class), any(AuthenticationChallenge.class));
 		when(mockElectionEventService.getEncryptionGroup(electionEventId)).thenReturn(gqGroup);
 
 		ballotId = random.genRandomBase16String(32);
@@ -176,15 +171,12 @@ class ChoiceReturnCodesServiceTest {
 
 		// when
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge, authenticationNonce);
-		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, encryptedVerifiableVote,
-				authenticationChallenge);
+		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId,
+				encryptedVerifiableVote);
 
 		// then
 		verify(mockSignatureKeystoreService, atLeast(1)).verifySignature(any(), any(), any(), any());
 		verify(mockSignatureKeystoreService).generateSignature(any(), any());
-		verify(mockVerifyAuthenticationChallengeService).verifyAuthenticationChallenge(anyString(), any(AuthenticationStep.class),
-				any(AuthenticationChallenge.class));
 
 		assertNotNull(shortChoiceReturnCodes);
 		assertFalse(shortChoiceReturnCodes.isEmpty());
@@ -198,9 +190,8 @@ class ChoiceReturnCodesServiceTest {
 
 		// when / then
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge, authenticationNonce);
 		assertThrows(IllegalStateException.class,
-				() -> choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, encryptedVerifiableVote, authenticationChallenge),
+				() -> choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, encryptedVerifiableVote),
 				"GqGroup is not identical for all the payloads.");
 	}
 
@@ -212,9 +203,8 @@ class ChoiceReturnCodesServiceTest {
 
 		// when / then
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge, authenticationNonce);
 		assertThrows(IllegalStateException.class,
-				() -> choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, encryptedVerifiableVote, authenticationChallenge),
+				() -> choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, encryptedVerifiableVote),
 				"ContextIds are not identical for all the payloads.");
 	}
 

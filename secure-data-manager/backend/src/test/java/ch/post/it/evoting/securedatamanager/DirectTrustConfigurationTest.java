@@ -27,6 +27,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
+import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreFilesCreator;
+import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 
 /**
  * Validate that the SDM context can be booted with a combination of direct trust key stores.
@@ -92,7 +94,7 @@ class DirectTrustConfigurationTest {
 				IOException {
 			final Alias sdmConfig = Alias.SDM_CONFIG;
 			return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "PKCS12", repository.getConfigKeystorePassword(),
-					keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig);
+					keystore -> KeystoreValidator.validateKeystore(keystore, sdmConfig).isVerified(), sdmConfig);
 		}
 
 		@Bean(name = "sdmTally")
@@ -101,7 +103,7 @@ class DirectTrustConfigurationTest {
 				throws IOException {
 			final Alias sdmTally = Alias.SDM_TALLY;
 			return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
-					keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally);
+					keystore -> KeystoreValidator.validateKeystore(keystore, sdmTally).isVerified(), sdmTally);
 		}
 	}
 

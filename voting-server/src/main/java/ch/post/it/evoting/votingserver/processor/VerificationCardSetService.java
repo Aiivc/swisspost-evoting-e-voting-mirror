@@ -72,6 +72,7 @@ public class VerificationCardSetService {
 		LOGGER.info("Successfully saved verification card sets. [electionEventId: {}]", electionEventId);
 	}
 
+	@Transactional
 	public VerificationCardSetEntity getVerificationCardSetEntity(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 

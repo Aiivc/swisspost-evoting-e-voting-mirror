@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -41,15 +41,16 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
-import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.processor.ElectionEventService;
+import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.processor.voting.CredentialIdNotFoundException;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeException;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
-@WebMvcTest(ChoiceReturnCodesController.class)
-class ChoiceReturnCodesControllerIT extends TestGroupSetup {
+@WebMvcTest(SendVoteController.class)
+class SendVoteControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -61,25 +62,30 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 	private String verificationCardSetId;
 	private String credentialId;
 	private String verificationCardId;
+	private ContextIds contextIds;
 	private SendVotePayload sendVotePayload;
 
 	@Autowired
 	private MockMvc mockMvc;
 
 	@MockBean
-	private ChoiceReturnCodesService choiceReturnCodesService;
+	private IdentifierValidationService identifierValidationService;
 
 	@MockBean
-	private ElectionEventService electionEventService;
+	private VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
+
+	@MockBean
+	private ChoiceReturnCodesService choiceReturnCodesService;
 
 	@BeforeEach
 	void setup() {
-		reset(choiceReturnCodesService, electionEventService);
+		reset(identifierValidationService, verifyAuthenticationChallengeService, choiceReturnCodesService);
 
 		electionEventId = random.genRandomBase16String(32);
 		verificationCardSetId = random.genRandomBase16String(32);
 		credentialId = random.genRandomBase16String(32);
 		verificationCardId = random.genRandomBase16String(32);
+		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		sendVotePayload = createSendVotePayload(verificationCardSetId, verificationCardId);
 	}
@@ -87,12 +93,14 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 200 with correct response body")
 	void happyPath() throws Exception {
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, gqGroup);
-		when(electionEventService.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
+		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
 
-		final AuthenticationChallenge authenticationChallenge = sendVotePayload.authenticationChallenge();
-		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), any(EncryptedVerifiableVote.class),
-				eq(authenticationChallenge))).thenReturn(shortChoiceReturnCodes);
+		doNothing()
+				.when(verifyAuthenticationChallengeService)
+				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, sendVotePayload.authenticationChallenge());
+
+		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, sendVotePayload.encryptedVerifiableVote()))
+				.thenReturn(shortChoiceReturnCodes);
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/sendvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
@@ -114,9 +122,11 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when verification of authentication challenge fails")
 	void verifyAuthenticationChallengeFails() throws Exception {
-		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), any(EncryptedVerifiableVote.class),
-				any(AuthenticationChallenge.class))).thenThrow(
-				new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, 3));
+		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
+
+		doThrow(new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, 3))
+				.when(verifyAuthenticationChallengeService)
+				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, sendVotePayload.authenticationChallenge());
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/sendvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
@@ -141,8 +151,11 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when verification corresponding to credential id is not found")
 	void credentialIdNotFound() throws Exception {
-		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), any(EncryptedVerifiableVote.class),
-				any(AuthenticationChallenge.class))).thenThrow(new CredentialIdNotFoundException("Not found"));
+		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
+
+		doThrow(new CredentialIdNotFoundException("Not found"))
+				.when(verifyAuthenticationChallengeService)
+				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, sendVotePayload.authenticationChallenge());
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/sendvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
@@ -165,8 +178,11 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when confirmation key is invalid")
 	void invalidConfirmationKey() throws Exception {
-		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), any(EncryptedVerifiableVote.class),
-				any(AuthenticationChallenge.class))).thenThrow(new ConfirmationKeyInvalidException("Invalid confirmation key.", 4));
+		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
+
+		doThrow(new ConfirmationKeyInvalidException("Invalid confirmation key.", 4))
+				.when(verifyAuthenticationChallengeService)
+				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, sendVotePayload.authenticationChallenge());
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/sendvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",

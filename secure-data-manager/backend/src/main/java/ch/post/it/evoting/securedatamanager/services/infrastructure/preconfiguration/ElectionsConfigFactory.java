@@ -13,6 +13,10 @@ import static java.util.function.Predicate.not;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -22,6 +26,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
+import javax.xml.datatype.XMLGregorianCalendar;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -272,8 +278,8 @@ public class ElectionsConfigFactory {
 				.setDefaultTitle(contestDescription)
 				.setDefaultDescription(contestDescription)
 				.setAlias(contestType.getContestIdentification())
-				.setDateFrom(contestType.getEvotingFromDate())
-				.setDateTo(contestType.getEvotingToDate())
+				.setDateFrom(toLocalDateTime(contestType.getEvotingFromDate()))
+				.setDateTo(toLocalDateTime(contestType.getEvotingToDate()))
 				.setGracePeriod(gracePeriod)
 				.setAdministrationBoard(administrationBoard)
 				.build();
@@ -363,8 +369,8 @@ public class ElectionsConfigFactory {
 				.setDefaultTitle(authorizationType.getAuthorizationName())
 				.setDefaultDescription(authorizationType.getAuthorizationAlias())
 				.setAlias(authorizationType.getAuthorizationIdentification())
-				.setDateFrom(authorizationType.getAuthorizationFromDate())
-				.setDateTo(authorizationType.getAuthorizationToDate())
+				.setDateFrom(toLocalDateTime(authorizationType.getAuthorizationFromDate()))
+				.setDateTo(toLocalDateTime(authorizationType.getAuthorizationToDate()))
 				.setTest(authorizationType.isAuthorizationTest())
 				.setStatus(STATUS_LOCKED)
 				.setGracePeriod(authorizationType.getAuthorizationGracePeriod())
@@ -381,6 +387,12 @@ public class ElectionsConfigFactory {
 		}
 
 		return ballotBoxNode;
+	}
+
+	private static LocalDateTime toLocalDateTime(final XMLGregorianCalendar xmlGregorianCalendar) {
+		return OffsetDateTime.parse(xmlGregorianCalendar.toXMLFormat(), DateTimeFormatter.ISO_DATE_TIME)
+				.atZoneSameInstant(ZoneId.systemDefault())
+				.toLocalDateTime();
 	}
 
 	private static ArrayNode createVotingCardSets(final Configuration configuration, final ObjectNode electionEventId,

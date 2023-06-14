@@ -15,18 +15,28 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.votingserver.common.Constants;
+import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 @RestController
 @RequestMapping("api/v1/processor/voting/authenticatevoter")
-public class AuthenticationController {
+public class AuthenticateVoterController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationController.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticateVoterController.class);
 
-	private final AuthenticationService authenticationService;
+	private final AuthenticateVoterService authenticateVoterService;
+	private final IdentifierValidationService identifierValidationService;
+	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
-	public AuthenticationController(final AuthenticationService authenticationService) {
-		this.authenticationService = authenticationService;
+	public AuthenticateVoterController(
+			final AuthenticateVoterService authenticateVoterService,
+			final IdentifierValidationService identifierValidationService,
+			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
+		this.authenticateVoterService = authenticateVoterService;
+		this.identifierValidationService = identifierValidationService;
+		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
 	@PostMapping("electionevent/{electionEventId}/credentialId/{credentialId}/authenticate")
@@ -40,15 +50,23 @@ public class AuthenticationController {
 
 		validateUUID(electionEventId);
 		validateUUID(credentialId);
+
+		LOGGER.info("Received request to authenticate voter. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
+
 		checkArgument(electionEventId.equals(authenticateVoterPayload.electionEventId()));
 
 		final AuthenticationChallenge authenticationChallenge = authenticateVoterPayload.authenticationChallenge();
 		final String payloadCredentialId = authenticationChallenge.derivedVoterIdentifier();
 		checkArgument(credentialId.equals(payloadCredentialId), "The request credential id does not match the payload credential id.");
 
-		LOGGER.info("Received request to authenticate voter. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
+		// Validate contexts ids coherence.
+		identifierValidationService.validateCredentialId(electionEventId, credentialId);
 
-		return authenticationService.authenticate(electionEventId, authenticationChallenge);
+		// Verify authentication challenge.
+		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.AUTHENTICATE_VOTER,
+				authenticationChallenge);
+
+		return authenticateVoterService.retrieveAuthenticateVoterPayload(electionEventId, credentialId);
 	}
 
 }

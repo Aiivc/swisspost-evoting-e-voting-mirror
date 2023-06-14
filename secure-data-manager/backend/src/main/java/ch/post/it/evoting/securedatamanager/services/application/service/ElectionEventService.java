@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -34,7 +35,6 @@ import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
-import ch.post.it.evoting.securedatamanager.sdmcommon.DateUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -206,13 +206,13 @@ public class ElectionEventService {
 	public LocalDateTime getDateFrom(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return DateUtils.toLocalDateTimeInSystemTimeZone(electionEventRepository.getDateFrom(electionEventId));
+		return LocalDateTime.parse(electionEventRepository.getDateFrom(electionEventId), DateTimeFormatter.ISO_DATE_TIME);
 	}
 
 	public LocalDateTime getDateTo(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return DateUtils.toLocalDateTimeInSystemTimeZone(electionEventRepository.getDateTo(electionEventId));
+		return LocalDateTime.parse(electionEventRepository.getDateTo(electionEventId), DateTimeFormatter.ISO_DATE_TIME);
 	}
 
 	public boolean exists(final String electionEventId) {

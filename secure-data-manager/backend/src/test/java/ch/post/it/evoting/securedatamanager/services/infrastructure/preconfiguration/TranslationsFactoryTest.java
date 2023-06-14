@@ -67,7 +67,7 @@ class TranslationsFactoryTest {
 			"Fünf-Kandidat-Eberhard-1992-01-01", "1");
 	private static final ElectionAttributes attribute = new ElectionAttributes(attributeId, "3a89019a-87ba-45b6-ac92-501ace75d05f", List.of(), true);
 	private static final Question question = new Question(RANDOM.genRandomBase16String(32), 1, 0, 1, false, RANDOM.genRandomBase16String(32),
-			WRITE_IN_ATTRIBUTE_NO_WRITE_IN, attributeId, List.of());
+			WRITE_IN_ATTRIBUTE_NO_WRITE_IN, attributeId, List.of(), "2", false, "7a89719a-87ba-45b6-ac72-771ace77d05f");
 	private static final Map<String, List<BallotContestFactory.ContestWithPosition>> domainOfInfluenceToContests = Map.of(DOMAIN_OF_INFLUENCE,
 			List.of(new BallotContestFactory.ContestWithPosition(
 					new Contest(RANDOM.genRandomBase16String(32), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE, false,

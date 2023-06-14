@@ -102,7 +102,7 @@ class SetupTallyEBAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		passwords = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
+		passwords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 	}
 
 	@Test
@@ -277,7 +277,7 @@ class SetupTallyEBAlgorithmTest {
 		@Test
 		@DisplayName("less than 2 electoral board members throws an IllegalArgumentException.")
 		void nonValidNumberOfElectoralBoardMembersThrowsAnIllegalArgument() {
-			final List<char[]> nonValidK = Stream.of("Password_EB1".toCharArray()).map(char[].class::cast).toList();
+			final List<char[]> nonValidK = Stream.of("Password_ElectoralBoard1".toCharArray()).map(char[].class::cast).toList();
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, nonValidK));

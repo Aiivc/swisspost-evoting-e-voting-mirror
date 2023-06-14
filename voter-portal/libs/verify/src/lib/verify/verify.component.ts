@@ -1,15 +1,15 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { Component, ElementRef, ViewChild } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Store } from '@ngrx/store';
-import { TranslateService } from '@ngx-translate/core';
-import { getBackendError, getLoading, getSentButNotCast, getVerifyData, VerifyActions } from '@swiss-post/shared/state';
-import { FAQService, ProcessCancellationService } from '@swiss-post/shared/ui';
-import { Contest, ContestUserData, ContestVerifyData, ErrorStatus, FAQSection } from '@swiss-post/types';
-import { Observable, take } from 'rxjs';
-import { map } from 'rxjs/operators';
+import {Component, ElementRef, ViewChild} from '@angular/core';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {Store} from '@ngrx/store';
+import {TranslateService} from '@ngx-translate/core';
+import {getBackendError, getLoading, getSentButNotCast, getVerifyData, VerifyActions} from '@swiss-post/shared/state';
+import {FAQService, ProcessCancellationService} from '@swiss-post/shared/ui';
+import {Contest, ContestUserData, ContestVerifyData, ErrorStatus, FAQSection} from '@swiss-post/types';
+import {Observable, take} from 'rxjs';
+import {map} from 'rxjs/operators';
 
 function getNumChoiceReturnCodesOfContest(contest: Contest): number {
   let numChoiceCodeForContest = 0;
@@ -53,7 +53,7 @@ export class VerifyComponent {
     public readonly translate: TranslateService,
   ) {
     this.confirmationKeyForm = this.fb.group({
-      confirmationKey: [ '', [ Validators.required ] ],
+      confirmationKey: [ '', [ Validators.required, Validators.minLength(9) ] ],
     });
   }
 

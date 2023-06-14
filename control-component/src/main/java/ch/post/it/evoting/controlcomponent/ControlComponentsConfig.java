@@ -5,6 +5,8 @@ package ch.post.it.evoting.controlcomponent;
 
 import java.io.IOException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
@@ -27,8 +29,10 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
+import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
@@ -36,6 +40,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.G
 
 @Configuration
 public class ControlComponentsConfig {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentsConfig.class);
 
 	@Bean
 	public Hash hash() {
@@ -105,6 +111,13 @@ public class ControlComponentsConfig {
 	@Bean
 	SignatureKeystore<Alias> keystoreService(final KeystoreRepository repository) throws IOException {
 		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "PKCS12", repository.getKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, repository.getKeystoreAlias()), repository.getKeystoreAlias());
+				keystore -> {
+					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, repository.getKeystoreAlias());
+					if (!result.isVerified()) {
+						LOGGER.error("Keystore validation failed. [alias: {}]", repository.getKeystoreAlias().get());
+						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
+					}
+					return result.isVerified();
+				}, repository.getKeystoreAlias());
 	}
 }

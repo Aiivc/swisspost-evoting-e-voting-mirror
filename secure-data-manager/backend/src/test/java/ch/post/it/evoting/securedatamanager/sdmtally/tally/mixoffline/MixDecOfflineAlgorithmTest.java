@@ -30,10 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.MixDecOfflineAlgorithm;
-import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.MixDecOfflineContext;
-import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.MixDecOfflineInput;
-import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.MixDecOfflineOutput;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 
 /**
@@ -82,7 +78,7 @@ class MixDecOfflineAlgorithmTest {
 		final int n = RANDOM.nextInt(4) + 2;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
-		electoralBoardMembersPasswords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
+		electoralBoardMembersPasswords = Stream.of("Password_ElectoralBoard1_1".toCharArray(), "Password_ElectoralBoard2_2".toCharArray())
 				.toList();
 		mixDecOfflineInput = new MixDecOfflineInput(partiallyDecryptedVotes, electoralBoardMembersPasswords);
 	}

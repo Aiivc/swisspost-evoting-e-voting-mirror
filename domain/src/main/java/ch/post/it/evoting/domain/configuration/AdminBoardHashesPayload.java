@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 @JsonPropertyOrder({ "adminBoardId", "adminBoardHashes", "threshold", "signature" })
-public class AdminBoardHashesPayload implements SignedPayload {
+public final class AdminBoardHashesPayload implements SignedPayload {
 
 	private final String adminBoardId;
 

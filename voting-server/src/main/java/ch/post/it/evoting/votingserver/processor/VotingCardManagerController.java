@@ -31,7 +31,8 @@ public class VotingCardManagerController {
 	}
 
 	/**
-	 * @param partialVotingCardId partial voting card id. Must be non-null and a valid partial UUID with minimal length of {@value MIN_PARTIAL_UUID_LENGTH}.
+	 * @param partialVotingCardId partial voting card id. Must be non-null and a valid partial UUID with minimal length of
+	 *                            {@value MIN_PARTIAL_UUID_LENGTH}.
 	 * @return a list of VotingCardDto corresponding to the partial voting id searched.
 	 */
 	@GetMapping("voting-cards/{partialVotingCardId}")
@@ -72,7 +73,7 @@ public class VotingCardManagerController {
 	@ResponseStatus(HttpStatus.OK)
 	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId) throws TooManyVerificationCardsException {
+			final String electionEventId) {
 
 		validateUUID(electionEventId);
 

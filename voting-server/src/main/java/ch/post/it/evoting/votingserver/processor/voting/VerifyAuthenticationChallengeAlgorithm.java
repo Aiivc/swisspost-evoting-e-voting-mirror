@@ -88,7 +88,8 @@ public class VerifyAuthenticationChallengeAlgorithm {
 			return VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage);
 		}
 		if (verificationCardService.getSuccessfulAuthenticationChallenges(credentialID_id).contains(hhAuth_id)) {
-			final String errorMessage = String.format("The derivedAuthenticationChallenge %s for the credentialId %s was already used and is no longer allowed to authenticate.",
+			final String errorMessage = String.format(
+					"The derivedAuthenticationChallenge %s for the credentialId %s was already used and is no longer allowed to authenticate.",
 					hhAuth_id, credentialID_id);
 			return VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage);
 		}

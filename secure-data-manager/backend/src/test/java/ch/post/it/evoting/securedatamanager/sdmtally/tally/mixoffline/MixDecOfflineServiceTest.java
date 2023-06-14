@@ -46,7 +46,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	private static String electionEventId;
 	private static String ballotId;
 	private static String ballotBoxId;
-	final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
+	final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 	private MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private EncryptionParametersTallyService encryptionParametersTallyService;
 	private SignatureKeystore<Alias> signatureKeystoreSdmTallyService;

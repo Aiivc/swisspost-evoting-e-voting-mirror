@@ -110,7 +110,7 @@ class MixOfflineFacadeTest {
 	@Nested
 	class ValidateInputTest {
 
-		private static final List<char[]> PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
+		private static final List<char[]> PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 		private static String electionEventId;
 		private static String ballotBoxId;
 

@@ -35,16 +35,16 @@ public class ElectionEventContextController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextController.class);
 
-	private final ElectionEventService encryptionParametersService;
+	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventContextService electionEventContextService;
 
 	public ElectionEventContextController(
 			final ElectionEventContextService electionEventContextService,
-			final ElectionEventService encryptionParametersService,
+			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.electionEventContextService = electionEventContextService;
-		this.encryptionParametersService = encryptionParametersService;
+		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
@@ -59,7 +59,7 @@ public class ElectionEventContextController {
 		validateUUID(electionEventId);
 		verifyPayloadSignature(electionEventContextPayload);
 
-		encryptionParametersService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
+		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
 		electionEventContextService.saveElectionEventContext(electionEventContextPayload);
 		LOGGER.info("Successfully uploaded and saved the election event context. [electionEventId: {}]", electionEventId);
 	}

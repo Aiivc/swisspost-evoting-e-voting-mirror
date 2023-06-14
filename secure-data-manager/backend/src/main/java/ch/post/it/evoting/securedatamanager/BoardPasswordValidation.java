@@ -13,16 +13,15 @@ import java.nio.CharBuffer;
  */
 public class BoardPasswordValidation {
 
-	private static final int BOARD_PASSWORD_MIN_LENGTH = 12;
+	private static final int BOARD_PASSWORD_MIN_LENGTH = 24;
+	private static final int BOARD_PASSWORD_MAX_LENGTH = 64;
 
 	private BoardPasswordValidation() {
 		// Intentionally left blank.
 	}
 
 	/**
-	 * Validates the password of the board member.
-	 * <br/>
-	 * A password is valid if:
+	 * Validates the password of the board member. <br/> A password is valid if:
 	 * <ul>
 	 *     <li>the size of the password is equal to or greater than 12;</li>
 	 *     <li>the password contains at least one upper case letter;</li>
@@ -30,6 +29,7 @@ public class BoardPasswordValidation {
 	 *     <li>the password contains at least one special character;</li>
 	 *     <li>the password contains at least one digit.</li>
 	 * </ul>
+	 *
 	 * @param password the board password. Must be non-null.
 	 * @throws NullPointerException     if the password is null.
 	 * @throws IllegalArgumentException if
@@ -44,6 +44,7 @@ public class BoardPasswordValidation {
 	public static void validate(final char[] password) {
 		checkNotNull(password);
 		checkArgument(password.length >= BOARD_PASSWORD_MIN_LENGTH, "The password must be at least of size %s.", BOARD_PASSWORD_MIN_LENGTH);
+		checkArgument(password.length <= BOARD_PASSWORD_MAX_LENGTH, "The password must be at most of size %s.", BOARD_PASSWORD_MAX_LENGTH);
 		checkArgument(CharBuffer.wrap(password).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c)),
 				"The password must contain at least one upper case letter.");
 		checkArgument(CharBuffer.wrap(password).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c)),

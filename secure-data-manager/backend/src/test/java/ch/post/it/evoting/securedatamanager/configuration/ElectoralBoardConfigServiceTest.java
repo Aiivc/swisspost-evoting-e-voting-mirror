@@ -61,7 +61,7 @@ class ElectoralBoardConfigServiceTest {
 	private static JsonObject electoralBoardReadyJson;
 	private static JsonObject electoralBoardLockedJson;
 	private static ElectoralBoardConfigService electoralBoardConfigService;
-	final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
+	final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 
 	@BeforeAll
 	static void setUp() throws IOException, URISyntaxException {

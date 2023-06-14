@@ -121,7 +121,7 @@ class MixOfflineTest {
 				invalidNodeIdsPayloads.get(nodeId - 1)));
 
 		final ThrowingCallable mixOffline = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
-				List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray()));
+				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
 
 		assertThatThrownBy(mixOffline)
 				.isInstanceOf(IllegalStateException.class)
@@ -136,7 +136,7 @@ class MixOfflineTest {
 				invalidVotingClientProofsPayloads.get(nodeId - 1)));
 
 		final ThrowingCallable failedVerifyVotingClientProofs = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
-				List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray()));
+				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
 
 		assertThatThrownBy(failedVerifyVotingClientProofs)
 				.isInstanceOf(IllegalStateException.class)
@@ -151,7 +151,7 @@ class MixOfflineTest {
 		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(false);
 
 		final ThrowingCallable failedVerifyMixDecOffline = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
-				List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray()));
+				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
 
 		assertThatThrownBy(failedVerifyMixDecOffline)
 				.isInstanceOf(IllegalStateException.class)
@@ -167,7 +167,7 @@ class MixOfflineTest {
 		when(ballotBoxService.isDecrypted(ballotBoxId)).thenReturn(true);
 
 		final ThrowingCallable failedVerifyMixDecOffline = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
-				List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray()));
+				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
 
 		assertThatThrownBy(failedVerifyMixDecOffline)
 				.isInstanceOf(IllegalArgumentException.class)
@@ -179,10 +179,12 @@ class MixOfflineTest {
 	@Test
 	@DisplayName("happy path does not throw.")
 	void happyPathDoesNotThrow() throws CheckedIllegalStateException {
-		final List<char[]> passwords = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
+		final List<char[]> passwords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 		mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, passwords);
 
-		passwords.forEach(pw -> assertArrayEquals(new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' }, pw));
+		passwords.forEach(pw -> assertArrayEquals(
+				new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' },
+				pw));
 		verify(tallyComponentShufflePayloadFileRepository, times(1)).savePayload(any(), any(), any(), any());
 		verify(tallyComponentVotesService, times(1)).save(any());
 	}
@@ -200,7 +202,7 @@ class MixOfflineTest {
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
-		ballotBoxId = verificationCardSetContexts.get(2).ballotBoxId();
+		ballotBoxId = verificationCardSetContexts.get(1).ballotBoxId();
 
 		final URL setupComponentPublicKeysPayloadUrl = MixOfflineFacadeTest.class.getResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");

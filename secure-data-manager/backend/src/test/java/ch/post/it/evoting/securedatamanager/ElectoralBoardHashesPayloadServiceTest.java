@@ -69,8 +69,8 @@ class ElectoralBoardHashesPayloadServiceTest {
 	}
 
 	private static ElectoralBoardHashesPayload validElectoralBoardHashesPayload() {
-		final List<byte[]> electoralBoardHashes = List.of("Password_EB1_2".getBytes(StandardCharsets.UTF_8),
-				"Password_EB2_2".getBytes(StandardCharsets.UTF_8));
+		final List<byte[]> electoralBoardHashes = List.of("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8),
+				"Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8));
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload =
 				new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
 

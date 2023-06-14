@@ -4,6 +4,7 @@
 
 const {FailedValidationError} = require("./failed_validation_error");
 const {checkNotNull, checkArgument} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
+const {CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY} = require("../voter-authentication/constants");
 
 module.exports = (function () {
   'use strict';
@@ -102,6 +103,7 @@ module.exports = (function () {
    */
   function validateBallotCastingKey(ballotCastingKey) {
     checkNotNull(ballotCastingKey);
+    checkArgument(ballotCastingKey.length === CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY, "The ballot casting key must have the correct size")
     checkArgument(ballotCastingKey.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
     checkArgument(ballotCastingKey.match("^0+$") == null, "The ballot casting key must contain one non-zero element");
   }

@@ -24,14 +24,13 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
-import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.ElectoralBoardTallyService;
 
 @ExtendWith(MockitoExtension.class)
 class ElectoralBoardTallyServiceTest {
 
 	private static final String ELECTION_EVENT_ID = "0b149cfdaad04b04b990c3b1d4ca7639";
-	private static final char[] ELECTORAL_BOARD_1_PASSWORD = "Password_EB1_2".toCharArray();
-	private static final char[] ELECTORAL_BOARD_2_PASSWORD = "Password_EB2_2".toCharArray();
+	private static final char[] ELECTORAL_BOARD_1_PASSWORD = "Password_ElectoralBoard1_2".toCharArray();
+	private static final char[] ELECTORAL_BOARD_2_PASSWORD = "Password_ElectoralBoard2_2".toCharArray();
 	private static final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of(ELECTORAL_BOARD_1_PASSWORD, ELECTORAL_BOARD_2_PASSWORD);
 	private static final List<String> ELECTORAL_BOARD_HASHES = List.of(
 			"Q+Lo83LsPZejxGFv4rDvOBLe72gvMcJw6yT7/HkG8PU0ZWZXWWRzYzZUS1gvZndRODlrdWckRGczd1g1ZEUzZ2Q1UGY3cXV0VlNockpCMHdjeTQxM0RJL3J2OG4zWUJHTQ==",

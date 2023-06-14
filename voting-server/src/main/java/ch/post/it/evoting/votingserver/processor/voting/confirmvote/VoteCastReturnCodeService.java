@@ -3,11 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
+import static ch.post.it.evoting.votingserver.common.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
+import java.util.Comparator;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -28,16 +30,13 @@ import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
-import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardState;
-import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
-import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
-import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 /**
  * Generate the short Vote Cast Return Code based on the confirmation message - in interaction with the control components.
@@ -52,9 +51,7 @@ public class VoteCastReturnCodeService {
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final IdentifierValidationService identifierValidationService;
 	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
-	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
 	public VoteCastReturnCodeService(
 			final OrchestratorFacade orchestratorFacade,
@@ -62,39 +59,29 @@ public class VoteCastReturnCodeService {
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final IdentifierValidationService identifierValidationService,
-			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
-			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
+			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier) {
+		this.orchestratorFacade = orchestratorFacade;
 		this.extractVCCAlgorithm = extractVCCAlgorithm;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.orchestratorFacade = orchestratorFacade;
-		this.identifierValidationService = identifierValidationService;
 		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
-		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
 	/**
 	 * Calculates in interaction with the control components the short Vote Cast Return Code based on the confirmation message received by the voting
 	 * client.
 	 *
-	 * @param contextIds              the context ids.
-	 * @param confirmationKey         the confirmation key.
-	 * @param authenticationChallenge the {@link AuthenticationChallenge} containing the credential id and derived authentication challenge.
+	 * @param contextIds      the context ids.
+	 * @param confirmationKey the confirmation key.
 	 * @return The short Vote Cast Return Code.
 	 * @throws NullPointerException if any parameter is null.
 	 */
 	@SuppressWarnings("java:S117")
-	public String retrieveShortVoteCastCode(final ContextIds contextIds, final GqElement confirmationKey,
-			final AuthenticationChallenge authenticationChallenge) {
-
+	public String retrieveShortVoteCastCode(final ContextIds contextIds, final GqElement confirmationKey) {
 		checkNotNull(contextIds);
 		checkNotNull(confirmationKey);
-		checkNotNull(authenticationChallenge);
 
-		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
-		identifierValidationService.validateContextIds(contextIds, credentialId);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -103,22 +90,29 @@ public class VoteCastReturnCodeService {
 		checkArgument(encryptionGroup.equals(confirmationKey.getGroup()),
 				"The encryption group does not match the confirmation key's group. [contextIds: %s]", contextIds);
 
-		// Verify authentication challenge.
-		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, authenticationChallenge);
-
 		LOGGER.debug("Generating the short Vote Cast Return Code... [contextIds: {}]", contextIds);
 
 		// Create VotingServerConfirmPayload to send.
 		final VotingServerConfirmPayload votingServerConfirmPayload = createVotingServerConfirmPayload(contextIds, confirmationKey);
 
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
-		final List<LongVoteCastReturnCodesShare> longVoteCastReturnCodesShares = collectLongVoteCastReturnCodeShares(contextIds,
+		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads = collectLongVoteCastReturnCodeShares(contextIds,
 				votingServerConfirmPayload);
 
-		// Retrieve short codes by combining CCR shares and looking up the Return Codes Mapping Table.
+		if (!controlComponentlVCCSharePayloads.stream().allMatch(ControlComponentlVCCSharePayload::isVerified)) {
+			final int confirmationAttempt = verificationCardService.incrementConfirmationAttempts(verificationCardId);
+			final int remainingAttempts = MAX_CONFIRMATION_ATTEMPTS - confirmationAttempt;
+
+			throw new ConfirmationKeyInvalidException(
+					String.format("The ControlComponentlVCCSharePayload are not all verified. [contextIds: %s]", contextIds), remainingAttempts);
+		}
+
 		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(votingServerConfirmPayload.getEncryptionGroup(), electionEventId);
 
-		final GroupVector<GqElement, GqGroup> lVCCShares = longVoteCastReturnCodesShares.stream()
+		// Retrieve short codes by combining CCR shares and looking up the CMTable.
+		final GroupVector<GqElement, GqGroup> lVCCShares = controlComponentlVCCSharePayloads.stream()
+				.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodesShare)
+				.map(o -> o.orElseThrow(() -> new IllegalStateException("We should not reach this state.")))
 				.map(LongVoteCastReturnCodesShare::longVoteCastReturnCodeShare)
 				.collect(GroupVector.toGroupVector());
 		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
@@ -167,7 +161,7 @@ public class VoteCastReturnCodeService {
 		}
 	}
 
-	private List<LongVoteCastReturnCodesShare> collectLongVoteCastReturnCodeShares(final ContextIds contextIds,
+	private List<ControlComponentlVCCSharePayload> collectLongVoteCastReturnCodeShares(final ContextIds contextIds,
 			final VotingServerConfirmPayload votingServerConfirmPayload) {
 
 		final String electionEventId = contextIds.electionEventId();
@@ -184,10 +178,8 @@ public class VoteCastReturnCodeService {
 		LOGGER.info("Successfully verified the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
 		return longReturnCodesSharePayloads.stream()
-				.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodesShare)
-				.map(o -> o.orElseThrow(() -> new IllegalStateException("We should not reach this state.")))
+				.sorted(Comparator.comparingInt(ControlComponentlVCCSharePayload::getNodeId))
 				.toList();
-
 	}
 
 	private void verifyPayloadSignatures(final ContextIds contextIds,

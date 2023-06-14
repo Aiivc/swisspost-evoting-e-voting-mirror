@@ -3,46 +3,55 @@
  */
 import { ErrorStatus } from './error-status';
 
-type OvApiNumberOfAttemptsError = {
-  numberOfRemainingAttempts: number;
-};
+type ErrorWithHttpStatus = {
+  status: number;
+}
 
-type OvApiShortValidationError = {
+type ErrorWithErrorStatus = {
   errorStatus: string;
 }
 
-type OvApiValidationError = {
+type ErrorWithNumberOfAttempts = {
+  numberOfRemainingAttempts: number;
+};
+
+type ValidationError = {
   validationError: { validationErrorType: string; errorArgs?: string[] };
-  httpStatus: number;
 };
 
 export class BackendError extends Error {
+  httpStatus?: number;
   errorStatus: string = ErrorStatus.Default;
   numberOfRemainingAttempts?: number;
 
   constructor(error?: unknown) {
-    super(`Backend Error: ${error}`);
+    super(`Backend Error: ${JSON.stringify(error)}`);
 
     if (typeof error === 'number') {
       this.parseNumberError(error);
     }
 
     if (error && typeof error === 'object') {
-      if ('numberOfRemainingAttempts' in error) {
-        this.numberOfRemainingAttempts = (error as OvApiNumberOfAttemptsError).numberOfRemainingAttempts;
+      if ('status' in error) {
+        this.httpStatus = (error as ErrorWithHttpStatus).status;
       }
 
       if ('errorStatus' in error) {
-        this.errorStatus = (error as OvApiShortValidationError).errorStatus;
+        this.errorStatus = (error as ErrorWithErrorStatus).errorStatus;
+      }
+
+      if ('numberOfRemainingAttempts' in error) {
+        this.numberOfRemainingAttempts = (error as ErrorWithNumberOfAttempts).numberOfRemainingAttempts;
       }
 
       if ('validationError' in error) {
-        this.parseValidationError(error as OvApiValidationError);
+        this.parseValidationError(error as ValidationError);
       }
     }
   }
 
   private parseNumberError(error: number): void {
+    this.httpStatus = error;
     switch (error) {
       case 0:
         this.errorStatus = ErrorStatus.ConnectionError;
@@ -58,7 +67,7 @@ export class BackendError extends Error {
     }
   }
 
-  private parseValidationError(error: OvApiValidationError): void {
+  private parseValidationError(error: ValidationError): void {
     const { validationErrorType, errorArgs } = error.validationError;
 
     this.errorStatus = validationErrorType;

@@ -20,21 +20,31 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.votingserver.common.Constants;
+import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 /**
  * Web service for retrieving the short Choice Return Codes (in collaboration with the control components).
  */
 @RestController
 @RequestMapping("api/v1/processor/voting/sendvote")
-public class ChoiceReturnCodesController {
+public class SendVoteController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesController.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(SendVoteController.class);
 
 	private final ChoiceReturnCodesService choiceReturnCodesService;
+	private final IdentifierValidationService identifierValidationService;
+	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
-	public ChoiceReturnCodesController(final ChoiceReturnCodesService choiceReturnCodesService) {
+	public SendVoteController(
+			final ChoiceReturnCodesService choiceReturnCodesService,
+			final IdentifierValidationService identifierValidationService,
+			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
 		this.choiceReturnCodesService = choiceReturnCodesService;
+		this.identifierValidationService = identifierValidationService;
+		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
 	/**
@@ -67,6 +77,9 @@ public class ChoiceReturnCodesController {
 		checkNotNull(sendVotePayload);
 
 		final ContextIds contextIds = sendVotePayload.contextIds();
+		LOGGER.info("Received request to retrieve short Choice Return Codes. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
+
+		// Cross validate ids.
 		checkArgument(electionEventId.equals(contextIds.electionEventId()),
 				"The request election event id does not match the payload election event id.");
 		checkArgument(verificationCardSetId.equals(contextIds.verificationCardSetId()),
@@ -78,11 +91,17 @@ public class ChoiceReturnCodesController {
 		final String payloadCredentialId = authenticationChallenge.derivedVoterIdentifier();
 		checkArgument(credentialId.equals(payloadCredentialId), "The request credential id does not match the payload credential id.");
 
-		LOGGER.info("Received request to retrieve short Choice Return Codes. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
+		// Validate contexts ids coherence.
+		identifierValidationService.validateContextIds(contextIds, credentialId);
+		LOGGER.debug("Validated context ids. [contextIds: {}, credentialId: {}", contextIds, credentialId);
 
+		// Verify authentication challenge.
+		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, authenticationChallenge);
+
+		// Retrieve Choice Return Codes.
 		final EncryptedVerifiableVote encryptedVerifiableVote = sendVotePayload.encryptedVerifiableVote();
-		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, encryptedVerifiableVote,
-				authenticationChallenge);
+		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId,
+				encryptedVerifiableVote);
 
 		return new SendVoteResponsePayload(shortChoiceReturnCodes);
 	}

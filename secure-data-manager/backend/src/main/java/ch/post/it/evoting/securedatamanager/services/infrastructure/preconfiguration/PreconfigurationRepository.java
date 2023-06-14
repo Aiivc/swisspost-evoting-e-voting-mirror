@@ -12,8 +12,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -66,7 +64,6 @@ public class PreconfigurationRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreconfigurationRepository.class);
 
 	private static final String EMPTY_SIGNATURE = "";
-	private static final String INPUT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssXXX";
 	private static final String ERROR_SAVING_DUPLICATED = "Error saving entity: {0}. It is duplicated.";
 
 	private final ElectionEventRepository electionEventRepository;
@@ -309,27 +306,16 @@ public class PreconfigurationRepository {
 		jsonBuilderResult.add(JsonConstants.BALLOTS, jsonArraySaved);
 	}
 
-	// convert date to iso instance format
-	private String convertDate(final String dateInString) {
-		final DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern(INPUT_DATE_FORMAT);
-		final ZonedDateTime ldt = ZonedDateTime.parse(dateInString, inputFormatter.withZone(ZoneOffset.UTC));
-		return ldt.toInstant().toString();
-	}
-
 	// Save from a set of entities taking into account status
 	private <E extends Enum<E>> JsonArrayBuilder saveFromTree(final JsonNode path, final EntityRepository repository, final Class<E> enumClazz) {
 		final JsonArrayBuilder jsonArraySaved = Json.createArrayBuilder();
 		for (final JsonNode node : path) {
 			try {
-				// update dates to correct format in iso instant
-				updateDatesToIsoFormat(node);
-
-				// add status attribute to the object with the current status as
-				// value
+				// add status attribute to the object with the current status as value
 				final String json = node.toString();
 				final JsonObject object = JsonUtils.getJsonObject(json);
 				final JsonObject jsonObjectWithStatus = JsonUtils.jsonObjectToBuilder(object)
-						.add(JsonConstants.DETAILS, LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.uuuu HH:mm:ss")))
+						.add(JsonConstants.DETAILS, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")))
 						.add(JsonConstants.SYNCHRONIZED, Boolean.TRUE.toString()).build();
 				final Optional<String> optionalId = saveOrUpdate(jsonObjectWithStatus, repository, enumClazz);
 				optionalId.ifPresent(jsonArraySaved::add);
@@ -378,33 +364,6 @@ public class PreconfigurationRepository {
 			}
 		}
 		return resultId;
-	}
-
-	private void updateDatesToIsoFormat(final JsonNode node) {
-		// convert dates to expected format
-		if (node.has(JsonConstants.DATE_FROM)) {
-			LOGGER.debug("Converting date for 'date from'");
-
-			final String originalDate = node.path(JsonConstants.DATE_FROM).textValue();
-			LOGGER.debug("Original value: {}", originalDate);
-
-			final String convertedDate = convertDate(originalDate);
-			LOGGER.debug("Converted to: {}", convertedDate);
-
-			((ObjectNode) node).put(JsonConstants.DATE_FROM, convertedDate);
-		}
-
-		if (node.has(JsonConstants.DATE_TO)) {
-			LOGGER.debug("Converting date for 'date to'");
-
-			final String originalDate = node.path(JsonConstants.DATE_TO).textValue();
-			LOGGER.debug("Original value: {}", originalDate);
-
-			final String convertedDate = convertDate(originalDate);
-			LOGGER.debug("Converted to: {}", convertedDate);
-
-			((ObjectNode) node).put(JsonConstants.DATE_TO, convertedDate);
-		}
 	}
 
 	private void updateBallots(final List<JsonString> ids) {

@@ -84,15 +84,14 @@ public class BallotDataService {
 	}
 
 	@Transactional
-	public String findBallotTextByElectionEventIdAndBallotId(final String electionEventId, final String ballotId) {
+	public String findBallotTextsByElectionEventIdAndBallotId(final String electionEventId, final String ballotId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 
 		return findBallotDataEntity(electionEventId, ballotId).getBallotTextsJson();
 	}
 
-	@Transactional
-	public BallotDataEntity findBallotDataEntity(final String electionEventId, final String ballotId) {
+	private BallotDataEntity findBallotDataEntity(final String electionEventId, final String ballotId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 

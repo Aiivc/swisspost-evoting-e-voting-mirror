@@ -22,6 +22,7 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -48,6 +49,7 @@ public class MixDecryptOnlineProducer {
 		this.commandFacade = commandFacade;
 	}
 
+	@Transactional
 	public void initialSend(final String electionEventId, final String ballotBoxId) {
 		final String correlationId = UUID.randomUUID().toString();
 		final int initialNodeId = 1;
@@ -58,6 +60,7 @@ public class MixDecryptOnlineProducer {
 		send(electionEventId, ballotBoxId, correlationId, initialNodeId, Collections.emptyList());
 	}
 
+	@Transactional
 	public void send(final String electionEventId, final String ballotBoxId, final String correlationId, final int nodeId,
 			final List<ControlComponentShufflePayload> shufflePayloads) {
 

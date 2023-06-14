@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 @JsonDeserialize(builder = SetupComponentCMTablePayload.Builder.class)
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "chunkId", "returnCodesMappingTable", "signature" })
-public class SetupComponentCMTablePayload implements SignedPayload {
+public final class SetupComponentCMTablePayload implements SignedPayload {
 
 	private static final int BASE64_ENCODED_HASH_OUTPUT_LENGTH = 44;
 	private static final int ENCODED_CHOICE_RETURN_CODE_SIZE = 44;

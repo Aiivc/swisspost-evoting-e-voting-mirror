@@ -44,8 +44,10 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
+import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
@@ -220,7 +222,14 @@ public class SecureDataManagerConfig {
 
 		final Alias sdmConfig = Alias.SDM_CONFIG;
 		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "PKCS12", repository.getConfigKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig);
+				keystore -> {
+					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, sdmConfig);
+					if (!result.isVerified()) {
+						LOGGER.error("Keystore validation failed. [alias: {}]", sdmConfig.get());
+						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
+					}
+					return result.isVerified();
+				}, sdmConfig);
 	}
 
 	@Bean(name = "keystoreServiceSdmTally")
@@ -230,7 +239,14 @@ public class SecureDataManagerConfig {
 
 		final Alias sdmTally = Alias.SDM_TALLY;
 		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally);
+				keystore -> {
+					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, sdmTally);
+					if (!result.isVerified()) {
+						LOGGER.error("Keystore validation failed. [alias: {}]", sdmTally.get());
+						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
+					}
+					return result.isVerified();
+				}, sdmTally);
 	}
 
 	@Bean

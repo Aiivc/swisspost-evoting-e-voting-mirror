@@ -7,7 +7,10 @@
     class="alert alert-danger"
     role="alert"
 >
-  <p *swpParagraphs="getErrorMessageKey(error); paragraphKey as errorParagraph">
-    {{ errorParagraph | translate: { retries: error.numberOfRemainingAttempts } | replacePlaceholders }}
-  </p>
+    <p *swpParagraphs="getErrorMessageKey(error); paragraphKey as errorParagraph">
+        {{ errorParagraph | translate: {
+        retries: error.numberOfRemainingAttempts,
+        httpStatus: error.httpStatus || ('backenderror.unknownhttpstatus' | translate)
+    } | replacePlaceholders }}
+    </p>
 </div>

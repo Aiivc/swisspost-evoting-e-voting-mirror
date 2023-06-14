@@ -9,6 +9,7 @@ export enum ErrorStatus {
   ExtendedFactorInvalid = 'EXTENDED_FACTOR_INVALID',
   AuthenticationAttemptsExceeded = 'AUTHENTICATION_ATTEMPTS_EXCEEDED',
   VotingCardBlocked = 'VOTING_CARD_BLOCKED',
+  ConfirmationKeyIncorrect = 'CONFIRMATION_KEY_INCORRECT',
   ConfirmationKeyInvalid = 'CONFIRMATION_KEY_INVALID',
   ConfirmationAttemptsExceeded = 'CONFIRMATION_ATTEMPTS_EXCEEDED',
   VoteInvalid = 'VOTE_INVALID',

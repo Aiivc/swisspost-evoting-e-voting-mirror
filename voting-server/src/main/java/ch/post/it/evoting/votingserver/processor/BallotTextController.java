@@ -46,7 +46,7 @@ public class BallotTextController {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 
-		final String ballotTexts = ballotDataService.findBallotTextByElectionEventIdAndBallotId(electionEventId, ballotId);
+		final String ballotTexts = ballotDataService.findBallotTextsByElectionEventIdAndBallotId(electionEventId, ballotId);
 		LOGGER.info("Ballot text found. [electionEventId: {}, ballotId: {}].", electionEventId, ballotId);
 
 		return ballotTexts;

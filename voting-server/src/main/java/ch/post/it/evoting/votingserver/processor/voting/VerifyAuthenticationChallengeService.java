@@ -13,11 +13,9 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
-import ch.post.it.evoting.votingserver.processor.VerificationCardEntity;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardSetEntity;
 import ch.post.it.evoting.votingserver.processor.VerificationCardState;
@@ -55,7 +53,6 @@ public class VerifyAuthenticationChallengeService {
 	 * @throws VerifyAuthenticationChallengeException if the verification of the authentication challenge is unsuccessful for the given
 	 *                                                {@code authenticationChallenge}.
 	 */
-	@Transactional
 	public void verifyAuthenticationChallenge(final String electionEventId, final AuthenticationStep authenticationStep,
 			final AuthenticationChallenge authenticationChallenge) {
 
@@ -66,11 +63,10 @@ public class VerifyAuthenticationChallengeService {
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
 
 		// Check that verification card is not blocked or in an incoherent state with respect to the current authenticationStep.
-		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntityByCredentialId(credentialId);
-		validateVerificationCardState(authenticationStep, verificationCardEntity);
+		validateVerificationCardState(authenticationStep, credentialId);
 
 		// Check that the ballot box is still opened.
-		validateBallotBoxTime(authenticationStep, verificationCardEntity);
+		validateBallotBoxTime(authenticationStep, credentialId);
 
 		// Retrieve base authentication challenge.
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
@@ -97,10 +93,8 @@ public class VerifyAuthenticationChallengeService {
 		LOGGER.info("Successfully verified authentication challenge. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 	}
 
-	private static void validateVerificationCardState(final AuthenticationStep authenticationStep,
-			final VerificationCardEntity verificationCardEntity) {
-
-		final VerificationCardState verificationCardState = verificationCardEntity.getVerificationCardStateEntity().getState();
+	private void validateVerificationCardState(final AuthenticationStep authenticationStep, final String credentialId) {
+		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
 
 		// If the verification card is in an inactive state, return blocked.
 		if (verificationCardState.isInactive()) {
@@ -127,8 +121,8 @@ public class VerifyAuthenticationChallengeService {
 		}
 	}
 
-	private static void validateBallotBoxTime(final AuthenticationStep authenticationStep, final VerificationCardEntity verificationCardEntity) {
-		final VerificationCardSetEntity verificationCardSetEntity = verificationCardEntity.getVerificationCardSetEntity();
+	private void validateBallotBoxTime(final AuthenticationStep authenticationStep, final String credentialId) {
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardService.getVerificationCardSetEntity(credentialId);
 
 		final LocalDateTime now = LocalDateTime.now();
 		final LocalDateTime ballotBoxStartTime = verificationCardSetEntity.getBallotBoxStartTime();

@@ -16,11 +16,11 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
-import ch.post.it.evoting.votingserver.processor.voting.authenticatevoter.AuthenticationController;
-import ch.post.it.evoting.votingserver.processor.voting.confirmvote.VoteCastReturnCodeController;
-import ch.post.it.evoting.votingserver.processor.voting.sendvote.ChoiceReturnCodesController;
+import ch.post.it.evoting.votingserver.processor.voting.authenticatevoter.AuthenticateVoterController;
+import ch.post.it.evoting.votingserver.processor.voting.confirmvote.ConfirmVoteController;
+import ch.post.it.evoting.votingserver.processor.voting.sendvote.SendVoteController;
 
-@RestControllerAdvice(assignableTypes = { AuthenticationController.class, ChoiceReturnCodesController.class, VoteCastReturnCodeController.class })
+@RestControllerAdvice(assignableTypes = { AuthenticateVoterController.class, SendVoteController.class, ConfirmVoteController.class })
 public class VotingControllerAdvice {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingControllerAdvice.class);

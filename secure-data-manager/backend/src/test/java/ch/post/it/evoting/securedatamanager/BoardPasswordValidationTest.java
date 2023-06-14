@@ -24,7 +24,7 @@ class BoardPasswordValidationTest {
 	@Test
 	@DisplayName("a password with small size throws an IllegalArgumentException.")
 	void smallSizePasswordThrowsIllegalArgumentException() {
-		final char[] smallSizePW = "PW1_small".toCharArray();
+		final char[] smallSizePW = "Password1_small".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> BoardPasswordValidation.validate(smallSizePW));
 		assertTrue(Throwables.getRootCause(exception).getMessage().contains("The password must be at least of size "));
@@ -60,7 +60,7 @@ class BoardPasswordValidationTest {
 	@Test
 	@DisplayName("a password with no digits throws an IllegalArgumentException.")
 	void noDigitPasswordThrowsIllegalArgumentException() {
-		final char[] noDigitPW = "Password_EB_NoDigit".toCharArray();
+		final char[] noDigitPW = "Password_ElectoralBoard_NoDigit".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> BoardPasswordValidation.validate(noDigitPW));
 		assertEquals("The password must contain at least one digit.", Throwables.getRootCause(exception).getMessage());

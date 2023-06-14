@@ -27,23 +27,23 @@ public class RemoteService<T> {
 	private String networkErrorMessage;
 	private boolean enableUnsuccessfulError = true;
 
-	private RemoteService(Call<T> networkCall) {
+	private RemoteService(final Call<T> networkCall) {
 		checkNotNull(networkCall);
 		this.networkCall = networkCall;
 	}
 
-	public static <T> RemoteService<T> call(Call<T> networkCall) {
+	public static <T> RemoteService<T> call(final Call<T> networkCall) {
 		checkNotNull(networkCall);
 		return new RemoteService<>(networkCall);
 	}
 
-	public RemoteService<T> networkErrorMessage(String errorMessageTemplate, Object... errorMessageArgs) {
+	public RemoteService<T> networkErrorMessage(final String errorMessageTemplate, final Object... errorMessageArgs) {
 		checkNotNull(errorMessageTemplate);
 		this.networkErrorMessage = String.format(errorMessageTemplate, errorMessageArgs);
 		return this;
 	}
 
-	public RemoteService<T> unsuccessfulResponseErrorMessage(String unsuccessfulMessageTemplate, Object... unsuccessfulMessageArgs) {
+	public RemoteService<T> unsuccessfulResponseErrorMessage(final String unsuccessfulMessageTemplate, final Object... unsuccessfulMessageArgs) {
 		checkNotNull(unsuccessfulMessageTemplate);
 		checkArgument(this.enableUnsuccessfulError, "Cannot set an unsuccessful error message when it is disabled.");
 		this.unsuccessfulErrorMessage = String.format(unsuccessfulMessageTemplate, unsuccessfulMessageArgs);
@@ -67,7 +67,7 @@ public class RemoteService<T> {
 		final Response<T> response;
 		try {
 			response = networkCall.execute();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(networkErrorMessage, e);
 		}
 		if (enableUnsuccessfulError && !response.isSuccessful()) {

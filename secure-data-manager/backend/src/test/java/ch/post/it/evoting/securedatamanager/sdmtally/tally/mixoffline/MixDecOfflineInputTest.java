@@ -17,7 +17,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.MixDecOfflineInput;
 
 class MixDecOfflineInputTest {
 
@@ -33,7 +32,7 @@ class MixDecOfflineInputTest {
 		final int numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
-		electoralBoardMembersPasswords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
+		electoralBoardMembersPasswords = Stream.of("Password_ElectoralBoard1_2".toCharArray(), "Password_ElectoralBoard2_2".toCharArray())
 				.toList();
 	}
 
@@ -45,7 +44,8 @@ class MixDecOfflineInputTest {
 
 	@Test
 	void constructWithInvalidPasswordsThrows() {
-		final List<char[]> invalidElectoralBoardMembersPasswords = Stream.of("invalid".toCharArray(), "Password_EB2_2".toCharArray()).toList();
+		final List<char[]> invalidElectoralBoardMembersPasswords = Stream.of("invalid".toCharArray(), "Password_ElectoralBoard2_2".toCharArray())
+				.toList();
 		assertThrows(IllegalArgumentException.class, () -> new MixDecOfflineInput(partiallyDecryptedVotes, invalidElectoralBoardMembersPasswords));
 	}
 }

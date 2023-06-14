@@ -11,7 +11,7 @@ const {VotingServerResponseError} = require("../../services/voting-server-respon
 const createConfirmMessageAlgorithm = require("./create-confirm-message-algorithm");
 const getAuthenticationChallengeAlgorithm = require("../authenticate-voter/get-authentication-challenge-algorithm");
 const {serializeGroupElement, serializeGqGroup} = require("../../services/primitives-serializer");
-const {CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY, CONFIRMATION_KEY_INVALID_ERROR_CODE} = require("../../voter-authentication/constants");
+const {CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY, CONFIRMATION_KEY_INCORRECT_ERROR_CODE} = require("../../voter-authentication/constants");
 
 module.exports = (function () {
   'use strict';
@@ -70,7 +70,7 @@ module.exports = (function () {
     try {
       validateBallotCastingKey(ballotCastingKey);
     } catch (_error) {
-      throw new VoterPortalInputError(CONFIRMATION_KEY_INVALID_ERROR_CODE);
+      throw new VoterPortalInputError(CONFIRMATION_KEY_INCORRECT_ERROR_CODE);
     }
   }
 

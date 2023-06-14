@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "verificationCardKeystores", "signature" })
-public class SetupComponentVerificationCardKeystoresPayload implements SignedPayload {
+public final class SetupComponentVerificationCardKeystoresPayload implements SignedPayload {
 	@JsonProperty
 	private final String electionEventId;
 	@JsonProperty

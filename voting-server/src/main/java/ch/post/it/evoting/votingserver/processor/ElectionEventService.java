@@ -33,6 +33,7 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if any input parameter is null.
 	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
 	 */
+	@Transactional
 	public ElectionEventEntity save(final String electionEventId, final GqGroup encryptionGroup) {
 		validateUUID(electionEventId);
 		checkNotNull(encryptionGroup);

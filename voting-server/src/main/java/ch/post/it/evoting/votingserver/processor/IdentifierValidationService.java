@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.votingserver.processor.voting.CredentialIdNotFoundException;
@@ -28,7 +27,6 @@ public class IdentifierValidationService {
 	 * @param electionEventId the election event id.
 	 * @param credentialId    the credential id.
 	 */
-	@Transactional
 	public void validateCredentialId(final String electionEventId, final String credentialId) {
 		validateUUID(electionEventId);
 		validateUUID(credentialId);
@@ -55,7 +53,6 @@ public class IdentifierValidationService {
 	 * @param contextIds   the context ids to be validated. Must be non-null.
 	 * @param credentialId the credential id to validate against the verification card. Must be a valid uuid.
 	 */
-	@Transactional
 	public void validateContextIds(final ContextIds contextIds, final String credentialId) {
 		checkNotNull(contextIds);
 		validateUUID(credentialId);

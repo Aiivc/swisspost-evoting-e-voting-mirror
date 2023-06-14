@@ -32,20 +32,19 @@ public class MixDecryptOnlineConsumer {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineConsumer.class);
 
 	private final ObjectMapper objectMapper;
-	private final CommandFacade commandFacade;
-
-	private final MixDecryptOnlineProducer producer;
 	private final MixnetPayloadService mixnetPayloadService;
+	private final MixDecryptOnlineProducer mixDecryptOnlineProducer;
+	private final TransactionalCommandRepositorySave transactionalCommandRepositorySave;
 
-	public MixDecryptOnlineConsumer(final ObjectMapper objectMapper,
-			final CommandFacade commandFacade,
-			final MixDecryptOnlineProducer producer,
-			final MixnetPayloadService mixnetPayloadService) {
+	public MixDecryptOnlineConsumer(
+			final ObjectMapper objectMapper,
+			final MixnetPayloadService mixnetPayloadService,
+			final MixDecryptOnlineProducer mixDecryptOnlineProducer,
+			final TransactionalCommandRepositorySave transactionalCommandRepositorySave) {
 		this.objectMapper = objectMapper;
-		this.commandFacade = commandFacade;
-
-		this.producer = producer;
 		this.mixnetPayloadService = mixnetPayloadService;
+		this.mixDecryptOnlineProducer = mixDecryptOnlineProducer;
+		this.transactionalCommandRepositorySave = transactionalCommandRepositorySave;
 	}
 
 	@RabbitListener(queues = "#{queueNameResolver.get(\"MIX_DEC_ONLINE_RESPONSE_PATTERN\")}")
@@ -66,7 +65,7 @@ public class MixDecryptOnlineConsumer {
 			LOGGER.info("Received mix online response [nodeId:{}, electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nodeId, electionEventId,
 					ballotBoxId, correlationId);
 
-			new TransactionalCommandRepositorySave().save(correlationId, contextId, context, nodeId, payload, byteContent);
+			transactionalCommandRepositorySave.save(correlationId, contextId, context, nodeId, payload, byteContent);
 
 			if (nodeId < NODE_IDS.size()) {
 				sendNextRequest(correlationId, electionEventId, ballotBoxId, nodeId);
@@ -80,14 +79,24 @@ public class MixDecryptOnlineConsumer {
 	private void sendNextRequest(final String correlationId, final String electionEventId, final String ballotBoxId, final int nodeId) {
 		final int nextNodeId = nodeId + 1;
 		final List<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloadsOrderByNodeId(
-				electionEventId,
-				ballotBoxId);
-		producer.send(electionEventId, ballotBoxId, correlationId, nextNodeId, shufflePayloads);
-		LOGGER.info("Sent next request to node {} [electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nextNodeId, electionEventId,
-				ballotBoxId, correlationId);
+				electionEventId, ballotBoxId);
+		mixDecryptOnlineProducer.send(electionEventId, ballotBoxId, correlationId, nextNodeId, shufflePayloads);
+		LOGGER.info("Sent next request to node {} [electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nextNodeId, electionEventId, ballotBoxId,
+				correlationId);
 	}
 
-	private class TransactionalCommandRepositorySave {
+	@Service
+	static class TransactionalCommandRepositorySave {
+
+		private final CommandFacade commandFacade;
+		private final MixnetPayloadService mixnetPayloadService;
+
+		public TransactionalCommandRepositorySave(
+				final CommandFacade commandFacade,
+				final MixnetPayloadService mixnetPayloadService) {
+			this.commandFacade = commandFacade;
+			this.mixnetPayloadService = mixnetPayloadService;
+		}
 
 		@Transactional(propagation = Propagation.REQUIRES_NEW)
 		public void save(final String correlationId, final String contextId, final Context context, final int nodeId,
@@ -101,5 +110,7 @@ public class MixDecryptOnlineConsumer {
 			final ControlComponentShufflePayload mixnetShufflePayload = payload.controlComponentShufflePayload();
 			mixnetPayloadService.saveShufflePayload(mixnetShufflePayload);
 		}
+
 	}
+
 }

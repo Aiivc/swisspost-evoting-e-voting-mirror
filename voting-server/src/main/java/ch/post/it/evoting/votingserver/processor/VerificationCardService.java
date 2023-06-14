@@ -26,17 +26,15 @@ public class VerificationCardService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
 	private final VerificationCardRepository verificationCardRepository;
 	private final VerificationCardStateService verificationCardStateService;
-	private final VerificationCardStateRepository verificationCardStateRepository;
 	private final int votingCardLimitNumber;
 
-	public VerificationCardService(final VerificationCardRepository verificationCardRepository,
+	public VerificationCardService(
+			final VerificationCardRepository verificationCardRepository,
 			final VerificationCardStateService verificationCardStateService,
-			final VerificationCardStateRepository verificationCardStateRepository,
 			@Value("${voting-card.limit.number}")
 			final int votingCardLimitNumber) {
 		this.verificationCardRepository = verificationCardRepository;
 		this.verificationCardStateService = verificationCardStateService;
-		this.verificationCardStateRepository = verificationCardStateRepository;
 		this.votingCardLimitNumber = votingCardLimitNumber;
 	}
 
@@ -78,32 +76,28 @@ public class VerificationCardService {
 	public List<String> getShortChoiceReturnCodes(final String credentialId) {
 		validateUUID(credentialId);
 
-		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getShortChoiceReturnCodes();
+		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getShortChoiceReturnCodes();
 	}
 
 	@Transactional
 	public String getShortVoteCastReturnCode(final String credentialId) {
 		validateUUID(credentialId);
 
-		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getShortVoteCastReturnCode();
+		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getShortVoteCastReturnCode();
 	}
 
 	@Transactional
 	public VerificationCardState getVerificationCardState(final String credentialId) {
 		validateUUID(credentialId);
 
-		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getState();
+		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getState();
 	}
 
 	@Transactional
 	public int getAuthenticationAttempts(final String credentialId) {
 		validateUUID(credentialId);
 
-		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getAuthenticationAttempts();
+		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getAuthenticationAttempts();
 	}
 
 	@Transactional
@@ -131,16 +125,14 @@ public class VerificationCardService {
 	public long getLastTimeStep(final String credentialId) {
 		validateUUID(credentialId);
 
-		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getLastSuccessfulAuthenticationTimeStep();
+		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getLastSuccessfulAuthenticationTimeStep();
 	}
 
 	@Transactional
 	public List<String> getSuccessfulAuthenticationChallenges(final String credentialId) {
 		validateUUID(credentialId);
 
-		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getSuccessfulAuthenticationAttempts()
+		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getSuccessfulAuthenticationAttempts()
 				.successfulChallenges();
 	}
 
@@ -223,14 +215,6 @@ public class VerificationCardService {
 		LOGGER.info("Saved short Vote Cast Return Code and updated state. [verificationCardId: {}]", verificationCardId);
 	}
 
-	private String getVerificationCardIdByCredentialId(final String credentialId) {
-		validateUUID(credentialId);
-
-		return verificationCardRepository.findByCredentialId(credentialId)
-				.orElseThrow(() -> new IllegalStateException(String.format("Verification card not found. [credentialId: %s]", credentialId)))
-				.getVerificationCardId();
-	}
-
 	@Transactional
 	public List<VotingCardDto> searchVotingCards(final String partialVotingCardId) throws TooManyVerificationCardsException {
 
@@ -262,12 +246,7 @@ public class VerificationCardService {
 		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(
 				() -> new VerificationCardNotFoundException(String.format("Verification card not found. [votingCardIdSearched: %s]", votingCardId)));
 
-		final VerificationCardStateEntity verificationCardStateEntity = verificationCardStateRepository.findById(
-						verificationCardEntity.getVerificationCardId())
-				.orElseThrow(
-						() -> new VerificationCardNotFoundException(
-								String.format("Verification card not found. [votingCardIdSearched: %s]", votingCardId)));
-
+		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 		final VerificationCardState state = verificationCardStateEntity.getState();
 
 		if (state.equals(VerificationCardState.BLOCKED) || state.equals(VerificationCardState.CONFIRMED) || state.equals(
@@ -280,7 +259,7 @@ public class VerificationCardService {
 		verificationCardStateEntity.setState(VerificationCardState.BLOCKED);
 		verificationCardStateEntity.setStateDate(LocalDateTime.now());
 
-		verificationCardStateRepository.save(verificationCardStateEntity);
+		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 
 		return new VotingCardDto(verificationCardEntity.getVotingCardId(),
 				verificationCardStateEntity.getState(), verificationCardStateEntity.getStateDate());
@@ -291,6 +270,21 @@ public class VerificationCardService {
 		validateUUID(electionEventId);
 
 		return verificationCardRepository.findAllUsedByElectionEventId(electionEventId);
+	}
+
+	@Transactional
+	public VerificationCardSetEntity getVerificationCardSetEntity(final String credentialId) {
+		validateUUID(credentialId);
+
+		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardSetEntity();
+	}
+
+	private String getVerificationCardIdByCredentialId(final String credentialId) {
+		validateUUID(credentialId);
+
+		return verificationCardRepository.findByCredentialId(credentialId)
+				.orElseThrow(() -> new IllegalStateException(String.format("Verification card not found. [credentialId: %s]", credentialId)))
+				.getVerificationCardId();
 	}
 
 }

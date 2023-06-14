@@ -16,23 +16,19 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @Component
 public class EncryptedLongReturnCodeSharesConsumer {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesConsumer.class);
 
-	private final CommandFacade commandFacade;
 	private final ObjectMapper objectMapper;
 
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
-	public EncryptedLongReturnCodeSharesConsumer(CommandFacade commandFacade,
-			final ObjectMapper objectMapper, EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
-		this.commandFacade = commandFacade;
+	public EncryptedLongReturnCodeSharesConsumer(final ObjectMapper objectMapper,
+			EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
 		this.objectMapper = objectMapper;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 	}

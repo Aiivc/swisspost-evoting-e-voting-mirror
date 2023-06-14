@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Collections.singletonMap;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +27,6 @@ import com.orientechnologies.orient.core.record.impl.ODocument;
 import ch.post.it.evoting.cryptoprimitives.domain.election.BallotBox;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
-import ch.post.it.evoting.securedatamanager.sdmcommon.DateUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
@@ -102,7 +102,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
-		return DateUtils.toLocalDateTimeInSystemTimeZone(ballotBox.getString(JsonConstants.DATE_FROM));
+		return LocalDateTime.parse(ballotBox.getString(JsonConstants.DATE_FROM), DateTimeFormatter.ISO_DATE_TIME);
 	}
 
 	/**
@@ -121,7 +121,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
-		return DateUtils.toLocalDateTimeInSystemTimeZone(ballotBox.getString(JsonConstants.DATE_TO));
+		return LocalDateTime.parse(ballotBox.getString(JsonConstants.DATE_TO), DateTimeFormatter.ISO_DATE_TIME);
 	}
 
 	/**

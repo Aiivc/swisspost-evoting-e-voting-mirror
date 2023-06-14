@@ -27,8 +27,8 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -39,8 +39,8 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String EXISTING_ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
-	private static final List<byte[]> ELECTORAL_BOARD_HASHES = List.of("Password_EB1_2".getBytes(StandardCharsets.UTF_8),
-			"Password_EB2_2".getBytes(StandardCharsets.UTF_8));
+	private static final List<byte[]> ELECTORAL_BOARD_HASHES = List.of("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8),
+			"Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8));
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;

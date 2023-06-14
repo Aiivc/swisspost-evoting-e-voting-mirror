@@ -77,6 +77,7 @@ public class GenKeysCCRAlgorithm {
 
 		final List<String> i_aux = List.of(ee, "GenKeysCCR", integerToString(j));
 		final GroupVector<SchnorrProof, ZqGroup> pi_pkCCR_j = IntStream.range(0, PHI)
+				.parallel()
 				.mapToObj(i -> zeroKnowledgeProof.genSchnorrProof(sk_CCR_j.get(i), pk_CCR_j.get(i), i_aux))
 				.collect(GroupVector.toGroupVector());
 

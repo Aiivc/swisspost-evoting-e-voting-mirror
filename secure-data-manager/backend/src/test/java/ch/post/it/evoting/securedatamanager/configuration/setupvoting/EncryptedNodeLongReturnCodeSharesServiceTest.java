@@ -23,6 +23,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -197,34 +199,12 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 			assertTrue(exception.getMessage().startsWith("The node ID sequence is not in the correct order."));
 		}
 
-		@Test
-		@DisplayName("Convert a NodeContributionsChunk with incorrect election event id throws")
-		void convertNodeContributionsChunkWithInconsistentEeId() throws URISyntaxException, IOException, PayloadStorageException {
-			prepare("inconsistent-eeid");
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunk));
-
-			assertTrue(exception.getMessage().startsWith("All return code generation response payloads must be related to the correct "
-					+ "election event id, verification card set id and chunkId."));
-		}
-
-		@Test
-		@DisplayName("Convert a NodeContributionsChunk with incorrect verification card set id throws")
-		void convertNodeContributionsChunkWithInconsistentVcsId() throws URISyntaxException, IOException, PayloadStorageException {
-			prepare("inconsistent-vcsid");
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunk));
-
-			assertTrue(exception.getMessage().startsWith("All return code generation response payloads must be related to the correct "
-					+ "election event id, verification card set id and chunkId."));
-		}
-
-		@Test
-		@DisplayName("Convert a NodeContributionsChunk with incorrect chunk id throws")
-		void convertNodeContributionsChunkWithInconsistentChunkId() throws URISyntaxException, IOException, PayloadStorageException {
-			prepare("inconsistent-chunkid");
+		@ParameterizedTest
+		@DisplayName("Convert a NodeContributionsChunk with incorrect input throws")
+		@ValueSource(strings = { "inconsistent-eeid", "inconsistent-vcsid", "inconsistent-chunkid" })
+		void convertNodeContributionsChunkWithInconsistentInput(String dataset)
+				throws URISyntaxException, IOException, PayloadStorageException {
+			prepare(dataset);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
 							nodeContributionsChunk));

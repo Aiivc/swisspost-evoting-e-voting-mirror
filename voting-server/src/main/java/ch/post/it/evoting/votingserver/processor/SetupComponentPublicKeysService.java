@@ -62,14 +62,14 @@ public class SetupComponentPublicKeysService {
 
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 
+		// Upload setup component public keys to control components.
+		orchestratorFacade.uploadSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload);
+		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
+
 		// save setup component public keys in vote verification
 		setupComponentPublicKeysRepository.save(
 				buildSetupComponentPublicKeysEntity(electionEventId, setupComponentPublicKeysPayload.getSetupComponentPublicKeys()));
 		LOGGER.info("Setup component public keys successfully saved. [electionEventId: {}]", electionEventId);
-
-		// Upload setup component public keys to control components.
-		orchestratorFacade.uploadSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload);
-		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

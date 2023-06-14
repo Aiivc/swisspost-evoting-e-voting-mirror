@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,8 +74,13 @@ public class SetupComponentEvotingPrintService {
 
 		// Gathering all data to generate evoting print file
 		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
+
 		final Map<String, VoterInitialCodesByVcs> voterInitialCodesMap = voterInitialCodesPayloadService.loadVoterInitialCodesMap(electionEventId);
 		final Map<String, VoterReturnCodes> voterReturnCodesMap = voterReturnCodesPayloadService.loadVoterReturnCodesMap(electionEventId);
+		checkState(voterInitialCodesMap.size() == voterReturnCodesMap.size(),
+				"The voter initial codes and return codes map must have the same size. [voterInitialCodesMap: %s, voterReturnCodesMap: %s]",
+				voterInitialCodesMap.size(), voterReturnCodesMap.size());
+
 		final Map<String, PrimesMappingTable> primesMappingTableMap = primesMappingTableService.loadAll(electionEventId);
 		final List<String> verificationCardSetIds = new ArrayList<>(primesMappingTableMap.keySet());
 		final Map<String, Ballot> ballotMap = verificationCardSetIds.stream().parallel()

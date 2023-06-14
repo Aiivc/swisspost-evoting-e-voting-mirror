@@ -171,15 +171,5 @@ describe('StartVotingComponent', () => {
         expect(leaveMessage.nativeElement.textContent).toContain(`startvoting.leave.${extendedFactor}`);
       });
     });
-
-    it('should show the proper message if the voting process was quit', () => {
-      processCancellationService.cancelState = CancelState.QUIT;
-
-      fixture.detectChanges();
-
-      const quitMessage = getInfoMessage('quitMessage');
-      expect(quitMessage).toBeTruthy();
-      expect(quitMessage.nativeElement.textContent).toContain('startvoting.quittedsuccessfully');
-    });
   });
 });

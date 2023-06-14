@@ -7,38 +7,39 @@
       class="sticky-top pt-1"
   ></swp-backenderror>
 
-  <ng-container [ngSwitch]="cancelProcessService.cancelState">
-    <ng-template #cancellationMessage let-contentKey="contentKey" let-messageId="messageId">
-      <p
-          [id]="messageId"
-          class="alert alert-success d-flex align-items-start gap-3"
-          role="alert"
-      >
-        <swp-icon name="check-lg"></swp-icon>
-        <span [innerHTML]="contentKey | translate"></span>
-      </p>
-    </ng-template>
+  <p
+      *ngIf="cancelProcessService.cancelState === CancelState.CANCEL_VOTE"
+      class="alert alert-success d-flex align-items-start gap-3"
+      id="cancelMessage"
+      role="alert"
+  >
+    <swp-icon name="check-lg"></swp-icon>
+    <span [innerHTML]="'startvoting.cancel' | translate"></span>
+  </p>
 
-    <ng-container
-        *ngSwitchCase="CancelState.CANCEL_VOTE"
-        [ngTemplateOutletContext]="{ messageId: 'cancelMessage', contentKey: 'startvoting.cancel' }"
-        [ngTemplateOutlet]="cancellationMessage"
-    ></ng-container>
+  <p
+      *ngIf="cancelProcessService.cancelState === CancelState.LEAVE_PROCESS"
+      class="alert alert-success d-flex align-items-start gap-3"
+      id="leaveMessage"
+      role="alert"
+  >
+    <swp-icon name="check-lg"></swp-icon>
+    <span [innerHTML]="('startvoting.leave.' + configuration.identification) | translate"></span>
+  </p>
 
-    <ng-container *ngSwitchCase="CancelState.LEAVE_PROCESS">
-      <ng-container
-          *ngIf="configuration.identification"
-          [ngTemplateOutletContext]="{ messageId: 'leaveMessage', contentKey: 'startvoting.leave.' + configuration.identification }"
-          [ngTemplateOutlet]="cancellationMessage"
-      ></ng-container>
-    </ng-container>
-
-    <ng-container
-        *ngSwitchCase="CancelState.QUIT"
-        [ngTemplateOutletContext]="{ messageId: 'quitMessage', contentKey: 'startvoting.quittedsuccessfully' }"
-        [ngTemplateOutlet]="cancellationMessage"
-    ></ng-container>
-  </ng-container>
+  <div
+      *ngIf="cancelProcessService.cancelState === CancelState.QUIT"
+      class="alert alert-success d-flex align-items-baseline gap-3 fs-5"
+      id="quitMessage"
+      role="alert"
+  >
+    <swp-icon name="check-lg"></swp-icon>
+    <div>
+      <ng-container *swpParagraphs="'startvoting.quittedsuccessfully'; paragraphKey as paragraph">
+        <p [innerHTML]="paragraph | translate"></p>
+      </ng-container>
+    </div>
+  </div>
 
   <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
   <p class="lead mt-2" id="enterExtendedFactorCodeMessage">

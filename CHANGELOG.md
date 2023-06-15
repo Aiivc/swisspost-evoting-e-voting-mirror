@@ -1,13 +1,34 @@
 # Changelog
 
-## Release 1.3
+## Release 1.3.1
 
-Release 1.3 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+Release 1.3.1 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
 We want to thank the experts for their high-quality, constructive remarks:
 
-* Vanessa Teague (Thinking Cybersecurity), Olivier Pereira (Université catholique Louvain), Thomas Edmund Haines (Australian National University)
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)  
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+Release 1.3.1 includes the following functionalities and improvements:
+
+* Modified the voter authentication protocol by introducing a voting client generated nonce to allow authentications within a 30-seconds window.
+* Increased parallelization of time-consuming operations.
+* Integrated fixed-base exponentiations for time-consuming operations in the configuration phase (GenVerDat).
+* Reduced the amount of information transferred when a voter logs in but the vote was already confirmed (reported in GitLab issue [43 / Results from the public intrusion test 2022](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/43))
+* Improved performance by storing individual entries of the CMTable and pCC allow list in the database instead of the table as a whole.
+* Added the chunk-wise processing of large data items to avoid time-outs and out-of-memory issues.
+* Introduced idempotent processing of requests in the voting server to increase robustness.
+* Reduced the amount of transferred data during the export and import by filtering irrelevant data items.
+* Improved the Secure Data Manager's reliability by disabling certain actions when preconditions are not met.
+* Increased the minimum length of electoral board passwords to 24 characters.
+* Improved method transactions in the voting server.
+* Fixed a minor issue related to the zip-slip vulnerability whereby empty directories could be created by a malicious ZIP file.
+* Minor bug fixes.
+* Updated dependencies and third-party libraries. Removed unused dependencies.
+
+## Release 1.3
+
+Release 1.3 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
 
 Release 1.3 includes the following functionalities and improvements:
 

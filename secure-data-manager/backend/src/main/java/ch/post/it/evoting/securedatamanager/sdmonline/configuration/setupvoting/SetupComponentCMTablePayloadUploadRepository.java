@@ -100,7 +100,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 			this.voteVerificationClient = voteVerificationClient;
 		}
 
-		@Retryable(retryFor = UncheckedIOException.class, maxAttemptsExpression = "${cmtable-upload.retryable-calls.max.attempts}")
+		@Retryable(retryFor = UncheckedIOException.class, maxAttemptsExpression = "${cmtable-upload.retryable-calls.max-attempts}")
 		void remoteCall(final String electionEventId, final String verificationCardSetId, final int chunkId, final RequestBody requestBody) {
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);

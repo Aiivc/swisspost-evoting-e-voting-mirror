@@ -8,6 +8,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -19,7 +21,12 @@ import javax.json.JsonArray;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.retry.RetryContext;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
@@ -43,17 +50,20 @@ public class EncryptedLongReturnCodeSharesService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
+	private final RetryableRemoteCall retryableRemoteCall;
 	private final boolean isVotingPortalEnabled;
 
 	public EncryptedLongReturnCodeSharesService(
 			final VotingCardSetRepository votingCardSetRepository,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
+			final RetryableRemoteCall retryableRemoteCall,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
+		this.retryableRemoteCall = retryableRemoteCall;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
@@ -140,13 +150,8 @@ public class EncryptedLongReturnCodeSharesService {
 
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		final Response<List<ControlComponentCodeSharesPayload>> response = RemoteService.call(
-						messageBrokerOrchestratorClient.downloadGenEncLongCodeShares(
-								electionEventId, verificationCardSetId, chunkId))
-				.networkErrorMessage("Failed to communicated with orchestrator")
-				.unsuccessfulResponseErrorMessage("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-						electionEventId, verificationCardSetId, chunkId)
-				.execute();
+		final Response<List<ControlComponentCodeSharesPayload>> response = retryableRemoteCall.downloadGenEncLongCodeShares(electionEventId,
+				verificationCardSetId, chunkId);
 
 		checkNotNull(response.body(), "Download response null. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
 				electionEventId, verificationCardSetId, chunkId);
@@ -174,5 +179,40 @@ public class EncryptedLongReturnCodeSharesService {
 				"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
 
 		return controlComponentCodeSharesPayloads;
+	}
+
+	@Service
+	static class RetryableRemoteCall {
+		private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesService.RetryableRemoteCall.class);
+		private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
+
+		public RetryableRemoteCall(final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
+			this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		}
+
+		@Retryable(retryFor = { UncheckedIOException.class,
+				IOException.class }, maxAttemptsExpression = "${download-genenclongcodeshares.retryable-calls.max-attempts}")
+		Response<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
+				final String verificationCardSetId, final int chunkId) {
+			validateUUID(electionEventId);
+			validateUUID(verificationCardSetId);
+			checkArgument(chunkId >= 0);
+
+			final RetryContext retryContext = RetrySynchronizationManager.getContext();
+			final int retryNumber = retryContext.getRetryCount();
+			if (retryNumber != 0) {
+				LOGGER.warn(
+						"Retrying of request for downloading the GenEncLongCodeShares. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+						retryNumber, electionEventId, verificationCardSetId, chunkId);
+			}
+
+			return RemoteService.call(
+							messageBrokerOrchestratorClient.downloadGenEncLongCodeShares(
+									electionEventId, verificationCardSetId, chunkId))
+					.networkErrorMessage("Failed to communicated with orchestrator")
+					.unsuccessfulResponseErrorMessage("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+							electionEventId, verificationCardSetId, chunkId)
+					.execute();
+		}
 	}
 }

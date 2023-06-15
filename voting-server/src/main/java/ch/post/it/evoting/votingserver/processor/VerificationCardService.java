@@ -8,6 +8,7 @@ import static ch.post.it.evoting.votingserver.common.Constants.MAX_AUTHENTICATIO
 import static ch.post.it.evoting.votingserver.common.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -249,12 +250,9 @@ public class VerificationCardService {
 		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 		final VerificationCardState state = verificationCardStateEntity.getState();
 
-		if (state.equals(VerificationCardState.BLOCKED) || state.equals(VerificationCardState.CONFIRMED) || state.equals(
-				VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED)) {
-			throw new IllegalStateException(String.format(
-					"Verification card not blocked. The current state does not allow to block it. [verificationCardId: %s, verificationCardState: %s]",
-					votingCardId, state));
-		}
+		checkState(!VerificationCardState.BLOCKED.equals(state) && !VerificationCardState.CONFIRMED.equals(state),
+				"Verification card not blocked. The current state does not allow to block it. [verificationCardId: %s, verificationCardState: %s]",
+				votingCardId, state);
 
 		verificationCardStateEntity.setState(VerificationCardState.BLOCKED);
 		verificationCardStateEntity.setStateDate(LocalDateTime.now());

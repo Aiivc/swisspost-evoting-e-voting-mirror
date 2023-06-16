@@ -48,7 +48,7 @@ maintain. We plan to fix code smells continuously in future versions of the e-vo
 
 ### JFrog X-Ray Analysis
 
-At the time of writing (April 2023), the published source code contains no directly dependent Java component with known vulnerabilities except
+At the time of writing (June 2023), the published source code contains no directly dependent Java component with known vulnerabilities except
 for the vulnerability [CVE-2016-1000027](https://nvd.nist.gov/vuln/detail/CVE-2016-1000027) in the Spring framework. 
 This particular vulnerability is [somewhat contested](https://github.com/spring-projects/spring-framework/issues/24434)
 and our internal analysis concluded that it cannot be exploited in the Swiss Post Voting System.
@@ -86,7 +86,7 @@ We provide [reproducible builds](https://reproducible-builds.org/), allowing res
 
 ## Run an end-to-end test
 
-See the repository [infrastructure](https://gitlab.com/swisspost-evoting/e-voting/infrastructure) for instructions on how to simulate an election
+See the repository [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) for instructions on how to simulate an election
 event.
 
 Certain operations run significantly faster using native optimizations. You can check

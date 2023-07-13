@@ -116,7 +116,18 @@ module.exports = (function() {
     return i18n ? i18n.texts : {};
   };
 
-  const translateBallot = function(ballot, locale) {
+  const deepClone = function(ballot) {
+    return JSON.parse(JSON.stringify(ballot));
+  }
+
+  /**
+   * Provides a translated ballot.
+   * @param ballotToTranslate
+   * @param locale
+   * @returns {Ballot} translatedBallot
+   */
+  const translateBallot = async function(ballotToTranslate, locale) {
+    const ballot = deepClone(ballotToTranslate);
     const txt = getLocaleText(locale);
 
     _.each(ballot.contests, function(contest) {
@@ -132,6 +143,7 @@ module.exports = (function() {
       const parser = getParser(contest.template);
       parser.setLocale(contest, txt);
     });
+    return ballot;
   };
 
   /**
@@ -139,17 +151,14 @@ module.exports = (function() {
    * @param ballotJson
    * @param ballotTextsJson
    * @param lang
-   * @returns {object} parsedBallot
+   * @returns {Ballot} parsedBallot
    */
-  const parseBallot = function(ballotJson, ballotTextsJson, lang) {
+  const parseBallot = async function(ballotJson, ballotTextsJson, lang) {
     const parsedBallot = parseBallotJson(ballotJson);
 
     i18nTexts = ballotTextsJson;
-    translateBallot(parsedBallot, lang);
-
-    return parsedBallot;
+    return translateBallot(parsedBallot, lang);
   };
-
 
   return {
     translateBallot: translateBallot,

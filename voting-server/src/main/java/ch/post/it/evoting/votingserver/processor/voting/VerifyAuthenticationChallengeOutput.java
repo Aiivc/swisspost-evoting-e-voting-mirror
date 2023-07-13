@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting;
 
+import static ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.AUTHENTICATION_ATTEMPTS_EXCEEDED;
 import static ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR;
 import static ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID;
 import static ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.SUCCESS;
@@ -41,6 +42,10 @@ public class VerifyAuthenticationChallengeOutput {
 
 	public static VerifyAuthenticationChallengeOutput authenticationChallengeError(final String errorMessage) {
 		return new VerifyAuthenticationChallengeOutput(AUTHENTICATION_CHALLENGE_ERROR, errorMessage);
+	}
+
+	public static VerifyAuthenticationChallengeOutput authenticationAttemptsExceeded(final String errorMessage) {
+		return new VerifyAuthenticationChallengeOutput(AUTHENTICATION_ATTEMPTS_EXCEEDED, errorMessage, 0);
 	}
 
 	public static VerifyAuthenticationChallengeOutput invalidExtendedFactor(final String errorMessage, final int attemptsLeft) {
@@ -83,7 +88,8 @@ public class VerifyAuthenticationChallengeOutput {
 		BALLOT_BOX_NOT_STARTED,
 		BALLOT_BOX_ENDED,
 		AUTHENTICATION_CHALLENGE_ERROR,
-		EXTENDED_FACTOR_INVALID
+		EXTENDED_FACTOR_INVALID,
+		AUTHENTICATION_ATTEMPTS_EXCEEDED
 	}
 
 }

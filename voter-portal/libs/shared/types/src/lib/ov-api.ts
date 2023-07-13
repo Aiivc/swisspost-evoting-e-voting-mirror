@@ -19,5 +19,5 @@ export interface OvApi {
 
   confirmVote(confirmationKey: string): Promise<{ voteCastReturnCode: string }>;
 
-  translateBallot(ballot: Ballot, lang: string): void;
+  translateBallot(ballot: Ballot, lang: string): Promise<Ballot>;
 }

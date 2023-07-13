@@ -47,7 +47,7 @@ public class SpringConfiguration {
 				keystore -> {
 					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, signingAlias);
 					if (!result.isVerified()) {
-						LOGGER.error("Keystore validation failed. [alias: {}]", signingAlias.get());
+						LOGGER.error("Keystore validation failed. [signingAlias: {}]", signingAlias != null ? signingAlias.get() : "");
 						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
 					}
 					return result.isVerified();

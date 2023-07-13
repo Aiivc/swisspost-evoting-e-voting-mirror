@@ -2,6 +2,7 @@ ARG DOCKER_REGISTRY
 FROM $DOCKER_REGISTRY/ev/java:17.0.7
 
 ENV TZ Europe/Zurich
+ENV LD_LIBRARY_PATH=/data/appl/libs://${LD_LIBRARY_PATH}
 ARG JAR_FILE=target/*-runnable.jar
 
 COPY ${JAR_FILE} /data/appl/voting-server.jar

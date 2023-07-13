@@ -85,7 +85,7 @@ public class VerifyAuthenticationChallengeAlgorithm {
 			final String errorMessage = String.format(
 					"The credentialId %s already used the maximum number of authentication attempts and is no longer allowed to authenticate.",
 					credentialID_id);
-			return VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage);
+			return VerifyAuthenticationChallengeOutput.authenticationAttemptsExceeded(errorMessage);
 		}
 		if (verificationCardService.getSuccessfulAuthenticationChallenges(credentialID_id).contains(hhAuth_id)) {
 			final String errorMessage = String.format(

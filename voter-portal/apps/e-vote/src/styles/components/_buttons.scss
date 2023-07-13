@@ -48,8 +48,8 @@
   }
 }
 
-.btn-check:focus + .btn,
-.btn:focus {
+.btn-check:focus + .btn:not(:hover),
+.btn:focus:not(:hover) {
   color: var(--ev-btn-color);
   background-color: var(--ev-btn-bg);
 }

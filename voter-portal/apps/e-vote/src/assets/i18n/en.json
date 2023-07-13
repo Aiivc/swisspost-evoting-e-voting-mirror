@@ -100,6 +100,7 @@
   "backenderror.CONFIRMATION_KEY_INVALID": "Incorrect. You have {{retries}} attempts left. Review the Key provided in your Voting Card and try again",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "You reached the maximum number of attempts entering your key. Please contact the Support team",
   "backenderror.VOTE_INVALID": "The vote you're trying to send is invalid. Please restart the voting process.",
+  "backenderror.TIMESTAMP_MISALIGNMENT": "The system time of your device does not match the system time of the server. For security reasons, the system times of the server and your device must match in order to log in to the e-voting system. Please correct your system time or use another device for voting.",
   "backenderror.ERROR": "An unexpected error occurred (status code: {{httpStatus}}). Please try again later or contact {{support}}.",
   "backenderror.unknownhttpstatus": "unknown",
   "choose.main.title": "Cast Vote",

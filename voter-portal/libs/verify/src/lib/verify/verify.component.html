@@ -104,13 +104,11 @@
               #confirmationKeyInput
               [class.is-invalid]="keyForm.submitted && confirmationKey?.invalid || confirmationKeyInvalidBackendError.error || confirmationKeyIncorrectBackendError.error"
               [formControl]="confirmationKey"
-              [showMaskTyped]="!!confirmationKey.value"
               aria-describedby="confirmation-key-required confirmation-key-invalid confirmation-key-incorrect"
               class="form-control form-control-lg form-control-monospace"
               id="confirmationKey"
               inputmode="numeric"
               mask="0000 0000 0"
-              placeholder="____ ____ _"
               required
               type="text"
           />

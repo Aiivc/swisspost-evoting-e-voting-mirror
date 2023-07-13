@@ -37,7 +37,6 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -69,7 +68,7 @@ class EncryptedLongReturnCodeSharesServiceTest extends VotingCardSetServiceTestB
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	@Test
-	void download() throws ResourceNotFoundException, URISyntaxException, PayloadStorageException, IOException {
+	void download() throws ResourceNotFoundException, URISyntaxException, IOException {
 		setStatusForVotingCardSetFromRepository(Status.COMPUTED.name(), votingCardSetRepositoryMock);
 
 		final Path basePath = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH));
@@ -78,7 +77,7 @@ class EncryptedLongReturnCodeSharesServiceTest extends VotingCardSetServiceTestB
 
 		final Resource contributions = new ClassPathResource("GenEncLongCodeSharesServiceTest/nodeContributions.0.json");
 
-		List<ControlComponentCodeSharesPayload> payloads = objectMapper.readValue(contributions.getFile(),
+		final List<ControlComponentCodeSharesPayload> payloads = objectMapper.readValue(contributions.getFile(),
 				new TypeReference<>() {
 				});
 

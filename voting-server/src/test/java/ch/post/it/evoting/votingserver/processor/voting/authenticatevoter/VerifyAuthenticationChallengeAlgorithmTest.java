@@ -144,7 +144,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 				input.credentialId());
 
 		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, input));
-		assertEquals(VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage), output);
+		assertEquals(VerifyAuthenticationChallengeOutput.authenticationAttemptsExceeded(errorMessage), output);
 
 		verify(verificationCardService, Mockito.times(0)).incrementAuthenticationAttempts(input.credentialId());
 	}

@@ -5,6 +5,8 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
+import java.util.stream.IntStream;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -12,7 +14,6 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
@@ -45,10 +46,9 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	 * @param votingCardSetId the identifier of the voting card set
 	 * @param electionEventId the identifier of the election event
 	 * @throws InvalidStatusTransitionException if the original status does not allow computing
-	 * @throws PayloadStorageException          if the payload could not be store
 	 */
 	public void compute(final String votingCardSetId, final String electionEventId)
-			throws InvalidStatusTransitionException, PayloadStorageException {
+			throws InvalidStatusTransitionException {
 
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
 			return;
@@ -65,14 +65,24 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
 			final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
-			for (int chunkId = 0; chunkId < chunkCount; chunkId++) {
-				// Retrieve the payload.
-				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileRepository.retrieve(
-						electionEventId, verificationCardSetId, chunkId);
+			IntStream.range(0, chunkCount)
+					.parallel()
+					.forEach(chunkId -> {
+								// Retrieve the payload.
+								final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileRepository.retrieve(
+										electionEventId, verificationCardSetId, chunkId);
 
-				// Send chunk for processing.
-				encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(payload);
-			}
+								// Send chunk for processing.
+								encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(payload);
+
+								LOGGER.info(
+										"Successfully requested GenEncLongCodeShares chunk computation. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+										electionEventId, verificationCardSetId, chunkId);
+							}
+					);
+
+			LOGGER.info("Successfully requested all GenEncLongCodeShares computations. [electionEventId: {}, verificationCardSetId: {}]",
+					electionEventId, verificationCardSetId);
 
 			// All chunks have been sent, update status.
 			configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);

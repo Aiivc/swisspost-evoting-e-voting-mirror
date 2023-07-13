@@ -22,7 +22,6 @@ function getNumChoiceReturnCodesOfContest(contest: Contest): number {
 function focusFirstInvalidControl() {
   setTimeout(() => {
     const firstInvalid = document.querySelector<HTMLInputElement>('.form-control.is-invalid');
-    console.log(firstInvalid);
     firstInvalid?.focus();
   });
 }

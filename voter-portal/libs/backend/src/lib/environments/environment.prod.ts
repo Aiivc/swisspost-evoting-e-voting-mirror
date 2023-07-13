@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Environment} from '@swiss-post/types';
+import { Environment } from '@swiss-post/types';
 
 export const environment: Environment = {
   production: true,
@@ -12,7 +12,6 @@ export const environment: Environment = {
     {id: 'it', label: 'Italiano'},
     {id: 'rm', label: 'Rumantsch'},
   ],
-  markdownDenylist: ['link', 'image'],
   progressOverlayCloseDelay: 1000,
   progressOverlayNavigateDelay: 1100,
 };

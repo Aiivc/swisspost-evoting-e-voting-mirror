@@ -22,7 +22,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.NodeContributionsResponsesService.NodeContributionsChunk;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 
 /**
@@ -172,15 +171,8 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 	private SetupComponentVerificationDataPayloadContent getSetupComponentVerificationDataPayloadContent(final String electionEventId,
 			final String verificationCardSetId, final int chunkId) {
-		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
-		try {
-			setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId,
+		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId,
 					verificationCardSetId, chunkId);
-		} catch (final PayloadStorageException e) {
-			throw new IllegalStateException(
-					String.format("No SetupComponentVerificationDataPayload found. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-							electionEventId, verificationCardSetId, chunkId), e);
-		}
 
 		checkState(electionEventId.equals(setupComponentVerificationDataPayload.getElectionEventId()),
 				"The electionEventId in SetupComponentVerificationDataPayload is not correct. [expected: %s, actual: %s]", electionEventId,

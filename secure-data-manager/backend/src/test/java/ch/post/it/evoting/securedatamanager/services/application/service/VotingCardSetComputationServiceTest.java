@@ -47,7 +47,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -80,7 +79,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Test
-	void compute() throws IOException, URISyntaxException, PayloadStorageException {
+	void compute() throws IOException, URISyntaxException {
 		ballot = DomainObjectMapper.getNewInstance()
 				.readValue(VotingCardSetComputationServiceTest.class.getClassLoader().getResource("ballot.json"), Ballot.class);
 

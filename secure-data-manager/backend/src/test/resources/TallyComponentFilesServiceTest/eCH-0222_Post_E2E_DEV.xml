@@ -9,14 +9,14 @@
       <eCH-0058:product>E-Voting</eCH-0058:product>
       <eCH-0058:productVersion>1</eCH-0058:productVersion>
     </eCH-0058:sendingApplication>
-    <eCH-0058:messageDate>2023-05-04T10:56:53.040838100</eCH-0058:messageDate>
+    <eCH-0058:messageDate>2023-07-04T13:34:08.973678600</eCH-0058:messageDate>
     <eCH-0058:action>1</eCH-0058:action>
     <eCH-0058:testDeliveryFlag>false</eCH-0058:testDeliveryFlag>
   </eCH-0222:deliveryHeader>
   <eCH-0222:rawDataDelivery>
     <eCH-0222:reportingBody>
       <eCH-0222:reportingBodyIdentification>SwissPost</eCH-0222:reportingBodyIdentification>
-      <eCH-0222:creationDateTime>2023-05-04T10:56:53.044673900</eCH-0222:creationDateTime>
+      <eCH-0222:creationDateTime>2023-07-04T13:34:08.974677100</eCH-0222:creationDateTime>
     </eCH-0222:reportingBody>
     <eCH-0222:rawData>
       <eCH-0222:contestIdentification>Post_E2E_DEV</eCH-0222:contestIdentification>
@@ -180,6 +180,7 @@
               <eCH-0222:ballotPosition>
                 <eCH-0222:isEmpty>true</eCH-0222:isEmpty>
               </eCH-0222:ballotPosition>
+              <eCH-0222:isUnchangedBallot>false</eCH-0222:isUnchangedBallot>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
         </eCH-0222:electionGroupBallotRawData>
@@ -352,6 +353,7 @@
               <eCH-0222:ballotPosition>
                 <eCH-0222:isEmpty>true</eCH-0222:isEmpty>
               </eCH-0222:ballotPosition>
+              <eCH-0222:isUnchangedBallot>false</eCH-0222:isUnchangedBallot>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
         </eCH-0222:electionGroupBallotRawData>
@@ -1086,6 +1088,7 @@
               <eCH-0222:ballotPosition>
                 <eCH-0222:isEmpty>true</eCH-0222:isEmpty>
               </eCH-0222:ballotPosition>
+              <eCH-0222:isUnchangedBallot>false</eCH-0222:isUnchangedBallot>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
         </eCH-0222:electionGroupBallotRawData>
@@ -1124,6 +1127,7 @@
               <eCH-0222:ballotPosition>
                 <eCH-0222:isEmpty>true</eCH-0222:isEmpty>
               </eCH-0222:ballotPosition>
+              <eCH-0222:isUnchangedBallot>false</eCH-0222:isUnchangedBallot>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
         </eCH-0222:electionGroupBallotRawData>
@@ -1168,6 +1172,7 @@
               <eCH-0222:ballotPosition>
                 <eCH-0222:isEmpty>true</eCH-0222:isEmpty>
               </eCH-0222:ballotPosition>
+              <eCH-0222:isUnchangedBallot>false</eCH-0222:isUnchangedBallot>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
         </eCH-0222:electionGroupBallotRawData>
@@ -1209,6 +1214,7 @@
               <eCH-0222:ballotPosition>
                 <eCH-0222:isEmpty>true</eCH-0222:isEmpty>
               </eCH-0222:ballotPosition>
+              <eCH-0222:isUnchangedBallot>false</eCH-0222:isUnchangedBallot>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
         </eCH-0222:electionGroupBallotRawData>
@@ -1256,6 +1262,7 @@
                   <eCH-0222:candidateReferenceOnPosition>10.02</eCH-0222:candidateReferenceOnPosition>
                 </eCH-0222:candidate>
               </eCH-0222:ballotPosition>
+              <eCH-0222:isUnchangedBallot>false</eCH-0222:isUnchangedBallot>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
         </eCH-0222:electionGroupBallotRawData>
@@ -1297,6 +1304,7 @@
               <eCH-0222:ballotPosition>
                 <eCH-0222:isEmpty>true</eCH-0222:isEmpty>
               </eCH-0222:ballotPosition>
+              <eCH-0222:isUnchangedBallot>false</eCH-0222:isUnchangedBallot>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
         </eCH-0222:electionGroupBallotRawData>
@@ -1331,7 +1339,7 @@
       </eCH-0222:countingCircleRawData>
     </eCH-0222:rawData>
     <eCH-0222:extension>
-      <signature>Z7PVx7CJ2GK7BDmXYIWzx/lz2LCkI85m8KjSjZ6nJ78PZITRX5iQG3J2oRmY86YGdhZahewTJlxQrP07Iici0dWptQufuuqXtcTpYPe/N8L3kxUeUh6mwsNeragqpulUUAcF77X/3gy8TBjCPGBRptdF7IPTNq/+N9NGc0GNiZaTTMKrRwy787iQb733MTBpiMKAcrKQR7Si0WWiaoL7r5aXY0x0VVbwBh3eRUYGmCUuZijuSClAgCkRe5V68ZlfP+1z3ha0DJ2/W7ANl5Fm8d0xvxfDCSu6ZVNzZ89BSoWiomaZMXVtlNoZwzIQn1+eEdbMEyUF5eIwGCyCpKLvQyBmKVYEaGoFzxYOY+/o+NrVXLPyxYvCIKVKDnT3wTTbV68byWN8FwcwqpqCeQya0mOqcSvJ/oOm1GgJaPx2ZvNAi60aF6kCaAIEmVyk4OA5bqIKWlFcx6WYf/hlm1MQ9qjUeaMXSXU96I8O4zDfP+v0dM1XRzoV53k2Po2bvOzg</signature>
+      <signature>c2lnbmF0dXJl</signature>
     </eCH-0222:extension>
   </eCH-0222:rawDataDelivery>
 </eCH-0222:delivery>

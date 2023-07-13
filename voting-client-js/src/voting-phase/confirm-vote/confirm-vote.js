@@ -132,7 +132,7 @@ module.exports = (function () {
     // Check if errors
     if (!response.ok) {
       const errorJson = await response.json();
-      throw new VotingServerResponseError(errorJson);
+      throw new VotingServerResponseError(response.status, errorJson);
     }
 
     /**

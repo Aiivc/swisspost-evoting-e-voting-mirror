@@ -17,6 +17,7 @@ import {
   AccordionAccessibilityDirective,
 } from './directives/accordion-accessibility/accordion-accessibility.directive';
 import { ConditionallyDescribedByDirective } from './directives/conditionally-described-by.directive';
+import { MaskDirective } from './directives/mask.directive';
 import { MultilineInputDirective } from './directives/multiline-input.directive';
 import { ParagraphsDirective } from './directives/paragraphs.directive';
 import { MarkdownPipe } from './pipes/markdown/markdown.pipe';
@@ -42,6 +43,7 @@ import { ReplacePlaceholdersPipe } from './pipes/replace-placeholders.pipe';
     ParagraphsDirective,
     AccordionAccessibilityDirective,
     ConditionallyDescribedByDirective,
+    MaskDirective,
     MultilineInputDirective,
     ReplacePlaceholdersPipe,
   ],
@@ -55,6 +57,7 @@ import { ReplacePlaceholdersPipe } from './pipes/replace-placeholders.pipe';
     ParagraphsDirective,
     AccordionAccessibilityDirective,
     ConditionallyDescribedByDirective,
+    MaskDirective,
     MultilineInputDirective,
     ReplacePlaceholdersPipe,
   ],

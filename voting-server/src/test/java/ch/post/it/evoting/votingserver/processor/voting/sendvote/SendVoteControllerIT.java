@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigInteger;
+import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -140,6 +141,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 		final ObjectNode errorMessageNode = objectMapper.createObjectNode();
 		errorMessageNode.put("errorStatus", VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name());
 		errorMessageNode.put("numberOfRemainingAttempts", attemptsLeft);
+		errorMessageNode.put("timestamp", Instant.now().getEpochSecond());
 
 		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
 						.contentType(MediaType.APPLICATION_JSON)
@@ -210,7 +212,8 @@ class SendVoteControllerIT extends TestGroupSetup {
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(elGamalGenerator, contextIds);
-		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge, authenticationNonce);
+		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge,
+				authenticationNonce);
 
 		return new SendVotePayload(contextIds, gqGroup, encryptedVerifiableVote, authenticationChallenge);
 	}

@@ -47,7 +47,7 @@ public class LongVoteCastReturnCodesShareConsumer {
 		LOGGER.debug("Started processing LVCC share response.");
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id should not be null");
+		checkNotNull(correlationId, "Correlation Id should not be null.");
 
 		final byte[] encodedResponse = message.getBody();
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload =
@@ -63,7 +63,7 @@ public class LongVoteCastReturnCodesShareConsumer {
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 		final int nodeId = controlComponentlVCCSharePayload.getNodeId();
 
-		LOGGER.info("Received LVCC share response for [eeid : {}, verificationCardSetId : {}, verificationCardId : {}, nodeId : {}].",
+		LOGGER.info("Received LVCC share response for [electionEventId : {}, verificationCardSetId : {}, verificationCardId : {}, nodeId : {}].",
 				electionEventId, verificationCardSetId, verificationCardId, nodeId);
 
 		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH, nodeId);

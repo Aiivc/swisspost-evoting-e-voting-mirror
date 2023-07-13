@@ -10,7 +10,7 @@
       <div class="col-md-9" [id]="'question-' + question.id">
         <p
             [attr.aria-level]="headingLevel"
-            [innerHTML]="question.text | markdown"
+            [innerHTML]="question.text | markdown: ['link', 'image']"
             class="fs-5 question--title mb-0"
             role="heading"
         ></p>

@@ -35,7 +35,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.NodeContributionsResponsesService.NodeContributionsChunk;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 
 @DisplayName("EncryptedNodeLongCodeSharesService")
@@ -54,11 +53,11 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	@BeforeEach
-	void setup() throws URISyntaxException, IOException, PayloadStorageException {
+	void setup() throws URISyntaxException, IOException {
 		prepare("valid");
 	}
 
-	private void prepare(final String dataset) throws URISyntaxException, IOException, PayloadStorageException {
+	private void prepare(final String dataset) throws URISyntaxException, IOException {
 		testPath = Paths.get(EncryptedNodeLongReturnCodeSharesService.class.getResource("/encryptedNodeLongCodeSharesServiceTest").toURI());
 		objectMapper = DomainObjectMapper.getNewInstance();
 
@@ -202,8 +201,8 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@ParameterizedTest
 		@DisplayName("Convert a NodeContributionsChunk with incorrect input throws")
 		@ValueSource(strings = { "inconsistent-eeid", "inconsistent-vcsid", "inconsistent-chunkid" })
-		void convertNodeContributionsChunkWithInconsistentInput(String dataset)
-				throws URISyntaxException, IOException, PayloadStorageException {
+		void convertNodeContributionsChunkWithInconsistentInput(final String dataset)
+				throws URISyntaxException, IOException {
 			prepare(dataset);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
@@ -243,7 +242,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 	class SetupComponentVerificationDataPayloadContentConsistencyCheck {
 		@Test
 		@DisplayName("get a SetupComponentVerificationDataPayloadContent with inconsistent chunk id throws")
-		void getSetupComponentWithDifferentChunkId() throws IOException, PayloadStorageException {
+		void getSetupComponentWithDifferentChunkId() throws IOException {
 
 			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadWrongChunk = objectMapper.readValue(
 					testPath.resolve("setupComponentVerificationDataPayload.wrong-chunk.0.json").toFile(),
@@ -259,7 +258,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 		@Test
 		@DisplayName("get a SetupComponentVerificationDataPayloadContent with inconsistent election event id throws")
-		void getSetupComponentWithDifferentElectionEventId() throws IOException, PayloadStorageException {
+		void getSetupComponentWithDifferentElectionEventId() throws IOException {
 
 			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadWrongChunk = objectMapper.readValue(
 					testPath.resolve("setupComponentVerificationDataPayload.wrong-eeid.0.json").toFile(),
@@ -275,7 +274,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 		@Test
 		@DisplayName("get a SetupComponentVerificationDataPayloadContent with inconsistent verification card set id throws")
-		void getSetupComponentWithDifferentVerificationCardSetId() throws IOException, PayloadStorageException {
+		void getSetupComponentWithDifferentVerificationCardSetId() throws IOException {
 
 			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadWrongChunk = objectMapper.readValue(
 					testPath.resolve("setupComponentVerificationDataPayload.wrong-vcsid.0.json").toFile(),

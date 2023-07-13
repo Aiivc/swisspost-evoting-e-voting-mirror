@@ -29,7 +29,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.status.Invalid
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
@@ -85,12 +84,7 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 
 			deleteNodeContributions(electionEventId, verificationCardSetId);
 
-			final int chunkCount;
-			try {
-				chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
-			} catch (final PayloadStorageException e) {
-				throw new IllegalStateException("Failed to get the chunk count.", e);
-			}
+			final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 
 			IntStream.range(0, chunkCount)
 					.parallel()
@@ -102,7 +96,13 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 						} catch (final IOException e) {
 							throw new UncheckedIOException(e);
 						}
+
+						LOGGER.info(
+								"Successfully downloaded and persisted the ControlComponentCodeSharesPayloads. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+								electionEventId, verificationCardSetId, chunkId);
 					});
+
+			LOGGER.info("Successfully downloaded and persisted all ControlComponentCodeSharesPayloads. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
 			configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);
 

@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 
+import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 
@@ -47,6 +48,8 @@ public class ImportExportService {
 		this.filesystemService = filesystemService;
 		this.streamedEncryptionService = streamedEncryptionService;
 		this.importExportZipPassword = importExportZipPassword;
+
+		PasswordValidation.validate(importExportZipPassword, "importExportZipPassword");
 	}
 
 	public void importSdmData(final InputStream inputStream) {

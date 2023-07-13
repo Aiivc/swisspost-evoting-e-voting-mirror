@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting;
 
+import java.time.Instant;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -51,6 +53,7 @@ public class VotingControllerAdvice {
 				responseNode.put(ERROR_STATUS, VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED.name());
 			} else {
 				responseNode.put("numberOfRemainingAttempts", attemptsLeft);
+				responseNode.put("timestamp", Instant.now().getEpochSecond());
 			}
 		});
 

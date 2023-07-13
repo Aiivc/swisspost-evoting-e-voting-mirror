@@ -15,8 +15,6 @@
                   [class.is-invalid]="formSubmitted && extendedFactor.invalid || extendedFactorBackendError.error"
                   [formControl]="extendedFactor"
                   [placeholder]="'datepicker.placeholder' | translate"
-                  [showMaskTyped]="!!extendedFactor.value"
-                  [shownMaskExpression]="dateOfBirthMaskExpression"
                   aria-describedby="dateOfBirth-required extended-factor-invalid"
                   class="form-control form-control-lg form-control-monospace"
                   id="dateOfBirth"
@@ -67,13 +65,11 @@
     <input
         [class.is-invalid]="formSubmitted && extendedFactor?.invalid || extendedFactorBackendError.error"
         [formControl]="extendedFactor"
-        [showMaskTyped]="!!extendedFactor.value"
         aria-describedby="yearOfBirth-required extended-factor-invalid"
         class="form-control form-control-lg form-control-monospace"
         id="yearOfBirth"
         inputmode="numeric"
         mask="0000"
-        placeholder="____"
         required
         type="text"
     />

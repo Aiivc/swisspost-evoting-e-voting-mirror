@@ -1,5 +1,17 @@
 # Changelog
 
+## Release 1.3.2
+
+Release 1.3.2 is a minor maintenance patch containing the following changes:
+
+* Added an error message in the voter portal in case of desynchronized system time.
+* Increased the minimum password size of the import / export password to 24 characters.
+* Added parallelization and a retry mechanism to the compute step in the configuration phase.
+* Introduced a transient CONFIRMING voting card state in the voting server.
+* Fixed a bug in the xml-signature tool when handling keystores without a signing key pair.
+* Minor bug fixes and improvements in the voter portal.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.3.1
 
 Release 1.3.1 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.

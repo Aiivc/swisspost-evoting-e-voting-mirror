@@ -36,7 +36,6 @@ import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -76,17 +75,7 @@ public class EncryptedLongReturnCodeSharesService {
 		checkNotNull(setupComponentVerificationDataPayload);
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
-		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
-		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
-
-		RemoteService.call(messageBrokerOrchestratorClient.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
-						setupComponentVerificationDataPayload))
-				.networkErrorMessage("Failed to communicate with orchestrator")
-				.unsuccessfulResponseErrorMessage("Compute unsuccessful. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-						electionEventId,
-						verificationCardSetId, chunkId)
-				.execute();
+		retryableRemoteCall.computeGenEncLongCodeShares(setupComponentVerificationDataPayload);
 	}
 
 	/**
@@ -110,12 +99,7 @@ public class EncryptedLongReturnCodeSharesService {
 			final JsonObject votingCardSetInArray = votingCardSets.getJsonObject(i);
 			final String verificationCardSetId = votingCardSetInArray.getString(JsonConstants.VERIFICATION_CARD_SET_ID);
 
-			final int chunkCount;
-			try {
-				chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
-			} catch (final PayloadStorageException e) {
-				throw new IllegalStateException(e);
-			}
+			final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 
 			final Response<ComputingStatus> computingStatusResponse = RemoteService.call(
 							messageBrokerOrchestratorClient.checkGenEncLongCodeSharesStatus(electionEventId,
@@ -188,6 +172,33 @@ public class EncryptedLongReturnCodeSharesService {
 
 		public RetryableRemoteCall(final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
 			this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		}
+
+		@Retryable(retryFor = { UncheckedIOException.class,
+				IOException.class }, maxAttemptsExpression = "${compute-genenclongcodeshares.retryable-calls.max-attempts}")
+		public void computeGenEncLongCodeShares(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+
+			checkNotNull(setupComponentVerificationDataPayload);
+
+			final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
+			final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+			final int chunkId = setupComponentVerificationDataPayload.getChunkId();
+
+			final RetryContext retryContext = RetrySynchronizationManager.getContext();
+			final int retryNumber = retryContext.getRetryCount();
+			if (retryNumber != 0) {
+				LOGGER.warn(
+						"Retrying of request for computing the GenEncLongCodeShares. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+						retryNumber, electionEventId, verificationCardSetId, chunkId);
+			}
+
+			RemoteService.call(messageBrokerOrchestratorClient.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
+							setupComponentVerificationDataPayload))
+					.networkErrorMessage("Failed to communicate with orchestrator")
+					.unsuccessfulResponseErrorMessage("Compute unsuccessful. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+							electionEventId,
+							verificationCardSetId, chunkId)
+					.execute();
 		}
 
 		@Retryable(retryFor = { UncheckedIOException.class,

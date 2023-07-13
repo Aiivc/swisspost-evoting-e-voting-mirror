@@ -9,33 +9,33 @@ describe('BackendError', () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
 
   describe('number-errors', () => {
-    it('should create correct mesage for 0', () => {
+    it('should create correct message for 0', () => {
       const error = new BackendError(0);
       expect(error.errorStatus).toBe(ErrorStatus.ConnectionError);
     });
-    it('should create correct mesage for 401', () => {
+    it('should create correct message for 401', () => {
       const error = new BackendError(401);
       expect(error.errorStatus).toBe(ErrorStatus.ExtendedFactorInvalid);
     });
-    it('should create correct mesage for 403', () => {
+    it('should create correct message for 403', () => {
       const error = new BackendError(403);
       expect(error.errorStatus).toBe(ErrorStatus.AuthenticationAttemptsExceeded);
     });
-    it('should create correct mesage for 404', () => {
+    it('should create correct message for 404', () => {
       const error = new BackendError(404);
       expect(error.errorStatus).toBe(ErrorStatus.StartVotingKeyInvalid);
     });
   });
 
   describe('OvApiValidationError', () => {
-    it('should create corret message for OvApiValidationError, CONFIRMATION_ATTEMPTS_EXCEEDED', () => {
+    it('should create correct message for OvApiValidationError, CONFIRMATION_ATTEMPTS_EXCEEDED', () => {
       const error = new BackendError({
         validationError: { validationErrorType: 'CONFIRMATION_ATTEMPTS_EXCEEDED' },
       });
       expect(error.errorStatus).toBe(ErrorStatus.ConfirmationAttemptsExceeded);
     });
 
-    it('should create corret message for OvApiValidationError, CONFIRMATION_KEY_INVALID', () => {
+    it('should create correct message for OvApiValidationError, CONFIRMATION_KEY_INVALID', () => {
       const error = new BackendError({
         validationError: {
           validationErrorType: 'CONFIRMATION_KEY_INVALID',
@@ -50,12 +50,12 @@ describe('BackendError', () => {
   });
 
   describe('OvApiNumberOfAttemptsError, OvApiShortValidationError and httpStatus', () => {
-    it('should create corret message for OvApiNumberOfAttemptsError', () => {
+    it('should create correct message for OvApiNumberOfAttemptsError', () => {
       const error = new BackendError({ numberOfRemainingAttempts: 3 });
       expect(error.numberOfRemainingAttempts).toBe(3);
     });
 
-    it('should create corret message for OvApiShortValidationError', () => {
+    it('should create correct message for OvApiShortValidationError', () => {
       const error = new BackendError({ errorStatus: 'TEST' });
       expect(error.errorStatus).toBe('TEST');
     });

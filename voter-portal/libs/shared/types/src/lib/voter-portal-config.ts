@@ -9,15 +9,16 @@ export interface VoterPortalConfig {
   contestsCapabilities: ContestsCapabilities;
   translatePlaceholders?: TranslatePlaceholders;
   header: HeaderConfig;
+  additionalLegalTerms?: AdditionalLegalTerms;
 }
 
 export interface ContestsCapabilities {
   writeIns: boolean;
 }
 
-export type TranslatePlaceholders = {
-  [lang in 'de' | 'fr' | 'it' | 'rm' | 'en']: Record<string, string>
-}
+export type AdditionalLegalTerms = ForAllLanguages<string[]>;
+
+export type TranslatePlaceholders = ForAllLanguages<Record<string, string>>;
 
 export interface HeaderConfig {
   logoPath: ResponsiveConfig<string>;
@@ -32,7 +33,11 @@ interface HeaderBarConfig {
   color: string;
 }
 
-interface ResponsiveConfig<T=unknown> {
+interface ResponsiveConfig<T = unknown> {
   desktop: T;
   mobile: T;
+}
+
+type ForAllLanguages<T = any> = {
+  [lang in 'de' | 'fr' | 'it' | 'rm' | 'en']: T
 }

@@ -7,6 +7,11 @@ import { MockProvider } from 'ng-mocks';
 import { RepresentationBuilderService } from '../representation-builder/representation-builder.service';
 import { OvBackendService } from './ov-backend.service';
 
+const mockVoter: Voter = {
+  startVotingKey: '',
+  extendedFactor: '',
+};
+
 class MockOvApi implements OvApi {
   init = jest.fn().mockReturnValue(Promise.resolve());
   terminate = jest.fn();
@@ -52,20 +57,20 @@ describe('BackendService', () => {
     });
 
     it('should initialize the OvApi', async () => {
-      await backendService.authenticateVoter({} as Voter, {} as BackendConfig);
+      await backendService.authenticateVoter(mockVoter, {} as BackendConfig);
     });
 
     it('should terminate the current OvApi and start a new one if an instance is already running', async () => {
       Object.assign(window, { ovApi: mockOvApi });
 
-      await backendService.authenticateVoter({} as Voter, {} as BackendConfig);
+      await backendService.authenticateVoter(mockVoter, {} as BackendConfig);
     });
 
     it('should return the authentication response fetched from the OvApi', async () => {
       const mockOvApiResponse = { mockAuthenticateVoterResponse: 'mockAuthenticateVoterResponse' };
 
       mockOvApi.authenticateVoter.mockReturnValueOnce(mockOvApiResponse);
-      const authenticateVoterResponse = await backendService.authenticateVoter({} as Voter, {} as BackendConfig);
+      const authenticateVoterResponse = await backendService.authenticateVoter(mockVoter, {} as BackendConfig);
 
       expect(authenticateVoterResponse).toBe(mockOvApiResponse);
     });
@@ -74,7 +79,7 @@ describe('BackendService', () => {
       mockOvApi.authenticateVoter.mockImplementationOnce(throwError);
 
       await expect(
-        backendService.authenticateVoter({} as Voter, {} as BackendConfig),
+        backendService.authenticateVoter(mockVoter, {} as BackendConfig),
       ).rejects.toBeInstanceOf(BackendError);
     });
   });
@@ -85,6 +90,7 @@ describe('BackendService', () => {
       const mockBallot = { id: 'mockBallot' };
       const mockTranslate = (ballot: Record<string, string>, swissLanguage: string) => {
         ballot.translatedInto = swissLanguage;
+        return ballot;
       };
 
       mockOvApi.translateBallot.mockImplementationOnce(mockTranslate);

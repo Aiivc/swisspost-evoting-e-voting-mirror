@@ -99,7 +99,7 @@ module.exports = (function () {
 			// The ballotTexts in the payload is escaped as string, we must convert it before returning its value.
 			authenticateVoterResponsePayload.voterMaterial.ballotTexts = JSON.parse(authenticateVoterResponsePayload.voterMaterial.ballotTexts);
 			// The ballot must be parsed to integrate the ballotTexts and prepare a specific ballot for the Voter-Portal.
-			authenticateVoterResponse.ballot = parseBallot(authenticateVoterResponsePayload.voterMaterial.ballot,
+			authenticateVoterResponse.ballot = await parseBallot(authenticateVoterResponsePayload.voterMaterial.ballot,
 				authenticateVoterResponsePayload.voterMaterial.ballotTexts, lang);
 
 			// In the SENT state, we also have the Choice Return Codes to return.
@@ -168,7 +168,7 @@ module.exports = (function () {
 		// Check if errors
 		if (!response.ok) {
 			const errorJson = await response.json();
-			throw new VotingServerResponseError(errorJson);
+			throw new VotingServerResponseError(response.status, errorJson);
 		}
 
 		/**

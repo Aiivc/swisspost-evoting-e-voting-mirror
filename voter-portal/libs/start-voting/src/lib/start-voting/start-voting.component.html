@@ -82,14 +82,12 @@
                 #startVotingInput
                 (keydown.enter)="submitFormOnEnter()"
                 [formControl]="startVotingKey"
-                [showMaskTyped]="!!startVotingKey.value"
                 [class.is-invalid]="formSubmitted && startVotingKey.invalid || startVotingKeyBackendError.error"
                 aria-describedby="startVotingKey-charcaseinfo startVotingKey-required startVotingKey-invalid"
                 class="form-control form-control-lg form-control-monospace"
                 id="startVotingKey"
                 mask="AAAA AAAA AAAA AAAA AAAA AAAA"
                 multilineInput
-                placeholder="____ ____ ____ ____ ____ ____"
                 required
             ></textarea>
         </swp-clearable-input>

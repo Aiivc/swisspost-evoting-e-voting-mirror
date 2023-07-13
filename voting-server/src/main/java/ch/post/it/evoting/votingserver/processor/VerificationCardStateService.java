@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +47,11 @@ public class VerificationCardStateService {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
+		final VerificationCardState verificationCardState = verificationCardStateEntity.getState();
+
+		checkState(!verificationCardState.isInactive(),
+				"The current state does not allow to increment authentication attempts. [verificationCardId: %s, verificationCardState: %s]",
+				verificationCardId, verificationCardState);
 
 		int authenticationAttempts = verificationCardStateEntity.getAuthenticationAttempts();
 		verificationCardStateEntity.setAuthenticationAttempts(++authenticationAttempts);
@@ -91,6 +97,11 @@ public class VerificationCardStateService {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
+		final VerificationCardState verificationCardState = verificationCardStateEntity.getState();
+
+		checkState(VerificationCardState.CONFIRMING.equals(verificationCardState),
+				"The current state does not allow to increment confirmation attempts. [verificationCardId: %s, verificationCardState: %s]",
+				verificationCardId, verificationCardState);
 
 		int confirmationAttempts = verificationCardStateEntity.getConfirmationAttempts();
 		verificationCardStateEntity.setConfirmationAttempts(++confirmationAttempts);

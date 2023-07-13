@@ -1,35 +1,38 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { Pipe, PipeTransform } from '@angular/core';
-import { environment } from '@swiss-post/backend';
-import createDOMPurify from 'dompurify';
+import { Pipe, PipeTransform, SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { marked, Renderer } from 'marked';
 
 @Pipe({
   name: 'markdown',
 })
 export class MarkdownPipe implements PipeTransform {
-  constructor() {
-    marked.setOptions({ renderer: new RestrictedRenderer() });
+  constructor(
+    private readonly sanitizer: DomSanitizer,
+  ) {
   }
 
-  transform(value: string | undefined): string {
+  transform(value: string | undefined, denyList?: string[]): string {
     if (!value || !window) {
       return '';
     }
 
-    const DOMPurify = createDOMPurify(window);
-    return DOMPurify.sanitize(marked.parseInline(value));
+    if (denyList?.length) {
+      marked.setOptions({ renderer: new RestrictedRenderer(denyList) });
+    }
+
+    return this.sanitizer.sanitize(SecurityContext.HTML, marked.parse(value)) ?? '';
   }
 }
 
 class RestrictedRenderer extends Renderer {
-  constructor() {
+  constructor(denyList: string[]) {
     super();
 
-    environment.markdownDenylist.forEach((deniedToken) => {
-      Object.assign(this, {[deniedToken]: (text: string) => super.text(text)})
-    })
+    denyList.forEach((deniedToken) => {
+      Object.assign(this, { [deniedToken]: (text: string) => super.text(text) });
+    });
   }
 }

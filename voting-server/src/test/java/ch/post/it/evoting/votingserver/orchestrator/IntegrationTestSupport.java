@@ -132,7 +132,7 @@ public abstract class IntegrationTestSupport {
 	protected static final String verificationCardSetId = "e77dbe3c70874ea584c490a0c6ac0ca4";
 	protected static final String verificationCardId = "dd4063884c144446a6dfb63c42eb9e86";
 
-	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.11.13-management")
+	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.12.1-management")
 			.withExposedPorts(5672, 15672)
 			.waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.of(240, SECONDS)))
 			.withQueue(PARTIAL_DECRYPT_REQUEST_QUEUE_1, false, true, new HashMap<>())

@@ -76,10 +76,10 @@ public abstract class XmlSigner<T> {
 			spf.setNamespaceAware(true);
 			final Source xmlSource = new SAXSource(spf.newSAXParser().getXMLReader(), new InputSource(fis));
 
-			return (T) unmarshaller.unmarshal(xmlSource);
+			return unmarshaller.unmarshal(xmlSource, this.clazz).getValue();
 		} catch (final FileNotFoundException | JAXBException | ParserConfigurationException | SAXException e) {
 			throw new IllegalStateException(String.format("Unable to load the file. [filePath: %s]", path), e);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}

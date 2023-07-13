@@ -11,6 +11,7 @@ export * from './lib/components/faq-modal/faq-modal.component';
 
 export * from './lib/directives/accordion-accessibility/accordion-accessibility.directive';
 export * from './lib/directives/conditionally-described-by.directive';
+export * from './lib/directives/mask.directive';
 export * from './lib/directives/multiline-input.directive';
 export * from './lib/directives/paragraphs.directive';
 

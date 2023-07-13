@@ -63,18 +63,12 @@ export class ReviewComponent {
   }
 
   private seal() {
-    const modalRef = this.modalService.open(SendVoteModalComponent, {
+    this.store.dispatch(ReviewActions.sealVoteClicked());
+
+    this.modalService.open(SendVoteModalComponent, {
       size: 'lg',
       backdrop: 'static',
       keyboard: false,
     });
-
-    modalRef.shown
-      .pipe(
-        take(1),
-      )
-      .subscribe(() => {
-        this.store.dispatch(ReviewActions.sealVoteClicked());
-      });
   }
 }

@@ -4,21 +4,26 @@
 /* jshint ignore: start */
 /* global require */
 
-const {validateUUID} = require("../../services/validation-service");
-const createVoteAlgorithm = require('./create-vote-algorithm');
+const { validateUUID } = require("../../services/validation-service");
+const createVoteAlgorithm = require("./create-vote-algorithm");
 const sessionService = require("../../services/session-service");
 const endpointService = require("../../services/endpoint-service");
-const {VotingServerResponseError} = require("../../services/voting-server-response-error");
-const writeInToQuadraticResidueAlgorithm = require('../../write-ins/write-in-to-quadratic-residue-algorithm');
+const { VotingServerResponseError } = require("../../services/voting-server-response-error");
+const writeInToQuadraticResidueAlgorithm = require("../../write-ins/write-in-to-quadratic-residue-algorithm");
 const getAuthenticationChallengeAlgorithm = require("../authenticate-voter/get-authentication-challenge-algorithm");
-const {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaintextEqualityProof, serializeGqGroup} = require("../../services/primitives-serializer");
-const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
-const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
-const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
-const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
+const {
+  serializeElGamalCiphertext,
+  serializeExponentiationProof,
+  serializePlaintextEqualityProof,
+  serializeGqGroup
+} = require("../../services/primitives-serializer");
+const { GqElement } = require("crypto-primitives-ts/lib/cjs/math/gq_element");
+const { GroupVector } = require("crypto-primitives-ts/lib/cjs/group_vector");
+const { PrimeGqElement } = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
+const { ImmutableBigInteger } = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
 
-module.exports = (function () {
-  'use strict';
+module.exports = (function() {
+  "use strict";
 
   /**
    * Implements the sendVote phase of the protocol.
@@ -46,18 +51,18 @@ module.exports = (function () {
       computeWriteInsToQuadraticResidues(voterWriteIns, primitivesParams.encryptionGroup, primitivesParams.totalNumberOfWriteIns),
       primitivesParams.electionPublicKey,
       primitivesParams.choiceReturnCodesEncryptionPublicKey,
-      sessionService.verificationCardSecretKey(),
+      sessionService.verificationCardSecretKey()
     );
 
     // Call GetAuthenticationChallenge algorithm
     const authenticationChallenge = await getAuthenticationChallengeAlgorithm.getAuthenticationChallenge(
       {
         electionEventId: voterAuthenticationData.electionEventId,
-        authenticationStep: 'sendVote'
+        authenticationStep: "sendVote"
       },
       sessionService.startVotingKey(),
       sessionService.extendedAuthenticationFactor()
-    )
+    );
 
     // Prepare and post payload to the Voting Server
     const sendVoteResponsePayload = await sendVoteToVotingServer(createVoteOutput, authenticationChallenge);
@@ -68,7 +73,7 @@ module.exports = (function () {
      */
     return {
       choiceReturnCodes: sendVoteResponsePayload.shortChoiceReturnCodes
-    }
+    };
   }
 
   /**
@@ -79,7 +84,7 @@ module.exports = (function () {
    * @returns {GroupVector<PrimeGqElement>}, the selected voting options as a list of primes.
    */
   function convertSelectedVotingOptionsToPrimeGqElements(selectedVotingOptions, encryptionGroup) {
-    const selectedEncodedVotingOptionList = selectedVotingOptions.map(function (o) {
+    const selectedEncodedVotingOptionList = selectedVotingOptions.map(function(o) {
       // Avoid type coercion in the voter's selections
       const votersSelection = parseInt(o, 10);
       return PrimeGqElement.fromValue(votersSelection, encryptionGroup);
@@ -97,7 +102,7 @@ module.exports = (function () {
    */
   function computeWriteInsToQuadraticResidues(voterWriteIns, encryptionGroup, totalNumberOfWriteIns) {
     const writeInsQuadraticResidues = voterWriteIns.map(
-      (w) => writeInToQuadraticResidueAlgorithm.writeInToQuadraticResidue({encryptionGroup: encryptionGroup}, w)
+      (w) => writeInToQuadraticResidueAlgorithm.writeInToQuadraticResidue({ encryptionGroup: encryptionGroup }, w)
     );
     // Add dummy writeIns if needed.
     const writeInsDummies = [];
@@ -132,10 +137,10 @@ module.exports = (function () {
     // Post the payload
     const response = await fetch(sendVoteEndpoint,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8'
+          "Accept": "application/json",
+          "Content-Type": "application/json;charset=UTF-8"
         },
         body: JSON.stringify(sendVotePayload)
       }
@@ -144,7 +149,7 @@ module.exports = (function () {
     // Check if errors
     if (!response.ok) {
       const errorJson = await response.json();
-      throw new VotingServerResponseError(errorJson);
+      throw new VotingServerResponseError(response.status, errorJson);
     }
 
     /**

@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@swiss-post/backend';
 import {
+  AdditionalLegalTerms,
   ContestsCapabilities,
   ExtendedFactor,
   HeaderConfig,
@@ -22,6 +23,7 @@ export class ConfigurationService implements VoterPortalConfig {
   header!: HeaderConfig;
   identification!: ExtendedFactor;
   translatePlaceholders?: TranslatePlaceholders;
+  additionalLegalTerms?: AdditionalLegalTerms;
 
   constructor(
     private readonly http: HttpClient,

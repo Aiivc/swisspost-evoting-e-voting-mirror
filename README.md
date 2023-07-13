@@ -48,7 +48,7 @@ maintain. We plan to fix code smells continuously in future versions of the e-vo
 
 ### JFrog X-Ray Analysis
 
-At the time of writing (June 2023), the published source code contains no directly dependent Java component with known vulnerabilities except
+The X-Ray analysis indicates that the published source code contains no directly dependent Java component with known vulnerabilities except
 for the vulnerability [CVE-2016-1000027](https://nvd.nist.gov/vuln/detail/CVE-2016-1000027) in the Spring framework. 
 This particular vulnerability is [somewhat contested](https://github.com/spring-projects/spring-framework/issues/24434)
 and our internal analysis concluded that it cannot be exploited in the Swiss Post Voting System.
@@ -58,7 +58,7 @@ We will migrate the Secure Data Manager frontend from AngularJS to Angular (see 
 
 ## Known Issues
 
-Release 1.3.1 contains the following known issues:
+We currently have the following known issues:
 
 * The Voter Portal does not support a stricter Content-Security-Policy (CSP) header after the Angular migration.
 * The Secure Data Manager frontend is built using AngularJS. We will migrate this component from AngularJS to Angular.

@@ -57,13 +57,18 @@
       if (isMainPasswordEmpty()) {
         return;
       }
+
+      // In constitution mode, check passwords match in case the confirm password has been inserted
+      const passwordsMatchIfConstitutionMode = !bmpCtrl.isConstitutionMode() || checkPasswordsMatch();
+      const passwordIsChecked = checkMainPasswordPolicy() && passwordsMatchIfConstitutionMode;
+
       // Password is checked and user press enter
-      if (checkMainPasswordPolicy() && ev && ev.which === 13) {
+      if (passwordIsChecked && ev && ev.which === 13) {
         if (bmpCtrl.isConstitutionMode()) {
           // In constitution mode, go to confirm password input
           setFocusTo('confirmPasswordInput');
         } else {
-          // In activation mode, validate the password.
+          // In activation mode, validate the password
           bmpCtrl.validatePassword();
         }
       }

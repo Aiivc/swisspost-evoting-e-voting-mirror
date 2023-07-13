@@ -95,6 +95,10 @@ public class VoteCastReturnCodeService {
 		// Create VotingServerConfirmPayload to send.
 		final VotingServerConfirmPayload votingServerConfirmPayload = createVotingServerConfirmPayload(contextIds, confirmationKey);
 
+		// Transition to CONFIRMING.
+		verificationCardService.saveConfirmingState(verificationCardId);
+		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.CONFIRMING);
+
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
 		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads = collectLongVoteCastReturnCodeShares(contextIds,
 				votingServerConfirmPayload);

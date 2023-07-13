@@ -5,7 +5,7 @@
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-import {Environment} from '@swiss-post/types';
+import { Environment } from '@swiss-post/types';
 
 export const environment: Environment = {
   production: false,
@@ -17,7 +17,6 @@ export const environment: Environment = {
     {id: 'rm', label: 'Rumantsch'},
     {id: 'en', label: 'English'},
   ],
-  markdownDenylist: ['link', 'image'], // Inline-level tokens not processed by https://marked.js.org/using_pro#renderer
   progressOverlayCloseDelay: 1000,
   progressOverlayNavigateDelay: 1100, //a bit longer than progressOverlayCloseDelay
 };

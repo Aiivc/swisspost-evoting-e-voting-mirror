@@ -1,14 +1,14 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, Input, OnChanges, OnDestroy, SimpleChanges} from '@angular/core';
-import {Store} from '@ngrx/store';
-import {TranslateService} from '@ngx-translate/core';
-import {ConfigurationService} from '@swiss-post/shared/configuration';
-import {getBackendError, getLoading} from '@swiss-post/shared/state';
-import {BackendError, ErrorStatus} from '@swiss-post/types';
-import {Observable, Subscription} from 'rxjs';
-import {filter} from 'rxjs/operators';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { TranslateService } from '@ngx-translate/core';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { getBackendError, getLoading } from '@swiss-post/shared/state';
+import { BackendError, ErrorStatus } from '@swiss-post/types';
+import { Observable, Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 function matches(error: BackendError, errorMessages: ErrorStatus | ErrorStatus[]): boolean {
   return typeof errorMessages === 'string'
@@ -21,13 +21,13 @@ function matches(error: BackendError, errorMessages: ErrorStatus | ErrorStatus[]
   templateUrl: './backend-error.component.html',
   styleUrls: [ './backend-error.component.scss' ],
 })
-export class BackendErrorComponent implements OnChanges, OnDestroy {
+export class BackendErrorComponent implements OnInit, OnDestroy {
   @Input() exclude: ErrorStatus | ErrorStatus[] = [];
   @Input() includeOnly: ErrorStatus | ErrorStatus[] = Object.values(ErrorStatus);
   @Input() alertId: string | undefined;
   loading$: Observable<boolean> = this.store.select(getLoading);
   error: BackendError | null | undefined;
-  private subscription$: Subscription | undefined;
+  private subscription$!: Subscription;
 
   constructor(
     public readonly translate: TranslateService,
@@ -36,9 +36,7 @@ export class BackendErrorComponent implements OnChanges, OnDestroy {
   ) {
   }
 
-  public ngOnChanges({ includeOnly, exclude }: SimpleChanges): void {
-    this.unsubscribe();
-
+  public ngOnInit(): void {
     this.subscription$ = this.store.select(getBackendError)
       .pipe(
         filter(error => {
@@ -50,7 +48,7 @@ export class BackendErrorComponent implements OnChanges, OnDestroy {
   }
 
   public ngOnDestroy(): void {
-    this.unsubscribe();
+    this.subscription$.unsubscribe();
   }
 
   getErrorMessageKey({ errorStatus }: BackendError) {
@@ -65,17 +63,12 @@ export class BackendErrorComponent implements OnChanges, OnDestroy {
       case ErrorStatus.ConfirmationKeyInvalid:
       case ErrorStatus.ConfirmationAttemptsExceeded:
       case ErrorStatus.VoteInvalid:
+      case ErrorStatus.TimestampMisaligned:
         return `backenderror.${errorStatus}`;
       case ErrorStatus.ExtendedFactorInvalid:
         return `backenderror.${errorStatus}.${this.configuration.identification}`;
       default:
         return `backenderror.${ErrorStatus.Default}`;
-    }
-  }
-
-  private unsubscribe(): void {
-    if (this.subscription$) {
-      this.subscription$.unsubscribe();
     }
   }
 }

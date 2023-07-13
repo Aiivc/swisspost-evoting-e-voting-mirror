@@ -8,7 +8,8 @@ import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { LegalTermsActions } from '@swiss-post/shared/state';
-import { BackendConfig } from '@swiss-post/types';
+import { AdditionalLegalTerms, BackendConfig } from '@swiss-post/types';
+import { filter, map, Observable } from 'rxjs';
 
 @Component({
   selector: 'swp-legal-terms',
@@ -18,6 +19,7 @@ import { BackendConfig } from '@swiss-post/types';
 export class LegalTermsComponent implements OnInit {
   private readonly libPath = 'crypto.ov-api.min.js';
   electionEventId!: string;
+  additionalLegalTerms$!: Observable<string[]>;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -30,8 +32,16 @@ export class LegalTermsComponent implements OnInit {
 
   ngOnInit(): void {
     this.electionEventId = this.route.snapshot.paramMap.get(
-      'electionEventId'
+      'electionEventId',
     ) as string;
+
+    this.additionalLegalTerms$ = this.translate.onLangChange.pipe(
+      map(({ lang }) => {
+        const { additionalLegalTerms } = this.configuration;
+        return additionalLegalTerms && additionalLegalTerms[lang as keyof AdditionalLegalTerms];
+      }),
+      filter((additionalLegalTerms): additionalLegalTerms is string[] => !!additionalLegalTerms),
+    );
   }
 
   agree(): void {

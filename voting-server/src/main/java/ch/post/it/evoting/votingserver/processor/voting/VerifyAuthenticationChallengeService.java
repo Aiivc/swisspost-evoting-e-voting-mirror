@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,8 +25,6 @@ import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChal
 public class VerifyAuthenticationChallengeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifyAuthenticationChallengeService.class);
-	private static final List<VerificationCardState> ALLOWED_STATES = List.of(VerificationCardState.INITIAL, VerificationCardState.SENT,
-			VerificationCardState.CONFIRMED);
 
 	private final VerificationCardService verificationCardService;
 	private final VoterAuthenticationDataService voterAuthenticationDataService;
@@ -63,7 +60,8 @@ public class VerifyAuthenticationChallengeService {
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
 
 		// Check that verification card is not blocked or in an incoherent state with respect to the current authenticationStep.
-		validateVerificationCardState(authenticationStep, credentialId);
+		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
+		VerificationCardState.validateVerificationCardState(authenticationStep, verificationCardState);
 
 		// Check that the ballot box is still opened.
 		validateBallotBoxTime(authenticationStep, credentialId);
@@ -91,34 +89,6 @@ public class VerifyAuthenticationChallengeService {
 		}
 
 		LOGGER.info("Successfully verified authentication challenge. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
-	}
-
-	private void validateVerificationCardState(final AuthenticationStep authenticationStep, final String credentialId) {
-		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
-
-		// If the verification card is in an inactive state, return blocked.
-		if (verificationCardState.isInactive()) {
-			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED);
-		}
-
-		// Otherwise check state is coherent with current step.
-		switch (authenticationStep) {
-		case AUTHENTICATE_VOTER -> {
-			if (!ALLOWED_STATES.contains(verificationCardState)) {
-				throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED);
-			}
-		}
-		case SEND_VOTE -> {
-			if (!VerificationCardState.INITIAL.equals(verificationCardState)) {
-				throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR);
-			}
-		}
-		case CONFIRM_VOTE -> {
-			if (!VerificationCardState.SENT.equals(verificationCardState)) {
-				throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR);
-			}
-		}
-		}
 	}
 
 	private void validateBallotBoxTime(final AuthenticationStep authenticationStep, final String credentialId) {

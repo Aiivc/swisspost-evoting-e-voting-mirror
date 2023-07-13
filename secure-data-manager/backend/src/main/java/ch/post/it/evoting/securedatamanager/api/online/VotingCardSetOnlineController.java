@@ -24,7 +24,6 @@ import ch.post.it.evoting.securedatamanager.services.application.service.Encrypt
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetComputationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetDownloadService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -75,8 +74,7 @@ public class VotingCardSetOnlineController {
 			final String electionEventId,
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String votingCardSetId)
-			throws PayloadStorageException {
+			final String votingCardSetId) {
 
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);

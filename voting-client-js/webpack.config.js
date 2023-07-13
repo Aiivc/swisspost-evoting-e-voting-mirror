@@ -5,10 +5,13 @@ const path = require('path');
 
 module.exports = {
   mode: 'production',
-  entry: './src/api.js',
+  entry: {
+    api: './src/api.js',
+    worker: './src/worker-api.js',
+  },
   output: {
     path: path.resolve(__dirname, 'dist'),
-    filename: 'ov-api.min.js',
+    filename: 'ov-[name].js',
   },
   resolve: {
     fallback: {crypto: false},
@@ -18,6 +21,7 @@ module.exports = {
     maxEntrypointSize: 500000,
   },
   optimization: {
+    minimize: false,
     usedExports: true,
   }
 };

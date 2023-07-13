@@ -30,9 +30,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessIn
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -67,7 +67,6 @@ import ch.post.it.evoting.securedatamanager.configuration.setupvoting.Verificati
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKeyPayload;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 
 /**
@@ -126,8 +125,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	 * Persists the payloads containing the information from the output of the GenVerDat algorithm.
 	 */
 	public void persistPrecomputationPayloads(final VerificationCardSet precomputeContext, final List<GenVerDatOutput> genVerDatOutputs,
-			final String ballotId, final String ballotAlias, final String ballotBoxesByElectionEvent, final Ballot ballot)
-			throws PayloadStorageException {
+			final String ballotId, final String ballotAlias, final String ballotBoxesByElectionEvent, final Ballot ballot) {
 		checkNotNull(precomputeContext);
 		checkNotNull(genVerDatOutputs);
 		validateUUID(ballotId);
@@ -183,7 +181,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	}
 
 	private void persistSetupComponentVerificationData(final VerificationCardSet precomputeContext, final GqGroup encryptionGroup,
-			final List<GenVerDatOutput> genVerDatOutputs, final Ballot ballot) throws PayloadStorageException {
+			final List<GenVerDatOutput> genVerDatOutputs, final Ballot ballot) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);

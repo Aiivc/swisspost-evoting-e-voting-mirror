@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.api.online;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
-import java.security.SignatureException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +19,6 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.application.service.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetComputationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetDownloadService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 
 @ExtendWith(MockitoExtension.class)
 @ContextConfiguration
@@ -47,8 +45,7 @@ class VotingCardSetOnlineControllerTest {
 	}
 
 	@Test
-	void testCorrectStatusTransition()
-			throws PayloadStorageException, ResourceNotFoundException, IOException, SignatureException {
+	void testCorrectStatusTransition() throws ResourceNotFoundException, IOException {
 
 		final HttpStatus statusCodeComputing = votingCardSetOnlineController.setVotingCardSetStatusComputing(VALID_ELECTION_EVENT_ID,
 				VALID_VOTING_CARD_SET_ID).getStatusCode();

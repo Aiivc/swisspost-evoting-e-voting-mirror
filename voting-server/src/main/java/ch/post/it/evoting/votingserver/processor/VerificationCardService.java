@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver.processor;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.votingserver.common.Constants.MAX_AUTHENTICATION_ATTEMPTS;
 import static ch.post.it.evoting.votingserver.common.Constants.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.votingserver.processor.VerificationCardState.validateVerificationCardState;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -17,14 +18,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 
 @Service
 public class VerificationCardService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
+	private static final String UPDATED_STATE_MESSAGE = "Updated state. [verificationCardId: {}, state: {}]";
 	private final VerificationCardRepository verificationCardRepository;
 	private final VerificationCardStateService verificationCardStateService;
 	private final int votingCardLimitNumber;
@@ -115,7 +121,8 @@ public class VerificationCardService {
 			final VerificationCardState verificationCardState = verificationCardStateEntity.getState();
 
 			// In case the card is already confirmed, don't update its state further.
-			if (!VerificationCardState.CONFIRMED.equals(verificationCardState)) {
+			// CONFIRMED is a terminal state and must not be updated. CONFIRMING could transition to CONFIRMED and must not be updated as well.
+			if (!VerificationCardState.CONFIRMED.equals(verificationCardState) && !VerificationCardState.CONFIRMING.equals(verificationCardState)) {
 				verificationCardStateEntity.setState(VerificationCardState.AUTHENTICATION_ATTEMPTS_EXCEEDED);
 				verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 			}
@@ -147,20 +154,34 @@ public class VerificationCardService {
 		verificationCardStateService.addToListOfSuccessfulAuthenticationChallenges(verificationCard, timeStepT1, authenticationChallenge);
 	}
 
+	/**
+	 * Increments the confirmation attempts and updates the verification card state to :
+	 * <li>{@link VerificationCardState#SENT} if there are still some confirmation attempts left.</li>
+	 * <li>{@link VerificationCardState#CONFIRMATION_ATTEMPTS_EXCEEDED} otherwise.</li>
+	 *
+	 * @param verificationCardId the id of the verification card to update. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if {@code verificationCardId} is null.
+	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
+	 */
 	@Transactional
 	public int incrementConfirmationAttempts(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final int confirmationAttempts = verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
 
+		final VerificationCardEntity verificationCardEntity = getVerificationCardEntity(verificationCardId);
+		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
+
 		// Check if the attempts have been exceeded.
 		if (confirmationAttempts >= MAX_CONFIRMATION_ATTEMPTS) {
-			final VerificationCardEntity verificationCardEntity = getVerificationCardEntity(verificationCardId);
-			final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
-
 			verificationCardStateEntity.setState(VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED);
-			verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
+			LOGGER.info(UPDATED_STATE_MESSAGE, verificationCardId, VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED);
+		} else {
+			verificationCardStateEntity.setState(VerificationCardState.SENT);
+			LOGGER.info(UPDATED_STATE_MESSAGE, verificationCardId, VerificationCardState.SENT);
 		}
+
+		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 
 		return confirmationAttempts;
 	}
@@ -168,24 +189,26 @@ public class VerificationCardService {
 	/**
 	 * Saves the short Choice Return Codes and updates the verification card state to {@link VerificationCardState#SENT}.
 	 *
-	 * @param verificationCardId     the id of the verification card to update. Must be non-null and a valid uuid.
+	 * @param verificationCardId     the id of the verification card to update. Must be non-null and a valid UUID.
 	 * @param shortChoiceReturnCodes the list of short Choice Return Codes to save. Must be non-null and not empty.
 	 * @throws NullPointerException      if any parameter is null.
-	 * @throws FailedValidationException if {@code verificationCardId} is not a valid uuid.
+	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 * @throws IllegalArgumentException  if {@code shortChoiceReturnCodes} is empty.
 	 */
 	@Transactional
 	public void saveSentState(final String verificationCardId, final List<String> shortChoiceReturnCodes) {
 		validateUUID(verificationCardId);
-		checkNotNull(shortChoiceReturnCodes);
+		checkNotNull(shortChoiceReturnCodes).forEach(Preconditions::checkNotNull);
 
 		final List<String> shortChoiceReturnCodesCopy = List.copyOf(shortChoiceReturnCodes);
 		checkArgument(!shortChoiceReturnCodesCopy.isEmpty(), "The list of short Choice Return Codes must not be empty. [verificationCardId: %s]",
 				verificationCardId);
 
 		final VerificationCardEntity verificationCardEntity = getVerificationCardEntity(verificationCardId);
-
 		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
+
+		validateVerificationCardState(AuthenticationStep.SEND_VOTE, verificationCardStateEntity.getState());
+
 		verificationCardStateEntity.setShortChoiceReturnCodes(shortChoiceReturnCodesCopy);
 		verificationCardStateEntity.setState(VerificationCardState.SENT);
 
@@ -194,12 +217,34 @@ public class VerificationCardService {
 	}
 
 	/**
+	 * Updates the verification card state to {@link VerificationCardState#CONFIRMING}.
+	 *
+	 * @param verificationCardId the id of the verification card to update. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if {@code verificationCardId} is null.
+	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
+	 */
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void saveConfirmingState(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final VerificationCardEntity verificationCardEntity = getVerificationCardEntity(verificationCardId);
+		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
+
+		validateVerificationCardState(AuthenticationStep.CONFIRM_VOTE, verificationCardStateEntity.getState());
+
+		verificationCardStateEntity.setState(VerificationCardState.CONFIRMING);
+
+		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
+		LOGGER.info(UPDATED_STATE_MESSAGE, verificationCardId, VerificationCardState.CONFIRMING);
+	}
+
+	/**
 	 * Saves the short Vote Cast Return Code and updates the verification card state to {@link VerificationCardState#CONFIRMED}.
 	 *
-	 * @param verificationCardId      the id of the verification card to update. Must be non-null and a valid uuid.
+	 * @param verificationCardId      the id of the verification card to update. Must be non-null and a valid UUID.
 	 * @param shortVoteCastReturnCode the short Vote Cast Return code to save. Must be non-null.
 	 * @throws NullPointerException      if any parameter is null.
-	 * @throws FailedValidationException if {@code verificationCardId} is not a valid uuid.
+	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 */
 	@Transactional
 	public void saveConfirmedState(final String verificationCardId, final String shortVoteCastReturnCode) {
@@ -207,8 +252,10 @@ public class VerificationCardService {
 		checkNotNull(shortVoteCastReturnCode);
 
 		final VerificationCardEntity verificationCardEntity = getVerificationCardEntity(verificationCardId);
-
 		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
+
+		validateVerificationCardState(AuthenticationStep.CONFIRM_VOTE, verificationCardStateEntity.getState());
+
 		verificationCardStateEntity.setShortVoteCastReturnCode(shortVoteCastReturnCode);
 		verificationCardStateEntity.setState(VerificationCardState.CONFIRMED);
 
@@ -250,8 +297,9 @@ public class VerificationCardService {
 		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 		final VerificationCardState state = verificationCardStateEntity.getState();
 
-		checkState(!VerificationCardState.BLOCKED.equals(state) && !VerificationCardState.CONFIRMED.equals(state),
-				"Verification card not blocked. The current state does not allow to block it. [verificationCardId: %s, verificationCardState: %s]",
+		checkState(!VerificationCardState.BLOCKED.equals(state) && !VerificationCardState.CONFIRMED.equals(state)
+						&& !VerificationCardState.CONFIRMING.equals(state),
+				"Verification card not blocked. The current state does not allow to block it. [votingCardId: %s, verificationCardState: %s]",
 				votingCardId, state);
 
 		verificationCardStateEntity.setState(VerificationCardState.BLOCKED);

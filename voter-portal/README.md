@@ -59,7 +59,7 @@ Moreover, our productive infrastructure enforces best practices in server config
 The Voter Portal needs some configuration keys to bootstrap properly. These configuration values are set
 in `webapps/ROOT/assets/configuration/portalConfig.json`.
 
-### Header customization
+### Header Customization
 
 The Voter Portal header can be customized to display for example a specific logo. Here are the customizable keys in the `header` node.
 
@@ -95,6 +95,25 @@ The Voter Portal header can be customized to display for example a specific logo
         "color": "#000000"
       }
     ]
+  }
+}
+```
+
+### Additional Legal Terms
+
+The Legal Terms present in the Voter Portal can optionally be supplemented with the help
+of [Markdown](https://www.markdownguide.org/).
+
+```json5
+{
+  "additionalLegalTerms": {
+    "de": [
+      "For example, you can write **bold**, *italic* or __underlied__ text.",
+      "And add a second paragraph with a [link](https://www.your-website.com)"
+    ],
+    "fr": [...],
+    "it": [...],
+    "rm": [...],
   }
 }
 ```

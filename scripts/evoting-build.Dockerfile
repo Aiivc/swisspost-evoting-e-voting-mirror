@@ -51,7 +51,7 @@ VOLUME [ "/home/baseuser/data" ]
 RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then wineboot; fi
 RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then wineserver -d; fi
 
-COPY build.sh .
-COPY environment-checker.sh .
+COPY --chmod=755 build.sh .
+COPY --chmod=755 environment-checker.sh .
 
 ENTRYPOINT ["/bin/bash"]

@@ -9,7 +9,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { LegalTermsActions } from '@swiss-post/shared/state';
 import { AdditionalLegalTerms, BackendConfig } from '@swiss-post/types';
-import { filter, map, Observable } from 'rxjs';
+import { filter, map, Observable, startWith } from "rxjs";
 
 @Component({
   selector: 'swp-legal-terms',
@@ -36,6 +36,7 @@ export class LegalTermsComponent implements OnInit {
     ) as string;
 
     this.additionalLegalTerms$ = this.translate.onLangChange.pipe(
+      startWith({ lang: this.translate.currentLang }),
       map(({ lang }) => {
         const { additionalLegalTerms } = this.configuration;
         return additionalLegalTerms && additionalLegalTerms[lang as keyof AdditionalLegalTerms];

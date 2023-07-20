@@ -9,6 +9,7 @@ Release 1.3.2 is a minor maintenance patch containing the following changes:
 * Added parallelization and a retry mechanism to the compute step in the configuration phase.
 * Introduced a transient CONFIRMING voting card state in the voting server.
 * Fixed a bug in the xml-signature tool when handling keystores without a signing key pair.
+* Strengthened the exactly-once processing in the control components.
 * Minor bug fixes and improvements in the voter portal.
 * Updated dependencies and third-party libraries.
 

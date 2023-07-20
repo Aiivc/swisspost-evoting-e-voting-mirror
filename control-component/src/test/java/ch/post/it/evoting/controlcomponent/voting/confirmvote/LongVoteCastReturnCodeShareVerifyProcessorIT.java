@@ -180,7 +180,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 						objectMapper.writeValueAsBytes(longVoteCastReturnCodeShare),
 						objectMapper.writeValueAsBytes(gqGroupGenerator.genMember()),
 						objectMapper.writeValueAsBytes(exponentiationProof),
-						confirmationKey.element().getValue().toString());
+						confirmationKey.element().getValue().toString(),
+						1);
 
 		verificationCardRepository.save(verificationCardEntity);
 		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);

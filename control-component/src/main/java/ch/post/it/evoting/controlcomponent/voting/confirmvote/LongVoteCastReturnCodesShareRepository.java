@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
-import java.util.Optional;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -16,7 +16,10 @@ import org.springframework.transaction.annotation.Transactional;
 public interface LongVoteCastReturnCodesShareRepository extends CrudRepository<LongVoteCastReturnCodesShareEntity, Long> {
 
 	@Query("select e from LongVoteCastReturnCodesShareEntity e where e.verificationCardEntity.verificationCardId = ?1 and e.confirmationKey = ?2")
-	Optional<LongVoteCastReturnCodesShareEntity> findByVerificationCardIdAndConfirmationKey(final String verificationCardId,
+	List<LongVoteCastReturnCodesShareEntity> findByVerificationCardIdAndConfirmationKey(final String verificationCardId,
 			final String confirmationKeyValue);
+
+	@Query("select case when count(e.confirmationKey) > 0 then true else false end from LongVoteCastReturnCodesShareEntity e where e.verificationCardEntity.verificationCardId = ?1 and e.confirmationKey = ?2")
+	boolean existsByVerificationCardIdAndConfirmationKey(final String verificationCardId, final String confirmationKey);
 
 }

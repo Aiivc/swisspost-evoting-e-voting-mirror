@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import javax.persistence.Entity;
@@ -39,19 +40,27 @@ public class LongVoteCastReturnCodesShareEntity {
 
 	private byte[] exponentiationProof;
 
+	private int confirmationAttempts;
+
 	@Version
 	private Integer changeControlId;
 
 	public LongVoteCastReturnCodesShareEntity(final VerificationCardEntity verificationCardEntity, final byte[] longVoteCastReturnCodeShare,
-			final byte[] voterVoteCastReturnCodeGenerationPublicKey, final byte[] exponentiationProof, final String confirmationKey) {
+			final byte[] voterVoteCastReturnCodeGenerationPublicKey, final byte[] exponentiationProof, final String confirmationKey,
+			final int confirmationAttempts) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.longVoteCastReturnCodeShare = checkNotNull(longVoteCastReturnCodeShare);
 		this.voterVoteCastReturnCodeGenerationPublicKey = checkNotNull(voterVoteCastReturnCodeGenerationPublicKey);
 		this.exponentiationProof = checkNotNull(exponentiationProof);
 		this.confirmationKey = checkNotNull(confirmationKey);
+
+		// When saving a share, it means at least 1 confirmation attempt has been made.
+		checkArgument(confirmationAttempts >= 1 && confirmationAttempts <= 5);
+		this.confirmationAttempts = confirmationAttempts;
 	}
 
 	public LongVoteCastReturnCodesShareEntity() {
+		this.confirmationAttempts = 1;
 	}
 
 	public VerificationCardEntity getVerificationCardEntity() {
@@ -72,5 +81,9 @@ public class LongVoteCastReturnCodesShareEntity {
 
 	public String getConfirmationKey() {
 		return confirmationKey;
+	}
+
+	public int getConfirmationAttempts() {
+		return confirmationAttempts;
 	}
 }

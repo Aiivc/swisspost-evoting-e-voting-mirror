@@ -6,10 +6,9 @@ package ch.post.it.evoting.controlcomponent.configuration;
 import static ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenKeysCCRAlgorithm.GenKeysCCROutput;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 
-import javax.transaction.Transactional;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeys;
@@ -49,7 +48,7 @@ class KeyGenerationService {
 	}
 
 	@Transactional
-	ControlComponentPublicKeys generateCCKeys(final String electionEventId, final GqGroup encryptionParameters) {
+	public ControlComponentPublicKeys generateCCKeys(final String electionEventId, final GqGroup encryptionParameters) {
 		// Generate ccrj keys and save them.
 		final GenKeysCCROutput genKeysCCROutput = genKeysCCRAlgorithm.genKeysCCR(encryptionParameters, electionEventId);
 		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey();

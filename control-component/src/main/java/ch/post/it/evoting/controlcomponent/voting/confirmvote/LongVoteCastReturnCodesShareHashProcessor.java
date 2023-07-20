@@ -11,10 +11,8 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.math.BigInteger;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Base64;
 
 import javax.annotation.PostConstruct;
 
@@ -36,11 +34,10 @@ import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.Messages;
+import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -65,7 +62,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final CreateLVCCShareAlgorithm createLVCCShareAlgorithm;
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
-	private final Hash hash;
+	private final VerificationCardStateService verificationCardStateService;
 
 	private String responseQueue;
 	@Value("${nodeID}")
@@ -81,7 +78,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final CreateLVCCShareAlgorithm createLVCCShareAlgorithm,
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
-			final Hash hash) {
+			final VerificationCardStateService verificationCardStateService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
@@ -91,7 +88,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.createLVCCShareAlgorithm = createLVCCShareAlgorithm;
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
-		this.hash = hash;
+		this.verificationCardStateService = verificationCardStateService;
 	}
 
 	@PostConstruct
@@ -123,10 +120,10 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 		longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
 
-		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
-		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
-
-		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString);
+		// The variable confirmationAttempts is initialized to 0 and incremented for each confirmation attempt.
+		final int contextConfirmationAttempts = verificationCardStateService.getConfirmationAttempts(verificationCardId) + 1;
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId,
+				String.valueOf(contextConfirmationAttempts));
 		LOGGER.info("Received create LVCC share hash request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Compute the Long Vote Cast Return Code shares.

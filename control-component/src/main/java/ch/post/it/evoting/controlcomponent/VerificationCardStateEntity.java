@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import javax.persistence.Convert;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -79,6 +81,7 @@ public class VerificationCardStateEntity {
 	}
 
 	public void setConfirmationAttempts(int confirmationAttempts) {
+		checkArgument(confirmationAttempts >= 0 && confirmationAttempts <= 5);
 		this.confirmationAttempts = confirmationAttempts;
 	}
 

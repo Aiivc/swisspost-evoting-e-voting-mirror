@@ -100,7 +100,7 @@
   "backenderror.CONFIRMATION_KEY_INVALID": "Falscher Code. Sie haben noch {{retries}} Versuch(e). Überprüfen Sie den Code auf {{voting_card_2}} und versuchen Sie es erneut.",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "Sie haben die maximal erlaubte Anzahl an Versuchen, Ihren Code einzugeben, erreicht. Sie können immer noch brieflich oder an der Urne abstimmen.",
   "backenderror.VOTE_INVALID": "Die Stimme, die Sie abgeben möchten, ist ungültig. Bitte beginnen Sie den Wahl- oder Abstimmungsvorgang von Neuem.",
-  "backenderror.TIMESTAMP_MISALIGNMENT": "Die Systemzeit ihres Geräts stimmt nicht mit der Systemzeit des Servers überein. Aus Sicherheitsgründen müssen beide Systemzeiten übereinstimmen, um sich am E-Voting-System anzumelden. Bitte korrigieren Sie Ihre Systemzeit oder verwenden Sie ein anderes Gerät zur Stimmabgabe.",
+  "backenderror.TIMESTAMP_MISALIGNMENT": "Die Systemzeit ihres Geräts stimmt nicht mit der Systemzeit des Servers überein. Aus Sicherheitsgründen müssen beide Systemzeiten übereinstimmen, um sich am E-Voting-System anzumelden. Bitte korrigieren Sie Ihre Systemzeit oder verwenden Sie ein anderes Gerät zur Stimmabgabe. Sie haben noch {{retries}} Versuch(e).",
   "backenderror.ERROR": "Ein unerwarteter Fehler ist aufgetreten (Statuscode: {{httpStatus}}). Bitte versuchen Sie es später erneut oder kontaktieren Sie {{support}}.",
   "backenderror.unknownhttpstatus": "unbekannt",
   "choose.main.title": "Stimme erfassen",

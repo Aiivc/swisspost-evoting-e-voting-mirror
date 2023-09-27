@@ -100,7 +100,7 @@
   "backenderror.CONFIRMATION_KEY_INVALID": "Code incorrect. Il vous reste {{retries}} tentatives. Vérifiez le code inscrit sur {{voting_card_2}} et réessayez.",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "Vous avez atteint le nombre maximal de tentatives autorisées pour saisir votre code. Vous pouvez encore voter par correspondance ou à l’urne.",
   "backenderror.VOTE_INVALID": "Le vote que vous essayez d’envoyer est invalide. Veuillez recommencer la procédure de vote.",
-  "backenderror.TIMESTAMP_MISALIGNMENT": "L'heure système de votre appareil ne correspond pas à l'heure système du serveur. Pour des raisons de sécurité, les heures système du serveur et de votre appareil doivent correspondre afin de vous connecter au système de vote électronique. Veuillez corriger l'heure système ou utiliser un autre appareil pour voter.",
+  "backenderror.TIMESTAMP_MISALIGNMENT": "L'heure système de votre appareil ne correspond pas à l'heure système du serveur. Pour des raisons de sécurité, les heures système du serveur et de votre appareil doivent correspondre afin de vous connecter au système de vote électronique. Veuillez corriger l'heure système ou utiliser un autre appareil pour voter. Il vous reste {{retries}} tentative(s).",
   "backenderror.ERROR": "Une erreur inattendue s'est produite (code d'état : {{httpStatus}}). Veuillez réessayer plus tard ou contacter {{support}}.",
   "backenderror.unknownhttpstatus": "inconnu",
   "choose.main.title": "Saisir votre vote",

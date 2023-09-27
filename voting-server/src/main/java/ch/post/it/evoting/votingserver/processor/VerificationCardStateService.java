@@ -79,7 +79,7 @@ public class VerificationCardStateService {
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
 		final long previousTimeStep = currentTimeStep - 1;
 		final long lastSuccessfulAuthenticationTimeStep = verificationCardStateEntity.getLastSuccessfulAuthenticationTimeStep();
-		if (lastSuccessfulAuthenticationTimeStep < previousTimeStep) { // Reinitialize the list
+		if (lastSuccessfulAuthenticationTimeStep + 1 < previousTimeStep) { // Reinitialize the list
 			verificationCardStateEntity.setLastSuccessfulAuthenticationTimeStep(currentTimeStep);
 			verificationCardStateEntity.setSuccessfulAuthenticationAttempts(new SuccessfulAuthenticationAttempts(List.of(authenticationChallenge)));
 		} else { // Otherwise add challenge to existing list

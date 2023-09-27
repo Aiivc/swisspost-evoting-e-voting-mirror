@@ -77,8 +77,9 @@ public class VerifyAuthenticationChallengeAlgorithm {
 		final BigInteger nonce = input.authenticationNonce();
 
 		final long TS = getTimeStamp();
-		final long T_1 = TS / 30;
+		final long T_1 = TS / 60;
 		final long T_0 = T_1 - 1;
+		final long T_2 = T_1 + 1;
 		final int attempts_id = verificationCardService.getAuthenticationAttempts(credentialID_id);
 
 		if (attempts_id >= 5) {
@@ -106,8 +107,11 @@ public class VerifyAuthenticationChallengeAlgorithm {
 		final byte[] bhhAuth_id_0_prime = argon2.getArgon2id(concat(stringToByteArray(hAuth_id), integerToByteArray(BigInteger.valueOf(T_0))),
 				salt_id);
 		final String hhAuth_id_0_prime = base64.base64Encode(bhhAuth_id_0_prime);
+		final byte[] bhhAuth_id_2_prime = argon2.getArgon2id(concat(stringToByteArray(hAuth_id), integerToByteArray(BigInteger.valueOf(T_2))),
+				salt_id);
+		final String hhAuth_id_2_prime = base64.base64Encode(bhhAuth_id_2_prime);
 
-		if (hhAuth_id_1_prime.equals(hhAuth_id) || hhAuth_id_0_prime.equals(hhAuth_id)) {
+		if (hhAuth_id_1_prime.equals(hhAuth_id) || hhAuth_id_0_prime.equals(hhAuth_id) || hhAuth_id_2_prime.equals(hhAuth_id)) {
 			verificationCardService.setLastTimeStepAndSuccessfulAuthenticationChallenge(credentialID_id, T_1, hhAuth_id);
 			return VerifyAuthenticationChallengeOutput.success();
 		} else {

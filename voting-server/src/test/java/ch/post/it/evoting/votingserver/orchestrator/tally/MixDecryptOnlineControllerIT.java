@@ -40,13 +40,13 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.SharedQueue;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 
@@ -55,7 +55,8 @@ import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineControllerIT.class);
-	private static final String ballotBoxId = "e3e3c2fd8a16489291c5c2222222222e";
+	private static final String electionEventId = "9AD0F60439FC76C1B4CED16E6707343A";
+	private static final String ballotBoxId = "B6494D164CF23FA8CE468C175ADAAE01";
 	private static final String MIX_DEC_ONLINE_PATH = "tally/mixonline";
 	private static final String BASE_URL = "/api/v1/" + MIX_DEC_ONLINE_PATH + "/electionevent/{electionevent}/ballotbox/{ballotboxid}";
 	private static final String MIX_URL = BASE_URL + "/mix";
@@ -134,7 +135,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 		final WebTestClient.ResponseSpec response = resultFuture.get();
 
-		response.expectStatus().isCreated();
+		response.expectStatus().isAccepted();
 
 		assertNull(response.expectBody(MixDecryptOnlineRequestPayload.class).returnResult().getResponseBody());
 

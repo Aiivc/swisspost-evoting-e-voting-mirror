@@ -91,7 +91,7 @@
 					   class="md-raised md-primary"
 					   id="uploadConfigurations"
 					   ng-click="uploadConfigurations()"
-					   ng-disabled="!areAllVotingCardsReadyForPrintFilesGeneration() || uploadInProgress"
+					   ng-disabled="!areAllVotingCardsReadyForPrintFilesGeneration() || areAllVotingCardsSynchronized() || uploadInProgress"
 					   ng-if="tableFilter === 'SIGNED' && isOnline()">
 				<span ng-if="!uploadInProgress">
 					<md-icon  aria-label="{{'Upload' | translate}}" md-svg-src="assets/icons/ic_upload.svg"></md-icon>

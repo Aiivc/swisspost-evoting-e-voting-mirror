@@ -19,15 +19,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 
-import ch.post.it.evoting.cryptoprimitives.domain.SerializationTestData;
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecryption;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @DisplayName("Use TallyComponentShufflePayloadPersistenceService to ")
 class TallyComponentShufflePayloadFileRepositoryTest {

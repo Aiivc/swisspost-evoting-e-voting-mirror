@@ -5,15 +5,15 @@ package ch.post.it.evoting.controlcomponent;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
-import javax.persistence.Convert;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.MapsId;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
-import javax.persistence.Version;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_STATE")
@@ -28,24 +28,21 @@ public class VerificationCardStateEntity {
 	private VerificationCardEntity verificationCardEntity;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean partiallyDecrypted;
+	private boolean partiallyDecrypted = false;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean lccShareCreated;
+	private boolean lccShareCreated = false;
 
-	private int confirmationAttempts;
+	private int confirmationAttempts = 0;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean confirmed;
+	private boolean confirmed = false;
 
 	@Version
 	private Integer changeControlId;
 
 	public VerificationCardStateEntity() {
-		this.partiallyDecrypted = false;
-		this.lccShareCreated = false;
-		this.confirmed = false;
-		this.confirmationAttempts = 0;
+		// Needed by the repository.
 	}
 
 	public void setVerificationCardEntity(final VerificationCardEntity verificationCardEntity) {

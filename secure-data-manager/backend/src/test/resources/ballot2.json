@@ -1,270 +1,940 @@
 {
-	"id": "c32a5bc357194002bbfd164425226052",
-	"defaultTitle": "ballot_7673AAF9-A4D5-11E6-ACC2-00155D28151E",
-	"defaultDescription": "ballot_7673AAF9-A4D5-11E6-ACC2-00155D28151E",
+	"id": "499CCDE5379B1D3DF825612000B580BC",
+	"defaultTitle": "ballot_CH_Testurne2",
+	"defaultDescription": "ballot_ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 	"alias": "ballot_2",
+	"status": "UPDATED",
 	"electionEvent": {
-		"id": "bf346e85f64747dda4f37a64439bc942"
+		"id": "2763D2D7E46F17DD00F27E331031F106"
 	},
 	"contests": [
 		{
-			"id": "390fff9a1c0340428c27e2b3d1535144",
-			"defaultTitle": "Election du Conseil d'Etat (2�me tour)",
-			"alias": "7673AAF9-A4D5-11E6-ACC2-00155D28151E",
-			"defaultDescription": "Election du Conseil d'Etat (2�me tour)",
-			"electionEvent": {
-				"id": "bf346e85f64747dda4f37a64439bc942"
-			},
+			"id": "1D48304BC7A5E714E482D74479AF4DAC",
+			"defaultTitle": "Beispielwahl mit Listen",
+			"defaultDescription": "Beispielwahl mit Listen",
+			"alias": "nrw_test",
 			"template": "listsAndCandidates",
 			"fullBlank": "true",
 			"options": [
 				{
-					"id": "9ed9f7e69a64475ea08a73724b514a72",
-					"representation": "2",
-					"semantics": "semantic information",
-					"attribute": "9a042ded06ca431f9c8707d595590eda"
+					"id": "C0CAABF0AE1C5F5B7E5E1A096973F650",
+					"attribute": "7B3E749430D7531EBD75BE543505F61C",
+					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-1",
+					"representation": "101"
 				},
 				{
-					"id": "f3c2b484d08943649a16744786f5ea46",
-					"representation": "17",
-					"semantics": "semantic information",
-					"attribute": "cef80a0a597d42a8960a25e0af4e107e"
+					"id": "0A0C554AD5BB5F5F7E7E45832B099D64",
+					"attribute": "B5003D04EC35A28A6254F2E70DFE3F27",
+					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-2",
+					"representation": "103"
 				},
 				{
-					"id": "b9b853010ca74643bd22e3e7e0d03bda",
-					"representation": "31",
-					"semantics": "semantic information",
-					"attribute": "8cf9ed7edbe846d2b503098d908da940"
+					"id": "65C6AD8D8AD3B97FFC1F61D845BF0FEE",
+					"attribute": "D2D164240AE5FBBB60B30C77023D59C9",
+					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-3",
+					"representation": "107"
 				},
 				{
-					"id": "613695e00ba445edac3b846af96fd447",
-					"representation": "37",
-					"semantics": "semantic information",
-					"attribute": "7d55f28beddd4236be1cec065181fc8e"
+					"id": "2C4BFB0A7EB248515100BF9A6B9FF597",
+					"attribute": "3736A6B8F476E6472DF1FE537FE78CD9",
+					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-4",
+					"representation": "113"
 				},
 				{
-					"id": "a3a0c5b7628e4f1bb51aba3291e1275c",
-					"representation": "71",
-					"semantics": "semantic information",
-					"attribute": "d175ebdeba384632b354c6157ea0b77e"
+					"id": "28C3C17F7140D0FFE9901C132DE9E4D7",
+					"attribute": "F3711B772DAB82D07AF0742D2B393536",
+					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-5",
+					"representation": "131"
 				},
 				{
-					"id": "737ab1e435b34a74b4ef103c431db29b",
-					"representation": "59",
-					"semantics": "semantic information",
-					"attribute": "b9098800f2444d4bb2fca5983cad928d"
+					"id": "AFD79B532E93CD9D8E64DD8F489874FA",
+					"attribute": "538F245CF08EDDF4220405DD8CE7A1F8",
+					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-6",
+					"representation": "151"
 				},
 				{
-					"id": "4bbf53bbea3e44e7a6055ca9ba762aaf",
-					"representation": "73",
-					"semantics": "semantic information",
-					"attribute": "54e58b1cfab542208d201e7c75d14976"
+					"id": "F65810D865CCAB0A17EC5D41D827FB8C",
+					"attribute": "E8829F28EBA38785A8CDCB378A5795CF",
+					"semantics": "Eins-Kandidat-Anton-1982-01-01",
+					"representation": "181"
 				},
 				{
-					"id": "816a8915af6b46c7a9225fdd7ae092d7",
-					"representation": "79",
-					"semantics": "semantic information",
-					"attribute": "7d55f28beddd4236be1cec065181fc8e"
+					"id": "48038CD4BC9460A19D90EE75DACEF408",
+					"attribute": "C938B204FCE07784E0E8C07369B8F0EB",
+					"semantics": "Eins-Kandidat-Anton-1982-01-01",
+					"representation": "211"
 				},
 				{
-					"id": "cc8e0241eff24c7193a70f9c395099e0",
-					"representation": "7",
-					"semantics": "semantic information",
-					"attribute": "2c50afb9f97a4a2fbf9ab50b2d24d9d2"
+					"id": "BA215FC406BA63028E4F757A4034A0A8",
+					"attribute": "AA60FBA87797872986F1F067DE470636",
+					"semantics": "Zwei-Kandidat-Beat-1952-01-01",
+					"representation": "223"
 				},
 				{
-					"id": "2c02a4c9905c4d55906f4df7f80601cc",
-					"representation": "23",
-					"semantics": "semantic information",
-					"attribute": "33febab6f8b746eba1aab9ff48c9df8c"
+					"id": "332A41DF2715918E92014037749C5B00",
+					"attribute": "2FDC3B2CC84036092248DEE84603422C",
+					"semantics": "Zwei-Kandidat-Beat-1952-01-01",
+					"representation": "241"
 				},
 				{
-					"id": "212036bdf5d9497abf07b75bf7a48532",
-					"representation": "29",
-					"semantics": "semantic information",
-					"attribute": "aa156c20c1194c17a3cc9071a6bbcd50"
+					"id": "017D03939F5287A03D2EAF67FA65447B",
+					"attribute": "784B836679A4F9D34B23535074414CEA",
+					"semantics": "Drei-Kandidat-Christine-1965-01-01",
+					"representation": "251"
 				},
 				{
-					"id": "ead3c98187034f5abd3e0dc7ef051aaa",
-					"representation": "47",
-					"semantics": "semantic information",
-					"attribute": "c3dbefb06e334c7eaa5fce6aac2953e8"
+					"id": "8CDC34640DA1E307EF320C3A61FACFD9",
+					"attribute": "052951810F91958662D432A016A215C9",
+					"semantics": "Drei-Kandidat-Christine-1965-01-01",
+					"representation": "257"
 				},
 				{
-					"id": "81e26daf34084c44b0c41cc78052afcd",
-					"representation": "187393",
-					"semantics": "semantic information",
-					"attribute": "7ac7c344e23f43049c5ff821f709e409"
+					"id": "C63D16104D3668C0D3344AB772DB9068",
+					"attribute": "4A4FD2309382B58E5DF489E833734C91",
+					"semantics": "Vier-Kandidat-Dagmar-1968-01-01",
+					"representation": "263"
+				},
+				{
+					"id": "AD6E49C03D45DDCCE7A5B320923EB60D",
+					"attribute": "1EECFFEFB0C529FE884BA55E46915E10",
+					"semantics": "Vier-Kandidat-Dagmar-1968-01-01",
+					"representation": "271"
+				},
+				{
+					"id": "B85B21F859516706DB5CD7099F76CB58",
+					"attribute": "9CD8FCF2FE6B98483E70F5A0A441B363",
+					"semantics": "F\u00fcnf-Kandidat-Eberhard-1992-01-01",
+					"representation": "281"
+				},
+				{
+					"id": "22E9514A1B88D1D22626258FAADF0723",
+					"attribute": "260E555EA60D332C9E409EC1650B8605",
+					"semantics": "F\u00fcnf-Kandidat-Eberhard-1992-01-01",
+					"representation": "283"
+				},
+				{
+					"id": "28D8B606E4FB3FAD688D2AF0CC1C6CDE",
+					"attribute": "062BBCF83D949D9CAC1B1974BD80BAA2",
+					"semantics": "Sechs-Kandidat-Franziska-1970-01-29",
+					"representation": "313"
+				},
+				{
+					"id": "E28EC75678B4B6B3EFF660D4B04272C5",
+					"attribute": "93F1DD9EAEA0F45C6ED44893DC725D23",
+					"semantics": "Sechs-Kandidat-Franziska-1970-01-29",
+					"representation": "317"
+				},
+				{
+					"id": "940049A2064DE1965F27BC75CE56C203",
+					"attribute": "0404A8ED10FEA43C2718D46B47F97777",
+					"semantics": "Dreizehn-Kandidat-Maximilian-1964-01-01",
+					"representation": "331"
+				},
+				{
+					"id": "ACB5DCFC9214ADE64650D483E2431FC7",
+					"attribute": "77FACC536CD62299268C586F1F07ED22",
+					"semantics": "Dreizehn-Kandidat-Maximilian-1964-01-01",
+					"representation": "337"
+				},
+				{
+					"id": "4BC031B20943D4CED4CFE7FD5AF7B73B",
+					"attribute": "3F86CF61FC92B83A2712BC96DC5395F0",
+					"semantics": "Vierzehn-Kandidat-Nina-1967-01-01",
+					"representation": "353"
+				},
+				{
+					"id": "AB0E336C1E19755E71387CB3FDC95C8C",
+					"attribute": "C6A474ADD004F0C4942649D3B803A583",
+					"semantics": "Vierzehn-Kandidat-Nina-1967-01-01",
+					"representation": "359"
+				},
+				{
+					"id": "6528567C1470C07398E87AE19EB20C23",
+					"attribute": "9A1DEDA7B721A8A465DF5386AD60BB53",
+					"semantics": "F\u00fcnfzehn-Kandidat-Orhan-1963-01-01",
+					"representation": "379"
+				},
+				{
+					"id": "1F9CAC145AB2DAD33B38308A57125613",
+					"attribute": "4B746DBD9B211470D78284C23A34753C",
+					"semantics": "F\u00fcnfzehn-Kandidat-Orhan-1963-01-01",
+					"representation": "383"
+				},
+				{
+					"id": "32166A44A31705A4742B31149D9CDA18",
+					"attribute": "B9EDD37FF7F171C7C914ED55C233BDFA",
+					"semantics": "Sechszehn-Kandidat-Patrick-1977-01-01",
+					"representation": "409"
+				},
+				{
+					"id": "676EB30A226706923254997A8F40DBA6",
+					"attribute": "CC6BAC930F01A849489E57A69A5DAE56",
+					"semantics": "Sechszehn-Kandidat-Patrick-1977-01-01",
+					"representation": "419"
+				},
+				{
+					"id": "BCF3BACEA7BF1983B0165886E0FFE507",
+					"attribute": "A7AD445DD3D76F6804B6B169D6D4FA6E",
+					"semantics": "Siebzehn-Kandidat-Qadira-1970-01-01",
+					"representation": "421"
+				},
+				{
+					"id": "CC476C5B358E31911C17C9DAD0CFB94F",
+					"attribute": "D656509EF88A75DFFDF961C5E4FCC931",
+					"semantics": "Siebzehn-Kandidat-Qadira-1970-01-01",
+					"representation": "433"
+				},
+				{
+					"id": "5C59F569FF765402F87F91FF7114B727",
+					"attribute": "8963BDFDB9AE4F9B5AC984EEEC5E9D00",
+					"semantics": "Achtzehn-Kandidat-Rolf-1968-01-01",
+					"representation": "443"
+				},
+				{
+					"id": "5EDAD87EB411048C7E566E7B466E2774",
+					"attribute": "DEBE722B1AD1EA3C09A1497E28E0E038",
+					"semantics": "Achtzehn-Kandidat-Rolf-1968-01-01",
+					"representation": "467"
+				},
+				{
+					"id": "974E2EA09FFBB6E6AD5C9E31A18320AC",
+					"attribute": "664EC69B4E876FD67791EF475A4A2514",
+					"semantics": "Neunzehn-Kandidat-Elena-1975-01-01",
+					"representation": "479"
+				},
+				{
+					"id": "E544FF7095ECE4ACB27EA573C8343C86",
+					"attribute": "62FC3C0F3FC305CDCFF25F77AC1E92C5",
+					"semantics": "Neunzehn-Kandidat-Elena-1975-01-01",
+					"representation": "491"
+				},
+				{
+					"id": "D4A0171A3C05B323D50825BCE671D7A4",
+					"attribute": "FDFD538F3ABEB17105F21312EC7EDDD4",
+					"semantics": "Zwanzig-Kandidat-Friedrich-1964-01-01",
+					"representation": "499"
+				},
+				{
+					"id": "4B7CFCE8B4ADCCAFD53151741B959D35",
+					"attribute": "11D7C3DB872C1039131655639E0BD568",
+					"semantics": "Zwanzig-Kandidat-Friedrich-1964-01-01",
+					"representation": "503"
+				},
+				{
+					"id": "F92D6612419E3B8AA569B46B52223C20",
+					"attribute": "0EB45FC215F8CCE3385076305DF62664",
+					"semantics": "Einundzwanzig-Kandidat-Gerda-1960-01-01",
+					"representation": "521"
+				},
+				{
+					"id": "2E7FA8458062105434B0E3EBF917F6EC",
+					"attribute": "71C57D6B16CC43BA3BC6A826E724F83B",
+					"semantics": "Einundzwanzig-Kandidat-Gerda-1960-01-01",
+					"representation": "523"
+				},
+				{
+					"id": "9025001110340786D651DD920681F063",
+					"attribute": "EEFEEF5CCB974E95F79186FB9CCB7083",
+					"semantics": "Zweiundzwanzig-Kandidat-Horst-1986-01-01",
+					"representation": "541"
+				},
+				{
+					"id": "0705149A23610625F96A3671C0E0C4E5",
+					"attribute": "9C823E35FC7A294CAAA766519C2CCA38",
+					"semantics": "Zweiundzwanzig-Kandidat-Horst-1986-01-01",
+					"representation": "547"
+				},
+				{
+					"id": "181ACE079F0511F8E67141EBB5522513",
+					"attribute": "15350206D502A31B48372C16E1100BF7",
+					"semantics": "Dreiundzwanzig-Kandidat-Ines-1957-01-01",
+					"representation": "557"
+				},
+				{
+					"id": "99DFDD52C25C412A38975ACA105CB3EF",
+					"attribute": "4FA3BCED3C96BDB2B83B6059F8FBFE24",
+					"semantics": "Dreiundzwanzig-Kandidat-Ines-1957-01-01",
+					"representation": "563"
+				},
+				{
+					"id": "4E5CACD36B0918F51A5F275D15F1A5EF",
+					"attribute": "FB0CF8187C7B0AABFA5FC86503103E81",
+					"semantics": "Vierundzwanzig-Kandidat-Jack-1984-01-01",
+					"representation": "571"
+				},
+				{
+					"id": "91E31E65ACEA8D3BC8FB53C73D77D608",
+					"attribute": "85F71AF1CDD7649ACED4B528D0441155",
+					"semantics": "Vierundzwanzig-Kandidat-Jack-1984-01-01",
+					"representation": "577"
+				},
+				{
+					"id": "C1A3E4ED7CCBA9BA89385C60EF9F1AD4",
+					"attribute": "7F5326D9FBA4623A72FC9D4604D00BA2",
+					"semantics": "F\u00fcnfundzwanzig-Kandidat-Klara-1981-01-01",
+					"representation": "593"
+				},
+				{
+					"id": "5F6FC8DD2D03D424CBAA7922DE2BF004",
+					"attribute": "FFB03E55A99F1FA2E001851F85375338",
+					"semantics": "F\u00fcnfundzwanzig-Kandidat-Klara-1981-01-01",
+					"representation": "619"
+				},
+				{
+					"id": "65C1A393B8D03EA6FD6DCFA9CAA01EDE",
+					"attribute": "1B4334C6DB754771F5CA193EDF8D8110",
+					"semantics": "Acht-Kandidat-Hilde-1984-01-01",
+					"representation": "641"
+				},
+				{
+					"id": "04DBEA34A1F61514C2CF33D56DD401B9",
+					"attribute": "F956802CB61E642A0A6F8457B5254420",
+					"semantics": "Acht-Kandidat-Hilde-1984-01-01",
+					"representation": "643"
+				},
+				{
+					"id": "AC504F2DE9730265E86CE1F114E8692C",
+					"attribute": "EB8A645E2CED911728E4155637000040",
+					"semantics": "Partei 01",
+					"representation": "647"
+				},
+				{
+					"id": "E32051BA93A6D2DE190113EFDDBF9749",
+					"attribute": "27A6CA178996E2C26508270EBAD70A18",
+					"semantics": "Partei 02",
+					"representation": "653"
+				},
+				{
+					"id": "886229FAA154B0203102D515946F854A",
+					"attribute": "F22E106D3593F04CD381961B7E0A5F2D",
+					"semantics": "Partei 03",
+					"representation": "659"
+				},
+				{
+					"id": "BD99F7887BD1A0E0D6BC204000985DAA",
+					"attribute": "34587376B54318955BB6AEF038703846",
+					"semantics": "Partei 10",
+					"representation": "661"
+				},
+				{
+					"id": "B5EB425D1D240862705D81F01EBD8150",
+					"attribute": "8909B56902B83E5231B08C076718BC6A",
+					"semantics": "Wahlzettel ohne Parteibezeichnung",
+					"representation": "673"
 				}
 			],
 			"attributes": [
 				{
-					"id": "472852c1dbf2411c8b53c4b6f1cc37fd",
-					"alias": "lists",
-					"correctness": "true",
-					"related": []
-				},
-				{
-					"id": "c3dbefb06e334c7eaa5fce6aac2953e8",
-					"alias": "BLANK_fcabf86775254f2ba1f3ac7546b6c6a6",
-					"correctness": "false",
-					"related": [
-						"472852c1dbf2411c8b53c4b6f1cc37fd"
-					]
-				},
-				{
-					"id": "a8192a705fb642d4b478671954f9a6ae",
-					"alias": "WRITE_IN_fcabf86775254f2ba1f3ac7546b6c6a6",
-					"correctness": "false",
-					"related": [
-						"472852c1dbf2411c8b53c4b6f1cc37fd"
-					]
-				},
-				{
-					"id": "b1867ca9a69d488a8f8433a08b6c12e9",
-					"alias": "WRITE_IN_95a86860dde34e19bb219ea868597c48",
-					"correctness": "false",
-					"related": [
-						"84cc84f1c9be497e85c3ee7af0008bba"
-					]
-				},
-				{
-					"id": "84cc84f1c9be497e85c3ee7af0008bba",
+					"id": "F3B3619F59C38E00FFEB64F2E9EA1C46",
 					"alias": "candidates",
-					"correctness": "true",
-					"related": []
+					"related": [],
+					"correctness": "true"
 				},
 				{
-					"id": "7d55f28beddd4236be1cec065181fc8e",
-					"alias": "BLANK_95a86860dde34e19bb219ea868597c48",
-					"correctness": "false",
+					"id": "E8829F28EBA38785A8CDCB378A5795CF",
+					"alias": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c|0",
 					"related": [
-						"84cc84f1c9be497e85c3ee7af0008bba"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "aa156c20c1194c17a3cc9071a6bbcd50",
-					"alias": "16123755-A5A8-11E6-ACC2-00155D28151E",
-					"correctness": "false",
+					"id": "C938B204FCE07784E0E8C07369B8F0EB",
+					"alias": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c|1",
 					"related": [
-						"472852c1dbf2411c8b53c4b6f1cc37fd"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "2c50afb9f97a4a2fbf9ab50b2d24d9d2",
-					"alias": "5F712CDA-A5A8-11E6-ACC2-00155D28151E",
-					"correctness": "false",
+					"id": "AA60FBA87797872986F1F067DE470636",
+					"alias": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287|0",
 					"related": [
-						"472852c1dbf2411c8b53c4b6f1cc37fd"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "33febab6f8b746eba1aab9ff48c9df8c",
-					"alias": "9BCC071B-A5B2-11E6-ACC2-00155D28151E",
-					"correctness": "false",
+					"id": "2FDC3B2CC84036092248DEE84603422C",
+					"alias": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287|1",
 					"related": [
-						"472852c1dbf2411c8b53c4b6f1cc37fd"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "54e58b1cfab542208d201e7c75d14976",
-					"alias": "8b9bbf78-524e-31f9-9f8e-5f33fa6d2b94",
-					"correctness": "false",
+					"id": "784B836679A4F9D34B23535074414CEA",
+					"alias": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76|0",
 					"related": [
-						"aa156c20c1194c17a3cc9071a6bbcd50",
-						"84cc84f1c9be497e85c3ee7af0008bba"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "8cf9ed7edbe846d2b503098d908da940",
-					"alias": "a76e0f7f-716d-3804-9b42-3fa303eb3033",
-					"correctness": "false",
+					"id": "052951810F91958662D432A016A215C9",
+					"alias": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76|1",
 					"related": [
-						"aa156c20c1194c17a3cc9071a6bbcd50",
-						"84cc84f1c9be497e85c3ee7af0008bba"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "b9098800f2444d4bb2fca5983cad928d",
-					"alias": "ff6822d2-8d46-3ac3-871e-ae2048a7807f",
-					"correctness": "false",
+					"id": "4A4FD2309382B58E5DF489E833734C91",
+					"alias": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2|0",
 					"related": [
-						"84cc84f1c9be497e85c3ee7af0008bba",
-						"2c50afb9f97a4a2fbf9ab50b2d24d9d2"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "cef80a0a597d42a8960a25e0af4e107e",
-					"alias": "e270efdd-20c4-3963-bce8-82c450c1cf2e",
-					"correctness": "false",
+					"id": "1EECFFEFB0C529FE884BA55E46915E10",
+					"alias": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2|1",
 					"related": [
-						"84cc84f1c9be497e85c3ee7af0008bba",
-						"2c50afb9f97a4a2fbf9ab50b2d24d9d2"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "9a042ded06ca431f9c8707d595590eda",
-					"alias": "e80ae267-637b-3a90-ac8f-99a2b0fbd59f",
-					"correctness": "false",
+					"id": "9CD8FCF2FE6B98483E70F5A0A441B363",
+					"alias": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89|0",
 					"related": [
-						"84cc84f1c9be497e85c3ee7af0008bba",
-						"33febab6f8b746eba1aab9ff48c9df8c"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
 				},
 				{
-					"id": "d175ebdeba384632b354c6157ea0b77e",
-					"alias": "e270efdd-20c4-3963-bce8-72c450c1cf2e",
-					"correctness": "false",
+					"id": "260E555EA60D332C9E409EC1650B8605",
+					"alias": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89|1",
 					"related": [
-						"84cc84f1c9be497e85c3ee7af0008bba",
-						"33febab6f8b746eba1aab9ff48c9df8c"
-					]
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "062BBCF83D949D9CAC1B1974BD80BAA2",
+					"alias": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "93F1DD9EAEA0F45C6ED44893DC725D23",
+					"alias": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"EB8A645E2CED911728E4155637000040"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "0404A8ED10FEA43C2718D46B47F97777",
+					"alias": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "77FACC536CD62299268C586F1F07ED22",
+					"alias": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "3F86CF61FC92B83A2712BC96DC5395F0",
+					"alias": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "C6A474ADD004F0C4942649D3B803A583",
+					"alias": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "9A1DEDA7B721A8A465DF5386AD60BB53",
+					"alias": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "4B746DBD9B211470D78284C23A34753C",
+					"alias": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "B9EDD37FF7F171C7C914ED55C233BDFA",
+					"alias": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "CC6BAC930F01A849489E57A69A5DAE56",
+					"alias": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "A7AD445DD3D76F6804B6B169D6D4FA6E",
+					"alias": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "D656509EF88A75DFFDF961C5E4FCC931",
+					"alias": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "8963BDFDB9AE4F9B5AC984EEEC5E9D00",
+					"alias": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "DEBE722B1AD1EA3C09A1497E28E0E038",
+					"alias": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"27A6CA178996E2C26508270EBAD70A18"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "664EC69B4E876FD67791EF475A4A2514",
+					"alias": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"34587376B54318955BB6AEF038703846"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "62FC3C0F3FC305CDCFF25F77AC1E92C5",
+					"alias": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"34587376B54318955BB6AEF038703846"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "FDFD538F3ABEB17105F21312EC7EDDD4",
+					"alias": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "11D7C3DB872C1039131655639E0BD568",
+					"alias": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "0EB45FC215F8CCE3385076305DF62664",
+					"alias": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "71C57D6B16CC43BA3BC6A826E724F83B",
+					"alias": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "EEFEEF5CCB974E95F79186FB9CCB7083",
+					"alias": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "9C823E35FC7A294CAAA766519C2CCA38",
+					"alias": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "15350206D502A31B48372C16E1100BF7",
+					"alias": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "4FA3BCED3C96BDB2B83B6059F8FBFE24",
+					"alias": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "FB0CF8187C7B0AABFA5FC86503103E81",
+					"alias": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "85F71AF1CDD7649ACED4B528D0441155",
+					"alias": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "7F5326D9FBA4623A72FC9D4604D00BA2",
+					"alias": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "FFB03E55A99F1FA2E001851F85375338",
+					"alias": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"F22E106D3593F04CD381961B7E0A5F2D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "1B4334C6DB754771F5CA193EDF8D8110",
+					"alias": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|0",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"34587376B54318955BB6AEF038703846"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "F956802CB61E642A0A6F8457B5254420",
+					"alias": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|1",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46",
+						"34587376B54318955BB6AEF038703846"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "7B3E749430D7531EBD75BE543505F61C",
+					"alias": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "B5003D04EC35A28A6254F2E70DFE3F27",
+					"alias": "d2838d83-b21e-3758-b3db-428094b8c39f",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "D2D164240AE5FBBB60B30C77023D59C9",
+					"alias": "c2275508-2e7e-33e7-8fb8-4aaa48979288",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "3736A6B8F476E6472DF1FE537FE78CD9",
+					"alias": "0e08a1c6-62d3-3e54-8642-6792536ba039",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "F3711B772DAB82D07AF0742D2B393536",
+					"alias": "899e6604-8374-370d-961c-e1537d2f7d53",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "538F245CF08EDDF4220405DD8CE7A1F8",
+					"alias": "1a6ea144-5fe6-376a-a659-aa8d72bb2ad8",
+					"related": [
+						"F3B3619F59C38E00FFEB64F2E9EA1C46"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "25D0AE96715E7AD22DF29C9F517438FB",
+					"alias": "lists",
+					"related": [],
+					"correctness": "true"
+				},
+				{
+					"id": "EB8A645E2CED911728E4155637000040",
+					"alias": "nrw_test|244ab111-a5d4-4090-bed3-79f850a27fa1",
+					"related": [
+						"25D0AE96715E7AD22DF29C9F517438FB"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "27A6CA178996E2C26508270EBAD70A18",
+					"alias": "nrw_test|50504845-5222-4e70-8d34-f812fce04009",
+					"related": [
+						"25D0AE96715E7AD22DF29C9F517438FB"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "F22E106D3593F04CD381961B7E0A5F2D",
+					"alias": "nrw_test|9ef97382-006e-4e3d-b079-1b7e53da339b",
+					"related": [
+						"25D0AE96715E7AD22DF29C9F517438FB"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "34587376B54318955BB6AEF038703846",
+					"alias": "nrw_test|97e7687a-9ce7-4724-91bb-17396344b50c",
+					"related": [
+						"25D0AE96715E7AD22DF29C9F517438FB"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "8909B56902B83E5231B08C076718BC6A",
+					"alias": "nrw_test|99",
+					"related": [
+						"25D0AE96715E7AD22DF29C9F517438FB"
+					],
+					"correctness": "false"
 				}
 			],
 			"questions": [
 				{
-					"id": "95a86860dde34e19bb219ea868597c48",
-					"max": "2",
+					"id": "5DC7FB05702DFD3D8A4F413F153C3E69",
+					"max": "6",
 					"min": "1",
-					"accumulation": "1",
-					"writeIn": "false",
-					"blankAttribute": "7d55f28beddd4236be1cec065181fc8e",
-					"writeInAttribute": "b1867ca9a69d488a8f8433a08b6c12e9",
-					"attribute": "84cc84f1c9be497e85c3ee7af0008bba",
+					"accumulation": "2",
+					"writeIn": false,
+					"blankAttributes": [
+						"7B3E749430D7531EBD75BE543505F61C",
+						"B5003D04EC35A28A6254F2E70DFE3F27",
+						"D2D164240AE5FBBB60B30C77023D59C9",
+						"3736A6B8F476E6472DF1FE537FE78CD9",
+						"F3711B772DAB82D07AF0742D2B393536",
+						"538F245CF08EDDF4220405DD8CE7A1F8"
+					],
+					"writeInAttributes": [],
+					"attribute": "F3B3619F59C38E00FFEB64F2E9EA1C46",
+					"fusions": [],
 					"questionNumber": "-",
 					"variantBallot": false,
-					"ballotIdentification": "-",
-					"fusions": [
-						[
-							"8b9bbf78-524e-31f9-9f8e-5f33fa6d2b94",
-							"ff6822d2-8d46-3ac3-871e-ae2048a7807f"
-						],
-						[
-							"e270efdd-20c4-3963-bce8-72c450c1cf2e",
-							"e270efdd-20c4-3963-bce8-82c450c1cf2e"
-						]
-					]
+					"ballotIdentification": "-"
 				},
 				{
-					"id": "fcabf86775254f2ba1f3ac7546b6c6a6",
+					"id": "40A463472BD024B9D5BF2C356110FE5C",
 					"max": "1",
 					"min": "0",
 					"accumulation": "1",
-					"writeIn": "false",
-					"blankAttribute": "c3dbefb06e334c7eaa5fce6aac2953e8",
-					"writeInAttribute": "a8192a705fb642d4b478671954f9a6ae",
-					"attribute": "472852c1dbf2411c8b53c4b6f1cc37fd",
+					"writeIn": false,
+					"blankAttributes": [
+						"8909B56902B83E5231B08C076718BC6A"
+					],
+					"writeInAttributes": [],
+					"attribute": "25D0AE96715E7AD22DF29C9F517438FB",
+					"fusions": [],
 					"questionNumber": "-",
 					"variantBallot": false,
-					"ballotIdentification": "-",
-					"fusions": []
+					"ballotIdentification": "-"
+				}
+			]
+		},
+		{
+			"id": "DB09901E9069AC2EA9D209083107B014",
+			"defaultTitle": "Beispielwahl mit Write-Ins",
+			"defaultDescription": "Beispielwahl mit Write-Ins",
+			"alias": "majorz_test",
+			"template": "listsAndCandidates",
+			"fullBlank": "true",
+			"options": [
+				{
+					"id": "C8983AA35013B135B7C636053F7828D3",
+					"attribute": "FA489E602B74D5151D2DDBD624098E69",
+					"semantics": "Beispielwahl mit Write-Ins-EMPTY_CANDIDATE_POSITION-1",
+					"representation": "677"
+				},
+				{
+					"id": "7A9D65398DDD9FC9B6CD23025B63ED52",
+					"attribute": "ACC062155F1E4B5BA25DAA637ACEBAB8",
+					"semantics": "Beispielwahl mit Write-Ins-WRITE_IN_POSITION-1",
+					"representation": "683"
+				},
+				{
+					"id": "F10CB7DDBC7BF37DC3311165D816A1A5",
+					"attribute": "430E79C97F3AD9E26DE9AFD0FA0B18A1",
+					"semantics": "Rot-Doris-Doris-1961-11-29",
+					"representation": "691"
+				},
+				{
+					"id": "621653D58F7CDE2180BAC0368007B3DF",
+					"attribute": "251C9E12BD7BE5F342ADB6CB06F5E532",
+					"semantics": "Gelb-Henry-Henry-1954-11-29",
+					"representation": "709"
+				}
+			],
+			"attributes": [
+				{
+					"id": "61A1A02280E6353CC1DB08A0F984130B",
+					"alias": "candidates",
+					"related": [],
+					"correctness": "true"
+				},
+				{
+					"id": "430E79C97F3AD9E26DE9AFD0FA0B18A1",
+					"alias": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
+					"related": [
+						"61A1A02280E6353CC1DB08A0F984130B",
+						"6A2B6B50EEB2F7A73F3D803F1898F94D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "251C9E12BD7BE5F342ADB6CB06F5E532",
+					"alias": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
+					"related": [
+						"61A1A02280E6353CC1DB08A0F984130B",
+						"2EEF3F22B1A11AF977F5AFE7C0B4B867"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "FA489E602B74D5151D2DDBD624098E69",
+					"alias": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+					"related": [
+						"61A1A02280E6353CC1DB08A0F984130B"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "ACC062155F1E4B5BA25DAA637ACEBAB8",
+					"alias": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
+					"related": [
+						"61A1A02280E6353CC1DB08A0F984130B"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "6A2B6B50EEB2F7A73F3D803F1898F94D",
+					"alias": "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+					"related": [],
+					"correctness": "false"
+				},
+				{
+					"id": "2EEF3F22B1A11AF977F5AFE7C0B4B867",
+					"alias": "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+					"related": [],
+					"correctness": "false"
+				}
+			],
+			"questions": [
+				{
+					"id": "C3006A59145BDA66DF8C39ED1464E114",
+					"max": "1",
+					"min": "1",
+					"accumulation": "1",
+					"writeIn": true,
+					"blankAttributes": [
+						"FA489E602B74D5151D2DDBD624098E69"
+					],
+					"writeInAttributes": [
+						"ACC062155F1E4B5BA25DAA637ACEBAB8"
+					],
+					"attribute": "61A1A02280E6353CC1DB08A0F984130B",
+					"fusions": [],
+					"questionNumber": "-",
+					"variantBallot": false,
+					"ballotIdentification": "-"
 				}
 			]
 		}
 	],
-	"status": "LOCKED",
-	"details": "Synchronized",
-	"synchronized": "true",
-	"ballotBoxes": "FR-CT-1|FR-MU-9999",
-	"signedObject": "eyJhbGciOiJQUzI1NiJ9.eyJvYmplY3RUb1NpZ24iOiJ7XCJpZFwiOlwiYzMyYTViYzM1NzE5NDAwMmJiZmQxNjQ0MjUyMjYwNTJcIixcImVsZWN0aW9uRXZlbnRcIjp7XCJpZFwiOlwiYmYzNDZlODVmNjQ3NDdkZGE0ZjM3YTY0NDM5YmM5NDJcIn0sXCJkZWZhdWx0VGl0bGVcIjpcImJhbGxvdF83NjczQUFGOS1BNEQ1LTExRTYtQUNDMi0wMDE1NUQyODE1MUVcIixcImRlZmF1bHREZXNjcmlwdGlvblwiOlwiYmFsbG90Xzc2NzNBQUY5LUE0RDUtMTFFNi1BQ0MyLTAwMTU1RDI4MTUxRVwiLFwiYWxpYXNcIjpcImJhbGxvdF8xXCIsXCJjb250ZXN0c1wiOlt7XCJpZFwiOlwiMzkwZmZmOWExYzAzNDA0MjhjMjdlMmIzZDE1MzUxNDRcIixcImRlZmF1bHRUaXRsZVwiOlwiRWxlY3Rpb24gZHUgQ29uc2VpbCBkJ0V0YXQgKDLDqG1lIHRvdXIpXCIsXCJhbGlhc1wiOlwiNzY3M0FBRjktQTRENS0xMUU2LUFDQzItMDAxNTVEMjgxNTFFXCIsXCJkZWZhdWx0RGVzY3JpcHRpb25cIjpcIkVsZWN0aW9uIGR1IENvbnNlaWwgZCdFdGF0ICgyw6htZSB0b3VyKVwiLFwiZWxlY3Rpb25FdmVudFwiOntcImlkXCI6XCJiZjM0NmU4NWY2NDc0N2RkYTRmMzdhNjQ0MzliYzk0MlwifSxcInRlbXBsYXRlXCI6XCJsaXN0c0FuZENhbmRpZGF0ZXNcIixcImZ1bGxCbGFua1wiOlwidHJ1ZVwiLFwib3B0aW9uc1wiOlt7XCJpZFwiOlwiOWVkOWY3ZTY5YTY0NDc1ZWEwOGE3MzcyNGI1MTRhNzJcIixcInJlcHJlc2VudGF0aW9uXCI6XCI1XCIsXCJhdHRyaWJ1dGVcIjpcIjlhMDQyZGVkMDZjYTQzMWY5Yzg3MDdkNTk1NTkwZWRhXCJ9LHtcImlkXCI6XCJmM2MyYjQ4NGQwODk0MzY0OWExNjc0NDc4NmY1ZWE0NlwiLFwicmVwcmVzZW50YXRpb25cIjpcIjE3XCIsXCJhdHRyaWJ1dGVcIjpcImNlZjgwYTBhNTk3ZDQyYTg5NjBhMjVlMGFmNGUxMDdlXCJ9LHtcImlkXCI6XCJiOWI4NTMwMTBjYTc0NjQzYmQyMmUzZTdlMGQwM2JkYVwiLFwicmVwcmVzZW50YXRpb25cIjpcIjMxXCIsXCJhdHRyaWJ1dGVcIjpcIjhjZjllZDdlZGJlODQ2ZDJiNTAzMDk4ZDkwOGRhOTQwXCJ9LHtcImlkXCI6XCI2MTM2OTVlMDBiYTQ0NWVkYWMzYjg0NmFmOTZmZDQ0N1wiLFwicmVwcmVzZW50YXRpb25cIjpcIjM3XCIsXCJhdHRyaWJ1dGVcIjpcIjdkNTVmMjhiZWRkZDQyMzZiZTFjZWMwNjUxODFmYzhlXCJ9LHtcImlkXCI6XCJhM2EwYzViNzYyOGU0ZjFiYjUxYWJhMzI5MWUxMjc1Y1wiLFwicmVwcmVzZW50YXRpb25cIjpcIjcxXCIsXCJhdHRyaWJ1dGVcIjpcImQxNzVlYmRlYmEzODQ2MzJiMzU0YzYxNTdlYTBiNzdlXCJ9LHtcImlkXCI6XCI3MzdhYjFlNDM1YjM0YTc0YjRlZjEwM2M0MzFkYjI5YlwiLFwicmVwcmVzZW50YXRpb25cIjpcIjU5XCIsXCJhdHRyaWJ1dGVcIjpcImI5MDk4ODAwZjI0NDRkNGJiMmZjYTU5ODNjYWQ5MjhkXCJ9LHtcImlkXCI6XCI0YmJmNTNiYmVhM2U0NGU3YTYwNTVjYTliYTc2MmFhZlwiLFwicmVwcmVzZW50YXRpb25cIjpcIjczXCIsXCJhdHRyaWJ1dGVcIjpcIjU0ZTU4YjFjZmFiNTQyMjA4ZDIwMWU3Yzc1ZDE0OTc2XCJ9LHtcImlkXCI6XCI4MTZhODkxNWFmNmI0NmM3YTkyMjVmZGQ3YWUwOTJkN1wiLFwicmVwcmVzZW50YXRpb25cIjpcIjc5XCIsXCJhdHRyaWJ1dGVcIjpcIjdkNTVmMjhiZWRkZDQyMzZiZTFjZWMwNjUxODFmYzhlXCJ9LHtcImlkXCI6XCJjYzhlMDI0MWVmZjI0YzcxOTNhNzBmOWMzOTUwOTllMFwiLFwicmVwcmVzZW50YXRpb25cIjpcIjdcIixcImF0dHJpYnV0ZVwiOlwiMmM1MGFmYjlmOTdhNGEyZmJmOWFiNTBiMmQyNGQ5ZDJcIn0se1wiaWRcIjpcIjJjMDJhNGM5OTA1YzRkNTU5MDZmNGRmN2Y4MDYwMWNjXCIsXCJyZXByZXNlbnRhdGlvblwiOlwiMjNcIixcImF0dHJpYnV0ZVwiOlwiMzNmZWJhYjZmOGI3NDZlYmExYWFiOWZmNDhjOWRmOGNcIn0se1wiaWRcIjpcIjIxMjAzNmJkZjVkOTQ5N2FiZjA3Yjc1YmY3YTQ4NTMyXCIsXCJyZXByZXNlbnRhdGlvblwiOlwiMjlcIixcImF0dHJpYnV0ZVwiOlwiYWExNTZjMjBjMTE5NGMxN2EzY2M5MDcxYTZiYmNkNTBcIn0se1wiaWRcIjpcImVhZDNjOTgxODcwMzRmNWFiZDNlMGRjN2VmMDUxMzhiXCIsXCJyZXByZXNlbnRhdGlvblwiOlwiNDdcIixcImF0dHJpYnV0ZVwiOlwiYzNkYmVmYjA2ZTMzNGM3ZWFhNWZjZTZhYWMyOTUzZThcIn1dLFwiYXR0cmlidXRlc1wiOlt7XCJpZFwiOlwiNDcyODUyYzFkYmYyNDExYzhiNTNjNGI2ZjFjYzM3ZmRcIixcImFsaWFzXCI6XCJsaXN0c1wiLFwiY29ycmVjdG5lc3NcIjpcInRydWVcIixcInJlbGF0ZWRcIjpbXX0se1wiaWRcIjpcImMzZGJlZmIwNmUzMzRjN2VhYTVmY2U2YWFjMjk1M2U4XCIsXCJhbGlhc1wiOlwiQkxBTktfZmNhYmY4Njc3NTI1NGYyYmExZjNhYzc1NDZiNmM2YTZcIixcImNvcnJlY3RuZXNzXCI6XCJmYWxzZVwiLFwicmVsYXRlZFwiOltcIjQ3Mjg1MmMxZGJmMjQxMWM4YjUzYzRiNmYxY2MzN2ZkXCJdfSx7XCJpZFwiOlwiYTgxOTJhNzA1ZmI2NDJkNGI0Nzg2NzE5NTRmOWE2YWVcIixcImFsaWFzXCI6XCJXUklURV9JTl9mY2FiZjg2Nzc1MjU0ZjJiYTFmM2FjNzU0NmI2YzZhNlwiLFwiY29ycmVjdG5lc3NcIjpcImZhbHNlXCIsXCJyZWxhdGVkXCI6W1wiNDcyODUyYzFkYmYyNDExYzhiNTNjNGI2ZjFjYzM3ZmRcIl19LHtcImlkXCI6XCJiMTg2N2NhOWE2OWQ0ODhhOGY4NDMzYTA4YjZjMTJlOVwiLFwiYWxpYXNcIjpcIldSSVRFX0lOXzk1YTg2ODYwZGRlMzRlMTliYjIxOWVhODY4NTk3YzQ4XCIsXCJjb3JyZWN0bmVzc1wiOlwiZmFsc2VcIixcInJlbGF0ZWRcIjpbXCI4NGNjODRmMWM5YmU0OTdlODVjM2VlN2FmMDAwOGJiYVwiXX0se1wiaWRcIjpcIjg0Y2M4NGYxYzliZTQ5N2U4NWMzZWU3YWYwMDA4YmJhXCIsXCJhbGlhc1wiOlwiY2FuZGlkYXRlc1wiLFwiY29ycmVjdG5lc3NcIjpcInRydWVcIixcInJlbGF0ZWRcIjpbXX0se1wiaWRcIjpcIjdkNTVmMjhiZWRkZDQyMzZiZTFjZWMwNjUxODFmYzhlXCIsXCJhbGlhc1wiOlwiQkxBTktfOTVhODY4NjBkZGUzNGUxOWJiMjE5ZWE4Njg1OTdjNDhcIixcImNvcnJlY3RuZXNzXCI6XCJmYWxzZVwiLFwicmVsYXRlZFwiOltcIjg0Y2M4NGYxYzliZTQ5N2U4NWMzZWU3YWYwMDA4YmJhXCJdfSx7XCJpZFwiOlwiYWExNTZjMjBjMTE5NGMxN2EzY2M5MDcxYTZiYmNkNTBcIixcImFsaWFzXCI6XCIxNjEyMzc1NS1BNUE4LTExRTYtQUNDMi0wMDE1NUQyODE1MUVcIixcImNvcnJlY3RuZXNzXCI6XCJmYWxzZVwiLFwicmVsYXRlZFwiOltcIjQ3Mjg1MmMxZGJmMjQxMWM4YjUzYzRiNmYxY2MzN2ZkXCJdfSx7XCJpZFwiOlwiMmM1MGFmYjlmOTdhNGEyZmJmOWFiNTBiMmQyNGQ5ZDJcIixcImFsaWFzXCI6XCI1RjcxMkNEQS1BNUE4LTExRTYtQUNDMi0wMDE1NUQyODE1MUVcIixcImNvcnJlY3RuZXNzXCI6XCJmYWxzZVwiLFwicmVsYXRlZFwiOltcIjQ3Mjg1MmMxZGJmMjQxMWM4YjUzYzRiNmYxY2MzN2ZkXCJdfSx7XCJpZFwiOlwiMzNmZWJhYjZmOGI3NDZlYmExYWFiOWZmNDhjOWRmOGNcIixcImFsaWFzXCI6XCI5QkNDMDcxQi1BNUIyLTExRTYtQUNDMi0wMDE1NUQyODE1MUVcIixcImNvcnJlY3RuZXNzXCI6XCJmYWxzZVwiLFwicmVsYXRlZFwiOltcIjQ3Mjg1MmMxZGJmMjQxMWM4YjUzYzRiNmYxY2MzN2ZkXCJdfSx7XCJpZFwiOlwiNTRlNThiMWNmYWI1NDIyMDhkMjAxZTdjNzVkMTQ5NzZcIixcImFsaWFzXCI6XCI4YjliYmY3OC01MjRlLTMxZjktOWY4ZS01ZjMzZmE2ZDJiOTRcIixcImNvcnJlY3RuZXNzXCI6XCJmYWxzZVwiLFwicmVsYXRlZFwiOltcImFhMTU2YzIwYzExOTRjMTdhM2NjOTA3MWE2YmJjZDUwXCIsXCI4NGNjODRmMWM5YmU0OTdlODVjM2VlN2FmMDAwOGJiYVwiXX0se1wiaWRcIjpcIjhjZjllZDdlZGJlODQ2ZDJiNTAzMDk4ZDkwOGRhOTQwXCIsXCJhbGlhc1wiOlwiYTc2ZTBmN2YtNzE2ZC0zODA0LTliNDItM2ZhMzAzZWIzMDMzXCIsXCJjb3JyZWN0bmVzc1wiOlwiZmFsc2VcIixcInJlbGF0ZWRcIjpbXCJhYTE1NmMyMGMxMTk0YzE3YTNjYzkwNzFhNmJiY2Q1MFwiLFwiODRjYzg0ZjFjOWJlNDk3ZTg1YzNlZTdhZjAwMDhiYmFcIl19LHtcImlkXCI6XCJiOTA5ODgwMGYyNDQ0ZDRiYjJmY2E1OTgzY2FkOTI4ZFwiLFwiYWxpYXNcIjpcImZmNjgyMmQyLThkNDYtM2FjMy04NzFlLWFlMjA0OGE3ODA3ZlwiLFwiY29ycmVjdG5lc3NcIjpcImZhbHNlXCIsXCJyZWxhdGVkXCI6W1wiODRjYzg0ZjFjOWJlNDk3ZTg1YzNlZTdhZjAwMDhiYmFcIixcIjJjNTBhZmI5Zjk3YTRhMmZiZjlhYjUwYjJkMjRkOWQyXCJdfSx7XCJpZFwiOlwiY2VmODBhMGE1OTdkNDJhODk2MGEyNWUwYWY0ZTEwN2VcIixcImFsaWFzXCI6XCJlMjcwZWZkZC0yMGM0LTM5NjMtYmNlOC04MmM0NTBjMWNmMmVcIixcImNvcnJlY3RuZXNzXCI6XCJmYWxzZVwiLFwicmVsYXRlZFwiOltcIjg0Y2M4NGYxYzliZTQ5N2U4NWMzZWU3YWYwMDA4YmJhXCIsXCIyYzUwYWZiOWY5N2E0YTJmYmY5YWI1MGIyZDI0ZDlkMlwiXX0se1wiaWRcIjpcIjlhMDQyZGVkMDZjYTQzMWY5Yzg3MDdkNTk1NTkwZWRhXCIsXCJhbGlhc1wiOlwiZTgwYWUyNjctNjM3Yi0zYTkwLWFjOGYtOTlhMmIwZmJkNTlmXCIsXCJjb3JyZWN0bmVzc1wiOlwiZmFsc2VcIixcInJlbGF0ZWRcIjpbXCI4NGNjODRmMWM5YmU0OTdlODVjM2VlN2FmMDAwOGJiYVwiLFwiMzNmZWJhYjZmOGI3NDZlYmExYWFiOWZmNDhjOWRmOGNcIl19LHtcImlkXCI6XCJkMTc1ZWJkZWJhMzg0NjMyYjM1NGM2MTU3ZWEwYjc3ZVwiLFwiYWxpYXNcIjpcImUyNzBlZmRkLTIwYzQtMzk2My1iY2U4LTcyYzQ1MGMxY2YyZVwiLFwiY29ycmVjdG5lc3NcIjpcImZhbHNlXCIsXCJyZWxhdGVkXCI6W1wiODRjYzg0ZjFjOWJlNDk3ZTg1YzNlZTdhZjAwMDhiYmFcIixcIjMzZmViYWI2ZjhiNzQ2ZWJhMWFhYjlmZjQ4YzlkZjhjXCJdfV0sXCJxdWVzdGlvbnNcIjpbe1wiaWRcIjpcIjk1YTg2ODYwZGRlMzRlMTliYjIxOWVhODY4NTk3YzQ4XCIsXCJtYXhcIjpcIjJcIixcIm1pblwiOlwiMVwiLFwiYWNjdW11bGF0aW9uXCI6XCIxXCIsXCJ3cml0ZUluXCI6XCJmYWxzZVwiLFwiYmxhbmtBdHRyaWJ1dGVcIjpcIjdkNTVmMjhiZWRkZDQyMzZiZTFjZWMwNjUxODFmYzhlXCIsXCJ3cml0ZUluQXR0cmlidXRlXCI6XCJiMTg2N2NhOWE2OWQ0ODhhOGY4NDMzYTA4YjZjMTJlOVwiLFwiYXR0cmlidXRlXCI6XCI4NGNjODRmMWM5YmU0OTdlODVjM2VlN2FmMDAwOGJiYVwiLFwiZnVzaW9uc1wiOltbXCI4YjliYmY3OC01MjRlLTMxZjktOWY4ZS01ZjMzZmE2ZDJiOTRcIixcImZmNjgyMmQyLThkNDYtM2FjMy04NzFlLWFlMjA0OGE3ODA3ZlwiXSxbXCJlMjcwZWZkZC0yMGM0LTM5NjMtYmNlOC03MmM0NTBjMWNmMmVcIixcImUyNzBlZmRkLTIwYzQtMzk2My1iY2U4LTgyYzQ1MGMxY2YyZVwiXV19LHtcImlkXCI6XCJmY2FiZjg2Nzc1MjU0ZjJiYTFmM2FjNzU0NmI2YzZhNlwiLFwibWF4XCI6XCIxXCIsXCJtaW5cIjpcIjBcIixcImFjY3VtdWxhdGlvblwiOlwiMVwiLFwid3JpdGVJblwiOlwiZmFsc2VcIixcImJsYW5rQXR0cmlidXRlXCI6XCJjM2RiZWZiMDZlMzM0YzdlYWE1ZmNlNmFhYzI5NTNlOFwiLFwid3JpdGVJbkF0dHJpYnV0ZVwiOlwiYTgxOTJhNzA1ZmI2NDJkNGI0Nzg2NzE5NTRmOWE2YWVcIixcImF0dHJpYnV0ZVwiOlwiNDcyODUyYzFkYmYyNDExYzhiNTNjNGI2ZjFjYzM3ZmRcIixcImZ1c2lvbnNcIjpbXX1dLFwiZW5jcnlwdGVkQ29ycmVjdG5lc3NSdWxlXCI6XCJmdW5jdGlvbiBldmFsdWF0ZUNvcnJlY3RuZXNzKHNlbGVjdGlvbiwgY2FsbGJhY2tGdW5jdGlvbil7aWYgKHR5cGVvZihjYWxsYmFja0Z1bmN0aW9uKT09PSd1bmRlZmluZWQnKSB7IGNhbGxiYWNrRnVuY3Rpb24gPSBmdW5jdGlvbiAodHlwZSwgcmVmZXJlbmNlLCBleHRyYSkge307fTt2YXIgcmVzdWx0ID0gdHJ1ZTtyZXN1bHQgPSBmdW5jdGlvbiAoc3ViU2VsZWN0aW9uLCBjYWxsYmFja0Z1bmN0aW9uKSB7dmFyIHBhcnRpYWxSZXN1bHQgPSB0cnVlO3ZhciBzZWxlY3Rpb25OYW1lID0gJzM5MGZmZjlhMWMwMzQwNDI4YzI3ZTJiM2QxNTM1MTQ0Jzt2YXIgYXR0cmlidXRlTmFtZSA9ICc0NzI4NTJjMWRiZjI0MTFjOGI1M2M0YjZmMWNjMzdmZCc7dmFyIG1heCA9IDE7dmFyIGNvdW50ID0gMDtmb3IgKGkgPSAwOyBpIDwgc3ViU2VsZWN0aW9uLmxlbmd0aDsgaSsrKSB7dmFyIHN1Ym1pdHRlZE9wdGlvbiA9IHN1YlNlbGVjdGlvbltpXTtpZiAoc3VibWl0dGVkT3B0aW9uLmluZGV4T2YoYXR0cmlidXRlTmFtZSkgPiAtMSkge2NvdW50Kys7fX1pZiAoY291bnQgPCBtYXgpIHtjYWxsYmFja0Z1bmN0aW9uKCdNSU5fRVJST1InLCBzZWxlY3Rpb25OYW1lKTtwYXJ0aWFsUmVzdWx0ID0gZmFsc2U7fWlmIChjb3VudCA-IG1heCkge2NhbGxiYWNrRnVuY3Rpb24oJ01BWF9FUlJPUicsIHNlbGVjdGlvbk5hbWUpO3BhcnRpYWxSZXN1bHQgPSBmYWxzZTt9cmV0dXJuIHBhcnRpYWxSZXN1bHQ7fShzZWxlY3Rpb24sIGNhbGxiYWNrRnVuY3Rpb24pICYmIHJlc3VsdDtyZXN1bHQgPSBmdW5jdGlvbiAoc3ViU2VsZWN0aW9uLCBjYWxsYmFja0Z1bmN0aW9uKSB7dmFyIHBhcnRpYWxSZXN1bHQgPSB0cnVlO3ZhciBzZWxlY3Rpb25OYW1lID0gJzM5MGZmZjlhMWMwMzQwNDI4YzI3ZTJiM2QxNTM1MTQ0Jzt2YXIgYXR0cmlidXRlTmFtZSA9ICc4NGNjODRmMWM5YmU0OTdlODVjM2VlN2FmMDAwOGJiYSc7dmFyIG1heCA9IDI7dmFyIGNvdW50ID0gMDtmb3IgKGkgPSAwOyBpIDwgc3ViU2VsZWN0aW9uLmxlbmd0aDsgaSsrKSB7dmFyIHN1Ym1pdHRlZE9wdGlvbiA9IHN1YlNlbGVjdGlvbltpXTtpZiAoc3VibWl0dGVkT3B0aW9uLmluZGV4T2YoYXR0cmlidXRlTmFtZSkgPiAtMSkge2NvdW50Kys7fX1pZiAoY291bnQgPCBtYXgpIHtjYWxsYmFja0Z1bmN0aW9uKCdNSU5fRVJST1InLCBzZWxlY3Rpb25OYW1lKTtwYXJ0aWFsUmVzdWx0ID0gZmFsc2U7fWlmIChjb3VudCA-IG1heCkge2NhbGxiYWNrRnVuY3Rpb24oJ01BWF9FUlJPUicsIHNlbGVjdGlvbk5hbWUpO3BhcnRpYWxSZXN1bHQgPSBmYWxzZTt9cmV0dXJuIHBhcnRpYWxSZXN1bHQ7fShzZWxlY3Rpb24sIGNhbGxiYWNrRnVuY3Rpb24pICYmIHJlc3VsdDtyZXR1cm4gcmVzdWx0O31cIixcImRlY3J5cHRlZENvcnJlY3RuZXNzUnVsZVwiOlwiZnVuY3Rpb24gZXZhbHVhdGVDb3JyZWN0bmVzcyhzZWxlY3Rpb24sIGNhbGxiYWNrRnVuY3Rpb24pe2lmICh0eXBlb2YoY2FsbGJhY2tGdW5jdGlvbik9PT0ndW5kZWZpbmVkJykgeyBjYWxsYmFja0Z1bmN0aW9uID0gZnVuY3Rpb24gKHR5cGUsIHJlZmVyZW5jZSwgZXh0cmEpIHt9O307dmFyIEI2NCA9IHtlbmNvZGU6IGZ1bmN0aW9uIChyKSB7cmV0dXJuIHI7fSxkZWNvZGU6IGZ1bmN0aW9uIChyKSB7cmV0dXJuIHI7fX07dmFyIGVuY29kZWRTZWxlY3Rpb24gPSBbXTtmb3IgKGkgPSAwOyBpIDwgc2VsZWN0aW9uLmxlbmd0aDsgaSsrKSB7ZW5jb2RlZFNlbGVjdGlvbi5wdXNoKEI2NC5lbmNvZGUoc2VsZWN0aW9uW2ldKSk7fXZhciBDb3JyZWN0bmVzc0Z1bmN0aW9ucyA9IHtnZXRSZWxldmFudFZvdGluZ09wdGlvbnMgOiBmdW5jdGlvbiAodm90aW5nT3B0aW9ucywgc2VsZWN0aW9uKXt2YXIgc2VsZWN0aW9uUmVsZXZhbnRWb3RpbmdPcHRpb25zID0gW107Zm9yIChpID0gMDsgaSA8IHNlbGVjdGlvbi5sZW5ndGg7IGkrKykge2lmICh2b3RpbmdPcHRpb25zLmluZGV4T2Yoc2VsZWN0aW9uW2ldKSA-IC0xKSB7c2VsZWN0aW9uUmVsZXZhbnRWb3RpbmdPcHRpb25zLnB1c2goc2VsZWN0aW9uW2ldKTt9fXJldHVybiBzZWxlY3Rpb25SZWxldmFudFZvdGluZ09wdGlvbnM7fSxpc0Z1bGxCbGFuayA6IGZ1bmN0aW9uIChzZWxlY3Rpb24sIGFsbEJsYW5rcyl7dmFyIGVuY291bnRlcmVkQmxhbmtzID0gW107dmFyIGVuY291bnRlcmVkSW5BbGwgPSB0cnVlO2ZvciAoaSA9IDA7IGkgPCBhbGxCbGFua3MubGVuZ3RoOyBpKyspIHt2YXIgZW5jb3VudGVyZWRJblNlbGVjdGlvbiA9IGZhbHNlO2ZvciAoaiA9IDA7IGogPCBhbGxCbGFua3NbaV0ubGVuZ3RoOyBqKyspIHtpZiAoc2VsZWN0aW9uLmluZGV4T2YoYWxsQmxhbmtzW2ldW2pdKSA-IC0xKSB7ZW5jb3VudGVyZWRCbGFua3MucHVzaChhbGxCbGFua3NbaV1bal0pO2VuY291bnRlcmVkSW5TZWxlY3Rpb24gPSB0cnVlO319ZW5jb3VudGVyZWRJbkFsbCA9IGVuY291bnRlcmVkSW5BbGwgJiYgZW5jb3VudGVyZWRJblNlbGVjdGlvbn1yZXR1cm4gZW5jb3VudGVyZWRCbGFua3MubGVuZ3RoID09IHNlbGVjdGlvbi5sZW5ndGggJiYgZW5jb3VudGVyZWRJbkFsbDt9LGlzTWF4TWF0Y2ggOiBmdW5jdGlvbiAoc2VsZWN0aW9uUmVsZXZhbnRWb3RpbmdPcHRpb25zLCBtYXhSZXEsIHNlbGVjdGlvbk5hbWUsIGNhbGxiYWNrRnVuY3Rpb24pe3ZhciBtYXhNYXRjaCA9IG1heFJlcSA9PSBzZWxlY3Rpb25SZWxldmFudFZvdGluZ09wdGlvbnMubGVuZ3RoO2lmICghbWF4TWF0Y2gpIHtjYWxsYmFja0Z1bmN0aW9uKCdNQVhfRVJST1InLCBCNjQuZGVjb2RlKHNlbGVjdGlvbk5hbWUpKTt9cmV0dXJuIG1heE1hdGNoO30saXNNaW5NYXRjaCA6IGZ1bmN0aW9uIChzZWxlY3Rpb25SZWxldmFudFZvdGluZ09wdGlvbnMsIG1pblJlcSwgc2VsZWN0aW9uTmFtZSwgY2FsbGJhY2tGdW5jdGlvbil7dmFyIG1pbk1hdGNoID0gbWluUmVxIDw9IHNlbGVjdGlvblJlbGV2YW50Vm90aW5nT3B0aW9ucy5sZW5ndGg7aWYgKCFtaW5NYXRjaCkge2NhbGxiYWNrRnVuY3Rpb24oJ01JTl9FUlJPUicsIEI2NC5kZWNvZGUoc2VsZWN0aW9uTmFtZSkpO31yZXR1cm4gbWluTWF0Y2g7fSxpc01pbldpdGhCbGFua01hdGNoOiBmdW5jdGlvbiAoc2VsZWN0aW9uUmVsZXZhbnRWb3RpbmdPcHRpb25zLCBtaW5SZXEsIGFsbEJsYW5rc1NlbGVjdGVkLCBmdWxsQmxhbmssIGJsYW5rcywgc2VsZWN0aW9uTmFtZSwgY2FsbGJhY2tGdW5jdGlvbikge3ZhciBwYXJ0aWFsUmVzdWx0ID0gdHJ1ZTt2YXIgZW5jb3VudGVyZWRCbGFua3MgPSBbXTt2YXIgb3B0aW9uc1dpdGhvdXRCbGFua3MgPSBbXTtmb3IgKGkgPSAwOyBpIDwgc2VsZWN0aW9uUmVsZXZhbnRWb3RpbmdPcHRpb25zLmxlbmd0aDsgaSsrKSB7aWYgKGJsYW5rcy5pbmRleE9mKHNlbGVjdGlvblJlbGV2YW50Vm90aW5nT3B0aW9uc1tpXSkgPiAtMSkge2VuY291bnRlcmVkQmxhbmtzLnB1c2goc2VsZWN0aW9uUmVsZXZhbnRWb3RpbmdPcHRpb25zW2ldKTt9IGVsc2Uge29wdGlvbnNXaXRob3V0QmxhbmtzLnB1c2goc2VsZWN0aW9uUmVsZXZhbnRWb3RpbmdPcHRpb25zW2ldKTt9fWlmICgoYWxsQmxhbmtzU2VsZWN0ZWQgJiYgKCFmdWxsQmxhbmsgJiYgbWluUmVxICE9IDApKSB8fCAobWluUmVxID4gb3B0aW9uc1dpdGhvdXRCbGFua3MubGVuZ3RoICYmICFhbGxCbGFua3NTZWxlY3RlZCkpIHtjYWxsYmFja0Z1bmN0aW9uKCdNSU5fTk9OX0JMQU5LX0VSUk9SJywgQjY0LmRlY29kZShzZWxlY3Rpb25OYW1lKSk7cGFydGlhbFJlc3VsdCA9IGZhbHNlO31yZXR1cm4gcGFydGlhbFJlc3VsdDt9LGFyZUFsbFNlbGVjdGlvbnNVbmlxdWU6IGZ1bmN0aW9uIChlbmNvZGVkU2VsZWN0aW9uLCBjYWxsYmFja0Z1bmN0aW9uKSB7dmFyIHBhcnRpYWxSZXN1bHQgPSB0cnVlO3ZhciBkdXBsaWNhdGVzID0gZW5jb2RlZFNlbGVjdGlvbi5yZWR1Y2UoZnVuY3Rpb24oYWNjLCBlbCwgaSwgYXJyKSB7aWYgKGFyci5pbmRleE9mKGVsKSAhPT0gaSAmJiBhY2MuaW5kZXhPZihlbCkgPCAwKSBhY2MucHVzaChlbCk7IHJldHVybiBhY2M7fSwgW10pO2lmIChkdXBsaWNhdGVzLmxlbmd0aCAhPSAwKSB7Y2FsbGJhY2tGdW5jdGlvbignTVVMVElQTEVfU0VMRUNUSU9OX0VSUk9SJywgQjY0LmRlY29kZShlbmNvZGVkU2VsZWN0aW9uW2R1cGxpY2F0ZXNbMF1dKSk7cGFydGlhbFJlc3VsdCA9IGZhbHNlO31yZXR1cm4gcGFydGlhbFJlc3VsdDt9LGNoZWNrRnVzaW9uOiBmdW5jdGlvbiAoZnVzaW9uVm90aW5nT3B0aW9ucywgY3VtdWxOdW1iZXIsIGVuY29kZWRTZWxlY3Rpb24sIGNhbGxiYWNrRnVuY3Rpb24pIHt2YXIgcGFydGlhbFJlc3VsdCA9IHRydWU7Zm9yIChpID0gMDsgaSA8IGVuY29kZWRTZWxlY3Rpb24ubGVuZ3RoOyBpKyspIHtmb3IgKGogPSAwOyBqIDwgZnVzaW9uVm90aW5nT3B0aW9ucy5sZW5ndGg7IGorKykge2lmIChmdXNpb25Wb3RpbmdPcHRpb25zW2pdLmluZGV4T2YoZW5jb2RlZFNlbGVjdGlvbltpXSkgPiAtMSl7dmFyIGNvdW50ID0gMDtmb3IgKGsgPSAwOyBrIDwgZnVzaW9uVm90aW5nT3B0aW9uc1tqXS5sZW5ndGg7IGsrKykge2lmIChlbmNvZGVkU2VsZWN0aW9uLmluZGV4T2YoZnVzaW9uVm90aW5nT3B0aW9uc1tqXVtrXSkgPiAtMSkge2NvdW50Kys7fX1pZiAoY291bnQgPiBjdW11bE51bWJlcil7Y2FsbGJhY2tGdW5jdGlvbignQUNDVU1VTEFUSU9OX0VSUk9SJywgQjY0LmRlY29kZShlbmNvZGVkU2VsZWN0aW9uW2ldKSk7cGFydGlhbFJlc3VsdCA9IGZhbHNlO319fX1yZXR1cm4gcGFydGlhbFJlc3VsdDt9fTt2YXIgYWxsQmxhbmtzID0gW1snMzcnLCAnNzknXSwgWyc0NyddXTt2YXIgYWxsQmxhbmtzU2VsZWN0ZWQgPSBDb3JyZWN0bmVzc0Z1bmN0aW9ucy5pc0Z1bGxCbGFuayhlbmNvZGVkU2VsZWN0aW9uLCBhbGxCbGFua3MpO3ZhciByZXN1bHQgPSB0cnVlO3Jlc3VsdCA9IGZ1bmN0aW9uIChzdWJTZWxlY3Rpb24sIGFsbEJsYW5rc1NlbGVjdGVkLCBjYWxsYmFja0Z1bmN0aW9uKXt2YXIgcGFydGlhbFJlc3VsdCA9IHRydWU7dmFyIHNlbGVjdGlvbk5hbWUgPSAnOTVhODY4NjBkZGUzNGUxOWJiMjE5ZWE4Njg1OTdjNDgnO3ZhciB2b3RpbmdPcHRpb25zID0gWyc1JywgJzE3JywgJzMxJywgJzM3JywgJzcxJywgJzU5JywgJzczJywgJzc5J107dmFyIHNlbGVjdGlvblJlbGV2YW50Vm90aW5nT3B0aW9ucyA9IENvcnJlY3RuZXNzRnVuY3Rpb25zLmdldFJlbGV2YW50Vm90aW5nT3B0aW9ucyh2b3RpbmdPcHRpb25zLCBzdWJTZWxlY3Rpb24pO3BhcnRpYWxSZXN1bHQgPSBDb3JyZWN0bmVzc0Z1bmN0aW9ucy5pc01pbk1hdGNoKHNlbGVjdGlvblJlbGV2YW50Vm90aW5nT3B0aW9ucywgMSwgc2VsZWN0aW9uTmFtZSwgY2FsbGJhY2tGdW5jdGlvbikgJiYgcGFydGlhbFJlc3VsdDt2YXIgYmxhbmtzID0gWyczNycsICc3OSddO3BhcnRpYWxSZXN1bHQgPSBDb3JyZWN0bmVzc0Z1bmN0aW9ucy5pc01pbldpdGhCbGFua01hdGNoKHNlbGVjdGlvblJlbGV2YW50Vm90aW5nT3B0aW9ucywgMSwgYWxsQmxhbmtzU2VsZWN0ZWQsIHRydWUsIGJsYW5rcywgc2VsZWN0aW9uTmFtZSwgY2FsbGJhY2tGdW5jdGlvbikgJiYgcGFydGlhbFJlc3VsdDtwYXJ0aWFsUmVzdWx0ID0gQ29ycmVjdG5lc3NGdW5jdGlvbnMuaXNNYXhNYXRjaChzZWxlY3Rpb25SZWxldmFudFZvdGluZ09wdGlvbnMsIDIsIHNlbGVjdGlvbk5hbWUsIGNhbGxiYWNrRnVuY3Rpb24pICYmIHBhcnRpYWxSZXN1bHQ7dmFyIGZ1c2lvblZvdGluZ09wdGlvbnMgPSBbWyc3MycsICc1OSddLCBbJzcxJywgJzE3J11dO3BhcnRpYWxSZXN1bHQgPSBDb3JyZWN0bmVzc0Z1bmN0aW9ucy5jaGVja0Z1c2lvbihmdXNpb25Wb3RpbmdPcHRpb25zLCAxLCBzZWxlY3Rpb25SZWxldmFudFZvdGluZ09wdGlvbnMsIGNhbGxiYWNrRnVuY3Rpb24pICYmIHBhcnRpYWxSZXN1bHQ7cmV0dXJuIHBhcnRpYWxSZXN1bHQ7fShlbmNvZGVkU2VsZWN0aW9uLCBhbGxCbGFua3NTZWxlY3RlZCwgY2FsbGJhY2tGdW5jdGlvbikgJiYgcmVzdWx0O3Jlc3VsdCA9IGZ1bmN0aW9uIChzdWJTZWxlY3Rpb24sIGFsbEJsYW5rc1NlbGVjdGVkLCBjYWxsYmFja0Z1bmN0aW9uKXt2YXIgcGFydGlhbFJlc3VsdCA9IHRydWU7dmFyIHNlbGVjdGlvbk5hbWUgPSAnZmNhYmY4Njc3NTI1NGYyYmExZjNhYzc1NDZiNmM2YTYnO3ZhciB2b3RpbmdPcHRpb25zID0gWyc3JywgJzIzJywgJzI5JywgJzQ3J107dmFyIHNlbGVjdGlvblJlbGV2YW50Vm90aW5nT3B0aW9ucyA9IENvcnJlY3RuZXNzRnVuY3Rpb25zLmdldFJlbGV2YW50Vm90aW5nT3B0aW9ucyh2b3RpbmdPcHRpb25zLCBzdWJTZWxlY3Rpb24pO3BhcnRpYWxSZXN1bHQgPSBDb3JyZWN0bmVzc0Z1bmN0aW9ucy5pc01pbk1hdGNoKHNlbGVjdGlvblJlbGV2YW50Vm90aW5nT3B0aW9ucywgMCwgc2VsZWN0aW9uTmFtZSwgY2FsbGJhY2tGdW5jdGlvbikgJiYgcGFydGlhbFJlc3VsdDt2YXIgYmxhbmtzID0gWyc0NyddO3BhcnRpYWxSZXN1bHQgPSBDb3JyZWN0bmVzc0Z1bmN0aW9ucy5pc01pbldpdGhCbGFua01hdGNoKHNlbGVjdGlvblJlbGV2YW50Vm90aW5nT3B0aW9ucywgMCwgYWxsQmxhbmtzU2VsZWN0ZWQsIHRydWUsIGJsYW5rcywgc2VsZWN0aW9uTmFtZSwgY2FsbGJhY2tGdW5jdGlvbikgJiYgcGFydGlhbFJlc3VsdDtwYXJ0aWFsUmVzdWx0ID0gQ29ycmVjdG5lc3NGdW5jdGlvbnMuaXNNYXhNYXRjaChzZWxlY3Rpb25SZWxldmFudFZvdGluZ09wdGlvbnMsIDEsIHNlbGVjdGlvbk5hbWUsIGNhbGxiYWNrRnVuY3Rpb24pICYmIHBhcnRpYWxSZXN1bHQ7dmFyIGZ1c2lvblZvdGluZ09wdGlvbnMgPSBbXTtwYXJ0aWFsUmVzdWx0ID0gQ29ycmVjdG5lc3NGdW5jdGlvbnMuY2hlY2tGdXNpb24oZnVzaW9uVm90aW5nT3B0aW9ucywgMSwgc2VsZWN0aW9uUmVsZXZhbnRWb3RpbmdPcHRpb25zLCBjYWxsYmFja0Z1bmN0aW9uKSAmJiBwYXJ0aWFsUmVzdWx0O3JldHVybiBwYXJ0aWFsUmVzdWx0O30oZW5jb2RlZFNlbGVjdGlvbiwgYWxsQmxhbmtzU2VsZWN0ZWQsIGNhbGxiYWNrRnVuY3Rpb24pICYmIHJlc3VsdDs7dmFyIGdsb2JhbFZvdGluZ09wdGlvbnMgPSBbJzUnLCAnMTcnLCAnMzEnLCAnMzcnLCAnNzEnLCAnNTknLCAnNzMnLCAnNzknLCAnNycsICcyMycsICcyOScsICc0NyddO3Jlc3VsdCA9IENvcnJlY3RuZXNzRnVuY3Rpb25zLmFyZUFsbFNlbGVjdGlvbnNVbmlxdWUoZW5jb2RlZFNlbGVjdGlvbiwgY2FsbGJhY2tGdW5jdGlvbikgJiYgcmVzdWx0O3JldHVybiByZXN1bHQ7fVwifV0sXCJiYWxsb3RCb3hlc1wiOlwiRlItQ1QtMXxGUi1NVS05OTk5XCJ9In0.auea8p8K6_QYaHbqLrh6mzi3IOlxE6qo6hvLaDvvQuZk47oQ2Di-PMykJg1cTkWhwOR87B5FXHGuEQ2l-Xp55A4-rYr60hSkQdZBbTgkKpKLgEJQa4-NV2tIfGyKMJkvurycwSbNL0y-k4PoswiS0FWB_yJ6Sa8c35yr1DJff97aA9-SPcUPCOYj0_FNXgylZ2FJQKqQKwoW6JydTi34Zxm35G49HQ9u6YuLNWMA87CYz9uJko1hJsCMSM4IehbJWdYnS9hBqPQTj-X9ry2VpNBdLH7D69A3xCIcequbCTl1x4Jy1IZVCpusWkfNkJ-uAbASu4cKHJunEnUVGgmSYw"
+	"details": "Pending to synchronize",
+	"synchronized": "false",
+	"ballotBoxes": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b"
 }

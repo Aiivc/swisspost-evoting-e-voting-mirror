@@ -30,8 +30,6 @@ import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -51,6 +49,8 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 
 /**
  * Tests of CreateLCCShareAlgorithm.

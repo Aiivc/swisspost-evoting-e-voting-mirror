@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.votingserver.common.Constants.MAX_AUTHENTICATION_ATTEMPTS;
 import static ch.post.it.evoting.votingserver.common.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.votingserver.processor.VerificationCardState.validateVerificationCardState;
@@ -11,7 +11,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -23,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 
 @Service
@@ -123,7 +122,7 @@ public class VerificationCardService {
 			// In case the card is already confirmed, don't update its state further.
 			// CONFIRMED is a terminal state and must not be updated. CONFIRMING could transition to CONFIRMED and must not be updated as well.
 			if (!VerificationCardState.CONFIRMED.equals(verificationCardState) && !VerificationCardState.CONFIRMING.equals(verificationCardState)) {
-				verificationCardStateEntity.setState(VerificationCardState.AUTHENTICATION_ATTEMPTS_EXCEEDED);
+				verificationCardStateEntity.updateState(VerificationCardState.AUTHENTICATION_ATTEMPTS_EXCEEDED);
 				verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 			}
 		}
@@ -174,10 +173,10 @@ public class VerificationCardService {
 
 		// Check if the attempts have been exceeded.
 		if (confirmationAttempts >= MAX_CONFIRMATION_ATTEMPTS) {
-			verificationCardStateEntity.setState(VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED);
+			verificationCardStateEntity.updateState(VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED);
 			LOGGER.info(UPDATED_STATE_MESSAGE, verificationCardId, VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED);
 		} else {
-			verificationCardStateEntity.setState(VerificationCardState.SENT);
+			verificationCardStateEntity.updateState(VerificationCardState.SENT);
 			LOGGER.info(UPDATED_STATE_MESSAGE, verificationCardId, VerificationCardState.SENT);
 		}
 
@@ -210,7 +209,7 @@ public class VerificationCardService {
 		validateVerificationCardState(AuthenticationStep.SEND_VOTE, verificationCardStateEntity.getState());
 
 		verificationCardStateEntity.setShortChoiceReturnCodes(shortChoiceReturnCodesCopy);
-		verificationCardStateEntity.setState(VerificationCardState.SENT);
+		verificationCardStateEntity.updateState(VerificationCardState.SENT);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 		LOGGER.info("Saved short Choice Return Codes and updated state. [verificationCardId: {}]", verificationCardId);
@@ -232,7 +231,7 @@ public class VerificationCardService {
 
 		validateVerificationCardState(AuthenticationStep.CONFIRM_VOTE, verificationCardStateEntity.getState());
 
-		verificationCardStateEntity.setState(VerificationCardState.CONFIRMING);
+		verificationCardStateEntity.updateState(VerificationCardState.CONFIRMING);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 		LOGGER.info(UPDATED_STATE_MESSAGE, verificationCardId, VerificationCardState.CONFIRMING);
@@ -257,14 +256,14 @@ public class VerificationCardService {
 		validateVerificationCardState(AuthenticationStep.CONFIRM_VOTE, verificationCardStateEntity.getState());
 
 		verificationCardStateEntity.setShortVoteCastReturnCode(shortVoteCastReturnCode);
-		verificationCardStateEntity.setState(VerificationCardState.CONFIRMED);
+		verificationCardStateEntity.updateState(VerificationCardState.CONFIRMED);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 		LOGGER.info("Saved short Vote Cast Return Code and updated state. [verificationCardId: {}]", verificationCardId);
 	}
 
 	@Transactional
-	public List<VotingCardDto> searchVotingCards(final String partialVotingCardId) throws TooManyVerificationCardsException {
+	public List<VotingCardDto> searchVotingCards(final String partialVotingCardId) {
 
 		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(
 				partialVotingCardId);
@@ -288,7 +287,7 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public VotingCardDto blockVotingCard(final String votingCardId) throws VerificationCardNotFoundException {
+	public VotingCardDto blockVotingCard(final String votingCardId) {
 		validateUUID(votingCardId);
 
 		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(
@@ -302,8 +301,7 @@ public class VerificationCardService {
 				"Verification card not blocked. The current state does not allow to block it. [votingCardId: %s, verificationCardState: %s]",
 				votingCardId, state);
 
-		verificationCardStateEntity.setState(VerificationCardState.BLOCKED);
-		verificationCardStateEntity.setStateDate(LocalDateTime.now());
+		verificationCardStateEntity.updateState(VerificationCardState.BLOCKED);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 

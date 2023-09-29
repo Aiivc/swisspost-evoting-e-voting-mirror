@@ -39,13 +39,13 @@ import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 
 /**
  * These test are here to simulate multiple JVMs accessing the same shared resources on the database. This is the case when the control components are
@@ -215,8 +215,8 @@ class ConcurrentDatabaseAccessIT {
 		// Save ballot box.
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry("3",
-				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic");
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(GroupVector.of(primesMappingTableEntry));
+				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic", "correctnessInformation");
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(gqGroup, GroupVector.of(primesMappingTableEntry));
 		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
 	}
 
@@ -234,7 +234,7 @@ class ConcurrentDatabaseAccessIT {
 		awaitWithRuntimeException(countDownLatch, 1);
 	}
 
-	private void awaitWithRuntimeException(final CountDownLatch countDownLatch, int timeout) {
+	private void awaitWithRuntimeException(final CountDownLatch countDownLatch, final int timeout) {
 		final boolean awaited;
 		try {
 			awaited = countDownLatch.await(timeout, TimeUnit.SECONDS);

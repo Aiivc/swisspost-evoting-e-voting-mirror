@@ -6,6 +6,8 @@ package ch.post.it.evoting.votingserver.processor.voting.authenticatevoter;
 import static ch.post.it.evoting.cryptoprimitives.internal.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static com.google.common.primitives.Bytes.concat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,13 +50,11 @@ import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChal
 @DisplayName("VerifyAuthenticationChallenge with")
 class VerifyAuthenticationChallengeAlgorithmTest {
 
-	private static final int UUID_LENGTH = 32;
-	private static final int BASE64_LENGTH = 44;
 	private static final List<AuthenticationStep> VALID_AUTHENTICATION_STEPS = Arrays.asList(AuthenticationStep.values());
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
 	private static final Hash hash = HashFactory.createHash();
-	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final BigInteger TWO_POW_256 = new BigInteger("115792089237316195423570985008687907853269984665640564039457584007913129639936");
 
@@ -72,13 +72,13 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = random.genRandomBase16String(UUID_LENGTH);
+		final String electionEventId = random.genRandomBase16String(ID_LENGTH);
 		final AuthenticationStep authenticationStep = VALID_AUTHENTICATION_STEPS.get(SECURE_RANDOM.nextInt(VALID_AUTHENTICATION_STEPS.size()));
 		context = new VerifyAuthenticationChallengeContext(electionEventId, authenticationStep);
 
-		final String credentialId = random.genRandomBase16String(UUID_LENGTH);
-		final String derivedAuthenticationChallenge = random.genRandomBase64String(BASE64_LENGTH);
-		final String baseAuthenticationChallenge = random.genRandomBase64String(BASE64_LENGTH);
+		final String credentialId = random.genRandomBase16String(ID_LENGTH);
+		final String derivedAuthenticationChallenge = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
+		final String baseAuthenticationChallenge = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
 		input = new VerifyAuthenticationChallengeInput(credentialId, derivedAuthenticationChallenge, baseAuthenticationChallenge, BigInteger.ONE);
 	}
 
@@ -150,7 +150,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 	}
 
 	private long getTimeStep() {
-		return Instant.now().getEpochSecond() / 60;
+		return Instant.now().getEpochSecond() / 30;
 	}
 
 	private VerifyAuthenticationChallengeInput getAuthenticationChallenge(final String electionEventId, final String credentialId,

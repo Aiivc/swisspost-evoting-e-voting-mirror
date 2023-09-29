@@ -24,21 +24,21 @@ module.exports = (function () {
 
       if (candidateQuestion) {
         // Find blank or writeins options for the candidate question
-        const candidateQuestionOptions = _.filter(rawContest.options, function (o) {
+        const candidateQuestionOptions = _.filter(rawContest.options, function (option) {
           return (
-            o.attribute === candidateQuestion.blankAttribute ||
-            o.attribute === candidateQuestion.writeInAttribute
+              candidateQuestion.blankAttributes && candidateQuestion.blankAttributes.includes(option.attribute) ||
+              (candidateQuestion.writeInAttributes && candidateQuestion.writeInAttributes.includes(option.attribute))
           );
         });
 
         // For each option, create candidate and add it to the blank list
         _.each(candidateQuestionOptions, function (option) {
           const isBlankCandidate =
-            option.attribute === candidateQuestion.blankAttribute
+              candidateQuestion.blankAttributes && candidateQuestion.blankAttributes.includes(option.attribute)
               ? Candidate.IS_BLANK
               : 0;
           const isWriteIn =
-            option.attribute === candidateQuestion.writeInAttribute
+              candidateQuestion.writeInAttributes && candidateQuestion.writeInAttributes.includes(option.attribute)
               ? Candidate.IS_WRITEIN
               : 0;
 
@@ -114,9 +114,9 @@ module.exports = (function () {
 
     _.each(options, function (option) {
       const isBlankList =
-        option.attribute === listQuestion.blankAttribute ? List.IS_BLANK : 0;
+          listQuestion.blankAttributes && listQuestion.blankAttributes.includes(option.attribute) ? List.IS_BLANK : 0;
       const isWriteInOption =
-        option.attribute === listQuestion.writeInAttribute
+        listQuestion.writeInAttributes && listQuestion.writeInAttributes.includes(option.attribute)
           ? List.IS_WRITEIN
           : 0;
 

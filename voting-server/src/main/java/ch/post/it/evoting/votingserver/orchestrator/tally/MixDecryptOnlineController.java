@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,13 +25,14 @@ public class MixDecryptOnlineController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineController.class);
 
-	private final MixDecryptOnlineProducer mixDecryptOnlineProducer;
 	private final MixnetPayloadService mixnetPayloadService;
+	private final MixDecryptOnlineProducer mixDecryptOnlineProducer;
 
-	public MixDecryptOnlineController(final MixDecryptOnlineProducer mixDecryptOnlineProducer,
-			final MixnetPayloadService mixnetPayloadService) {
-		this.mixDecryptOnlineProducer = mixDecryptOnlineProducer;
+	public MixDecryptOnlineController(
+			final MixnetPayloadService mixnetPayloadService,
+			final MixDecryptOnlineProducer mixDecryptOnlineProducer) {
 		this.mixnetPayloadService = mixnetPayloadService;
+		this.mixDecryptOnlineProducer = mixDecryptOnlineProducer;
 	}
 
 	/**
@@ -43,14 +44,17 @@ public class MixDecryptOnlineController {
 			final String electionEventId,
 			@PathVariable
 			final String ballotBoxId) {
-		LOGGER.info("Mix online [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		mixDecryptOnlineProducer.initialSend(electionEventId, ballotBoxId);
+		LOGGER.info("Received mix online request. [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-		return new ResponseEntity<>(HttpStatus.CREATED);
+		if (mixDecryptOnlineProducer.send(electionEventId, ballotBoxId)) {
+			return new ResponseEntity<>(HttpStatus.ACCEPTED);
+		} else {
+			return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+		}
 	}
 
 	/**
@@ -62,6 +66,9 @@ public class MixDecryptOnlineController {
 			final String electionEventId,
 			@PathVariable
 			final String ballotBoxId) {
+
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
 
 		LOGGER.info("Download MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
@@ -79,6 +86,10 @@ public class MixDecryptOnlineController {
 			final String electionEventId,
 			@PathVariable
 			final String ballotBoxId) {
+
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
 		LOGGER.info("Status MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
 		final BallotBoxStatus status = switch (mixnetPayloadService.countMixDecryptOnlinePayloads(electionEventId, ballotBoxId)) {

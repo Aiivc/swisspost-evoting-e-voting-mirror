@@ -18,12 +18,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
-import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
-import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BoardPasswordHashService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardHashesPayloadService;
 
 @ExtendWith(MockitoExtension.class)
 class ElectoralBoardTallyServiceTest {

@@ -7,51 +7,50 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.reactive.function.client.WebClient;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
-import ch.post.it.evoting.securedatamanager.sdmcommon.tally.ControlComponentBallotBoxPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.tally.ControlComponentShufflePayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentBallotBoxPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
-import okhttp3.MediaType;
-import okhttp3.ResponseBody;
-import retrofit2.Call;
-import retrofit2.Response;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Use MixDecryptOnlineService to ")
@@ -67,13 +66,13 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	private final int l = RANDOM.nextInt(5) + 1;
 
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
-	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository = mock(
 			ControlComponentShufflePayloadFileRepository.class);
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository = mock(
 			ControlComponentBallotBoxPayloadFileRepository.class);
 
-	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
+	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);
+	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
 			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, true);
 
 	@Nested
@@ -90,7 +89,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("startOnlineMixing with voting portal not enabled throws an IllegalStateException")
 		void startOnlineMixingWithIsVotingPortalEnabledFalseThrows() {
-			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
 					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId));
@@ -98,36 +97,51 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		}
 
 		@Test
+		@SuppressWarnings("unchecked")
 		@DisplayName("startOnlineMixing response is unsuccessful")
-		void startOnlineMixingTest_response_unsuccessful() throws IOException {
+		void startOnlineMixingTest_response_unsuccessful() {
 			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTime.now().minusDays(1));
 
-			final Call<Void> callMock = (Call<Void>) Mockito.mock(Call.class);
-			when(callMock.execute()).thenReturn(Response.error(500, ResponseBody.create("", MediaType.parse("application/json"))));
-			when(messageBrokerOrchestratorClient.createMixDecryptOnline(any(), any())).thenReturn(callMock);
+			final WebClient webClient = mock(WebClient.class);
+			final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
+			final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+			final Mono<ResponseEntity<Void>> mono = mock(Mono.class);
+			when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
+			when(webClient.put()).thenReturn(requestBodyUriSpec);
+			when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodyUriSpec);
+			when(requestBodyUriSpec.accept(any())).thenReturn(requestBodyUriSpec);
+			when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
+			when(responseSpec.toBodilessEntity()).thenReturn(mono);
+			when(mono.block()).thenThrow(IllegalStateException.class);
 
 			assertThrows(IllegalStateException.class, () -> sut.startOnlineMixing(electionEventId, ballotBoxId));
 
-			verify(messageBrokerOrchestratorClient, times(1)).createMixDecryptOnline(electionEventId, ballotBoxId);
 			verify(ballotBoxService, times(0)).updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.MIXING);
-
 		}
 
 		@Test
 		@DisplayName("happyPath")
-		void startOnlineMixingTest_happyPath() throws IOException {
+		@SuppressWarnings("unchecked")
+		void startOnlineMixingTest_happyPath() {
 			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTime.now().minusDays(1));
 
-			final Call<Void> callMock = (Call<Void>) Mockito.mock(Call.class);
-			when(callMock.execute()).thenReturn(Response.success(null));
-			when(messageBrokerOrchestratorClient.createMixDecryptOnline(any(), any())).thenReturn(callMock);
+			final WebClient webClient = mock(WebClient.class);
+			final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
+			final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+			final Mono<ResponseEntity<Void>> mono = mock(Mono.class);
+			when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
+			when(webClient.put()).thenReturn(requestBodyUriSpec);
+			when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodyUriSpec);
+			when(requestBodyUriSpec.accept(any())).thenReturn(requestBodyUriSpec);
+			when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
+			when(responseSpec.toBodilessEntity()).thenReturn(mono);
+			when(mono.block()).thenReturn(new ResponseEntity<>(HttpStatus.OK));
+
 			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.MIXING);
 
 			sut.startOnlineMixing(electionEventId, ballotBoxId);
 
-			verify(messageBrokerOrchestratorClient, times(1)).createMixDecryptOnline(electionEventId, ballotBoxId);
 			verify(ballotBoxService, times(1)).updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.MIXING);
-
 		}
 	}
 
@@ -145,7 +159,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("getOnlineStatus with voting portal not enabled throws an IllegalStateException")
 		void getOnlineStatusWithIsVotingPortalEnabledFalseThrows() {
-			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
 					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId));
@@ -154,15 +168,24 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 		@Test
 		@DisplayName("happy path")
-		void getOnlineStatus_happyPath() throws IOException {
+		@SuppressWarnings({ "unchecked", "rawtypes" })
+		void getOnlineStatus_happyPath() {
 
-			final Call<BallotBoxStatus> callMock = (Call<BallotBoxStatus>) Mockito.mock(Call.class);
-			when(callMock.execute()).thenReturn(Response.success(BallotBoxStatus.MIXING));
-			when(messageBrokerOrchestratorClient.checkMixDecryptOnlineStatus(any(), any())).thenReturn(callMock);
+			final BallotBoxStatus ballotBoxStatus = BallotBoxStatus.MIXED;
 
-			sut.getOnlineStatus(electionEventId, ballotBoxId);
+			final WebClient webClient = mock(WebClient.class);
+			final WebClient.RequestHeadersUriSpec requestHeadersUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
+			final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+			final Mono<BallotBoxStatus> mono = mock(Mono.class);
+			when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
+			when(webClient.get()).thenReturn(requestHeadersUriSpec);
+			when(requestHeadersUriSpec.uri(any(Function.class))).thenReturn(requestHeadersUriSpec);
+			when(requestHeadersUriSpec.accept(any())).thenReturn(requestHeadersUriSpec);
+			when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
+			when(responseSpec.bodyToMono(BallotBoxStatus.class)).thenReturn(mono);
+			when(mono.block()).thenReturn(ballotBoxStatus);
 
-			verify(messageBrokerOrchestratorClient, times(1)).checkMixDecryptOnlineStatus(electionEventId, ballotBoxId);
+			assertEquals(ballotBoxStatus, sut.getOnlineStatus(electionEventId, ballotBoxId));
 		}
 	}
 
@@ -178,7 +201,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 		@BeforeEach
 		void createData() {
-			final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 			final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
 					zqGroupGenerator.genRandomZqElementVector(l));
@@ -220,7 +242,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("downloadOnlineMixnetPayloads with voting portal not enabled throws an IllegalStateException")
 		void downloadOnlineMixnetPayloadsWithIsVotingPortalEnabledFalseThrows() {
-			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
 					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> mixDecryptOnlineService.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
@@ -241,10 +263,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("messageBrokerOrchestratorClient.downloadMixDecryptOnline raises IOException")
 		void messageBrokerOrchestratorClient_downloadMixDecryptOnline_raises_IOException() {
-			doAnswer((invocation) -> {
-				throw new IOException("invalid");
-			}).when(messageBrokerOrchestratorClient).downloadMixDecryptOnline(any(), any());
-
 			final IllegalArgumentException uncheckedIOException =
 					assertThrows(IllegalArgumentException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
@@ -253,15 +271,25 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 		@Test
 		@DisplayName("happy path")
-		void downloadOnlineMixnetPayloadsTest() throws IOException {
+		@SuppressWarnings({ "unchecked", "rawtypes" })
+		void downloadOnlineMixnetPayloadsTest() {
 
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(true);
 			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
 			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.DOWNLOADED);
 
-			final Call<MixDecryptOnlinePayload> callMock = (Call<MixDecryptOnlinePayload>) Mockito.mock(Call.class);
-			when(callMock.execute()).thenReturn(Response.success(mixDecryptOnlinePayload));
-			when(messageBrokerOrchestratorClient.downloadMixDecryptOnline(any(), any())).thenReturn(callMock);
+			final WebClient webClient = mock(WebClient.class);
+			final WebClient.RequestHeadersUriSpec requestHeadersUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
+			final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+			final Flux<MixDecryptOnlinePayload> flux = mock(Flux.class);
+			final Mono<MixDecryptOnlinePayload> mono = mock(Mono.class);
+			when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
+			when(webClient.get()).thenReturn(requestHeadersUriSpec);
+			when(requestHeadersUriSpec.uri(any(Function.class))).thenReturn(requestHeadersUriSpec);
+			when(requestHeadersUriSpec.accept(any())).thenReturn(requestHeadersUriSpec);
+			when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
+			when(responseSpec.bodyToMono(MixDecryptOnlinePayload.class)).thenReturn(mono);
+			when(mono.block()).thenReturn(mixDecryptOnlinePayload);
 
 			when(controlComponentShufflePayloadFileRepository.savePayload(any(), any())).thenReturn(
 					Path.of("/controlComponentShufflePayloadFile"));
@@ -271,12 +299,9 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId);
 
 			verify(ballotBoxService).hasStatus(any(), any());
-			verify(messageBrokerOrchestratorClient).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService).getBallotId(any());
 			verify(controlComponentShufflePayloadFileRepository, times(N_NODE_IDS)).savePayload(any(), any());
 			verify(ballotBoxService).updateBallotBoxStatus(any(), any());
 		}
-
 	}
-
 }

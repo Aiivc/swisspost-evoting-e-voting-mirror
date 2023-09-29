@@ -7,9 +7,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Arrays;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
+
+import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 
 @Repository
 public class KeystoreRepository {
@@ -39,7 +42,11 @@ public class KeystoreRepository {
 	}
 
 	public char[] getConfigKeystorePassword() throws IOException {
-		return Files.readString(Paths.get(keystorePasswordLocationConfig)).toCharArray();
+		final byte[] passwordBytes = Files.readAllBytes(Paths.get(keystorePasswordLocationConfig));
+		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);
+		Arrays.fill(passwordBytes, (byte) 0);
+
+		return passwordChars;
 	}
 
 	public InputStream getTallyKeyStore() throws IOException {
@@ -47,6 +54,10 @@ public class KeystoreRepository {
 	}
 
 	public char[] getTallyKeystorePassword() throws IOException {
-		return Files.readString(Paths.get(keystorePasswordLocationTally)).toCharArray();
+		final byte[] passwordBytes = Files.readAllBytes(Paths.get(keystorePasswordLocationTally));
+		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);
+		Arrays.fill(passwordBytes, (byte) 0);
+
+		return passwordChars;
 	}
 }

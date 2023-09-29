@@ -3,8 +3,10 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase32NoPadAlphabet;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -24,8 +26,6 @@ public record VoterInitialCodes(String voterIdentification,
 	private static final String DIGIT_OF_LENGTH = "^\\d{%s}$";
 	private static final int EA_LENGTH_BIRTH_YEAR = 4;
 	private static final int EA_LENGTH_BIRTH_DATE = 8;
-	private static final int SVK_LENGTH = 24;
-	private static final int BCK_LENGTH = 9;
 
 	public VoterInitialCodes {
 		checkNotNull(voterIdentification);

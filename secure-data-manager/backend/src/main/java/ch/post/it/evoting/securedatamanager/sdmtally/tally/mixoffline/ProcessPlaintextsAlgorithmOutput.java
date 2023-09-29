@@ -3,21 +3,19 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.function.Predicate;
 
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 
 /**
  * Regroups the outputs of the ProcessPlaintexts algorithm.
@@ -81,20 +79,9 @@ public record ProcessPlaintextsAlgorithmOutput(GroupVector<GroupVector<PrimeGqEl
 					encodedVotesSize, decodedVotesSize);
 		}
 
-		final Predicate<String> isNotBlank = element -> !element.isBlank();
-		final Predicate<String> isOneOrTwoIdentifications = element -> {
-			final String[] identifications = element.split("\\|");
-			return identifications.length == 1 || identifications.length == 2;
-		};
-		final Predicate<String> isSmallerThanMaxLength = element -> {
-			final String[] identifications = element.split("\\|");
-			return Arrays.stream(identifications).allMatch(id -> id.length() <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH);
-		};
-		checkArgument(this.L_decodedVotes.stream().parallel()
-						.flatMap(Collection::stream)
-						.allMatch(isNotBlank.and(isOneOrTwoIdentifications).and(isSmallerThanMaxLength)),
-				"The selected decoded voting options must be non-blank strings and their length must not exceed %s.",
-				MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH);
-
+		// The selected decoded voting options must be valid actual voting options.
+		this.L_decodedVotes.stream().parallel()
+				.flatMap(Collection::stream)
+				.forEach(ActualVotingOptionsValidation::validate);
 	}
 }

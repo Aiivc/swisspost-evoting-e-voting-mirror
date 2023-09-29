@@ -29,7 +29,7 @@ import ch.post.it.evoting.config.CommandParameter;
 import ch.post.it.evoting.config.Config;
 import ch.post.it.evoting.config.Parameters;
 import ch.post.it.evoting.config.integrationtests.keystore.TestKeyStoreInitializer;
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 @SpringJUnitConfig(classes = Application.class)
 @ContextConfiguration(classes = Config.class, loader = AnnotationConfigContextLoader.class, initializers = TestKeyStoreInitializer.class)

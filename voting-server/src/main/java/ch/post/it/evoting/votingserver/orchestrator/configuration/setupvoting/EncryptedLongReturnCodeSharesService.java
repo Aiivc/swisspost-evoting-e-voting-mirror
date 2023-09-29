@@ -3,8 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,9 +22,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
 
@@ -34,7 +37,6 @@ public class EncryptedLongReturnCodeSharesService {
 	private final ObjectMapper objectMapper;
 	private final EncLongCodeShareRepository encLongCodeShareRepository;
 
-
 	public EncryptedLongReturnCodeSharesService(
 			final BroadcastCommandProducer broadcastCommandProducer,
 			final ObjectMapper objectMapper,
@@ -44,8 +46,14 @@ public class EncryptedLongReturnCodeSharesService {
 		this.encLongCodeShareRepository = encLongCodeShareRepository;
 	}
 
-	void computeGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,final int chunkId,
+	void computeGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId, final int chunkId,
 			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkArgument(chunkId >= 0);
+		checkNotNull(setupComponentVerificationDataPayload);
+		checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));
+		checkArgument(setupComponentVerificationDataPayload.getVerificationCardSetId().equals(verificationCardSetId));
 
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
 
@@ -62,6 +70,9 @@ public class EncryptedLongReturnCodeSharesService {
 	@Transactional
 	public List<ControlComponentCodeSharesPayload> getEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
 			final int chunkId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkArgument(chunkId >= 0);
 
 		final List<EncLongCodeShareEntity> encLongCodeShareEntities = encLongCodeShareRepository.findByElectionEventIdAndVerificationCardSetIdAndChunkId(
 				electionEventId, verificationCardSetId, chunkId);
@@ -92,6 +103,9 @@ public class EncryptedLongReturnCodeSharesService {
 	@Transactional
 	public ComputingStatus getEncLongCodeSharesComputingStatus(final String electionEventId, final String verificationCardSetId,
 			final int chunkCount) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkArgument(chunkCount >= 0);
 
 		final int expectedCount = NODE_IDS.size() * chunkCount;
 		final long actualCount = encLongCodeShareRepository.countByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
@@ -110,6 +124,8 @@ public class EncryptedLongReturnCodeSharesService {
 
 	@Transactional
 	public void saveControlComponentCodeSharesPayload(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+		checkNotNull(controlComponentCodeSharesPayload);
+
 		final String electionEventId = controlComponentCodeSharesPayload.getElectionEventId();
 		final String verificationCardSetId = controlComponentCodeSharesPayload.getVerificationCardSetId();
 		final int chunkId = controlComponentCodeSharesPayload.getChunkId();

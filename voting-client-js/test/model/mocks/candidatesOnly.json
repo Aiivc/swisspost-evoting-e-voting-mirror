@@ -105,12 +105,15 @@
 			"max": "1",
 			"min": "0",
 			"cumul": "1",
-			"writeIn": "false",
+			"writeIn": false,
 			"questionNumber": "-",
 			"variantBallot": false,
 			"ballotIdentification": "-",
 			"fusions": [],
-			"blankAttribute": "7defa20679bc4582a1efcc7b33aed45a",
+			"blankAttributes": [
+				"7defa20679bc4582a1efcc7b33aed45a"
+			],
+			"writeInAttributes": [],
 			"attribute": "3e4cd5337e204f5591808887fa2cea02"
 		}
 	]

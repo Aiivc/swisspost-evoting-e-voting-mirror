@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -27,12 +27,10 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.CcmjElectionKeysService;
-import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -41,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
@@ -195,6 +194,10 @@ class MixDecryptService {
 	@VisibleForTesting
 	void validateShufflePayload(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId,
 			final List<ControlComponentShufflePayload> shufflePayloads) {
+		checkNotNull(encryptionGroup);
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+		checkNotNull(shufflePayloads);
 		checkArgument(shufflePayloads.size() == nodeId - 1,
 				"There must be exactly the expected number of shuffle payloads. [expected: %s, actual: %s]", nodeId - 1, shufflePayloads.size());
 
@@ -221,11 +224,13 @@ class MixDecryptService {
 
 	@VisibleForTesting
 	void validateMixIsAllowed(final String electionEventId, final String ballotBoxId, final Supplier<LocalDateTime> now) {
-		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
-		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+		checkNotNull(now);
 
-		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
 		final LocalDateTime currentTime = now.get();
+		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 
 		final boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
 

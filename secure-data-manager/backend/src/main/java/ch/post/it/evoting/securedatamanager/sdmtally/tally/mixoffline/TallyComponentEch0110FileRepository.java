@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0110;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.TALLY_COMPONENT_ECH_0110_XML;
+import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.TALLY_COMPONENT_ECH_0110_XML;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -17,7 +17,6 @@ import java.security.SignatureException;
 import java.util.List;
 import java.util.Optional;
 
-import javax.xml.bind.JAXBElement;
 import javax.xml.namespace.QName;
 
 import org.slf4j.Logger;
@@ -33,15 +32,17 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.ech.xmlns.ech_0110._4.Delivery;
 import ch.ech.xmlns.ech_0155._4.ExtensionType;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0110Factory;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
+
+import jakarta.xml.bind.JAXBElement;
 
 @Repository
 @ConditionalOnProperty("role.isTally")
@@ -60,7 +61,7 @@ public class TallyComponentEch0110FileRepository extends XmlFileRepository<Deliv
 	}
 
 	/**
-	 * Saves the given delivery in the {@value ch.post.it.evoting.securedatamanager.commons.Constants#TALLY_COMPONENT_ECH_0110_XML} file while
+	 * Saves the given delivery in the {@value ch.post.it.evoting.securedatamanager.sdmcommon.Constants#TALLY_COMPONENT_ECH_0110_XML} file while
 	 * validating it against the related {@value XsdConstants#TALLY_COMPONENT_ECH_0110}.
 	 *
 	 * @param delivery        the delivery. Must be non-null.
@@ -113,7 +114,7 @@ public class TallyComponentEch0110FileRepository extends XmlFileRepository<Deliv
 
 	/**
 	 * Loads the tally component eCH-0110 for the given election event id and validates it against the related XSD. The tally component eCH-0110 is
-	 * located in the {@value ch.post.it.evoting.securedatamanager.commons.Constants#TALLY_COMPONENT_ECH_0110_XML} file and the related XSD in
+	 * located in the {@value ch.post.it.evoting.securedatamanager.sdmcommon.Constants#TALLY_COMPONENT_ECH_0110_XML} file and the related XSD in
 	 * {@value XsdConstants#TALLY_COMPONENT_ECH_0110}.
 	 * <p>
 	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.

@@ -211,9 +211,11 @@
 							"max": "2",
 							"min": "1",
 							"accumulation": "1",
-							"writeIn": "false",
-							"blankAttribute": "7d55f28beddd4236be1cec065181fc8e",
-							"writeInAttribute": "b1867ca9a69d488a8f8433a08b6c12e9",
+							"writeIn": false,
+							"blankAttributes": [
+								"7d55f28beddd4236be1cec065181fc8e"
+							],
+							"writeInAttributes": [],
 							"attribute": "84cc84f1c9be497e85c3ee7af0008bba",
 							"questionNumber": "-",
 							"variantBallot": false,
@@ -234,9 +236,11 @@
 							"max": "1",
 							"min": "0",
 							"accumulation": "1",
-							"writeIn": "false",
-							"blankAttribute": "c3dbefb06e334c7eaa5fce6aac2953e8",
-							"writeInAttribute": "a8192a705fb642d4b478671954f9a6ae",
+							"writeIn": false,
+							"blankAttributes": [
+								"c3dbefb06e334c7eaa5fce6aac2953e8"
+							],
+							"writeInAttributes": [],
 							"attribute": "472852c1dbf2411c8b53c4b6f1cc37fd",
 							"questionNumber": "-",
 							"variantBallot": false,

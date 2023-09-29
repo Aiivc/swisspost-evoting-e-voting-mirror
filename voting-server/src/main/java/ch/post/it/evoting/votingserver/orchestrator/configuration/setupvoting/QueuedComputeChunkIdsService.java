@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.util.List;
 

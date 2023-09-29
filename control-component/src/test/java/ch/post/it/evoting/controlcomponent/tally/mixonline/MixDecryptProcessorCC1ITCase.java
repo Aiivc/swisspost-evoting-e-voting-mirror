@@ -33,18 +33,19 @@ import org.springframework.test.annotation.DirtiesContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.CcmjElectionKeysService;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @TestClassOrder(ClassOrderer.OrderAnnotation.class)
 @Order(1)
-@SpringBootTest(properties = { "nodeID=1" })
+@SpringBootTest(properties = { "nodeID=1", "application.bootstrap.enabled=true" })
 @DisplayName("MixDecryptProcessor on node 1 consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_1 = 1;
+	private static final String electionEventId = electionEventContext.electionEventId();
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;

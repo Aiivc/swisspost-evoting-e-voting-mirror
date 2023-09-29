@@ -3,8 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.authenticatevoter;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 
@@ -15,15 +16,19 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.processor.BallotData;
 import ch.post.it.evoting.votingserver.processor.BallotDataService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardSetEntity;
+import ch.post.it.evoting.votingserver.processor.VerificationCardSetService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardState;
 import ch.post.it.evoting.votingserver.processor.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
@@ -43,6 +48,8 @@ public class AuthenticateVoterService {
 	private final ObjectMapper objectMapper;
 	private final BallotDataService ballotDataService;
 	private final VerificationCardService verificationCardService;
+
+	private final VerificationCardSetService verificationCardSetService;
 	private final VoterAuthenticationDataService voterAuthenticationDataService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
@@ -51,12 +58,14 @@ public class AuthenticateVoterService {
 			final ObjectMapper objectMapper,
 			final BallotDataService ballotDataService,
 			final VerificationCardService verificationCardService,
+			final VerificationCardSetService verificationCardSetService,
 			final VoterAuthenticationDataService voterAuthenticationDataService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.ballotDataService = ballotDataService;
 		this.verificationCardService = verificationCardService;
+		this.verificationCardSetService = verificationCardSetService;
 		this.voterAuthenticationDataService = voterAuthenticationDataService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
@@ -93,26 +102,30 @@ public class AuthenticateVoterService {
 
 		return switch (verificationCardState) {
 			case INITIAL -> {
-				final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String ballotTexts = ballotDataService.findBallotTextsByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId, ballotId);
+				final BallotData ballotData = ballotDataService.getBallotData(electionEventId, ballotId);
+				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId,
+						ballotData.ballot());
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
-				final VoterMaterial voterMaterial = new VoterMaterial(ballot, ballotTexts);
+				final VoterMaterial voterMaterial = new VoterMaterial(ballotData.ballot(), ballotData.ballotTextsJson());
+
+				final PrimesMappingTable primesMappingTable = getPrimesMappingTable(verificationCardSetId);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardJson,
-						votingClientPublicKeys);
+						votingClientPublicKeys, primesMappingTable);
 			}
 			case SENT -> {
-				final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String ballotTexts = ballotDataService.findBallotTextsByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId, ballotId);
+				final BallotData ballotData = ballotDataService.getBallotData(electionEventId, ballotId);
+				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId,
+						ballotData.ballot());
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
 				final List<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
-				final VoterMaterial voterMaterial = new VoterMaterial(ballot, ballotTexts, shortChoiceReturnCodes);
+				final VoterMaterial voterMaterial = new VoterMaterial(ballotData.ballot(), ballotData.ballotTextsJson(), shortChoiceReturnCodes);
+
+				final PrimesMappingTable primesMappingTable = getPrimesMappingTable(verificationCardSetId);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardJson,
-						votingClientPublicKeys);
+						votingClientPublicKeys, primesMappingTable);
 			}
 			case CONFIRMED -> {
 				final VoterMaterial voterMaterial = new VoterMaterial(verificationCardService.getShortVoteCastReturnCode(credentialId));
@@ -126,12 +139,11 @@ public class AuthenticateVoterService {
 	}
 
 	private String getVerificationCardJson(final String electionEventId, final String verificationCardSetId, final String verificationCardId,
-			final String ballotId) {
+			final Ballot ballot) {
 
 		final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(
 				electionEventId, verificationCardSetId, verificationCardId);
 
-		final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
 		final JsonNode encodedVotingOptionsJson;
@@ -163,6 +175,17 @@ public class AuthenticateVoterService {
 		verificationCardNode.put(TOTAL_NUMBER_OF_WRITE_INS, combinedCorrectnessInformation.getTotalNumberOfWriteInOptions());
 
 		return verificationCardNode.toString();
+	}
+
+	private PrimesMappingTable getPrimesMappingTable(final String verificationCardSetId) {
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
+
+		final byte[] primesMappingTableBytes = verificationCardSetEntity.getPrimesMappingTable();
+		try {
+			return objectMapper.readValue(primesMappingTableBytes, PrimesMappingTable.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize primes mapping table. [verificationCardSetId: %s]", verificationCardSetId), e);
+		}
 	}
 
 }

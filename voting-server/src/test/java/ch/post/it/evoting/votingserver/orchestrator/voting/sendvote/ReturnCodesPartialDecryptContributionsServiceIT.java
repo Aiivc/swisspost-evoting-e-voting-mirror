@@ -30,6 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 
@@ -54,7 +55,8 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 	@DisplayName("Process VotingServerEncryptedVotePayload, happy path")
 	void firstTimeCommand() throws IOException, InterruptedException {
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
+		final ContextIds contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
+		final String contextId = String.join("-", Arrays.asList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID));
 		final Context context = Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC;
 
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
@@ -69,7 +71,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
 			final List<ControlComponentPartialDecryptPayload> choiceReturnCodesPartialDecryptContributions = returnCodesPartialDecryptContributionsService.getChoiceReturnCodesPartialDecryptContributions(
-					electionEventId, verificationCardSetId, verificationCardId, requestPayload);
+					contextIds, requestPayload.getEncryptedVerifiableVote());
 			assertEquals(4, choiceReturnCodesPartialDecryptContributions.size());
 
 			webClientCountDownLatch.countDown();

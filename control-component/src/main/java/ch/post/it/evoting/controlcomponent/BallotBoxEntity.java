@@ -3,21 +3,21 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
 
-import javax.persistence.Convert;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.MapsId;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
-import javax.persistence.Version;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "BALLOT_BOX")
@@ -34,10 +34,10 @@ public class BallotBoxEntity {
 	private VerificationCardSetEntity verificationCardSetEntity;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean mixed;
+	private boolean mixed = false;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean testBallotBox;
+	private boolean testBallotBox = false;
 
 	private int numberOfWriteInsPlusOne;
 
@@ -52,15 +52,12 @@ public class BallotBoxEntity {
 	private Integer changeControlId;
 
 	public BallotBoxEntity() {
-		this.mixed = false;
-		this.testBallotBox = false;
 	}
 
 	public BallotBoxEntity(final String ballotBoxId, final VerificationCardSetEntity verificationCardSetEntity, final boolean testBallotBox,
 			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod, final byte[] primesMappingTable) {
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.verificationCardSetEntity = checkNotNull(verificationCardSetEntity);
-		this.mixed = false;
 		this.testBallotBox = testBallotBox;
 		checkArgument(numberOfWriteInsPlusOne > 0);
 		this.numberOfWriteInsPlusOne = numberOfWriteInsPlusOne;

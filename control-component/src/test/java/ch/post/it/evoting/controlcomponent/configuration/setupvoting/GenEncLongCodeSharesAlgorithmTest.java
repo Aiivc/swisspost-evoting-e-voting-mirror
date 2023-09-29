@@ -31,7 +31,6 @@ import org.junit.jupiter.api.TestInstance;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -43,10 +42,10 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
  * Tests of GenEncLongCodeSharesAlgorithm.
@@ -66,9 +65,6 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
 
 	private static final int NODE_ID = 1;
-
-	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private static final ElGamalGenerator elGamalGeneratorOther = new ElGamalGenerator(GroupTestData.getDifferentGqGroup(gqGroup));
 
 	private static int ciphertextSize;
 	private static ZqElement returnCodesGenerationSecretKey;
@@ -388,7 +384,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@DisplayName("different group orders throws IllegalArgumentException")
 		void differentGroupOrders() {
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys_grp2 =
-					elGamalGeneratorOther.genRandomCiphertextVector(3, 1);
+					otherGroupElGamalGenerator.genRandomCiphertextVector(3, 1);
 
 			final GenEncLongCodeSharesInput.Builder builder =
 					new GenEncLongCodeSharesInput.Builder()
@@ -686,10 +682,10 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("different group orders throws IllegalArgumentException")
 		void differentGroupOrders() {
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id_q1 = elGamalGeneratorOther.genRandomCiphertextVector(SIZE_10,
-					ciphertextSize);
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expCK_j_id_q1 = elGamalGeneratorOther.genRandomCiphertextVector(SIZE_10,
-					ciphertextSize);
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id_q1 = otherGroupElGamalGenerator.genRandomCiphertextVector(
+					SIZE_10, ciphertextSize);
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expCK_j_id_q1 = otherGroupElGamalGenerator.genRandomCiphertextVector(
+					SIZE_10, ciphertextSize);
 
 			GenEncLongCodeSharesOutput.Builder builder = new GenEncLongCodeSharesOutput.Builder()
 					.setVoterChoiceReturnCodeGenerationPublicKeys(K_j_id)

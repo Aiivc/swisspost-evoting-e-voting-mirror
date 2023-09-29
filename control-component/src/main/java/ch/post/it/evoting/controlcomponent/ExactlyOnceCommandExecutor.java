@@ -88,7 +88,7 @@ public class ExactlyOnceCommandExecutor {
 		} else {
 			try {
 				result = task.call();
-			} catch (Exception e) {
+			} catch (final Exception e) {
 				throw new IllegalStateException("Failed to execute exactly once command", e);
 			}
 

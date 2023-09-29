@@ -9,11 +9,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import javax.persistence.Convert;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
-import javax.persistence.Version;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_STATE")
@@ -23,22 +23,22 @@ public class VerificationCardStateEntity {
 	private String verificationCardId;
 
 	@Convert(converter = ListConverter.class)
-	private List<String> shortChoiceReturnCodes;
+	private List<String> shortChoiceReturnCodes = List.of();
 
 	private String shortVoteCastReturnCode;
 
-	private VerificationCardState state;
+	private VerificationCardState state = VerificationCardState.INITIAL;
 
-	private int authenticationAttempts;
+	private int authenticationAttempts = 0;
 
-	private long lastSuccessfulAuthenticationTimeStep;
+	private long lastSuccessfulAuthenticationTimeStep = 0;
 
 	@Convert(converter = SuccessfulAuthenticationAttemptsConverter.class)
-	private SuccessfulAuthenticationAttempts successfulAuthenticationAttempts;
+	private SuccessfulAuthenticationAttempts successfulAuthenticationAttempts = new SuccessfulAuthenticationAttempts(List.of());
 
-	private int confirmationAttempts;
+	private int confirmationAttempts = 0;
 
-	private LocalDateTime stateDate;
+	private LocalDateTime stateDate = LocalDateTime.now();
 
 	@Version
 	private Integer changeControlId;
@@ -48,12 +48,6 @@ public class VerificationCardStateEntity {
 
 	public VerificationCardStateEntity(final String verificationCardId) {
 		this.verificationCardId = verificationCardId;
-		this.state = VerificationCardState.INITIAL;
-		this.authenticationAttempts = 0;
-		this.lastSuccessfulAuthenticationTimeStep = 0;
-		this.successfulAuthenticationAttempts = new SuccessfulAuthenticationAttempts(List.of());
-		this.confirmationAttempts = 0;
-		this.stateDate = LocalDateTime.now();
 	}
 
 	public String getVerificationCardId() {
@@ -80,11 +74,6 @@ public class VerificationCardStateEntity {
 
 	public VerificationCardState getState() {
 		return state;
-	}
-
-	public void setState(final VerificationCardState state) {
-		checkNotNull(state);
-		this.state = state;
 	}
 
 	public int getAuthenticationAttempts() {
@@ -126,7 +115,25 @@ public class VerificationCardStateEntity {
 		return stateDate;
 	}
 
-	public void setStateDate(final LocalDateTime stateDate) {
+	/**
+	 * Updates the state to the provided state. Subsequently, this method also updates the state date to {@code LocalDateTime.now()}.
+	 *
+	 * @param state the state to be set. Must be non-null.
+	 * @throws NullPointerException if the provided state is null.
+	 */
+	public void updateState(final VerificationCardState state) {
+		checkNotNull(state);
+		setState(state);
+		setStateDate(LocalDateTime.now());
+	}
+
+	private void setState(final VerificationCardState state) {
+		checkNotNull(state);
+		this.state = state;
+	}
+
+	private void setStateDate(final LocalDateTime stateDate) {
+		checkNotNull(stateDate);
 		this.stateDate = stateDate;
 	}
 

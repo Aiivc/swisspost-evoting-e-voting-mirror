@@ -1,48 +1,48 @@
 {
 	"encryptionGroup": {
-		"p": "0x3B",
-		"q": "0x1D",
-		"g": "0x3"
+		"p": "Ow==",
+		"q": "HQ==",
+		"g": "Aw=="
 	},
 	"electionEventId": "314bd34dcf6e4de4b771a92fa3849d3d",
 	"controlComponentPublicKeys": {
 		"nodeId": 3,
 		"ccrjChoiceReturnCodesEncryptionPublicKey": [
-			"0x5",
-			"0x1B",
-			"0x4"
+			"BQ==",
+			"Gw==",
+			"BA=="
 		],
 		"ccrjSchnorrProofs": [
 			{
-				"_e": "0x2",
-				"_z": "0x2"
+				"_e": "Ag==",
+				"_z": "Ag=="
 			},
 			{
-				"_e": "0x2",
-				"_z": "0x2"
+				"_e": "Ag==",
+				"_z": "Ag=="
 			},
 			{
-				"_e": "0x2",
-				"_z": "0x2"
+				"_e": "Ag==",
+				"_z": "Ag=="
 			}
 		],
 		"ccmjElectionPublicKey": [
-			"0x9",
-			"0x16",
-			"0x29"
+			"CQ==",
+			"Fg==",
+			"KQ=="
 		],
 		"ccmjSchnorrProofs": [
 			{
-				"_e": "0x2",
-				"_z": "0x2"
+				"_e": "Ag==",
+				"_z": "Ag=="
 			},
 			{
-				"_e": "0x2",
-				"_z": "0x2"
+				"_e": "Ag==",
+				"_z": "Ag=="
 			},
 			{
-				"_e": "0x2",
-				"_z": "0x2"
+				"_e": "Ag==",
+				"_z": "Ag=="
 			}
 		]
 	},

@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,11 +28,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -43,6 +43,8 @@ import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayloa
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 /**
  * Consumes the messages asking for the partial decryption of the encrypted Partial Choice Return Codes.
@@ -54,10 +56,12 @@ public class PartialDecryptProcessor {
 
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final PartialDecryptService partialDecryptService;
 	private final ElectionEventService electionEventService;
+	private final PartialDecryptService partialDecryptService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventStateService electionEventStateService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final PartiallyDecryptedPCCService partiallyDecryptedPCCService;
 
 	private String responseQueue;
 
@@ -67,16 +71,20 @@ public class PartialDecryptProcessor {
 	public PartialDecryptProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final PartialDecryptService partialDecryptService,
 			final ElectionEventService electionEventService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final PartialDecryptService partialDecryptService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventStateService electionEventStateService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final PartiallyDecryptedPCCService partiallyDecryptedPCCService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
-		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
-		this.partialDecryptService = partialDecryptService;
 		this.electionEventService = electionEventService;
+		this.partialDecryptService = partialDecryptService;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventStateService = electionEventStateService;
+		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.partiallyDecryptedPCCService = partiallyDecryptedPCCService;
 	}
 
 	@PostConstruct
@@ -84,11 +92,12 @@ public class PartialDecryptProcessor {
 		responseQueue = String.format("%s%s", PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
+	@RabbitListener(queues = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN
+			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id must not be null.");
+		checkNotNull(correlationId);
 
 		// Deserialize message.
 		final byte[] messageBytes = message.getBody();
@@ -107,19 +116,21 @@ public class PartialDecryptProcessor {
 		LOGGER.info("Received partial decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Perform the partial decryption and create response payload.
-		final ExactlyOnceCommand partiallyDecryptInput = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
 				.setTask(() -> generatePartiallyDecryptedEncryptedPayload(votingServerEncryptedVotePayload))
 				.setRequestContent(messageBytes)
 				.build();
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(partiallyDecryptInput);
+
+		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Partial decryption response sent. [contextId: {}]", contextId);
+
+		LOGGER.info("Partial decryption response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
 	/**
@@ -137,7 +148,6 @@ public class PartialDecryptProcessor {
 	 * @param votingServerEncryptedVotePayload the payload to be verified.
 	 */
 	private void verifyPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
-
 		final ContextIds contextIds = votingServerEncryptedVotePayload.getEncryptedVerifiableVote().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -177,24 +187,34 @@ public class PartialDecryptProcessor {
 	private byte[] generatePartiallyDecryptedEncryptedPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
 		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
-		final GqGroup encryptionGroup = encryptedVerifiableVote.encryptedVote().getGroup();
+
+		// Validate election event state.
+		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
+		final String electionEventId = contextIds.electionEventId();
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
 
 		// Perform partial decryption.
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = partialDecryptService.performPartialDecrypt(encryptedVerifiableVote);
+		partiallyDecryptedPCCService.save(partiallyDecryptedEncryptedPCC);
 
 		// Create and sign response payload.
+		final GqGroup encryptionGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
 				new ControlComponentPartialDecryptPayload(encryptionGroup, partiallyDecryptedEncryptedPCC);
 
 		controlComponentPartialDecryptPayload.setSignature(getPayloadSignature(controlComponentPartialDecryptPayload));
 
-		LOGGER.info("Successfully signed control component partial decrypt payload. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully signed control component partial decrypt payload. [contextIds: {}, nodeId: {}]", contextIds, nodeId);
 
 		try {
 			return objectMapper.writeValueAsBytes(controlComponentPartialDecryptPayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Could not serialize control component partial decrypt payload. [contextIds: %s]", contextIds), e);
+					String.format("Could not serialize control component partial decrypt payload. [contextIds: %s, nodeId: %s]", contextIds, nodeId),
+					e);
 		}
 	}
 
@@ -213,7 +233,8 @@ public class PartialDecryptProcessor {
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not generate control component partial decrypt payload signature. [contextIds: %s]", contextIds));
+					String.format("Could not generate control component partial decrypt payload signature. [contextIds: %s, nodeId: %s]", contextIds,
+							nodeId));
 		}
 	}
 }

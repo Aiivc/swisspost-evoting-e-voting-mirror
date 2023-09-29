@@ -551,9 +551,11 @@
 						"max": "10",
 						"min": "0",
 						"accumulation": "1",
-						"writeIn": "false",
-						"blankAttribute": "585b2d3d8185483cad3a1f0ae36f085b",
-						"writeInAttribute": "7855af5613b6494a99b1cf997b04fa7f",
+						"writeIn": false,
+						"blankAttributes": [
+							"585b2d3d8185483cad3a1f0ae36f085b"
+						],
+						"writeInAttributes": [],
 						"attribute": "11ea5166652f492180f819c7d804ba68"
 					}
 				]

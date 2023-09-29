@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -16,8 +17,6 @@ import com.google.common.base.Preconditions;
  * @param shortChoiceReturnCodes the short Choice Return Codes. Must be non-null and non-empty.
  */
 record SendVoteResponsePayload(List<String> shortChoiceReturnCodes) {
-
-	private static final int SHORT_CHOICE_RETURN_CODE_LENGTH = 4;
 
 	/**
 	 * @throws NullPointerException     if {@code shortChoiceReturnCodes} is null or contains any null.

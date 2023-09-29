@@ -12,9 +12,10 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,18 +29,21 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.controlcomponent.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @Service
 public class LongVoteCastReturnCodesAllowListProcessor {
@@ -48,24 +52,32 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
+	private final ElectionContextService electionContextService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventStateService electionEventStateService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String responseQueue;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public LongVoteCastReturnCodesAllowListProcessor(final ObjectMapper objectMapper, final RabbitTemplate rabbitTemplate,
-			final VerificationCardSetService verificationCardSetService, final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
-
+	public LongVoteCastReturnCodesAllowListProcessor(
+			final ObjectMapper objectMapper,
+			final RabbitTemplate rabbitTemplate,
+			final ElectionContextService electionContextService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventStateService electionEventStateService,
+			final VerificationCardSetService verificationCardSetService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
+		this.electionContextService = electionContextService;
+		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventStateService = electionEventStateService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
-		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	@PostConstruct
@@ -73,7 +85,8 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		responseQueue = String.format("%s%s", LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
+	@RabbitListener(queues = LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN
+			+ "${nodeID}", autoStartup = "false", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());
@@ -89,7 +102,8 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		final String verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
 		final String contextId = String.join("-", electionEventId, verificationCardSetId);
 
-		LOGGER.info("Received long vote cast return codes allow list request. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Received long vote cast return codes allow list request. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId,
+				correlationId);
 
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
@@ -100,14 +114,12 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
-		LOGGER.debug("Long vote cast return codes allow list task successfully processed. [contextId: {}, correlationId: {}]", contextId,
-				correlationId);
-
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 
-		LOGGER.info("Long vote cast return codes allow list response sent. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Long vote cast return codes allow list response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId,
+				correlationId);
 	}
 
 	private void verifyPayloadSignature(final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
@@ -127,29 +139,42 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format(
-					"Cannot verify the signature of setup component LVCC allow list payload. [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId), e);
+					"Cannot verify the signature of setup component LVCC allow list payload. [electionEventId: %s, verificationCardSetId: %s, nodeId: %s]",
+					electionEventId, verificationCardSetId, nodeId), e);
 		}
 
 		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(SetupComponentLVCCAllowListPayload.class,
-					String.format("[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId));
+					String.format("[electionEventId: %s, verificationCardSetId: %s, nodeId: %s]", electionEventId, verificationCardSetId, nodeId));
 		}
 
 		LOGGER.info(
-				"Successfully verified setup component LVCC allow list payload signature. [electionEventId: {}, verificationCardSetId: {}]",
-				electionEventId, verificationCardSetId);
+				"Successfully verified setup component LVCC allow list payload signature. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}]",
+				electionEventId, verificationCardSetId, nodeId);
 	}
 
 	private byte[] createLongVoteCastReturnCodesAllowListResponse(final SetupComponentLVCCAllowListPayload longVoteCastCodeAllowListPayload) {
 		final String electionEventId = longVoteCastCodeAllowListPayload.getElectionEventId();
+
+		// Validate election event state. Implicitly checks election event existence.
+		final ElectionEventState expectedState = ElectionEventState.INITIAL;
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
+
+		// Verify election event is not over.
+		final LocalDateTime electionEventFinishTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		checkState(LocalDateTime.now().isBefore(electionEventFinishTime), "The election event is over. [electionEventId: %s, nodeId: %s]",
+				electionEventId, nodeId);
+
 		final String verificationCardSetId = longVoteCastCodeAllowListPayload.getVerificationCardSetId();
 		final List<String> longVoteCastReturnCodesAllowList = longVoteCastCodeAllowListPayload.getLongVoteCastReturnCodesAllowList();
 
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, longVoteCastReturnCodesAllowList);
 
-		LOGGER.info("Saved long vote return codes code allow list. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-				verificationCardSetId);
+		LOGGER.info("Saved long vote return codes code allow list. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}]", electionEventId,
+				verificationCardSetId, nodeId);
 
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =
 				new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId);
@@ -158,8 +183,8 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 			return objectMapper.writeValueAsBytes(longVoteCastReturnCodesAllowListResponsePayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format(
-					"Could not serialize long vote cast return codes allow list response payload. [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId), e);
+					"Could not serialize long vote cast return codes allow list response payload. [electionEventId: %s, verificationCardSetId: %s, nodeId: %s]",
+					electionEventId, verificationCardSetId, nodeId), e);
 		}
 	}
 

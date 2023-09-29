@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -12,30 +12,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
-import javax.json.Json;
-import javax.json.JsonArray;
-import javax.json.JsonObject;
-import javax.json.JsonObjectBuilder;
+import jakarta.json.Json;
+import jakarta.json.JsonArray;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
-import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
-import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
-import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardUploadRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.DatabaseException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationCardKeystoresPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
 
 /**
  * Service which uploads files to voter portal after creating the electoral board

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -12,7 +13,7 @@ import java.util.List;
  * Regroups the output of the ExtractCRC algorithm.
  */
 public class ExtractCRCOutput {
-	private static final int L_CC = ExtractCRCAlgorithm.CHOICE_RETURN_CODES_LENGTH;
+	private static final int L_CC = SHORT_CHOICE_RETURN_CODE_LENGTH;
 	private final List<String> shortChoiceReturnCodes;
 
 	/**

@@ -7,7 +7,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 public record SuccessfulAuthenticationAttempts(List<String> successfulChallenges) {
 

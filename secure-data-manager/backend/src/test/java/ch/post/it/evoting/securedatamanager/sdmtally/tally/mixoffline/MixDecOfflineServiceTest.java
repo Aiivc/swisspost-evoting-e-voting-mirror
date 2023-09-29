@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,8 +20,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -31,17 +30,16 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 
 class MixDecOfflineServiceTest extends TestGroupSetup {
 
-	private static final int UUID_LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
 	private static String electionEventId;
 	private static String ballotId;
@@ -78,7 +76,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 	@Test
 	void mixFacadeThrowsIllegalStateExceptionWhenCannotSignePayload() throws SignatureException {
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = NODE_IDS.last();
@@ -114,7 +111,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	void mixDecryptWhenNonExistingElectionEventIdThrowsIllegalArgumentException() {
 		final String nonExistingElectionEventId = "0123456789abcdef0123456789abcdef";
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = NODE_IDS.last();
@@ -139,7 +135,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	void mixDecryptWhenNonExistingBallotBoxIdThrowsIllegalArgumentException() {
 		final String nonExistingBallotBoxId = "0123456789abcdef0123456789abcdef";
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = NODE_IDS.last();
@@ -168,7 +163,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	void mixDecryptWhenNonExistingBallotIdThrowsIllegalArgumentException() {
 		final String nonExistingBallotId = "0123456789abcdef0123456789abcdef";
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = NODE_IDS.last();
@@ -196,6 +190,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	}
 
 	private static String genValidUUID() {
-		return random.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ROOT);
+		return random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ROOT);
 	}
 }

@@ -3,19 +3,19 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.votingserver.processor.voting.sendvote.ExtractCRCAlgorithm.NUMBER_OF_CONTROL_COMPONENTS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.NUMBER_OF_CONTROL_COMPONENTS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 import java.util.function.Function;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 
 /**
@@ -32,7 +32,7 @@ public record ExtractCRCInput(List<GroupVector<GqElement, GqGroup>> longChoiceRe
 	 * @throws NullPointerException      if any of the fields is null or any list contains null value.
 	 * @throws IllegalArgumentException  if
 	 *                                   <ul>
-	 *                                       <li>The {@code longChoiceReturnCodeShares} size is not {@value ExtractCRCAlgorithm#NUMBER_OF_CONTROL_COMPONENTS}.</li>
+	 *                                       <li>The {@code longChoiceReturnCodeShares} size is not {@value NUMBER_OF_CONTROL_COMPONENTS.</li>
 	 *                                       <li>The GqGroup of each GroupVector of {@code longChoiceReturnCodeShares} is not the same.</li>
 	 *                                   </ul>
 	 * @throws FailedValidationException if the verification card id is not a valid UUID.

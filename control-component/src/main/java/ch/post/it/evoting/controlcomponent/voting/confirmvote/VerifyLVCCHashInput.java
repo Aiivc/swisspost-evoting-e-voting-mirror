@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import ch.post.it.evoting.controlcomponent.LongVoteCastReturnCodesAllowList;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
  * Regroups the inputs needed by the VerifyLVCCHash<sub>j</sub> algorithm.
@@ -93,7 +93,7 @@ public class VerifyLVCCHashInput {
 
 			// Size checks.
 			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == NODE_IDS.size() - 1,
-					"There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.");
+					"The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.");
 
 			// Cross-size checks.
 			checkArgument(otherCCRsHashedLongVoteCastReturnCodes.stream().map(String::length).collect(Collectors.toSet()).size() == 1,

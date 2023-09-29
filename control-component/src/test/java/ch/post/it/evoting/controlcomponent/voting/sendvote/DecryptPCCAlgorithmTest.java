@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,7 +33,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
@@ -45,12 +45,10 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final int PSI = 5;
 	private static final int NODE_ID = 1;
-	private static final int ID_STRING_LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
 	private static final ZeroKnowledgeProof zeroKnowledgeProofMock = spy(ZeroKnowledgeProof.class);
 
 	private static DecryptPCCAlgorithm decryptPCCAlgorithm;
-	private static ElGamalGenerator elGamalGenerator;
 
 	private DecryptPCCContext decryptPCCContext;
 	private DecryptPCCInput decryptPCCInput;
@@ -58,7 +56,6 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 	@BeforeAll
 	static void init() {
 		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock);
-		elGamalGenerator = new ElGamalGenerator(gqGroup);
 	}
 
 	private GroupVector<ExponentiationProof, ZqGroup> genRandomExponentiationProofVector() {
@@ -74,9 +71,9 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setup() {
-			final String electionEventId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(Locale.ENGLISH);
-			final String verificationCardId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(Locale.ENGLISH);
-			final String verificationCardSetId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(Locale.ENGLISH);
+			final String electionEventId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+			final String verificationCardId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+			final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 			final GroupVector<GqElement, GqGroup> exponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI);
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherExponentiatedGammaElements = GroupVector.of(
 					gqGroupGenerator.genRandomGqElementVector(PSI),

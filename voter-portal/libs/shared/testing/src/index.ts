@@ -5,6 +5,8 @@ export * from './lib/shared-testing.module';
 
 export * from './lib/components/questions-testing.component';
 
+export * from './lib/directives/translation-list-testing.directive';
+
 export * from './lib/utilities/observers';
 export * from './lib/utilities/questions';
 export * from './lib/utilities/random';

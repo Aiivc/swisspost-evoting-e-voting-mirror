@@ -5,14 +5,15 @@ package ch.post.it.evoting.controlcomponent;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Arrays;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Repository
 public class KeystoreRepository {
@@ -38,7 +39,11 @@ public class KeystoreRepository {
 	}
 
 	public char[] getKeystorePassword() throws IOException {
-		return new String(Files.readAllBytes(Paths.get(keystorePasswordLocation)), StandardCharsets.UTF_8).toCharArray();
+		final byte[] passwordBytes = Files.readAllBytes(Paths.get(keystorePasswordLocation));
+		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);
+		Arrays.fill(passwordBytes, (byte) 0);
+
+		return passwordChars;
 	}
 
 	public Alias getKeystoreAlias() {

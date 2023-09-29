@@ -5,6 +5,7 @@
 
 import confirmMixingTemplate from './confirm-mixing.html';
 import boardMembersPasswordsTemplate from "../board-members-passwords/board-members-passwords.html";
+import dialogCustomProgressTemplateTemplate from "../dialogs/dialog-custom-progress-template.html";
 
 export default angular
 	.module('ballot-boxes', ['app.dialogs'])
@@ -63,6 +64,11 @@ export default angular
 		const TALLY_FILES_GENERATION_BUTTON_MSG_ID = 'Tally files generation button hint';
 		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
 		const ERROR_CODE_MSG_ID = 'Error code';
+		const EXPORTING_MSG_ID = 'Exporting...';
+		const EXPORT_MSG_ID = 'Export';
+		const EXPORT_SUCCESS_MSG_ID = 'Data exported successfully';
+		const EXPORT_ERROR_MSG_ID = 'Data has not been exported';
+		const EXPORT_WARN_MSG_ID = 'Exporting data in inconsistent state!';
 
 		$scope.ballotBoxMixStatuses = [];
 		$scope.isCollapsed = false;
@@ -317,6 +323,87 @@ export default angular
 			});
 		}
 
+		$scope.collectData = function () {
+
+			const url =
+				endpoints.host() +
+				endpoints.verifierCollect.replace(electionEventIdPattern, $scope.selectedElectionEventId);
+
+			$scope.title = gettextCatalog.getString(EXPORTING_MSG_ID);
+
+			$mdDialog.show({
+				scope: $scope,
+				preserveScope: true,
+				template: dialogCustomProgressTemplateTemplate,
+				escapeToClose: false,
+				parent: angular.element(document.body),
+			});
+
+			if($scope.isTallyMode() && !$scope.areAllBallotBoxesReadyForTallyFilesGeneration()) {
+				new CustomDialog()
+					.title(EXPORT_MSG_ID)
+					.warn(EXPORT_WARN_MSG_ID)
+					.show();
+			}
+
+			$http
+				.get(url, {responseType: 'blob'})
+				.then(function (res) {
+					$mdDialog.hide();
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString(EXPORT_SUCCESS_MSG_ID),
+							'success'
+						)
+					);
+
+					const saveData = (function () {
+						const a = document.createElement("a");
+						document.body.appendChild(a);
+						a.style = "display: none";
+						return function (data, filename) {
+							const blob = new Blob([data], {type: "application/octet-stream"}),
+								blobUrl = window.URL.createObjectURL(blob);
+							a.href = blobUrl;
+							a.download = filename;
+							a.click();
+							window.URL.revokeObjectURL(blobUrl);
+						};
+					}());
+
+					let fileName = "verifier.zip";
+					const contentDispositionHeader = res.headers('content-Disposition');
+					const index = contentDispositionHeader.indexOf('filename=');
+					if (index !== -1) {
+						fileName = contentDispositionHeader.substring(index + 9);
+					}
+					saveData(res.data, fileName);
+				})
+				.catch(function (e) {
+					$mdDialog.hide();
+					$mdToast.show(
+						toastCustom.topCenter(
+							`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`, 'error',));
+					if (e.status === 400) {
+						$mdDialog.show(
+							$mdDialog.customAlert({
+								locals: {
+									title: gettextCatalog.getString(EXPORT_ERROR_MSG_ID),
+									content: gettextCatalog.getString(ErrorsDict(4009))
+								}
+							})
+						);
+					} else {
+						$mdToast.show(
+							toastCustom.topCenter(
+								`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`,
+								'error'
+							)
+						);
+					}
+				});
+		};
+
 		$scope.isOnline = function () {
 			return sessionService.isOnlineMode();
 		};
@@ -409,6 +496,11 @@ export default angular
 		$scope.getMixingStatus = function (ballotBoxId) {
 			return $scope.ballotBoxMixStatuses[ballotBoxId];
 		};
+
+		$scope.reformatForTranslation = function (status) {
+			// First char is upper case, the rest is lower case.
+			return (status.charAt(0).toUpperCase() + status.slice(1).toLowerCase())
+		}
 
 		$scope.dialogController = function () {
 			$scope.hide = function () {
@@ -817,6 +909,14 @@ export default angular
 			const isDecryptedAndSynchronized = (box) => box.status === 'DECRYPTED' && box.synchronized === 'true';
 			if ($scope.ballotBoxes) {
 				return $scope.ballotBoxes.result.some(isDecryptedAndSynchronized);
+			}
+			return false;
+		};
+
+		$scope.areAllBallotBoxesReadyForTallyFilesGeneration = function () {
+			const isDecryptedAndSynchronized = (box) => box.status === 'DECRYPTED' && box.synchronized === 'true';
+			if ($scope.ballotBoxes) {
+				return $scope.ballotBoxes.result.every(isDecryptedAndSynchronized);
 			}
 			return false;
 		};

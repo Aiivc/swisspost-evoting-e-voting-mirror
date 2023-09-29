@@ -54,7 +54,7 @@ export class AppComponent implements OnInit {
     });
   }
 
-  @HostListener('window:beforeunload', ['$event']) beforeUnload($event: BeforeUnloadEvent) {
+  @HostListener('window:beforeunload', [ '$event' ]) beforeUnload($event: BeforeUnloadEvent) {
     const [ isAuthenticated$, isNotAuthenticated$ ] = partition(this.isCurrentlyAuthenticated$, Boolean);
 
     isAuthenticated$.subscribe(() => {

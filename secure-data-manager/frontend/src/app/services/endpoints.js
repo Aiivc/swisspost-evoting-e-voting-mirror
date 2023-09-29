@@ -68,6 +68,7 @@ angular
 			uploadConfigurations: 'configurations/electionevent/{electionEventId}',
 			export: 'operation/export/{electionEventId}',
 			import: 'operation/import',
+			verifierCollect: 'verifier/collect/{electionEventId}',
 			generateTallyFiles:
 				'operation/electionevent/{electionEventId}/tally-files/generate',
 			generatePrintFiles:

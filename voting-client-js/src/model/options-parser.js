@@ -22,7 +22,7 @@ module.exports = (function () {
     });
 
     _.each(options, function (option) {
-      const isBlank = option.attribute === rawQuestion.blankAttribute;
+      const isBlank = rawQuestion.blankAttributes && rawQuestion.blankAttributes.includes(option.attribute);
       const opt = new Option(option, isBlank);
       opt.attrIndex = _.findIndex(rawContest.attributes, {
         id: option.attribute,
@@ -66,8 +66,8 @@ module.exports = (function () {
 
       if (question.blankOption) {
         question.blankOption.details = parseAttributeTranslations(
-          txt,
-          question.blankOption.attribute,
+            txt,
+            question.blankOption.attribute,
         );
         question.blankOption.text = question.blankOption.details.text;
       }

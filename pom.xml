@@ -5,7 +5,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.3.3.0-RC1</version>
+	<version>1.4.0.0-RC1</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -23,6 +23,7 @@
 		<module>tools/protocol-simulator</module>
 		<module>database</module>
 		<module>end-to-end</module>
+		<module>vmgj</module>
 		<module>packaging</module>
 		<module>architecture-rules</module>
 	</modules>
@@ -39,15 +40,15 @@
 
 		<maven-enforcer-plugin.version>3.3.0</maven-enforcer-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[17.0.7]</maven-enforcer-plugin.requiredJavaVersion>
-		<maven-enforcer-plugin.requiredMavenVersion>[3.9.1]</maven-enforcer-plugin.requiredMavenVersion>
+		<maven-enforcer-plugin.requiredMavenVersion>[3.9.4]</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-failsafe-plugin.version>3.1.2</maven-failsafe-plugin.version>
 		<maven-javadoc-plugin.version>3.5.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.1</maven-release-plugin.version>
 		<versions-maven-plugin.version>2.16.0</versions-maven-plugin.version>
-		<spring-boot-maven-plugin.version>2.7.13</spring-boot-maven-plugin.version>
+		<spring-boot-maven-plugin.version>3.1.3</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2023-09-29T09:13:17+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2023-09-29T15:01:56+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

@@ -206,8 +206,7 @@ describe('RepresentationBuilderService', () => {
 
       //assert
       ballotUserData.contests[0].candidates?.forEach((candidateUserData, i) => {
-        const prime = electionContest.writeInCandidates[i].prime;
-        const expectedWriteIn = `${prime}#${candidateUserData.writeIn}`;
+        const expectedWriteIn = `${candidateUserData.writeIn}`;
         expect(representations.writeIns[i]).toBe(expectedWriteIn);
       });
     });
@@ -218,48 +217,78 @@ describe('RepresentationBuilderService', () => {
     let ballotUserData: BallotUserData;
     let allQuestions: Question[];
     let allQuestionsUserData: QuestionUserData[];
+    let mockQuestions1: Question[];
+    let mockQuestions2: Question[];
 
     beforeEach(() => {
       const questionTexts1 = ['question 1', 'question 2', 'question 3'];
-      const mockQuestions1 = MockQuestions(questionTexts1);
+      mockQuestions1 = MockQuestions(questionTexts1);
       const contest1 = MockContest(mockQuestions1);
 
       const questionTexts2 = ['question 1', 'question 2'];
-      const mockQuestions2 = MockQuestions(questionTexts2);
+      mockQuestions2 = MockQuestions(questionTexts2);
       const contest2 = MockContest(mockQuestions2);
 
-      const contestUserData1 = MockContestUserData(mockQuestions1, {
-        noBlankAnswers: true,
-      });
-      const contestUserData2 = MockContestUserData(mockQuestions2, {
-        noBlankAnswers: true,
-      });
-
       ballot = MockBallot([contest1, contest2]);
-      ballotUserData = {
-        contests: [contestUserData1, contestUserData2],
-      };
-
       allQuestions = [...mockQuestions1, ...mockQuestions2];
-      allQuestionsUserData = [
-        ...(contestUserData1.questions ?? []),
-        ...(contestUserData2.questions ?? []),
-      ];
     });
 
-    it('should get representations for options, blank options chosen', () => {
-      //setup
-      allQuestionsUserData.forEach(
-        (questionUserData) => (questionUserData.chosenOption = '')
-      );
+      it('should get representations for options, no blank option chosen', () => {
+        //setup
+        const contestUserDataNoBlank1 = MockContestUserData(mockQuestions1, {
+          noBlankAnswers: true
+        });
+        const contestUserDataNoBlank2 = MockContestUserData(mockQuestions2, {
+          noBlankAnswers: true
+        });
+        ballotUserData = {
+          contests: [contestUserDataNoBlank1, contestUserDataNoBlank2]
+        };
+        allQuestionsUserData = [
+          ...(contestUserDataNoBlank1.questions ?? []),
+          ...(contestUserDataNoBlank2.questions ?? [])
+        ];
 
-      //act
-      const representation = service.getPrimesAndWriteIns(ballot, ballotUserData);
+        //act
+        const representation = service.getPrimesAndWriteIns(ballot, ballotUserData);
 
-      //assert
-      allQuestions.forEach((question, i) => {
-        expect(representation.primes[i]).toBe(question.blankOption.prime);
+        //assert
+        expect(representation.primes.length).toBe(5);
+
+        allQuestions.forEach((question, i) => {
+          const chosenOptionId = allQuestionsUserData[i].chosenOption;
+          const chosenOption = question.options.find(
+            (option) => option.id === chosenOptionId
+          );
+          expect(representation.primes[i]).toBe(chosenOption?.prime);
+        });
       });
-    });
+
+      it('should get representations for options, only blank options chosen', () => {
+        //setup
+        const contestUserDataOnlyBlank1 = MockContestUserData(mockQuestions1, {
+          blankAnswerOnly: true
+        });
+        const contestUserDataOnlyBlank2 = MockContestUserData(mockQuestions2, {
+          blankAnswerOnly: true
+        });
+        ballotUserData = {
+          contests: [contestUserDataOnlyBlank1, contestUserDataOnlyBlank2]
+        };
+        allQuestionsUserData = [
+          ...(contestUserDataOnlyBlank1.questions ?? []),
+          ...(contestUserDataOnlyBlank2.questions ?? [])
+        ];
+
+        //act
+        const representation = service.getPrimesAndWriteIns(ballot, ballotUserData);
+
+        //assert
+        allQuestions.forEach((question, i) => {
+          expect(representation.primes[i]).toBe(question.blankOption.prime);
+        });
+      });
+
   });
+
 });

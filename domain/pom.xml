@@ -6,13 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.3.3.0-RC1</version>
+		<version>1.4.0.0-RC1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.domain</groupId>
 	<artifactId>domain</artifactId>
-	<version>1.3.3.0-RC1</version>
+	<version>1.4.0.0-RC1</version>
 	<packaging>jar</packaging>
 	<name>Domain</name>
 
@@ -23,26 +23,18 @@
 			<artifactId>crypto-primitives</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
-			<artifactId>crypto-primitives-domain</artifactId>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-domain</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-			<artifactId>domain</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-			<artifactId>xml</artifactId>
+			<artifactId>e-voting-libraries-xml</artifactId>
 		</dependency>
 
 		<!-- External dependencies -->
 		<dependency>
 			<groupId>jakarta.validation</groupId>
 			<artifactId>jakarta.validation-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.glassfish</groupId>
-			<artifactId>javax.json</artifactId>
 		</dependency>
 
 		<!-- com.fasterxml.jackson -->
@@ -84,7 +76,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-			<artifactId>domain</artifactId>
+			<artifactId>e-voting-libraries-domain</artifactId>
 			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>
@@ -102,12 +94,12 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>javax.xml.bind</groupId>
-			<artifactId>jaxb-api</artifactId>
+			<groupId>jakarta.xml.bind</groupId>
+			<artifactId>jakarta.xml.bind-api</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>com.sun.xml.bind</groupId>
-			<artifactId>jaxb-impl</artifactId>
+			<groupId>org.glassfish.jaxb</groupId>
+			<artifactId>jaxb-runtime</artifactId>
 		</dependency>
 	</dependencies>
 

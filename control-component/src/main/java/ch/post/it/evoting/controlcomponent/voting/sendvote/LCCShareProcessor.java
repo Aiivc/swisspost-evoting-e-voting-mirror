@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
@@ -12,10 +12,9 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,15 +27,12 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.Command;
-import ch.post.it.evoting.commandmessaging.CommandId;
-import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.controlcomponent.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -48,6 +44,8 @@ import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 /**
  * Consumes the messages asking for the Long Choice Return Codes Share.
@@ -57,12 +55,14 @@ public class LCCShareProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LCCShareProcessor.class);
 
-	private final CommandService commandService;
+	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
 	private final LCCShareService lccShareService;
-	private final ObjectMapper objectMapper;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventStateService electionEventStateService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final PartiallyDecryptedPCCService partiallyDecryptedPCCService;
+
 	private String responseQueue;
 
 	@Value("${nodeID}")
@@ -72,15 +72,17 @@ public class LCCShareProcessor {
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
 			final LCCShareService lccShareService,
-			final CommandService commandService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventStateService electionEventStateService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final PartiallyDecryptedPCCService partiallyDecryptedPCCService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.lccShareService = lccShareService;
-		this.commandService = commandService;
+		this.electionEventStateService = electionEventStateService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.partiallyDecryptedPCCService = partiallyDecryptedPCCService;
 	}
 
 	@PostConstruct
@@ -88,11 +90,12 @@ public class LCCShareProcessor {
 		responseQueue = String.format("%s%s", CREATE_LCC_SHARE_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = CREATE_LCC_SHARE_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
+	@RabbitListener(queues = CREATE_LCC_SHARE_REQUEST_PATTERN
+			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id must not be null.");
+		checkNotNull(correlationId);
 
 		// Deserialize message.
 		final byte[] messageBytes = message.getBody();
@@ -112,48 +115,33 @@ public class LCCShareProcessor {
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId);
 		LOGGER.info("Received LCC share request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
-		final ExactlyOnceCommand createLCCShareInput = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE.toString())
 				.setTask(() -> generateControlComponentLCCSharePayload(combinedControlComponentPartialDecryptPayload))
 				.setRequestContent(messageBytes)
 				.build();
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(createLCCShareInput);
-		LOGGER.debug("LCC share task successfully processed. [contextId: {}]", electionEventId);
+
+		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("LCC share response sent. [contextId: {}]", contextId);
+
+		LOGGER.info("LCC share response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
-	private void verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload)
-			throws IOException {
-
+	private void verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().get(0)
 				.getPartiallyDecryptedEncryptedPCC().contextIds();
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
 		// Verify signature of the received ControlComponentPartialDecryptPayloads.
 		combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().forEach(this::verifySignature);
 
 		// Retrieve the partially decrypted encrypted PCC previously computed.
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-		final CommandId commandId = CommandId.builder()
-				.contextId(contextId)
-				.context(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
-				.nodeId(nodeId)
-				.build();
-		final List<Command> command = commandService.findSemanticallyIdenticalCommand(commandId);
-		checkState(command.size() == 1,
-				"There was a problem with exactly once processing, multiple semantically identical partial decrypt PCC were saved. "
-						+ "[contextId: {}, nodeId: {}]", contextId, nodeId);
-		final PartiallyDecryptedEncryptedPCC previouslyComputedPCCPayload = objectMapper.readValue(command.get(0).getResponsePayload(),
-						ControlComponentPartialDecryptPayload.class)
-				.getPartiallyDecryptedEncryptedPCC();
+		final PartiallyDecryptedEncryptedPCC previouslyComputedPCCPayload = partiallyDecryptedPCCService.get(verificationCardId);
 
 		// Get the partially decrypted encrypted PCC corresponding to this node id.
 		final ControlComponentPartialDecryptPayload receivedPCCPayload = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads()
@@ -196,15 +184,22 @@ public class LCCShareProcessor {
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
-		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
+
+		// Validate election event state.
+		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
+		final String electionEventId = contextIds.electionEventId();
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
 
 		// Perform LCC share computation.
 		final LongChoiceReturnCodesShare longReturnCodesShare = lccShareService.computeLCCShares(controlComponentPartialDecryptPayloads);
 		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
 
 		// Create and sign response payload.
-		final ControlComponentLCCSharePayload controlComponentLCCSharePayload =
-				new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
+		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
+		final ControlComponentLCCSharePayload controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
 
 		try {
 			controlComponentLCCSharePayload.setSignature(getPayloadSignature(controlComponentLCCSharePayload));

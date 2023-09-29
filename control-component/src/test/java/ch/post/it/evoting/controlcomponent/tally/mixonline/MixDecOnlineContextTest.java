@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -13,24 +14,23 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("Constructing a MixDecryptContext with ")
 class MixDecOnlineContextTest {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final int UUID_LENGTH = 32;
 
 	private MixDecOnlineContext.Builder mixDecOnlineContextBuilder;
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 		final int numberAllowedWriteInsPlusOne = RANDOM.nextInt(10) + 1;
 		mixDecOnlineContextBuilder = new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(GroupTestData.getGqGroup())

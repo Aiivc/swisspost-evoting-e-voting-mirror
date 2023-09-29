@@ -6,15 +6,15 @@ package ch.post.it.evoting.votingserver.processor;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-import javax.persistence.AttributeConverter;
-import javax.persistence.Converter;
+import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 
 @Converter
 public class EncryptionGroupConverter implements AttributeConverter<GqGroup, byte[]> {

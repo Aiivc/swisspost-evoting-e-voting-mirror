@@ -8,7 +8,7 @@ import { getContestsAndContestsUserData, getLoading, ReviewActions } from '@swis
 import { ConfirmationService, ProcessCancellationService } from '@swiss-post/shared/ui';
 import { ConfirmationModalConfig, ContestAndContestUserData } from '@swiss-post/types';
 import { Observable, partition } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.component';
 
 @Component({

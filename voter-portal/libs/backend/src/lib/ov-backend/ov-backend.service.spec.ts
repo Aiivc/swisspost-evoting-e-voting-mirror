@@ -13,12 +13,10 @@ const mockVoter: Voter = {
 };
 
 class MockOvApi implements OvApi {
-  init = jest.fn().mockReturnValue(Promise.resolve());
-  terminate = jest.fn();
-  translateBallot = jest.fn();
   authenticateVoter = jest.fn().mockReturnValue(Promise.resolve({}));
   sendVote = jest.fn().mockReturnValue(Promise.resolve([]));
   confirmVote = jest.fn().mockReturnValue(Promise.resolve(''));
+  translateBallot = jest.fn();
 }
 
 class MockRepresentationBuilderService extends RepresentationBuilderService {
@@ -43,7 +41,7 @@ describe('BackendService', () => {
 
     mockOvApi = new MockOvApi();
     Object.assign(global, { OvApi: () => mockOvApi });
-    Object.assign(window, { ovApi: mockOvApi });
+    Object.assign(window, { OvApi: mockOvApi });
   });
 
   function throwError() {
@@ -51,20 +49,6 @@ describe('BackendService', () => {
   }
 
   describe('authenticateVoter', () => {
-    beforeEach(() => {
-      // remove the OvApi from the window since authenticateVoter initializes it
-      Object.assign(window, { ovApi: null });
-    });
-
-    it('should initialize the OvApi', async () => {
-      await backendService.authenticateVoter(mockVoter, {} as BackendConfig);
-    });
-
-    it('should terminate the current OvApi and start a new one if an instance is already running', async () => {
-      Object.assign(window, { ovApi: mockOvApi });
-
-      await backendService.authenticateVoter(mockVoter, {} as BackendConfig);
-    });
 
     it('should return the authentication response fetched from the OvApi', async () => {
       const mockOvApiResponse = { mockAuthenticateVoterResponse: 'mockAuthenticateVoterResponse' };

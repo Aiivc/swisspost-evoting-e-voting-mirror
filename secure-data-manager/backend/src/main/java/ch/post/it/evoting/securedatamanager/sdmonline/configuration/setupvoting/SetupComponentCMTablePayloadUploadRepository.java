@@ -3,8 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -13,39 +12,32 @@ import java.io.UncheckedIOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.retry.RetryContext;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
-import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
-import ch.post.it.evoting.securedatamanager.commons.RemoteService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
-import okhttp3.RequestBody;
+import reactor.core.publisher.Flux;
 
 @Repository
 public class SetupComponentCMTablePayloadUploadRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadUploadRepository.class);
 
-	private final ObjectMapper objectMapper;
-
 	private final boolean isVotingPortalEnabled;
 	private final RetryableRemoteCall retryableRemoteCall;
 
 	public SetupComponentCMTablePayloadUploadRepository(
-			final ObjectMapper objectMapper,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled,
 			final RetryableRemoteCall retryableRemoteCall) {
-		this.objectMapper = objectMapper;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
 		this.retryableRemoteCall = retryableRemoteCall;
 	}
@@ -66,26 +58,8 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		checkNotNull(setupComponentCMTablePayloadChunks);
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
-		setupComponentCMTablePayloadChunks.payloads().stream()
-				.parallel()
-				.forEach(setupComponentCMTablePayload -> {
-					final int chunkId = setupComponentCMTablePayload.getChunkId();
-					LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-							electionEventId, verificationCardSetId, chunkId);
-
-					final byte[] setupComponentCMTablePayloadBytes;
-					try {
-						setupComponentCMTablePayloadBytes = objectMapper.writeValueAsBytes(setupComponentCMTablePayload);
-					} catch (final JsonProcessingException e) {
-						throw new UncheckedIOException(
-								String.format(
-										"Failed to serialize SetupComponentCMTablePayload. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-										electionEventId, verificationCardSetId, chunkId), e);
-					}
-					final RequestBody requestBody = ChunkedRequestBodyCreator.forJsonPayload(setupComponentCMTablePayloadBytes);
-
-					retryableRemoteCall.remoteCall(electionEventId, verificationCardSetId, chunkId, requestBody);
-				});
+		LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
+		retryableRemoteCall.remoteCall(electionEventId, verificationCardSetId, Flux.fromIterable(setupComponentCMTablePayloadChunks.payloads()));
 
 		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
 				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
@@ -94,33 +68,42 @@ public class SetupComponentCMTablePayloadUploadRepository {
 	@Service
 	static class RetryableRemoteCall {
 		private static final Logger LOGGER = LoggerFactory.getLogger(RetryableRemoteCall.class);
-		private final VoteVerificationClient voteVerificationClient;
+		private final WebClientFactory webClientFactory;
 
-		public RetryableRemoteCall(final VoteVerificationClient voteVerificationClient) {
-			this.voteVerificationClient = voteVerificationClient;
+		public RetryableRemoteCall(final WebClientFactory webClientFactory) {
+			this.webClientFactory = webClientFactory;
 		}
 
 		@Retryable(retryFor = UncheckedIOException.class, maxAttemptsExpression = "${cmtable-upload.retryable-calls.max-attempts}")
-		void remoteCall(final String electionEventId, final String verificationCardSetId, final int chunkId, final RequestBody requestBody) {
+		void remoteCall(final String electionEventId, final String verificationCardSetId,
+				final Flux<SetupComponentCMTablePayload> setupComponentCMTablePayloads) {
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
-			checkArgument(chunkId >= 0);
-			checkNotNull(requestBody);
+			checkNotNull(setupComponentCMTablePayloads);
 
 			final RetryContext retryContext = RetrySynchronizationManager.getContext();
 			final int retryNumber = retryContext.getRetryCount();
 			if (retryNumber != 0) {
 				LOGGER.warn(
-						"Retrying of request for uploading setup component CMTable payload. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-						retryNumber, electionEventId, verificationCardSetId, chunkId);
+						"Retrying of request for uploading setup component CMTable payload. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}]",
+						retryNumber, electionEventId, verificationCardSetId);
 			}
 
-			RemoteService.call(voteVerificationClient.saveReturnCodeMappingTable(electionEventId, verificationCardSetId, chunkId, requestBody))
-					.networkErrorMessage("Failed to communicate with vote verification.")
-					.unsuccessfulResponseErrorMessage(
-							"Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-							electionEventId, verificationCardSetId, chunkId)
-					.execute();
+			final ResponseEntity<Void> response = webClientFactory.getWebClient(String.format(
+							"Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
+							electionEventId, verificationCardSetId))
+					.post()
+					.uri(uriBuilder -> uriBuilder.path(
+									"api/v1/processor/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+							.build(electionEventId, verificationCardSetId))
+					.contentType(MediaType.APPLICATION_NDJSON)
+					.accept(MediaType.APPLICATION_JSON)
+					.body(setupComponentCMTablePayloads, SetupComponentCMTablePayload.class)
+					.retrieve()
+					.toBodilessEntity()
+					.block();
+
+			checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
 		}
 	}
 }

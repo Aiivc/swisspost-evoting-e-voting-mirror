@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.tally.mixonline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -14,43 +14,41 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
-import ch.post.it.evoting.securedatamanager.commons.RemoteService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.tally.ControlComponentBallotBoxPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.tally.ControlComponentShufflePayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
-
-import retrofit2.Response;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentBallotBoxPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
 @Service
 public class MixDecryptOnlineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineService.class);
-	private static final String COMMUNICATION_FAILURE_MESSAGE = "Failed to communicate with orchestrator.";
 	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 	private final BallotBoxService ballotBoxService;
-	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
+	private final WebClientFactory webClientFactory;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 	private final boolean isVotingPortalEnabled;
 
 	public MixDecryptOnlineService(
 			final BallotBoxService ballotBoxService,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final WebClientFactory webClientFactory,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.ballotBoxService = ballotBoxService;
-		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		this.webClientFactory = webClientFactory;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
@@ -79,11 +77,17 @@ public class MixDecryptOnlineService {
 			return false;
 		}
 
-		RemoteService.call(messageBrokerOrchestratorClient.createMixDecryptOnline(electionEventId, ballotBoxId))
-				.networkErrorMessage(COMMUNICATION_FAILURE_MESSAGE)
-				.unsuccessfulResponseErrorMessage("Failed to start online mixing. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
-						ballotBoxId)
-				.execute();
+		final ResponseEntity<Void> response = webClientFactory.getWebClient(
+						String.format("Failed to start online mixing. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId))
+				.put()
+				.uri(uriBuilder -> uriBuilder.path("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mix")
+						.build(electionEventId, ballotBoxId))
+				.accept(MediaType.APPLICATION_JSON)
+				.retrieve()
+				.toBodilessEntity()
+				.block();
+
+		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.MIXING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}, status: {}", ballotBoxId, BallotBoxStatus.MIXING);
@@ -106,15 +110,19 @@ public class MixDecryptOnlineService {
 
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		final Response<BallotBoxStatus> response =
-				RemoteService.call(messageBrokerOrchestratorClient.checkMixDecryptOnlineStatus(electionEventId, ballotBoxId))
-						.networkErrorMessage(COMMUNICATION_FAILURE_MESSAGE)
-						.unsuccessfulResponseErrorMessage("Get online status unsuccessful. [ballotBoxId: %s]", ballotBoxId)
-						.execute();
+		final BallotBoxStatus ballotBoxStatus = webClientFactory.getWebClient(
+						String.format("Get online status unsuccessful. [ballotBoxId: %s]", ballotBoxId))
+				.get()
+				.uri(uriBuilder -> uriBuilder.path("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status")
+						.build(electionEventId, ballotBoxId))
+				.accept(MediaType.APPLICATION_JSON)
+				.retrieve()
+				.bodyToMono(BallotBoxStatus.class)
+				.block();
 
-		checkNotNull(response.body(), "Get online status returned a null response. [ballotBoxId: %s]", ballotBoxId);
+		checkNotNull(ballotBoxStatus, "Get online status returned a null response. [ballotBoxId: %s]", ballotBoxId);
 
-		return response.body();
+		return ballotBoxStatus;
 	}
 
 	/**
@@ -141,17 +149,21 @@ public class MixDecryptOnlineService {
 			throw new IllegalArgumentException(String.format("Ballot box is not mixed [ballotBoxId : %s]", ballotBoxId));
 		}
 
-		final Response<MixDecryptOnlinePayload> response =
-				RemoteService.call(messageBrokerOrchestratorClient.downloadMixDecryptOnline(electionEventId, ballotBoxId))
-						.networkErrorMessage(COMMUNICATION_FAILURE_MESSAGE)
-						.unsuccessfulResponseErrorMessage("Download unsuccessful. [ballotBoxId: {}]", ballotBoxId)
-						.execute();
+		final MixDecryptOnlinePayload mixDecryptOnlinePayload = webClientFactory.getWebClient(
+						String.format("Download unsuccessful. [ballotBoxId: %s]", ballotBoxId))
+				.get()
+				.uri(uriBuilder -> uriBuilder.path("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download")
+						.build(electionEventId, ballotBoxId))
+				.accept(MediaType.APPLICATION_JSON)
+				.retrieve()
+				.bodyToMono(MixDecryptOnlinePayload.class)
+				.block();
 
-		checkNotNull(response.body(), "Downloaded content is null. [ballotBoxId: {}]", ballotBoxId);
+		checkNotNull(mixDecryptOnlinePayload, "Downloaded content is null. [ballotBoxId: %s]", ballotBoxId);
 
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
-		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = response.body().controlComponentBallotBoxPayloads();
-		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = response.body().controlComponentShufflePayloads();
+		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = mixDecryptOnlinePayload.controlComponentBallotBoxPayloads();
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlinePayload.controlComponentShufflePayloads();
 
 		// Check consistency of ballot box ID and election event ID
 		controlComponentBallotBoxPayloads.forEach(ballotBoxPayload -> checkState(ballotBoxPayload.getBallotBoxId().equals(ballotBoxId),

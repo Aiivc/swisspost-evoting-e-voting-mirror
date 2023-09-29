@@ -143,12 +143,15 @@
 			"max": "1",
 			"min": "0",
 			"cumul": "1",
-			"writeIn": "false",
+			"writeIn": false,
 			"questionNumber": "-",
 			"variantBallot": false,
 			"ballotIdentification": "-",
 			"fusions": [],
-			"blankAttribute": "571186adf4b844a4b8947bd3e9689945",
+			"blankAttributes": [
+				"571186adf4b844a4b8947bd3e9689945"
+			],
+			"writeInAttributes": [],
 			"attribute": "b8e3ce7d16604b0792de03d32a0b2777"
 		},
 		{
@@ -156,12 +159,15 @@
 			"max": "2",
 			"min": "0",
 			"cumul": "1",
-			"writeIn": "true",
+			"writeIn": false,
 			"questionNumber": "-",
 			"variantBallot": false,
 			"ballotIdentification": "-",
 			"fusions": [],
-			"blankAttribute": "b2b84721677249478ae06bde6418dd92",
+			"blankAttributes": [
+				"b2b84721677249478ae06bde6418dd92"
+			],
+			"writeInAttributes": [],
 			"attribute": "a5c990e77f7947f6b0a3306d77ad290a"
 		}
 	]

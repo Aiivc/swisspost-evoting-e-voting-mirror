@@ -50,7 +50,7 @@ const MockQuestionUserData = (
   const optionIds: string[] = question.options.map(option => option.id);
   return {
     id: question.id,
-    chosenOption: RandomBetween(RandomItem(optionIds), '', blankAnswerProbability),
+    chosenOption: blankAnswerProbability === 0 ? RandomItem(optionIds) : RandomBetween(RandomItem(optionIds), '', blankAnswerProbability),
   };
 };
 

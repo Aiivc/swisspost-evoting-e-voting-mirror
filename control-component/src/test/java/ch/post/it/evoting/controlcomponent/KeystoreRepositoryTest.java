@@ -16,7 +16,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 class KeystoreRepositoryTest {
 
@@ -35,8 +35,8 @@ class KeystoreRepositoryTest {
 		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
 
 		try {
-			Files.write(Paths.get(keystoreLocation), KEYSTORE_CONTENT.getBytes(StandardCharsets.UTF_8));
-			Files.write(Paths.get(keystorePasswordLocation), KEYSTORE_PASSWORD_CONTENT.getBytes(StandardCharsets.UTF_8));
+			Files.writeString(Paths.get(keystoreLocation), KEYSTORE_CONTENT);
+			Files.writeString(Paths.get(keystorePasswordLocation), KEYSTORE_PASSWORD_CONTENT);
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}

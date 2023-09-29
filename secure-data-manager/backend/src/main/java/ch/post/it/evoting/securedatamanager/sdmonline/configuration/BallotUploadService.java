@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -13,35 +13,33 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.json.Json;
-import javax.json.JsonArray;
-import javax.json.JsonObject;
-import javax.json.JsonObjectBuilder;
+import jakarta.json.Json;
+import jakarta.json.JsonArray;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.configuration.BallotDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
-import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
-import ch.post.it.evoting.securedatamanager.commons.RemoteService;
-import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.ballottext.BallotTextRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotTextRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.DatabaseException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
 
-import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
-import retrofit2.Response;
+import reactor.core.publisher.Mono;
 
 /**
  * Service responsible for uploading ballots and ballot texts
@@ -54,21 +52,21 @@ public class BallotUploadService {
 	private final ObjectMapper objectMapper;
 	private final BallotRepository ballotRepository;
 	private final BallotTextRepository ballotTextRepository;
-	private final VoteVerificationClient voteVerificationClient;
 	private final boolean isVotingPortalEnabled;
+	private final WebClientFactory webClientFactory;
 
 	public BallotUploadService(
 			final ObjectMapper objectMapper,
 			final BallotRepository ballotRepository,
 			final BallotTextRepository ballotTextRepository,
-			final VoteVerificationClient voteVerificationClient,
+			final WebClientFactory webClientFactory,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.objectMapper = objectMapper;
 		this.ballotRepository = ballotRepository;
 		this.ballotTextRepository = ballotTextRepository;
-		this.voteVerificationClient = voteVerificationClient;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.webClientFactory = webClientFactory;
 	}
 
 	/**
@@ -93,7 +91,7 @@ public class BallotUploadService {
 			final Ballot ballot;
 			try {
 				ballot = objectMapper.readValue(ballotJson.toString(), Ballot.class);
-			} catch (JsonProcessingException e) {
+			} catch (final JsonProcessingException e) {
 				throw new UncheckedIOException("Failed to deserialized Ballot", e);
 			}
 			checkArgument(electionEventId.equals(ballotJson.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID)));
@@ -131,19 +129,18 @@ public class BallotUploadService {
 
 		final String electionEventId = ballotDataPayload.electionEventId();
 		final String ballotId = ballotDataPayload.ballotId();
-		final RequestBody requestBody;
-		try {
-			requestBody = ChunkedRequestBodyCreator.forJsonPayload(objectMapper.writeValueAsBytes(ballotDataPayload));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to serialize ballotDataPayload. [electionEventId: %s, ballotId: %s]", electionEventId, ballotId), e);
-		}
 
-		final Response<ResponseBody> response = RemoteService.call(voteVerificationClient.uploadBallotData(electionEventId, ballotId, requestBody))
-				.networkErrorMessage("Failed to communicate with vote verification.")
-				.doNotThrowOnUnsuccessfulResponse()
-				.execute();
+		final ResponseEntity<Void> response = webClientFactory.getWebClient()
+				.post()
+				.uri(uriBuilder -> uriBuilder.path(
+								"api/v1/processor/configuration/setupvoting/ballotdata/electionevent/{electionEventId}/ballot/{ballotId}")
+						.build(electionEventId, ballotId))
+				.accept(MediaType.APPLICATION_JSON)
+				.body(Mono.just(ballotDataPayload), BallotDataPayload.class)
+				.retrieve()
+				.toBodilessEntity()
+				.block();
 
-		return response.isSuccessful();
+		return checkNotNull(response).getStatusCode().is2xxSuccessful();
 	}
 }

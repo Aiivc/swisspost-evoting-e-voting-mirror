@@ -23,6 +23,7 @@ import {
   StartVotingActions,
   VerifyActions,
 } from '../actions/shared-state.actions';
+import { catchConnectionError } from '../operators/catch-connection-error.operator';
 
 import * as SharedOperators from '../operators/shared-state.operators';
 import * as SharedReducers from '../reducer/shared-state.reducer';
@@ -63,6 +64,7 @@ export class SharedStateEffects {
       concatLatestFrom(() => this.store.select(SharedSelectors.getConfig)),
       exhaustMap(([ action, config ]) =>
         from(this.backendService.authenticateVoter(action.voter, config)).pipe(
+          catchConnectionError(30000),
           catchError(error => of(error)),
         ),
       ),
@@ -114,6 +116,7 @@ export class SharedStateEffects {
           map((choiceReturnCodes) =>
             ReviewActions.sealedVoteLoaded({ choiceReturnCodes }),
           ),
+          catchConnectionError(30000),
           catchError((error) =>
             of(ReviewActions.sealedVoteLoadFailed({ error })),
           ),
@@ -130,6 +133,7 @@ export class SharedStateEffects {
           map((voteCastReturnCode) =>
             VerifyActions.castVoteLoaded({ voteCastReturnCode }),
           ),
+          catchConnectionError(15000),
           catchError((error) =>
             of(VerifyActions.castVoteLoadFailed({ error })),
           ),

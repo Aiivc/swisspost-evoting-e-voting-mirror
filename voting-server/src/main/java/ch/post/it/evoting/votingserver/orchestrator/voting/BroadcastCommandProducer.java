@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.voting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
@@ -73,7 +73,7 @@ public class BroadcastCommandProducer {
 	 * @throws NullPointerException if any of the inputs is null.
 	 * @throws CompletionException  if the timeout is reached when waiting for the contributions.
 	 */
-	public <R> List<R> sendMessagesAwaitingNotification(BroadcastCommand<R> command) {
+	public <R> List<R> sendMessagesAwaitingNotification(final BroadcastCommand<R> command) {
 		checkNotNull(command);
 
 		final String correlationId = UUID.randomUUID().toString();
@@ -127,11 +127,11 @@ public class BroadcastCommandProducer {
 	/**
 	 * Sends a request to each node through the queues with the specified name pattern.
 	 *
-	 * @param contextId      the context id. Must be non-null.
-	 * @param context        the context in which the request is sent. Must be non-null.
-	 * @param correlationId  the correlation id that must be used by the responses. Must be non-null.
-	 * @param requestPayload the request payload to be sent. Must be non-null.
-	 * @param queuePattern   the name pattern of the queue to which to send the message. Must be non-null.
+	 * @param contextId                   the context id. Must be non-null.
+	 * @param context                     the context in which the request is sent. Must be non-null.
+	 * @param correlationId               the correlation id that must be used by the responses. Must be non-null.
+	 * @param requestPayload              the request payload to be sent. Must be non-null.
+	 * @param queuePattern                the name pattern of the queue to which to send the message. Must be non-null.
 	 * @param saveRequestInNewTransaction whether to save the content of the request in a new transaction or not.
 	 * @throws NullPointerException if any of the inputs is null.
 	 */
@@ -164,7 +164,6 @@ public class BroadcastCommandProducer {
 			} else {
 				commandFacade.saveRequest(payload, correlationId, contextId, context, nodeId);
 			}
-
 			LOGGER.debug("Command saved. [contextId: {}, context: {}, nodeId: {}]", contextId, context, nodeId);
 
 			rabbitTemplate.send(RABBITMQ_EXCHANGE, queuePattern + nodeId, message);

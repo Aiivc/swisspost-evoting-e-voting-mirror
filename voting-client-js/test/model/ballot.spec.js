@@ -85,15 +85,4 @@ describe('Ballot model', function () {
       x.addOption({});
     }).toThrow(new Error('Bad argument type, need an Option'));
   });
-
-  it('should not accept more than one blank option in a question', function () {
-    const q1 = new Question('001');
-    const o1 = new Option('001', 3, true, true);
-    const o2 = new Option('002', 5, true, false);
-
-    q1.addOption(o1);
-    expect(function () {
-      q1.addOption(o2);
-    }).toThrow(new Error('Question already has a blank option'));
-  });
 });

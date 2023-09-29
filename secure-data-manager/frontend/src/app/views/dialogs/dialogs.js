@@ -2,21 +2,21 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 (function () {
-    'use strict';
+	'use strict';
 
-    angular
-        .module('app.dialogs', [])
-        .factory('CustomDialog', function ($mdDialog, gettextCatalog, gettext) {
-            return function CustomDialog() {
+	angular
+		.module('app.dialogs', [])
+		.factory('CustomDialog', function ($mdDialog, gettextCatalog, gettext) {
+			return function CustomDialog() {
 				let _title = '';
 				let _content = '';
 
 				this.title = function (title) {
-                    _title = title;
-                    return this;
-                };
+					_title = title;
+					return this;
+				};
 
-                this.cannotPerform = function (entityName) {
+				this.cannotPerform = function (entityName) {
 					const CANNOT_PERFORM = gettextCatalog.getString(
 						gettext('You cannot perform the action for one or more'),
 					);
@@ -25,29 +25,33 @@
 						gettext('Review your selections'),
 					);
 					_content = CANNOT_PERFORM.concat(name)
-                        .concat(review)
-                        .replace('$NAME', entityName);
-                    return this;
-                };
+						.concat(review)
+						.replace('$NAME', entityName);
+					return this;
+				};
 
-                this.error = function () {
-					const ERROR = gettextCatalog.getString(
+				this.error = function () {
+					_content = gettextCatalog.getString(
 						gettext('Something went wrong. Contact with Support'),
 					);
-					_content = ERROR;
-                    return this;
-                };
+					return this;
+				};
 
-                this.show = function () {
-                    return $mdDialog.show(
-                        $mdDialog.customAlert({
-                            locals: {
-                                title: _title,
-                                content: _content,
-                            },
-                        }),
-                    );
-                };
-            };
-        });
+				this.warn = function (warn) {
+					_content = gettextCatalog.getString(warn);
+					return this;
+				};
+
+				this.show = function () {
+					return $mdDialog.show(
+						$mdDialog.customAlert({
+							locals: {
+								title: _title,
+								content: _content,
+							},
+						}),
+					);
+				};
+			};
+		});
 })();

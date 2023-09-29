@@ -19,7 +19,6 @@ import ch.post.it.evoting.controlcomponent.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 
 /**
  * Implements the CreateLCCShare<sub>j</sub> algorithm.
@@ -103,7 +103,7 @@ public class CreateLCCShareAlgorithm {
 
 		// Cross-checks.
 		checkArgument(encryptionGroup.equals(pCC_id.getGroup()), "The context and input must have the same group.");
-		checkArgument(pCC_id.size() == psi, String.format("The number of partial choice return codes must be equal to psi. [psi: %s]", psi));
+		checkArgument(pCC_id.size() == psi, "The number of partial choice return codes must be equal to psi. [psi: %s]", psi);
 
 		// Require.
 		// all pCC distinct ensured by CreateLCCShareInput.

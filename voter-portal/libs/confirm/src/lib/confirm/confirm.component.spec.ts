@@ -8,7 +8,7 @@ import { By } from '@angular/platform-browser';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { IconComponent } from '@swiss-post/shared/icons';
 import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
-import { FAQService, ProcessCancellationService, ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
+import { FAQService, ProcessCancellationService } from '@swiss-post/shared/ui';
 import { FAQSection } from '@swiss-post/types';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
@@ -32,7 +32,6 @@ describe('ConfirmComponent', () => {
       declarations: [
         ConfirmComponent,
         MockComponent(IconComponent),
-        MockPipe(ReplacePlaceholdersPipe),
       ],
       imports: [
         TranslateTestingModule.withTranslations({}),

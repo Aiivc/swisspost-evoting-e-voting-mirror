@@ -13,19 +13,19 @@ function translationExists(translationObject: object): boolean {
 }
 
 @Directive({
-  selector: '[swpParagraphs]',
+  selector: '[translationList]',
 })
-export class ParagraphsDirective {
+export class TranslationListDirective {
   translationKey: string | undefined;
 
   constructor(
-    private readonly templateRef: TemplateRef<{ paragraphKey: string }>,
+    private readonly templateRef: TemplateRef<{ key: string }>,
     private readonly viewContainer: ViewContainerRef,
     private readonly translate: TranslateService,
   ) {
   }
 
-  @Input() set swpParagraphs(translationKey: string | undefined) {
+  @Input() set translationList(translationKey: string | undefined) {
     if (!translationKey) {
       return;
     }
@@ -37,7 +37,7 @@ export class ParagraphsDirective {
       tap(() => this.showSingleParagraph()),
     );
 
-    const multipleParagraphs$ = this.translate.get([ `${translationKey}.p1` ]).pipe(
+    const multipleParagraphs$ = this.translate.get([ `${translationKey}.1` ]).pipe(
       filter(translationExists),
       tap(() => this.showMultipleParagraphs()),
     );
@@ -46,18 +46,18 @@ export class ParagraphsDirective {
   }
 
   private showSingleParagraph(): void {
-    this.viewContainer.createEmbeddedView(this.templateRef, { paragraphKey: this.translationKey });
+    this.viewContainer.createEmbeddedView(this.templateRef, { key: this.translationKey });
   }
 
   private showMultipleParagraphs(): void {
     let position = 1;
-    let paragraphKey = this.getParagraphKey(position);
+    let key = this.getkey(position);
 
-    while (paragraphKey && this.translationExistsForKey(paragraphKey)) {
-      this.viewContainer.createEmbeddedView(this.templateRef, { paragraphKey });
+    while (key && this.translationExistsForKey(key)) {
+      this.viewContainer.createEmbeddedView(this.templateRef, { key });
 
       position++;
-      paragraphKey = this.getParagraphKey(position);
+      key = this.getkey(position);
     }
   }
 
@@ -66,7 +66,7 @@ export class ParagraphsDirective {
     return translationExists(translation);
   }
 
-  private getParagraphKey(position: number): string {
-    return `${this.translationKey}.p${position}`;
+  private getkey(position: number): string {
+    return `${this.translationKey}.${position}`;
   }
 }

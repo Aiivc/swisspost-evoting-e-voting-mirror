@@ -101,4 +101,11 @@ public interface MessageBrokerOrchestratorClient {
 			@Path(Constants.CHUNK_COUNT_PARAM)
 			final Integer chunkCount);
 
+	@GET("api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/queuedcomputechunkids")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<List<Integer>> queuedComputeChunkIds(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
+			final String verificationCardSetId);
 }

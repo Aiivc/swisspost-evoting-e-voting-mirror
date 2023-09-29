@@ -13,7 +13,7 @@ import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { IconComponent } from '@swiss-post/shared/icons';
 import { LanguageSelectorActions, SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
 import { RandomArray, RandomItem } from '@swiss-post/shared/testing';
-import { FAQService, ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
+import { FAQService } from '@swiss-post/shared/ui';
 import { ExtendedFactor, Language, VoterPortalConfig } from '@swiss-post/types';
 import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
@@ -54,7 +54,6 @@ describe('HeaderComponent', () => {
       declarations: [
         HeaderComponent,
         MockComponent(IconComponent),
-        MockPipe(ReplacePlaceholdersPipe),
       ],
       providers: [
         provideMockStore({ initialState: {} }),

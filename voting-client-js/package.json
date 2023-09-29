@@ -2,7 +2,7 @@
   "name": "voting-client-js",
   "license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
   "private": true,
-  "version": "1.3.2-3",
+  "version": "1.3.3-0-RC1",
   "scripts": {
     "build": "npx webpack --config webpack.config.js",
     "prebuild": "shx sed -i \"s/elliptic.version = .*/elliptic.version = '6.5.4';/g\" node_modules/elliptic/lib/elliptic.js",

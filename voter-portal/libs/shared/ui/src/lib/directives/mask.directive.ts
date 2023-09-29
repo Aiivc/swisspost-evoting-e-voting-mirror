@@ -1,31 +1,19 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { Directive, ElementRef, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
-import { MaskPipe } from 'ngx-mask';
-import { Subject, Subscription, withLatestFrom } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Directive, ElementRef, HostListener, Input, OnInit } from '@angular/core';
+import { MaskService } from 'ngx-mask';
 
 @Directive({
   selector: '.form-control[mask]',
-  providers: [ MaskPipe ],
 })
-export class MaskDirective implements OnInit, OnDestroy {
+export class MaskDirective implements OnInit {
   @Input() mask: string = '';
-  private cursorIndexChanges$ = new Subject<number>();
-  private deleteKeyPress$ = new Subject<void>();
-  private subscription: Subscription;
 
   constructor(
     private readonly el: ElementRef<HTMLInputElement | HTMLTextAreaElement>,
-    private readonly maskPipe: MaskPipe,
+    private readonly maskService: MaskService,
   ) {
-    // fix incorrect ngx-mask behavior: when "delete" key is pressed, the cursor index should not change
-    this.subscription = this.deleteKeyPress$.pipe(
-      withLatestFrom(this.cursorIndexChanges$),
-    ).subscribe(([ _, cursorPosition ]) => setTimeout(() => {
-      this.moveCursorToIndex(cursorPosition);
-    }));
   }
 
   private get placeholder(): string {
@@ -36,48 +24,44 @@ export class MaskDirective implements OnInit, OnDestroy {
     this.el.nativeElement.setAttribute('placeholder', value);
   }
 
+  private get cursorPosition(): number {
+    return this.el.nativeElement.selectionStart ?? 0;
+  }
+
+  private set cursorPosition(value: number) {
+    this.el.nativeElement.setSelectionRange(value, value);
+    this.el.nativeElement.focus();
+  }
+
   public ngOnInit(): void {
-    // generates a placeholder from the mask if none is provided
+    // generate a default placeholder from the mask
     if (!this.placeholder) {
       this.placeholder = this.mask.replace(/[\w\d]/g, '_');
     }
   }
 
-  public ngOnDestroy(): void {
-    this.subscription.unsubscribe();
-  }
-
-  @HostListener('selectionchange') onSelectionChange() {
-    if (document.activeElement === this.el.nativeElement) {
-      this.cursorIndexChanges$.next(this.el.nativeElement.selectionStart ?? 0);
-    }
-  }
-
   @HostListener('keydown.delete') onDeleteKeyDown() {
-    this.deleteKeyPress$.next();
+    // fix an issue with ngx-mask where the cursor is sometimes moved after deleting a character
+    const cursorPositionBeforeKeydown = this.cursorPosition;
+    setTimeout(() => {
+      this.cursorPosition = cursorPositionBeforeKeydown;
+    });
   }
 
-  @HostListener('ngModelChange', [ '$event' ]) onNgModelChange(value: string) {
-    this.cursorIndexChanges$
-      .pipe(take(1))
-      .subscribe(cursorPosition => {
-        // show the real placeholder if there is no user input
-        if (!value.length) {
-          this.el.nativeElement.value = '';
-          return;
-        }
+  @HostListener('input', [ '$event.target.value' ]) onInput(value: string) {
+    // show the real placeholder if there is no user input
+    if (!value.length) {
+      this.el.nativeElement.value = '';
+      return;
+    }
 
-        // show the placeholder filled with the user input as the value of the form control
-        const maskedValue = this.maskPipe.transform(value, this.mask);
-        this.el.nativeElement.value = maskedValue + this.placeholder.substring(maskedValue.length);
+    const cursorPositionBeforeValueChanges = this.cursorPosition;
 
-        // reset the cursor position as it is sent to the end when the value is updated
-        this.moveCursorToIndex(cursorPosition);
-      });
-  }
+    // show the placeholder filled with the user input
+    const maskedValue = this.maskService.applyMask(value, this.mask);
+    this.el.nativeElement.value = maskedValue + this.placeholder.substring(maskedValue.length);
 
-  private moveCursorToIndex(index: number): void {
-    this.el.nativeElement.setSelectionRange(index, index);
-    this.el.nativeElement.focus();
+    // reset the position of the cursor that moved to the end of the value
+    this.cursorPosition = cursorPositionBeforeValueChanges;
   }
 }

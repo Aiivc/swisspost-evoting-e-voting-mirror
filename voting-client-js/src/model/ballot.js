@@ -72,6 +72,9 @@
             this.attribute = rawData.attribute;
             this.optionsMinChoices = rawData.min;
             this.optionsMaxChoices = rawData.max;
+            this.questionNumber = rawData.questionNumber;
+            this.variantBallot = rawData.variantBallot;
+            this.ballotIdentification = rawData.ballotIdentification;
             this.blankOption = null;
             this.ordinal = 0;
             newQuestion.__super__.constructor.call(this, rawData.id);

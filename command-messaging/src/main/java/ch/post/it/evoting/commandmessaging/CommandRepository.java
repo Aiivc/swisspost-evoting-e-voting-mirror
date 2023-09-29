@@ -5,6 +5,7 @@ package ch.post.it.evoting.commandmessaging;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
@@ -30,4 +31,8 @@ public interface CommandRepository extends CrudRepository<Command, CommandId> {
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	Integer countByCorrelationIdAndResponsePayloadIsNotNull(String correlationId);
+
+	@Transactional(isolation = Isolation.SERIALIZABLE)
+	@Query("select distinct c.contextId from Command c where c.context = ?1 and c.contextId like ?2%")
+	List<String> findAllDistinctContextIdsByContextAndContextIdLike(String context, String contextId);
 }

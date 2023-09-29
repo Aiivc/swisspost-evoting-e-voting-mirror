@@ -22,7 +22,6 @@ import {
   ClearableInputComponent,
   FAQService,
   ProcessCancellationService,
-  ReplacePlaceholdersPipe,
 } from '@swiss-post/shared/ui';
 import { Ballot, Contest, ContestUserData, FAQSection } from '@swiss-post/types';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
@@ -69,7 +68,6 @@ describe('VerifyComponent', () => {
         MockComponent(VerifyContestContainerComponent),
         MockComponent(BackendErrorComponent),
         MockComponent(IconComponent),
-        MockPipe(ReplacePlaceholdersPipe),
       ],
       providers: [
         provideMockStore({

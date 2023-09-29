@@ -1,10 +1,10 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, Input, OnChanges, SimpleChanges, TemplateRef} from '@angular/core';
-import {Contest, ContestUserData, Question} from '@swiss-post/types';
+import { Component, Input, OnChanges, SimpleChanges, TemplateRef } from '@angular/core';
+import { Contest, ContestUserData, Question } from '@swiss-post/types';
 
-interface IQuestionTemplateContext {
+interface QuestionTemplateContext {
   question: Question;
   questionIndex: number;
   answer?: string;
@@ -13,36 +13,77 @@ interface IQuestionTemplateContext {
 @Component({
   selector: 'swp-questions',
   templateUrl: './questions.component.html',
-  styleUrls: ['./questions.component.scss'],
+  styleUrls: [ './questions.component.scss' ],
 })
 export class QuestionsComponent implements OnChanges {
   @Input() contest: Contest | undefined;
   @Input() contestUserData: ContestUserData | undefined;
   @Input() headingLevel: number = 3;
-  @Input() leftColumnTemplate: TemplateRef<IQuestionTemplateContext> | undefined;
-  @Input() rightColumnTemplate: TemplateRef<IQuestionTemplateContext> | undefined;
+  @Input() leftColumnTemplate: TemplateRef<QuestionTemplateContext> | undefined;
+  @Input() rightColumnTemplate: TemplateRef<QuestionTemplateContext> | undefined;
 
-  questions: Question[] | undefined;
-  answers: Map<string, string> | undefined;
+  variantBallots: ReadonlyMap<string, Question[]> | undefined;
+  answers: ReadonlyMap<string, string | undefined> | undefined;
 
-  ngOnChanges({contest, contestUserData}: SimpleChanges) {
+  get questions(): Question[] {
+    return this.contest?.questions ?? [];
+  }
+
+  ngOnChanges({ contest, contestUserData }: SimpleChanges) {
     const newContest: Contest = contest?.currentValue;
     if (newContest) {
-      this.questions = newContest.questions;
+      this.variantBallots = this.getVariantBallots();
     }
 
     const newContestUserData: ContestUserData = contestUserData?.currentValue;
     if (newContest || newContestUserData) {
-      this.answers = this.questions?.reduce((answerMap, question) => {
-        const questionUserData = this.contestUserData?.questions?.find(q => q.id === question.id);
-        const chosenOptionId = questionUserData?.chosenOption;
-        const answer = !chosenOptionId && questionUserData ? question.blankOption.text : question.options.find(option => option.id === chosenOptionId)?.text;
-        return answerMap.set(question.id, answer ?? '');
-      }, new Map<string, string>());
+      this.answers = this.getAnswers();
     }
   }
 
-  getTemplateContext(question: Question, questionIndex: number): IQuestionTemplateContext {
-    return {question, questionIndex, answer: this.answers?.get(question.id)};
+  getVariantBallot(question: Question): Question[] {
+    const variantBallot = question.ballotIdentification && this.variantBallots?.get(question.ballotIdentification);
+    return variantBallot ? variantBallot : [];
+  }
+
+  isFirstInVariantBallot(question: Question): boolean {
+    const [ firstQuestion ] = this.getVariantBallot(question);
+    return firstQuestion.id === question.id;
+  }
+
+  getTemplateContext(question: Question, questionIndex: number): QuestionTemplateContext {
+    return { question, questionIndex, answer: this.answers?.get(question.id) ?? '' };
+  }
+
+  private getVariantBallots(): ReadonlyMap<string, Question[]> {
+    return this.questions
+      .filter(question => question.variantBallot)
+      .reduce((variantBallots, question) => {
+        const variantBallotQuestions = variantBallots.get(question.ballotIdentification) ?? [];
+        return variantBallots.set(question.ballotIdentification, [ ...variantBallotQuestions, question ]);
+      }, new Map());
+  }
+
+  private getAnswers(): ReadonlyMap<string, string | undefined> | undefined {
+    if (!this.contestUserData?.questions) {
+      return;
+    }
+
+    const questionsById = this.questions.reduce((questionMap, question) => {
+      return questionMap.set(question.id, question);
+    }, new Map<string, Question>());
+
+    return this.contestUserData?.questions?.reduce((answerMap, userData) => {
+      const { id: questionId, chosenOption: chosenOptionId } = userData;
+      const question = questionsById.get(questionId);
+
+      const chosenOption = chosenOptionId
+        ? question?.options?.find(option => option.id === chosenOptionId)
+        : question?.blankOption;
+
+      return !question || !chosenOption
+        ? answerMap
+        : answerMap.set(question.id, chosenOption?.text);
+    }, new Map());
   }
 }

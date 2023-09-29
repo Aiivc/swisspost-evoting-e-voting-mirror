@@ -19,7 +19,7 @@ import {
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
+import { TranslateCompiler, TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { environment } from '@swiss-post/backend';
 import { ChooseModule } from '@swiss-post/choose';
@@ -29,8 +29,15 @@ import { ReviewSendModule } from '@swiss-post/review-send';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { SharedIconsModule } from '@swiss-post/shared/icons';
 import { metaReducers } from '@swiss-post/shared/state';
-import { SharedUiModule, SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n } from '@swiss-post/shared/ui';
+import {
+  SharedUiModule,
+  SwpDateAdapter,
+  SwpDateParserFormatter,
+  SwpDatepickerI18n,
+  SwpTranslateCompiler
+} from '@swiss-post/shared/ui';
 import { StartVotingModule } from '@swiss-post/start-voting';
+import { TranslatePlaceholders } from '@swiss-post/types';
 import { VerifyModule } from '@swiss-post/verify';
 import { AppRoutingModule } from './app-routing.module';
 
@@ -81,6 +88,11 @@ export function HttpLoaderFactory(http: HttpClient) {
         provide: TranslateLoader,
         useFactory: HttpLoaderFactory,
         deps: [ HttpClient ],
+      },
+      compiler: {
+        provide: TranslateCompiler,
+        useClass: SwpTranslateCompiler,
+        deps: [ ConfigurationService ],
       },
     }),
     SharedUiModule,

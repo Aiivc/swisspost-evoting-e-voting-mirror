@@ -23,7 +23,7 @@
       "voting_card_4": "card 4",
       "voting_card_5": "card 5",
       "voting_card_6": "card 6",
-      "support": "en@support.ch"
+      "support": "the [support team](mailto:en@support.ch)"
     },
     "de": {
       "logo_title": "Die Post",
@@ -33,7 +33,7 @@
       "voting_card_4": "der Stimmrechtsausweis",
       "voting_card_5": "Ihr Stimmrechtsausweis",
       "voting_card_6": "Karte 6",
-      "support": "das Supportteam (evoting@post.ch)"
+      "support": "das [Supportteam](mailto:evoting@post.ch)"
     },
     "fr": {
       "logo_title": "La Poste",
@@ -43,7 +43,7 @@
       "voting_card_4": "la carte de vote",
       "voting_card_5": "Votre carte de vote",
       "voting_card_6": "la",
-      "support": "l’équipe d’assistance (evoting@post.ch)"
+      "support": "[l’équipe d’assistance](mailto:evoting@post.ch)"
     },
     "it": {
       "logo_title": "La Posta",
@@ -53,7 +53,7 @@
       "voting_card_4": "carta 4",
       "voting_card_5": "carta 5",
       "voting_card_6": "carta 6",
-      "support": "l’assistenza (evoting@post.ch)"
+      "support": "[l’assistenza](mailto:evoting@post.ch)"
     },
     "rm": {
       "logo_title": "La Posta",
@@ -63,7 +63,7 @@
       "voting_card_4": "**Karte 4",
       "voting_card_5": "**Karte 5",
       "voting_card_6": "**Karte 6",
-      "support": "il team da support (evoting@post.ch)"
+      "support": "il [team da support](mailto:evoting@post.ch)"
     }
   }
 }

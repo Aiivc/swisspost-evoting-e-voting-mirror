@@ -8,7 +8,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { MockDirective, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
-import { ParagraphsDirective } from '../../directives/paragraphs.directive';
+import { TranslationListDirective } from '../../directives/translation-list.directive';
 
 import { BackendErrorComponent } from './backend-error.component';
 
@@ -24,7 +24,7 @@ describe('BackendErrorComponent', () => {
             ],
             declarations: [
                 BackendErrorComponent,
-                MockDirective(ParagraphsDirective),
+                MockDirective(TranslationListDirective),
             ],
             providers: [
                 MockProvider(ConfigurationService),

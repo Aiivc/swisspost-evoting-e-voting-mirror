@@ -1,15 +1,7 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {
-  Ballot,
-  Contest,
-  ContestUserData,
-  Option,
-  Question,
-  QuestionUserData,
-  TemplateType,
-} from '@swiss-post/types';
+import { Ballot, Contest, ContestUserData, Option, Question, QuestionUserData, TemplateType } from '@swiss-post/types';
 import { RandomArray, RandomBetween, RandomItem } from './random';
 
 let contestIndex = 0;

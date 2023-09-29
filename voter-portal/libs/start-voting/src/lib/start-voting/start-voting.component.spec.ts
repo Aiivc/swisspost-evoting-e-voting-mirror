@@ -18,7 +18,6 @@ import {
   ClearableInputComponent,
   FAQService,
   ProcessCancellationService,
-  ReplacePlaceholdersPipe,
 } from '@swiss-post/shared/ui';
 import { ExtendedFactor } from '@swiss-post/types';
 import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
@@ -58,7 +57,6 @@ describe('StartVotingComponent', () => {
         MockComponent(ClearableInputComponent),
         MockComponent(ExtendedFactorComponent),
         MockComponent(BackendErrorComponent),
-        MockPipe(ReplacePlaceholdersPipe),
       ],
     }).compileComponents();
   });

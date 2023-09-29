@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -46,10 +47,13 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
+
+import retrofit2.Call;
+import retrofit2.Response;
 
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
@@ -60,27 +64,36 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private static final String VERIFICATION_CARD_ID_2 = "a675549d1e8c82c557bef2cd801c4bbd";
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 
-	private static Ballot ballot;
 	@Mock
 	VotingCardSetRepository votingCardSetRepository;
+
 	@InjectMocks
 	private VotingCardSetComputationService votingCardSetComputationService;
+
 	@Mock
 	private IdleStatusService idleStatusServiceMock;
+
 	@Mock
 	private VotingCardSetRepository votingCardSetRepositoryMock;
+
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
+
 	@Mock
 	private EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesServiceMock;
+
 	@Mock
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepositoryMock;
+
 	@Mock
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
+	@Mock
+	private MessageBrokerOrchestratorClient messageBrokerOrchestratorClientMock;
+
 	@Test
 	void compute() throws IOException, URISyntaxException {
-		ballot = DomainObjectMapper.getNewInstance()
+		final Ballot ballot = DomainObjectMapper.getNewInstance()
 				.readValue(VotingCardSetComputationServiceTest.class.getClassLoader().getResource("ballot.json"), Ballot.class);
 
 		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
@@ -121,6 +134,8 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 				payload);
 		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 
+		configureMessageBrokerOrchestratorClientMock();
+
 		final Path representationsFile = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)).resolve(ELECTION_EVENT_ID)
 				.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(VERIFICATION_CARD_SET_ID)
 				.resolve(Constants.CONFIG_FILE_NAME_ELECTION_OPTION_REPRESENTATIONS);
@@ -140,11 +155,21 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void computeInvalidSignature() throws ResourceNotFoundException, IOException {
+	void computeInvalidSignature() throws IOException {
 		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
+		configureMessageBrokerOrchestratorClientMock();
 
 		assertDoesNotThrow(() -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
 
 		verify(encryptedLongReturnCodeSharesServiceMock, times(0)).computeGenEncLongCodeShares(any());
+	}
+
+	private void configureMessageBrokerOrchestratorClientMock() throws IOException {
+		@SuppressWarnings("unchecked")
+		final Call<List<Integer>> responseBody = mock(Call.class);
+		when(responseBody.execute()).thenReturn(Response.success(List.of()));
+
+		when(messageBrokerOrchestratorClientMock.queuedComputeChunkIds(any(), any())).thenReturn(responseBody);
+
 	}
 }

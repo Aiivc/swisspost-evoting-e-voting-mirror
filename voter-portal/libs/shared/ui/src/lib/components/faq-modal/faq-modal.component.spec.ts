@@ -9,8 +9,7 @@ import { RandomKey } from '@swiss-post/shared/testing';
 import { ExtendedFactor, FAQSection, VoterPortalConfig } from '@swiss-post/types';
 import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
-import { ParagraphsDirective } from '../../directives/paragraphs.directive';
-import { ReplacePlaceholdersPipe } from '../../pipes/replace-placeholders.pipe';
+import { TranslationListDirective } from '../../directives/translation-list.directive';
 
 import { FAQModalComponent } from './faq-modal.component';
 
@@ -35,8 +34,7 @@ describe('FAQModalComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         FAQModalComponent,
-        MockDirective(ParagraphsDirective),
-        MockPipe(ReplacePlaceholdersPipe, value => value),
+        MockDirective(TranslationListDirective),
       ],
       imports: [
         TranslateTestingModule.withTranslations({}),

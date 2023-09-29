@@ -124,4 +124,11 @@ public class CommandService {
 
 		return commandRepository.findAllByContextIdAndContextAndNodeId(contextId, context, nodeId);
 	}
+
+	public List<String> findAllDistinctContextIdsByContextAndContextIdLike(final Context context, final String contextId) {
+		checkNotNull(context);
+		checkNotNull(contextId);
+
+		return commandRepository.findAllDistinctContextIdsByContextAndContextIdLike(context.toString(), contextId);
+	}
 }

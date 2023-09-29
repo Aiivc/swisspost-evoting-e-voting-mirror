@@ -19,9 +19,8 @@ import {
 import { ConditionallyDescribedByDirective } from './directives/conditionally-described-by.directive';
 import { MaskDirective } from './directives/mask.directive';
 import { MultilineInputDirective } from './directives/multiline-input.directive';
-import { ParagraphsDirective } from './directives/paragraphs.directive';
+import { TranslationListDirective } from './directives/translation-list.directive';
 import { MarkdownPipe } from './pipes/markdown/markdown.pipe';
-import { ReplacePlaceholdersPipe } from './pipes/replace-placeholders.pipe';
 
 @NgModule({
   imports: [
@@ -40,12 +39,11 @@ import { ReplacePlaceholdersPipe } from './pipes/replace-placeholders.pipe';
     ContestAccordionComponent,
     ClearableInputComponent,
     ConfirmationModalComponent,
-    ParagraphsDirective,
+    TranslationListDirective,
     AccordionAccessibilityDirective,
     ConditionallyDescribedByDirective,
     MaskDirective,
     MultilineInputDirective,
-    ReplacePlaceholdersPipe,
   ],
   exports: [
     FAQModalComponent,
@@ -54,12 +52,11 @@ import { ReplacePlaceholdersPipe } from './pipes/replace-placeholders.pipe';
     ContestAccordionComponent,
     ClearableInputComponent,
     ConfirmationModalComponent,
-    ParagraphsDirective,
+    TranslationListDirective,
     AccordionAccessibilityDirective,
     ConditionallyDescribedByDirective,
     MaskDirective,
     MultilineInputDirective,
-    ReplacePlaceholdersPipe,
   ],
 })
 export class SharedUiModule {

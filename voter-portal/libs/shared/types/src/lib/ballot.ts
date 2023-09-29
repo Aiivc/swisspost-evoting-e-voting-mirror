@@ -96,6 +96,9 @@ export interface Question {
   text?: string;
   title?: string;
   chosen?: string;
+  questionNumber?: string;
+  variantBallot?: boolean;
+  ballotIdentification?: string;
 }
 
 export interface QuestionDetail {

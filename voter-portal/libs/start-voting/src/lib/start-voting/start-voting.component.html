@@ -35,7 +35,7 @@
   >
     <swp-icon name="check-lg"></swp-icon>
     <div>
-      <ng-container *swpParagraphs="'startvoting.quittedsuccessfully'; paragraphKey as paragraph">
+      <ng-container *translationList="'startvoting.quittedsuccessfully'; key as paragraph">
         <p [innerHTML]="paragraph | translate"></p>
       </ng-container>
     </div>
@@ -103,7 +103,7 @@
             class="alert alert-warning mt-3"
             id="startVotingKey-required"
         >
-          {{ 'startvoting.key.required' | translate | replacePlaceholders }}
+          {{ 'startvoting.key.required' | translate }}
         </p>
 
         <swp-backenderror

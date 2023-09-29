@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.3.2.3</version>
+		<version>1.3.3.0-RC1</version>
 	</parent>
 
 	<artifactId>backend</artifactId>
@@ -22,9 +22,7 @@
 		<mapstruct.version>1.5.5.Final</mapstruct.version>
 		<orientdb.version>3.2.20</orientdb.version>
 		<spring-integration-core.version>5.5.18</spring-integration-core.version>
-		<spring-security.version>6.1.1</spring-security.version>
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
-		<system-lambda.version>1.2.1</system-lambda.version>
 		<zip4j.version>2.11.5</zip4j.version>
 	</properties>
 
@@ -56,17 +54,7 @@
 				<artifactId>jettison</artifactId>
 				<version>${jettison.version}</version>
 			</dependency>
-			<dependency>
-				<groupId>org.springframework.security</groupId>
-				<artifactId>spring-security-crypto</artifactId>
-				<version>${spring-security.version}</version>
-			</dependency>
 			<!-- Collection of functions for testing code which uses java.lang.System -->
-			<dependency>
-				<groupId>com.github.stefanbirkner</groupId>
-				<artifactId>system-lambda</artifactId>
-				<version>${system-lambda.version}</version>
-			</dependency>
 			<dependency>
 				<groupId>javax.xml.bind</groupId>
 				<artifactId>jaxb-api</artifactId>
@@ -245,10 +233,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-autoconfigure</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.security</groupId>
-			<artifactId>spring-security-crypto</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.httpcomponents</groupId>
@@ -433,11 +417,6 @@
 		<dependency>
 			<groupId>org.awaitility</groupId>
 			<artifactId>awaitility</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>com.github.stefanbirkner</groupId>
-			<artifactId>system-lambda</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

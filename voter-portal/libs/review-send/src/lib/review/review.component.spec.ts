@@ -15,7 +15,7 @@ import { MockContest, MockContestUserData, MockQuestions, RandomArray } from '@s
 import {
   BackendErrorComponent,
   ConfirmationService,
-  ParagraphsDirective,
+  TranslationListDirective,
   ProcessCancellationService,
 } from '@swiss-post/shared/ui';
 import { Ballot, Contest, ContestUserData } from '@swiss-post/types';
@@ -62,7 +62,7 @@ describe('ReviewComponent', () => {
         MockComponent(ReviewContestContainerComponent),
         MockComponent(IconComponent),
         MockComponent(BackendErrorComponent),
-        MockDirective(ParagraphsDirective)
+        MockDirective(TranslationListDirective)
       ],
       imports: [
         RouterTestingModule.withRoutes([

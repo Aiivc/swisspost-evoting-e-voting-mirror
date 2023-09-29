@@ -2,7 +2,6 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
 import { MockPipe } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 
@@ -18,7 +17,6 @@ describe('PageNotFoundComponent', () => {
       ],
       declarations: [
         PageNotFoundComponent,
-        MockPipe(ReplacePlaceholdersPipe, value => value),
       ],
     }).compileComponents();
   });

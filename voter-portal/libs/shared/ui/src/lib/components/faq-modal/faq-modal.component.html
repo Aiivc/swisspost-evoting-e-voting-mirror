@@ -17,13 +17,13 @@
       <ng-template ngbPanelContent>
         <div [ngSwitch]="configuration.identification" id="{{ FAQSection.HowToStart }}-content" class="faq-content">
           <p *ngSwitchCase="ExtendedFactor.YearOfBirth">
-            {{ 'faq.howtostart.content.yob' | translate | replacePlaceholders }}
+            {{ 'faq.howtostart.content.yob' | translate }}
           </p>
           <p *ngSwitchCase="ExtendedFactor.DateOfBirth">
-            {{ 'faq.howtostart.content.dob' | translate | replacePlaceholders }}
+            {{ 'faq.howtostart.content.dob' | translate }}
           </p>
           <p *ngSwitchDefault>
-            {{ 'faq.howtostart.content.svk' | translate | replacePlaceholders }}
+            {{ 'faq.howtostart.content.svk' | translate }}
           </p>
         </div>
       </ng-template>
@@ -31,17 +31,17 @@
 
     <ngb-panel
         [id]="FAQSection.WhatIsVotingCard"
-        [title]="'faq.whatisvotingcard.title' | translate | replacePlaceholders"
+        [title]="'faq.whatisvotingcard.title' | translate"
     >
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsVotingCard }}-content" class="faq-content">
-          <p>{{ 'faq.whatisvotingcard.p1' | translate | replacePlaceholders }}</p>
-          <p>{{ 'faq.whatisvotingcard.p2' | translate | replacePlaceholders }}</p>
+          <ng-container *translationList="'faq.whatisvotingcard'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
           <ul>
-            <li>{{ 'faq.whatisvotingcard.p2.item1' | translate }}</li>
-            <li>{{ 'faq.whatisvotingcard.p2.item2' | translate | replacePlaceholders }}</li>
-            <li>{{ 'faq.whatisvotingcard.p2.item3' | translate }}</li>
-            <li>{{ 'faq.whatisvotingcard.p2.item4' | translate | replacePlaceholders }}</li>
+            <ng-container *translationList="'faq.whatisvotingcard.listitem'; key as listItem">
+              <li [innerHTML]="listItem | translate | markdown"></li>
+            </ng-container>
           </ul>
         </div>
       </ng-template>
@@ -50,7 +50,7 @@
     <ngb-panel [id]="FAQSection.WhatIsStartVotingKey" [title]="'faq.whatisstartvotingkey.title' | translate">
       <ng-template ngbPanelContent>
         <div class="faq-content" id="{{ FAQSection.WhatIsStartVotingKey }}-content">
-          <p>{{ 'faq.whatisstartvotingkey.p1' | translate | replacePlaceholders }}</p>
+          <p [innerHTML]="'faq.whatisstartvotingkey' | translate | markdown"></p>
         </div>
       </ng-template>
     </ngb-panel>
@@ -58,9 +58,9 @@
     <ngb-panel [id]="FAQSection.HowToMakeAChoice" [title]="'faq.howtomakeachoice.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.HowToMakeAChoice }}-content" class="faq-content">
-          <p *swpParagraphs="'faq.howtomakeachoice'; paragraphKey as paragraph">
-            {{ paragraph | translate }}
-          </p>
+          <ng-container *translationList="'faq.howtomakeachoice'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
         </div>
       </ng-template>
     </ngb-panel>
@@ -68,9 +68,9 @@
     <ngb-panel [id]="FAQSection.CanIChangeSelection" [title]="'faq.canichangeselection.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.CanIChangeSelection }}-content" class="faq-content">
-          <p *swpParagraphs="'faq.canichangeselection'; paragraphKey as paragraph">
-            {{ paragraph | translate }}
-          </p>
+          <ng-container *translationList="'faq.canichangeselection'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
         </div>
       </ng-template>
     </ngb-panel>
@@ -78,9 +78,9 @@
     <ngb-panel [id]="FAQSection.WhatAreChoiceReturnCodes" [title]="'faq.whatarechoicecodes.title' | translate">
       <ng-template ngbPanelContent>
         <div class="faq-content" id="{{ FAQSection.WhatAreChoiceReturnCodes }}-content">
-          <p *swpParagraphs="'faq.whatarechoicecodes'; paragraphKey as paragraph">
-            {{ paragraph | translate | replacePlaceholders }}
-          </p>
+          <ng-container *translationList="'faq.whatarechoicecodes'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
         </div>
       </ng-template>
     </ngb-panel>
@@ -88,19 +88,20 @@
     <ngb-panel [id]="FAQSection.WhatIsConfirmationKey" [title]="'faq.whatisconfirmationkey.title' | translate">
       <ng-template ngbPanelContent>
         <div class="faq-content" id="{{ FAQSection.WhatIsConfirmationKey }}-content">
-          <p>{{ 'faq.whatisconfirmationkey.p1' | translate | replacePlaceholders }}</p>
-          <p>{{ 'faq.whatisconfirmationkey.p2' | translate }}</p>
+          <ng-container *translationList="'faq.whatisconfirmationkey'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
         </div>
       </ng-template>
     </ngb-panel>
 
     <ngb-panel
         [id]="FAQSection.WhatIsVoteCastReturnCode"
-        [title]="'faq.whatisvotecastreturncode.title' | translate | replacePlaceholders"
+        [title]="'faq.whatisvotecastreturncode.title' | translate"
     >
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsVoteCastReturnCode }}-content" class="faq-content">
-          <p>{{ 'faq.whatisvotecastreturncode.p1' | translate | replacePlaceholders }}</p>
+          <p [innerHTML]="'faq.whatisvotecastreturncode' | translate"></p>
         </div>
       </ng-template>
     </ngb-panel>
@@ -108,9 +109,9 @@
     <ngb-panel [id]="FAQSection.WhatIfCodesDoNotMatch" [title]="'faq.whatifcodesdonotmatch.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIfCodesDoNotMatch }}-content" class="faq-content">
-          <p *swpParagraphs="'faq.whatifcodesdonotmatch'; paragraphKey as paragraph">
-            {{ paragraph | translate | replacePlaceholders }}
-          </p>
+          <ng-container *translationList="'faq.whatifcodesdonotmatch'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
         </div>
       </ng-template>
     </ngb-panel>
@@ -121,9 +122,9 @@
     >
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsDifferenceSealAndCast }}-content" class="faq-content">
-          <p *swpParagraphs="'faq.whatisdifferencesealandcast'; paragraphKey as paragraph">
-            {{ paragraph | translate }}
-          </p>
+          <ng-container *translationList="'faq.whatisdifferencesealandcast'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
         </div>
       </ng-template>
     </ngb-panel>
@@ -131,9 +132,9 @@
     <ngb-panel [id]="FAQSection.CanILeaveAnytime" [title]="'faq.canileaveanytime.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.CanILeaveAnytime }}-content" class="faq-content">
-          <p *swpParagraphs="'faq.canileaveanytime'; paragraphKey as paragraph">
-            {{ paragraph | translate }}
-          </p>
+          <ng-container *translationList="'faq.canileaveanytime'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
         </div>
       </ng-template>
     </ngb-panel>
@@ -141,17 +142,15 @@
     <ngb-panel [id]="FAQSection.HowToUseWriteIns" [title]="'faq.howtousewritins.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.HowToUseWriteIns }}-content" class="faq-content">
-          <p>{{ 'faq.howtousewritins.p1' | translate }}</p>
-          <p>{{ 'faq.howtousewritins.p2' | translate }}</p>
-          <p>{{ 'faq.howtousewritins.p3' | translate }}</p>
-          <p>{{ 'faq.howtousewritins.p4' | translate }}</p>
+          <ng-container *translationList="'faq.howtousewritins'; key as paragraph">
+            <p [innerHTML]="paragraph | translate | markdown"></p>
+          </ng-container>
           <ul>
-            <li>{{ 'faq.howtousewritins.p4.item1' | translate }}</li>
-            <li>{{ 'faq.howtousewritins.p4.item2' | translate }}</li>
-            <li>{{ 'faq.howtousewritins.p4.item3' | translate }}</li>
-            <li>{{ 'faq.howtousewritins.p4.item4' | translate }}</li>
+            <ng-container *translationList="'faq.howtousewritins.listitem'; key as listItem">
+              <li [innerHTML]="listItem | translate | markdown"></li>
+            </ng-container>
             <li>
-              <span>{{ 'faq.howtousewritins.p4.item5' | translate }}</span>
+              <span>{{ 'faq.howtousewritins.listitem.specialchar' | translate }}</span>
               <ul class="list-unstyled row mx-0 mt-2 border-start border-top">
                 <li *ngFor="let charSet of allowedCharacters.split(' ')"
                     class="col-12 col-sm-4 col-md-2 px-0 py-3 border-end border-bottom d-flex flex-wrap">

@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -50,7 +49,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -93,7 +91,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 			final ElectionContextService electionContextService) throws SignatureException, IOException {
 
 		final String electionEventId = random.genRandomBase16String(32);
-		final GqGroup gqGroup = GroupTestData.getGqGroup();
+		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 
 		electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
 
@@ -104,8 +102,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
 			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-					new CombinedCorrectnessInformation(Collections.emptyList()));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
 

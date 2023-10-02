@@ -162,8 +162,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 			final String electionEventId = random.genRandomBase16String(l_ID);
 			final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, gqGroup);
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = mock(CombinedCorrectnessInformation.class);
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-					combinedCorrectnessInformation);
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
 					new byte[] {});
 			final PartiallyDecryptedPCCEntity partiallyDecryptedPCCEntity = new PartiallyDecryptedPCCEntity(verificationCardEntity, new byte[] {});

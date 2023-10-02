@@ -105,7 +105,8 @@ public class LCCShareService {
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
 		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSetEntity);
-		final int numberOfSelectableVotingOptions = verificationCardSetEntity.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
+		final List<String> ciSelections = ballotBox.getCiSelections();
+		final int numberOfSelectableVotingOptions = ciSelections.size();
 		final int numberOfAllowedWriteInsPlusOne = ballotBox.getNumberOfWriteInsPlusOne();
 
 		// Decrypt.
@@ -125,7 +126,7 @@ public class LCCShareService {
 		// Create LCC shares.
 		final PartialChoiceReturnCodeAllowList allowList = verificationCardSetService.getPartialChoiceReturnCodesAllowList(verificationCardSetId);
 		final CreateLCCShareContext createLCCShareContext = new CreateLCCShareContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId,
-				numberOfSelectableVotingOptions, allowList);
+				allowList, ciSelections);
 
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey();

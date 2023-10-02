@@ -4,7 +4,9 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDateTime;
 
@@ -40,12 +42,14 @@ class UsedVotingCardDTOTest {
 	void constructWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class, () -> new UsedVotingCardDTO(null, verificationCardSetId, verificationCardId, votingCardId,
 				votingCardState, votingCardStateDate));
-		assertThrows(NullPointerException.class, () -> new UsedVotingCardDTO(electionEventId, null, verificationCardId, votingCardId, votingCardState, votingCardStateDate));
+		assertThrows(NullPointerException.class,
+				() -> new UsedVotingCardDTO(electionEventId, null, verificationCardId, votingCardId, votingCardState, votingCardStateDate));
 		assertThrows(NullPointerException.class, () -> new UsedVotingCardDTO(electionEventId, verificationCardSetId, null, votingCardId,
 				votingCardState, votingCardStateDate));
 		assertThrows(NullPointerException.class, () -> new UsedVotingCardDTO(electionEventId, verificationCardSetId, verificationCardId, null,
 				votingCardState, votingCardStateDate));
-		assertThrows(NullPointerException.class, () -> new UsedVotingCardDTO(electionEventId, verificationCardSetId, verificationCardId, votingCardId, null, votingCardStateDate));
+		assertThrows(NullPointerException.class,
+				() -> new UsedVotingCardDTO(electionEventId, verificationCardSetId, verificationCardId, votingCardId, null, votingCardStateDate));
 		assertThrows(NullPointerException.class, () -> new UsedVotingCardDTO(electionEventId, verificationCardSetId, verificationCardId, votingCardId,
 				votingCardState, null));
 	}

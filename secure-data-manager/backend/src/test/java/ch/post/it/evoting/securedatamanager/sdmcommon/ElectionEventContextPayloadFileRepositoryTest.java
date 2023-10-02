@@ -32,16 +32,13 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -55,12 +52,12 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 class ElectionEventContextPayloadFileRepositoryTest {
 
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ID = "b643acd93ccc453db5b1ed3ed910f4b2";
+	private static final String EXISTING_ELECTION_EVENT_ID = "2A2A43FA609D165FE03A2BBB9B5ED49C";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ALIAS = "b643acd93ccc453db5b1ed3ed910f4b2_alias";
-	private static final String EXISTING_ELECTION_EVENT_DESCRIPTION = "b643acd93ccc453db5b1ed3ed910f4b2_description";
+	private static final String EXISTING_ELECTION_EVENT_ALIAS = "Post_E2E_DEV";
+	private static final String EXISTING_ELECTION_EVENT_DESCRIPTION = "Urnengang Template";
 	private static final Random RANDOM = RandomFactory.createRandom();
-
+	protected static GqGroup gqGroup;
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
 	private static ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository;
@@ -101,23 +98,23 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusDays(1);
 		final boolean testBallotBox = Math.random() < 0.5;
-		final int numberOfWriteInFields = 1;
 		final int numberOfVotingCards = 10;
 		final int gracePeriod = 900;
+		final int primesMappingTableSize = 2;
+		gqGroup = GroupTestData.getLargeGqGroup();
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				SerializationUtils.getGqGroup(), 1);
+				gqGroup, primesMappingTableSize);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
+				IntStream.range(0, primesMappingTableSize)
+						.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i), "semanticInformation" + i,
+								"correctnessInformation" + i))
+						.toList());
+		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				gqGroup, 1);
 
 		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime,
-				finishTime, testBallotBox, numberOfWriteInFields, numberOfVotingCards, gracePeriod, primesMappingTable);
-	}
-
-	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {
-		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = SerializationUtils.getPublicKey();
-		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = SerializationUtils.getPublicKey();
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(2);
-		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
+				finishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions);
 	}
 
 	@Nested

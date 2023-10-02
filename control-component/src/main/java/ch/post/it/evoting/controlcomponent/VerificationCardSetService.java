@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.PCCAllowListEntryService;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 
 @Service
 public class VerificationCardSetService {
@@ -68,12 +67,10 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	public VerificationCardSetEntity getOrCreateVerificationCardSet(final String electionEventId, final String verificationCardSetId,
-			final CombinedCorrectnessInformation combinedCorrectnessInformation) {
+	public VerificationCardSetEntity getOrCreateVerificationCardSet(final String electionEventId, final String verificationCardSetId) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkNotNull(combinedCorrectnessInformation);
 
 		if (exists(verificationCardSetId)) {
 			LOGGER.debug("Found existing verification card set. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
@@ -82,8 +79,7 @@ public class VerificationCardSetService {
 		} else {
 			// Create a new verification card set.
 			final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
-			final VerificationCardSetEntity newVerificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-					combinedCorrectnessInformation);
+			final VerificationCardSetEntity newVerificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			final VerificationCardSetEntity savedVerificationCardSetEntity = save(newVerificationCardSetEntity);
 			LOGGER.debug("New verification card set saved. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
@@ -145,16 +141,10 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	public int getMaxNumberOfWriteIns(final String electionEventId) {
+	public List<VerificationCardSetEntity> findAllByElectionEventId(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<VerificationCardSetEntity> verificationCardSets = verificationCardSetRepository.findAllByElectionEventId(electionEventId);
-
-		return verificationCardSets.stream()
-				.map(VerificationCardSetEntity::getCombinedCorrectnessInformation)
-				.map(CombinedCorrectnessInformation::getTotalNumberOfWriteInOptions)
-				.max(Integer::compareTo)
-				.orElse(0);
+		return verificationCardSetRepository.findAllByElectionEventId(electionEventId);
 	}
 
 }

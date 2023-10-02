@@ -126,7 +126,6 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 	private static final int numberOfVotingOptions = 10;
 	private static final int numberOfVoters = 5;
 	private static final int phi = 120;
-
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
@@ -336,6 +335,9 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 				.collect(GroupVector.toGroupVector());
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(gqGroup, primesMappingTableEntries);
 
+		final List<String> ciSelections = List.of(question1, question2, election1);
+
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of();
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, 1)
 				.mapToObj(i -> {
 					final String verificationCardSetId = random.genRandomBase16String(BASE16_ID_LENGTH);
@@ -345,8 +347,20 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 
-					return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-							ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, true, 0, numberOfVoters, 900, primesMappingTable);
+					return new VerificationCardSetContext.Builder()
+							.setVerificationCardSetId(verificationCardSetId)
+							.setVerificationCardSetAlias(verificationCardSetAlias)
+							.setVerificationCardSetDescription(verificationCardSetDescription)
+							.setBallotBoxId(ballotBoxId)
+							.setBallotBoxStartTime(ballotBoxStartTime)
+							.setBallotBoxFinishTime(ballotBoxFinishTime)
+							.setTestBallotBox(true)
+							.setNumberOfVotingCards(numberOfVoters)
+							.setGracePeriod(0)
+							.setPrimesMappingTable(primesMappingTable)
+							.setCiSelections(ciSelections)
+							.setListOfWriteInOptions(listOfWriteInOptions).build();
+
 				})
 				.toList();
 
@@ -373,8 +387,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		// Save verification card sets.
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
 			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-					new CombinedCorrectnessInformation(correctnessInformationList));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
 		electionContextService.save(electionEventContext);
@@ -423,7 +436,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final PrimesMappingTable primesMappingTable = voteData.primesMappingTable;
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = voteData.encodedVotingOptions;
 		final List<PrimeGqElement> selectedEncodedVotingOptionsList = new ArrayList<>();
-		for (int i : selections) {
+		for (final int i : selections) {
 			selectedEncodedVotingOptionsList.add(encodedVotingOptions.get(i));
 		}
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionsList);
@@ -507,7 +520,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final List<String> vc_ids = verificationData.stream().flatMap(veDa -> veDa.verificationCardIds.stream()).toList();
 		final GroupVector<GqElement, GqGroup> pCC_elements = verificationData.stream().flatMap(veDa -> veDa.partialChoiceReturnCodes.stream())
 				.collect(GroupVector.toGroupVector());
-		List<String> L_pCC = verificationData.stream().flatMap(v -> v.pccAllowList.stream()).toList();
+		final List<String> L_pCC = verificationData.stream().flatMap(v -> v.pccAllowList.stream()).toList();
 		final ArrayList<String> L_pCC_sorted = new ArrayList<>(L_pCC);
 		Collections.sort(L_pCC_sorted);
 		final GroupVector<ZqElement, ZqGroup> k = verificationData.stream().flatMap(veDa -> veDa.verificationCardSecretKeys.stream())
@@ -670,7 +683,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 								ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId, verificationCardSetId,
 										verificationCardId));
 						return partialDecryptPayload;
-					} catch (IOException | SignatureException e) {
+					} catch (final IOException | SignatureException e) {
 						throw new RuntimeException(e);
 					}
 				})
@@ -716,12 +729,14 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 				.collect(GroupVector.toGroupVector());
 	}
 
-	record VoteData(ContextIds contextIds, PrimesMappingTable primesMappingTable, GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
+	record VoteData(ContextIds contextIds, PrimesMappingTable primesMappingTable,
+					GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
 					List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs, VerificationData verificationData) {
 
 	}
 
-	record VerificationData(List<String> verificationCardIds, GroupVector<GqElement, GqGroup> partialChoiceReturnCodes, List<String> pccAllowList,
+	record VerificationData(List<String> verificationCardIds, GroupVector<GqElement, GqGroup> partialChoiceReturnCodes,
+							List<String> pccAllowList,
 							GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys) {
 
 	}

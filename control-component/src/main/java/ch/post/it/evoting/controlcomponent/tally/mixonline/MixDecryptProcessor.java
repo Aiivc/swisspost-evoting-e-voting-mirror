@@ -140,7 +140,7 @@ class MixDecryptProcessor {
 		try {
 			return objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload);
 		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format("Could not to serialize mix decrypt online response payload. [contextId: %s]", contextId),
+			throw new UncheckedIOException(String.format("Could not serialize mix decrypt online response payload. [contextId: %s]", contextId),
 					e);
 		}
 	}

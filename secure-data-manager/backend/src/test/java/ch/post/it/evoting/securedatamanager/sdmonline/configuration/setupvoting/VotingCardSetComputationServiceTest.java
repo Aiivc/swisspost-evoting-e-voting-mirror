@@ -135,8 +135,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 				.toList();
 
 		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID, partialChoiceReturnCodesAllowList, 1, gqGroup, setupComponentVerificationData,
-				combinedCorrectnessInformation);
+				VERIFICATION_CARD_SET_ID, partialChoiceReturnCodesAllowList, 1, gqGroup, setupComponentVerificationData);
 		payload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
 
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");

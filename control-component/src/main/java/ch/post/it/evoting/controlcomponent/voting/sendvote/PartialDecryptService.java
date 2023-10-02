@@ -113,10 +113,11 @@ public class PartialDecryptService {
 
 		LOGGER.debug("Starting partial decryption of partial Choice Return Codes. [contextIds: {}]", contextIds);
 
-		// Verify the encrypted vote's zero-knowledge proofs.
-		final int numberOfSelectableVotingOptions = verificationCardSetEntity.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
-		final int numberOfAllowedWriteInsPlusOne = ballotBox.getNumberOfWriteInsPlusOne();
 		final PrimesMappingTable primesMappingTable = ballotBoxService.getBallotBoxPrimesMappingTable(verificationCardSetEntity);
+		// Verify the encrypted vote's zero-knowledge proofs.
+		final int numberOfSelectableVotingOptions = ballotBox.getCiSelections().size();
+
+		final int numberOfAllowedWriteInsPlusOne = ballotBox.getNumberOfWriteInsPlusOne();
 		final VerifyBallotCCRContext verifyBallotCCRContext = new VerifyBallotCCRContext(encryptionGroup, nodeId, electionEventId,
 				verificationCardSetId, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, primesMappingTable);
 

@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.IOUtils;
@@ -38,11 +39,14 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.internal.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
@@ -68,6 +72,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 
 	private static final Random random = RandomFactory.createRandom();
 	private final int SIZE = 6;
+	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
@@ -172,7 +178,6 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 
 		@BeforeEach
 		void setup() throws SignatureException, IOException {
-			final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 
 			final List<String> verificationCardIds = Stream.generate(() -> random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
 					.limit(SIZE)
@@ -181,11 +186,16 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
 
-			final String actualVotingOption = "actualVotingOption";
-			final String semanticInformation = "semantics";
-			final String correctnessInformation = "correctnessInformation";
+			final int primesMappingTableSize = 2;
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+					gqGroup, primesMappingTableSize);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation)));
+					IntStream.range(0, primesMappingTableSize)
+							.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i),
+									"semanticInformation" + i,
+									"correctnessInformation" + i))
+							.toList());
+			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
@@ -237,9 +247,11 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final String verificationCardSetDescription = verificationCardSetId + "_description";
 			final LocalDateTime startTime = LocalDateTime.now();
 			final LocalDateTime finishTime = startTime.plusDays(5);
+			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+					gqGroup, 1);
 			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId,
-					verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime, finishTime, true, 0,
-					10, 900, primesMappingTable);
+					verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime, finishTime, true, 10, 900, primesMappingTable,
+					ciSelections, listOfWriteInOptions);
 			when(electionEventContextPayloadService.load(electionEventId).getElectionEventContext().verificationCardSetContexts()).thenReturn(
 					List.of(verificationCardSetContext));
 		}

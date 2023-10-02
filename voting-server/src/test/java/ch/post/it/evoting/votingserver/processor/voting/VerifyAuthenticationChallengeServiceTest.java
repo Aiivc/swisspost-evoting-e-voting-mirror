@@ -19,6 +19,7 @@ import java.math.BigInteger;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
@@ -39,10 +41,14 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
@@ -63,14 +69,12 @@ import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.Voter
 class VerifyAuthenticationChallengeServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-
 	private static Hash hash;
 	private static Argon2 argon2;
 	private static Base64 base64;
 	private static VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 	private static VerificationCardRepository verificationCardRepository;
 	private static VerificationCardStateRepository verificationCardStateRepository;
-
 	private String electionEventId;
 	private AuthenticationStep authenticationStep;
 	private AuthenticationChallenge authenticationChallenge;
@@ -94,7 +98,8 @@ class VerifyAuthenticationChallengeServiceTest {
 		hash = HashFactory.createHash();
 		argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 		base64 = BaseEncodingFactory.createBase64();
-		final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm = new VerifyAuthenticationChallengeAlgorithm(hash, argon2, base64, verificationCardService);
+		final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm = new VerifyAuthenticationChallengeAlgorithm(hash, argon2,
+				base64, verificationCardService);
 		verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(verificationCardService, voterAuthenticationDataService,
 				verifyAuthenticationChallengeAlgorithm);
 	}
@@ -160,12 +165,34 @@ class VerifyAuthenticationChallengeServiceTest {
 		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
 		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
+		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				encryptionGroup, 1);
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final byte[] listOfWriteInOptionsBytes;
+		try {
+			listOfWriteInOptionsBytes = objectMapper.writeValueAsBytes(listOfWriteInOptions);
+		} catch (final JsonProcessingException e) {
+			throw new RuntimeException(e);
+		}
+
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				encryptionGroup, 2);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+								"correctnessInformation"),
+						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+								"correctnessInformation2")
+				));
+
+		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-				ballotBoxId, 900, 10, 1, new byte[] { 5, 17, 31, 43 }, ballotBoxStartTime, ballotBoxFinishTime, true);
+				ballotBoxId, 900, primesMappingTable, ciSelections, listOfWriteInOptionsBytes, ballotBoxStartTime,
+				ballotBoxFinishTime, true);
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
 				baseAuthenticationChallenge);
@@ -174,7 +201,8 @@ class VerifyAuthenticationChallengeServiceTest {
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
 	}
 
-	private AuthenticationChallenge getAuthenticationChallenge(final String electionEventId, final AuthenticationStep authenticationStep, final String baseAuthenticationChallenge) {
+	private AuthenticationChallenge getAuthenticationChallenge(final String electionEventId, final AuthenticationStep authenticationStep,
+			final String baseAuthenticationChallenge) {
 		final String derivedVoterIdentifier = RANDOM.genRandomBase16String(ID_LENGTH);
 		final BigInteger authenticationNonce = RANDOM.genRandomInteger(TWO_POW_256);
 		final byte[] salt = cutToBitLength(

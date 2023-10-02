@@ -65,10 +65,17 @@ public class ElectionContextService {
 		return getElectionContextEntity(electionEventId).getFinishTime();
 	}
 
+	@Transactional
 	public int getMaxNumberOfWriteIns(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return verificationCardSetService.getMaxNumberOfWriteIns(electionEventId);
+		return verificationCardSetService.findAllByElectionEventId(electionEventId).stream()
+				.parallel()
+				.map(ballotBoxService::getBallotBox)
+				.map(BallotBoxEntity::getNumberOfWriteInsPlusOne)
+				.map(numberOfWriteInsPlusOne -> numberOfWriteInsPlusOne - 1)
+				.max(Integer::compareTo)
+				.orElse(0);
 	}
 
 	private ElectionContextEntity getElectionContextEntity(final String electionEventId) {

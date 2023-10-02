@@ -51,7 +51,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -69,11 +68,9 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 	private static final int NUMBER_OF_VERIFICATION_CARD_SETS = 5;
 	private static final int NUMBER_OF_VERIFICATION_CARDS = 2000;
 	private static final int NUMBER_OF_CONFIRMED_VOTES = 2000; // Be sure to have NUMBER_OF_CONFIRMED_VOTES <= NUMBER_OF_VERIFICATION_CARDS
-
 	protected static GqGroup gqGroup;
 	protected static String ballotBoxIdToMix;
 	protected static ElectionEventContext electionEventContext;
-
 	private static ElGamalGenerator elGamalGenerator;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
 	private static List<ElGamalMultiRecipientKeyPair> ccmjElectionKeyPairs;
@@ -109,8 +106,7 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
 			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-					new CombinedCorrectnessInformation(Collections.emptyList()));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
 		LOGGER.info("Verification card sets saved.");
@@ -185,10 +181,15 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 	}
 
 	private static ElectionEventContext genElectionEventContext() {
+		final int size = 2;
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				gqGroup, 1);
+				gqGroup, size);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
+				IntStream.range(0, size)
+						.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i), "semantic" + i,
+								"correctnessInformation" + i))
+						.toList());
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(smallPrimeGroupMembers.get(0));
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, NUMBER_OF_VERIFICATION_CARD_SETS)
 				.mapToObj(i -> {
@@ -199,8 +200,21 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 
-					return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-							ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, true, 0, NUMBER_OF_VERIFICATION_CARDS, 900, primesMappingTable);
+					final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+					return new VerificationCardSetContext.Builder()
+							.setVerificationCardSetId(verificationCardSetId)
+							.setVerificationCardSetAlias(verificationCardSetAlias)
+							.setVerificationCardSetDescription(verificationCardSetDescription)
+							.setBallotBoxId(ballotBoxId)
+							.setBallotBoxStartTime(ballotBoxStartTime)
+							.setBallotBoxFinishTime(ballotBoxFinishTime)
+							.setTestBallotBox(true)
+							.setNumberOfVotingCards(NUMBER_OF_VERIFICATION_CARDS)
+							.setGracePeriod(900)
+							.setPrimesMappingTable(primesMappingTable)
+							.setCiSelections(ciSelections)
+							.setListOfWriteInOptions(listOfWriteInOptions).build();
 				})
 				.toList();
 
@@ -277,16 +291,16 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 				exponentiationProof, plaintextEqualityProof);
 	}
 
+	protected static ElGamalMultiRecipientKeyPair getCcmjKeyPair(final int nodeId) {
+		return ccmjElectionKeyPairs.get(nodeId - 1);
+	}
+
 	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId, final Message responseMessage) {
 		responseMessages.put(nodeId, new MixDecryptResponse(electionEventId, ballotBoxId, responseMessage));
 	}
 
 	protected MixDecryptResponse getResponseMessage(final int nodeId) {
 		return responseMessages.get(nodeId);
-	}
-
-	protected static ElGamalMultiRecipientKeyPair getCcmjKeyPair(final int nodeId) {
-		return ccmjElectionKeyPairs.get(nodeId - 1);
 	}
 
 	protected static class MixDecryptResponse {

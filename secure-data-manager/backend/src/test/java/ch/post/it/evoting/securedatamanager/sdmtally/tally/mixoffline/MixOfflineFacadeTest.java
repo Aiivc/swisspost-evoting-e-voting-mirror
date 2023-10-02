@@ -17,6 +17,7 @@ import java.net.URL;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -333,12 +334,32 @@ class MixOfflineFacadeTest {
 			final LocalDateTime startTime = LocalDateTime.now();
 			final LocalDateTime finishTime = startTime.plusDays(5);
 			final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+			final int primesMappingTableSize = 2;
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					encryptionGroup, 1);
+					encryptionGroup, primesMappingTableSize);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
-			return new VerificationCardSetContext(ANY_ID, verificationCardSetAlias, verificationCardSetDescription, uuid, startTime, finishTime,
-					false, 0, 1, 0, primesMappingTable);
+					IntStream.range(0, primesMappingTableSize)
+							.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i),
+									"semanticInformation" + i,
+									"correctnessInformation" + i))
+							.toList());
+			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+					encryptionGroup, 1);
+
+			return new VerificationCardSetContext.Builder()
+					.setVerificationCardSetId(ANY_ID)
+					.setVerificationCardSetAlias(verificationCardSetAlias)
+					.setVerificationCardSetDescription(verificationCardSetDescription)
+					.setBallotBoxId(uuid)
+					.setBallotBoxStartTime(startTime)
+					.setBallotBoxFinishTime(finishTime)
+					.setTestBallotBox(false)
+					.setNumberOfVotingCards(1)
+					.setGracePeriod(1)
+					.setPrimesMappingTable(primesMappingTable)
+					.setCiSelections(ciSelections)
+					.setListOfWriteInOptions(listOfWriteInOptions).build();
 		}
 	}
 

@@ -35,15 +35,25 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.PCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
+import ch.post.it.evoting.controlcomponent.VerificationCard;
+import ch.post.it.evoting.controlcomponent.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -54,22 +64,22 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 
+	private static final Random RANDOM = RandomFactory.createRandom();
 	private static byte[] requestPayloadBytes;
-
 	private static SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
-
+	private static ElectionEventEntity electionEventEntity;
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
-
 	@Autowired
 	private PCCAllowListEntryService PCCAllowListEntryService;
-
+	@Autowired
+	private VerificationCardSetService verificationCardSetService;
+	@Autowired
+	private VerificationCardService verificationCardService;
 	@SpyBean
 	private GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
-
 	@MockBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
-
 	@Autowired
 	private ObjectMapper objectMapper;
 
@@ -97,7 +107,7 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 		// Save election event.
 		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
 
-		electionEventService.save(electionEventId, encryptionGroup);
+		electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
@@ -105,7 +115,6 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 		final ZqElement ccrKey = zqGroupGenerator.genRandomZqElementMember();
 		final ElGamalMultiRecipientKeyPair elGamalMultiRecipientKeyPair = elGamalGenerator.genRandomKeyPair(10);
 		ccrjReturnCodesKeysService.save(new CcrjReturnCodesKeys(electionEventId, ccrKey, elGamalMultiRecipientKeyPair));
-
 	}
 
 	@AfterAll
@@ -121,6 +130,9 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 	void happyPathGenEncLongCodeShareProcessing() throws SignatureException, IOException {
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(ELECTION_EVENT_ID.getBytes(StandardCharsets.UTF_8));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
+
+		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+		saveVerificationCardSet(setupComponentVerificationDataPayload, electionEventEntity, verificationCardSetService, verificationCardService);
 
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
@@ -143,7 +155,7 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
 
 		assertEquals(setupComponentVerificationDataPayload.getElectionEventId(), controlComponentCodeSharesPayload.getElectionEventId());
-		assertEquals(setupComponentVerificationDataPayload.getVerificationCardSetId(), controlComponentCodeSharesPayload.getVerificationCardSetId());
+		assertEquals(verificationCardSetId, controlComponentCodeSharesPayload.getVerificationCardSetId());
 		assertEquals(setupComponentVerificationDataPayload.getChunkId(), controlComponentCodeSharesPayload.getChunkId());
 	}
 
@@ -161,9 +173,14 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 
 		final SetupComponentVerificationDataPayload payload0 = objectMapper.readValue(payloadsResource0.getFile(),
 				SetupComponentVerificationDataPayload.class);
+
 		final byte[] requestPayloadBytes0 = objectMapper.writeValueAsBytes(payload0);
-		final byte[] requestPayloadBytes1 = objectMapper.writeValueAsBytes(objectMapper.readValue(payloadsResource1.getFile(),
-				SetupComponentVerificationDataPayload.class));
+		final SetupComponentVerificationDataPayload payload1 = objectMapper.readValue(payloadsResource1.getFile(),
+
+				SetupComponentVerificationDataPayload.class);
+		final byte[] requestPayloadBytes1 = objectMapper.writeValueAsBytes(payload1);
+
+		saveVerificationCardSet(payload0, electionEventEntity, verificationCardSetService, verificationCardService);
 
 		final MessageProperties messageProperties0 = new MessageProperties();
 		final String correlationId0 = UUID.randomUUID().toString();
@@ -193,6 +210,21 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 				.map(PCCAllowListEntryEntity::getChunkId)
 				.distinct().toList();
 		assertEquals(2, chunkIds.size());
+	}
+
+	private static void saveVerificationCardSet(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload,
+			final ElectionEventEntity electionEventEntity, final VerificationCardSetService verificationCardSetService,
+			final VerificationCardService verificationCardService) {
+		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+				electionEventEntity);
+		verificationCardSetService.save(verificationCardSetEntity);
+		for (int i = 0; i < 10; i++) {
+			final VerificationCard verificationCard = new VerificationCard(RANDOM.genRandomBase16String(32), verificationCardSetId,
+					new ElGamalMultiRecipientPublicKey(GroupVector.of(GroupTestData.getGqGroup().getGenerator())));
+			verificationCardService.save(verificationCard);
+		}
+
 	}
 
 }

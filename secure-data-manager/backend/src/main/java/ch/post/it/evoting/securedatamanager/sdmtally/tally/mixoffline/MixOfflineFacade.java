@@ -129,7 +129,7 @@ public class MixOfflineFacade {
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 		final int numberOfSelectableVotingOptions = combinedCorrectnessInformation.getTotalNumberOfSelections();
 
-		final int numberOfAllowedWriteInsPlusOne = verificationCardSetContext.numberOfWriteInFields() + 1;
+		final int numberOfAllowedWriteInsPlusOne = verificationCardSetContext.getNumberOfWriteIns() + 1;
 
 		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,

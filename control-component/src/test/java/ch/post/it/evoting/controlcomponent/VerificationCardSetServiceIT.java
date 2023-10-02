@@ -59,11 +59,10 @@ class VerificationCardSetServiceIT {
 		// Create and save verification card sets
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 				Collections.singletonList(new CorrectnessInformation("correctnessId", 1, 1, Collections.emptyList())));
-		final VerificationCardSetEntity verificationCardSet1 = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity,
-				combinedCorrectnessInformation);
+		final VerificationCardSetEntity verificationCardSet1 = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity);
 
 		final VerificationCardSetEntity verificationCardSet2 = new VerificationCardSetEntity(ALREADY_SET_VERIFICATION_CARD_SET_ID,
-				savedElectionEventEntity, combinedCorrectnessInformation);
+				savedElectionEventEntity);
 
 		verificationCardSetRepository.saveAll(Arrays.asList(verificationCardSet1, verificationCardSet2));
 	}

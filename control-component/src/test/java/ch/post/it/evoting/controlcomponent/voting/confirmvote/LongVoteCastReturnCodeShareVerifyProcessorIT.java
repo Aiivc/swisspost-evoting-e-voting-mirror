@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -64,7 +63,6 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePay
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -118,8 +116,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
 			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-					new CombinedCorrectnessInformation(Collections.emptyList()));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
 
@@ -197,6 +194,21 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		testDatabaseCleanUpService.cleanUp();
 	}
 
+	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
+			final int nodeId, final String hashLongVoteCastCodeShare) throws IOException, SignatureException {
+
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
+				new ControlComponenthlVCCPayload(gqGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
+
+		final TestSigner controlComponentByNodeIdSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
+				Alias.getControlComponentByNodeId(nodeId));
+		controlComponentByNodeIdSigner.sign(controlComponenthlVCCPayload,
+				ChannelSecurityContextData.controlComponenthlVCC(nodeId, contextIds.electionEventId(), contextIds.verificationCardSetId(),
+						contextIds.verificationCardId()));
+
+		return controlComponenthlVCCPayload;
+	}
+
 	@Test
 	void happyPath() throws IOException {
 		final MessageProperties messageProperties = new MessageProperties();
@@ -225,21 +237,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		assertEquals(contextIds.electionEventId(), longVoteCastReturnCodesShare.electionEventId());
 		assertEquals(contextIds.verificationCardSetId(), longVoteCastReturnCodesShare.verificationCardSetId());
 		assertEquals(contextIds.verificationCardId(), longVoteCastReturnCodesShare.verificationCardId());
-	}
-
-	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
-			final int nodeId, final String hashLongVoteCastCodeShare) throws IOException, SignatureException {
-
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
-				new ControlComponenthlVCCPayload(gqGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
-
-		final TestSigner controlComponentByNodeIdSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
-				Alias.getControlComponentByNodeId(nodeId));
-		controlComponentByNodeIdSigner.sign(controlComponenthlVCCPayload,
-				ChannelSecurityContextData.controlComponenthlVCC(nodeId, contextIds.electionEventId(), contextIds.verificationCardSetId(),
-						contextIds.verificationCardId()));
-
-		return controlComponenthlVCCPayload;
 	}
 }
 

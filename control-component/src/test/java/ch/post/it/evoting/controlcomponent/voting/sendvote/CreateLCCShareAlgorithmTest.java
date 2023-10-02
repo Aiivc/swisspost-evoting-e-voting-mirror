@@ -10,12 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.math.BigInteger;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,9 +23,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
+import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -38,6 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -49,8 +46,8 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 
 /**
  * Tests of CreateLCCShareAlgorithm.
@@ -61,19 +58,21 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
 	private static final int l_ID = 32;
-	private static final List<BigInteger> LIST_OF_WRITE_IN_OPTIONS = Collections.emptyList();
-	private static final String CORRECTNESS_ID = "1";
 	private static final Hash hash = spy(HashFactory.createHash());
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
-	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
+	private static final int DESIRED_NUMBER_OF_PRIMES = 9;
 	private static CreateLCCShareAlgorithm createLCCShareAlgorithm;
+	final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
+
+	final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(largeGqGroup,
+			DESIRED_NUMBER_OF_PRIMES);
 
 	@BeforeAll
 	static void setUpAll() {
-		createLCCShareAlgorithm = new CreateLCCShareAlgorithm(keyDerivation, hash, zeroKnowledgeProof, base64, verificationCardSetServiceMock,
+		createLCCShareAlgorithm = new CreateLCCShareAlgorithm(keyDerivation, hash, zeroKnowledgeProof, base64,
 				verificationCardStateServiceMock);
 	}
 
@@ -106,6 +105,32 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 			final ZqElement ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+					gqGroup, 6);
+
+			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+									"correctnessInformation"),
+
+							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+									"correctnessInformation2"),
+
+							new PrimesMappingTableEntry("actualVotingOption3", smallPrimeGroupMembers.get(2), "semantic3",
+									"correctnessInformation3"),
+
+							new PrimesMappingTableEntry("actualVotingOption4", smallPrimeGroupMembers.get(3), "semantic4",
+									"correctnessInformation4"),
+
+							new PrimesMappingTableEntry("actualVotingOption5", smallPrimeGroupMembers.get(4), "semantic5",
+									"correctnessInformation5"),
+
+							new PrimesMappingTableEntry("actualVotingOption6", smallPrimeGroupMembers.get(5), "semantic6",
+									"correctnessInformation6")
+					));
+
+			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0), primesMappingTable.getCiVotingOptions().get(0),
+					primesMappingTable.getCiVotingOptions().get(0), primesMappingTable.getCiVotingOptions().get(0),
+					primesMappingTable.getCiVotingOptions().get(0));
 			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
 			final List<String> allowList = partialChoiceReturnCodes.stream()
 					.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
@@ -122,26 +147,29 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			}
 			while (!otherAllDistinct);
 
-			context = new CreateLCCShareContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, PSI, allowList::contains);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity.Builder()
+					.setBallotBoxId("07235ED7B74AD7CD0B4B2D4DBF76EBD1")
+					.setVerificationCardSetEntity(new VerificationCardSetEntity())
+					.setTestBallotBox(true)
+					.setNumberOfWriteInsPlusOne(1)
+					.setNumberOfVotingCards(1)
+					.setGracePeriod(900)
+					.setPrimesMappingTable(primesMappingTable)
+					.setCiSelections(ciSelections)
+					.setListOfWriteInOptions(new byte[] { 5, 17, 31, 43 }).build();
+
+			context = new CreateLCCShareContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, allowList::contains,
+					ballotBoxEntity.getCiSelections());
 			input = new CreateLCCShareInput(otherPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId);
 
 			final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 					zqGroupGenerator.genRandomZqElementMember());
 			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
-
-			reset(verificationCardSetServiceMock);
 		}
 
 		@Test
 		@DisplayName("valid parameters does not throw")
 		void validParameters() {
-			final String verificationCardSetId = context.verificationCardSetId();
-			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-					new ElectionEventEntity(), combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
 
@@ -189,13 +217,6 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("not yet partially decrypted codes throws IllegalArgumentException")
 		void didNotYetPartiallyDecrypt() {
-			final String verificationCardSetId = context.verificationCardSetId();
-			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-					new ElectionEventEntity(), combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(false);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
 
@@ -209,13 +230,6 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("long choice return codes share already generated throws IllegalArgumentException")
 		void alreadyGeneratedLongChoiceReturnCodesShare() {
-			final String verificationCardSetId = context.verificationCardSetId();
-			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-					new ElectionEventEntity(), combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(false);
 
@@ -229,18 +243,45 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("partial choice return code not in allow list throws IllegalArgumentException")
 		void pccNotInAllowList() {
-			final String verificationCardSetId = context.verificationCardSetId();
-			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-					new ElectionEventEntity(), combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
 
+			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+									"correctnessInformation"),
+
+							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+									"correctnessInformation2"),
+
+							new PrimesMappingTableEntry("actualVotingOption3", smallPrimeGroupMembers.get(2), "semantic3",
+									"correctnessInformation3"),
+
+							new PrimesMappingTableEntry("actualVotingOption4", smallPrimeGroupMembers.get(3), "semantic4",
+									"correctnessInformation4"),
+
+							new PrimesMappingTableEntry("actualVotingOption5", smallPrimeGroupMembers.get(4), "semantic5",
+									"correctnessInformation5"),
+
+							new PrimesMappingTableEntry("actualVotingOption6", smallPrimeGroupMembers.get(5), "semantic6",
+									"correctnessInformation6")
+					));
+
+			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0), primesMappingTable.getCiVotingOptions().get(0),
+					primesMappingTable.getCiVotingOptions().get(0), primesMappingTable.getCiVotingOptions().get(0),
+					primesMappingTable.getCiVotingOptions().get(0));
+
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity.Builder()
+					.setBallotBoxId("07235ED7B74AD7CD0B4B2D4DBF76EBD1")
+					.setVerificationCardSetEntity(new VerificationCardSetEntity())
+					.setTestBallotBox(true).setNumberOfWriteInsPlusOne(1)
+					.setNumberOfVotingCards(1)
+					.setGracePeriod(900)
+					.setPrimesMappingTable(primesMappingTable)
+					.setCiSelections(ciSelections)
+					.setListOfWriteInOptions(new byte[] { 5, 17, 31, 43 }).build();
+
 			final CreateLCCShareContext otherContext = new CreateLCCShareContext(context.encryptionGroup(), context.nodeId(),
-					context.electionEventId(), context.verificationCardSetId(), context.numberOfSelectableVotingOptions(), partialChoiceCode -> false);
+					context.electionEventId(), context.verificationCardSetId(), partialChoiceCode -> false, ballotBoxEntity.getCiSelections());
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> createLCCShareAlgorithm.createLCCShare(otherContext, input));
 			assertEquals("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.", exception.getMessage());

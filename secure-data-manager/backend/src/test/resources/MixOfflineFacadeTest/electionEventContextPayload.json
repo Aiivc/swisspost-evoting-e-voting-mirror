@@ -17,7 +17,6 @@
 		"ballotBoxStartTime": "2022-12-14T07:00:00",
 		"ballotBoxFinishTime": "2023-12-14T23:00:00",
 		"testBallotBox": true,
-		"numberOfWriteInFields": 0,
 		"numberOfVotingCards": 1,
 		"gracePeriod": 900,
 		"primesMappingTable": {
@@ -406,7 +405,11 @@
 			  "correctnessInformation": "8714DC0E11A1B654E203A49DEE5F75BD"
 			}
 		  ]
-		}
+		},
+		"ciSelections": [
+		  "8714DC0E11A1B654E203A49DEE5F75BD"
+		],
+		"listOfWriteInOptions": []
 	  },
 	  {
 		"verificationCardSetId": "0E56856C55E880CE4317E2D307B75D9A",
@@ -416,7 +419,6 @@
 		"ballotBoxStartTime": "2022-12-14T07:00:00",
 		"ballotBoxFinishTime": "2023-12-14T23:00:00",
 		"testBallotBox": true,
-		"numberOfWriteInFields": 1,
 		"numberOfVotingCards": 5,
 		"gracePeriod": 900,
 		"primesMappingTable": {
@@ -829,7 +831,13 @@
 			  "correctnessInformation": "588A8E9AA75628FD6542517021C0956E"
 			}
 		  ]
-		}
+		},
+		"ciSelections": [
+		  "588A8E9AA75628FD6542517021C0956E"
+		],
+		"listOfWriteInOptions": [
+		  499
+		]
 	  },
 	  {
 		"verificationCardSetId": "846A63457CE63C1EC164E4C0F73334B6",
@@ -839,7 +847,6 @@
 		"ballotBoxStartTime": "2022-12-14T07:00:00",
 		"ballotBoxFinishTime": "2023-12-14T23:00:00",
 		"testBallotBox": true,
-		"numberOfWriteInFields": 1,
 		"numberOfVotingCards": 5,
 		"gracePeriod": 900,
 		"primesMappingTable": {
@@ -874,7 +881,13 @@
 			  "correctnessInformation": "588A8E9AA75628FD6542517021C0956E"
 			}
 		  ]
-		}
+		},
+		"ciSelections": [
+		  "588A8E9AA75628FD6542517021C0956E"
+		],
+		"listOfWriteInOptions": [
+		  499
+		]
 	  },
 	  {
 		"verificationCardSetId": "4A0F5CF11738A50947067967F847B8DC",
@@ -884,7 +897,6 @@
 		"ballotBoxStartTime": "2022-12-14T07:00:00",
 		"ballotBoxFinishTime": "2023-12-14T23:00:00",
 		"testBallotBox": true,
-		"numberOfWriteInFields": 0,
 		"numberOfVotingCards": 32,
 		"gracePeriod": 900,
 		"primesMappingTable": {
@@ -1273,7 +1285,11 @@
 			  "correctnessInformation": "8714DC0E11A1B654E203A49DEE5F75BD"
 			}
 		  ]
-		}
+		},
+		"ciSelections": [
+		  "8714DC0E11A1B654E203A49DEE5F75BD"
+		],
+		"listOfWriteInOptions": []
 	  }
 	],
 	"startTime": "2022-12-14T07:00:00",

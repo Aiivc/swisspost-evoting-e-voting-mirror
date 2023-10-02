@@ -7,7 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 
@@ -19,6 +18,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
@@ -38,25 +39,37 @@ public class BallotBoxService {
 
 	@Transactional
 	public BallotBoxEntity save(final String ballotBoxId, final String verificationCardSetId, final boolean testBallotBox,
-			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod, final PrimesMappingTable primesMappingTable) {
+			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod, final PrimesMappingTable primesMappingTable,
+			final List<String> ciSelections, final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions) {
 		validateUUID(ballotBoxId);
 		validateUUID(verificationCardSetId);
 		checkArgument(numberOfWriteInsPlusOne > 0);
 		checkArgument(numberOfVotingCards > 0);
 		checkArgument(gracePeriod > 0);
 		checkNotNull(primesMappingTable);
+		checkNotNull(ciSelections);
+		checkNotNull(listOfWriteInOptions);
+		checkArgument(!ciSelections.isEmpty(), "The ci selections must not be empty.");
+		final List<String> ciVotingOptions = primesMappingTable.getCiVotingOptions();
+		checkArgument(ciSelections.size() < ciVotingOptions.size(),
+				"The size of ci selections must be strictly smaller than the size of the primes mapping table. [ciSelections: %s, primesMappingTable: %s]",
+				ciSelections.size(), ciVotingOptions.size());
+		checkArgument(ciSelections.stream().parallel().allMatch(ciVotingOptions::contains),
+				"Each ci selection must be part of the primes mapping table.");
 
-		final byte[] primesMappingTableBytes;
-		try {
-			primesMappingTableBytes = objectMapper.writeValueAsBytes(primesMappingTable);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to serialize primes mapping table. [verificationCardSetId: %s]", verificationCardSetId), e);
-		}
+		final byte[] listOfWriteInOptionsBytes = serialize(verificationCardSetId, listOfWriteInOptions, "list of write in options");
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, testBallotBox, numberOfWriteInsPlusOne,
-				numberOfVotingCards, gracePeriod, primesMappingTableBytes);
+		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity.Builder()
+				.setBallotBoxId(ballotBoxId)
+				.setVerificationCardSetEntity(verificationCardSetEntity)
+				.setTestBallotBox(testBallotBox)
+				.setNumberOfWriteInsPlusOne(numberOfWriteInsPlusOne)
+				.setNumberOfVotingCards(numberOfVotingCards)
+				.setGracePeriod(gracePeriod)
+				.setPrimesMappingTable(primesMappingTable)
+				.setCiSelections(List.copyOf(ciSelections))
+				.setListOfWriteInOptions(listOfWriteInOptionsBytes).build();
 
 		return ballotBoxRepository.save(ballotBoxEntity);
 	}
@@ -71,17 +84,20 @@ public class BallotBoxService {
 					final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(
 							verificationCardSetId);
 
-					final byte[] primesMappingTableBytes;
-					try {
-						primesMappingTableBytes = objectMapper.writeValueAsBytes(verificationCardSetContext.primesMappingTable());
-					} catch (final JsonProcessingException e) {
-						throw new UncheckedIOException(
-								String.format("Failed to serialize primes mapping table. [verificationCardSetId: %s]", verificationCardSetId), e);
-					}
+					final byte[] listOfWriteInOptionsBytes = serialize(verificationCardSetId, verificationCardSetContext.listOfWriteInOptions(),
+							"list of write in options");
 
-					return new BallotBoxEntity(verificationCardSetContext.ballotBoxId(), verificationCardSetEntity,
-							verificationCardSetContext.testBallotBox(), verificationCardSetContext.numberOfWriteInFields() + 1,
-							verificationCardSetContext.numberOfVotingCards(), verificationCardSetContext.gracePeriod(), primesMappingTableBytes);
+					return new BallotBoxEntity.Builder()
+							.setBallotBoxId(verificationCardSetContext.ballotBoxId())
+							.setVerificationCardSetEntity(verificationCardSetEntity)
+							.setTestBallotBox(verificationCardSetContext.testBallotBox())
+							.setNumberOfWriteInsPlusOne(verificationCardSetContext.getNumberOfWriteIns() + 1)
+							.setNumberOfVotingCards(verificationCardSetContext.numberOfVotingCards())
+							.setGracePeriod(verificationCardSetContext.gracePeriod())
+							.setPrimesMappingTable(verificationCardSetContext.primesMappingTable())
+							.setCiSelections(verificationCardSetContext.ciSelections())
+							.setListOfWriteInOptions(listOfWriteInOptionsBytes)
+							.build();
 				}).toList();
 
 		return Lists.newArrayList(ballotBoxRepository.saveAll(ballotBoxEntities));
@@ -138,18 +154,16 @@ public class BallotBoxService {
 	@Transactional
 	public PrimesMappingTable getBallotBoxPrimesMappingTable(final VerificationCardSetEntity verificationCardSetEntity) {
 		checkNotNull(verificationCardSetEntity);
-
 		final BallotBoxEntity ballotBoxEntity = getBallotBox(verificationCardSetEntity);
-		final GqGroup encryptionGroup = verificationCardSetEntity.getElectionEventEntity().getEncryptionGroup();
-		final String ballotBoxId = ballotBoxEntity.getBallotBoxId();
+		return ballotBoxEntity.getPrimesMappingTable();
+	}
 
-		final byte[] primesMappingTableBytes = ballotBoxEntity.getPrimesMappingTable();
+	private <T> byte[] serialize(final String verificationCardSetId, final T object, final String objectDescription) {
 		try {
-			return objectMapper.reader()
-					.withAttribute("group", encryptionGroup)
-					.readValue(primesMappingTableBytes, PrimesMappingTable.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize primes mapping table. [ballotBoxId: %s]", ballotBoxId), e);
+			return objectMapper.writeValueAsBytes(object);
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to serialize %s. [verificationCardSetId: %s]", objectDescription, verificationCardSetId), e);
 		}
 	}
 

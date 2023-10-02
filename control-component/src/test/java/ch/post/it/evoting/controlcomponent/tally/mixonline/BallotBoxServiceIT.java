@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -38,8 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -52,8 +49,9 @@ class BallotBoxServiceIT {
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final String BAD_ID = "Bad Id";
-
 	private static PrimesMappingTable primesMappingTable;
+	private static List<String> ciSelections;
+	private static GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
 
 	@Autowired
 	private BallotBoxService ballotBoxService;
@@ -76,11 +74,34 @@ class BallotBoxServiceIT {
 
 	@BeforeAll
 	static void setupAll() {
-		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
+		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				encryptionGroup, 1);
+				encryptionGroup, 5);
+
 		primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+								"correctnessInformation"),
+						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+								"correctnessInformation2"),
+						new PrimesMappingTableEntry("actualVotingOption3", smallPrimeGroupMembers.get(2), "semantic3",
+								"correctnessInformation3"),
+						new PrimesMappingTableEntry("actualVotingOption4", smallPrimeGroupMembers.get(3), "semantic4",
+								"correctnessInformation4"),
+						new PrimesMappingTableEntry("actualVotingOption5", smallPrimeGroupMembers.get(4), "semantic5",
+								"correctnessInformation5")
+				));
+
+		ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+		listOfWriteInOptions = GroupVector.of();
+	}
+
+	@AfterAll
+	static void cleanUpAll(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+
+		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@BeforeEach
@@ -92,26 +113,48 @@ class BallotBoxServiceIT {
 		testBallotBox = RANDOM.nextBoolean();
 	}
 
-	@AfterAll
-	static void cleanUpAll(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-
-		testDatabaseCleanUpService.cleanUp();
-	}
-
 	@Test
 	void testSaveWithBadArgumentThrows() {
 		assertThrows(NullPointerException.class,
-				() -> ballotBoxService.save(null, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable));
-		assertThrows(NullPointerException.class, () -> ballotBoxService.save(ballotBoxId, null, testBallotBox, 1, 10, 900, primesMappingTable));
-		assertThrows(NullPointerException.class, () -> ballotBoxService.save(ballotBoxId, null, testBallotBox, 1, 10, 900, null));
+				() -> ballotBoxService.save(null, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable, ciSelections,
+						listOfWriteInOptions));
+		assertThrows(NullPointerException.class,
+				() -> ballotBoxService.save(ballotBoxId, null, testBallotBox, 1, 10, 900, primesMappingTable, ciSelections,
+						listOfWriteInOptions));
+		assertThrows(NullPointerException.class,
+				() -> ballotBoxService.save(ballotBoxId, null, testBallotBox, 1, 10, 900, null, ciSelections, listOfWriteInOptions));
 		assertThrows(IllegalArgumentException.class,
-				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, -1, 10, 900, primesMappingTable));
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, -1, 10, 900, primesMappingTable, ciSelections,
+						listOfWriteInOptions));
 		assertThrows(IllegalArgumentException.class,
-				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, -1, 900, primesMappingTable));
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, -1, 900, primesMappingTable, ciSelections,
+						listOfWriteInOptions));
 		assertThrows(IllegalArgumentException.class,
-				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, -1, primesMappingTable));
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, -1, primesMappingTable, ciSelections,
+						listOfWriteInOptions));
+		assertThrows(NullPointerException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable, null,
+						listOfWriteInOptions));
+		assertThrows(NullPointerException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable, ciSelections,
+						null));
+		final List<String> emptyCiSelections = List.of();
+		assertThrows(IllegalArgumentException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable, emptyCiSelections,
+						listOfWriteInOptions));
+		final List<String> tooBigCiSelections = primesMappingTable.getCiVotingOptions();
+		assertThrows(IllegalArgumentException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable,
+						tooBigCiSelections, listOfWriteInOptions));
+		final List<String> ciSelectionsNotPartOfPrimesMappingTable = primesMappingTable.getCiVotingOptions()
+				.subList(0, primesMappingTable.getCiVotingOptions().size() - 1).stream()
+				.map(ci -> "another").toList();
+		assertThrows(IllegalArgumentException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable,
+						ciSelectionsNotPartOfPrimesMappingTable, listOfWriteInOptions));
+		assertThrows(NullPointerException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable, ciSelections,
+						null));
 	}
 
 	@Test
@@ -175,9 +218,9 @@ class BallotBoxServiceIT {
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 		// Save verification card set.
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity, new CombinedCorrectnessInformation(Collections.emptyList()));
+				savedElectionEventEntity);
 		verificationCardSetService.save(verificationCardSetEntity);
 
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900, primesMappingTable, ciSelections, listOfWriteInOptions);
 	}
 }

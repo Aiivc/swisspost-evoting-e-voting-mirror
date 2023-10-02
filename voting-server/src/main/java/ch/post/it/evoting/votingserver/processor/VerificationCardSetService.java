@@ -48,28 +48,39 @@ public class VerificationCardSetService {
 		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
 					final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-
 					final PrimesMappingTable primesMappingTable = verificationCardSetContext.primesMappingTable();
-					final byte[] primesMappingTableBytes;
-					try {
-						primesMappingTableBytes = objectMapper.writeValueAsBytes(primesMappingTable);
-					} catch (final JsonProcessingException e) {
-						throw new UncheckedIOException(
-								String.format("Failed to serialize primes mapping table. [electionEventId: %s, verificationCardSetId: %s]",
-										electionEventId, verificationCardSetId), e);
-					}
 
-					return new VerificationCardSetEntity(verificationCardSetId,
-							electionEventEntity, verificationCardSetContext.ballotBoxId(), verificationCardSetContext.gracePeriod(),
-							verificationCardSetContext.numberOfVotingCards(), verificationCardSetContext.numberOfWriteInFields(),
-							primesMappingTableBytes, verificationCardSetContext.ballotBoxStartTime(),
-							verificationCardSetContext.ballotBoxFinishTime(), verificationCardSetContext.testBallotBox());
+					final byte[] listOfWriteInOptionsBytes = serialize(electionEventId, verificationCardSetId,
+							verificationCardSetContext.listOfWriteInOptions(),
+							"list of write in options");
+
+					return new VerificationCardSetEntity.Builder()
+							.setVerificationCardSetId(verificationCardSetId)
+							.setElectionEventEntity(electionEventEntity)
+							.setBallotBoxId(verificationCardSetContext.ballotBoxId())
+							.setGracePeriod(verificationCardSetContext.gracePeriod())
+							.setPrimesMappingTable(primesMappingTable)
+							.setCiSelections(verificationCardSetContext.ciSelections())
+							.setListOfWriteInOptions(listOfWriteInOptionsBytes)
+							.setBallotBoxStartTime(verificationCardSetContext.ballotBoxStartTime())
+							.setBallotBoxFinishTime(verificationCardSetContext.ballotBoxFinishTime())
+							.setTestBallotBox(verificationCardSetContext.testBallotBox()).build();
 
 				})
 				.toList();
 
 		verificationCardSetRepository.saveAll(verificationCardSetEntities);
 		LOGGER.info("Successfully saved verification card sets. [electionEventId: {}]", electionEventId);
+	}
+
+	private <T> byte[] serialize(final String electionEventId, final String verificationCardSetId, final T object, final String objectDescription) {
+		try {
+			return objectMapper.writeValueAsBytes(object);
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to serialize %s. [electionEventId: %s, verificationCardSetId: %s]", objectDescription,
+							electionEventId, verificationCardSetId), e);
+		}
 	}
 
 	@Transactional

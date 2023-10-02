@@ -6,6 +6,7 @@ import { By } from '@angular/platform-browser';
 import { NgbAccordionModule, NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { RandomKey } from '@swiss-post/shared/testing';
+import { MarkdownPipe } from '@swiss-post/shared/ui';
 import { ExtendedFactor, FAQSection, VoterPortalConfig } from '@swiss-post/types';
 import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
@@ -35,6 +36,7 @@ describe('FAQModalComponent', () => {
       declarations: [
         FAQModalComponent,
         MockDirective(TranslationListDirective),
+        MockPipe(MarkdownPipe),
       ],
       imports: [
         TranslateTestingModule.withTranslations({}),

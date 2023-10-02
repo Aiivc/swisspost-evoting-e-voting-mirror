@@ -51,10 +51,8 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final int DESIRED_NUMBER_OF_PRIMES = 9;
-
 	private String electionEventId;
 	private ElectionEventContextPayload electionEventContextPayload;
-
 	@Autowired
 	private WebTestClient webTestClient;
 
@@ -123,16 +121,22 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 
 		final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(largeGqGroup,
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				largeGqGroup,
 				DESIRED_NUMBER_OF_PRIMES);
 
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(largeGqGroup, IntStream.range(0, DESIRED_NUMBER_OF_PRIMES)
 				.mapToObj(i -> new PrimesMappingTableEntry(i + "151943c-0b78-4c96-b46e-3f209e65dc2c|3aa38c9e-6e93-3159-91e1-c3da90681572",
 						smallPrimeGroupMembers.get(i), "Partei 0" + i, "correctnessInformation" + i))
 				.collect(GroupVector.toGroupVector()));
+
+		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				gqGroup, 1);
+
 		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(random.genRandomBase16String(32),
 				"vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", random.genRandomBase16String(32),
-				startTime, endTime, true, 0, 1, 900, primesMappingTable);
+				startTime, endTime, true, 1, 900, primesMappingTable, ciSelections, listOfWriteInOptions);
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, "Post_E2E_DEV", "Urnengang Template",
 				List.of(verificationCardSetContext), startTime, endTime);
 

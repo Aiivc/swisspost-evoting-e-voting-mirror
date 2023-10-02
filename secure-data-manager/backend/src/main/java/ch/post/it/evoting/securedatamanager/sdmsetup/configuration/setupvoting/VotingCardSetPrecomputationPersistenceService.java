@@ -42,7 +42,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -163,7 +162,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 				electionEventId, verificationCardSetId);
 
 		// Build and persist payloads to request the return code generation (choice return codes and vote cast return code) from the control components.
-		persistSetupComponentVerificationData(precomputeContext, encryptionGroup, genVerDatOutputs, ballot);
+		persistSetupComponentVerificationData(precomputeContext, encryptionGroup, genVerDatOutputs);
 		persistVerificationCardSecretKeyPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs);
 		persistVoterInitialCodesPayload(precomputeContext, genVerDatOutputs, verificationCardIds, startVotingKeys, voters,
 				extendedAuthenticationFactors);
@@ -178,10 +177,9 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	}
 
 	private void persistSetupComponentVerificationData(final VerificationCardSet precomputeContext, final GqGroup encryptionGroup,
-			final List<GenVerDatOutput> genVerDatOutputs, final Ballot ballot) {
+			final List<GenVerDatOutput> genVerDatOutputs) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
 		// Delete all existent SetupComponentVerificationDataPayloads in case the pre-computation has failed before.
 		setupComponentVerificationDataPayloadFileRepository.remove(electionEventId, verificationCardSetId);
@@ -200,7 +198,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 							.toList();
 					final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(electionEventId,
 							verificationCardSetId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId, encryptionGroup,
-							setupComponentVerificationData, combinedCorrectnessInformation);
+							setupComponentVerificationData);
 
 					final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId,
 							verificationCardSetId);

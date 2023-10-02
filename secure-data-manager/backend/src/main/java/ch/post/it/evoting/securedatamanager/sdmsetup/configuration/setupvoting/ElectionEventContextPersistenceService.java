@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
@@ -117,10 +119,20 @@ public class ElectionEventContextPersistenceService {
 					final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
 					final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
 
-					final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
-					final int numberOfWriteInFields = new CombinedCorrectnessInformation(ballot).getTotalNumberOfWriteInOptions();
-					final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
 					final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
+
+					final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+
+					final List<String> ciSelections = combinedCorrectnessInformation.getCorrectnessInformationSelections();
+					final GqGroup encryptionGroup = primesMappingTable.getPTable().getGroup();
+					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = combinedCorrectnessInformation.getTotalListOfWriteInOptions()
+							.stream()
+							.parallel()
+							.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value.intValue(), encryptionGroup))
+							.collect(GroupVector.toGroupVector());
+
+					final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
+					final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
 
 					final int numberOfVotingCards;
 					try {
@@ -131,9 +143,19 @@ public class ElectionEventContextPersistenceService {
 										votingCardSetId));
 					}
 
-					return new VerificationCardSetContext(verificationCardSetId, votingCardSetAlias, votingCardSetDefaultDescription, ballotBoxId,
-							ballotBoxDateFrom, ballotBoxDateTo, testBallotBox, numberOfWriteInFields,
-							numberOfVotingCards, gracePeriod, primesMappingTable);
+					return new VerificationCardSetContext.Builder()
+							.setVerificationCardSetId(verificationCardSetId)
+							.setVerificationCardSetAlias(votingCardSetAlias)
+							.setVerificationCardSetDescription(votingCardSetDefaultDescription)
+							.setBallotBoxId(ballotBoxId)
+							.setBallotBoxStartTime(ballotBoxDateFrom)
+							.setBallotBoxFinishTime(ballotBoxDateTo)
+							.setTestBallotBox(testBallotBox)
+							.setNumberOfVotingCards(numberOfVotingCards)
+							.setGracePeriod(gracePeriod)
+							.setPrimesMappingTable(primesMappingTable)
+							.setCiSelections(ciSelections)
+							.setListOfWriteInOptions(listOfWriteInOptions).build();
 				})
 				.toList();
 	}
@@ -162,5 +184,4 @@ public class ElectionEventContextPersistenceService {
 
 		return new CryptoPrimitivesSignature(signature);
 	}
-
 }

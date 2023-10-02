@@ -38,6 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -52,12 +53,12 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFa
 @DisplayName("An ElectionEventContextPayloadService")
 class ElectionEventContextPayloadServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "b643acd93ccc453db5b1ed3ed910f4b2";
+	private static final String ELECTION_EVENT_ID = "2A2A43FA609D165FE03A2BBB9B5ED49C";
 	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ID = "invalidId";
 	private static final Random RANDOM = RandomFactory.createRandom();
-
+	protected static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
 	private static ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -106,17 +107,24 @@ class ElectionEventContextPayloadServiceTest {
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusDays(5);
 		final boolean testBallotBox = Math.random() < 0.5;
-		final int numberOfWriteInFields = 1;
 		final int numberVotingCards = 10;
 		final int gracePeriod = 900;
+		final int primesMappingTableSize = 2;
+		gqGroup = GroupTestData.getLargeGqGroup();
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				SerializationUtils.getGqGroup(), 1);
+				gqGroup, primesMappingTableSize);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
+				IntStream.range(0, primesMappingTableSize)
+						.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i), "semanticInformation" + i,
+								"correctnessInformation" + i))
+						.toList());
+		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				gqGroup, 1);
 
 		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime,
-				finishTime, testBallotBox, numberOfWriteInFields, numberVotingCards,
-				gracePeriod, primesMappingTable);
+				finishTime, testBallotBox, numberVotingCards,
+				gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions);
 	}
 
 	@Nested

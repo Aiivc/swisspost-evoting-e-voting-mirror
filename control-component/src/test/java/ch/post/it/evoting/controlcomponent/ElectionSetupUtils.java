@@ -33,14 +33,13 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 public class ElectionSetupUtils {
 
 	private static final Random random = RandomFactory.createRandom();
+	private final static int maxSize = 1;
 
 	public static ElectionEventContext genElectionEventContext(final String electionEventId, final GqGroup gqGroup,
 			final int numberOfVerificationCardSets, final int numberOfVerificationCards) {
 
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				gqGroup, 1);
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
+				gqGroup, 2);
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> {
@@ -51,8 +50,31 @@ public class ElectionSetupUtils {
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 
-					return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-							ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, true, 0, numberOfVerificationCards, 900, primesMappingTable);
+					final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+							List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+											"correctnessInformation"),
+									new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+											"correctnessInformation2")
+							));
+
+					final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+							gqGroup, 1);
+
+					return new VerificationCardSetContext.Builder()
+							.setVerificationCardSetId(verificationCardSetId)
+							.setVerificationCardSetAlias(verificationCardSetAlias)
+							.setVerificationCardSetDescription(verificationCardSetDescription)
+							.setBallotBoxId(ballotBoxId)
+							.setBallotBoxStartTime(ballotBoxStartTime)
+							.setBallotBoxFinishTime(ballotBoxFinishTime)
+							.setTestBallotBox(true)
+							.setNumberOfVotingCards(numberOfVerificationCards)
+							.setGracePeriod(900)
+							.setPrimesMappingTable(primesMappingTable)
+							.setCiSelections(ciSelections)
+							.setListOfWriteInOptions(listOfWriteInOptions).build();
 				})
 				.toList();
 
@@ -87,7 +109,8 @@ public class ElectionSetupUtils {
 				exponentiationProof, plaintextEqualityProof);
 	}
 
-	public static PartiallyDecryptedEncryptedPCC genPartiallyDecryptedEncryptedPCC(final ContextIds contextIds, final int nodeId, final GqGroup gqGroup) {
+	public static PartiallyDecryptedEncryptedPCC genPartiallyDecryptedEncryptedPCC(final ContextIds contextIds, final int nodeId,
+			final GqGroup gqGroup) {
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),

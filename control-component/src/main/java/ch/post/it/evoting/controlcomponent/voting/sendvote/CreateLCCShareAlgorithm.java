@@ -16,8 +16,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.PartialChoiceReturnCodeAllowList;
-import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -29,7 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 
 /**
  * Implements the CreateLCCShare<sub>j</sub> algorithm.
@@ -41,7 +38,6 @@ public class CreateLCCShareAlgorithm {
 	private final Hash hash;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final Base64 base64;
-	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 
 	public CreateLCCShareAlgorithm(
@@ -49,13 +45,11 @@ public class CreateLCCShareAlgorithm {
 			final Hash hash,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final Base64 base64,
-			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService) {
 		this.keyDerivation = keyDerivation;
 		this.hash = hash;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.base64 = base64;
-		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
 	}
 
@@ -91,15 +85,14 @@ public class CreateLCCShareAlgorithm {
 		final int j = context.nodeId();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
-		final int psi = context.numberOfSelectableVotingOptions();
+		final List<String> ciSelections = context.ciSelections();
+		final int psi = ciSelections.size();
 		final PartialChoiceReturnCodeAllowList L_pCC = context.pCCAllowList();
 
 		// Input.
 		final GroupVector<GqElement, GqGroup> pCC_id = input.partialChoiceReturnCodes();
 		final ZqElement k_j_prime = input.ccrjReturnCodesGenerationSecretKey();
 		final String vc_id = input.verificationCardId();
-		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(vcs);
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = verificationCardSet.getCombinedCorrectnessInformation();
 
 		// Cross-checks.
 		checkArgument(encryptionGroup.equals(pCC_id.getGroup()), "The context and input must have the same group.");
@@ -129,7 +122,7 @@ public class CreateLCCShareAlgorithm {
 			final GqElement pCC_id_i = pCC_id.get(i);
 			final GqElement hpCC_id_i = hash.hashAndSquare(pCC_id_i.getValue(), pCC_id_i.getGroup());
 
-			final String ci = combinedCorrectnessInformation.getCorrectnessIdForSelectionIndex(i);
+			final String ci = ciSelections.get(i);
 
 			final byte[] lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee), HashableString.from(ci));
 

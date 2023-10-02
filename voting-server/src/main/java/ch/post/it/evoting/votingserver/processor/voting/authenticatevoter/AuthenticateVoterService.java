@@ -16,10 +16,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.BallotData;
@@ -58,10 +58,10 @@ public class AuthenticateVoterService {
 			final ObjectMapper objectMapper,
 			final BallotDataService ballotDataService,
 			final VerificationCardService verificationCardService,
-			final VerificationCardSetService verificationCardSetService,
 			final VoterAuthenticationDataService voterAuthenticationDataService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
+			final VerificationCardSetService verificationCardSetService) {
 		this.objectMapper = objectMapper;
 		this.ballotDataService = ballotDataService;
 		this.verificationCardService = verificationCardService;
@@ -144,7 +144,7 @@ public class AuthenticateVoterService {
 		final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(
 				electionEventId, verificationCardSetId, verificationCardId);
 
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
 
 		final JsonNode encodedVotingOptionsJson;
 		final JsonNode actualVotingOptionsJson;
@@ -157,9 +157,9 @@ public class AuthenticateVoterService {
 			semanticInformationJson = objectMapper.readTree(objectMapper.writeValueAsString(ballot.getSemanticInformation()));
 
 			ciSelectionsJson = objectMapper.readTree(
-					objectMapper.writeValueAsString(combinedCorrectnessInformation.getCorrectnessInformationSelections()));
+					objectMapper.writeValueAsString(verificationCardSetEntity.getCiSelections()));
 			ciVotingOptionsJson = objectMapper.readTree(
-					objectMapper.writeValueAsString(combinedCorrectnessInformation.getCorrectnessInformationVotingOptions()));
+					objectMapper.writeValueAsString(verificationCardSetEntity.getPrimesMappingTable().getCiVotingOptions()));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to create verification card data nodes.", e);
 		}
@@ -172,19 +172,24 @@ public class AuthenticateVoterService {
 		verificationCardNode.set(SEMANTIC_INFORMATION, semanticInformationJson);
 		verificationCardNode.set(CI_SELECTIONS, ciSelectionsJson);
 		verificationCardNode.set(CI_VOTING_OPTIONS, ciVotingOptionsJson);
-		verificationCardNode.put(TOTAL_NUMBER_OF_WRITE_INS, combinedCorrectnessInformation.getTotalNumberOfWriteInOptions());
+		verificationCardNode.put(TOTAL_NUMBER_OF_WRITE_INS, String.valueOf(getTotalNumberOfWriteIns(verificationCardSetEntity)));
 
 		return verificationCardNode.toString();
 	}
 
 	private PrimesMappingTable getPrimesMappingTable(final String verificationCardSetId) {
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
+		return verificationCardSetEntity.getPrimesMappingTable();
+	}
 
-		final byte[] primesMappingTableBytes = verificationCardSetEntity.getPrimesMappingTable();
+	private int getTotalNumberOfWriteIns(final VerificationCardSetEntity verificationCardSetEntity) {
+		final GqGroup encryptionGroup = verificationCardSetEntity.getElectionEventEntity().getEncryptionGroup();
+		final byte[] listOfWriteInOptionsBytes = verificationCardSetEntity.getListOfWriteInOptions();
 		try {
-			return objectMapper.readValue(primesMappingTableBytes, PrimesMappingTable.class);
+			return objectMapper.reader().withAttribute("group", encryptionGroup).readValue(listOfWriteInOptionsBytes, List.class).size();
 		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize primes mapping table. [verificationCardSetId: %s]", verificationCardSetId), e);
+			throw new UncheckedIOException(String.format("Failed to deserialize list of write in options. [verificationCardSetId: %s]",
+					verificationCardSetEntity.getVerificationCardSetId()), e);
 		}
 	}
 

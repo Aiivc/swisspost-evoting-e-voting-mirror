@@ -77,8 +77,7 @@ class IdentifierValidationServiceIT {
 		// Save verification card set.
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 				Collections.singletonList(new CorrectnessInformation("1", 5, 5, Collections.emptyList())));
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-				combinedCorrectnessInformation);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save verification card.

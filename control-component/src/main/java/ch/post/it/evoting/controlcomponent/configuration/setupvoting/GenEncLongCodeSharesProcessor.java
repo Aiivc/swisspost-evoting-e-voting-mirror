@@ -17,6 +17,7 @@ import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.IntStream;
 
 import jakarta.annotation.PostConstruct;
@@ -59,7 +60,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
@@ -72,9 +72,8 @@ public class GenEncLongCodeSharesProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenEncLongCodeSharesProcessor.class);
 
-	@SuppressWarnings("java:S115")
+	@SuppressWarnings("java:S117")
 	private static final int l_HB64 = 44;
-
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
 	private final ElectionEventService electionEventService;
@@ -146,6 +145,9 @@ public class GenEncLongCodeSharesProcessor {
 				correlationId, chunkId);
 
 		final RetryContext retryContext = RetrySynchronizationManager.getContext();
+		checkState(Objects.nonNull(retryContext), "The retry context cannot be null. [contextId: {}, nodeId: {}, correlationId: {}, chunkId: {}]",
+				contextId, nodeId, correlationId, chunkId);
+
 		final int retryNumber = retryContext.getRetryCount();
 		if (retryNumber != 0) {
 			LOGGER.warn(
@@ -189,11 +191,10 @@ public class GenEncLongCodeSharesProcessor {
 
 		// Sanity check the partial Choice Return Codes allow list before saving.
 		final List<String> payloadValidatedAllowList = validateAllowList(payload);
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = payload.getCombinedCorrectnessInformation();
 
 		// Save verification card set if not existing.
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getOrCreateVerificationCardSet(electionEventId,
-				verificationCardSetId, combinedCorrectnessInformation);
+				verificationCardSetId);
 
 		// Save allow list chunk.
 		final List<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = payloadValidatedAllowList.stream()
@@ -202,14 +203,18 @@ public class GenEncLongCodeSharesProcessor {
 		LOGGER.info("AllowList saved chunk. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]", electionEventId,
 				verificationCardSetId, nodeId, chunkId);
 
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes = getEncryptedHashedPartialChoiceReturnCodes(
+				payload);
+
 		final GenEncLongCodeSharesContext genEncLongCodeSharesContext = new GenEncLongCodeSharesContext.Builder().setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId).setEncryptionGroup(gqGroup).setNodeId(nodeId)
-				.setNumberOfVotingOptions(combinedCorrectnessInformation.getTotalNumberOfVotingOptions()).build();
+				.setNumberOfVotingOptions(encryptedHashedPartialChoiceReturnCodes.getElementSize()).build();
 
-		final GenEncLongCodeSharesInput genEncLongCodeSharesInput = new GenEncLongCodeSharesInput.Builder().returnCodesGenerationSecretKey(
-						ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey()).verificationCardIds(getVerificationCardIDs(payload))
+		final GenEncLongCodeSharesInput genEncLongCodeSharesInput = new GenEncLongCodeSharesInput.Builder()
+				.returnCodesGenerationSecretKey(ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey())
+				.verificationCardIds(getVerificationCardIDs(payload))
 				.verificationCardPublicKeys(getVerificationCardPublicKeys(payload))
-				.encryptedHashedPartialChoiceReturnCodes(getEncryptedHashedPartialChoiceReturnCodes(payload))
+				.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
 				.encryptedHashedConfirmationKeys(getEncryptedHashedConfirmationKeys(payload)).build();
 
 		final GenEncLongCodeSharesOutput genEncLongCodeSharesOutput = genEncLongCodeSharesAlgorithm.genEncLongCodeShares(genEncLongCodeSharesContext,
@@ -268,7 +273,9 @@ public class GenEncLongCodeSharesProcessor {
 	private List<String> getVerificationCardIDs(final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().parallel().map(SetupComponentVerificationData::verificationCardId).toList();
+		return returnCodeGenerationInputs.stream().parallel()
+				.map(SetupComponentVerificationData::verificationCardId)
+				.toList();
 	}
 
 	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys(final SetupComponentVerificationDataPayload payload) {
@@ -325,11 +332,6 @@ public class GenEncLongCodeSharesProcessor {
 
 	private List<String> validateAllowList(final SetupComponentVerificationDataPayload payload) {
 		final List<String> payloadAllowList = payload.getPartialChoiceReturnCodesAllowList();
-		final int totalNumberOfVotingOptions = payload.getCombinedCorrectnessInformation().getTotalNumberOfVotingOptions();
-		final int numberOfVotingCards = payload.getSetupComponentVerificationData().size();
-		checkArgument(totalNumberOfVotingOptions * numberOfVotingCards == payloadAllowList.size(), String.format(
-				"The total number of voting options times the number of voting cards must be equal to the size of the partial Choice Return Codes allow list. [voting options: %s, voting cards: %s, allow list: %s]",
-				totalNumberOfVotingOptions, numberOfVotingCards, payloadAllowList.size()));
 		payloadAllowList.stream().parallel().forEach(element -> checkArgument(validateBase64Encoded(element).length() == l_HB64, String.format(
 				"At least one element in the partial Choice Return Codes allow list has incorrect length. [element: %s, allowed length: %s]", element,
 				l_HB64)));

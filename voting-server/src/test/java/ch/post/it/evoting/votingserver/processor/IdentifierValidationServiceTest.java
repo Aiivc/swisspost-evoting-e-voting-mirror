@@ -11,6 +11,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -20,11 +21,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.voting.CredentialIdNotFoundException;
 
@@ -32,10 +37,8 @@ import ch.post.it.evoting.votingserver.processor.voting.CredentialIdNotFoundExce
 class IdentifierValidationServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-
 	private static IdentifierValidationService identifierValidationService;
 	private static VerificationCardRepository verificationCardRepository;
-
 	private String electionEventId;
 	private String verificationCardSetId;
 	private String verificationCardId;
@@ -132,12 +135,33 @@ class IdentifierValidationServiceTest {
 		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
+		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-				ballotBoxId, 900, 10, 1, new byte[] { 5, 17, 31, 43 }, ballotBoxStartTime, ballotBoxFinishTime, true);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				encryptionGroup, 2);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+								"correctnessInformation"),
+						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+								"correctnessInformation2")
+				));
+
+		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setElectionEventEntity(electionEventEntity)
+				.setBallotBoxId(ballotBoxId)
+				.setGracePeriod(900)
+				.setPrimesMappingTable(primesMappingTable)
+				.setCiSelections(ciSelections)
+				.setListOfWriteInOptions(new byte[] { 5, 17, 31, 43 })
+				.setBallotBoxStartTime(ballotBoxStartTime)
+				.setBallotBoxFinishTime(ballotBoxFinishTime)
+				.setTestBallotBox(true).build();
+
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
 				RANDOM.genRandomBase64String(44));

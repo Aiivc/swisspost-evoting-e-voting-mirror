@@ -26,8 +26,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 
@@ -64,11 +64,11 @@ class ElectionEventContextServiceIT extends IntegrationTestSupport {
 
 		// Call the service in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			electionEventContextService.uploadElectionEventContextPayload(ELECTION_EVENT_ID, requestPayload);
+			electionEventContextService.uploadElectionEventContextPayload(electionEventId, requestPayload);
 			serviceCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, ELECTION_EVENT_ID, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, electionEventId, 30, SECONDS);
 
 		final Resource ccPayloadsResource = new ClassPathResource(
 				"/orchestrator/configuration/electioncontext/election-context-response-payloads.json");

@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.util.List;
 

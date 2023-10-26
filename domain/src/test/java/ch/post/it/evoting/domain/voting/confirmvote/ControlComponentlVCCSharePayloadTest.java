@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.security.SecureRandom;
@@ -17,6 +16,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -26,7 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @DisplayName("A ControlComponentlVCCSharePayload")
 class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
@@ -47,7 +46,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 	private static GqGroup encryptionGroup;
 
 	@BeforeAll
-	static void setUpAll() throws JsonProcessingException {
+	static void setUpAll() {
 		encryptionGroup = SerializationUtils.getGqGroup();
 		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).get(0);
 		final ExponentiationProof exponentiationProof = SerializationUtils.createExponentiationProof();
@@ -98,7 +97,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", bigIntegerToBase64(confirmationKey.element().getValue()));
+		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase(Locale.ENGLISH));
 		rootNode.set("confirmationKey", confirmationKeyNode);
 
 		rootNode.put("isVerified", true);
@@ -153,7 +152,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", bigIntegerToBase64(confirmationKey.element().getValue()));
+		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase(Locale.ENGLISH));
 		rootNodeLocal.set("confirmationKey", confirmationKeyNode);
 
 		rootNodeLocal.put("isVerified", false);
@@ -167,7 +166,8 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		rootNodeLocal.set("signature", signatureNode);
 
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
-				electionEventId, verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
+				electionEventId,
+				verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
 		controlComponentlVCCSharePayload.setSignature(signature);
 		final String serializedPayload = mapper.writeValueAsString(controlComponentlVCCSharePayload);
 
@@ -207,7 +207,8 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		rootNodeLocal.set("signature", signatureNode);
 
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
-				electionEventId, verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
+				electionEventId,
+				verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
 		controlComponentlVCCSharePayload.setSignature(signature);
 
 		final ControlComponentlVCCSharePayload deserializedPayload = mapper

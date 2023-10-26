@@ -1,23 +1,20 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
-import { QuestionsTestingComponent } from './components/questions-testing.component';
-import { TranslationListTestingDirective } from './directives/translation-list-testing.directive';
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {QuestionsTestingComponent} from './components/questions-testing.component';
 
 @NgModule({
   declarations: [
-    QuestionsTestingComponent,
-    TranslationListTestingDirective,
+    QuestionsTestingComponent
   ],
   imports: [
-    CommonModule,
+    CommonModule
   ],
   exports: [
-    QuestionsTestingComponent,
-    TranslationListTestingDirective,
-  ],
+    QuestionsTestingComponent
+  ]
 })
 export class SharedTestingModule {
 }

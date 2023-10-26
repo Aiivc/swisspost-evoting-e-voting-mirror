@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport.RABBITMQ_EXCHANGE;
 import static com.google.common.base.Preconditions.checkState;
 import static org.awaitility.Awaitility.await;

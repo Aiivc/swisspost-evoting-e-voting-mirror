@@ -2,7 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-const {parseLegacyBallot} = require('../../src/model/ballot-parser');
+const {parseBallot} = require('../../src/model/ballot-parser');
 const response = require("./mocks/ballot.json");
 
 describe('Ballot parser api', function () {
@@ -13,7 +13,7 @@ describe('Ballot parser api', function () {
 	it('should parse a ballot', async function () {
 		expect(response).toBeDefined();
 
-		const ballot = await parseLegacyBallot(response.ballot, response.ballotTexts, "fr-CH");
+		const ballot = await parseBallot(response.ballot, response.ballotTexts, "fr-CH");
 
 		expect(ballot.correctnessIds).toEqual({
 			10009: ['11ea5166652f492180f819c7d804ba68'],

@@ -21,17 +21,15 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 
 @DisplayName("ElectionContextServiceTest")
 class ElectionContextServiceTest {
-
 	private static final ElectionContextRepository electionContextRepository = mock(ElectionContextRepository.class);
 	private static final ElectionEventService electionEventService = mock(ElectionEventService.class);
-	private static final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
 
 	private static ElectionContextService electionContextService;
 	private static ElectionEventContext electionEventContext;
@@ -62,8 +60,7 @@ class ElectionContextServiceTest {
 		when(electionEventService.getElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 		when(electionEventService.getEncryptionGroup(any())).thenReturn(encryptionParameters);
 
-		electionContextService = new ElectionContextService(ballotBoxService, electionEventService, electionContextRepository,
-				verificationCardSetService);
+		electionContextService = new ElectionContextService(ballotBoxService, electionEventService, electionContextRepository);
 	}
 
 	@Test
@@ -78,7 +75,7 @@ class ElectionContextServiceTest {
 	void loadNonExistingThrows() {
 		final String nonExistingElectionId = "e77dbe3c70874ea584c490a0c6ac0ca4";
 		final IllegalStateException exceptionCcm = assertThrows(IllegalStateException.class,
-				() -> electionContextService.getElectionEventStartTime(nonExistingElectionId));
+				() -> electionContextService.getElectionContextEntity(nonExistingElectionId));
 		assertEquals(String.format("Election context entity not found. [electionEventId: %s]", nonExistingElectionId),
 				Throwables.getRootCause(exceptionCcm).getMessage());
 	}

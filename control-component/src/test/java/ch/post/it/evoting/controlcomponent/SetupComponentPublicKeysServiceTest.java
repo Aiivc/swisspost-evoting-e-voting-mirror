@@ -25,10 +25,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.controlcomponent.voting.SetupComponentPublicKeysEntity;
+import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 
 @DisplayName("SetupComponentPublicKeysServiceTest")
 class SetupComponentPublicKeysServiceTest {

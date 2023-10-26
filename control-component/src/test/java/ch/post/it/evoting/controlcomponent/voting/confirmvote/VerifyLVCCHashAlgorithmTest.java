@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -41,6 +39,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 class VerifyLVCCHashAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final int HLVCC_LENGTH = 44;
+	private static final int ID_SIZE = 32;
 
 	private static final int NODE_ID = 1;
 	private static final Hash hash = HashFactory.createHash();
@@ -62,14 +62,14 @@ class VerifyLVCCHashAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		hlVCC1 = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
-		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH)).limit(3).collect(Collectors.toList());
-		verificationCardId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		hlVCC1 = random.genRandomBase64String(HLVCC_LENGTH);
+		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(3).collect(Collectors.toList());
+		verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		context = new LVCCContext(encryptionGroup, NODE_ID, electionEventId, verificationCardSetId);
-		final String longVoteCastCode = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
+		final String longVoteCastCode = random.genRandomBase64String(HLVCC_LENGTH);
 		inputBuilder = new VerifyLVCCHashInput.Builder()
 				.setLongVoteCastReturnCodesAllowList(castCode -> castCode.equals(longVoteCastCode))
 				.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
@@ -89,22 +89,22 @@ class VerifyLVCCHashAlgorithmTest {
 	@Test
 	@DisplayName("verifyLVCCHash with too few other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooFewOtherCCRsHashedLongVoteCastReturnCodesThrows() {
-		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH)).limit(2).collect(Collectors.toList());
+		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(2).collect(Collectors.toList());
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
-		assertEquals("The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
+		assertEquals("There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
 				exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("verifyLVCCHash with too many other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooManyOtherCCRsHashedLongVoteCastReturnCodesThrows() {
-		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH)).limit(4).collect(Collectors.toList());
+		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(4).collect(Collectors.toList());
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
-		assertEquals("The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
+		assertEquals("There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
 				exception.getMessage());
 	}
 

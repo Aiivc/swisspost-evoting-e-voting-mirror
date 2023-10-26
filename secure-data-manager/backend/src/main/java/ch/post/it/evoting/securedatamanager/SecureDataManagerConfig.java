@@ -11,7 +11,6 @@ import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -23,6 +22,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
@@ -47,11 +48,6 @@ import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
@@ -64,8 +60,11 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManagerFactory;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -210,17 +209,6 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof) {
-		return new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProof);
-	}
-
-	@Bean
-	VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm(
-			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm) {
-		return new VerifyKeyGenerationSchnorrProofsAlgorithm(verifyCCSchnorrProofsAlgorithm);
-	}
-
-	@Bean
 	ExecutorService executorService() {
 		final CallerBlocksPolicy policy = new CallerBlocksPolicy(1000000000);
 		final int numberOfThreads = 20;
@@ -262,26 +250,42 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
+	MessageBrokerOrchestratorClient messageBrokerOrchestratorClient(
+			final RestClientService restClientService,
+			@Value("${voting-server.url}")
+			final String votingServerUrl,
+			@Value("${voting-server.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(votingServerUrl, connectionTimeout)
+				.create(MessageBrokerOrchestratorClient.class);
+	}
+
+	@Bean
+	VoteVerificationClient voteVerificationClient(
+			final RestClientService restClientService,
+			@Value("${voting-server.url}")
+			final String votingServerUrl,
+			@Value("${voting-server.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(votingServerUrl, connectionTimeout)
+				.create(VoteVerificationClient.class);
+	}
+
+	@Bean
 	Argon2 argon2Standard() {
-		return Argon2Factory.createArgon2(Argon2Profile.STANDARD);
+		return Argon2Factory.createArgon2(Argon2Profile.STANDARD.getContext());
 	}
 
 	@Bean
 	Argon2 argon2LessMemory() {
-		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY);
+		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY.getContext());
 	}
 
 	@Bean
 	@ConditionalOnProperty("role.isTally")
 	XmlNormalizer xmlNormalizer() {
 		return new XmlNormalizer();
-	}
-
-	@Bean
-	StreamedEncryptionDecryptionService streamedEncryptionDecryptionService(
-			final Random random,
-			@Qualifier("argon2Standard")
-			final Argon2 argon2) {
-		return new StreamedEncryptionDecryptionService(random, argon2);
 	}
 }

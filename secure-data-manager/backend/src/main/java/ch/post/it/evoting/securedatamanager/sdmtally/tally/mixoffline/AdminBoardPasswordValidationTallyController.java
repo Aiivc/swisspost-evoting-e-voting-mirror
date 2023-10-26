@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -16,13 +16,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 
 @RestController
 @RequestMapping("/sdm-backend/tally/adminboardpasswords")
-@Tag(name = "Admin board password validation REST API")
+@Api(value = "Admin board password validation REST API")
 @ConditionalOnProperty("role.isTally")
 public class AdminBoardPasswordValidationTallyController {
 	private final AdminBoardTallyService adminBoardTallyService;
@@ -39,15 +39,15 @@ public class AdminBoardPasswordValidationTallyController {
 	 * @param adminBoardPassword the member's password.
 	 */
 	@PutMapping(value = "adminboards/{adminBoardId}")
-	@Operation(summary = "Validate admin board password", description = "Service to validate the admin board password against its hash.")
+	@ApiOperation(value = "Validate admin board password", notes = "Service to validate the admin board password against its hash.")
 	public ResponseEntity<Void> validatePassword(
-			@Parameter(ref = "String", required = true)
+			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String adminBoardId,
-			@Parameter(ref = "index", required = true)
+			@ApiParam(value = "index", required = true)
 			@RequestParam
 			final int memberIndex,
-			@Parameter(ref = "adminBoardPassword", required = true)
+			@ApiParam(value = "adminBoardPassword", required = true)
 			@RequestBody
 			final char[] adminBoardPassword) {
 

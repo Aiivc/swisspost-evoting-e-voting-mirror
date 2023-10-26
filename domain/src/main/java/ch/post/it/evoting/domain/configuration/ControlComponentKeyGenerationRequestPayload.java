@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;

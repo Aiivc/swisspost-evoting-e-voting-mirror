@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -44,6 +43,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @DisplayName("mixDecOnline with")
 class MixDecOnlineAlgorithmTest {
 
+	private static final int UUID_LENGTH = 32;
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
@@ -176,8 +176,8 @@ class MixDecOnlineAlgorithmTest {
 	}
 
 	private MixDecOnlineContext generateMixDecryptContext(final int numberAllowedWriteInsPlusOne) {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
 		return new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)
 				.setElectionEventId(electionEventId)

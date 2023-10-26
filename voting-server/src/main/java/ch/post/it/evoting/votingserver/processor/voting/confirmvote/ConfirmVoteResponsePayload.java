@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 
 /**
  * Response to the voting-client containing the short Vote Cast Return Code.
@@ -13,6 +12,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_
  * @param shortVoteCastReturnCode the short Vote Cast Return code. Must be non.null.
  */
 record ConfirmVoteResponsePayload(String shortVoteCastReturnCode) {
+
+	private static final int SHORT_VOTE_CAST_RETURN_CODE_LENGTH = 8;
 
 	/**
 	 * @throws NullPointerException     if {@code shortVoteCastReturnCode} is null.

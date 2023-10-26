@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -40,15 +41,16 @@ import ch.post.it.evoting.controlcomponent.VerificationCard;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @DisplayName("ElectionContextProcessor consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -64,7 +66,6 @@ class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	@Autowired
 	private ObjectMapper objectMapper;
-
 	@Autowired
 	private ElectionEventService electionEventService;
 
@@ -80,25 +81,11 @@ class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
 	@MockBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
-	private static void saveInDatabase(final String electionEventId, final String verificationCardSetId,
-			final ElectionEventService electionEventService, final VerificationCardSetService verificationCardSetService,
-			final VerificationCardService verificationCardService) {
-		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity);
-		verificationCardSetService.save(verificationCardSetEntity);
-		for (int i = 0; i < 10; i++) {
-			final VerificationCard verificationCard = new VerificationCard(RANDOM.genRandomBase16String(32), verificationCardSetId,
-					new ElGamalMultiRecipientPublicKey(GroupVector.of(GroupTestData.getGqGroup().getGenerator())));
-			verificationCardService.save(verificationCard);
-		}
-	}
-
 	@BeforeEach
 	void setUp() throws IOException, URISyntaxException {
 
-		final String electionEventId = "2A2A43FA609D165FE03A2BBB9B5ED49C";
-		final String verificationCardSetId = "F351790A1377BDE3795CC525A9B743E6";
+		final String electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
+		final String verificationCardSetId = "e77dbe3c70874ea584c490a0c6ac0ca4";
 		saveInDatabase(electionEventId, verificationCardSetId, electionEventService, verificationCardSetService, verificationCardService);
 
 		final String otherElectionEventId = "1821675c52bc996ffb4e80fa148928ff";
@@ -230,5 +217,19 @@ class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
 		// Verifications.
 		final Message responseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE_1, 5000);
 		assertNull(responseMessage);
+	}
+
+	private static void saveInDatabase(final String electionEventId, final String verificationCardSetId,
+			final ElectionEventService electionEventService, final VerificationCardSetService verificationCardSetService,
+			final VerificationCardService verificationCardService) {
+		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+				savedElectionEventEntity, new CombinedCorrectnessInformation(Collections.emptyList()));
+		verificationCardSetService.save(verificationCardSetEntity);
+		for (int i = 0; i < 10; i++) {
+			final VerificationCard verificationCard = new VerificationCard(RANDOM.genRandomBase16String(32), verificationCardSetId,
+					new ElGamalMultiRecipientPublicKey(GroupVector.of(GroupTestData.getGqGroup().getGenerator())));
+			verificationCardService.save(verificationCard);
+		}
 	}
 }

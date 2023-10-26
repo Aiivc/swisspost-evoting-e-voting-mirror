@@ -31,6 +31,7 @@ type PrimesAndWriteIns = {
   providedIn: 'root',
 })
 export class RepresentationBuilderService {
+  private writeInsSeparator = '#';
 
   public getPrimesAndWriteIns(
     ballot: Ballot,
@@ -38,6 +39,10 @@ export class RepresentationBuilderService {
   ): PrimesAndWriteIns {
     let allRepresentations: Representation[] = [];
     let allWriteIns: string[] = [];
+
+    if (ballot.writeInAlphabet?.length) {
+      this.writeInsSeparator = ballot.writeInAlphabet.substring(0, 1);
+    }
 
     ballot.contests.forEach((contest, i) => {
       const contestUserData = ballotUserData.contests[i];
@@ -116,7 +121,9 @@ export class RepresentationBuilderService {
         candidate = contest.blankCandidates ? contest.blankCandidates[i] : null;
       } else if (candidate.isWriteIn) {
         candidate = contest.writeInCandidates ? contest.writeInCandidates[i] : null;
-        writeIns.push(`${writeIn}`);
+        writeIns.push(
+          `${candidate?.prime}${this.writeInsSeparator}${writeIn}`
+        );
       }
 
       if (candidate) {

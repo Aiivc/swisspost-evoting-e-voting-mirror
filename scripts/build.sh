@@ -64,6 +64,7 @@ fi
 
 crypto_primitives_version=$(grep -oP "(?<=<crypto-primitives.version\>).*(?=</crypto-primitives.version>)" e-voting/evoting-dependencies/pom.xml)
 crypto_primitives_ts_version=$(grep -oP "(?<=<crypto-primitives-ts.version\>).*(?=</crypto-primitives-ts.version>)" e-voting/evoting-dependencies/pom.xml)
+crypto_primitives_domain_version=$(grep -oP "(?<=<crypto-primitives-domain.version\>).*(?=</crypto-primitives-domain.version>)" e-voting/evoting-dependencies/pom.xml)
 e_voting_libraries_version=$(grep -oP "(?<=<e-voting-libraries.version\>).*(?=</e-voting-libraries.version>)" e-voting/evoting-dependencies/pom.xml)
 evoting_e2e_dev_version=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout -f e-voting/pom.xml)
 
@@ -76,6 +77,9 @@ git clone -b crypto-primitives-$crypto_primitives_version ${repository_base_url}
 
 # crypto-primitives-ts
 git clone -b crypto-primitives-ts-$crypto_primitives_ts_version ${repository_base_url}crypto-primitives/crypto-primitives-ts.git
+
+# crypto-primitives-domain
+git clone -b crypto-primitives-domain-$crypto_primitives_domain_version ${repository_base_url}crypto-primitives/crypto-primitives-domain.git
 
 # check no mismatch between crypto-primitives version in evoting vs in crypto-primitives-domain. Stops otherwise.
 crypto_primitives_version_from_domain=$(grep -oP "(?<=<crypto-primitives.version\>).*(?=</crypto-primitives.version>)" crypto-primitives-domain/pom.xml)
@@ -99,6 +103,10 @@ echo "Crypto-primitives successfully built!"
 echo "Building crypto-primitives-ts $crypto_primitives_ts_version. Please wait..."
 mvn $maven_options -f crypto-primitives-ts
 echo "Crypto-primitives-ts successfully built!"
+
+echo "Building crypto-primitives-domain $crypto_primitives_domain_version. Please wait..."
+mvn $maven_options -f crypto-primitives-domain
+echo "Crypto-primitives-domain successfully built!"
 
 echo "Building e-voting-libraries $e_voting_libraries_version. Please wait..."
 mvn $maven_options -f e-voting-libraries
@@ -148,7 +156,7 @@ else
 fi
 
 if [ $fullexport == "true" ]; then
-  tar czfh build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ crypto-primitives-domain/
+  tar czfh build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ crypto-primitives-domain/ e-voting-libraries/
 else
   tar czfh build.tar.gz $export_default_folders
 fi

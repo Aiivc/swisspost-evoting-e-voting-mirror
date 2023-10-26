@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
-import jakarta.persistence.AttributeConverter;
+import javax.persistence.AttributeConverter;
 
 import org.springframework.stereotype.Component;
 
@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Component
 public class NullableListConverter implements AttributeConverter<List<String>, byte[]> {
 
-	private final ObjectMapper objectMapper;
+	final ObjectMapper objectMapper;
 
 	public NullableListConverter(final ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;

@@ -34,8 +34,6 @@ public class SharedQueue {
 	public static final String LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN = "configuration.setup-voting.longVoteCastReturnCodesAllowListRequest.";
 	public static final String LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN = "configuration.setup-voting.longVoteCastReturnCodesAllowListResponse.";
 
-	public static final String EXCEPTIONS_PATTERN = "exceptions.";
-
 	private SharedQueue() {
 		// static usage only.
 	}
@@ -52,7 +50,6 @@ public class SharedQueue {
 			case "CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN" -> CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 			case "VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN" -> VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 			case "GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN" -> GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
-			case "EXCEPTIONS_PATTERN" -> EXCEPTIONS_PATTERN;
 			default -> throw new IllegalArgumentException(String.format("Unknown shared queue name provided. [provided name: %s]", name));
 		};
 	}

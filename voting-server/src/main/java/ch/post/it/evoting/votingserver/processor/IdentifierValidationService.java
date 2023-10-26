@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -48,30 +48,14 @@ public class IdentifierValidationService {
 	}
 
 	/**
-	 * Validates that the given context ids are stored in the database and that the credential id corresponds to te verification card.
+	 * Validates that the given context ids are stored in the database
 	 *
 	 * @param contextIds   the context ids to be validated. Must be non-null.
 	 * @param credentialId the credential id to validate against the verification card. Must be a valid uuid.
 	 */
-	public void validateContextIdsAndCredentialId(final ContextIds contextIds, final String credentialId) {
-		validateUUID(credentialId);
-		validateContextIds(contextIds);
-
-		final String verificationCardId = contextIds.verificationCardId();
-		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
-
-		checkArgument(verificationCardEntity.getCredentialId().equals(credentialId),
-				"Verification card id and credential id are not consistent. [verificationCardId: %s, credentialId: %s]", verificationCardId,
-				credentialId);
-	}
-
-	/**
-	 * Validates that the given context ids are stored in the database
-	 *
-	 * @param contextIds the context ids to be validated. Must be non-null.
-	 */
-	public void validateContextIds(final ContextIds contextIds) {
+	public void validateContextIds(final ContextIds contextIds, final String credentialId) {
 		checkNotNull(contextIds);
+		validateUUID(credentialId);
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -88,5 +72,8 @@ public class IdentifierValidationService {
 		checkArgument(verificationCardSetEntity.getVerificationCardSetId().equals(verificationCardSetId),
 				"Verification card and verification card set are not consistent. [verificationCardId: %s, verificationCardSetId: %s]",
 				verificationCardId, verificationCardSetId);
+		checkArgument(verificationCardEntity.getCredentialId().equals(credentialId),
+				"Verification card id and credential id are not consistent. [verificationCardId: %, credentialId: %]", verificationCardId,
+				credentialId);
 	}
 }

@@ -600,14 +600,6 @@ export default angular
 			return false;
 		};
 
-		$scope.areAllVotingCardsSynchronized = function () {
-			const isSynchronized = (vcs) => vcs.synchronized === 'true';
-			if ($scope.data.votingCardSets) {
-				return $scope.data.votingCardSets.result.every(isSynchronized)
-			}
-			return false;
-		};
-
 		$scope.isGeneratingPrintFiles = function () {
 			return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId];
 		}

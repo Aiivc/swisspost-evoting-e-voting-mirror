@@ -8,13 +8,13 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
-import jakarta.persistence.AttributeConverter;
-import jakarta.persistence.Converter;
+import javax.persistence.AttributeConverter;
+import javax.persistence.Converter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 
 @Converter
 public class CombinedCorrectnessInformationConverter implements AttributeConverter<CombinedCorrectnessInformation, byte[]> {

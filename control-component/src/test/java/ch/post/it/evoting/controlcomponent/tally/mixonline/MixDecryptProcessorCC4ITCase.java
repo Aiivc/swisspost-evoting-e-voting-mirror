@@ -34,21 +34,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @TestClassOrder(ClassOrderer.OrderAnnotation.class)
 @Order(4)
-@SpringBootTest(properties = { "nodeID=4", "application.bootstrap.enabled=true" })
+@SpringBootTest(properties = { "nodeID=4" })
 @DisplayName("MixDecryptProcessor on node 4 consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class MixDecryptProcessorCC4ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_4 = 4;
-	private static final String electionEventId = electionEventContext.electionEventId();
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;

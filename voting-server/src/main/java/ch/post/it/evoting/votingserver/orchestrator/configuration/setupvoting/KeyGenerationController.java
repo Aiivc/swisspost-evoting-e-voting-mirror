@@ -4,12 +4,12 @@
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
 import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,10 +50,11 @@ public class KeyGenerationController {
 			@RequestBody
 			final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
 
-		validateUUID(electionEventId);
-		checkNotNull(controlComponentKeyGenerationRequestPayload);
+		checkNotNull(electionEventId, "Election event Id must not be null");
+		checkNotNull(controlComponentKeyGenerationRequestPayload, "Key generation payload must not be null");
+		final String correlationId = UUID.randomUUID().toString();
 
-		LOGGER.info("Processing Key Generation calculation. [contextId: {}]", electionEventId);
+		LOGGER.info("Processing Key Generation calculation. [contextId: {}, correlationId: {}]", electionEventId, correlationId);
 
 		final BroadcastCommand<ControlComponentPublicKeysPayload> broadcastCommand = new BroadcastCommand.Builder<ControlComponentPublicKeysPayload>()
 				.contextId(electionEventId)

@@ -13,6 +13,19 @@
 
 <div class="modal-body">
   <ngb-accordion [activeIds]="activeFAQSection ?? ''" [closeOthers]="true">
+
+    <ng-container *ngIf="additionalFAQs$ | async as additionalFAQs">
+      <ngb-panel
+        *ngFor="let additionalFAQ of additionalFAQs"
+        [title]="additionalFAQ.title">
+        <ng-template ngbPanelContent>
+          <div class="faq-content">
+            <p *ngFor="let content of additionalFAQ.content" [innerHTML]="content | markdown: { allowLinks: true, allowBlock : true }"></p>
+          </div>
+        </ng-template>
+      </ngb-panel>
+    </ng-container>
+
     <ngb-panel [id]="FAQSection.HowToStart" [title]="'faq.howtostart.title' | translate">
       <ng-template ngbPanelContent>
         <div [ngSwitch]="configuration.identification" id="{{ FAQSection.HowToStart }}-content" class="faq-content">

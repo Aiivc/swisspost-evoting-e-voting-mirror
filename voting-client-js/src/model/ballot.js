@@ -86,7 +86,9 @@
                 throw new Error('Bad argument type, need an Option');
             }
             if (option.isBlank) {
-                // the blank option is overwritten for the moment.
+                if (this.blankOption) {
+                    throw new Error('Question already has a blank option');
+                }
                 this.blankOption = option;
             }
             if (!option.isBlank) {

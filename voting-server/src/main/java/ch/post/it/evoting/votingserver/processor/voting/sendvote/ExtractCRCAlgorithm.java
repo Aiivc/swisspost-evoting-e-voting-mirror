@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -16,6 +15,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -24,8 +25,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.votingserver.processor.BallotDataService;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 
@@ -34,6 +33,11 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
  */
 @Service
 public class ExtractCRCAlgorithm {
+
+	static final int CHOICE_RETURN_CODES_LENGTH = 4;
+	static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
+
+	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
 
 	private final Hash hash;
 	private final Base64 base64;
@@ -128,7 +132,7 @@ public class ExtractCRCAlgorithm {
 	}
 
 	private Ballot getBallot(final ExtractCRCContext context) {
-		return ballotDataService.getBallotData(context.electionEventId(), context.ballotId()).ballot();
+		return ballotDataService.findBallotByElectionEventIdAndBallotId(context.electionEventId(), context.ballotId());
 	}
 
 }

@@ -3,9 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.util.List;
 
@@ -16,20 +14,14 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
-import ch.post.it.evoting.domain.reactor.Box;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 @RestController
 @RequestMapping("/api/v1/configuration/")
@@ -43,37 +35,30 @@ public class EncryptedLongReturnCodeSharesController {
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 	}
 
-	@PutMapping(value = "/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/computegenenclongcodeshares", consumes = MediaType.APPLICATION_NDJSON_VALUE)
-	public Mono<ResponseEntity<Void>> computeGenEncLongCodeShares(
+	@PutMapping("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}/computegenenclongcodeshares")
+	public ResponseEntity<Void> computeGenEncLongCodeShares(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
 			final String verificationCardSetId,
+			@PathVariable
+			final int chunkId,
 			@RequestBody
-			final Flux<SetupComponentVerificationDataPayload> setupComponentVerificationDataPayloads) {
+			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkNotNull(setupComponentVerificationDataPayloads);
 
-		return setupComponentVerificationDataPayloads
-				.publishOn(Schedulers.parallel())
-				.doOnNext(setupComponentVerificationDataPayload -> {
-					checkNotNull(setupComponentVerificationDataPayload);
-					checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));
-					checkArgument(setupComponentVerificationDataPayload.getVerificationCardSetId().equals(verificationCardSetId));
-					final int chunkId = setupComponentVerificationDataPayload.getChunkId();
+		LOGGER.debug("Received request to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
 
-					LOGGER.debug("Received request to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
-							electionEventId, verificationCardSetId, chunkId);
+		encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
+				setupComponentVerificationDataPayload);
 
-					encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId,
-							chunkId, setupComponentVerificationDataPayload);
+		LOGGER.info("Broadcasted requests to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
 
-					LOGGER.info("Broadcasted requests to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
-							electionEventId, verificationCardSetId, chunkId);
-				})
-				.then(Mono.just(new ResponseEntity<>(HttpStatus.CREATED)));
+		return new ResponseEntity<>(HttpStatus.CREATED);
 	}
 
 	@GetMapping(value = "/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunkcount/{chunkCount}/status", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -87,7 +72,6 @@ public class EncryptedLongReturnCodeSharesController {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkArgument(chunkCount >= 0);
 
 		LOGGER.debug(
 				"Received request to check EncLongCodeShares generation status. [electionEventId: {}, verificationCardSetId: {},  chunkCount: {}]",
@@ -102,39 +86,6 @@ public class EncryptedLongReturnCodeSharesController {
 		return new ResponseEntity<>(computingStatus, HttpStatus.OK);
 	}
 
-	@PostMapping(value = "/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download", consumes = MediaType.APPLICATION_NDJSON_VALUE, produces = MediaType.APPLICATION_NDJSON_VALUE)
-	public Flux<Box<List<ControlComponentCodeSharesPayload>>> downloadGenEncLongCodeShares(
-			@PathVariable
-			final String electionEventId,
-			@PathVariable
-			final String verificationCardSetId,
-			@RequestBody
-			final Flux<Integer> chunkIds) {
-
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		checkNotNull(chunkIds);
-
-		return chunkIds
-				.publishOn(Schedulers.boundedElastic())
-				.map(chunkId -> {
-					checkArgument(chunkId >= 0);
-					LOGGER.debug(
-							"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
-							electionEventId, verificationCardSetId, chunkId);
-
-					final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = encryptedLongReturnCodeSharesService.getEncLongCodeShares(
-							electionEventId, verificationCardSetId, chunkId);
-
-					LOGGER.info(
-							"Retrieved control component code shares payload for download. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
-							electionEventId, verificationCardSetId, chunkId);
-
-					return new Box<>(controlComponentCodeSharesPayloads);
-				})
-				.publishOn(Schedulers.single());
-	}
-
 	@GetMapping("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}/download")
 	public ResponseEntity<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(
 			@PathVariable
@@ -146,7 +97,6 @@ public class EncryptedLongReturnCodeSharesController {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkArgument(chunkId >= 0);
 
 		LOGGER.debug(
 				"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",

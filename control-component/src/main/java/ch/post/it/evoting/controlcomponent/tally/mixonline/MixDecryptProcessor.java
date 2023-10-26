@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponent.ControlComponentsApplicationBo
 import static ch.post.it.evoting.controlcomponent.tally.mixonline.MixDecryptService.MixDecryptServiceOutput;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_RESPONSE_PATTERN;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -16,7 +17,7 @@ import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.List;
 
-import jakarta.annotation.PostConstruct;
+import javax.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,16 +34,16 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 
 @Service
@@ -79,8 +80,7 @@ class MixDecryptProcessor {
 		responseQueue = String.format("%s%s", MIX_DEC_ONLINE_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = MIX_DEC_ONLINE_REQUEST_PATTERN
-			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
+	@RabbitListener(queues = MIX_DEC_ONLINE_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId);
@@ -90,6 +90,10 @@ class MixDecryptProcessor {
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = objectMapper.readValue(messageBytes,
 				MixDecryptOnlineRequestPayload.class);
 
+		checkArgument(mixDecryptOnlineRequestPayload.nodeId() == nodeId,
+				"The mix decrypt online request payload is not addressed to the current control component. [nodeId: %s, payloadNodeId: %s]", nodeId,
+				mixDecryptOnlineRequestPayload.nodeId());
+
 		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(this::verifySignature);
 
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
@@ -98,21 +102,20 @@ class MixDecryptProcessor {
 		final String contextId = String.join("-", electionEventId, ballotBoxId);
 		LOGGER.info("Received mix decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand exactlyOnceTask = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.MIXING_TALLY_MIX_DEC_ONLINE.toString())
 				.setTask(() -> generateMixDecryptOnlineResponsePayload(mixDecryptOnlineRequestPayload))
 				.setRequestContent(messageBytes)
 				.build();
-
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceTask);
+		LOGGER.debug("Mixing task successfully processed. [contextId: {}]", contextId);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-
-		LOGGER.info("Mix decrypt response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
+		LOGGER.info("Mix decrypt response sent. [contextId: {}]", contextId);
 	}
 
 	private byte[] generateMixDecryptOnlineResponsePayload(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
@@ -140,7 +143,7 @@ class MixDecryptProcessor {
 		try {
 			return objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload);
 		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format("Could not serialize mix decrypt online response payload. [contextId: %s]", contextId),
+			throw new UncheckedIOException(String.format("Could not to serialize mix decrypt online response payload. [contextId: %s]", contextId),
 					e);
 		}
 	}

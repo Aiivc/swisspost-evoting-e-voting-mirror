@@ -22,13 +22,13 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreFilesCreator;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 /**
  * Validate that the SDM context can be booted with a combination of direct trust key stores.

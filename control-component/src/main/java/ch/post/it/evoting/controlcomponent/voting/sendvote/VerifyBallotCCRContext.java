@@ -3,14 +3,14 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
  * Regroups the context values needed by the VerifyBallotCCR<sub>j</sub> algorithm.
@@ -38,7 +38,7 @@ public record VerifyBallotCCRContext(GqGroup encryptionGroup, int nodeId, String
 		checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly positive.");
 		checkNotNull(primesMappingTable);
 
-		checkArgument(encryptionGroup.equals(primesMappingTable.getEncryptionGroup()), "All context must have the same encryption group.");
+		checkArgument(encryptionGroup.equals(primesMappingTable.getPTable().getGroup()), "All context must have the same encryption group.");
 	}
 
 }

@@ -6,8 +6,8 @@ package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
  * The context of the ProcessPlaintexts algorithm.
@@ -20,7 +20,7 @@ public record ProcessPlaintextsContext(GqGroup encryptionGroup, PrimesMappingTab
 	public ProcessPlaintextsContext {
 		checkNotNull(encryptionGroup);
 		checkNotNull(primesMappingTable);
-		checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
+		checkArgument(primesMappingTable.getPTable().getGroup().equals(encryptionGroup),
 				"The primes mapping table's entries must belong to the encryption group.");
 	}
 }

@@ -1,5 +1,21 @@
 # Changelog
 
+## Release 1.3.3
+
+Release 1.3.3 is a minor maintenance patch containing the following changes:
+
+* Increased the voter authentication time step to 300 seconds, added a forward time step, and improved the error message for desynchronized clients.
+* Replaced two characters in the alphabet of the start voting key for increased usability by using the new GenRandomSVK algorithm.
+* Implemented a mechanism to recover gracefully from a partially failed compute operation in the configuration phase.
+* Enhanced the validation process for inaccurately addressed messages within the control components' mixing operations.
+* Fixed a bug that prevented the mixing of very large ballot boxes.
+* Reduced the default value for cache entries in the fixed-base exponentiation table (performance optimization) for better stability.
+* Voter-Portal: Extended the configurability of the legal terms page and the help menu.
+* Voter-Portal: Added the possibility to use hyperlinks in the support address.
+* Voter-Portal: Display the question number next to the question and improve the display of variant ballots.
+* Voter-Portal: Resolved two browser-specific issues that prevented the proper display of the Start Voting Key.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.3.2
 
 Release 1.3.2 is a minor maintenance patch containing the following changes:

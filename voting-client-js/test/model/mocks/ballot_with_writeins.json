@@ -642,13 +642,9 @@
 						"max": "10",
 						"min": "0",
 						"accumulation": "1",
-						"writeIn": true,
-						"blankAttributes": [
-							"8cb6eda4f49a4a1b907b265c00ac81f4"
-						],
-						"writeInAttributes": [
-							"51ea366bffdd4457acea68d0ba851c8b"
-						],
+						"writeIn": "true",
+						"blankAttribute": "8cb6eda4f49a4a1b907b265c00ac81f4",
+						"writeInAttribute": "51ea366bffdd4457acea68d0ba851c8b",
 						"attribute": "636b1336078d436f9950f6f26157224c"
 					},
 					{
@@ -657,11 +653,9 @@
 						"max": "1",
 						"min": "1",
 						"accumulation": "1",
-						"writeIn": false,
-						"blankAttributes": [
-							"baaedd597c1240deb4c83e9d96f317f2"
-						],
-						"writeInAttributes": [],
+						"writeIn": "false",
+						"blankAttribute": "baaedd597c1240deb4c83e9d96f317f2",
+						"writeInAttribute": "07ac0b81cec641a08cee2e543fce3e4d",
 						"attribute": "ccb9c7521e194498bd56205d636e901a"
 					}
 				]

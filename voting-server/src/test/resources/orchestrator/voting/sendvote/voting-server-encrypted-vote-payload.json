@@ -1,8 +1,8 @@
 {
 	"encryptionGroup": {
-		"p": "Ow==",
-		"q": "HQ==",
-		"g": "Aw=="
+		"p": "0x3B",
+		"q": "0x1D",
+		"g": "0x3"
 	},
 	"encryptedVerifiableVote": {
 		"contextIds": {
@@ -11,34 +11,34 @@
 			"verificationCardId": "dd4063884c144446a6dfb63c42eb9e86"
 		},
 		"encryptedVote": {
-			"gamma": "Iw==",
+			"gamma": "0x23",
 			"phis": [
-				"OQ==",
-				"BA=="
+				"0x39",
+				"0x4"
 			]
 		},
 		"exponentiatedEncryptedVote": {
-			"gamma": "Lg==",
+			"gamma": "0x2E",
 			"phis": [
-				"Bw=="
+				"0x7"
 			]
 		},
 		"encryptedPartialChoiceReturnCodes": {
-			"gamma": "BA==",
+			"gamma": "0x4",
 			"phis": [
-				"EQ==",
-				"FQ=="
+				"0x11",
+				"0x15"
 			]
 		},
 		"exponentiationProof": {
-			"e": "Cw==",
-			"z": "HA=="
+			"e": "0xB",
+			"z": "0x1C"
 		},
 		"plaintextEqualityProof": {
-			"e": "FQ==",
+			"e": "0x15",
 			"z": [
-				"CQ==",
-				"AQ=="
+				"0x9",
+				"0x1"
 			]
 		}
 	},

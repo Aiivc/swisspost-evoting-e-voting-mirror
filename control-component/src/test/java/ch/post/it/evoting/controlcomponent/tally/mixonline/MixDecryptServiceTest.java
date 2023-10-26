@@ -35,16 +35,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptionGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 
 @ExtendWith(MockitoExtension.class)
 class MixDecryptServiceTest {
@@ -60,7 +60,7 @@ class MixDecryptServiceTest {
 
 	@Nested
 	class ValidateMixIsAllowed {
-		private static final String ANY_ID = RandomFactory.createRandom().genRandomBase16String(32);
+		private static final String ANY_ID = "53";
 		private static final int GRACE_PERIOD = 3600;
 		private BallotBoxEntity ballotBoxEntity;
 
@@ -72,10 +72,12 @@ class MixDecryptServiceTest {
 			currentTime = LocalDateTime.now();
 			electionEndTime = currentTime.plusSeconds(3600);
 			ballotBoxEntity = mock(BallotBoxEntity.class);
+			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
 
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
+			when(electionContextEntity.getFinishTime()).thenReturn(electionEndTime);
 			when(ballotBoxService.getBallotBox(anyString())).thenReturn(ballotBoxEntity);
-			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
+			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
 		}
 
 		@Test

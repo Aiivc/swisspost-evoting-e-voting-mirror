@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -13,15 +13,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 
 @RestController
 @RequestMapping("/sdm-backend/operation")
-@Tag(name = "SDM Operations REST API for Tally phase")
+@Api(value = "SDM Operations REST API for Tally phase")
 @ConditionalOnProperty("role.isTally")
 public class OperationsTallyController {
 
@@ -39,9 +39,9 @@ public class OperationsTallyController {
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}/tally-files/generate")
-	@Operation(summary = "Generate tally files", description = "Service to generate the tally files.")
+	@ApiOperation(value = "Generate tally files", notes = "Service to generate the tally files.")
 	public ResponseEntity<Void> generateTallyFiles(
-			@Parameter(ref = "String", required = true)
+			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 

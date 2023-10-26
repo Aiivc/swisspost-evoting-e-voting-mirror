@@ -10,7 +10,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 
 /**
  * Holds the information needed by the voting client during authentication. The presence of fields depends on if it is (and when) a re-login.

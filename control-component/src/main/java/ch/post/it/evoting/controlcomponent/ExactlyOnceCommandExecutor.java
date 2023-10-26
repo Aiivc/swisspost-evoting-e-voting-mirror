@@ -71,7 +71,7 @@ public class ExactlyOnceCommandExecutor {
 		final List<Command> identicalCommand = commandService.findSemanticallyIdenticalCommand(commandId);
 		checkState(identicalCommand.size() <= 1, "There was a problem with exactly once processing, multiple semantically identical commands exist.");
 
-		final byte[] result;
+		byte[] result;
 		if (identicalCommand.size() == 1) {
 			final byte[] requestPayload = identicalCommand.get(0).getRequestPayload();
 			// Check if the identical command request payload is the same as the new request payload.
@@ -88,7 +88,7 @@ public class ExactlyOnceCommandExecutor {
 		} else {
 			try {
 				result = task.call();
-			} catch (final Exception e) {
+			} catch (Exception e) {
 				throw new IllegalStateException("Failed to execute exactly once command", e);
 			}
 

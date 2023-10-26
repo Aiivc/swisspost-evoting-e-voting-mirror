@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -18,12 +18,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.SignedPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 @JsonDeserialize(using = ControlComponentlVCCSharePayloadDeserializer.class)
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -78,7 +78,6 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 		this.verificationCardId = validateUUID(verificationCardId);
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
-		checkArgument((longVoteCastReturnCodesShare != null) == isVerified);
 		this.longVoteCastReturnCodesShare = longVoteCastReturnCodesShare;
 		this.isVerified = isVerified;
 		this.confirmationKey = checkNotNull(confirmationKey);

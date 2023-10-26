@@ -3,7 +3,6 @@
  */
 package ch.post.evoting.architecture;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -18,8 +17,5 @@ public class SecurityRulesTests {
 
 	@ArchTest
 	static final ArchRule NO_CLASSES_SHOULD_CALL_TO_UPPER_CASE_WITHOUT_LOCALE = noClasses().should().callMethod(String.class, "toUpperCase");
-
-	@ArchTest
-	static final ArchRule NON_STATIC_FIELDS_SHOULD_NOT_BE_PUBLIC = fields().that().areNotStatic().should().notBePublic();
 
 }

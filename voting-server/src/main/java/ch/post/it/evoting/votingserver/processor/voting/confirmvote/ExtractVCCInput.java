@@ -3,15 +3,15 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.NUMBER_OF_CONTROL_COMPONENTS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.votingserver.processor.voting.confirmvote.ExtractVCCAlgorithm.NUMBER_OF_CONTROL_COMPONENTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 
 /**
@@ -26,7 +26,8 @@ public record ExtractVCCInput(GroupVector<GqElement, GqGroup> longVoteCastReturn
 	 * @param verificationCardId           vc<sub>id</sub>, the verification card id.
 	 * @param returnCodesMappingTable      CMtable, the Return Codes Mapping Table.
 	 * @throws NullPointerException      if any of the fields is null.
-	 * @throws IllegalArgumentException  if the {@code longVoteCastReturnCodeShares} size is not {@value NUMBER_OF_CONTROL_COMPONENTS}.
+	 * @throws IllegalArgumentException  if the {@code longVoteCastReturnCodeShares} size is not
+	 *                                   {@value ExtractVCCAlgorithm#NUMBER_OF_CONTROL_COMPONENTS}.
 	 * @throws FailedValidationException if the {@code verificationCardId} do not comply the UUID format.
 	 */
 	public ExtractVCCInput {

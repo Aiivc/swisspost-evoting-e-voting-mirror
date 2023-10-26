@@ -3,14 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 
-import jakarta.persistence.AttributeConverter;
-import jakarta.persistence.Converter;
+import javax.persistence.AttributeConverter;
+import javax.persistence.Converter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -27,7 +25,6 @@ public class ListConverter implements AttributeConverter<List<String>, byte[]> {
 
 	@Override
 	public byte[] convertToDatabaseColumn(final List<String> list) {
-		checkNotNull(list);
 		try {
 			return objectMapper.writeValueAsBytes(list);
 		} catch (final JsonProcessingException e) {
@@ -37,7 +34,6 @@ public class ListConverter implements AttributeConverter<List<String>, byte[]> {
 
 	@Override
 	public List<String> convertToEntityAttribute(final byte[] bytes) {
-		checkNotNull(bytes);
 		try {
 			return objectMapper.readValue(bytes, new TypeReference<>() {
 			});

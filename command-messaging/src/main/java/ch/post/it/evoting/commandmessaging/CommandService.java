@@ -42,6 +42,14 @@ public class CommandService {
 		return commandRepository.existsByContextIdAndContext(contextId, context);
 	}
 
+	public boolean isRequestForContextIdAndContextAndNodeIdPresent(final String contextId, final String context, final Integer nodeId) {
+		checkNotNull(contextId);
+		checkNotNull(context);
+		checkNotNull(nodeId);
+
+		return commandRepository.existsByContextIdAndContextAndNodeId(contextId, context, nodeId);
+	}
+
 	public Command saveResponse(final CommandId commandId, final byte[] responsePayload) {
 		checkNotNull(commandId);
 		checkNotNull(responsePayload);

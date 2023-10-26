@@ -10,8 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -22,7 +22,7 @@ import ch.post.it.evoting.votingserver.processor.voting.authenticatevoter.Authen
 import ch.post.it.evoting.votingserver.processor.voting.confirmvote.ConfirmVoteController;
 import ch.post.it.evoting.votingserver.processor.voting.sendvote.SendVoteController;
 
-@ControllerAdvice(assignableTypes = { AuthenticateVoterController.class, SendVoteController.class, ConfirmVoteController.class })
+@RestControllerAdvice(assignableTypes = { AuthenticateVoterController.class, SendVoteController.class, ConfirmVoteController.class })
 public class VotingControllerAdvice {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingControllerAdvice.class);

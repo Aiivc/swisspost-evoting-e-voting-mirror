@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import jakarta.persistence.AttributeConverter;
-import jakarta.persistence.Converter;
+import javax.persistence.AttributeConverter;
+import javax.persistence.Converter;
 
 @Converter
 public class BooleanConverter implements AttributeConverter<Boolean, Character> {

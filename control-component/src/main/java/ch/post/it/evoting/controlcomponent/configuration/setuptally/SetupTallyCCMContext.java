@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.controlcomponent.configuration.setuptally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
  * Regroups the context values needed for the SetupTallyCCM<sub>j</sub> algorithm.
@@ -95,7 +95,7 @@ public class SetupTallyCCMContext {
 		 */
 		public SetupTallyCCMContext build() {
 			checkNotNull(encryptionGroup);
-			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %]", nodeId);
 			validateUUID(electionEventId);
 			checkArgument(maximumNumberOfSupportedWriteInsPlusOne > 0,
 					"The maximum number of supported write-ins plus one must be strictly positive.");

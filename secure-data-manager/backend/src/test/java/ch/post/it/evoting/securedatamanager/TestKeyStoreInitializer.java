@@ -15,8 +15,8 @@ import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreFilesCreator;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 public class TestKeyStoreInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 

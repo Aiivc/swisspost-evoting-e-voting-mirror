@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
+import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -39,12 +39,13 @@ import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 
 /**
  * These test are here to simulate multiple JVMs accessing the same shared resources on the database. This is the case when the control components are
@@ -62,7 +63,7 @@ class ConcurrentDatabaseAccessIT {
 	private static final String electionEventId = Strings.padEnd("", 32, '0');
 	private static final String verificationCardSetId = Strings.padEnd("", 32, '0');
 	private static final String ballotBoxId = Strings.padEnd("", 32, '0');
-	private static final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
+	private static final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 
 	@Autowired
 	private ElectionEventService electionEventService;
@@ -203,33 +204,20 @@ class ConcurrentDatabaseAccessIT {
 	}
 
 	private void setUpElection() {
-
-		final int maxSize = 4;
-
 		// Save election event.
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		// Save verification card set.
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity,
+				new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				encryptionGroup, 2);
-
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-								"correctnessInformation"),
-						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
-								"correctnessInformation2")
-				));
-
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
-
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				encryptionGroup, 1);
-
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable,
-				ciSelections, listOfWriteInOptions);
+		// Save ballot box.
+		final GqGroup gqGroup = GroupTestData.getGroupP59();
+		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry("3",
+				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic");
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(GroupVector.of(primesMappingTableEntry));
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
 	}
 
 	private Throwable getCause(final CompletableFuture<?> future) throws InterruptedException {
@@ -246,7 +234,7 @@ class ConcurrentDatabaseAccessIT {
 		awaitWithRuntimeException(countDownLatch, 1);
 	}
 
-	private void awaitWithRuntimeException(final CountDownLatch countDownLatch, final int timeout) {
+	private void awaitWithRuntimeException(final CountDownLatch countDownLatch, int timeout) {
 		final boolean awaited;
 		try {
 			awaited = countDownLatch.await(timeout, TimeUnit.SECONDS);

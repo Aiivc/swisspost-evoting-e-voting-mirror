@@ -61,7 +61,7 @@ We will migrate the Secure Data Manager frontend from AngularJS to Angular (see 
 We currently have the following known issues:
 
 * The Voter Portal does not support a stricter Content-Security-Policy (CSP) header after the Angular migration.
-* The Secure Data Manager frontend is built using AngularJS. We will migrate this component from AngularJS to Angular.
+* The Secure Data Manager frontend is built using AngularJS. We will migrate this component from AngularJS to Angular. After moving to Angular, we can update our current Node.js version.
 
 ## Changelog
 

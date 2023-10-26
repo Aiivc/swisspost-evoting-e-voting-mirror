@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -21,6 +20,7 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
@@ -28,6 +28,7 @@ import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -38,7 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
  * Verifies the encrypted vote's zero-knowledge proofs and partially decrypts the partial Choice Return Codes.
@@ -113,11 +113,10 @@ public class PartialDecryptService {
 
 		LOGGER.debug("Starting partial decryption of partial Choice Return Codes. [contextIds: {}]", contextIds);
 
-		final PrimesMappingTable primesMappingTable = ballotBoxService.getBallotBoxPrimesMappingTable(verificationCardSetEntity);
 		// Verify the encrypted vote's zero-knowledge proofs.
-		final int numberOfSelectableVotingOptions = ballotBox.getCiSelections().size();
-
+		final int numberOfSelectableVotingOptions = verificationCardSetEntity.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
 		final int numberOfAllowedWriteInsPlusOne = ballotBox.getNumberOfWriteInsPlusOne();
+		final PrimesMappingTable primesMappingTable = ballotBoxService.getBallotBoxPrimesMappingTable(verificationCardSetEntity);
 		final VerifyBallotCCRContext verifyBallotCCRContext = new VerifyBallotCCRContext(encryptionGroup, nodeId, electionEventId,
 				verificationCardSetId, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, primesMappingTable);
 
@@ -175,7 +174,7 @@ public class PartialDecryptService {
 		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCAlgorithm.partialDecryptPCC(decryptPCCContext,
 				partialDecryptPCCInput);
 
-		LOGGER.info("Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}, nodeId: {}]", contextIds, nodeId);
+		LOGGER.info("Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}]", contextIds);
 
 		final GroupVector<GqElement, GqGroup> exponentiatedGammas = partialDecryptPCCOutput.exponentiatedGammas();
 		final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs = partialDecryptPCCOutput.exponentiationProofs();
@@ -186,13 +185,11 @@ public class PartialDecryptService {
 	@VisibleForTesting
 	void validateVoteIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now,
 			final BallotBoxEntity ballotBox) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardId);
-		checkNotNull(now);
-		checkNotNull(ballotBox);
 
-		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
-		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
+
+		final LocalDateTime electionStartTime = electionContextEntity.getStartTime();
+		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
 		final LocalDateTime currentTime = now.get();
 
 		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);

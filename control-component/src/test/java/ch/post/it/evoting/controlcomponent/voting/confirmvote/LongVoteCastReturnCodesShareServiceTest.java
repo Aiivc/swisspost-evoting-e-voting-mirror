@@ -24,12 +24,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.BallotBoxService;
 
 @ExtendWith(MockitoExtension.class)
 class LongVoteCastReturnCodesShareServiceTest {
@@ -45,7 +45,7 @@ class LongVoteCastReturnCodesShareServiceTest {
 
 	@Nested
 	class validateConfirmationIsAllowed {
-		private static final String ANY_ID = RandomFactory.createRandom().genRandomBase16String(32);
+		private static final String ANY_ID = "53";
 		private static final int GRACE_PERIOD = 3600;
 		private BallotBoxEntity ballotBoxEntity;
 		private LocalDateTime electionStartTime;
@@ -58,10 +58,12 @@ class LongVoteCastReturnCodesShareServiceTest {
 			electionStartTime = currentTime.minusSeconds(GRACE_PERIOD);
 			electionEndTime = currentTime.plusSeconds(GRACE_PERIOD);
 			ballotBoxEntity = mock(BallotBoxEntity.class);
+			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
 
-			when(electionContextService.getElectionEventStartTime(anyString())).thenReturn(electionStartTime);
-			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
+			when(electionContextEntity.getStartTime()).thenReturn(electionStartTime);
+			when(electionContextEntity.getFinishTime()).thenReturn(electionEndTime);
 			when(ballotBoxService.getBallotBox(any(VerificationCardSetEntity.class))).thenReturn(ballotBoxEntity);
+			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
 			when(verificationCardService.getVerificationCardEntity(anyString()).getVerificationCardSetEntity()).thenReturn(
 					new VerificationCardSetEntity());
 		}

@@ -18,7 +18,7 @@ declare global {
   const OvApi: () => OvApi;
 
   interface Window {
-    OvApi: OvApi;
+    ovApi: OvApi;
   }
 }
 
@@ -36,12 +36,13 @@ export class OvBackendService implements BackendService {
   }
 
   private get ovApi(): OvApi {
-    return window.OvApi;
+    return window.ovApi;
   }
 
   async authenticateVoter(voter: Voter, config: BackendConfig): Promise<AuthenticateVoterResponse> {
     let authenticateVoterResponse: AuthenticateVoterResponse;
     try {
+      this.initializeOvApi();
       authenticateVoterResponse = await this.ovApi.authenticateVoter(
         voter.startVotingKey.toLowerCase(),
         voter.extendedFactor,
@@ -89,5 +90,9 @@ export class OvBackendService implements BackendService {
     } catch (error) {
       throw new BackendError(error);
     }
+  }
+
+  private initializeOvApi(): void {
+    window.ovApi = OvApi();
   }
 }

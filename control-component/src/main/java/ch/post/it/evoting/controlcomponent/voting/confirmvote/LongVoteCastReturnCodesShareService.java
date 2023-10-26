@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -26,17 +26,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
+import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @Service
@@ -89,8 +90,8 @@ public class LongVoteCastReturnCodesShareService {
 
 		final BigInteger confirmationKeySerialised = confirmationKey.element().getValue();
 
-		// The createLVCCShareOutput returns the not yet incremented confirmation attempts.
-		final int confirmationAttempts = createLVCCShareOutput.getConfirmationAttempts() + 1;
+		// Confirmation attempts has been incremented by the createLVCCShare algorithm.
+		final int confirmationAttempts = verificationCardEntity.getVerificationCardStateEntity().getConfirmationAttempts();
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
 				longVoteCastReturnCodeShareSerialised, voterVoteCastReturnCodeGenerationPublicKeySerialised, exponentiationProofSerialised,
 				confirmationKeySerialised.toString(), confirmationAttempts);
@@ -121,8 +122,8 @@ public class LongVoteCastReturnCodesShareService {
 
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = confirmationKey.contextIds().electionEventId();
-		final String verificationCardSetId = confirmationKey.contextIds().verificationCardSetId();
 		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
+		final String verificationCardSetId = confirmationKey.contextIds().verificationCardSetId();
 
 		final List<LongVoteCastReturnCodesShareEntity> longVoteCastReturnCodesShares = longVoteCastReturnCodesShareRepository.findByVerificationCardIdAndConfirmationKey(
 				verificationCardId, confirmationKey.element().getValue().toString());
@@ -146,7 +147,8 @@ public class LongVoteCastReturnCodesShareService {
 		final ExponentiationProof exponentiationProof = deserializeExponentiationProof(longVoteCastReturnCodesShareEntity.getExponentiationProof(),
 				contextIds, encryptionGroup);
 
-		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare, exponentiationProof);
+		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare,
+				exponentiationProof);
 	}
 
 	@Transactional
@@ -160,16 +162,14 @@ public class LongVoteCastReturnCodesShareService {
 
 	@Transactional
 	public void validateConfirmationIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardId);
-		checkNotNull(now);
-
-		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
-		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
-		final LocalDateTime currentTime = now.get();
-
+		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
 		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(
 				verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity());
+
+		final LocalDateTime electionStartTime = electionContextEntity.getStartTime();
+		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
+		final LocalDateTime currentTime = now.get();
+
 		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
 		final boolean beforeEndTime = currentTime.isBefore(electionEndTime.plusSeconds(ballotBox.getGracePeriod())) || currentTime
 				.isEqual(electionEndTime.plusSeconds(ballotBox.getGracePeriod()));

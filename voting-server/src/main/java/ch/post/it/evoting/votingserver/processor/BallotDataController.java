@@ -1,11 +1,9 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.domain.configuration.BallotDataPayload;
 import ch.post.it.evoting.votingserver.common.Constants;
 
+/**
+ * Web service for handling ballot data resource.
+ */
 @RestController
 @RequestMapping("api/v1/processor/configuration/setupvoting/ballotdata")
 public class BallotDataController {
@@ -31,11 +32,11 @@ public class BallotDataController {
 	}
 
 	/**
-	 * Saves data for a ballot given the election event id and the ballot id.
+	 * Save data for a ballot given the tenant, the election event id and the ballot id.
 	 *
-	 * @param electionEventId   the election event identifier.
-	 * @param ballotId          the ballot identifier.
-	 * @param ballotDataPayload the data for a ballot.
+	 * @param electionEventId   - the election event identifier.
+	 * @param ballotId          - the ballot identifier.
+	 * @param ballotDataPayload - the data for a ballot.
 	 */
 	@PostMapping("electionevent/{electionEventId}/ballot/{ballotId}")
 	public void saveBallotData(
@@ -48,17 +49,8 @@ public class BallotDataController {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
-		checkNotNull(ballotDataPayload);
 
-		LOGGER.info("Received request to save ballot data. [electionEventId: {}, ballotId: {}]", electionEventId, ballotId);
-
-		// Cross validate ids.
-		checkArgument(electionEventId.equals(ballotDataPayload.electionEventId()),
-				"The request election event id does not match the payload election event id.");
-		checkArgument(ballotId.equals(ballotDataPayload.ballotId()),
-				"The request ballot id does not match the payload ballot id.");
-
-		ballotDataService.saveBallotData(electionEventId, ballotId, ballotDataPayload.ballot(), ballotDataPayload.ballotTextsJson());
+		ballotDataService.saveBallotData(ballotDataPayload);
 		LOGGER.info("Ballot data saved. [electionEventId: {}, ballotId: {}].", electionEventId, ballotId);
 	}
 

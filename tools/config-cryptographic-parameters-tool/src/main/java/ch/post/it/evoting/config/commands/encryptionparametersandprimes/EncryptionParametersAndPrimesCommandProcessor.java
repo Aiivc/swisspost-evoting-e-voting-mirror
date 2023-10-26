@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.config.Parameters;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.EncryptionParametersPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 
 @Service
 public class EncryptionParametersAndPrimesCommandProcessor implements Consumer<Parameters> {

@@ -21,17 +21,11 @@
 				"numberOfVotingCards": 10,
 				"gracePeriod": 900,
 				"primesMappingTable": {
-				  "encryptionGroup": {
-					"p": "0xB",
-					"q": "0x5",
-					"g": "0x3"
-				  },
-				  "pTable": [
+					"pTable": [
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
 							"semanticInformation": "semantic information",
-							"encodedVotingOption": 5,
-						  	"correctnessInformation": "336360BD84D47959582F7D8E44096B95"
+							"encodedVotingOption": 5
 						}
 					]
 				}

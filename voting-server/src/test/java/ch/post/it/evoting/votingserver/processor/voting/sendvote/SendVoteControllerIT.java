@@ -8,6 +8,8 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigInteger;
 import java.util.List;
@@ -16,15 +18,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -38,7 +42,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
@@ -48,12 +51,14 @@ import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChal
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
-@WebFluxTest(SendVoteController.class)
+@WebMvcTest(SendVoteController.class)
 class SendVoteControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
+
+	private final List<String> shortChoiceReturnCodes = List.of("1111", "2222", "3333", "4444");
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -63,7 +68,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 	private SendVotePayload sendVotePayload;
 
 	@Autowired
-	private WebTestClient webTestClient;
+	private MockMvc mockMvc;
 
 	@MockBean
 	private IdentifierValidationService identifierValidationService;
@@ -84,19 +89,18 @@ class SendVoteControllerIT extends TestGroupSetup {
 		verificationCardId = random.genRandomBase16String(32);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
-		sendVotePayload = createSendVotePayload();
+		sendVotePayload = createSendVotePayload(verificationCardSetId, verificationCardId);
 	}
 
 	@Test
 	@DisplayName("returns 200 with correct response body")
 	void happyPath() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
+		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
 
 		doNothing()
 				.when(verifyAuthenticationChallengeService)
-				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, sendVotePayload.authenticationChallenge());
+				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, sendVotePayload.authenticationChallenge());
 
-		final List<String> shortChoiceReturnCodes = List.of("1111", "2222", "3333", "4444");
 		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, sendVotePayload.encryptedVerifiableVote()))
 				.thenReturn(shortChoiceReturnCodes);
 
@@ -110,18 +114,17 @@ class SendVoteControllerIT extends TestGroupSetup {
 		// Expected response payload.
 		final SendVoteResponsePayload sendVoteResponsePayload = new SendVoteResponsePayload(shortChoiceReturnCodes);
 
-		webTestClient.post().uri(targetUrl)
-				.contentType(MediaType.APPLICATION_JSON)
-				.bodyValue(sendVotePayloadBytes)
-				.exchange()
-				.expectStatus().isOk()
-				.expectBody().json(objectMapper.writeValueAsString(sendVoteResponsePayload));
+		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(sendVotePayloadBytes))
+				.andExpect(status().isOk())
+				.andExpect(content().bytes(objectMapper.writeValueAsBytes(sendVoteResponsePayload)));
 	}
 
 	@Test
 	@DisplayName("returns 401 when verification of authentication challenge fails")
 	void verifyAuthenticationChallengeFails() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
+		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
 
 		doThrow(new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, 3))
 				.when(verifyAuthenticationChallengeService)
@@ -137,17 +140,16 @@ class SendVoteControllerIT extends TestGroupSetup {
 		// Expected response payload.
 		final int attemptsLeft = 3;
 
-		String responseBody = webTestClient.post().uri(targetUrl)
-				.contentType(MediaType.APPLICATION_JSON)
-				.bodyValue(sendVotePayloadBytes)
-				.exchange()
-				.expectStatus().isUnauthorized()
-				.expectBody(String.class)
-				.returnResult()
-				.getResponseBody();
+        final String responseBody = mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(sendVotePayloadBytes))
+				.andExpect(status().isUnauthorized())
+				.andReturn()
+                .getResponse()
+                .getContentAsString();
 
 		// Assert the response
-		JsonNode jsonNode = objectMapper.readTree(responseBody);
+		final JsonNode jsonNode = objectMapper.readTree(responseBody);
 		assertThat(jsonNode.get("errorStatus").asText()).matches(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name());
 		assertThat(jsonNode.get("numberOfRemainingAttempts").asInt()).isEqualTo(attemptsLeft);
 		assertThat(jsonNode.get("timestamp").asText()).matches("^\\d{10}$");
@@ -156,7 +158,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when verification corresponding to credential id is not found")
 	void credentialIdNotFound() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
+		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
 
 		doThrow(new CredentialIdNotFoundException("Not found"))
 				.when(verifyAuthenticationChallengeService)
@@ -173,18 +175,17 @@ class SendVoteControllerIT extends TestGroupSetup {
 		final ObjectNode errorMessageNode = objectMapper.createObjectNode();
 		errorMessageNode.put("errorStatus", "START_VOTING_KEY_INVALID");
 
-		webTestClient.post().uri(targetUrl)
-				.contentType(MediaType.APPLICATION_JSON)
-				.bodyValue(sendVotePayloadBytes)
-				.exchange()
-				.expectStatus().isUnauthorized()
-				.expectBody().json(errorMessageNode.toString());
+		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(sendVotePayloadBytes))
+				.andExpect(status().isUnauthorized())
+				.andExpect(content().string(errorMessageNode.toString()));
 	}
 
 	@Test
 	@DisplayName("returns 401 when confirmation key is invalid")
 	void invalidConfirmationKey() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
+		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
 
 		doThrow(new ConfirmationKeyInvalidException("Invalid confirmation key.", 4))
 				.when(verifyAuthenticationChallengeService)
@@ -202,15 +203,14 @@ class SendVoteControllerIT extends TestGroupSetup {
 		errorMessageNode.put("errorStatus", "CONFIRMATION_KEY_INVALID");
 		errorMessageNode.put("numberOfRemainingAttempts", 4);
 
-		webTestClient.post().uri(targetUrl)
-				.contentType(MediaType.APPLICATION_JSON)
-				.bodyValue(sendVotePayloadBytes)
-				.exchange()
-				.expectStatus().isUnauthorized()
-				.expectBody().json(errorMessageNode.toString());
+		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(sendVotePayloadBytes))
+				.andExpect(status().isUnauthorized())
+				.andExpect(content().string(errorMessageNode.toString()));
 	}
 
-	private SendVotePayload createSendVotePayload() {
+	private SendVotePayload createSendVotePayload(final String verificationCardSetId, final String verificationCardId) {
 		final String derivedAuthenticationChallenge = random.genRandomBase64String(44);
 		final BigInteger authenticationNonce = random.genRandomInteger(new BigInteger(TWO_POW_256));
 

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.tally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -18,8 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 
 @Service
@@ -84,14 +84,6 @@ public class MixnetPayloadService {
 		validateUUID(ballotBoxId);
 
 		return shufflePayloadRepository.countByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId);
-	}
-
-	@Transactional
-	public int getMaxNodeId(final String electionEventId, final String ballotBoxId) {
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
-
-		return shufflePayloadRepository.maxNodeId(electionEventId, ballotBoxId);
 	}
 
 	@Transactional

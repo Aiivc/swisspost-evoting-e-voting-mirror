@@ -10,13 +10,27 @@ export interface VoterPortalConfig {
   translatePlaceholders?: TranslatePlaceholders;
   header: HeaderConfig;
   additionalLegalTerms?: AdditionalLegalTerms;
+  additionalFAQs?: AdditionalFAQs;
 }
 
 export interface ContestsCapabilities {
   writeIns: boolean;
 }
 
-export type AdditionalLegalTerms = ForAllLanguages<string[]>;
+export interface LegalTerms {
+  title: string;
+  terms: string[];
+  button?: string;
+}
+
+export type AdditionalLegalTerms = ForAllLanguages<LegalTerms>;
+
+export interface FAQSectionContent {
+  title: string;
+  content: string[];
+}
+
+export type AdditionalFAQs = ForAllLanguages<FAQSectionContent[]>;
 
 export type TranslatePlaceholders = ForAllLanguages<Record<string, string>>;
 

@@ -5,12 +5,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@swiss-post/backend';
 import {
+  AdditionalFAQs,
   AdditionalLegalTerms,
   ContestsCapabilities,
   ExtendedFactor,
   HeaderConfig,
   TranslatePlaceholders,
-  VoterPortalConfig,
+  VoterPortalConfig
 } from '@swiss-post/types';
 import { firstValueFrom } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -24,6 +25,7 @@ export class ConfigurationService implements VoterPortalConfig {
   identification!: ExtendedFactor;
   translatePlaceholders?: TranslatePlaceholders;
   additionalLegalTerms?: AdditionalLegalTerms;
+  additionalFAQs?: AdditionalFAQs;
 
   constructor(
     private readonly http: HttpClient,

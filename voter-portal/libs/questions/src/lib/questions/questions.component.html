@@ -42,7 +42,7 @@
       >
         <span class="question--number">{{ question.questionNumber }}</span>
         <span
-            [innerHTML]="question.text | markdown: { allowLinks: false }"
+            [innerHTML]="question.text | markdown: { allowLinks: false, allowBlock: false }"
             class="question--title flex-fill"
         ></span>
       </p>

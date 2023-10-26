@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -19,13 +19,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.common.Constants;
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
@@ -46,7 +46,7 @@ public class SetupComponentPublicKeysController {
 	public SetupComponentPublicKeysController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final IdempotenceService<IdempotenceContext> idempotenceService) {
+            final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.idempotenceService = idempotenceService;
@@ -60,9 +60,8 @@ public class SetupComponentPublicKeysController {
 			final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 
 		validateUUID(electionEventId);
-		checkNotNull(setupComponentPublicKeysPayload);
-		checkArgument(electionEventId.equals(setupComponentPublicKeysPayload.getElectionEventId()));
 		verifyPayloadSignature(setupComponentPublicKeysPayload);
+		checkArgument(electionEventId.equals(setupComponentPublicKeysPayload.getElectionEventId()));
 
 		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_PUBLIC_KEYS, electionEventId,
 				() -> setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload));

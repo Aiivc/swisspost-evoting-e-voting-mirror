@@ -4,10 +4,10 @@
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
 import static ch.post.it.evoting.controlcomponent.ControlComponentsApplicationBootstrap.RABBITMQ_EXCHANGE;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -21,7 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import jakarta.annotation.PostConstruct;
+import javax.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,8 +36,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
@@ -45,9 +43,12 @@ import ch.post.it.evoting.controlcomponent.LVCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.LongVoteCastReturnCodesAllowList;
 import ch.post.it.evoting.controlcomponent.Messages;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
@@ -56,8 +57,6 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePay
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @Service
 public class LongVoteCastReturnCodesShareVerifyProcessor {
@@ -66,15 +65,14 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
-	private final ElectionEventService electionEventService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventService electionEventService;
+	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
 	private final LVCCAllowListEntryService lvccAllowListEntryService;
-	private final ElectionEventStateService electionEventStateService;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final IdentifierValidationService identifierValidationService;
 	private final VerificationCardStateService verificationCardStateService;
-	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
 
 	private String responseQueue;
 
@@ -84,26 +82,24 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	LongVoteCastReturnCodesShareVerifyProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
-			final ElectionEventService electionEventService,
 			final VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm,
-			final SignatureKeystore<Alias> signatureKeystoreService,
-			final LVCCAllowListEntryService lvccAllowListEntryService,
-			final ElectionEventStateService electionEventStateService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventService electionEventService,
+			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
+			final LVCCAllowListEntryService lvccAllowListEntryService,
 			final IdentifierValidationService identifierValidationService,
-			final VerificationCardStateService verificationCardStateService,
-			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) {
+			final VerificationCardStateService verificationCardStateService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
-		this.electionEventService = electionEventService;
+		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.verifyLVCCHashAlgorithm = verifyLVCCHashAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventService = electionEventService;
+		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 		this.lvccAllowListEntryService = lvccAllowListEntryService;
-		this.electionEventStateService = electionEventStateService;
-		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.identifierValidationService = identifierValidationService;
 		this.verificationCardStateService = verificationCardStateService;
-		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 	}
 
 	@PostConstruct
@@ -111,8 +107,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		responseQueue = String.format("%s%s", VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN
-			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
+	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());
@@ -128,7 +123,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 						controlComponenthlVCCPayload.getNodeId(), controlComponenthlVCCPayload.getHashLongVoteCastCodeShare(),
 						controlComponenthlVCCPayload.getConfirmationKey()))
 				.toList();
-		final byte[] messageContent = objectMapper.writeValueAsBytes(unsignedControlComponenthlVCCPayloads);
+		final byte[] messageContent = Conversions.stringToByteArray(objectMapper.writeValueAsString(unsignedControlComponenthlVCCPayloads));
 
 		verifyPayloadsSignatures(controlComponenthlVCCPayloads);
 		verifyPayloadsConsistency(controlComponenthlVCCPayloads);
@@ -153,15 +148,15 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 				.setTask(() -> generateControlComponentlVCCSharePayload(unsignedControlComponenthlVCCPayloads))
 				.setRequestContent(messageContent)
 				.build();
-
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
-		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
+		LOGGER.debug("Long Vote Cast Return Codes Share verify task successfully processed. [contextId: {}, correlationId: {}]", contextId,
+				correlationId);
 
+		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 
-		LOGGER.info("Long Vote Cast Return Codes Share verify response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId,
-				correlationId);
+		LOGGER.info("Long Vote Cast Return Codes Share verify response sent. [contextId: {}, correlationId: {}]", contextId, correlationId);
 	}
 
 	private void verifyPayloadsSignatures(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
@@ -209,34 +204,29 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		final Set<Integer> payloadsNodeIdsSet = new HashSet<>(payloadNodeIds);
 		checkArgument(payloadsNodeIdsSet.equals(NODE_IDS),
-				"The Control Component hlVCC Payloads node ids do not match the expected node ids. [received: %s, expected: %s, contextIds: %s]",
+				"The Control Component hlVCC Payloads node ids do not match the expected node ids. [received: %s, expected: %s, contextIds: %]",
 				payloadsNodeIdsSet, NODE_IDS, contextIds);
 
 		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), ControlComponenthlVCCPayload::getConfirmationKey),
-				"The Long Vote Cast Return Codes Share hash payloads do not contain all the same confirmation key.[contextIds: %s]", contextIds);
+				"The Long Vote Cast Return Codes Share hash payloads do not contain all the same confirmation key.[contextIds: %]", contextIds);
 
 		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), payload -> payload.getConfirmationKey().contextIds()),
-				"The Control Component hlVCC Payloads do not contain all the same context ids. [contextIds: %s]", contextIds);
+				"The Control Component hlVCC Payloads do not contain all the same context ids. [contextIds: %]", contextIds);
 
 		// Verify that the confirmation key exists in the internal view.
 		checkArgument(longVoteCastReturnCodesShareService.exists(contextIds.verificationCardId(), confirmationKey),
 				"The received confirmation key must exist. [contextIds: %s]", contextIds);
 	}
 
-	private byte[] generateControlComponentlVCCSharePayload(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+	private byte[] generateControlComponentlVCCSharePayload(
+			final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloads.get(0);
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardId = contextIds.verificationCardId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final ConfirmationKey confirmationKey = controlComponenthlVCCPayload.getConfirmationKey();
-
-		// Validate election event state.
-		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
-		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(contextIds.electionEventId());
-		checkState(expectedState.equals(electionEventState),
-				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
-				nodeId, expectedState, electionEventState);
 
 		final VerifyLVCCHashInput verifyLVCCHashInput = buildVerifyLVCCHashInput(controlComponenthlVCCPayloads, verificationCardSetId,
 				verificationCardId);

@@ -3,16 +3,15 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 
 @Service
 public class ElectionContextService {
@@ -20,17 +19,14 @@ public class ElectionContextService {
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventService electionEventService;
 	private final ElectionContextRepository electionContextRepository;
-	private final VerificationCardSetService verificationCardSetService;
 
 	public ElectionContextService(
 			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
-			final ElectionContextRepository electionContextRepository,
-			final VerificationCardSetService verificationCardSetService) {
+			final ElectionContextRepository electionContextRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
 		this.electionContextRepository = electionContextRepository;
-		this.verificationCardSetService = verificationCardSetService;
 	}
 
 	@Transactional
@@ -52,33 +48,7 @@ public class ElectionContextService {
 	}
 
 	@Transactional
-	public LocalDateTime getElectionEventStartTime(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return getElectionContextEntity(electionEventId).getStartTime();
-	}
-
-	@Transactional
-	public LocalDateTime getElectionEventFinishTime(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return getElectionContextEntity(electionEventId).getFinishTime();
-	}
-
-	@Transactional
-	public int getMaxNumberOfWriteIns(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return verificationCardSetService.findAllByElectionEventId(electionEventId).stream()
-				.parallel()
-				.map(ballotBoxService::getBallotBox)
-				.map(BallotBoxEntity::getNumberOfWriteInsPlusOne)
-				.map(numberOfWriteInsPlusOne -> numberOfWriteInsPlusOne - 1)
-				.max(Integer::compareTo)
-				.orElse(0);
-	}
-
-	private ElectionContextEntity getElectionContextEntity(final String electionEventId) {
+	public ElectionContextEntity getElectionContextEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final Optional<ElectionContextEntity> electionContextEntity = electionContextRepository.findByElectionEventId(electionEventId);

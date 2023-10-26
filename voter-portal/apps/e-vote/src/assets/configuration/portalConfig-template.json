@@ -65,5 +65,86 @@
       "voting_card_6": "**Karte 6",
       "support": "il [team da support](mailto:evoting@post.ch)"
     }
+  },
+  "additionalLegalTerms": {
+    "de": {
+      "title": "Erläuterungen der Bundesrates",
+      "terms": [
+        "For example, you can write **bold** or *italic*.",
+        "And add a second paragraph with a [link](https://www.your-website.com).",
+        " - Bullet 1. \n - Bullet 2."
+      ],
+      "button": "Ja, ich habe die Strafbestimmungen und die Erläuterungen zur Kenntnis genommen."
+    },
+    "fr": {
+      "title": "Explications du Conseil Fédéral",
+      "terms": [
+        "For example, you can write **bold** or *italic*.",
+        "And add a second paragraph with a [link](https://www.your-website.com)."
+      ],
+      "button": "Oui, j'ai pris connaissance des dispositions pénales et des explications."
+    },
+    "it": {
+      "title": "Spiegazioni del Consiglio Federale",
+      "terms": [
+        "For example, you can write **bold** or *italic*.",
+        "And add a second paragraph with a [link](https://www.your-website.com)."
+      ],
+      "button": "Sì, ho preso atto delle disposizioni penali e delle spiegazioni."
+    },
+    "rm": {
+      "title": "Explicaziuns dal Cussegl Federal",
+      "terms": [
+        "For example, you can write **bold** or *italic*.",
+        "And add a second paragraph with a [link](https://www.your-website.com)."
+      ],
+      "button": "Gea, jau hai prendì enconuschientscha dals reglaments penals e dals explicaziuns."
+    }
+  },
+  "additionalFAQs": {
+    "de": [
+      {
+        "title": "DE FAQ Title 1",
+        "content": [
+          "For example, you can write **bold** or *italic*.",
+          "And add a second paragraph with a [link](https://www.your-website.com).",
+          "- Bullet 1. \n - Bullet 2."
+        ]
+      },
+      {
+        "title": "DE FAQ Title 2",
+        "content": [
+          "For example, you can write **bold** or *italic*.",
+          "And add a second paragraph with a [link](https://www.your-website.com)."
+        ]
+      }
+    ],
+    "fr": [
+      {
+        "title": "FR FAQ Title 1",
+        "content": [
+          "For example, you can write **bold** or *italic*.",
+          "And add a second paragraph with a [link](https://www.your-website.com)."
+        ]
+      }
+    ],
+    "it": [
+      {
+        "title": "IT FAQ Title 1",
+        "content": [
+          "For example, you can write **bold** or *italic*.",
+          "And add a second paragraph with a [link](https://www.your-website.com)"
+        ]
+      }
+    ],
+    "rm": [
+      {
+        "title": "RM FAQ Title 1",
+        "content": [
+          "For example, you can write **bold** or *italic*.",
+          "And add a second paragraph with a [link](https://www.your-website.com)"
+        ]
+      }
+    ]
   }
 }

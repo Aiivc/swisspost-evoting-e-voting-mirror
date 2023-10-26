@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -18,9 +18,9 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePayload;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
 public class TallyComponentShufflePayloadFileRepository {
@@ -49,6 +49,9 @@ public class TallyComponentShufflePayloadFileRepository {
 	 * @see PathResolver to get the resolved file Path.
 	 */
 	public TallyComponentShufflePayload getPayload(final String electionEventId, final String ballotId, final String ballotBoxId) {
+		checkNotNull(electionEventId);
+		checkNotNull(ballotId);
+		checkNotNull(ballotBoxId);
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
@@ -76,10 +79,13 @@ public class TallyComponentShufflePayloadFileRepository {
 	 */
 	public Path savePayload(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final TallyComponentShufflePayload payload) {
+		checkNotNull(electionEventId);
+		checkNotNull(ballotId);
+		checkNotNull(ballotBoxId);
+		checkNotNull(payload);
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
-		checkNotNull(payload);
 
 		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId);
 
@@ -94,10 +100,6 @@ public class TallyComponentShufflePayloadFileRepository {
 
 	@VisibleForTesting
 	Path payloadPath(final String electionEventId, final String ballotId, final String ballotBoxId) {
-		validateUUID(electionEventId);
-		validateUUID(ballotId);
-		validateUUID(ballotBoxId);
-
 		final Path ballotBoxPath = payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
 		return ballotBoxPath.resolve(fileName + Constants.JSON);
 	}

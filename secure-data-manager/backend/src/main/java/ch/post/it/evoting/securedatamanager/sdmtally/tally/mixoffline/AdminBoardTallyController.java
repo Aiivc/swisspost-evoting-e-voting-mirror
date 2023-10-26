@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -19,15 +19,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiParam;
 
 /**
  * The admin board end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/tally/adminboard-management")
-@Tag(name = "Administration Board REST API")
+@Api(value = "Administration Board REST API")
 @ConditionalOnProperty("role.isTally")
 public class AdminBoardTallyController {
 
@@ -45,10 +45,10 @@ public class AdminBoardTallyController {
 	@PutMapping(value = "adminboards/{adminBoardId}")
 	@ResponseStatus(HttpStatus.OK)
 	public void activate(
-			@Parameter(ref = "String", required = true)
+			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String adminBoardId,
-			@Parameter(ref = "adminBoardPasswords", required = true)
+			@ApiParam(value = "adminBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> adminBoardPasswords) {
 

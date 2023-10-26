@@ -1,21 +1,21 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { Store } from '@ngrx/store';
-import { getDefinedWriteInAlphabet } from '@swiss-post/shared/state';
-import { FAQService } from '@swiss-post/shared/ui';
-import { FAQSection } from '@swiss-post/types';
-import { Subscription } from 'rxjs';
+import {Component, ElementRef, Input, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AbstractControl, FormControl, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
+import {Store} from '@ngrx/store';
+import {getDefinedWriteInAlphabet} from '@swiss-post/shared/state';
+import {FAQService} from '@swiss-post/shared/ui';
+import {FAQSection} from '@swiss-post/types';
+import {Subscription} from 'rxjs';
 
 @Component({
   selector: 'swp-candidate-write-in',
   templateUrl: './candidate-write-in.component.html',
-  styleUrls: [ './candidate-write-in.component.scss' ],
+  styleUrls: ['./candidate-write-in.component.scss'],
 })
 export class CandidateWriteInComponent implements OnInit, OnDestroy {
-  @ViewChild('writeIn', { read: ElementRef }) writeInInput: ElementRef<HTMLInputElement> | undefined;
+  @ViewChild('writeIn', {read: ElementRef}) writeInInput: ElementRef<HTMLInputElement> | undefined;
   @Input() writeInControl!: FormControl;
   @Input() position!: number;
   @Input() showErrors = false;
@@ -70,7 +70,7 @@ export class CandidateWriteInComponent implements OnInit, OnDestroy {
   }
 
   setWriteIn(writeIn: string) {
-    this.writeInControl.setValue(this.normalizeSpaces(writeIn.trim()));
+    this.writeInControl.setValue(writeIn.trim());
   }
 
   showWriteInsFAQ() {
@@ -79,10 +79,5 @@ export class CandidateWriteInComponent implements OnInit, OnDestroy {
 
   preventFormSubmission(): false {
     return false;
-  }
-
-  private normalizeSpaces(input: string) {
-    const words = input.split(/\s+/);
-    return words.join(" ");
   }
 }

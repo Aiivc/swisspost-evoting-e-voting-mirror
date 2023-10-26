@@ -13,7 +13,7 @@ import org.springframework.amqp.core.Message;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 
 class BroadcastAggregatorMessageTest {
 

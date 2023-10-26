@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -29,6 +28,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 class ConfirmationKeyTest extends MapperSetUp {
 
+	private static final int ID_SIZE = 32;
 	private static final Random random = RandomFactory.createRandom();
 	private ContextIds contextIds;
 	private GqGroup gqGroup;
@@ -38,9 +38,9 @@ class ConfirmationKeyTest extends MapperSetUp {
 
 	@BeforeEach
 	void setup() throws JsonProcessingException {
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String verificationCardId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		gqGroup = GroupTestData.getGqGroup();

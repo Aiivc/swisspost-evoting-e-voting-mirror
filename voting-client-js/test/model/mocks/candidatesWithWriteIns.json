@@ -118,17 +118,13 @@
 			"max": "1",
 			"min": "0",
 			"cumul": "1",
-			"writeIn": true,
+			"writeIn": "true",
 			"questionNumber": "-",
 			"variantBallot": false,
 			"ballotIdentification": "-",
 			"fusions": [],
-			"blankAttributes": [
-				"7defa20679bc4582a1efcc7b33aed45a"
-			],
-			"writeInAttributes": [
-				"5cabbcddeb814f9b95e84b76d3fc023b"
-			],
+			"blankAttribute": "7defa20679bc4582a1efcc7b33aed45a",
+			"writeInAttribute": "5cabbcddeb814f9b95e84b76d3fc023b",
 			"attribute": "3e4cd5337e204f5591808887fa2cea02"
 		}
 	]

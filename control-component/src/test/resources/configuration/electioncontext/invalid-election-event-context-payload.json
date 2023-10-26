@@ -1,8 +1,8 @@
 {
 	"encryptionGroup": {
-		"p": "Cw==",
-		"q": "BQ==",
-		"g": "Aw=="
+		"p": "0xB",
+		"q": "0x5",
+		"g": "0x3"
 	},
 	"electionEventContext": {
 		"electionEventId": "1821675c52bc996ffb4e80fa148928ff",
@@ -26,149 +26,149 @@
 			{
 				"nodeId": 1,
 				"ccrjChoiceReturnCodesEncryptionPublicKey": [
-					"BA==",
-					"CQ=="
+					"0x4",
+					"0x9"
 				],
 				"ccrjSchnorrProofs": [
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					},
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					}
 				],
 				"ccmjElectionPublicKey": [
-					"BA==",
-					"CQ=="
+					"0x4",
+					"0x9"
 				],
 				"ccmjSchnorrProofs": [
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					},
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					}
 				]
 			},
 			{
 				"nodeId": 2,
 				"ccrjChoiceReturnCodesEncryptionPublicKey": [
-					"BA==",
-					"CQ=="
+					"0x4",
+					"0x9"
 				],
 				"ccrjSchnorrProofs": [
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					},
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					}
 				],
 				"ccmjElectionPublicKey": [
-					"BA==",
-					"CQ=="
+					"0x4",
+					"0x9"
 				],
 				"ccmjSchnorrProofs": [
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					},
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					}
 				]
 			},
 			{
 				"nodeId": 3,
 				"ccrjChoiceReturnCodesEncryptionPublicKey": [
-					"BA==",
-					"CQ=="
+					"0x4",
+					"0x9"
 				],
 				"ccrjSchnorrProofs": [
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					},
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					}
 				],
 				"ccmjElectionPublicKey": [
-					"BA==",
-					"CQ=="
+					"0x4",
+					"0x9"
 				],
 				"ccmjSchnorrProofs": [
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					},
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					}
 				]
 			},
 			{
 				"nodeId": 4,
 				"ccrjChoiceReturnCodesEncryptionPublicKey": [
-					"BA==",
-					"CQ=="
+					"0x4",
+					"0x9"
 				],
 				"ccrjSchnorrProofs": [
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					},
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					}
 				],
 				"ccmjElectionPublicKey": [
-					"BA==",
-					"CQ=="
+					"0x4",
+					"0x9"
 				],
 				"ccmjSchnorrProofs": [
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					},
 					{
-						"_e": "Ag==",
-						"_z": "Ag=="
+						"_e": "0x2",
+						"_z": "0x2"
 					}
 				]
 			}
 		],
 		"electoralBoardPublicKey": [
-			"BA==",
-			"CQ=="
+			"0x4",
+			"0x9"
 		],
 		"electoralBoardSchnorrProofs": [
 			{
-				"_e": "Ag==",
-				"_z": "Ag=="
+				"_e": "0x2",
+				"_z": "0x2"
 			},
 			{
-				"_e": "Ag==",
-				"_z": "Ag=="
+				"_e": "0x2",
+				"_z": "0x2"
 			}
 		],
 		"electionPublicKey": [
-			"AQ==",
-			"AQ=="
+			"0x1",
+			"0x1"
 		],
 		"choiceReturnCodesEncryptionPublicKey": [
-			"Aw==",
-			"BQ=="
+			"0x3",
+			"0x5"
 		],
 		"startTime": "2022-04-01T14:40:44",
 		"finishTime": "2035-04-08T14:40:44"

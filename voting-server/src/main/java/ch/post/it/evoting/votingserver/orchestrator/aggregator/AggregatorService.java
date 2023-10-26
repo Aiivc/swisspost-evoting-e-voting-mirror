@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.aggregator;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -47,13 +47,6 @@ public class AggregatorService {
 		if (commandService.countAllCommandsWithResponsePayload(correlationId) == NODE_IDS.size()) {
 			LOGGER.info("All nodes have returned their contributions. [contextId: {}, correlationId: {}]", contextId, correlationId);
 			applicationEventPublisher.publishEvent(new LocalAggregatorApplicationEvent(this, correlationId));
-		}
-	}
-
-	public void notifyExceptionOccurred(final String correlationId) {
-		final CompletableFuture<String> requestsIfPresent = inFlightRequests.getIfPresent(correlationId);
-		if (requestsIfPresent != null) {
-			requestsIfPresent.cancel(true);
 		}
 	}
 

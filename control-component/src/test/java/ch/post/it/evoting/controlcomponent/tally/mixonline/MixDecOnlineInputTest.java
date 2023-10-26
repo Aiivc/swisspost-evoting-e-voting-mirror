@@ -21,12 +21,15 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 
 @DisplayName("Constructing a MixDecryptInput object with")
-class MixDecOnlineInputTest extends TestGroupSetup {
+class MixDecOnlineInputTest {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
+
+	private ElGamalGenerator elGamalGenerator;
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
 	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys;
 	private ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
@@ -35,6 +38,8 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
+		final GqGroup gqGroup = GroupTestData.getGqGroup();
+		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int n = RANDOM.nextInt(20) + 1;
 		final int l = RANDOM.nextInt(10) + 1;
 		final int mu = RANDOM.nextInt(15) + 1;
@@ -89,7 +94,9 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("the CCM election public keys having a different group order than the CCMj election secret key throws an IllegalArgumentException")
 	void constructWithCcmElectionPublicKeysDifferentGroupOrderThanCcmjElectionSecretKeyThrows() {
-		final ElGamalMultiRecipientPrivateKey differentCcmjElectionPrivateKey = otherGroupElGamalGenerator.genRandomPrivateKey(
+		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(ccmElectionPublicKeys.getGroup());
+		final ElGamalGenerator differentElGamalGenerator = new ElGamalGenerator(differentGqGroup);
+		final ElGamalMultiRecipientPrivateKey differentCcmjElectionPrivateKey = differentElGamalGenerator.genRandomPrivateKey(
 				ccmjElectionSecretKey.size());
 		final MixDecOnlineInput.Builder builderWithDifferentCcmjElectionPrivateKey = mixDecOnlineInputBuilder.setCcmjElectionSecretKey(
 				differentCcmjElectionPrivateKey);
@@ -101,7 +108,9 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("the CCM election public keys having a different group than the electoral board public key throws an IllegalArgumentException")
 	void constructWithPublicKeysDifferentGroupsThrows() {
-		final ElGamalMultiRecipientPublicKey differentElectoralBoardPublicKey = otherGroupElGamalGenerator.genRandomPublicKey(
+		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(ccmElectionPublicKeys.getGroup());
+		final ElGamalGenerator differentElGamalGenerator = new ElGamalGenerator(differentGqGroup);
+		final ElGamalMultiRecipientPublicKey differentElectoralBoardPublicKey = differentElGamalGenerator.genRandomPublicKey(
 				electoralBoardPublicKey.size());
 		final MixDecOnlineInput.Builder builderWithDifferentElectoralBoardPublicKey = mixDecOnlineInputBuilder.setElectoralBoardPublicKey(
 				differentElectoralBoardPublicKey);
@@ -113,9 +122,11 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("the partially decrypted votes having a different group than the public keys throws an IllegalArgumentException")
 	void constructWithPartiallyDecryptedVotesDifferentGroupThanPublicKeysThrows() {
+		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(partiallyDecryptedVotes.getGroup());
+		final ElGamalGenerator differentElGamalGenerator = new ElGamalGenerator(differentGqGroup);
 		final int n = partiallyDecryptedVotes.size();
 		final int l = partiallyDecryptedVotes.getElementSize();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> differentPartiallyDecryptedVotes = otherGroupElGamalGenerator.genRandomCiphertextVector(
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> differentPartiallyDecryptedVotes = differentElGamalGenerator.genRandomCiphertextVector(
 				n, l);
 		final MixDecOnlineInput.Builder builderWithDifferentPartiallyDecryptedVotes = mixDecOnlineInputBuilder.setPartiallyDecryptedVotes(
 				differentPartiallyDecryptedVotes);

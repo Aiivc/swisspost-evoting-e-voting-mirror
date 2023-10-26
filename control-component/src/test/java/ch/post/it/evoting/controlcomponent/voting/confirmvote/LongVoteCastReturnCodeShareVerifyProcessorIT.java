@@ -5,16 +5,21 @@ package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -25,35 +30,42 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
-import ch.post.it.evoting.controlcomponent.VerificationCard;
-import ch.post.it.evoting.controlcomponent.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.VerificationCardEntity;
+import ch.post.it.evoting.controlcomponent.VerificationCardRepository;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.controlcomponent.VerificationCardStateEntity;
+import ch.post.it.evoting.controlcomponent.VerificationCardStateRepository;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -63,20 +75,18 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePay
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final int HLVCC_LENGTH = 44;
 
 	private static List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads;
+	private static GqGroup encryptionGroup;
 	private static GqElement longVoteCastReturnCodeShare;
 	private static ExponentiationProof exponentiationProof;
-	private static ContextIds contextIds;
-	private static GqGroup gqGroup;
+	private static ElectionEventEntity savedElectionEventEntity;
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
@@ -84,58 +94,34 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 	@Autowired
 	private ObjectMapper objectMapper;
 
+	@SpyBean
+	private SignatureKeystore<Alias> signatureKeystoreService;
+
+	@MockBean
+	private ElectionContextService electionContextService;
+
 	@BeforeAll
 	static void setUpAll(
+			@Autowired
+			final BallotBoxService ballotBoxService,
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
 			final VerificationCardSetService verificationCardSetService,
 			@Autowired
+			final VerificationCardRepository verificationCardRepository,
+			@Autowired
+			final VerificationCardStateRepository verificationCardStateRepository,
+			@Autowired
 			final Hash hash,
 			@Autowired
-			final ElectionContextService electionContextService,
+			final LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository,
 			@Autowired
-			final ElectionEventStateService electionEventStateService,
-			@Autowired
-			final VerificationCardService verificationCardService,
-			@Autowired
-			final VerificationCardStateService verificationCardStateService,
-			@Autowired
-			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) throws IOException, SignatureException {
+			final ObjectMapper objectMapper) throws IOException, SignatureException {
 
-		final String electionEventId = random.genRandomBase16String(32);
-		gqGroup = GroupTestData.getLargeGqGroup();
-
-		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
-
-		// Save election event. The election must be in the CONFIGURED state for this processor.
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, gqGroup);
-		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
-
-		// Save verification card sets.
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-			verificationCardSetService.save(verificationCardSetEntity);
-		});
-
-		// Save election event context.
-		electionContextService.save(electionEventContext);
-
-		// Create verification card.
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final String verificationCardId = random.genRandomBase16String(32);
-		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
-		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
-
-		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-
-		// Save allow list.
-		final String hashedLongVoteCastReturnCode = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
-		final List<String> otherCCRsHashedLongVoteCastReturnCodes = List.of(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
-				random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		final String hashedLongVoteCastReturnCode = random.genRandomBase64String(HLVCC_LENGTH);
+		final List<String> otherCCRsHashedLongVoteCastReturnCodes = List.of(random.genRandomBase64String(HLVCC_LENGTH),
+				random.genRandomBase64String(HLVCC_LENGTH), random.genRandomBase64String(HLVCC_LENGTH));
 
 		final List<String> hlVCC = new ArrayList<>();
 		hlVCC.add(hashedLongVoteCastReturnCode);
@@ -154,30 +140,52 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		final List<String> L_lVCC = new ArrayList<>();
 		L_lVCC.add(hhlVCC_id);
 
+		encryptionGroup = GroupTestData.getLargeGqGroup();
+
+		savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity,
+				new CombinedCorrectnessInformation(Collections.emptyList()));
+		verificationCardSetService.save(verificationCardSetEntity);
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, L_lVCC);
 
-		//Mark card as LCC share created
-		verificationCardStateService.setSentVote(verificationCardId);
+		// Create ballot box.
+		final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				encryptionGroup, 1);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
 
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
+		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
+				new byte[] {});
+
+		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity();
+		verificationCardStateEntity.setLccShareCreated(true);
+
+		// One to one bidirectional mapping.
+		verificationCardStateEntity.setVerificationCardEntity(verificationCardEntity);
+		verificationCardEntity.setVerificationCardStateEntity(verificationCardStateEntity);
+
+		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
+		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
 
 		longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
 		exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember());
 
-		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, new GqGroupGenerator(gqGroup).genMember());
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, new GqGroupGenerator(encryptionGroup).genMember());
 
-		// Simulate call to CreateLVCCShare algorithm
-		verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
-		final CreateLVCCShareOutput createLVCCShareOutput = new CreateLVCCShareOutput(
-				hash.hashAndSquare(confirmationKey.element().getValue(), gqGroup),
-				longVoteCastReturnCodeShare,
-				"hash",
-				gqGroupGenerator.genMember(),
-				exponentiationProof,
-				1
-		);
-		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
+		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity =
+				new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
+						objectMapper.writeValueAsBytes(longVoteCastReturnCodeShare),
+						objectMapper.writeValueAsBytes(gqGroupGenerator.genMember()),
+						objectMapper.writeValueAsBytes(exponentiationProof),
+						confirmationKey.element().getValue().toString(),
+						1);
+
+		verificationCardRepository.save(verificationCardEntity);
+		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);
+		verificationCardStateRepository.save(verificationCardStateEntity);
 
 		controlComponenthlVCCPayloads = List.of(
 				getSignedControlComponenthlVCCPayload(confirmationKey, 1, hashedLongVoteCastReturnCode),
@@ -194,23 +202,18 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		testDatabaseCleanUpService.cleanUp();
 	}
 
-	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
-			final int nodeId, final String hashLongVoteCastCodeShare) throws IOException, SignatureException {
-
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
-				new ControlComponenthlVCCPayload(gqGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
-
-		final TestSigner controlComponentByNodeIdSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
-				Alias.getControlComponentByNodeId(nodeId));
-		controlComponentByNodeIdSigner.sign(controlComponenthlVCCPayload,
-				ChannelSecurityContextData.controlComponenthlVCC(nodeId, contextIds.electionEventId(), contextIds.verificationCardSetId(),
-						contextIds.verificationCardId()));
-
-		return controlComponenthlVCCPayload;
-	}
-
 	@Test
-	void happyPath() throws IOException {
+	void happyPath() throws IOException, SignatureException {
+		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
+
+		final LocalDateTime now = LocalDateTime.now();
+		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
+				.setElectionEventEntity(savedElectionEventEntity)
+				.setStartTime(now.minusHours(1))
+				.setFinishTime(now.plusHours(1))
+				.build();
+		when(electionContextService.getElectionContextEntity(electionEventId)).thenReturn(electionContextEntity);
+
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
@@ -226,7 +229,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 				objectMapper.readValue(response.getBody(), ControlComponentlVCCSharePayload.class);
 
 		assertTrue(responsePayload.isVerified());
-		assertEquals(gqGroup, responsePayload.getEncryptionGroup());
+		assertEquals(encryptionGroup, responsePayload.getEncryptionGroup());
 		assertNotNull(responsePayload.getSignature());
 
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = responsePayload.getLongVoteCastReturnCodesShare()
@@ -234,9 +237,25 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		assertNotNull(longVoteCastReturnCodesShare);
 
 		assertEquals(1, longVoteCastReturnCodesShare.nodeId());
-		assertEquals(contextIds.electionEventId(), longVoteCastReturnCodesShare.electionEventId());
-		assertEquals(contextIds.verificationCardSetId(), longVoteCastReturnCodesShare.verificationCardSetId());
-		assertEquals(contextIds.verificationCardId(), longVoteCastReturnCodesShare.verificationCardId());
+		assertEquals(electionEventId, longVoteCastReturnCodesShare.electionEventId());
+		assertEquals(verificationCardSetId, longVoteCastReturnCodesShare.verificationCardSetId());
+		assertEquals(verificationCardId, longVoteCastReturnCodesShare.verificationCardId());
+		assertEquals(longVoteCastReturnCodeShare, longVoteCastReturnCodesShare.longVoteCastReturnCodeShare());
+		assertEquals(exponentiationProof, longVoteCastReturnCodesShare.exponentiationProof());
+	}
+
+	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
+			final int nodeId, final String hashLongVoteCastCodeShare) throws IOException, SignatureException {
+
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
+				new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
+
+		final TestSigner controlComponentByNodeIdSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
+				Alias.getControlComponentByNodeId(nodeId));
+		controlComponentByNodeIdSigner.sign(controlComponenthlVCCPayload,
+				ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+
+		return controlComponenthlVCCPayload;
 	}
 }
 

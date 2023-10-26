@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.ProcessPlaintextsAlgorithmOutput;
 
 /**
  * Tests of ProcessPlaintextsAlgorithmOutput.
@@ -127,15 +127,15 @@ class ProcessPlaintextsAlgorithmOutputTest {
 		assertEquals(L_decodedVotes, processPlaintextsAlgorithmOutput.L_decodedVotes());
 	}
 
-	@ParameterizedTest(name = "inputs with {0} decoded voting options throws an FailedValidationException.")
+	@ParameterizedTest(name = "inputs with {0} decoded voting options throws an IllegalArgumentException.")
 	@MethodSource("provideInvalidDecodedVotingOptions")
 	void invalidDecodedVotingOptionsSizesInputsThrows(final String usecase, final List<List<String>> invalidDecodedVotingOptions) {
 		final List<List<String>> emptyLists = List.of(List.of(), List.of());
-		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, invalidDecodedVotingOptions, emptyLists));
 
-		assertTrue(Throwables.getRootCause(failedValidationException).getMessage()
-				.startsWith("The given string does not comply with the required format."));
+		assertEquals(String.format("The selected decoded voting options must be non-blank strings and their length must not exceed %s.",
+				MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH), Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
 	private static Stream<Arguments> provideInvalidDecodedVotingOptions() {

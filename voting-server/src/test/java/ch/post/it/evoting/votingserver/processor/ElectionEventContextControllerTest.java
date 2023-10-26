@@ -25,11 +25,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @DisplayName("ElectionEventContextController")
 @ExtendWith(MockitoExtension.class)
@@ -39,7 +39,7 @@ class ElectionEventContextControllerTest {
 	private static String electionEventId;
 
 	@InjectMocks
-	private ElectionEventContextController electionEventContextController;
+	ElectionEventContextController electionEventContextController;
 
 	@Mock
 	private ElectionEventContextService electionEventContextService;
@@ -68,7 +68,6 @@ class ElectionEventContextControllerTest {
 		electionEventContextController.saveElectionEventContext(electionEventId, electionEventContextPayload);
 
 		verify(electionEventContextService, times(1)).saveElectionEventContext(any());
-		verify(electionEventService, times(1)).save(any(), any());
 	}
 
 	@Test
@@ -78,7 +77,6 @@ class ElectionEventContextControllerTest {
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> electionEventContextController.saveElectionEventContext(electionEventId, electionEventContextPayload));
-
 		assertEquals(String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId),
 				exception.getMessage());
 	}
@@ -87,10 +85,8 @@ class ElectionEventContextControllerTest {
 	@DisplayName("Saving payload with invalid signature throws InvalidPayloadSignatureException")
 	void savingInvalidSignatureThrows() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), eq(electionEventContextPayload), any(), any())).thenReturn(false);
-
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
 				() -> electionEventContextController.saveElectionEventContext(electionEventId, electionEventContextPayload));
-
 		assertEquals(String.format("Signature of payload %s is invalid. [electionEventId: %s]", ElectionEventContextPayload.class.getSimpleName(),
 				electionEventId), exception.getMessage());
 	}

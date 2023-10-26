@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,6 +43,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
@@ -73,6 +74,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	class PartialDecryptPCCTest {
 
 		private final Random random = RandomFactory.createRandom();
+		private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+
 		private PartialDecryptPCCInput input;
 		private DecryptPCCContext context;
 		private String electionEventId;
@@ -209,6 +212,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	class BuilderTest {
 
 		private final Random random = RandomFactory.createRandom();
+		private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+		private final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 
 		private String verificationCardId;
 		private ElGamalMultiRecipientCiphertext encryptedVote;
@@ -324,10 +329,10 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		}
 
 		private Stream<Arguments> differentGroupArgumentProvider() {
-			final ElGamalMultiRecipientCiphertext otherEncryptedVote = otherGroupElGamalGenerator.genRandomCiphertext(1);
+			final ElGamalMultiRecipientCiphertext otherEncryptedVote = otherElGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = otherZqGroupGenerator.genRandomZqElementMember();
 			final ElGamalMultiRecipientCiphertext otherExponentiatedEncryptedVote = otherEncryptedVote.getCiphertextExponentiation(k_id);
-			final ElGamalMultiRecipientCiphertext otherEncryptedPartialChoiceReturnCodes = otherGroupElGamalGenerator.genRandomCiphertext(PSI);
+			final ElGamalMultiRecipientCiphertext otherEncryptedPartialChoiceReturnCodes = otherElGamalGenerator.genRandomCiphertext(PSI);
 			final ElGamalMultiRecipientKeyPair otherKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, PHI, random);
 
 			return Stream.of(

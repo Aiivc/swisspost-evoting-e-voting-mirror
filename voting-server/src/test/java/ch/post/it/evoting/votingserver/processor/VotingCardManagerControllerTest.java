@@ -13,9 +13,12 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,12 +26,12 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
-@WebFluxTest(controllers = VotingCardManagerController.class)
+@WebMvcTest(controllers = VotingCardManagerController.class)
 class VotingCardManagerControllerTest {
 
 	private static ObjectMapper objectMapper;
 	@Autowired
-	private WebTestClient webTestClient;
+	private MockMvc mockMvc;
 
 	@MockBean
 	private VerificationCardService verificationCardService;
@@ -69,12 +72,12 @@ class VotingCardManagerControllerTest {
 		when(verificationCardService.searchVotingCards(votingCardId)).thenReturn(expectedVotingCards);
 
 		// when
-		final String jsonResult = webTestClient.get().uri(targetUrl)
-				.exchange()
-				.expectStatus().isOk()
-				.returnResult(String.class)
-				.getResponseBody()
-				.blockFirst();
+		final String jsonResult = mockMvc.perform(MockMvcRequestBuilders.get(targetUrl))
+				.andDo(MockMvcResultHandlers.print())
+				.andExpect(MockMvcResultMatchers.status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
 
 		final List<VotingCardDto> actualVotingCards = objectMapper.readValue(jsonResult, new TypeReference<>() {
 		});

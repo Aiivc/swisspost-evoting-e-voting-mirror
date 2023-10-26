@@ -9,7 +9,6 @@ import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUE
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.EXCEPTIONS_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;
@@ -141,16 +140,12 @@ public abstract class MessageBrokerIntegrationTestBase {
 	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_3 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "3";
 	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_4 = MIX_DEC_ONLINE_REQUEST_PATTERN + "4";
 	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_4 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "4";
-	protected static final String EXCEPTIONS_QUEUE_1 = EXCEPTIONS_PATTERN + "1";
-	protected static final String EXCEPTIONS_QUEUE_2 = EXCEPTIONS_PATTERN + "2";
-	protected static final String EXCEPTIONS_QUEUE_3 = EXCEPTIONS_PATTERN + "3";
-	protected static final String EXCEPTIONS_QUEUE_4 = EXCEPTIONS_PATTERN + "4";
 	// These must match the ids in the test jsons.
-	protected static final String ELECTION_EVENT_ID = "e3e3c2fd8a16489291c5c24e7b74b26e";
-	protected static final String VERIFICATION_CARD_SET_ID = "e77dbe3c70874ea584c490a0c6ac0ca4";
-	protected static final String VERIFICATION_CARD_ID = "dd4063884c144446a6dfb63c42eb9e86";
+	protected static final String electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
+	protected static final String verificationCardSetId = "e77dbe3c70874ea584c490a0c6ac0ca4";
+	protected static final String verificationCardId = "dd4063884c144446a6dfb63c42eb9e86";
 
-	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.12.1-management")
+	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.12.7-management")
 			.withNetworkAliases("bridge")
 			.withExposedPorts(5672, 15672)
 			.withStartupTimeout(Duration.of(240, SECONDS))
@@ -218,10 +213,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_3, false, true, new HashMap<>())
 			.withQueue(MIX_DEC_ONLINE_REQUEST_QUEUE_4, false, true, new HashMap<>())
 			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(EXCEPTIONS_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(EXCEPTIONS_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(EXCEPTIONS_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(EXCEPTIONS_QUEUE_4, false, true, new HashMap<>())
 
 			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2, false, true, new HashMap<>())
@@ -284,11 +275,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_RESPONSE_QUEUE_4, new HashMap<>(),
 					MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_4, DESTINATION_TYPE)
 
-			.withBinding(RABBITMQ_EXCHANGE, EXCEPTIONS_QUEUE_1, new HashMap<>(), EXCEPTIONS_QUEUE_1, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, EXCEPTIONS_QUEUE_2, new HashMap<>(), EXCEPTIONS_QUEUE_2, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, EXCEPTIONS_QUEUE_3, new HashMap<>(), EXCEPTIONS_QUEUE_3, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, EXCEPTIONS_QUEUE_4, new HashMap<>(), EXCEPTIONS_QUEUE_4, DESTINATION_TYPE)
-
 			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, new HashMap<>(), CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1,
 					DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2, new HashMap<>(), CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2,
@@ -326,9 +312,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 					DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1,
 					DESTINATION_TYPE)
-
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LCC_REQUEST_QUEUE_1, new HashMap<>(), CREATE_LCC_REQUEST_QUEUE_1, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LCC_RESPONSE_QUEUE_1, new HashMap<>(), CREATE_LCC_RESPONSE_QUEUE_1, DESTINATION_TYPE)
 
 			.withUser("user", "password")
 			.waitingFor(Wait.forListeningPort());

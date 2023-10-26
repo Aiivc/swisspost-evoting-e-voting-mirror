@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
@@ -17,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 
 @Service
 public class VerificationCardSetService {
@@ -48,39 +48,28 @@ public class VerificationCardSetService {
 		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
 					final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+
 					final PrimesMappingTable primesMappingTable = verificationCardSetContext.primesMappingTable();
+					final byte[] primesMappingTableBytes;
+					try {
+						primesMappingTableBytes = objectMapper.writeValueAsBytes(primesMappingTable);
+					} catch (final JsonProcessingException e) {
+						throw new UncheckedIOException(
+								String.format("Failed to serialize primes mapping table. [electionEventId: %s, verificationCardSetId: %s]",
+										electionEventId, verificationCardSetId), e);
+					}
 
-					final byte[] listOfWriteInOptionsBytes = serialize(electionEventId, verificationCardSetId,
-							verificationCardSetContext.listOfWriteInOptions(),
-							"list of write in options");
-
-					return new VerificationCardSetEntity.Builder()
-							.setVerificationCardSetId(verificationCardSetId)
-							.setElectionEventEntity(electionEventEntity)
-							.setBallotBoxId(verificationCardSetContext.ballotBoxId())
-							.setGracePeriod(verificationCardSetContext.gracePeriod())
-							.setPrimesMappingTable(primesMappingTable)
-							.setCiSelections(verificationCardSetContext.ciSelections())
-							.setListOfWriteInOptions(listOfWriteInOptionsBytes)
-							.setBallotBoxStartTime(verificationCardSetContext.ballotBoxStartTime())
-							.setBallotBoxFinishTime(verificationCardSetContext.ballotBoxFinishTime())
-							.setTestBallotBox(verificationCardSetContext.testBallotBox()).build();
+					return new VerificationCardSetEntity(verificationCardSetId,
+							electionEventEntity, verificationCardSetContext.ballotBoxId(), verificationCardSetContext.gracePeriod(),
+							verificationCardSetContext.numberOfVotingCards(), verificationCardSetContext.numberOfWriteInFields(),
+							primesMappingTableBytes, verificationCardSetContext.ballotBoxStartTime(),
+							verificationCardSetContext.ballotBoxFinishTime(), verificationCardSetContext.testBallotBox());
 
 				})
 				.toList();
 
 		verificationCardSetRepository.saveAll(verificationCardSetEntities);
 		LOGGER.info("Successfully saved verification card sets. [electionEventId: {}]", electionEventId);
-	}
-
-	private <T> byte[] serialize(final String electionEventId, final String verificationCardSetId, final T object, final String objectDescription) {
-		try {
-			return objectMapper.writeValueAsBytes(object);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to serialize %s. [electionEventId: %s, verificationCardSetId: %s]", objectDescription,
-							electionEventId, verificationCardSetId), e);
-		}
 	}
 
 	@Transactional

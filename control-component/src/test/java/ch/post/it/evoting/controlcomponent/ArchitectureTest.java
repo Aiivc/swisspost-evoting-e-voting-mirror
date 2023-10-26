@@ -3,12 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-
-import jakarta.persistence.Entity;
-
-import org.springframework.stereotype.Repository;
 
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -20,55 +15,31 @@ class ArchitectureTest {
 	@ArchTest
 	static final ArchRule NO_DEPS_FROM_CONFIGURATION_PACKAGE = noClasses().that()
 			.resideInAPackage("ch.post.it.evoting.controlcomponent.configuration..")
-			.and()
-			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
 			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.voting..", "ch.post.it.evoting.controlcomponent.tally..");
 
 	@ArchTest
 	static final ArchRule NO_DEPS_FROM_TALLY_PACKAGE = noClasses().that()
 			.resideInAPackage("ch.post.it.evoting.controlcomponent.tally..")
-			.and()
-			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
 			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.voting..", "ch.post.it.evoting.controlcomponent.configuration..");
 
 	@ArchTest
 	static final ArchRule NO_DEPS_FROM_VOTING_PACKAGE = noClasses().that()
 			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting..")
-			.and()
-			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
 			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.tally..", "ch.post.it.evoting.controlcomponent.configuration..");
 
 	@ArchTest
 	static final ArchRule CLASSES_IN_SENDVOTE_SHOULD_NOT_DEPEND_ON_CLASSES_IN_CONFIRMVOTE = noClasses().that()
 			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.sendvote")
-			.and()
-			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
 			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.confirmvote");
 
 	@ArchTest
 	static final ArchRule CLASSES_IN_CONFIRMEVOTE_SHOULD_NOT_DEPEND_ON_CLASSES_IN_SENDVOTE = noClasses().that()
 			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.confirmvote")
-			.and()
-			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
 			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.sendvote");
 
-	@ArchTest
-	static final ArchRule CLASSES_THAT_ARE_ANNOTATED_WITH_ENTITY_SHOULD_END_WITH_ENTITY = classes().that()
-			.areAnnotatedWith(Entity.class)
-			.should().haveSimpleNameEndingWith("Entity");
-
-	@ArchTest
-	static final ArchRule CLASSES_THAT_ARE_ANNOTATED_WITH_REPOSITORY_SHOULD_END_WITH_REPOSITORY = classes().that()
-			.areAnnotatedWith(Repository.class)
-			.should().haveSimpleNameEndingWith("Repository");
-
-	@ArchTest
-	static final ArchRule REPOSITORY_CLASSES_SHOULD_NOT_DEPEND_ON_OTHER_REPOSITORY_CLASSES = noClasses().that()
-			.areAnnotatedWith(Repository.class)
-			.should().dependOnClassesThat().areAnnotatedWith(Repository.class);
 }

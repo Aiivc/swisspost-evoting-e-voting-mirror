@@ -19,7 +19,7 @@
 					   class="md-raised md-primary"
 					   id="uploadConfigurations"
 					   ng-click="uploadConfigurations()"
-					   ng-disabled="!areAllBallotBoxesSigned() || areAllBallotBoxesUploaded() || uploadInProgress"
+					   ng-disabled="!areAllBallotBoxesSigned() || uploadInProgress"
 					   ng-if="tableFilter === 'SIGNED' && isOnline()">
 				<span ng-if="!uploadInProgress">
 					<md-icon aria-label="{{'Upload' | translate}}" md-svg-src="assets/icons/ic_upload.svg"></md-icon>
@@ -28,16 +28,6 @@
 					<md-icon aria-label="{{'Upload' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
 				</span>
 				<span class="hide-xs" translate>Upload</span>
-			</md-button>
-			<md-button
-					aria-label="{{'Collect Setup Data' || translate}}"
-					class="md-primary md-raised"
-					id="collectSetupData"
-					ng-click="collectData()"
-					ng-disabled="!areSomeBallotBoxesSigned() || uploadInProgress"
-					ng-if="tableFilter === 'SIGNED' && isSetupMode()">
-				<md-icon aria-label="{{'Collect Setup Data' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
-				<span class="hide-xs" translate>Collect Setup Data</span>
 			</md-button>
 			<md-button aria-label="{{'Mix' | translate}}"
 					   class="md-primary md-raised"
@@ -99,16 +89,6 @@
 				</span>
 				<span class="hide-xs" translate>Tally files generation</span>
 			</md-button>
-			<md-button
-					aria-label="{{'Collect Tally Data' || translate}}"
-					class="md-primary md-raised"
-					id="collectTallyData"
-					ng-click="collectData()"
-					ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration() || isGenerateTallyFilesInProgress"
-					ng-if="tableFilter === 'DECRYPTED' && isTallyMode()">
-				<md-icon aria-label="{{'Collect Tally Data' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
-				<span class="hide-xs" translate>Collect Tally Data</span>
-			</md-button>
 		</div>
 		<div class="datatable-actions-auxiliary mbs">
 			<div class="layout-row layout-align-start-center">
@@ -168,8 +148,7 @@
 			<td class="grow-2">{{formatDate(ballotBox.dateTo)}}</td>
 			<td class="grow-2">{{ballotBox.gracePeriod}}</td>
 			<td class="grow-2">
-				<div data-ng-if="ballotBox.status!=='DOWNLOADED' && ballotBox.status!=='DECRYPTED'" class="no-wrap" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
-				<div data-ng-if="ballotBox.status==='DOWNLOADED' || ballotBox.status==='DECRYPTED'" class="no-wrap" title="{{reformatForTranslation(ballotBox.status) | translate}}">{{reformatForTranslation(ballotBox.status) | translate}}</div>
+				<div class="no-wrap" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
 				<div data-ng-if="ballotBox.status=='SIGNED' && getMixingStatus(ballotBox.id) === 'ERROR'">
 					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>
 				</div>

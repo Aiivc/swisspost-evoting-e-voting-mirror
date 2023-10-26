@@ -27,10 +27,10 @@ Run the command
 docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:<VERSION>
 ```
 
-For example, if you want to build e-voting 1.3.2.x, you need to run
+For example, if you want to build e-voting 1.3.3.x, you need to run
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.3.2
+docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.3.3
 ```
 
 ## Run the Docker image in a container
@@ -41,10 +41,10 @@ Run the command
 docker run -v <SHARED_VOLUME>:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:<VERSION>
 ```
 
-For example, if you want to share `c:/tmp` and use the evoting-build Docker image 1.3.2 on a Windows machine, you need to run
+For example, if you want to share `c:/tmp` and use the evoting-build Docker image 1.3.3 on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.3.2
+winpty docker run -v c:\\tmp:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.3.3
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than the CMD console that ships with Windows. The MinTTY terminal emulator is not compatible with Windows console programs unless you prefix your commands with winpty.
@@ -61,10 +61,10 @@ After having successfully ran the Docker image, you are connected to the bash of
 ./build.sh --version <VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.3.2.0, you need to run:
+For example, if you want to build the e-voting system 1.3.3.0, you need to run:
 
 ```sh
-./build.sh --version 1.3.2.0
+./build.sh --version 1.3.3.0
 ```
 
 Once the process of building is achieved, you can exit the container with the `exit` command.

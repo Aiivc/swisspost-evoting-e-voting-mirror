@@ -3,10 +3,19 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.connection.RabbitConnectionFactoryBean;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.amqp.CachingConnectionFactoryConfigurer;
+import org.springframework.boot.autoconfigure.amqp.ConnectionFactoryCustomizer;
+import org.springframework.boot.autoconfigure.amqp.RabbitConnectionFactoryBeanConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
@@ -42,6 +51,28 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.G
 public class ControlComponentsConfig {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentsConfig.class);
+
+	@Bean
+	CachingConnectionFactory rabbitConnectionFactory(
+			final RabbitConnectionFactoryBeanConfigurer rabbitConnectionFactoryBeanConfigurer,
+			final CachingConnectionFactoryConfigurer rabbitCachingConnectionFactoryConfigurer,
+			final ObjectProvider<ConnectionFactoryCustomizer> connectionFactoryCustomizers,
+			@Value("${rabbitmq.max.inbound.message.body.size:524288000}")
+			int maxInboundMessageBodySize) throws Exception {
+
+		final RabbitConnectionFactoryBean connectionFactoryBean = new RabbitConnectionFactoryBean();
+		rabbitConnectionFactoryBeanConfigurer.configure(connectionFactoryBean);
+		connectionFactoryBean.afterPropertiesSet();
+		final com.rabbitmq.client.ConnectionFactory connectionFactory = connectionFactoryBean.getObject();
+		connectionFactoryCustomizers.orderedStream().forEach(customizer -> customizer.customize(connectionFactory));
+
+		final CachingConnectionFactory factory = new CachingConnectionFactory(checkNotNull(connectionFactory));
+		rabbitCachingConnectionFactoryConfigurer.configure(factory);
+
+		factory.getRabbitConnectionFactory().setMaxInboundMessageBodySize(maxInboundMessageBodySize);
+
+		return factory;
+	}
 
 	@Bean
 	public Hash hash() {

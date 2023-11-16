@@ -24,9 +24,9 @@
   >
     <swp-icon name="info-circle-fill"></swp-icon>
     <div>
-      <p *translationList="'review.main.warning.aftersealingnochange'; key as warningParagraph">
-        {{ warningParagraph | translate }}
-      </p>
+      <ng-container *translationList="'review.main.warning.aftersealingnochange'; key as warningParagraph">
+        <p [innerHTML]="warningParagraph | translate"></p>
+      </ng-container>
     </div>
   </div>
 

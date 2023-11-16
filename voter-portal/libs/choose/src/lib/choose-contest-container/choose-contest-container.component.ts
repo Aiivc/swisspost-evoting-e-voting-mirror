@@ -5,8 +5,8 @@ import {Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {FormArray, FormGroup} from '@angular/forms';
 import {TranslateService} from '@ngx-translate/core';
 import {CandidateUserData, Contest, TemplateType} from '@swiss-post/types';
-import {BehaviorSubject, Subject} from 'rxjs';
-import {startWith, takeUntil} from 'rxjs/operators';
+import {Observable, Subject, switchMap} from 'rxjs';
+import {startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'swp-choose-contest-container',
@@ -18,34 +18,30 @@ export class ChooseContestContainerComponent implements OnInit, OnDestroy {
   @Input() contestFormGroup!: FormGroup;
   @Input() formSubmitted: boolean | undefined;
   readonly TemplateType = TemplateType;
-  accordionSubtitle = new BehaviorSubject('');
+  accordionSubtitle$: Observable<string> | undefined;
   destroy$ = new Subject<void>();
+
+  constructor(private readonly translate: TranslateService) {}
 
   get candidates(): FormArray {
     return this.contestFormGroup.get('candidates') as FormArray;
   }
 
-  constructor(
-    private readonly translate: TranslateService
-  ) {
-  }
-
   ngOnInit() {
     if (this.contest.template === TemplateType.ListsAndCandidates) {
-      this.candidates.valueChanges
-        .pipe(
-          takeUntil(this.destroy$),
-          startWith(this.candidates.value as CandidateUserData[])
-        )
-        .subscribe((candidatesUserData: CandidateUserData[]) => {
-          const selectedCandidateCount = candidatesUserData.filter(({candidateId}) => !!candidateId).length;
-          const interpolateParams = {
-            nbChoices: selectedCandidateCount,
+      this.accordionSubtitle$ = this.candidates.valueChanges.pipe(
+        startWith(this.candidates.value as CandidateUserData[]),
+        switchMap((candidatesUserData: CandidateUserData[]) => {
+          const selectedCandidates = candidatesUserData.filter(
+            ({ candidateId }) => !!candidateId
+          );
+
+          return this.translate.stream('choose.candidates.subtitle', {
+            nbChoices: selectedCandidates.length,
             maxChoices: this.contest?.candidatesQuestion?.maxChoices,
-          };
-          const updatedSubtitle = this.translate.instant('choose.candidates.subtitle', interpolateParams);
-          this.accordionSubtitle.next(updatedSubtitle);
-        });
+          });
+        })
+      );
     }
   }
 

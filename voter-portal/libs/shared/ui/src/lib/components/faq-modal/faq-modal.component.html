@@ -152,29 +152,31 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.HowToUseWriteIns" [title]="'faq.howtousewritins.title' | translate">
-      <ng-template ngbPanelContent>
-        <div id="{{ FAQSection.HowToUseWriteIns }}-content" class="faq-content">
-          <ng-container *translationList="'faq.howtousewritins'; key as paragraph">
-            <p [innerHTML]="paragraph | translate | markdown"></p>
-          </ng-container>
-          <ul>
-            <ng-container *translationList="'faq.howtousewritins.listitem'; key as listItem">
-              <li [innerHTML]="listItem | translate | markdown"></li>
+    <ng-container *ngIf="configuration.contestsCapabilities.writeIns">
+      <ngb-panel [id]="FAQSection.HowToUseWriteIns" [title]="'faq.howtousewritins.title' | translate">
+        <ng-template ngbPanelContent>
+          <div id="{{ FAQSection.HowToUseWriteIns }}-content" class="faq-content">
+            <ng-container *translationList="'faq.howtousewritins'; key as paragraph">
+              <p [innerHTML]="paragraph | translate | markdown"></p>
             </ng-container>
-            <li>
-              <span>{{ 'faq.howtousewritins.listitem.specialchar' | translate }}</span>
-              <ul class="list-unstyled row mx-0 mt-2 border-start border-top">
-                <li *ngFor="let charSet of allowedCharacters.split(' ')"
-                    class="col-12 col-sm-4 col-md-2 px-0 py-3 border-end border-bottom d-flex flex-wrap">
-                  <span *ngFor="let char of charSet.split('')"
-                        class="flex-fill px-2 fs-6 text-center">{{ char }}</span>
-                </li>
-              </ul>
-            </li>
-          </ul>
-        </div>
-      </ng-template>
-    </ngb-panel>
+            <ul>
+              <ng-container *translationList="'faq.howtousewritins.listitem'; key as listItem">
+                <li [innerHTML]="listItem | translate | markdown"></li>
+              </ng-container>
+              <li>
+                <span>{{ 'faq.howtousewritins.listitem.specialchar' | translate }}</span>
+                <ul class="list-unstyled row mx-0 mt-2 border-start border-top">
+                  <li *ngFor="let charSet of allowedCharacters.split(' ')"
+                      class="col-12 col-sm-4 col-md-2 px-0 py-3 border-end border-bottom d-flex flex-wrap">
+                    <span *ngFor="let char of charSet.split('')"
+                          class="flex-fill px-2 fs-6 text-center">{{ char }}</span>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </ng-template>
+      </ngb-panel>
+    </ng-container>
   </ngb-accordion>
 </div>

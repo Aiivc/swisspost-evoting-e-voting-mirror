@@ -8,14 +8,17 @@ import { SharedUiModule } from '@swiss-post/shared/ui';
 
 import { LegalTermsRoutingModule } from './legal-terms-routing.module';
 import { LegalTermsComponent } from './legal-terms/legal-terms.component';
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 
 @NgModule({
-  imports: [
-    CommonModule,
-    LegalTermsRoutingModule,
-    TranslateModule,
-    SharedUiModule,
-  ],
+	imports: [
+		CommonModule,
+		LegalTermsRoutingModule,
+		TranslateModule,
+		SharedUiModule,
+		FormsModule,
+		ReactiveFormsModule,
+	],
   declarations: [
     LegalTermsComponent,
   ],

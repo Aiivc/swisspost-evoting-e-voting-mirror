@@ -138,13 +138,17 @@
       </div>
     </div>
 
-    <p
+    <div
         class="alert alert-primary d-flex align-items-start gap-3"
         id="verify-main-warning-voteiscast"
     >
       <swp-icon name="info-circle-fill"></swp-icon>
-      <span>{{ 'verify.main.warning.voteiscast' | translate }}</span>
-    </p>
+	  <div>
+	    <ng-container *translationList="'verify.main.warning.voteiscast'; key as infoParagraph">
+	      <p [innerHTML]="infoParagraph | translate"></p>
+	    </ng-container>
+	  </div>
+    </div>
 
     <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-4">
       <div aria-live="polite" class="visually-hidden" role="region">

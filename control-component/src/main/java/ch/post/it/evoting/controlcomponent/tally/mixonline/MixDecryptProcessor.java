@@ -25,6 +25,10 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.retry.RetryContext;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -80,7 +84,8 @@ class MixDecryptProcessor {
 		responseQueue = String.format("%s%s", MIX_DEC_ONLINE_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = MIX_DEC_ONLINE_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
+	@Retryable(backoff = @Backoff(delay = 30000))
+	@RabbitListener(queues = MIX_DEC_ONLINE_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "1")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId);
@@ -101,6 +106,12 @@ class MixDecryptProcessor {
 
 		final String contextId = String.join("-", electionEventId, ballotBoxId);
 		LOGGER.info("Received mix decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
+
+		final RetryContext retryContext = RetrySynchronizationManager.getContext();
+		final int retryNumber = retryContext.getRetryCount();
+		if (retryNumber != 0) {
+			LOGGER.warn("An exception previously occurred during mixing. Retrying (max 3 times). [retryNumber: {}]", retryNumber);
+		}
 
 		final ExactlyOnceCommand exactlyOnceTask = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)

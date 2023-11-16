@@ -108,7 +108,7 @@ CREATE TABLE VERIFICATION_CARD_STATE
     VERIFICATION_CARD_ID                     VARCHAR2(32)             NOT NULL,
     SHORT_CHOICE_RETURN_CODES                BLOB,
     SHORT_VOTE_CAST_RETURN_CODE              VARCHAR2(8),
-    STATE                                    VARCHAR2(10)             NOT NULL,
+    STATE                                    NUMBER(1)                NOT NULL,
     AUTHENTICATION_ATTEMPTS                  NUMBER(1)                NOT NULL,
     LAST_SUCCESSFUL_AUTHENTICATION_TIME_STEP NUMBER(19)               NOT NULL,
     SUCCESSFUL_AUTHENTICATION_ATTEMPTS       BLOB                     NOT NULL,

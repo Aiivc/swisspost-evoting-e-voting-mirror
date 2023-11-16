@@ -11,6 +11,7 @@ import { MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 
 import { LegalTermsComponent } from './legal-terms.component';
+import {ReactiveFormsModule} from "@angular/forms";
 
 describe('LegalTermsComponent', () => {
 	let component: LegalTermsComponent;
@@ -31,6 +32,7 @@ describe('LegalTermsComponent', () => {
 
 		await TestBed.configureTestingModule({
 			imports: [
+				ReactiveFormsModule,
 				RouterTestingModule,
 				HttpClientTestingModule,
 				TranslateTestingModule.withTranslations({}),

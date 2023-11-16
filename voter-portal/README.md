@@ -47,14 +47,18 @@ following [HTTP Response Headers](https://owasp.org/www-project-secure-headers) 
 | X-Content-Type-Options       | nosniff                                                                                                                                                                                                                                                            |
 | X-Frame-Options              | DENY                                                                                                                                                                                                                                                               |
 
-Our content security policy (CSP) differs from a more strict policy in three parameters: we allow unsafe-eval and unsafe-inline for script-src, as
+Our content security policy (CSP) differs from a more strict policy in three parameters: we allow unsafe-eval and
+unsafe-inline for script-src, as
 well as unsafe-inline for style-src.
-While CSP is designed to disable certain features, we need to integrate a customizable voter portal and load WebAssembly code, which depend on these
+While CSP is designed to disable certain features, we need to integrate a customizable voter portal and load WebAssembly
+code, which depend on these
 features.
-It's important to note that for the Swiss Post Voting System, the CSP headers serve as a defense-in-depth mechanism. However, verifiability and
+It's important to note that for the Swiss Post Voting System, the CSP headers serve as a defense-in-depth mechanism.
+However, verifiability and
 privacy are not reliant on them.
 
-Moreover, our productive infrastructure enforces best practices in server configuration such as [DNSSEC](https://www.nic.ch/security/dnssec/)
+Moreover, our productive infrastructure enforces best practices in server configuration such
+as [DNSSEC](https://www.nic.ch/security/dnssec/)
 , [OCSP](https://www.ietf.org/rfc/rfc2560.txt), and [CAA records](https://support.dnsimple.com/articles/caa-record/).
 
 ## Configuration
@@ -62,9 +66,78 @@ Moreover, our productive infrastructure enforces best practices in server config
 The Voter Portal needs some configuration keys to bootstrap properly. These configuration values are set
 in `webapps/ROOT/assets/configuration/portalConfig.json`.
 
+### Extended authentication factor
+
+To render the corresponding extended authentication factor UI component, the `ìdentification` key must be configured
+with `dob` or `yob`.
+
+| Value | Description                                                      |
+|-------|------------------------------------------------------------------|
+| `dob` | "date of birth" rendered as a full date with `DD.MM.YYYY` format |
+| `yob` | "year of birth" rendered as a date with `YYYY` format            |
+
+```json5
+{
+  "identification": "dob"
+}
+```
+
+### Contests capabilities
+
+The contests capabilities are configured with the `contestsCapabilities` key.
+
+| Contests capabilities node key | Data type | Description                                                             |
+|--------------------------------|-----------|-------------------------------------------------------------------------|
+| writeIns                       | `boolean` | `true` if the voter portal supports elections with write-in candidates. |
+
+```json5
+{
+  "contestsCapabilities": {
+    "writeIns": true
+  }
+}
+```
+
+### Translation Placeholders
+
+The translations are customizable with the `translatePlaceholders` key.
+All the values are mandatory, if a value is not defined for an election event please fill it an empty string `""`.
+
+| Legal terms node key                                                     | Data type     | Description                                                                                                   |
+|--------------------------------------------------------------------------|---------------|---------------------------------------------------------------------------------------------------------------|
+| \<lang\>                                                                 | `Placeholder` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a of `Placeholder`.                            |
+| Placeholder.logo_title                                                   | `string`      | Title of the logo.                                                                                            |
+| Placeholder.voting_card_1<br/>to Placeholder.voting_card_6               | `string`      | These placeholders define canton-specific variations of the term 'Voting Card'.                               |
+| Placeholder.support                                                      | `string`      | The contact address for voter support.                                                                        |
+| Placeholder.voting_card_remark_1<br/>to Placeholder.voting_card_remark_3 | `string`      | Placeholders designated for clarifications specific to each canton about the availability of voting material. |
+
+```json5
+{
+  "translatePlaceholders": {
+    "de": {
+      "logo_title": "Die Post",
+      "voting_card_1": "Stimmrechtsausweis",
+      "voting_card_2": "dem Stimmrechtsausweis",
+      "voting_card_3": "Dieser Stimmrechtsausweis",
+      "voting_card_4": "der Stimmrechtsausweis",
+      "voting_card_5": "Ihr Stimmrechtsausweis",
+      "voting_card_6": "Karte 6",
+      "support": "das [Supportteam](mailto:evoting@post.ch)",
+      "voting_card_remark_1": "Dort erhalten Sie auch das Stimmmaterial für die Stimmabgabe per Brief oder an der Urne.",
+      "voting_card_remark_2": "Das Stimmaterial für die Stimmabgabe per Brief oder an der Urne erhalten Sie bei <a href=\"https://www.evoting.ch\" target=\"_blank\">Ihrer Gemeinde</a>.",
+      "voting_card_remark_3": "Solange Sie den Bestätigungscode noch nicht eingegeben haben, können Sie den Prozess der elektronischen Stimmabgabe abbrechen und stattdessen brieflich oder an der Urne abstimmen bzw. wählen. Das Stimmmaterial für die Stimmabgabe per Brief oder an der Urne erhalten Sie bei <a href=\"https://www.evoting.ch\" target=\"_blank\">Ihrer Gemeinde</a>."
+    }
+  }
+}
+```
+
+To see where these keys are used you can have a look at the translation files `[LOCALE].json` located
+in `webapps/ROOT/assets/i18n/`.
+
 ### Header Customization
 
-The Voter Portal header can be customized to display for example a specific logo. Here are the customizable keys in the `header` node.
+The Voter Portal header can be customized to display for example a specific logo. Here are the customizable keys in
+the `header` node.
 
 | Header node key       | Data type                          | Description                                                                                                                 |
 |-----------------------|------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
@@ -104,29 +177,34 @@ The Voter Portal header can be customized to display for example a specific logo
 
 ### Additional Legal Terms
 
-By configuring an `additionalLegalTerms` node, you add additional legal terms to the Legal Terms page. These additional legal terms are added on a
+By configuring an `additionalLegalTerms` node, you add additional legal terms to the Legal Terms page. These additional
+legal terms are added on a
 new section after the default legal terms.
 
 Here are the customizable keys in the `additionalLegalTerms` node.
 
-| Legal terms node key        | Data type   | Description                                                                                                                                                           |
-|-----------------------------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| \<lang\>                    | `LegalTerm` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a `LegalTerm`.                                                                                         |
-| LegalTerm.title             | `string`    | Title of additional the legal terms.                                                                                                                                  |
-| LegalTerm.terms             | `string[]`  | Array of additional legal terms. Each term is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
-| LegalTerm.button (optional) | `string`    | If set, replace the default the legal terms agreement button label.                                                                                                   |
+| Legal terms node key      | Data type   | Description                                                                                                                                                           |
+|---------------------------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| \<lang\>                  | `LegalTerm` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a `LegalTerm`.                                                                                         |
+| LegalTerm.stepper         | `string`    | Label of the legal terms step.                                                                                                                                        |
+| LegalTerm.mainTitle       | `string`    | Title of the legal terms.                                                                                                                                             |
+| LegalTerm.additionalTitle | `string`    | Title of additional the legal terms.                                                                                                                                  |
+| LegalTerm.terms           | `string[]`  | Array of additional legal terms. Each term is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
+| LegalTerm.confirm         | `string`    | Label of the additional legal terms confirmation checkbox.                                                                                                            |
 
 ```json5
 {
   "additionalLegalTerms": {
     "de": {
-      "title": "Title of the additional legal terms",
+      "stepper": "Label of the legal terms step",
+      "mainTitle": "Title of the legal terms",
+      "additionalTitle": "Title of the additional legal terms",
       "terms": [
-        "For example, you can write **bold** or *italic*.",
-        "And add a second paragraph with a [link](https://www.your-website.com).",
-        " - Bullet 1 \n - Bullet 2"
+        "First legal terms paragraph, you can write **bold** or *italic*.",
+        "Second paragraph with a [link](https://www.your-website.com).",
+        "Third paragraph with bullets \n - Bullet 1 \n - Bullet 2"
       ],
-      "button": "Legal terms agreement button label (optional)"
+      "button": "Legal terms agreement confirmation checkbox label"
     },
     "fr": {
       ...
@@ -143,7 +221,8 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 
 ### Additional FAQs
 
-By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections are added the top of the FAQ
+By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections
+are added the top of the FAQ
 sections list in the order defined in this configuration.
 
 Here are the customizable keys in the `additionalFAQs` node.

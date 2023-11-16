@@ -18,9 +18,11 @@ export interface ContestsCapabilities {
 }
 
 export interface LegalTerms {
-  title: string;
+  stepper: string;
+  mainTitle: string;
+  additionalTitle: string;
   terms: string[];
-  button?: string;
+  confirm: string;
 }
 
 export type AdditionalLegalTerms = ForAllLanguages<LegalTerms>;

@@ -1,5 +1,15 @@
 # Changelog
 
+## Patch 1.3.3.2
+
+Patch 1.3.3.2 is a minor patch containing the following bug fixes and voter portal improvements (patch 1.3.3.1 was an internal patch and is hence omitted in the change log).
+
+* Reduced the concurrency of the mixing process in the control components and added a retry mechanism to mitigate against out-of-thread problems when mixing large ballot boxes.
+* Fixed a bug that prevented the mixing of large ballot boxes due to a message size constraint.
+* Fixed a small bug in the voting server database table definition.
+* [Voter Portal] Increased the configurability of the texts to accomodate canton-specific needs.
+* [Voter Portal] Fixed a bug with incomplete translations on certain browsers.
+
 ## Release 1.3.3
 
 Release 1.3.3 is a minor maintenance patch containing the following changes:

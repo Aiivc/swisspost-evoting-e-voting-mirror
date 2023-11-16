@@ -10,6 +10,9 @@ import {RandomArray, RandomBetween, RandomItem} from '@swiss-post/shared/testing
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {routes} from '../app-routing.module';
 import {StepperComponent} from './stepper.component';
+import {MockProvider} from "ng-mocks";
+import {ConfigurationService} from "@swiss-post/shared/configuration";
+import {ExtendedFactor, VoterPortalConfig} from "@swiss-post/types";
 
 // Mock app routes
 jest.mock('../app-routing.module', () => {
@@ -32,8 +35,19 @@ describe('stepperComponent', () => {
   let component: StepperComponent;
   let fixture: ComponentFixture<StepperComponent>;
   let stepper: DebugElement;
+  let voterPortalConfig: VoterPortalConfig;
 
   beforeEach(async () => {
+    voterPortalConfig = {
+      identification: ExtendedFactor.YearOfBirth,
+      contestsCapabilities: {
+        writeIns: true,
+      },
+      header: {
+        logoPath: { desktop: '', mobile: '' },
+        logoHeight: { desktop: 0, mobile: 0 },
+      },
+    };
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -41,6 +55,9 @@ describe('stepperComponent', () => {
       ],
       declarations: [
         StepperComponent,
+      ],
+      providers: [
+        MockProvider(ConfigurationService, voterPortalConfig),
       ],
     }).compileComponents();
   });

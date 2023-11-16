@@ -18,7 +18,7 @@
       >
         <span>
           <span class="visually-hidden">{{ 'stepper.stepindex' | translate: { index: i + 1 } }}</span>
-          {{ step | translate }}
+          {{ i === 0 && additionalFirstStep ? additionalFirstStep : step | translate }}
         </span>
 
         <ng-container *ngIf="currentStepIndex && i < currentStepIndex; else stepIndex">

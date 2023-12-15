@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 @DisplayName("ReturnCodesMappingTableService")
 class ReturnCodesMappingTableServiceTest {
@@ -50,7 +50,7 @@ class ReturnCodesMappingTableServiceTest {
 	}
 
 	@Test
-	@DisplayName("Saving with null parameters throws NullPointerException")
+	@DisplayName("Saving with null parameter throws NullPointerException")
 	void savingNullThrows() {
 		assertThrows(NullPointerException.class, () -> returnCodesMappingTableService.saveReturnCodesMappingTable(null));
 	}

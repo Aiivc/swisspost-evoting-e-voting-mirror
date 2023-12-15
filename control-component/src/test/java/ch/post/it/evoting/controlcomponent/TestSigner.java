@@ -9,12 +9,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 /**
  * Test utility to create a signature from any Alias.

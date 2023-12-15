@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -12,7 +13,6 @@ import java.io.IOException;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -22,19 +22,22 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A setupComponentLVCCAllowListPayload")
 class SetupComponentLVCCAllowListPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
-	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static final List<String> longVoteCastReturnCodesAllowList = Collections.singletonList(
 			Base64.getEncoder().encodeToString(new byte[] { 1, 2 }));
 	private static SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
@@ -142,7 +145,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 		final SetupComponentLVCCAllowListPayload same = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
 				longVoteCastReturnCodesAllowList, signature);
 		final SetupComponentLVCCAllowListPayload different = new SetupComponentLVCCAllowListPayload(
-				RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH), verificationCardSetId,
+				RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet), verificationCardSetId,
 				longVoteCastReturnCodesAllowList, signature);
 
 		assertAll(

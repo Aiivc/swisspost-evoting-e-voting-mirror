@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-public class VerificationCardNotFoundException extends Exception {
+public class VerificationCardNotFoundException extends RuntimeException {
 
 	private static final long serialVersionUID = 1;
 

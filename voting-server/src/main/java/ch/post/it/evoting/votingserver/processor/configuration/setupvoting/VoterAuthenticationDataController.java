@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -18,14 +18,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.common.Constants;
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
@@ -43,7 +43,7 @@ public class VoterAuthenticationDataController {
 	public VoterAuthenticationDataController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VoterAuthenticationDataService voterAuthenticationDataService,
-            final IdempotenceService<IdempotenceContext> idempotenceService) {
+			final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.voterAuthenticationDataService = voterAuthenticationDataService;
 		this.idempotenceService = idempotenceService;
@@ -60,10 +60,8 @@ public class VoterAuthenticationDataController {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkArgument(electionEventId.equals(setupComponentVoterAuthenticationDataPayload.getElectionEventId()),
-				"The request's election event id must match the payload's election event id.");
-		checkArgument(verificationCardSetId.equals(setupComponentVoterAuthenticationDataPayload.getVerificationCardSetId()),
-				"The request's verification card set id must match the payload's verification card set id.");
+		checkArgument(electionEventId.equals(setupComponentVoterAuthenticationDataPayload.getElectionEventId()));
+		checkArgument(verificationCardSetId.equals(setupComponentVoterAuthenticationDataPayload.getVerificationCardSetId()));
 
 		LOGGER.debug("Verifying voter authentication data payload signature... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);

@@ -1,4 +1,7 @@
 ARG DOCKER_REGISTRY
-FROM $DOCKER_REGISTRY/ev/rabbitmq:3.12.7-management
+FROM ${DOCKER_REGISTRY}apache/activemq-artemis:2.31.2-alpine
 
-RUN rabbitmq-plugins enable --offline rabbitmq_mqtt rabbitmq_federation_management
+COPY broker.xml /var/lib/artemis-instance/etc-override/broker.xml
+
+ENTRYPOINT ["/docker-run.sh"]
+CMD ["run"]

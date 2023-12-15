@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -15,8 +16,6 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -25,7 +24,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.votingserver.processor.BallotDataService;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 
 /**
@@ -34,28 +32,20 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 @Service
 public class ExtractCRCAlgorithm {
 
-	static final int CHOICE_RETURN_CODES_LENGTH = 4;
-	static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
-
-	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
-
 	private final Hash hash;
 	private final Base64 base64;
 	private final Symmetric symmetric;
 	private final KeyDerivation keyDerivation;
-	private final BallotDataService ballotDataService;
 
 	public ExtractCRCAlgorithm(
 			final Hash hash,
 			final Base64 base64,
 			final Symmetric symmetric,
-			final KeyDerivation keyDerivation,
-			final BallotDataService ballotDataService) {
+			final KeyDerivation keyDerivation) {
 		this.hash = hash;
 		this.base64 = base64;
 		this.symmetric = symmetric;
 		this.keyDerivation = keyDerivation;
-		this.ballotDataService = ballotDataService;
 	}
 
 	/**
@@ -65,37 +55,43 @@ public class ExtractCRCAlgorithm {
 	 * @param input   the {@link ExtractCRCInput} containing all needed inputs. Must be non-null.
 	 * @return the short Choice Return Codes CC<sub>id</sub>.
 	 * @throws NullPointerException     if any of the fields is null.
-	 * @throws IllegalArgumentException if the context and input do not have the same group.
+	 * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>The context and input do not have the same group.</li>
+	 *                                      <li>The blank correctness information and long Choice Return Code shares do not have the same size psi.</li>
+	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public ExtractCRCOutput extractCRC(final ExtractCRCContext context, final ExtractCRCInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross group check.
+		// Cross-checks.
 		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
+		final int psi = context.getPsi();
+		checkArgument(psi == input.longChoiceReturnCodeShares().get(0).size(),
+				"The blank correctness information and long Choice Return Code shares must have the same size psi.");
+
 		// Variables.
-		final int psi = input.longChoiceReturnCodeShares().get(0).size();
 		final GqGroup gqGroup = context.encryptionGroup();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
 		final String ee = context.electionEventId();
+		final List<String> tau_hat = context.blankCorrectnessInformation();
 		final String vc_id = input.verificationCardId();
 		final ReturnCodesMappingTable CMtable = input.returnCodesMappingTable();
-
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(context));
 
 		// Operations.
 		final List<String> CC_id = new ArrayList<>();
 
 		for (int i = 0; i < psi; i++) {
-
 			final int final_i = i;
-			final GqElement pC_id_i = input.longChoiceReturnCodeShares().stream().map(lCC_j_id -> lCC_j_id.get(final_i))
+			final GqElement pC_id_i = input.longChoiceReturnCodeShares().stream()
+					.map(lCC_j_id -> lCC_j_id.get(final_i))
 					.reduce(identity, GqElement::multiply);
 
 			final byte[] lCC_id_i = hash.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee),
-					HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForSelectionIndex(i)));
+					HashableString.from(tau_hat.get(i)));
 
 			final String key = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lCC_id_i)));
 
@@ -105,7 +101,6 @@ public class ExtractCRCAlgorithm {
 						String.format(
 								"Encrypted short Choice Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s, index: %s]",
 								ee, vc_id, i));
-
 			} else {
 				final String ctCC_id_i_encoded = encryptedShortChoiceReturnCode.get();
 
@@ -129,10 +124,6 @@ public class ExtractCRCAlgorithm {
 		}
 
 		return new ExtractCRCOutput(CC_id);
-	}
-
-	private Ballot getBallot(final ExtractCRCContext context) {
-		return ballotDataService.findBallotByElectionEventIdAndBallotId(context.electionEventId(), context.ballotId());
 	}
 
 }

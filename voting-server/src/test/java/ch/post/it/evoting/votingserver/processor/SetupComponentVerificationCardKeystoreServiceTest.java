@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver.processor;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -46,9 +47,13 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 		electionEventContextService = Mockito.mock(ElectionEventContextService.class);
 		final ElectionEventService electionEventService = Mockito.mock(ElectionEventService.class);
 		verificationCardSetService = mock(VerificationCardService.class);
+		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
+
+		doNothing().when(identifierValidationService).validateContextIds(any());
 
 		setupComponentVerificationCardKeystoreService = new SetupComponentVerificationCardKeystoreService(objectMapper,
-				verificationCardSetService, setupComponentVerificationCardKeystoreRepository, electionEventContextService, electionEventService);
+				verificationCardSetService, setupComponentVerificationCardKeystoreRepository, electionEventContextService, electionEventService,
+				identifierValidationService);
 	}
 
 	@ParameterizedTest

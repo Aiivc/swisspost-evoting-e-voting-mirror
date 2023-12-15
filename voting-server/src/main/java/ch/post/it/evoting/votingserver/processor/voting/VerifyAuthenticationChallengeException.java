@@ -11,16 +11,19 @@ public class VerifyAuthenticationChallengeException extends RuntimeException {
 
 	private final VerifyAuthenticationChallengeStatus errorStatus;
 	private final Integer remainingAttempts;
+	private final String errorMessage;
 
-	public VerifyAuthenticationChallengeException(final VerifyAuthenticationChallengeStatus errorStatus) {
+	public VerifyAuthenticationChallengeException(final VerifyAuthenticationChallengeStatus errorStatus, final String errorMessage) {
 		this.errorStatus = errorStatus;
 		this.remainingAttempts = null;
+		this.errorMessage = errorMessage;
 	}
 
 	public VerifyAuthenticationChallengeException(final VerifyAuthenticationChallengeStatus errorStatus,
-			final Integer remainingAttempts) {
+			final Integer remainingAttempts, final String errorMessage) {
 		this.errorStatus = errorStatus;
 		this.remainingAttempts = remainingAttempts;
+		this.errorMessage = errorMessage;
 	}
 
 	public VerifyAuthenticationChallengeStatus getErrorStatus() {
@@ -29,6 +32,10 @@ public class VerifyAuthenticationChallengeException extends RuntimeException {
 
 	public Optional<Integer> getRemainingAttempts() {
 		return Optional.ofNullable(remainingAttempts);
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
 	}
 
 }

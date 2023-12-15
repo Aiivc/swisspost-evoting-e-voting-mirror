@@ -10,8 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -22,7 +22,7 @@ import ch.post.it.evoting.votingserver.processor.voting.authenticatevoter.Authen
 import ch.post.it.evoting.votingserver.processor.voting.confirmvote.ConfirmVoteController;
 import ch.post.it.evoting.votingserver.processor.voting.sendvote.SendVoteController;
 
-@RestControllerAdvice(assignableTypes = { AuthenticateVoterController.class, SendVoteController.class, ConfirmVoteController.class })
+@ControllerAdvice(assignableTypes = { AuthenticateVoterController.class, SendVoteController.class, ConfirmVoteController.class })
 public class VotingControllerAdvice {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingControllerAdvice.class);
@@ -40,7 +40,7 @@ public class VotingControllerAdvice {
 	protected ResponseEntity<String> handleAuthenticationException(final VerifyAuthenticationChallengeException e) {
 
 		final VerifyAuthenticationChallengeStatus errorStatus = e.getErrorStatus();
-		LOGGER.error("Authentication failed. {}", errorStatus);
+		LOGGER.error("Authentication failed. {}", e.getErrorMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		final String name = errorStatus.name();
@@ -64,9 +64,9 @@ public class VotingControllerAdvice {
 	}
 
 	@ExceptionHandler(CredentialIdNotFoundException.class)
-	protected ResponseEntity<String> handleCredentialIdNotFoundException() {
+	protected ResponseEntity<String> handleCredentialIdNotFoundException(final CredentialIdNotFoundException e) {
 
-		LOGGER.error("Invalid start voting key.");
+		LOGGER.error("Invalid start voting key. {}", e.getMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, START_VOTING_KEY_INVALID);
@@ -80,7 +80,7 @@ public class VotingControllerAdvice {
 	@ExceptionHandler(ConfirmationKeyInvalidException.class)
 	protected ResponseEntity<String> handleConfirmationKeyInvalidException(final ConfirmationKeyInvalidException e) {
 
-		LOGGER.error("Invalid confirmation key.");
+		LOGGER.error("Invalid confirmation key. {}", e.getMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, CONFIRMATION_KEY_INVALID);

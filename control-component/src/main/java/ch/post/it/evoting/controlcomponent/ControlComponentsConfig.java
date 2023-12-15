@@ -1,29 +1,19 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
-
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
-import org.springframework.amqp.rabbit.connection.RabbitConnectionFactoryBean;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.amqp.CachingConnectionFactoryConfigurer;
-import org.springframework.boot.autoconfigure.amqp.ConnectionFactoryCustomizer;
-import org.springframework.boot.autoconfigure.amqp.RabbitConnectionFactoryBeanConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.controlcomponent.repository.KeystoreRepository;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -42,37 +32,18 @@ import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 
 @Configuration
 public class ControlComponentsConfig {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentsConfig.class);
-
-	@Bean
-	CachingConnectionFactory rabbitConnectionFactory(
-			final RabbitConnectionFactoryBeanConfigurer rabbitConnectionFactoryBeanConfigurer,
-			final CachingConnectionFactoryConfigurer rabbitCachingConnectionFactoryConfigurer,
-			final ObjectProvider<ConnectionFactoryCustomizer> connectionFactoryCustomizers,
-			@Value("${rabbitmq.max.inbound.message.body.size:524288000}")
-			int maxInboundMessageBodySize) throws Exception {
-
-		final RabbitConnectionFactoryBean connectionFactoryBean = new RabbitConnectionFactoryBean();
-		rabbitConnectionFactoryBeanConfigurer.configure(connectionFactoryBean);
-		connectionFactoryBean.afterPropertiesSet();
-		final com.rabbitmq.client.ConnectionFactory connectionFactory = connectionFactoryBean.getObject();
-		connectionFactoryCustomizers.orderedStream().forEach(customizer -> customizer.customize(connectionFactory));
-
-		final CachingConnectionFactory factory = new CachingConnectionFactory(checkNotNull(connectionFactory));
-		rabbitCachingConnectionFactoryConfigurer.configure(factory);
-
-		factory.getRabbitConnectionFactory().setMaxInboundMessageBodySize(maxInboundMessageBodySize);
-
-		return factory;
-	}
 
 	@Bean
 	public Hash hash() {
@@ -125,18 +96,24 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
-	GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm() {
-		return new GetEncodedVotingOptionsAlgorithm();
+	PrimesMappingTableAlgorithms primesMappingTableAlgorithms() {
+		return new PrimesMappingTableAlgorithms();
 	}
 
 	@Bean
-	GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm() {
-		return new GetActualVotingOptionsAlgorithm();
+	GetHashContextAlgorithm getHashContextAlgorithm() {
+		return new GetHashContextAlgorithm();
 	}
 
 	@Bean
-	GetSemanticInformationAlgorithm getSemanticInformationAlgorithm() {
-		return new GetSemanticInformationAlgorithm();
+	VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof) {
+		return new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProof);
+	}
+
+	@Bean
+	VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm(
+			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm) {
+		return new VerifyKeyGenerationSchnorrProofsAlgorithm(verifyCCSchnorrProofsAlgorithm);
 	}
 
 	@Bean

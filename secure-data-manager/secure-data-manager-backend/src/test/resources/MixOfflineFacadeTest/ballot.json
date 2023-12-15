@@ -1,0 +1,126 @@
+{
+  "id": "EB490103EE0D9CEE271F5066FABEFC78",
+  "defaultTitle": "ballot_CH_Testurne3",
+  "defaultDescription": "ballot_7228df42-9812-3434-a123-7af149a88672",
+  "alias": "ballot_3",
+  "status": "UPDATED",
+  "electionEvent": {
+    "id": "5672700BDA1DA686C8A60D09C6963476"
+  },
+  "contests": [
+    {
+      "id": "DC324FBDA048946EF5DAB77F0572C2A0",
+      "defaultTitle": "Beispielwahl mit Write-Ins",
+      "defaultDescription": "Beispielwahl mit Write-Ins",
+      "alias": "majorz_test",
+      "template": "listsAndCandidates",
+      "fullBlank": "true",
+      "options": [
+        {
+          "id": "DE8CF1201E59000F4CFE82BD470634A9",
+          "attribute": "4B0D43BDFE0252FA7913B4D8C2662CD3",
+          "semantics": "BLANK|EMPTY_CANDIDATE_POSITION-1",
+          "representation": "491"
+        },
+        {
+          "id": "30B134B47F4F67DC3E758CE4C56D86D4",
+          "attribute": "3385A83E8D3278DFF5DBAD0EE0C6F859",
+          "semantics": "WRITE_IN|WRITE_IN_POSITION-1",
+          "representation": "499"
+        },
+        {
+          "id": "0577311D3AD5175D5B6DEA012B14430C",
+          "attribute": "03449071FF51350F3BE4548E9AFE6687",
+          "semantics": "NON_BLANK|Rot|Doris|Doris|1961-11-29",
+          "representation": "503"
+        },
+        {
+          "id": "037B20F7E495D4D1AD81DB8D519B8295",
+          "attribute": "10292116DAA214E3959F522B8C921573",
+          "semantics": "NON_BLANK|Gelb|Henry|Henry|1954-11-29",
+          "representation": "521"
+        }
+      ],
+      "attributes": [
+        {
+          "id": "DF9C2F27394C96D614791DFE8836F340",
+          "alias": "candidates",
+          "related": [],
+          "correctness": "true"
+        },
+        {
+          "id": "03449071FF51350F3BE4548E9AFE6687",
+          "alias": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
+          "related": [
+            "DF9C2F27394C96D614791DFE8836F340",
+            "A8B199815608A61B1AAE6359555F9316"
+          ],
+          "correctness": "false"
+        },
+        {
+          "id": "10292116DAA214E3959F522B8C921573",
+          "alias": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
+          "related": [
+            "DF9C2F27394C96D614791DFE8836F340",
+            "5A5891C7854D14FD0E97FAB7074D2B04"
+          ],
+          "correctness": "false"
+        },
+        {
+          "id": "4B0D43BDFE0252FA7913B4D8C2662CD3",
+          "alias": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+          "related": [
+            "DF9C2F27394C96D614791DFE8836F340"
+          ],
+          "correctness": "false"
+        },
+        {
+          "id": "3385A83E8D3278DFF5DBAD0EE0C6F859",
+          "alias": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
+          "related": [
+            "DF9C2F27394C96D614791DFE8836F340"
+          ],
+          "correctness": "false"
+        },
+        {
+          "id": "A8B199815608A61B1AAE6359555F9316",
+          "alias": "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+          "related": [],
+          "correctness": "false"
+        },
+        {
+          "id": "5A5891C7854D14FD0E97FAB7074D2B04",
+          "alias": "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+          "related": [],
+          "correctness": "false"
+        }
+      ],
+      "questions": [
+        {
+          "id": "17FF971A0077010CB0AD04F755E0CCFF",
+          "max": "1",
+          "min": "1",
+          "accumulation": "1",
+          "writeIn": true,
+          "blankAttributes": [
+            "4B0D43BDFE0252FA7913B4D8C2662CD3"
+          ],
+          "writeInAttributes": [
+            "3385A83E8D3278DFF5DBAD0EE0C6F859"
+          ],
+          "attribute": "DF9C2F27394C96D614791DFE8836F340",
+          "fusions": [],
+          "questionNumber": "-",
+          "variantBallot": false,
+          "ballotIdentification": "-",
+          "electionGroupIdentification": "",
+          "primarySecondaryType": "STANDARD",
+          "implicitlyEligibleCandidateIdentifications": []
+        }
+      ]
+    }
+  ],
+  "details": "Pending to synchronize",
+  "synchronized": "false",
+  "ballotBoxes": "7228df42-9812-3434-a123-7af149a88672"
+}

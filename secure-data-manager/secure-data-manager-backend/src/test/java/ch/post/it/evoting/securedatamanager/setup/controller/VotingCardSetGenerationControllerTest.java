@@ -1,0 +1,48 @@
+/*
+ * (c) Copyright 2023 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.securedatamanager.setup.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import ch.post.it.evoting.securedatamanager.setup.service.VotingCardSetGenerateService;
+import ch.post.it.evoting.securedatamanager.shared.domain.InvalidStatusTransitionException;
+import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
+
+@ExtendWith(MockitoExtension.class)
+@ContextConfiguration
+class VotingCardSetGenerationControllerTest {
+
+	private static final String VALID_ELECTION_EVENT_ID = "17ccbe962cf341bc93208c26e911090c";
+	private static final String VALID_VOTING_CARD_SET_ID = "17ccbe962cf341bc93208c26e911090c";
+
+	@Mock
+	VotingCardSetGenerateService votingCardSetGenerateService;
+
+	@InjectMocks
+	VotingCardSetGenerationController votingCardSetGenerationController;
+
+	@Test
+	void testGenerate() throws ResourceNotFoundException, InvalidStatusTransitionException {
+		when(votingCardSetGenerateService.generate(any(), any())).thenReturn(true);
+
+		final UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString("");
+		final ResponseEntity<?> response = votingCardSetGenerationController.generateVotingCardSet(VALID_ELECTION_EVENT_ID, VALID_VOTING_CARD_SET_ID,
+				uriBuilder);
+
+		assertEquals(HttpStatus.CREATED, response.getStatusCode());
+	}
+
+}

@@ -17,15 +17,20 @@
 				"ballotBoxStartTime": "2022-04-01T14:40:44",
 				"ballotBoxFinishTime": "2022-04-07T16:33:58",
 				"testBallotBox": false,
-				"numberOfWriteInFields": 1,
 				"numberOfVotingCards": 10,
 				"gracePeriod": 900,
 				"primesMappingTable": {
+					"encryptionGroup": {
+						"p": "0xB",
+						"q": "0x5",
+						"g": "0x3"
+					},
 					"pTable": [
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
-							"semanticInformation": "semantic information",
-							"encodedVotingOption": 5
+							"semanticInformation": "NON_BLANK|Eins|kandidat|Anton|182-01-01",
+							"encodedVotingOption": 5,
+							"correctnessInformation": "336360BD84D47959582F7D8E44096B95"
 						}
 					]
 				}

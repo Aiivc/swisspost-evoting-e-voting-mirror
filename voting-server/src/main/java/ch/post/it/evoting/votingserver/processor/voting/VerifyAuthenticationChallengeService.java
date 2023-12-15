@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
@@ -13,8 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardSetEntity;
 import ch.post.it.evoting.votingserver.processor.VerificationCardState;
@@ -83,9 +83,10 @@ public class VerifyAuthenticationChallengeService {
 		final VerifyAuthenticationChallengeStatus status = output.getStatus();
 
 		if (!VerifyAuthenticationChallengeStatus.SUCCESS.equals(status)) {
-			LOGGER.error("Verification of authentication challenge failed. [electionEventId: {}, credentialId: {}, reason: {}]", electionEventId,
+			final String errorMessage = String.format(
+					"Verification of authentication challenge failed. [electionEventId: %s, credentialId: %s, reason: %s]", electionEventId,
 					credentialId, output.getErrorMessage());
-			throw new VerifyAuthenticationChallengeException(status, output.getAttemptsLeft());
+			throw new VerifyAuthenticationChallengeException(status, output.getAttemptsLeft(), errorMessage);
 		}
 
 		LOGGER.info("Successfully verified authentication challenge. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
@@ -103,9 +104,13 @@ public class VerifyAuthenticationChallengeService {
 		}
 
 		if (now.isBefore(ballotBoxStartTime)) {
-			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.BALLOT_BOX_NOT_STARTED);
+			final String errorMessage = String.format("The ballot box is not open yet. [step: %s, credentialId: %s, ballotBoxId: %s]",
+					authenticationStep, credentialId, verificationCardSetEntity.getBallotBoxId());
+			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.BALLOT_BOX_NOT_STARTED, errorMessage);
 		} else if (now.isAfter(ballotBoxFinishTime)) {
-			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.BALLOT_BOX_ENDED);
+			final String errorMessage = String.format("The ballot box is closed. [step: %s, credentialId: %s, ballotBoxId: %s]", authenticationStep,
+					credentialId, verificationCardSetEntity.getBallotBoxId());
+			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.BALLOT_BOX_ENDED, errorMessage);
 		}
 	}
 

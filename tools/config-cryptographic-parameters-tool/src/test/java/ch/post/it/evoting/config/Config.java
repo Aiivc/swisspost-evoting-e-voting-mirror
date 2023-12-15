@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
-import ch.post.it.evoting.config.commands.encryptionparametersandprimes.EncryptionParametersAndPrimesCommandProcessor;
 import ch.post.it.evoting.config.commands.keystore.KeyStoreCommandProcessor;
 
 /**
@@ -26,8 +25,7 @@ public class Config {
 	}
 
 	@Bean
-	ConfigurationCommandLine commandLine(final KeyStoreCommandProcessor keyStoreCommandProcessor,
-			final EncryptionParametersAndPrimesCommandProcessor encryptionParametersAndPrimesCommandProcessor) {
-		return new ConfigurationCommandLine(keyStoreCommandProcessor, encryptionParametersAndPrimesCommandProcessor);
+	ConfigurationCommandLine commandLine(final KeyStoreCommandProcessor keyStoreCommandProcessor) {
+		return new ConfigurationCommandLine(keyStoreCommandProcessor);
 	}
 }

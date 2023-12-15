@@ -1,28 +1,28 @@
 [
 	{
 		"nodeId": 1,
-		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+		"electionEventId": "B6B99AE493295AE7C378436C0B5F7E62",
 		"signature": {
 			"signatureContents": "GLwfmL5kkuYI0DhS1f7vdbkpHndTJP035QNkeWp4DtM="
 		}
 	},
 	{
 		"nodeId": 2,
-		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+		"electionEventId": "B6B99AE493295AE7C378436C0B5F7E62",
 		"signature": {
 			"signatureContents": "ottO+UxZISGfaWyj2Mqyg2NSTQoMRD6ameH6cimD1wk="
 		}
 	},
 	{
 		"nodeId": 3,
-		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+		"electionEventId": "B6B99AE493295AE7C378436C0B5F7E62",
 		"signature": {
 			"signatureContents": "Ad+R4oZM5aUAMB+TQgygNktfn2l58WhPQniyFRQyQk4="
 		}
 	},
 	{
 		"nodeId": 4,
-		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+		"electionEventId": "B6B99AE493295AE7C378436C0B5F7E62",
 		"signature": {
 			"signatureContents": "cBUbWDQrcTWicaAyLned67vUtSNm3Cx0oHpQ6QAlZcw="
 		}

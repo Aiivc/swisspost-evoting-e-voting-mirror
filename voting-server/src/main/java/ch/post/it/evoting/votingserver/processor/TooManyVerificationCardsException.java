@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-public class TooManyVerificationCardsException extends Exception {
+public class TooManyVerificationCardsException extends RuntimeException {
 
 	private static final long serialVersionUID = 1;
 

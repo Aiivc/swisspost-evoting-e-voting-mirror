@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import org.slf4j.Logger;
@@ -87,14 +87,15 @@ public class ConfirmVoteController {
 		checkArgument(credentialId.equals(payloadCredentialId), "The request credential id does not match the payload credential id.");
 
 		// Validate context ids coherence.
-		identifierValidationService.validateContextIds(contextIds, credentialId);
+		identifierValidationService.validateContextIdsAndCredentialId(contextIds, credentialId);
 		LOGGER.debug("Validated context ids. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
 
 		// Verify authentication challenge.
 		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, authenticationChallenge);
 
 		// Retrieve Vote Cast Code.
-		final String shortVoteCastReturnCode = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey());
+		final String correlationId = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey());
+		final String shortVoteCastReturnCode = voteCastReturnCodeService.waitForResponse(correlationId);
 
 		return new ConfirmVoteResponsePayload(shortVoteCastReturnCode);
 	}

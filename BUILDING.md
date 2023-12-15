@@ -33,6 +33,8 @@ For example, if you want to build e-voting 1.3.3.x, you need to run
 docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.3.3
 ```
 
+Moreover, you can also build the Docker image yourself using the [build Docker file](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/blob/master/scripts/evoting-build.Dockerfile).
+
 ## Run the Docker image in a container
 
 Run the command
@@ -55,7 +57,7 @@ It is automatically downloaded in the 'evoting-build' docker image.
 
 ## Run the e-voting build in the Docker container
 
-After having successfully ran the Docker image, you are connected to the bash of the Docker container. Now, in the container's bash, you need to run:
+After having successfully ran the Docker image, you are connected to the bash of the Docker container. Now, in the container's bash, you need to run the build  script:
 
 ```sh
 ./build.sh --version <VERSION>
@@ -66,6 +68,8 @@ For example, if you want to build the e-voting system 1.3.3.0, you need to run:
 ```sh
 ./build.sh --version 1.3.3.0
 ```
+
+The build script ensures that the correct build dependencies are provided using the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/blob/master/scripts/environment-checker.sh).
 
 Once the process of building is achieved, you can exit the container with the `exit` command.
 

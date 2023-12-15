@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -29,10 +30,6 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
  */
 @Service
 public class ExtractVCCAlgorithm {
-
-	static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
-
-	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
 
 	private final Hash hash;
 	private final Symmetric symmetric;
@@ -85,7 +82,6 @@ public class ExtractVCCAlgorithm {
 			throw new IllegalStateException(
 					String.format("Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]", ee,
 							vc_id));
-
 		} else {
 			final String ctVCC_id_i_encoded = encryptedVoteCastReturnCode.get();
 

@@ -35,24 +35,6 @@ public enum MutuallyExclusiveCommand {
 					.build();
 		}
 	},
-	GEN_ENCRYPTION_AND_PRIMES_PARAM("encryptionParameters") {
-		@Override
-		public List<CommandParameter> getCommandParameters() {
-			final List<CommandParameter> commandParams = new ArrayList<>();
-			Collections.addAll(commandParams,
-					CommandParameter.SEED_PATH,
-					CommandParameter.OUT);
-			return commandParams;
-		}
-
-		@Override
-		public Option generateOption() {
-			return Option.builder(getCommandName())
-					.longOpt("genEncryptionParametersAndPrimes")
-					.desc("generates the pre-configuration parameters.")
-					.build();
-		}
-	},
 	GEN_KEY_STORE("keystore") {
 		@Override
 		public List<CommandParameter> getCommandParameters() {

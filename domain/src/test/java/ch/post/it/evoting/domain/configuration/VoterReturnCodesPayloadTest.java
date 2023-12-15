@@ -4,14 +4,14 @@
 
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -24,25 +24,32 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 class VoterReturnCodesPayloadTest {
 
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 	private static ObjectNode rootNode;
+
 	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+
 	private VoterReturnCodesPayload payload;
 
 	@BeforeEach
 	void setup() {
-
 		final GqGroup encryptionGroup = GroupTestData.getGroupP59();
 
 		final int primeSize = 4;
@@ -50,15 +57,15 @@ class VoterReturnCodesPayloadTest {
 		final List<VoterReturnCodes> voterReturnCodesList = new ArrayList<>();
 
 		for (int i = 0; i < voterReturnCodesSize; i++) {
-			final String verificationCardId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-			final String voteCastReturnCode = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+			final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String voteCastReturnCode = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final GroupVector<PrimeGqElement, GqGroup> primesGqElements =
 					PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, primeSize);
 
 			final List<ChoiceReturnCodeToEncodedVotingOptionEntry> entries =
 					IntStream.range(0, primeSize)
 							.mapToObj(idx -> new ChoiceReturnCodeToEncodedVotingOptionEntry(
-									RandomFactory.createRandom().genRandomInteger(BigInteger.valueOf(2500)).toString(),
+									random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, 1).get(0),
 									primesGqElements.get(idx)))
 							.toList();
 

@@ -1,0 +1,17 @@
+<!--
+  (c) Copyright 2023 Swiss Post Ltd.
+-->
+<div
+		*ngIf="(loading$ | async) !== true && error"
+		[id]="alertId"
+		class="alert alert-danger"
+		role="alert"
+>
+	<p
+			*vpTranslationList="getErrorMessageKey(error); key as errorParagraph"
+			[innerHTML]="errorParagraph | translate: {
+            retries: error.numberOfRemainingAttempts,
+            httpStatus: error.httpStatus || ('backenderror.unknownhttpstatus' | translate)
+        } | markdown"
+	></p>
+</div>

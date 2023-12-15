@@ -11,6 +11,7 @@ import static com.google.common.primitives.Bytes.concat;
 
 import java.math.BigInteger;
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -101,26 +102,25 @@ public class VerifyAuthenticationChallengeAlgorithm {
 						HashableString.from(authStep),
 						HashableBigInteger.from(nonce)),
 				128);
-		final byte[] bhhAuth_id_1_prime = argon2.getArgon2id(concat(stringToByteArray(hAuth_id), integerToByteArray(BigInteger.valueOf(T_1))),
-				salt_id);
-		final String hhAuth_id_1_prime = base64.base64Encode(bhhAuth_id_1_prime);
-		final byte[] bhhAuth_id_0_prime = argon2.getArgon2id(concat(stringToByteArray(hAuth_id), integerToByteArray(BigInteger.valueOf(T_0))),
-				salt_id);
-		final String hhAuth_id_0_prime = base64.base64Encode(bhhAuth_id_0_prime);
-		final byte[] bhhAuth_id_2_prime = argon2.getArgon2id(concat(stringToByteArray(hAuth_id), integerToByteArray(BigInteger.valueOf(T_2))),
-				salt_id);
-		final String hhAuth_id_2_prime = base64.base64Encode(bhhAuth_id_2_prime);
 
-		if (hhAuth_id_1_prime.equals(hhAuth_id) || hhAuth_id_0_prime.equals(hhAuth_id) || hhAuth_id_2_prime.equals(hhAuth_id)) {
-			verificationCardService.setLastTimeStepAndSuccessfulAuthenticationChallenge(credentialID_id, T_1, hhAuth_id);
-			return VerifyAuthenticationChallengeOutput.success();
-		} else {
-			verificationCardService.incrementAuthenticationAttempts(credentialID_id);
-			final String errorMessage = String.format(
-					"The Authentication attempt (%d) for credentialID %s failed. Presumably, the voter entered a wrong extended authentication factor. The voter has %d authentication attempts left.",
-					attempts_id + 1, credentialID_id, 5 - (attempts_id + 1));
-			return VerifyAuthenticationChallengeOutput.invalidExtendedFactor(errorMessage, 5 - (attempts_id + 1));
+		for (final long T_i : List.of(T_1, T_0, T_2)) {
+			final byte[] k = concat(stringToByteArray(hAuth_id), stringToByteArray("Auth"), integerToByteArray(BigInteger.valueOf(T_i)));
+			final byte[] bhhAuth_id_i_prime = argon2.getArgon2id(k, salt_id);
+			final String hhAuth_id_i_prime = base64.base64Encode(bhhAuth_id_i_prime);
+
+			if (hhAuth_id_i_prime.equals(hhAuth_id)) {
+				// Corresponds to L_authChallenge(credentialID_id) ← L_authChallenge(credentialID_id) ∪ hhAuth_id
+				verificationCardService.setLastTimeStepAndSuccessfulAuthenticationChallenge(credentialID_id, T_i, hhAuth_id);
+				return VerifyAuthenticationChallengeOutput.success();
+			}
 		}
+
+		// Corresponds to L_authAttempts(credentialID_id) ← attempts_id + 1
+		verificationCardService.incrementAuthenticationAttempts(credentialID_id);
+		final String errorMessage = String.format(
+				"The Authentication attempt (%d) for credentialID %s failed. Presumably, the voter entered a wrong extended authentication factor. The voter has %d authentication attempts left.",
+				attempts_id + 1, credentialID_id, 5 - (attempts_id + 1));
+		return VerifyAuthenticationChallengeOutput.invalidExtendedFactor(errorMessage, 5 - (attempts_id + 1));
 	}
 
 	private long getTimeStamp() {

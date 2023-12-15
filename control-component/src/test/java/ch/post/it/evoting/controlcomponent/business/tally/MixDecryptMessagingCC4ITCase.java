@@ -1,0 +1,140 @@
+/*
+ * (c) Copyright 2023 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.controlcomponent.business.tally;
+
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+import java.io.IOException;
+import java.security.SignatureException;
+import java.util.Arrays;
+import java.util.UUID;
+
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.ClassOrderer;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestClassOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.jms.core.JmsTemplate;
+import org.springframework.test.context.TestPropertySource;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineAlgorithm;
+import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+
+@TestClassOrder(ClassOrderer.OrderAnnotation.class)
+@Order(4)
+@TestPropertySource(properties = "nodeID=4")
+@DisplayName("MixDecryptProcessor on node 4 consuming")
+class MixDecryptMessagingCC4ITCase extends MixDecryptMessagingTestBase {
+
+	private static final int NODE_ID_4 = 4;
+	private static final String electionEventId = electionEventContext.electionEventId();
+
+	@Autowired
+	private JmsTemplate jmsTemplate;
+
+	@Autowired
+	private ObjectMapper objectMapper;
+
+	@Autowired
+	private ElectionEventService electionEventService;
+
+	@SpyBean
+	private MixDecryptService mixDecryptService;
+
+	@SpyBean
+	private MixDecryptMessagingService mixDecryptMessagingService;
+
+	@SpyBean
+	private VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
+
+	@SpyBean
+	private SignatureKeystore<Alias> signatureKeystoreService;
+
+	@BeforeAll
+	static void setUpAll(
+			@Autowired
+			final CcmjElectionKeysService ccmjElectionKeysService) {
+
+		// Each node needs to save its ccmj election key pair.
+		ccmjElectionKeysService.save(electionEventId, getCcmjKeyPair(NODE_ID_4));
+	}
+
+	@Test
+	@DisplayName("a mixDecryptOnlineRequestPayload correctly mixes")
+	void request() throws IOException, SignatureException, JMSException {
+		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
+
+		final MixDecryptResponse mixDecryptResponseNode1 = getResponseMessage(1);
+		final byte[] responseMessageNode1 = mixDecryptResponseNode1.getMessage();
+
+		final MixDecryptResponse mixDecryptResponseNode2 = getResponseMessage(2);
+		final byte[] responseMessageNode2 = mixDecryptResponseNode2.getMessage();
+
+		final MixDecryptResponse mixDecryptResponseNode3 = getResponseMessage(3);
+		final byte[] responseMessageNode3 = mixDecryptResponseNode3.getMessage();
+
+		final String electionEventId = mixDecryptResponseNode2.getElectionEventId();
+		final String ballotBoxIdToMix = mixDecryptResponseNode2.getBallotBoxId();
+		final GqGroup gqGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload1 = objectMapper.reader()
+				.withAttribute("group", gqGroup)
+				.readValue(responseMessageNode1, MixDecryptOnlineResponsePayload.class);
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload2 = objectMapper.reader()
+				.withAttribute("group", gqGroup)
+				.readValue(responseMessageNode2, MixDecryptOnlineResponsePayload.class);
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload3 = objectMapper.reader()
+				.withAttribute("group", gqGroup)
+				.readValue(responseMessageNode3, MixDecryptOnlineResponsePayload.class);
+
+		// Send to node 4.
+		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_4,
+				Arrays.asList(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
+						mixDecryptOnlineResponsePayload2.controlComponentShufflePayload(),
+						mixDecryptOnlineResponsePayload3.controlComponentShufflePayload()));
+		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
+
+		// Sends a request to the processor.
+		final String correlationId = UUID.randomUUID().toString();
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_4, requestBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, MixDecryptOnlineRequestPayload.class.getName());
+			return jsmMessage;
+		});
+
+		// Collects the response of the processor.
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+
+		assertNotNull(responseMessage);
+		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
+
+		verify(mixDecryptMessagingService, after(5000).times(1)).generateMixDecryptOnlineResponsePayload(any());
+		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
+		verify(verifyMixDecOnlineAlgorithm).verifyMixDecOnline(any(), any());
+		verify(signatureKeystoreService, times(3)).verifySignature(any(), any(), any(), any());
+		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
+	}
+
+}

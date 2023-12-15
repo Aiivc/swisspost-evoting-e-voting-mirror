@@ -3,11 +3,21 @@
  */
 package ch.post.it.evoting.votingserver.common;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ConfirmationKeyInvalidException extends RuntimeException {
 
 	private final int remainingAttempts;
 
-	public ConfirmationKeyInvalidException(final String message, final int remainingAttempts) {
+	@JsonCreator
+	public ConfirmationKeyInvalidException(
+			@JsonProperty("message")
+			final String message,
+			@JsonProperty("remainingAttempts")
+			final int remainingAttempts) {
 		super(message);
 		this.remainingAttempts = remainingAttempts;
 	}

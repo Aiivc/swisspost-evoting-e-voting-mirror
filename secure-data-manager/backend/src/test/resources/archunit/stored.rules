@@ -1,3 +1,0 @@
-#
-#Wed Mar 15 09:55:58 CET 2023
-no\ classes\ that\ not\ name\ 'ch.post.it.evoting.securedatamanager.commons.RemoteService'\ should\ call\ method\ where\ target\ owner\ assignable\ to\ retrofit2.Call\ and\ target\ name\ matching\ 'execute'=256dabff-04ee-4464-b455-29ecc6ade815

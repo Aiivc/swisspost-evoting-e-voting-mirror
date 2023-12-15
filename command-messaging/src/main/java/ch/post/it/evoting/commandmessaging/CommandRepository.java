@@ -4,6 +4,7 @@
 package ch.post.it.evoting.commandmessaging;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -18,10 +19,12 @@ public interface CommandRepository extends CrudRepository<Command, CommandId> {
 
 	boolean existsByContextIdAndContext(String contextId, String context);
 
-	boolean existsByContextIdAndContextAndNodeId(String contextId, String context, Integer nodeId);
-
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	List<Command> findAllByContextIdAndContextAndNodeId(String contextId, String context, Integer nodeId);
+
+	@Transactional(isolation = Isolation.SERIALIZABLE)
+	@Query("select e.correlationId from Command e where e.contextId =?1 and e.context =?2 and e.nodeId =?3 and e.requestPayload is not null")
+	Optional<String> findCorrelationId(String contextId, String context, Integer nodeId);
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	List<Command> findAllByCorrelationId(String correlationId);

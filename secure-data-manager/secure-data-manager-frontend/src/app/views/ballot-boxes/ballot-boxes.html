@@ -1,0 +1,189 @@
+<tab-bar class="filter-status" filter-active="filterActive" filter-counter="statusCount" filter-tabs="filterTabs"
+		 on-tab-selected="onTabSelected"></tab-bar>
+
+<div class="datatable-controls">
+
+	<div class="datatable-actions">
+		<div class="datatable-actions-main">
+			<md-button aria-label="{{'Sign' | translate}}"
+					   class="md-primary md-raised"
+					   id="sign"
+					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
+					   ng-click="signBallotBoxes()"
+					   ng-disabled="!areAllBallotBoxesReady()"
+					   ng-if="tableFilter === 'READY' && isSetupMode()">
+				<md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Sign</span>
+			</md-button>
+			<md-button aria-label="{{'Upload' | translate}}"
+					   class="md-raised md-primary"
+					   id="uploadConfigurations"
+					   ng-click="uploadConfigurations()"
+					   ng-disabled="!areAllBallotBoxesSigned() || areAllBallotBoxesUploaded() || uploadInProgress"
+					   ng-if="tableFilter === 'SIGNED' && isOnline()">
+				<span ng-if="!uploadInProgress">
+					<md-icon aria-label="{{'Upload' | translate}}" md-svg-src="assets/icons/ic_upload.svg"></md-icon>
+				</span>
+				<span ng-if="uploadInProgress">
+					<md-icon aria-label="{{'Upload' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+				</span>
+				<span class="hide-xs" translate>Upload</span>
+			</md-button>
+			<md-button
+					aria-label="{{'Collect Setup Data' || translate}}"
+					class="md-primary md-raised"
+					id="collectSetupData"
+					ng-click="collectDataSetup()"
+					ng-disabled="!areSomeBallotBoxesSigned() || uploadInProgress"
+					ng-if="tableFilter === 'SIGNED' && isSetupMode()">
+				<md-icon aria-label="{{'Collect Setup Data' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Collect Setup Data</span>
+			</md-button>
+			<md-button aria-label="{{'Mix' | translate}}"
+					   class="md-primary md-raised"
+					   id="Mix"
+					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
+					   ng-click="confirmMixing($event)"
+					   ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing || uploadInProgress || !areSomeBallotBoxesSigned() || !areAllBallotBoxesUploaded()"
+					   ng-if="tableFilter === 'SIGNED' && isOnline()">
+				<md-icon aria-label="{{'Mix' | translate}}" md-svg-src="assets/icons/ic_shuffle_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Mix</span>
+			</md-button>
+			<md-button aria-label="{{'Update mixing status' | translate}}"
+					   class="md-primary md-raised"
+					   id="UpdateMixingStatus"
+					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
+					   ng-click="updateMixingStatuses($event)"
+					   ng-disabled="!areSomeBallotBoxesMixing()"
+					   ng-if="tableFilter === 'MIXING' && isOnline()">
+				<md-icon aria-label="{{'Update mixing status' | translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Update mixing status</span>
+			</md-button>
+			<md-button aria-label="{{'Download' | translate}}"
+					   class="md-primary md-raised"
+					   id="Download"
+					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
+					   ng-click="downloadBallotBox()"
+					   ng-disabled="isThereNoBallotBoxSelected()"
+					   ng-if="tableFilter === 'MIXED' && isOnline()">
+				<md-icon aria-label="{{'Download' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Download</span>
+			</md-button>
+			<md-button aria-label="{{'Decrypt' || translate}}"
+					   class="md-primary md-raised"
+					   id="Decrypt"
+					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
+					   ng-click="decryptBallotBoxes()"
+					   ng-disabled="isThereNoBallotBoxSelected() || isDecryptInProgress"
+					   ng-if="tableFilter === 'DOWNLOADED' && isTallyMode()">
+				<span ng-if="!isDecryptInProgress">
+					<md-icon aria-label="{{'Decrypt' | translate}}" md-svg-src="assets/icons/ic_lock_open_24px.svg"></md-icon>
+				</span>
+				<span ng-if="isDecryptInProgress">
+					<md-icon aria-label="{{'Decrypt' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+				</span>
+				<span class="hide-xs" translate>Decrypt</span>
+			</md-button>
+			<md-button aria-label="{{'Tally files generation' || translate}}"
+					   class="md-primary md-raised"
+					   id="generate_tally_files"
+					   ng-attr-title="{{getTextTallyFilesGeneration()}}"
+					   ng-click="generateTallyFiles()"
+					   ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration() || isGenerateTallyFilesInProgress"
+					   ng-if="tableFilter === 'DECRYPTED' && isTallyMode()">
+				<span ng-if="!isGenerateTallyFilesInProgress">
+					<md-icon aria-label="{{'Tally files generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
+				</span>
+				<span ng-if="isGenerateTallyFilesInProgress">
+					<md-icon aria-label="{{'Tally files generation' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+				</span>
+				<span class="hide-xs" translate>Tally files generation</span>
+			</md-button>
+			<md-button
+					aria-label="{{'Collect Tally Data' || translate}}"
+					class="md-primary md-raised"
+					id="collectTallyData"
+					ng-click="collectDataTally()"
+					ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration() || isGenerateTallyFilesInProgress"
+					ng-if="tableFilter === 'DECRYPTED' && isTallyMode()">
+				<md-icon aria-label="{{'Collect Tally Data' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Collect Tally Data</span>
+			</md-button>
+		</div>
+		<div class="datatable-actions-auxiliary mbs">
+			<div class="layout-row layout-align-start-center">
+				<span class="md-caption hide-xs" translate>Ballot Boxes type:</span>
+				<tab-bar class="filter-test" filter-active="filterActiveTest" filter-counter="typeCount" filter-tabs="filterTestTabs"
+						 on-tab-selected="onTestSelected"></tab-bar>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="datatable-data">
+	<table aria-describedby="" class="table">
+		<thead>
+		<tr>
+			<td class="table-batchselector">
+				<md-checkbox aria-label="{{'Checkbox'|translate}}" class="md-datatable-theme md-primary" data-ng-model="selectAll"
+							 ng-change="onSelectAll(selectAll)"
+							 ng-disabled="filteredRows.length === 0"
+							 ng-hide="tableFilter === 'READY' || tableFilter === 'MIXING' || tableFilter === 'DECRYPTED'"></md-checkbox>
+			</td>
+			<th class="grow-3" scope="col">
+				<span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
+			</th>
+			<th class="grow-3" scope="col">
+				<span class="no-wrap" title="{{'Alias'|translate}}" translate>Alias</span>
+			</th>
+			<th class="grow-3" scope="col">
+				<span class="no-wrap" title="{{'Ballot Box ID'|translate}}" translate>Ballot Box ID</span>
+			</th>
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Date from'|translate}}" translate>Date from</span>
+			</th>
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Date to'|translate}}" translate>Date to</span>
+			</th>
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Grace period'|translate}}" translate>Grace period</span>
+			</th>
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Details'|translate}}" translate>Details</span>
+			</th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr data-ng-repeat="ballotBox in ballotBoxes.result | filter: { status: tableFilter, test: tableFilterTest } as filteredRows">
+			<td class="table-batchselector">
+				<md-checkbox aria-label="{{'Select' | translate}}" class="md-datatable-theme md-primary"
+							 ng-change="updateSelectAll(ballotBox.selected)"
+							 ng-hide="tableFilter === 'READY' || tableFilter === 'MIXING' || tableFilter === 'DECRYPTED'"
+							 ng-model="ballotBox.selected"></md-checkbox>
+			</td>
+			<td class="grow-3">{{ballotBox.defaultTitle}}</td>
+			<td class="grow-3">{{ballotBox.alias}}</td>
+			<td class="grow-3">{{ballotBox.id}}</td>
+			<td class="grow-2">{{formatDate(ballotBox.dateFrom)}}</td>
+			<td class="grow-2">{{formatDate(ballotBox.dateTo)}}</td>
+			<td class="grow-2">{{ballotBox.gracePeriod}}</td>
+			<td class="grow-2">
+				<div class="no-wrap" data-ng-if="ballotBox.status!=='DOWNLOADED' && ballotBox.status!=='DECRYPTED'" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
+				<div class="no-wrap" data-ng-if="ballotBox.status==='DOWNLOADED' || ballotBox.status==='DECRYPTED'" title="{{reformatForTranslation(ballotBox.status) | translate}}">{{reformatForTranslation(ballotBox.status) | translate}}</div>
+				<div data-ng-if="ballotBox.status=='SIGNED' && getMixingStatus(ballotBox.id) === 'ERROR'">
+					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>
+				</div>
+				<div data-ng-if="ballotBox.status=='MIXING' && getMixingStatus(ballotBox.id) === 'PROCESSING'">
+					<span>
+						<md-icon class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+						<em class="fss no-wrap">{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</em>
+					</span>
+				</div>
+				<div data-ng-if="ballotBox.status=='MIXING' && getMixingStatus(ballotBox.id) === 'ERROR'">
+					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>
+				</div>
+			</td>
+		</tr>
+		</tbody>
+	</table>
+</div>

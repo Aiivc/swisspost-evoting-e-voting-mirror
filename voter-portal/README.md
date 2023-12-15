@@ -92,9 +92,9 @@ The contests capabilities are configured with the `contestsCapabilities` key.
 
 ```json5
 {
-  "contestsCapabilities": {
-    "writeIns": true
-  }
+	"contestsCapabilities": {
+		"writeIns": true
+	}
 }
 ```
 

@@ -4,28 +4,7 @@ The Config Cryptographic Parameter Tool helps users with common cryptographic ta
 
 The commands it provides are:
 
-- `genEncryptionParametersAndPrimes` to generate the parameters of the ElGamal encryption scheme.
 - `keystore` to generate a keystore and the related files for a voting components.
-
-## Generate the ElGamal Encryption Parameters (Command `genEncryptionParametersAndPrimes`)
-
-This command should be run before the actual configuration phase and generates the encryption parameters in a verifiable manner and provides a list of
-prime numbers (which have to be members of the group) that can encode the voting options.
-
-We refer the reader to the crypto-primitives and system specification for details on how we verifiably pick the encryption parameters.
-
-```shell
-java -jar config-cryptographic-parameters-tool-{VERSION}.jar \
-     -genEncryptionParametersAndPrimes \
-     -seed_path seed.txt \
-     -out output_parameters/
-```
-
-Parameters help:
-
-- `genEncryptionParametersAndPrimes` select the current command.
-- `seed_path` is the path for the txt file containing the seed as a String.
-- `out` is the optional path where the tool persists the output files. Default value is `./output/`.
 
 ## Generating Direct Trust Keystore to Implement Channel Security (Command `keystore`)
 
@@ -81,6 +60,7 @@ The following e-voting participants require a signing keystore.
 - Control Component 2
 - Control Component 3
 - Control Component 4
+- Printing Component
 
 Each keystore contains the following :
 
@@ -101,6 +81,7 @@ Each e-voting participant involved in signing is assigned an alias.
 | Control Component 2     | CONTROL_COMPONENT_2 |
 | Control Component 3     | CONTROL_COMPONENT_3 |
 | Control Component 4     | CONTROL_COMPONENT_4 |
+| Printing Component      | PRINTING_COMPONENT  |
 
 #### Process
 

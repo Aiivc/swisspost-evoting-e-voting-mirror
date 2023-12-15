@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,13 +54,14 @@ public class ExactlyOnceCommandExecutor {
 	 * @throws IllegalStateException if the request could not be processed correctly.
 	 */
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public byte[] process(final ExactlyOnceCommand exactlyOnceCommand) {
+	public <T> byte[] process(final ExactlyOnceCommand<T> exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
 		final LocalDateTime requestDateTime = LocalDateTime.now();
 		final String correlationId = exactlyOnceCommand.getCorrelationId();
 		final String contextId = exactlyOnceCommand.getContextId();
 		final String context = exactlyOnceCommand.getContext();
-		final Callable<byte[]> task = exactlyOnceCommand.getTask();
+		final Callable<T> task = exactlyOnceCommand.getTask();
+		final Function<T, byte[]> serializer = exactlyOnceCommand.getSerializer();
 		final byte[] requestContent = exactlyOnceCommand.getRequestContent();
 
 		final CommandId commandId = CommandId.builder()
@@ -71,7 +73,7 @@ public class ExactlyOnceCommandExecutor {
 		final List<Command> identicalCommand = commandService.findSemanticallyIdenticalCommand(commandId);
 		checkState(identicalCommand.size() <= 1, "There was a problem with exactly once processing, multiple semantically identical commands exist.");
 
-		byte[] result;
+		final byte[] result;
 		if (identicalCommand.size() == 1) {
 			final byte[] requestPayload = identicalCommand.get(0).getRequestPayload();
 			// Check if the identical command request payload is the same as the new request payload.
@@ -87,8 +89,8 @@ public class ExactlyOnceCommandExecutor {
 			}
 		} else {
 			try {
-				result = task.call();
-			} catch (Exception e) {
+				result = serializer.apply(task.call());
+			} catch (final Exception e) {
 				throw new IllegalStateException("Failed to execute exactly once command", e);
 			}
 

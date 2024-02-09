@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.FullyQualifiedAnnotationBeanNameGenerator;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -27,8 +28,6 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 @Configuration
 @ComponentScan(value = "ch.post.it.evoting.votingserver.processor", nameGenerator = FullyQualifiedAnnotationBeanNameGenerator.class)
@@ -68,12 +67,6 @@ public class ProcessorConfig {
 
 	@Bean
 	public Argon2 argon2() {
-		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY);
+		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY.getContext());
 	}
-
-	@Bean
-	public PrimesMappingTableAlgorithms primesMappingTableAlgorithms() {
-		return new PrimesMappingTableAlgorithms();
-	}
-
 }

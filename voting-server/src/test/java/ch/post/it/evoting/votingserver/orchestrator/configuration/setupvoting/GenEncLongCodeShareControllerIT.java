@@ -1,14 +1,13 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -20,10 +19,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
@@ -32,28 +32,36 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
-import ch.post.it.evoting.domain.reactor.Box;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.votingserver.ArtemisSupport;
-import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
-
-import reactor.core.publisher.Flux;
+import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
+import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 
 @DisplayName("GenEncLongCodeShareController integration test")
-class GenEncLongCodeShareControllerIT extends ArtemisSupport {
+class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 
-	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
+
+	@Autowired
+	private ObjectMapper objectMapper;
+
 	@Autowired
 	private WebTestClient webTestClient;
+
+	@AfterEach
+	void cleanUp() {
+		broadcastIntegrationTestService.cleanUpOrchestrator();
+	}
 
 	@Test
 	@DisplayName("Simulate GenEncLongCodeShare Compute Request ")
 	void firstTimeCommand() throws IOException, InterruptedException, TimeoutException {
+
+		final Context context = Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES;
+
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
 		final Resource payloadsResource = new ClassPathResource(
 				"/orchestrator/configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.0.json");
@@ -63,19 +71,18 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
-		final String electionEventId = requestPayload.getElectionEventId();
-		final String verificationCardSetId = requestPayload.getVerificationCardSetId();
+		String electionEventId = requestPayload.getElectionEventId();
+		String verificationCardSetId = requestPayload.getVerificationCardSetId();
+		String chunkId = String.valueOf(requestPayload.getChunkId());
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			webTestClient
-					.put()
+			webTestClient.put()
 					.uri(uriBuilder -> uriBuilder
-							.path("/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/computegenenclongcodeshares")
-							.build(electionEventId, verificationCardSetId))
-					.contentType(MediaType.APPLICATION_NDJSON)
+							.path("/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}/computegenenclongcodeshares")
+							.build(electionEventId, verificationCardSetId, chunkId))
 					.accept(MediaType.APPLICATION_JSON)
-					.body(Flux.just(requestPayload), SetupComponentVerificationDataPayload.class)
+					.bodyValue(requestPayload)
 					.exchange()
 					.expectStatus().isCreated();
 
@@ -86,25 +93,23 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 			throw new TimeoutException("Timed out waiting for request to be sent. ");
 		}
 
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = NODE_IDS.stream()
+		List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = NODE_IDS.stream()
 				.map(nodeId -> {
 					try {
 						return objectMapper.readValue((new ClassPathResource(
 										"/orchestrator/configuration/setupvoting/enclongcodeshares/controlComponentCodeSharesPayloads.0.node." + nodeId
 												+ ".json")).getFile(),
 								ControlComponentCodeSharesPayload.class);
-					} catch (final IOException e) {
+					} catch (IOException e) {
 						throw new UncheckedIOException(e);
 					}
 				}).toList();
 
-		controlComponentCodeSharesPayloads.forEach(payload -> {
-			final int targetNodeId = payload.getNodeId();
-			broadcastIntegrationTestService.respondWithForGivenNodeId(CONTROL_COMPONENT + targetNodeId, VOTING_SERVER, nodeId -> payload,
-					targetNodeId);
-		});
+		controlComponentCodeSharesPayloads.forEach(payload ->
+				broadcastIntegrationTestService.respondWithForGivenNodeId(GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN,
+						GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN, nodeId -> payload, payload.getNodeId()));
 
-		final String chunkCount = "1";
+		String chunkCount = "1";
 		await()
 				.atMost(30, TimeUnit.SECONDS)
 				.pollDelay(100, TimeUnit.MILLISECONDS)
@@ -119,24 +124,17 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 						.getResponseBody()
 				), ComputingStatus.COMPUTED));
 
-		final List<ControlComponentCodeSharesPayload> downloadedControlComponentCodeSharesPayloads = webTestClient
-				.post()
+		List<ControlComponentCodeSharesPayload> downloadedControlComponentCodeSharesPayloads = webTestClient.get()
 				.uri(uriBuilder -> uriBuilder
-						.path("/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download")
-						.build(electionEventId, verificationCardSetId))
-				.contentType(MediaType.APPLICATION_NDJSON)
-				.body(Flux.just(0), Integer.class)
-				.accept(MediaType.APPLICATION_NDJSON)
+						.path("/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}/download")
+						.build(electionEventId, verificationCardSetId, chunkId))
+				.accept(MediaType.APPLICATION_JSON)
 				.exchange()
-				.expectStatus().isOk()
-				.returnResult(new ParameterizedTypeReference<Box<List<ControlComponentCodeSharesPayload>>>() {
-				})
-				.getResponseBody()
-				.next()
-				.map(Box::boxed)
-				.block();
+				.expectBodyList(ControlComponentCodeSharesPayload.class)
+				.returnResult()
+				.getResponseBody();
 
-		assertEquals(controlComponentCodeSharesPayloads, downloadedControlComponentCodeSharesPayloads);
+		Assertions.assertEquals(controlComponentCodeSharesPayloads, downloadedControlComponentCodeSharesPayloads);
 
 	}
 }

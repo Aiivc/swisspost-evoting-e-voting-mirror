@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -92,7 +92,7 @@ public class SendVoteController {
 		checkArgument(credentialId.equals(payloadCredentialId), "The request credential id does not match the payload credential id.");
 
 		// Validate contexts ids coherence.
-		identifierValidationService.validateContextIdsAndCredentialId(contextIds, credentialId);
+		identifierValidationService.validateContextIds(contextIds, credentialId);
 		LOGGER.debug("Validated context ids. [contextIds: {}, credentialId: {}", contextIds, credentialId);
 
 		// Verify authentication challenge.
@@ -100,9 +100,8 @@ public class SendVoteController {
 
 		// Retrieve Choice Return Codes.
 		final EncryptedVerifiableVote encryptedVerifiableVote = sendVotePayload.encryptedVerifiableVote();
-
-		final String correlationId = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, encryptedVerifiableVote);
-		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.waitForResponse(correlationId);
+		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId,
+				encryptedVerifiableVote);
 
 		return new SendVoteResponsePayload(shortChoiceReturnCodes);
 	}

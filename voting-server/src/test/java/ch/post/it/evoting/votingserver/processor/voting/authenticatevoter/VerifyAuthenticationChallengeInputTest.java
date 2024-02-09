@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.authenticatevoter;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -12,20 +11,15 @@ import java.math.BigInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeInput;
 
 class VerifyAuthenticationChallengeInputTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private String credentialId;
 	private String derivedAuthenticationChallenge;
@@ -34,9 +28,9 @@ class VerifyAuthenticationChallengeInputTest {
 
 	@BeforeEach
 	void setup() {
-		credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		derivedAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
-		baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
+		credentialId = RANDOM.genRandomBase16String(32);
+		derivedAuthenticationChallenge = RANDOM.genRandomBase64String(44);
+		baseAuthenticationChallenge = RANDOM.genRandomBase64String(44);
 		authenticationNonce = RANDOM.genRandomInteger(new BigInteger(TWO_POW_256));
 	}
 

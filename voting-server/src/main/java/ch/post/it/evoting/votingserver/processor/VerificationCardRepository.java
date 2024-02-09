@@ -29,17 +29,17 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 			+ "vcst.stateDate) "
 			+ "from VerificationCardStateEntity vcst "
 			+ "join VerificationCardEntity vc on vcst.verificationCardId = vc.verificationCardId "
-			+ "where vc.verificationCardSetEntity.electionEventEntity.electionEventId like ?1% and vcst.state <> ch.post.it.evoting.votingserver.processor.VerificationCardState.INITIAL")
+			+ "where vc.verificationCardSetEntity.electionEventEntity.electionEventId like %?1% and vcst.state <> ch.post.it.evoting.votingserver.processor.VerificationCardState.INITIAL")
 	List<UsedVotingCardDTO> findAllUsedByElectionEventId(final String electionEventId);
 
 	Optional<VerificationCardEntity> findByCredentialId(final String credentialId);
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
-	@Query("select v from VerificationCardEntity v where v.votingCardId LIKE ?1%")
+	@Query("select v from VerificationCardEntity v where v.votingCardId LIKE %?1%")
 	List<VerificationCardEntity> findAllByContainingPartialId(final String partialVotingCardId);
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
-	@Query("select count(v) from VerificationCardEntity v where v.votingCardId LIKE ?1%")
+	@Query("select count(v) from VerificationCardEntity v where v.votingCardId LIKE %?1%")
 	long countAllByPartialVotingCardId(final String partialVotingCardId);
 
 }

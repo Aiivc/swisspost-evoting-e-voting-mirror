@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -67,7 +67,7 @@ public class VerificationCardStateService {
 	 * @param verificationCardId      the verification card ID for which to add the authentication challenge. Must be a valid UUID.
 	 * @param currentTimeStep         the time step associated with the authentication challenge.
 	 * @param authenticationChallenge the authentication challenge to be added to the list. Must be non-null.
-	 * @throws ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException if the verification card ID is not a valid UUID.
+	 * @throws ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException if the verification card ID is not a valid UUID.
 	 * @throws NullPointerException                                                             if the authentication challenge is null.
 	 */
 	@Transactional

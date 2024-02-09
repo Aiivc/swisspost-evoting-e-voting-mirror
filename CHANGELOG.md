@@ -1,5 +1,15 @@
 # Changelog
 
+## Patch 1.3.4
+
+Release 1.3.4 is a minor maintenance patch containing the following changes:
+
+* [Secure Data Manager] Fixed a potential database inconsistency when failing to upload data to the voting server during setup.
+* [Voting Server] Slightly improved the validations when receiving data in the configuration phase. 
+* [Voter Portal] Minor improvements in the texts of the frequently asked questions and error messages.
+* Small improvements in the imports and state checks to reduce Sonar code smells.
+* Updated dependencies and third-party libraries.
+
 ## Patch 1.3.3.2
 
 Patch 1.3.3.2 is a minor patch containing the following bug fixes and voter portal improvements (patch 1.3.3.1 was an internal patch and is hence omitted in the change log).

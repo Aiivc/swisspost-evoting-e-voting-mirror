@@ -15,24 +15,28 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 
 @Service
 public class ElectionEventContextService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextService.class);
 
+	private final OrchestratorFacade orchestratorFacade;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ElectionEventContextRepository electionEventContextRepository;
 
 	public ElectionEventContextService(
+			final OrchestratorFacade orchestratorFacade,
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
 			final ElectionEventContextRepository electionEventContextRepository) {
+		this.orchestratorFacade = orchestratorFacade;
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextRepository = electionEventContextRepository;
@@ -58,8 +62,6 @@ public class ElectionEventContextService {
 		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
 				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 
-		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
-
 		// Save election event context.
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
 		LOGGER.info("Election event context successfully saved. [electionEventId: {}]", electionEventId);
@@ -67,6 +69,11 @@ public class ElectionEventContextService {
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
+
+		// Upload election event context to control components.
+		orchestratorFacade.uploadElectionEventContext(electionEventId, electionEventContextPayload);
+
+		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

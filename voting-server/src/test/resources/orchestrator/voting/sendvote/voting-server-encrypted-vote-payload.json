@@ -1,44 +1,44 @@
 {
 	"encryptionGroup": {
-		"p": "Ow==",
-		"q": "HQ==",
-		"g": "Aw=="
+		"p": "0x3B",
+		"q": "0x1D",
+		"g": "0x3"
 	},
 	"encryptedVerifiableVote": {
 		"contextIds": {
-			"electionEventId": "E3E3C2FD8A16489291C5C24E7B74B26E",
-			"verificationCardSetId": "E77DBE3C70874EA584C490A0C6AC0CA4",
-			"verificationCardId": "DD4063884C144446A6DFB63C42EB9E86"
+			"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+			"verificationCardSetId": "e77dbe3c70874ea584c490a0c6ac0ca4",
+			"verificationCardId": "dd4063884c144446a6dfb63c42eb9e86"
 		},
 		"encryptedVote": {
-			"gamma": "Iw==",
+			"gamma": "0x23",
 			"phis": [
-				"OQ==",
-				"BA=="
+				"0x39",
+				"0x4"
 			]
 		},
 		"exponentiatedEncryptedVote": {
-			"gamma": "Lg==",
+			"gamma": "0x2E",
 			"phis": [
-				"Bw=="
+				"0x7"
 			]
 		},
 		"encryptedPartialChoiceReturnCodes": {
-			"gamma": "BA==",
+			"gamma": "0x4",
 			"phis": [
-				"EQ==",
-				"FQ=="
+				"0x11",
+				"0x15"
 			]
 		},
 		"exponentiationProof": {
-			"e": "Cw==",
-			"z": "HA=="
+			"e": "0xB",
+			"z": "0x1C"
 		},
 		"plaintextEqualityProof": {
-			"e": "FQ==",
+			"e": "0x15",
 			"z": [
-				"CQ==",
-				"AQ=="
+				"0x9",
+				"0x1"
 			]
 		}
 	},

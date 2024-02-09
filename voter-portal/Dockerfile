@@ -1,5 +1,5 @@
 ARG DOCKER_REGISTRY
-FROM ${DOCKER_REGISTRY}ev/apache:2.4.57
+FROM $DOCKER_REGISTRY/ev/apache:2.4.58
 
 ARG SECOND_FACTOR
 RUN mkdir -p ./htdocs/vote/

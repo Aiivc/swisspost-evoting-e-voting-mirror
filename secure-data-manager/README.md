@@ -23,7 +23,7 @@ the information they write in their internal file system remains secret.
 
 During the configuration phase, the Secure Data Manager provides the following functionalities.
 
-- Implements the GenSetupData algorithm
+- Implements the GenSetupEncryptionKeys algorithm
 - Implements the GenVerDat algorithm
 - Implements the CombineEncLongCodesShares algorithm
 - Implements the GenCMTable algorithm

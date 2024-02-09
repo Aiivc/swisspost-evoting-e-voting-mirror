@@ -11,10 +11,10 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializer<ControlComponentlVCCSharePayload> {
 
@@ -35,11 +35,7 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 		final ConfirmationKey confirmationKey = mapper.reader()
 				.withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
-
-		final boolean hasSignature = node.get("signature") != null;
-
-		final CryptoPrimitivesSignature signature = hasSignature ?
-				mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class) : null;
+		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
 		final boolean isVerified = node.get("isVerified").asBoolean();
 		final LongVoteCastReturnCodesShare share = isVerified ?
@@ -47,12 +43,7 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 						.readValue(node.get("longVoteCastReturnCodesShare"), LongVoteCastReturnCodesShare.class) :
 				null;
 
-		if (hasSignature) {
-			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
-		} else {
-			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey);
-		}
+		return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
+				verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
 	}
 }

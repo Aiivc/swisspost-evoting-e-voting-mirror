@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validatePartialUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.util.List;
 
@@ -39,7 +39,7 @@ public class VotingCardManagerController {
 	@ResponseStatus(HttpStatus.OK)
 	public List<VotingCardDto> searchVotingCards(
 			@PathVariable(Constants.PARTIAL_VOTING_CARD_ID)
-			final String partialVotingCardId) {
+			final String partialVotingCardId) throws TooManyVerificationCardsException {
 
 		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
 
@@ -56,7 +56,7 @@ public class VotingCardManagerController {
 	@ResponseStatus(HttpStatus.OK)
 	public VotingCardDto blockVotingCard(
 			@PathVariable(Constants.VOTING_CARD_ID)
-			final String votingCardId) {
+			final String votingCardId) throws VerificationCardNotFoundException {
 
 		validateUUID(votingCardId);
 

@@ -23,8 +23,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.config.Parameters;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCert;
 import ch.post.it.evoting.cryptoprimitives.signing.KeysAndCert;
@@ -66,8 +64,7 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 
 		LOGGER.info("Key and cert generated");
 
-		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-		final String password = random.genRandomString(container.getPasswordLength(), base64Alphabet);
+		final String password = random.genRandomBase64String(container.getPasswordLength());
 
 		LOGGER.info("Password generated");
 

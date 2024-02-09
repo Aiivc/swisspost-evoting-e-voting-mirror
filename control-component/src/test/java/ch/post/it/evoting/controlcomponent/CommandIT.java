@@ -75,7 +75,7 @@ class CommandIT {
 							commandService.save(commandId2, requestPayload, requestDateTime, responsePayload, responseDateTime));
 				}));
 
-		assertTrue(Throwables.getRootCause(exception).getMessage().contains("ERROR: duplicate key value violates unique constraint \"command_uk\""));
+		assertTrue(Throwables.getRootCause(exception).getMessage().contains("Unique index or primary key violation"));
 	}
 
 }

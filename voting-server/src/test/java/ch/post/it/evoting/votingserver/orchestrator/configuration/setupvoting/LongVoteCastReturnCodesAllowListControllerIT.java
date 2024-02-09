@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,7 +15,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,19 +24,14 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.votingserver.ArtemisSupport;
-import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
+import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
+import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 
 @DisplayName("A LongVoteCastReturnCodesAllowListController")
-class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
-
-	private static final Random RANDOM = RandomFactory.createRandom();
+class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSupport {
 
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
@@ -45,13 +39,9 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 	@Autowired
 	private WebTestClient webTestClient;
 
-	private String electionEventId;
-	private String verificationCardSetId;
-
-	@BeforeEach
-	void setUp() {
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+	@AfterEach
+	void cleanUp() {
+		broadcastIntegrationTestService.cleanUpOrchestrator();
 	}
 
 	@Test
@@ -64,8 +54,7 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 
 		//send request to controller
 		executorService.execute(() -> {
-			webTestClient
-					.post()
+			webTestClient.post()
 					.uri(uriBuilder -> uriBuilder
 							.path("/api/v1/configuration/setupvoting/longvotecastreturncodesallowlist/electionevent/")
 							.pathSegment(electionEventId, "verificationcardset", verificationCardSetId)
@@ -81,8 +70,8 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(
-				CONTROL_COMPONENT,
-				VOTING_SERVER,
+				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN,
+				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN,
 				nodeId -> new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId));
 
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));

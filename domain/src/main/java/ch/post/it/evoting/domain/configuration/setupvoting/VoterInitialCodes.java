@@ -3,9 +3,8 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation.validate;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateSVK;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -25,6 +24,7 @@ public record VoterInitialCodes(String voterIdentification,
 	private static final String DIGIT_OF_LENGTH = "^\\d{%s}$";
 	private static final int EA_LENGTH_BIRTH_YEAR = 4;
 	private static final int EA_LENGTH_BIRTH_DATE = 8;
+	private static final int BCK_LENGTH = 9;
 
 	public VoterInitialCodes {
 		checkNotNull(voterIdentification);
@@ -38,7 +38,7 @@ public record VoterInitialCodes(String voterIdentification,
 						extendedAuthenticationFactor.matches(String.format(DIGIT_OF_LENGTH, EA_LENGTH_BIRTH_DATE)),
 				"The extended authentication factor does not have the correct format.");
 
-		validate(startVotingKey);
+		validateSVK(startVotingKey);
 
 		final int l_BCK = BCK_LENGTH;
 		checkArgument(ballotCastingKey.matches(String.format(DIGIT_OF_LENGTH, l_BCK)),

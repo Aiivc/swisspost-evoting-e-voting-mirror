@@ -3,15 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
-
 import java.util.List;
 
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeException;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput;
 
 public enum VerificationCardState {
-
 	INITIAL,
 	SENT,
 	CONFIRMING,
@@ -19,8 +17,6 @@ public enum VerificationCardState {
 	BLOCKED,
 	AUTHENTICATION_ATTEMPTS_EXCEEDED,
 	CONFIRMATION_ATTEMPTS_EXCEEDED;
-
-	private static final String ERROR_TEMPLATE = "The verification card state is not coherent with the current step. [step: %s, verificationCardState: %s]";
 
 	private static final List<VerificationCardState> ALLOWED_STATES = List.of(VerificationCardState.INITIAL, VerificationCardState.SENT,
 			VerificationCardState.CONFIRMING, VerificationCardState.CONFIRMED);
@@ -30,29 +26,30 @@ public enum VerificationCardState {
 	}
 
 	public static void validateVerificationCardState(final AuthenticationStep authenticationStep, final VerificationCardState verificationCardState) {
-		// Prepare error message in case of error.
-		final String errorMessage = String.format(ERROR_TEMPLATE, authenticationStep, verificationCardState);
-
 		// If the verification card is in an inactive state, return blocked.
 		if (verificationCardState.isInactive()) {
-			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED, errorMessage);
+			throw new VerifyAuthenticationChallengeException(
+					VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED);
 		}
 
 		// Otherwise check state is coherent with current step.
 		switch (authenticationStep) {
 		case AUTHENTICATE_VOTER -> {
 			if (!ALLOWED_STATES.contains(verificationCardState)) {
-				throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED, errorMessage);
+				throw new VerifyAuthenticationChallengeException(
+						VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED);
 			}
 		}
 		case SEND_VOTE -> {
 			if (!VerificationCardState.INITIAL.equals(verificationCardState)) {
-				throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR, errorMessage);
+				throw new VerifyAuthenticationChallengeException(
+						VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR);
 			}
 		}
 		case CONFIRM_VOTE -> {
 			if (!VerificationCardState.SENT.equals(verificationCardState) && !VerificationCardState.CONFIRMING.equals(verificationCardState)) {
-				throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR, errorMessage);
+				throw new VerifyAuthenticationChallengeException(
+						VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR);
 			}
 		}
 		}

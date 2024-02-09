@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver;
 
@@ -13,9 +13,8 @@ import org.springframework.context.annotation.FullyQualifiedAnnotationBeanNameGe
 @SpringBootApplication(nameGenerator = FullyQualifiedAnnotationBeanNameGenerator.class)
 public class VotingServerApplication {
 
-	public static void main(final String[] args) {
+	public static void main(String[] args) {
 		Security.addProvider(new BouncyCastleProvider());
 		SpringApplication.run(VotingServerApplication.class);
 	}
-
 }

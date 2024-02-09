@@ -22,20 +22,19 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
+import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 
 @DisplayName("ElectionEventContextServiceTest")
 class SetupComponentPublicKeysServiceTest {
 
 	private static final SetupComponentPublicKeysRepository SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY = mock(SetupComponentPublicKeysRepository.class);
 	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
-	private static final MessageHandler MESSAGE_HANDLER = mock(MessageHandler.class);
-	private static final Serializer SERIALIZER = mock(Serializer.class);
+	private static final OrchestratorFacade ORCHESTRATOR_FACADE = mock(OrchestratorFacade.class);
+
 	private static SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
@@ -50,8 +49,8 @@ class SetupComponentPublicKeysServiceTest {
 		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadUrl, SetupComponentPublicKeysPayload.class);
 		setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
-		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, ELECTION_EVENT_SERVICE,
-				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, MESSAGE_HANDLER, SERIALIZER);
+		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, ORCHESTRATOR_FACADE, ELECTION_EVENT_SERVICE,
+				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY);
 
 		electionEventEntity = new ElectionEventEntity(electionEventId, setupComponentPublicKeysPayload.getEncryptionGroup());
 		final byte[] electionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey());

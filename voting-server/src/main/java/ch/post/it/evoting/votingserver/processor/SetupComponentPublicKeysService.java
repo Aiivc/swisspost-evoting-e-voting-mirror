@@ -3,12 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,16 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
-import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
+import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 
 @Service
 public class SetupComponentPublicKeysService {
@@ -36,22 +32,19 @@ public class SetupComponentPublicKeysService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentPublicKeysService.class);
 
 	private final ObjectMapper objectMapper;
+	private final OrchestratorFacade orchestratorFacade;
 	private final ElectionEventService electionEventService;
 	private final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository;
-	private final MessageHandler messageHandler;
-	private final Serializer serializer;
 
 	public SetupComponentPublicKeysService(
 			final ObjectMapper objectMapper,
+			final OrchestratorFacade orchestratorFacade,
 			final ElectionEventService electionEventService,
-			final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository,
-			final MessageHandler messageHandler,
-			final Serializer serializer) {
+			final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository) {
 		this.objectMapper = objectMapper;
+		this.orchestratorFacade = orchestratorFacade;
 		this.electionEventService = electionEventService;
 		this.setupComponentPublicKeysRepository = setupComponentPublicKeysRepository;
-		this.messageHandler = messageHandler;
-		this.serializer = serializer;
 	}
 
 	/**
@@ -67,25 +60,16 @@ public class SetupComponentPublicKeysService {
 	public void saveSetupComponentPublicKeys(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);
 
-		final String correlationId = messageHandler.generateCorrelationId();
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
+
+		// Upload setup component public keys to control components.
+		orchestratorFacade.uploadSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload);
+		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
 
 		// save setup component public keys in vote verification
 		setupComponentPublicKeysRepository.save(
 				buildSetupComponentPublicKeysEntity(electionEventId, setupComponentPublicKeysPayload.getSetupComponentPublicKeys()));
-
 		LOGGER.info("Setup component public keys successfully saved. [electionEventId: {}]", electionEventId);
-
-		// Upload setup component public keys to control components.
-		messageHandler.sendMessage(setupComponentPublicKeysPayload, correlationId);
-	}
-
-	public void onResponse(final String correlationId, final SetupComponentPublicKeysResponsePayload lastSetupComponentPublicKeysResponsePayload) {
-		checkNotNull(correlationId);
-		checkNotNull(lastSetupComponentPublicKeysResponsePayload);
-
-		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]",
-				lastSetupComponentPublicKeysResponsePayload.electionEventId());
 	}
 
 	/**
@@ -155,20 +139,4 @@ public class SetupComponentPublicKeysService {
 				serializedElectoralBoardSchnorrProofs, serializedElectionPublicKey, serializedChoiceReturnCodesPublicKey);
 	}
 
-	public MessageHandler.ResponseMessageData extractMessageData(SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
-		checkNotNull(setupComponentPublicKeysResponsePayload);
-
-		final String electionEventId = setupComponentPublicKeysResponsePayload.electionEventId();
-		final int nodeId = setupComponentPublicKeysResponsePayload.nodeId();
-
-		return new MessageHandler.ResponseMessageData(electionEventId, nodeId, ContextIdExtractor.extract(setupComponentPublicKeysResponsePayload));
-	}
-
-	public SetupComponentPublicKeysResponsePayload deserialize(final byte[] bytes) {
-		checkNotNull(bytes);
-
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
-
-		return serializer.deserialize(bytesCopy, SetupComponentPublicKeysResponsePayload.class);
-	}
 }

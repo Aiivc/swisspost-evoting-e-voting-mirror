@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
+import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
-import java.security.SignatureException;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,26 +19,28 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
+import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
 
 @RestController
 @RequestMapping("/api/v1/configuration/setupvoting")
 public class KeyGenerationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationController.class);
-	private final KeyGenerationService keyGenerationService;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
 
-	public KeyGenerationController(final KeyGenerationService keyGenerationService, final SignatureKeystore<Alias> signatureKeystoreService) {
-		this.keyGenerationService = keyGenerationService;
-		this.signatureKeystoreService = signatureKeystoreService;
+	private final ObjectMapper objectMapper;
+	private final BroadcastCommandProducer broadcastCommandProducer;
+
+	public KeyGenerationController(
+			final ObjectMapper objectMapper,
+			final BroadcastCommandProducer broadcastCommandProducer) {
+		this.broadcastCommandProducer = broadcastCommandProducer;
+		this.objectMapper = objectMapper;
 	}
 
 	@PostMapping("/keygeneration/electionevent/{electionEventId}")
@@ -46,38 +48,30 @@ public class KeyGenerationController {
 			@PathVariable
 			final String electionEventId,
 			@RequestBody
-			final ElectionEventContextPayload electionEventContextPayload) {
-		validateUUID(electionEventId);
-		checkNotNull(electionEventContextPayload);
-		checkArgument(electionEventId.equals(electionEventContextPayload.getElectionEventContext().electionEventId()));
-		verifyPayloadSignature(electionEventContextPayload);
+			final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
 
-		LOGGER.info("Processing Key Generation calculation. [contextId: {}]", electionEventId);
+		checkNotNull(electionEventId, "Election event Id must not be null");
+		checkNotNull(controlComponentKeyGenerationRequestPayload, "Key generation payload must not be null");
+		final String correlationId = UUID.randomUUID().toString();
 
-		final String correlationId = keyGenerationService.onRequest(electionEventContextPayload);
-		return keyGenerationService.waitForResponse(correlationId);
+		LOGGER.info("Processing Key Generation calculation. [contextId: {}, correlationId: {}]", electionEventId, correlationId);
+
+		final BroadcastCommand<ControlComponentPublicKeysPayload> broadcastCommand = new BroadcastCommand.Builder<ControlComponentPublicKeysPayload>()
+				.contextId(electionEventId)
+				.context(Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR)
+				.payload(controlComponentKeyGenerationRequestPayload)
+				.pattern(GEN_KEYS_CCR_REQUEST_PATTERN)
+				.deserialization(this::deserializePayload)
+				.build();
+
+		return broadcastCommandProducer.sendMessagesAwaitingNotification(broadcastCommand);
 	}
 
-	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-
-		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
-
-		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
-
-		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
-
-		final boolean isSignatureValid;
+	private ControlComponentPublicKeysPayload deserializePayload(final byte[] payload) {
 		try {
-			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
-					additionalContextData, signature.signatureContents());
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(
-					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
-		}
-
-		if (!isSignatureValid) {
-			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
+			return objectMapper.readValue(payload, ControlComponentPublicKeysPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 }

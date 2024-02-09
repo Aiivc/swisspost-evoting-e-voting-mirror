@@ -6,24 +6,20 @@ package ch.post.it.evoting.controlcomponent;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.concurrent.Callable;
-import java.util.function.Function;
 
-public class ExactlyOnceCommand<U> {
+public class ExactlyOnceCommand {
 
 	private final String correlationId;
 	private final String contextId;
 	private final String context;
-	private final Callable<U> task;
-	private final Function<U, byte[]> serializer;
+	private final Callable<byte[]> task;
 	private final byte[] requestContent;
 
-	private ExactlyOnceCommand(final String correlationId, final String contextId, final String context, final Callable<U> task,
-			final Function<U, byte[]> serializer, final byte[] requestContent) {
+	private ExactlyOnceCommand(String correlationId, String contextId, String context, Callable<byte[]> task, final byte[] requestContent) {
 		this.correlationId = correlationId;
 		this.contextId = contextId;
 		this.context = context;
 		this.task = task;
-		this.serializer = serializer;
 		this.requestContent = requestContent;
 	}
 
@@ -39,7 +35,7 @@ public class ExactlyOnceCommand<U> {
 		return context;
 	}
 
-	public Callable<U> getTask() {
+	public Callable<byte[]> getTask() {
 		return task;
 	}
 
@@ -47,17 +43,11 @@ public class ExactlyOnceCommand<U> {
 		return requestContent;
 	}
 
-	public Function<U, byte[]> getSerializer() {
-		return serializer;
-	}
-
-	public static class Builder<U> {
+	public static class Builder {
 		private String correlationId;
 		private String contextId;
 		private String context;
-		private Callable<U> task;
-
-		private Function<U, byte[]> serializer;
+		private Callable<byte[]> task;
 		private byte[] requestContent;
 
 		/**
@@ -69,7 +59,7 @@ public class ExactlyOnceCommand<U> {
 		 * @param correlationId The correlation id to be used for building the ExactlyOnceCommand.
 		 * @return this Builder with the correlationId set.
 		 */
-		public Builder<U> setCorrelationId(final String correlationId) {
+		public Builder setCorrelationId(String correlationId) {
 			this.correlationId = correlationId;
 			return this;
 		}
@@ -83,7 +73,7 @@ public class ExactlyOnceCommand<U> {
 		 * @param contextId The context id to be used for building the ExactlyOnceCommand.
 		 * @return this Builder with the contextId set.
 		 */
-		public Builder<U> setContextId(final String contextId) {
+		public Builder setContextId(String contextId) {
 			this.contextId = contextId;
 			return this;
 		}
@@ -97,7 +87,7 @@ public class ExactlyOnceCommand<U> {
 		 * @param context The context to be used for building the ExactlyOnceCommand.
 		 * @return this Builder with the context set.
 		 */
-		public Builder<U> setContext(final String context) {
+		public Builder setContext(String context) {
 			this.context = context;
 			return this;
 		}
@@ -108,7 +98,7 @@ public class ExactlyOnceCommand<U> {
 		 * @param task The task to be executed in the ExactlyOnceCommand.
 		 * @return the Builder with the task set.
 		 */
-		public Builder<U> setTask(final Callable<U> task) {
+		public Builder setTask(Callable<byte[]> task) {
 			this.task = task;
 			return this;
 		}
@@ -119,13 +109,8 @@ public class ExactlyOnceCommand<U> {
 		 * @param requestContent The message to be processed in the ExactlyOnceCommand.
 		 * @return the Builder with the message set.
 		 */
-		public Builder<U> setRequestContent(final byte[] requestContent) {
+		public Builder setRequestContent(byte[] requestContent) {
 			this.requestContent = requestContent;
-			return this;
-		}
-
-		public Builder<U> setSerializer(final Function<U, byte[]> serializer) {
-			this.serializer = serializer;
 			return this;
 		}
 
@@ -135,15 +120,14 @@ public class ExactlyOnceCommand<U> {
 		 * @return an ExactlyOnceCommand.
 		 * @throws NullPointerException if any of the Builder's fields is null
 		 */
-		public ExactlyOnceCommand<U> build() {
+		public ExactlyOnceCommand build() {
 			checkNotNull(correlationId);
 			checkNotNull(contextId);
 			checkNotNull(context);
 			checkNotNull(task);
 			checkNotNull(requestContent);
-			checkNotNull(serializer);
 
-			return new ExactlyOnceCommand<>(correlationId, contextId, context, task, serializer, requestContent);
+			return new ExactlyOnceCommand(correlationId, contextId, context, task, requestContent);
 		}
 	}
 }

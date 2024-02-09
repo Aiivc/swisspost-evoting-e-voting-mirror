@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -12,7 +11,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  */
 public record ExtractVCCOutput(String shortVoteCastReturnCode) {
 
-	private static final int L_VCC = SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
+	private static final int L_VCC = 8;
 
 	/**
 	 * @param shortVoteCastReturnCode CC<sub>id</sub> ∈ ((A<sub>10</sub>)<sup>L<sub>CC</sup></sup>)<sup>&#x1D713;</sup>, short Choice Return Codes.

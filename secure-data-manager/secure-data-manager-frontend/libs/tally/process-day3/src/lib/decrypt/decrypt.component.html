@@ -1,0 +1,92 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+<ng-container *ngIf="decryptStatus$ | async as decryptStatus">
+	<h1 class="h2 fw-medium mb-3">
+		{{ 'decrypt.title' | translate }}
+	</h1>
+	<p class="mb-4">
+		{{ 'decrypt.instruction' | translate }}
+	</p>
+
+	<section *ngIf="exportableBallotBoxes.size" class="mb-5">
+		<div class="d-flex align-items-center gap-3 py-3 border-bottom">
+			<ng-container *ngIf="decryptStatus === WorkflowStatus.Complete; else temporaryTally">
+				<i aria-hidden="true" class="bi bi-check-circle fs-2 text-success"></i>
+				<p class="text-success" id="exportable-ballot-box-list-desc">
+					{{ 'decrypt.tallySection.fullTallyReady' | translate }}
+				</p>
+				<button (click)="tally()" class="btn btn-primary ms-auto" type="button">
+					{{ 'decrypt.tallySection.tally' | translate }}
+					<i aria-hidden="true" class="bi bi-upload"></i>
+				</button>
+
+				<ng-container *ngIf="tallyFilesStatus$ | async as tallyFilesStatus">
+					<button *ngIf="tallyFilesStatus === WorkflowStatus.Complete" class="btn btn-primary" sdmRouterLinkNext type="button">
+						<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+						{{ 'common.next' | translate }}
+					</button>
+				</ng-container>
+
+			</ng-container>
+
+			<ng-template #temporaryTally>
+				<i aria-hidden="true" class="bi bi-info-circle fs-2 text-info"></i>
+				<p class="text-info">
+					{{ 'decrypt.tallySection.fullTallyNotReady' | translate }}
+				</p>
+				<button (click)="tally()" class="btn btn-outline-primary ms-auto" type="button">
+					{{ 'decrypt.tallySection.tallyTemporary' | translate }}
+					<i aria-hidden="true" class="bi bi-upload"></i>
+				</button>
+			</ng-template>
+		</div>
+
+		<sdm-ballot-box-list
+				[ballotBoxes]="exportableBallotBoxes"
+				[describedById]="'exportable-ballot-box-list-desc'"
+		></sdm-ballot-box-list>
+	</section>
+
+	<section *ngIf="decryptableBallotBoxes.size">
+		<div class="d-flex align-items-center gap-3 py-3 border-bottom text-info">
+			<i aria-hidden="true" class="bi bi-unlock fs-2"></i>
+			<p id="decryptable-ballot-box-list-desc">{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionReady' | translate }}</p>
+			<button (click)="openModal(confirmation)" [disabled]="!hasSelection" class="btn btn-primary ms-auto" type="button">
+				{{ 'decrypt.mixedAndDownloadedBoxesSection.decryption' | translate }}
+				<i aria-hidden="true" class="bi bi-unlock"></i>
+			</button>
+		</div>
+
+		<sdm-ballot-box-list
+				(ballotBoxesSelected)="selectedBallotBoxes = $event"
+				[ballotBoxes]="decryptableBallotBoxes"
+				[describedById]="'decryptable-ballot-box-list-desc'"
+		></sdm-ballot-box-list>
+	</section>
+</ng-container>
+
+<ng-template #confirmation let-modal>
+	<div class="modal-header">
+		<h1 class="modal-title h4" id="confirmation-modal-title">
+			{{ 'decrypt.confirmation.title' | translate }}
+		</h1>
+	</div>
+	<div class="modal-body">
+		<p>
+			{{ 'decrypt.confirmation.body' | translate }}
+		</p>
+	</div>
+	<div class="modal-footer">
+		<button
+				(click)="modal.close(false)"
+				class="btn btn-outline-primary"
+				type="button"
+		>
+			{{ 'common.cancel' | translate }}
+		</button>
+		<button (click)="modal.close(true)" class="btn btn-primary" type="button">
+			{{ 'common.confirm' | translate }}
+		</button>
+	</div>
+</ng-template>

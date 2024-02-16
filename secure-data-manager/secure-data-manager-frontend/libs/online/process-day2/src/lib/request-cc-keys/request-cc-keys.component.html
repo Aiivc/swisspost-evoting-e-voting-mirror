@@ -1,0 +1,44 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+<h1 class="h2 fw-medium mb-3">
+    {{ 'requestCcKeys.title' | translate }}
+</h1>
+<p class="mb-4">
+    {{ 'requestCcKeys.instruction' | translate }}
+</p>
+
+<sdm-page-actions>
+    <i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+    <p onReady>
+        {{ 'requestCcKeys.pageActions.instruction' | translate }}
+    </p>
+    <button
+        (click)="requestCcKeys()"
+        class="btn btn-primary"
+        data-test="request"
+        onReady
+        type="button"
+    >
+        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+        {{ 'requestCcKeys.pageActions.request' | translate }}
+    </button>
+
+    <div class="spinner" onProgress>
+        <span aria-hidden="true" class="spinner-border"></span>
+        <span class="visually-hidden" role="status">
+      {{ 'common.loading' | translate }}
+    </span>
+    </div>
+
+    <i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+    <p aria-live="polite" onComplete>
+        {{ 'requestCcKeys.pageActions.processCompleted' | translate }}
+    </p>
+    <button class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
+        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+        {{ 'common.next' | translate }}
+    </button>
+</sdm-page-actions>
+
+<sdm-progress [displayMetrics]="false"/>

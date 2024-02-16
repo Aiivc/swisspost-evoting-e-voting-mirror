@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 
 public record BallotDataPayload(String electionEventId,
 								String ballotId,

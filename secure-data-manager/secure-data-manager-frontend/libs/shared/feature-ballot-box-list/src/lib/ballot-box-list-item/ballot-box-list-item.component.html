@@ -1,0 +1,123 @@
+<ng-container *ngIf="globalStatus">
+	<td
+			[ngClass]="indicatorClass"
+			[ngSwitch]="globalStatus"
+	>
+
+		<!-- Global status is IDLE -->
+		<i *ngSwitchDefault class="bi bi-clock-history" aria-hidden="true"></i>
+
+		<!-- Global status is READY -->
+		<input
+				*ngSwitchCase="WorkflowStatus.Ready"
+				[ngModel]="isSelected"
+				(ngModelChange)="selectedChange.emit($event)"
+				class="form-check-input"
+				type="checkbox"
+				[attr.aria-label]="
+        'ballotBoxListItem.select' | translate: ballotBox
+      "
+		/>
+
+		<!-- Global status is IN_PROGRESS -->
+		<span
+				*ngSwitchCase="WorkflowStatus.InProgress"
+				class="spinner-border spinner-border-sm"
+				aria-hidden="true"
+		></span>
+
+		<!-- Global status is COMPLETE -->
+		<i *ngSwitchCase="WorkflowStatus.Complete" class="bi bi-check-circle"></i>
+	</td>
+
+	<td class="ps-3">
+		{{ 'ballotBoxListItem.category.' + ballotBoxCategory(ballotBox) | translate }}
+	</td>
+	<td class="fw-bold">{{ ballotBox.defaultTitle }}</td>
+	<td>
+		{{ ballotBox.dateFrom | date }}<br/>
+		{{ ballotBox.dateFrom | date: 'mediumTime' }}
+	</td>
+	<td>
+		{{ ballotBox.dateTo | date }}<br/>
+		{{ ballotBox.dateTo | date: 'mediumTime' }}
+	</td>
+	<td>
+		{{ 'ballotBoxListItem.gracePeriod' | translate: ballotBox }}
+	</td>
+	<td>{{ ballotBox.id }}</td>
+
+	<td class="fw-bold" [ngSwitch]="globalStatus">
+
+		<!-- Global status is IDLE or READY -->
+		<ng-container *ngSwitchDefault>
+			<ng-container
+					*ngIf="
+          mixingStatus === WorkflowStatus.Idle ||
+            mixingStatus === WorkflowStatus.Ready;
+          then uploaded;
+          else mixedAndDownloaded
+        "
+			/>
+		</ng-container>
+
+		<!-- Global status is IN_PROGRESS -->
+		<ng-container *ngSwitchCase="WorkflowStatus.InProgress">
+			<ng-container
+					*ngIf="
+          decryptionStatus === WorkflowStatus.InProgress;
+          then decrypting;
+          else mixingOrDownloading
+        "
+			></ng-container>
+		</ng-container>
+
+		<!-- Global status is COMPLETE -->
+		<ng-container *ngSwitchCase="WorkflowStatus.Complete">
+			<ng-container
+					*ngIf="
+          decryptionStatus === WorkflowStatus.Complete;
+          then decrypted;
+          else mixedAndDownloaded
+        "
+			/>
+		</ng-container>
+
+		<!-- All possible statuses -->
+		<ng-template #uploaded>
+			{{ 'ballotBoxListItem.status.uploaded' | translate }}
+		</ng-template>
+
+		<ng-template #mixingOrDownloading>
+			<ng-container
+					*ngIf="
+          mixingStatus === WorkflowStatus.InProgress;
+          then mixing;
+          else downloading
+        "
+			></ng-container>
+
+			<ng-template #mixing>
+				{{ 'ballotBoxListItem.status.mixing' | translate }}
+			</ng-template>
+
+			<ng-template #downloading>
+				{{ 'ballotBoxListItem.status.downloading' | translate }}
+			</ng-template>
+		</ng-template>
+
+		<ng-template #mixedAndDownloaded>
+			{{
+			'ballotBoxListItem.status.mixedAndDownloaded' | translate
+			}}
+		</ng-template>
+
+		<ng-template #decrypting>
+			{{ 'ballotBoxListItem.status.decrypting' | translate }}
+		</ng-template>
+
+		<ng-template #decrypted>
+			{{ 'ballotBoxListItem.status.decrypted' | translate }}
+		</ng-template>
+	</td>
+</ng-container>

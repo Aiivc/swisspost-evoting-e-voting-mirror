@@ -1,0 +1,30 @@
+{
+  "asar": false,
+  "buildVersion": "1",
+  "copyright": "(c) Copyright 2022 Swiss Post Ltd.",
+  "directories": {
+    "output": "target/electron"
+  },
+  "files": [
+    "main.js"
+  ],
+  "extraResources": [
+    {
+      "from": "dist/direct-trust-tool-frontend",
+      "to": "app",
+      "filter": [
+        "**/*"
+      ]
+    }
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "dir",
+        "arch": [
+          "x64"
+        ]
+      }
+    ]
+  }
+}

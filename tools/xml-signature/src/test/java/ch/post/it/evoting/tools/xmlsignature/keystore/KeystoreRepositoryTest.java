@@ -1,9 +1,10 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.xmlsignature.keystore;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,7 +12,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -46,10 +46,10 @@ class KeystoreRepositoryTest {
 		// given
 
 		// when
-		String keyStoreContent = IOUtils.toString(keystoreRepository.getKeyStore(), StandardCharsets.UTF_8);
+		String keyStoreContent = new String(keystoreRepository.getKeyStore().readAllBytes(), StandardCharsets.UTF_8);
 
 		// then
-		assertThat(keyStoreContent).isEqualTo(KEYSTORE_CONTENT);
+		assertEquals(KEYSTORE_CONTENT, keyStoreContent);
 	}
 
 	@Test
@@ -60,6 +60,6 @@ class KeystoreRepositoryTest {
 		char[] passwordContent = keystoreRepository.getKeystorePassword();
 
 		// then
-		assertThat(passwordContent).isEqualTo(KEYSTORE_PASSWORD_CONTENT.toCharArray());
+		assertArrayEquals(KEYSTORE_PASSWORD_CONTENT.toCharArray(), passwordContent);
 	}
 }

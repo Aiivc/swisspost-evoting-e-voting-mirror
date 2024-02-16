@@ -1,0 +1,402 @@
+{
+	"common": {
+		"yes": "Sì",
+		"no": "No",
+		"outOf": "{{count}} di {{total}}",
+		"loading": "Caricamento",
+		"next": "Avanti",
+		"cancel": "Annulla",
+		"confirm": "Conferma"
+	},
+	"error": {
+		"generic": "Qualcosa è andato storto. Contattare il supporto."
+	},
+	"header": {
+		"languageSelector": {
+			"button": "Selezione lingua. Lingua corrente: {{name}}.",
+			"menu": "Cambia lingua"
+		}
+	},
+	"stepper": {
+		"UPLOAD_PRE_CONFIGURATION": "Carica",
+		"PRE_CONFIGURE": "Preconfigura",
+		"ADMIN_BOARD_CONSTITUTION": "Scheda amministrativa",
+		"PRE_COMPUTE": "Precompute",
+		"EXPORT_TO_ONLINE_1": "Esporta [1]",
+		"IMPORT_FROM_SETUP_1": "Importa [1]",
+		"REQUEST_CC_KEYS": "Richiedi chiavi CC",
+		"COMPUTE": "Calcola",
+		"DOWNLOAD": "Scarica",
+		"EXPORT_TO_SETUP_2": "Esporta [2]",
+		"IMPORT_FROM_ONLINE_2": "Importa [2]",
+		"GENERATE": "Genera",
+		"GENERATE_PRINT_FILE": "File di stampa",
+		"EXPORT_TO_ONLINE_3": "Esporta [3]",
+		"IMPORT_FROM_SETUP_3": "Importa [3]",
+		"UPLOAD_CONFIGURATION_1": "Carica configurazione 1",
+		"CONSTITUTE_ELECTORAL_BOARD": "Scheda elettorale",
+		"SETUP_DATA_COLLECTION": "Verificatore (Setup)",
+		"EXPORT_TO_ONLINE_4": "Esporta [4]",
+		"IMPORT_FROM_SETUP_4": "Importa [4]",
+		"UPLOAD_CONFIGURATION_2": "Carica configurazione 2",
+		"MIX_DOWNLOAD": "Miscela e scarica",
+		"EXPORT_TO_TALLY_5": "Esporta [5]",
+		"IMPORT_FROM_ONLINE_5": "Importa [5]",
+		"DECRYPT": "Decritta",
+		"GENERATE_TALLY_FILES": "Conteggio",
+		"TALLY_DATA_COLLECTION": "Verificatore (Tally)"
+	},
+	"progress": {
+		"title": "Progresso",
+		"startedAt": "Inizio:",
+		"notStarted": "Non Iniziato",
+		"runTime": "Durata:",
+		"finishedAt": "Fine:",
+		"metric": {
+			"info": "Processore di metriche",
+			"cpuUsed": "CPU utilizzata:",
+			"memoryUsed": "Memoria utilizzata:"
+		}
+	},
+	"passwords": {
+		"boardMembers": {
+			"password": "Password:",
+			"activeMember": "Membro attivo attuale:",
+			"membersWithoutPassword": "Membri successivi della scheda",
+			"membersWithPassword": "Membri precedenti della scheda",
+			"allPasswordsSet": "Tutte le password sono impostate, si prega di continuare."
+		},
+		"creation": {
+			"choosePassword": "Scegli password",
+			"confirmPassword": "Conferma password",
+			"setPassword": "Imposta password",
+			"passwordPolicy": {
+				"instruction": "La password deve soddisfare almeno questa politica:",
+				"length": "Una lunghezza tra {{minLength}} e {{maxLength}} caratteri.",
+				"digit": "Deve contenere almeno 1 cifra.",
+				"specialChar": "Deve contenere almeno 1 carattere speciale.",
+				"lowerCaseChar": "Deve contenere almeno 1 lettera minuscola.",
+				"uppercaseChar": "Deve contenere almeno 1 lettera maiuscola.",
+				"confirmed": "Deve corrispondere alla password \"Conferma\" inserita."
+			}
+		},
+		"validation": {
+			"password": "Inserisci password",
+			"validate": "Convalida",
+			"error": {
+				"required": "Si prega di inserire una password.",
+				"invalid": "La password inserita non è valida."
+			}
+		}
+	},
+	"components": {
+		"dropzone": {
+			"label": "Fare clic o trascinare il file in questa area per importare",
+			"description": "Supporto per un import singolo o multiplo. Dimensione massima del file 2MB.",
+			"ariaLabel": "Seleziona uno o più file da importare. La dimensione massima del file è di 2 mega byte.",
+			"deleteButton": "Elimina file {{name}}",
+			"maxExceeded": "È possibile selezionare al massimo {{max}} file.",
+			"incorrectTypes": "È possibile selezionare solo file con estensione(i): {{extensions}}."
+		},
+		"policy": {
+			"met": "Soddisfatto:"
+		}
+	},
+	"electionSelection": {
+		"title": "Seleziona Elezione",
+		"instruction": "Si prega di selezionare la propria elezione di seguito. Se la propria elezione non appare, è anche possibile aggiungere un'elezione.",
+		"existingElection": "Elezioni Esistenti:",
+		"addElection": "Aggiungi Elezione",
+		"select": "Seleziona"
+	},
+	"uploadPreConfiguration": {
+		"title": "Carica File di Preconfigurazione",
+		"instruction": "Si prega di caricare il file di preconfigurazione dell'evento elettorale.",
+		"preview": {
+			"title": "Anteprima del file di preconfigurazione",
+			"alias": "Alias",
+			"date": "Data della sfida",
+			"description": "Descrizione"
+		},
+		"pageActions": {
+			"instruction": "Si prega di caricare il file di preconfigurazione.",
+			"inProgress": "Caricamento del file di preconfigurazione in corso...",
+			"complete": "Il file di preconfigurazione è stato caricato con successo!",
+			"upload": "Carica"
+		}
+	},
+	"preConfigure": {
+		"title": "Preconfigurazione dell'Evento Elettorale",
+		"instruction": "Si prega di fornire un valore di seed e verificare le informazioni di seguito per procedere alla preconfigurazione dell'elezione.",
+		"encryptionGroupSeed": {
+			"title": "Seme del parametro di crittografia",
+			"label": "Valore seed",
+			"policy": {
+				"instruction": "Il valore del seed dovrebbe corrispondere al seguente formato: CT_YYYYMMDD_XY01.",
+				"prefix": "CT: abbreviazione cantonale, ad esempio SG, TG...",
+				"date": "Data del sondaggio nel formato 'YYYYMMDD'.",
+				"suffix": "XY01: Test a Test (TT) / Test a Prod (TP) / Prod a Prod (PP), seguito dal numero di sequenza ascendente.",
+				"delimiter": "Un delimitatore di trattino basso \"_\" tra ogni parte.",
+				"ruleMet": "Soddisfatto:",
+				"ruleUnmet": "Non soddisfatto:"
+			}
+		},
+		"eventSummary": {
+			"title": "Sommario evento",
+			"alias": "Alias",
+			"date": "Data",
+			"fromDate": "Da",
+			"toDate": "A",
+			"totalVoters": "Numero totale di votanti",
+			"administrationBoard": "Scheda di amministrazione"
+		},
+		"pageActions": {
+			"preConfigure": "Preconfigura",
+			"previous": "Precedente",
+			"instruction": "Si prega di inserire un seed e verificare il sommario dell'evento.",
+			"inProgress": "Preconfigurazione in corso...",
+			"complete": "La preconfigurazione è stata elaborata con successo!"
+		}
+	},
+	"boardConstitution": {
+		"title": "Costituzione della Scheda Amministrativa",
+		"instruction": "Si prega di impostare la propria password amministrativa.",
+		"pageActions": {
+			"setAllPasswords": "Si prega di impostare tutte le password.",
+			"allPasswordsSet": "È possibile costituire la scheda amministrativa.",
+			"constitute": "Costituisci"
+		}
+	},
+	"preCompute": {
+		"title": "Precomputazione delle Schede Elettorali",
+		"instruction": "Si prega di avviare la precomputazione dei set di schede elettorali.",
+		"pageActions": {
+			"preCompute": "Precompute",
+			"instruction": "Si prega di avviare la precomputazione.",
+			"inProgress": "Precomputazione in corso...",
+			"processCompleted": "La precomputazione è stata elaborata con successo!"
+		}
+	},
+	"dataExchange": {
+		"exportInfo": {
+			"title": "Informazioni sull'esportazione",
+			"targetFolder": "Cartella di destinazione",
+			"filename": "Nome file esportato"
+		},
+		"export": {
+			"title": {
+				"1": "Esporta Evento Elettorale [1]",
+				"2": "Esporta Evento Elettorale [2]",
+				"3": "Esporta Evento Elettorale [3]",
+				"4": "Esporta Evento Elettorale [4]",
+				"5": "Esporta Evento Elettorale [5]"
+			},
+			"instruction": "Si prega di verificare la cartella di esportazione.",
+			"pageActions": {
+				"export": "Esporta",
+				"complete": "L'esportazione è stata creata con successo.",
+				"goTo": {
+					"1": "Vai a Online-PC",
+					"2": "Vai a Setup-PC",
+					"3": "Vai a Online-PC",
+					"4": "Vai a Online-PC",
+					"5": "Vai a Tally-PC"
+				},
+				"instruction": "Si prega di verificare la cartella di esportazione.",
+				"inProgress": "Esportazione in corso..."
+			}
+		},
+		"import": {
+			"title": {
+				"1": "Importa Evento Elettorale [1]",
+				"2": "Importa Evento Elettorale [2]",
+				"3": "Importa Evento Elettorale [3]",
+				"4": "Importa Evento Elettorale [4]",
+				"5": "Importa Evento Elettorale [5]"
+			},
+			"instruction": "Si prega di selezionare il file di esportazione",
+			"from": {
+				"1": "da Setup.",
+				"2": "da Online.",
+				"3": "da Setup.",
+				"4": "da Setup.",
+				"5": "da Online."
+			},
+			"pageActions": {
+				"import": "Importa",
+				"complete": "L'importazione è stata elaborata con successo!",
+				"instruction": "Si prega di selezionare il file di esportazione da Online.",
+				"inProgress": "Importazione in corso..."
+			}
+		}
+	},
+	"generate": {
+		"title": "Generazione delle Schede Elettorali",
+		"instruction": "Si prega di attendere il completamento della generazione.",
+		"description": "Si prega di attendere fino al termine della generazione.",
+		"ballotBoxes": {
+			"title": "Cabine elettorali e numero di schede elettorali",
+			"ballotBoxesTitle": "Cabine elettorali",
+			"votingCardsTitle": "Schede elettorali"
+		},
+		"pageActions": {
+			"generate": "Genera",
+			"instruction": "Si prega di avviare la generazione.",
+			"processCompleted": "Tutte le schede elettorali sono state generate."
+		}
+	},
+	"requestCcKeys": {
+		"title": "Richiesta Chiavi di Crittografia dei Componenti di Controllo",
+		"instruction": "Si prega di attendere il completamento della richiesta delle chiavi CC.",
+		"pageActions": {
+			"request": "Richiesta",
+			"instruction": "Si prega di avviare la richiesta delle chiavi CC.",
+			"processCompleted": "La richiesta delle chiavi CC è stata completata."
+		}
+	},
+	"upload": {
+		"title": {
+			"1": "Carica Configurazione 1",
+			"2": "Carica Configurazione 2"
+		},
+		"instruction": "Si prega di attendere il completamento del caricamento della configurazione.",
+		"pageActions": {
+			"upload": "Carica",
+			"instruction": "Si prega di avviare il caricamento.",
+			"processCompleted": "La configurazione è stata caricata."
+		}
+	},
+	"constituteElectoralBoard": {
+		"title": "Costituzione della Scheda Elettorale",
+		"instruction": "Si prega di impostare la propria password della scheda elettorale.",
+		"pageActions": {
+			"setAllPasswords": "Si prega di impostare tutte le password.",
+			"allPasswordsSet": "È possibile costituire la scheda elettorale.",
+			"constitute": "Costituisci",
+			"complete": "La scheda elettorale è stata costituita con successo."
+		}
+	},
+	"compute": {
+		"title": "Calcolo delle Schede Elettorali",
+		"instruction": "Si prega di avviare il calcolo dei set di schede elettorali.",
+		"pageActions": {
+			"compute": "Calcola",
+			"instruction": "Si prega di avviare il calcolo.",
+			"inProgress": "Calcolo in corso...",
+			"processCompleted": "Il calcolo è stato elaborato con successo!"
+		}
+	},
+	"dataCollection": {
+		"title": {
+			"setup": "Raccolta dati di installazione per il Verificatore",
+			"tally": "Raccolta dati di conteggio per il Verificatore"
+		},
+		"instruction": "Si prega di verificare la cartella di output.",
+		"pageActions": {
+			"collect": "Raccogli",
+			"complete": "Il/i dataset è/sono stato/i creato/i con successo.",
+			"instruction": "Si prega di verificare la cartella di output.",
+			"inProgress": "Raccolta dati in corso..."
+		},
+		"datasetInfo": {
+			"title": "Informazioni sul dataset",
+			"targetFolder": "Cartella di destinazione",
+			"filename": "Nome/i del file"
+		}
+	},
+	"download": {
+		"title": "Scarica Schede Elettorali",
+		"instruction": "Si prega di avviare il download delle schede elettorali.",
+		"pageActions": {
+			"download": "Scarica",
+			"instruction": "Si prega di avviare il download.",
+			"complete": "Le schede elettorali sono state scaricate con successo."
+		}
+	},
+	"generatePrintFile": {
+		"title": "Generazione del File di Stampa",
+		"instruction": "Si prega di avviare la generazione del file di stampa.",
+		"pageActions": {
+			"generate": "Genera",
+			"instruction": "Si prega di avviare la generazione del file di stampa.",
+			"complete": "Il file di stampa è stato generato con successo."
+		}
+	},
+	"mixAndDownload": {
+		"title": "Miscelazione e Scaricamento Cabina/e Elettorale/i",
+		"instruction": "È possibile miscelare e scaricare, esportare cabine elettorali di test e regolari.",
+		"uploadedBoxesSection": {
+			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
+			"mixAndDownload": "Miscela e Scarica Cabine Elettorali"
+		},
+		"exportSection": {
+			"fullExportNotReady": "Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali regolari rimanenti",
+			"fullExportReady": "Tutte le cabine elettorali regolari sono state miscelate e scaricate, si prega di esportare",
+			"exportTemporary": "Esportazione temporanea",
+			"export": "Esporta"
+		},
+		"confirmation": {
+			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
+			"body": "Conferma miscelazione e scaricamento della/e Cabina/e Elettorale/i"
+		}
+	},
+	"authoriseDecrypt": {
+		"title": "Autorizza Decrittazione della Scheda Elettorale",
+		"instruction": "Si prega di inserire la propria password della scheda elettorale.",
+		"pageActions": {
+			"setAllPasswords": "Si prega di inserire tutte le password.",
+			"allPasswordsSet": "È ora possibile decrittare.",
+			"decrypt": "Decrittazione"
+		}
+	},
+	"decrypt": {
+		"title": "Decrittazione Cabine Elettorali",
+		"instruction": "È possibile decrittare, esportare cabine elettorali di test e regolari.",
+		"mixedAndDownloadedBoxesSection": {
+			"decryptionReady": "Si prega di selezionare le cabine elettorali da decrittare",
+			"decryption": "Decrittazione Cabine Elettorali"
+		},
+		"exportSection": {
+			"fullExportNotReady": "Per l'esportazione completa si prega di decrittare le cabine elettorali regolari rimanenti",
+			"fullExportReady": "Tutte le cabine elettorali regolari sono state decrittate, si prega di esportare",
+			"exportTemporary": "Esportazione temporanea",
+			"export": "Esporta"
+		},
+		"tallySection": {
+			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
+			"fullTallyReady": "Tutte le urne sono decifrate. Si prega di contare l'evento elettorale.",
+			"tallyTemporary": "Conteggio Temporaneo",
+			"tally": "Conteggio"
+		},
+		"confirmation": {
+			"title": "Conferma decrittazione Cabine Elettorali",
+			"body": "Conferma decrittazione della/e Cabina/e Elettorale/i"
+		}
+	},
+	"ballotBoxList": {
+		"category": "Categoria",
+		"name": "Cabina Elettorale",
+		"from": "Da",
+		"to": "A",
+		"grace": "Periodo di grazia",
+		"id": "ID Cabina Elettorale",
+		"status": "Stato",
+		"selectAll": "Seleziona tutte le cabine elettorali disponibili."
+	},
+	"ballotBoxListItem": {
+		"select": "Seleziona cabine elettorali: {{name}}.",
+		"category": {
+			"TEST": "Test",
+			"REGULAR": "Regolare"
+		},
+		"gracePeriod": "{{gracePeriod}}min",
+		"status": {
+			"uploaded": "Caricato",
+			"mixing": "Miscelazione in corso...",
+			"downloading": "Scaricamento in corso...",
+			"mixedAndDownloaded": "Miscelato e Scaricato",
+			"decrypting": "Decrittazione in corso...",
+			"decrypted": "Decrittato"
+		}
+	}
+}

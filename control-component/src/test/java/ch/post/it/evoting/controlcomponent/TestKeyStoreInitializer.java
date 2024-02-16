@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -15,8 +15,8 @@ import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreFilesCreator;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 public class TestKeyStoreInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 

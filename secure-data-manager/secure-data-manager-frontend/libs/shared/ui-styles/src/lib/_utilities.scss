@@ -1,0 +1,33 @@
+/*!
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+@import 'bootstrap/scss/utilities';
+
+$utilities: map-merge(
+                $utilities,
+                (
+                        "cursor": (
+                                property: cursor,
+                                values: pointer,
+                        )
+                )
+);
+
+$utilities: map-merge(
+  $utilities,
+  (
+    "width": map-merge(
+      map-get($utilities, "width"),
+      (
+        values: map-merge(
+          map-get(map-get($utilities, "width"), "values"),
+          (0: 0, 15: 15%),
+        ),
+      ),
+    ),
+  )
+);
+
+
+
+@import 'bootstrap/scss/utilities/api';

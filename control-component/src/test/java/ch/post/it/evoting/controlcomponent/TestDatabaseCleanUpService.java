@@ -1,12 +1,26 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.voting.confirmvote.LongVoteCastReturnCodesShareRepository;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandRepository;
+import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
+import ch.post.it.evoting.controlcomponent.repository.CcmjElectionKeysRepository;
+import ch.post.it.evoting.controlcomponent.repository.CcrjReturnCodesKeysRepository;
+import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
+import ch.post.it.evoting.controlcomponent.repository.ElectionEventRepository;
+import ch.post.it.evoting.controlcomponent.repository.ElectionEventStateRepository;
+import ch.post.it.evoting.controlcomponent.repository.EncryptedVerifiableVoteRepository;
+import ch.post.it.evoting.controlcomponent.repository.LVCCAllowListEntryRepository;
+import ch.post.it.evoting.controlcomponent.repository.LongVoteCastReturnCodesShareRepository;
+import ch.post.it.evoting.controlcomponent.repository.PCCAllowListEntryRepository;
+import ch.post.it.evoting.controlcomponent.repository.PartiallyDecryptedPCCRepository;
+import ch.post.it.evoting.controlcomponent.repository.SetupComponentPublicKeysRepository;
+import ch.post.it.evoting.controlcomponent.repository.VerificationCardRepository;
+import ch.post.it.evoting.controlcomponent.repository.VerificationCardSetRepository;
 
 @Service
 public class TestDatabaseCleanUpService {
@@ -42,14 +56,24 @@ public class TestDatabaseCleanUpService {
 	private ElectionEventRepository electionEventRepository;
 
 	@Autowired
+	private ElectionEventStateRepository electionEventStateRepository;
+
+	@Autowired
 	private LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository;
 
 	@Autowired
 	private LVCCAllowListEntryRepository lvccAllowListEntryRepository;
 
+	@Autowired
+	private PartiallyDecryptedPCCRepository partiallyDecryptedPCCRepository;
+
+	@Autowired
+	private CommandRepository commandRepository;
+
 	public void cleanUp() {
 		longVoteCastReturnCodesShareRepository.deleteAll();
 		encryptedVerifiableVoteRepository.deleteAll();
+		partiallyDecryptedPCCRepository.deleteAll();
 		verificationCardRepository.deleteAll();
 		ballotBoxRepository.deleteAll();
 		pccAllowListEntryRepository.deleteAll();
@@ -59,7 +83,9 @@ public class TestDatabaseCleanUpService {
 		ccmjElectionKeysRepository.deleteAll();
 		setupComponentPublicKeysRepository.deleteAll();
 		electionContextRepository.deleteAll();
+		electionEventStateRepository.deleteAll();
 		electionEventRepository.deleteAll();
+		commandRepository.deleteAll();
 	}
 
 }

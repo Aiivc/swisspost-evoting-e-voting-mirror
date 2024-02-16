@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
@@ -14,12 +14,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
-@JsonPropertyOrder({ "encryptionGroup", "confirmationKey", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "confirmationKey", "unsuccessfulConfirmationAttemptCount", "signature" })
 @JsonDeserialize(using = VotingServerConfirmPayloadDeserializer.class)
 public class VotingServerConfirmPayload implements SignedPayload {
 
@@ -28,6 +29,9 @@ public class VotingServerConfirmPayload implements SignedPayload {
 
 	@JsonProperty
 	private final ConfirmationKey confirmationKey;
+
+	@JsonProperty
+	private final int unsuccessfulConfirmationAttemptCount;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -41,16 +45,22 @@ public class VotingServerConfirmPayload implements SignedPayload {
 			@JsonProperty("confirmationKey")
 			final ConfirmationKey confirmationKey,
 
+			@JsonProperty("unsuccessfulConfirmationAttemptCount")
+			final int unsuccessfulConfirmationAttemptCount,
+
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(encryptionGroup, confirmationKey);
+		this(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount);
 		this.signature = checkNotNull(signature);
 	}
 
-	public VotingServerConfirmPayload(final GqGroup encryptionGroup, final ConfirmationKey confirmationKey) {
+	public VotingServerConfirmPayload(final GqGroup encryptionGroup, final ConfirmationKey confirmationKey,
+			final int unsuccessfulConfirmationAttemptCount) {
+		checkArgument(unsuccessfulConfirmationAttemptCount >= 0);
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.confirmationKey = checkNotNull(confirmationKey);
+		this.unsuccessfulConfirmationAttemptCount = unsuccessfulConfirmationAttemptCount;
 
 		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()), "The confirmation key must be in the encryption group");
 	}
@@ -61,6 +71,10 @@ public class VotingServerConfirmPayload implements SignedPayload {
 
 	public ConfirmationKey getConfirmationKey() {
 		return confirmationKey;
+	}
+
+	public int getUnsuccessfulConfirmationAttemptCount() {
+		return unsuccessfulConfirmationAttemptCount;
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -80,17 +94,19 @@ public class VotingServerConfirmPayload implements SignedPayload {
 			return false;
 		}
 		final VotingServerConfirmPayload that = (VotingServerConfirmPayload) o;
-		return encryptionGroup.equals(that.encryptionGroup) && confirmationKey.equals(that.confirmationKey)
-				&& Objects.equals(signature, that.signature);
+		return encryptionGroup.equals(that.encryptionGroup) &&
+				confirmationKey.equals(that.confirmationKey) &&
+				unsuccessfulConfirmationAttemptCount == that.unsuccessfulConfirmationAttemptCount &&
+				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, confirmationKey, signature);
+		return Objects.hash(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
 	}
 
 	@Override
 	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, confirmationKey);
+		return List.of(encryptionGroup, confirmationKey, HashableBigInteger.from(unsuccessfulConfirmationAttemptCount));
 	}
 }

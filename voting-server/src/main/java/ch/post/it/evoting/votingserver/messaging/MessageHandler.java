@@ -1,0 +1,184 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.votingserver.messaging;
+
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.jms.annotation.JmsListener;
+import org.springframework.jms.core.JmsTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.google.common.collect.MoreCollectors;
+
+import ch.post.it.evoting.domain.SharedQueue;
+
+@Component
+public class MessageHandler {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(MessageHandler.class);
+
+	private final List<Configuration<?, ?>> configurations;
+	private final InProgressMessageService inProgressMessageService;
+	private final JmsTemplate jmsTemplate;
+	private final Serializer serializer;
+
+	public MessageHandler(
+			final JmsTemplate jmsTemplate,
+			final Serializer serializer,
+			@Lazy
+			final List<Configuration<?, ?>> configurations,
+			final InProgressMessageService inProgressMessageService) {
+		this.jmsTemplate = jmsTemplate;
+		this.serializer = serializer;
+		this.configurations = configurations;
+		this.inProgressMessageService = inProgressMessageService;
+	}
+
+	public String generateCorrelationId() {
+		return UUID.randomUUID().toString();
+	}
+
+	@Transactional
+	public <T> String sendMessage(final T msg, final String correlationId) {
+		checkNotNull(correlationId);
+		return sendMessage(msg, correlationId, NODE_IDS);
+	}
+
+	@Transactional
+	public <T> String sendMessage(final T msg) {
+		return sendMessage(msg, generateCorrelationId(), NODE_IDS);
+	}
+
+	@Transactional
+	public <T> String sendMessage(final T msg, final Integer nodeId) {
+		return sendMessage(msg, generateCorrelationId(), Set.of(nodeId));
+	}
+
+	@Transactional
+	public <T> String sendMessage(final T msg, final String correlationId, final Integer nodeId) {
+		return sendMessage(msg, correlationId, Set.of(nodeId));
+	}
+
+	@SuppressWarnings("unchecked")
+	protected <T, U> String sendMessage(final T msg, final String correlationId, final Set<Integer> nodes) {
+		checkNotNull(msg);
+		checkNotNull(nodes);
+
+		final Configuration<T, U> configuration = (Configuration<T, U>) configurations.stream()
+				.filter(config -> config.requestMessageType().equals(msg.getClass()))
+				.collect(MoreCollectors.onlyElement());
+
+		if (configuration.broadcastRequest()) {
+			checkState(nodes.containsAll(NODE_IDS) && nodes.size() == NODE_IDS.size());
+		} else {
+			checkState(nodes.size() == 1);
+		}
+
+		final byte[] payload = serializer.serialize(msg);
+
+		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId));
+
+		nodes.forEach(nodeId ->
+				jmsTemplate.convertAndSend(CONTROL_COMPONENT + nodeId, payload, jmsMessage -> {
+					jmsMessage.setJMSCorrelationID(correlationId);
+					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
+					return jmsMessage;
+				})
+		);
+
+		return correlationId;
+	}
+
+	@SuppressWarnings("java:S2139") // Disable this rule to ensure, on purpose, that the exception is logged.
+	@JmsListener(destination = SharedQueue.VOTING_SERVER)
+	@Transactional
+	public <T, U> void onMessage(final Message message) throws JMSException {
+		try {
+			checkNotNull(message);
+			final String messageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+			final String correlationId = checkNotNull(message.getJMSCorrelationID());
+
+			final byte[] messageBody = message.getBody(byte[].class);
+
+			@SuppressWarnings("unchecked")
+			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
+
+			final U payload = configuration.responseDeserializer().apply(messageBody);
+			final int nodeId = configuration.nodeIdExtractor().apply(payload);
+			final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
+			final boolean aggregateResults = configuration.aggregateResponseResults();
+
+			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody);
+
+			if (aggregateResults) {
+				final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
+				if (count == NODE_IDS.size()) {
+					LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
+					final List<U> payloads = inProgressMessageService.getAllNodesResponses(correlationId).stream()
+							.map(InProgressMessage::getResponsePayload)
+							.map(configuration.responseDeserializer)
+							.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
+							.toList();
+					checkState(payloads.size() == NODE_IDS.size(),
+							"The number of payloads does not correspond to the number of control component nodes");
+					responseHandler.accept(correlationId, payloads);
+					inProgressMessageService.removeInProgressMessages(correlationId);
+				} else {
+					LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
+				}
+			} else {
+				LOGGER.info("response received. [correlationId: {}]", correlationId);
+
+				responseHandler.accept(correlationId, List.of(payload));
+				inProgressMessageService.removeInProgressMessage(correlationId, nodeId);
+			}
+		} catch (final Exception e) {
+			LOGGER.error("Unable to consume message.", e);
+			throw e;
+		}
+	}
+
+	private Configuration<?, ?> getConfiguration(final String responseMessageType) {
+		final Class<?> messageClass;
+		try {
+			messageClass = Class.forName(responseMessageType);
+		} catch (final ClassNotFoundException e) {
+			throw new IllegalArgumentException(
+					String.format("The given request message type is unknown. [responseMessageType: %s]", responseMessageType), e);
+		}
+
+		return configurations.stream()
+				.filter(c -> messageClass.equals(c.responseMessageType()))
+				.collect(MoreCollectors.onlyElement());
+	}
+
+	public record Configuration<T, U>(
+			Class<T> requestMessageType,
+			boolean broadcastRequest,
+			Class<U> responseMessageType,
+			Function<U, Integer> nodeIdExtractor,
+			Function<byte[], U> responseDeserializer, BiConsumer<String, List<U>> ResponseHandler,
+			boolean aggregateResponseResults) {
+	}
+}
+
+

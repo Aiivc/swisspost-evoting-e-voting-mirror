@@ -1,0 +1,81 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
+
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
+
+@Service
+public class GetMixnetInitialCiphertextsService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(GetMixnetInitialCiphertextsService.class);
+
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
+
+	public GetMixnetInitialCiphertextsService(
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
+			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm) {
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
+		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
+	}
+
+	/**
+	 * Invokes the GetMixnetInitialCiphertexts algorithm.
+	 *
+	 * @param encryptionGroup   the encryption group. Must be non-null.
+	 * @param electionEventId   the election event id. Must be non-null and a valid UUID.
+	 * @param ballotBoxEntity   the ballot box entity. Must be non-null.
+	 * @param electionPublicKey the election public key. Must be non-null.
+	 * @param confirmedVotes    the list of confirmed votes. Must be non-null.
+	 * @throws NullPointerException      if any parameter is null.
+	 * @throws FailedValidationException if the election event id or the ballot box id are not a valid UUID.
+	 */
+	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertexts(final GqGroup encryptionGroup, final String electionEventId,
+			final BallotBoxEntity ballotBoxEntity, final ElGamalMultiRecipientPublicKey electionPublicKey,
+			final List<EncryptedVerifiableVote> confirmedVotes) {
+		validateUUID(electionEventId);
+		checkNotNull(ballotBoxEntity);
+		checkNotNull(electionPublicKey);
+		checkNotNull(confirmedVotes);
+
+		final String ballotBoxId = ballotBoxEntity.getBallotBoxId();
+		final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfVotingCards();
+		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(ballotBoxEntity.getPrimesMappingTable());
+
+		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotesMap = confirmedVotes.stream()
+				.collect(Collectors.toMap(
+						encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
+						EncryptedVerifiableVote::encryptedVote)
+				);
+
+		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
+				numberOfEligibleVoters, numberOfAllowedWriteInsPlusOne, electionPublicKey);
+		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotesMap);
+
+		LOGGER.debug("Performing GetMixnetInitialCiphertexts algorithm... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+
+		return getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput);
+	}
+}

@@ -1,9 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-const nxPreset = require('@nrwl/jest/preset');
 
-module.exports = {
-  ...nxPreset,
-  setupFilesAfterEnv: ['./global-test-setup.ts'],
-};
+const nxPreset = require('@nx/jest/preset').default;
+
+module.exports = { ...nxPreset };

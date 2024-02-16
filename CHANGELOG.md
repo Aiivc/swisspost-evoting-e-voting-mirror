@@ -1,14 +1,47 @@
 # Changelog
 
-## Patch 1.3.4
+## Release 1.4.0
 
-Release 1.3.4 is a minor maintenance patch containing the following changes:
+Release 1.4.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+We want to thank the experts for their high-quality, constructive remarks:
 
-* [Secure Data Manager] Fixed a potential database inconsistency when failing to upload data to the voting server during setup.
-* [Voting Server] Slightly improved the validations when receiving data in the configuration phase. 
-* [Voter Portal] Minor improvements in the texts of the frequently asked questions and error messages.
-* Small improvements in the imports and state checks to reduce Sonar code smells.
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
+* Aleksander Essex (Western University Canada)
+* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+Release 1.4.0 includes the following functionalities and improvements:
+
+* Significantly reduced the number of third-party dependencies (feedback from Rolf Haenni, Reto Koenig, Philipp Locher and Eric Dubuis).
+* Removed unused exponentiation proofs in the algorithms CreateLCCShare and CreateLVCCShare (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Improved the validation and separation of context and input variables in all algorithms (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Facilitated dispute resolution when the control components do not agree on the list of confirmed votes by adding an additional consistency check to the algorithm MixDecOnline (feedback from Thomas Haines, Olivier Pereira, Vanessa Teague).
+* Improved domain separation in voter authentication algorithms (feedback from Aleksander Essex).
+* Extended the primes mapping table and implemented the new algorithms operating on it.
+* Extended the semantic information in the pTable to comprise all 4 languages (feedback from Rolf Haenni, Reto Koenig, Philipp Locher and Eric Dubuis).
+* Restrain the format of the encryption parameters' seed in GetElectionEventEncryptionParameters.
+* Improved the ProcessPlaintexts algorithm by checking for invalid votes after decryption (feedback from Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Refactored the services to better encapsulate the algorithms for increased auditability of the system.
+* Aligned the configuration phase algorithms by using the GenSetupData algorithm to generate the primes mapping tables.
+* Simplified the protocol by executing GenKeysCCR before GenEncLongCodeShares.
+* Centralized the Schnorr proof verification methods into the e-voting-libraries.
+* Moved the alphabets to crypto-primitives.
+* Encode the actual voting options and write-ins within the CreateVote algorithm.
+* CreateVote restricts the length of the write-ins and prevents usage of # within the write-in fields.
+* Centralized hashing operations with the usage of the algorithm GetHashContext.
+* Incorporated the encryption parameters generation into the Secure Data manager and removed the encryption parameters generation from the config cryptographic parameters tool.
+* Renamed the remaining functionality of the cryptographic parameters tool to Direct Trust Tool.
+* Switched the message broker from RabbitMQ to Artemis for better reliability and robustness.
+* Improved asynchronous communication between the voting server and the control components.
+* [Secure Data Manager] Complete redesign of the Secure Data Manager Frontend. Simplified the user interface and provided better feedback to the user for the individual process steps.
+* [Secure Data Manager] Migrated the frontend framework from AngularJS to Angular.
+* [Secure Data Manager] Improved resilience and robustness to prevent inconsistencies.
+* [Secure Data Manager] Removed the necessity of installing sTunnel to provide client authentication.
+* [Voting Server] Slightly improved the validations when receiving data in the configuration phase.
+* [Voter Portal] Support primary / secondary elections.
+* [Voter Portal] Various improvements in texts and cross-browser support.
+* Minor improvements and code clean-ups.
 * Updated dependencies and third-party libraries.
+
 
 ## Patch 1.3.3.2
 
@@ -17,7 +50,7 @@ Patch 1.3.3.2 is a minor patch containing the following bug fixes and voter port
 * Reduced the concurrency of the mixing process in the control components and added a retry mechanism to mitigate against out-of-thread problems when mixing large ballot boxes.
 * Fixed a bug that prevented the mixing of large ballot boxes due to a message size constraint.
 * Fixed a small bug in the voting server database table definition.
-* [Voter Portal] Increased the configurability of the texts to accomodate canton-specific needs.
+* [Voter Portal] Increased the configurability of the texts to accommodate canton-specific needs.
 * [Voter Portal] Fixed a bug with incomplete translations on certain browsers.
 
 ## Release 1.3.3
@@ -51,12 +84,7 @@ Release 1.3.2 is a minor maintenance patch containing the following changes:
 
 ## Release 1.3.1
 
-Release 1.3.1 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
-We want to thank the experts for their high-quality, constructive remarks:
-
-* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)  
-* Aleksander Essex (Western University Canada)
-* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+Release 1.3.1 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
 
 Release 1.3.1 includes the following functionalities and improvements:
 

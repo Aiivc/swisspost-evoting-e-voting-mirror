@@ -1,20 +1,22 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -30,12 +32,12 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 @DisplayName("Test of PartiallyDecryptedEncryptedPCC")
 class PartiallyDecryptedEncryptedPCCTest {
 
-	private static final int LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	private final String electionEventId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 	private final Integer nodeId = 1;
 	private GroupVector<GqElement, GqGroup> exponentiatedGamma;

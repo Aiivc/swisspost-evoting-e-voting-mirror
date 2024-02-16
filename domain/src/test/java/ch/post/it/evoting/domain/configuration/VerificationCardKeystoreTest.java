@@ -1,25 +1,27 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.Locale;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A VerificationCardKeystore")
 class VerificationCardKeystoreTest extends TestGroupSetup {
 	private static final Random random = RandomFactory.createRandom();
-	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String verificationCardKeystore = "verificationCardKeystore";
 
 	@Test

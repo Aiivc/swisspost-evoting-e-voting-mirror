@@ -1,46 +1,40 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 
 package ch.post.it.evoting.domain.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.Locale;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class LongVoteCastReturnCodesShareTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-
-	private final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private final String verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final int nodeId = 1;
-
 	private final GqElement longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
-
-	private final ZqElement randomZqElement = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup)).genRandomZqElementMember();
-	private final ExponentiationProof exponentiationProof = new ExponentiationProof(randomZqElement, randomZqElement);
 
 	@Nested
 	@DisplayName("Check constructor validation")
@@ -52,23 +46,20 @@ class LongVoteCastReturnCodesShareTest {
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
 							() -> new LongVoteCastReturnCodesShare(null, verificationCardSetId, verificationCardId, nodeId,
-									longVoteCastReturnCodeShare, exponentiationProof)),
+									longVoteCastReturnCodeShare)),
 					() -> assertThrows(NullPointerException.class,
 							() -> new LongVoteCastReturnCodesShare(electionEventId, null, verificationCardId, nodeId,
-									longVoteCastReturnCodeShare, exponentiationProof)),
+									longVoteCastReturnCodeShare)),
 					() -> assertThrows(NullPointerException.class,
 							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, null, nodeId,
-									longVoteCastReturnCodeShare, exponentiationProof)),
+									longVoteCastReturnCodeShare)),
 					() -> assertThrows(NullPointerException.class,
 							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
-									null, exponentiationProof)),
-					() -> assertThrows(NullPointerException.class,
-							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
-									longVoteCastReturnCodeShare, null)),
+									null)),
 
 					() -> assertDoesNotThrow(
 							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
-									longVoteCastReturnCodeShare, exponentiationProof))
+									longVoteCastReturnCodeShare))
 			);
 		}
 
@@ -83,13 +74,13 @@ class LongVoteCastReturnCodesShareTest {
 			assertAll(
 					() -> assertThrows(FailedValidationException.class,
 							() -> new LongVoteCastReturnCodesShare(invalidElectionEventId, verificationCardSetId, verificationCardId, nodeId,
-									longVoteCastReturnCodeShare, exponentiationProof)),
+									longVoteCastReturnCodeShare)),
 					() -> assertThrows(FailedValidationException.class,
 							() -> new LongVoteCastReturnCodesShare(electionEventId, invalidVerificationCardSetId, verificationCardId, nodeId,
-									longVoteCastReturnCodeShare, exponentiationProof)),
+									longVoteCastReturnCodeShare)),
 					() -> assertThrows(FailedValidationException.class,
 							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, invalidVerificationCardId, nodeId,
-									longVoteCastReturnCodeShare, exponentiationProof))
+									longVoteCastReturnCodeShare))
 			);
 		}
 
@@ -100,18 +91,18 @@ class LongVoteCastReturnCodesShareTest {
 			assertAll(
 					() -> assertThrows(IllegalArgumentException.class,
 							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 0,
-									longVoteCastReturnCodeShare, exponentiationProof)),
+									longVoteCastReturnCodeShare)),
 					() -> assertDoesNotThrow(() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 1,
-							longVoteCastReturnCodeShare, exponentiationProof)),
+							longVoteCastReturnCodeShare)),
 					() -> assertDoesNotThrow(() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 2,
-							longVoteCastReturnCodeShare, exponentiationProof)),
+							longVoteCastReturnCodeShare)),
 					() -> assertDoesNotThrow(() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 3,
-							longVoteCastReturnCodeShare, exponentiationProof)),
+							longVoteCastReturnCodeShare)),
 					() -> assertDoesNotThrow(() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 4,
-							longVoteCastReturnCodeShare, exponentiationProof)),
+							longVoteCastReturnCodeShare)),
 					() -> assertThrows(IllegalArgumentException.class,
 							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 5,
-									longVoteCastReturnCodeShare, exponentiationProof))
+									longVoteCastReturnCodeShare))
 			);
 		}
 
@@ -123,18 +114,9 @@ class LongVoteCastReturnCodesShareTest {
 
 			final GqElement longVoteCastReturnCodeShareDifferentGroup = gqDifferentGroupGenerator.genMember();
 
-			final ZqElement randomZqElementDifferentGqGroup = new ZqGroupGenerator(ZqGroup.sameOrderAs(differentGqGroup)).genRandomZqElementMember();
-			final ExponentiationProof exponentiationProofDifferentGroup = new ExponentiationProof(randomZqElementDifferentGqGroup,
-					randomZqElementDifferentGqGroup);
-
-			assertAll(
-					() -> assertThrows(IllegalArgumentException.class,
-							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 0,
-									longVoteCastReturnCodeShareDifferentGroup, exponentiationProof)),
-					() -> assertThrows(IllegalArgumentException.class,
-							() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 2,
-									longVoteCastReturnCodeShare, exponentiationProofDifferentGroup))
-			);
+			assertThrows(IllegalArgumentException.class,
+					() -> new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, 0,
+							longVoteCastReturnCodeShareDifferentGroup));
 		}
 	}
 

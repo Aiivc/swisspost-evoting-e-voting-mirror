@@ -1,77 +1,95 @@
 {
-  "compileOnSave": false,
-  "compilerOptions": {
-    "rootDir": ".",
-    "sourceMap": true,
-    "declaration": false,
-    "moduleResolution": "node",
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "importHelpers": true,
-    "target": "es2015",
-    "module": "esnext",
-    "lib": [
-      "es2017",
-      "dom"
-    ],
-    "skipLibCheck": true,
-    "skipDefaultLibCheck": true,
-    "baseUrl": ".",
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "paths": {
-      "@swiss-post/backend": [
-        "libs/backend/src/index.ts"
-      ],
-      "@swiss-post/candidate": [
-        "libs/candidate/src/index.ts"
-      ],
-      "@swiss-post/choose": [
-        "libs/choose/src/index.ts"
-      ],
-      "@swiss-post/confirm": [
-        "libs/confirm/src/index.ts"
-      ],
-      "@swiss-post/legal-terms": [
-        "libs/legal-terms/src/index.ts"
-      ],
-      "@swiss-post/list": [
-        "libs/list/src/index.ts"
-      ],
-      "@swiss-post/questions": [
-        "libs/questions/src/index.ts"
-      ],
-      "@swiss-post/review-send": [
-        "libs/review-send/src/index.ts"
-      ],
-      "@swiss-post/shared/configuration": [
-        "libs/shared/configuration/src/index.ts"
-      ],
-      "@swiss-post/shared/icons": [
-        "libs/shared/icons/src/index.ts"
-      ],
-      "@swiss-post/shared/state": [
-        "libs/shared/state/src/index.ts"
-      ],
-      "@swiss-post/shared/testing": [
-        "libs/shared/testing/src/index.ts"
-      ],
-      "@swiss-post/shared/ui": [
-        "libs/shared/ui/src/index.ts"
-      ],
-      "@swiss-post/start-voting": [
-        "libs/start-voting/src/index.ts"
-      ],
-      "@swiss-post/types": [
-        "libs/shared/types/src/index.ts"
-      ],
-      "@swiss-post/verify": [
-        "libs/verify/src/index.ts"
-      ]
-    }
-  },
-  "exclude": [
-    "node_modules",
-    "tmp"
-  ]
+	"compileOnSave": false,
+	"compilerOptions": {
+		"rootDir": ".",
+		"sourceMap": true,
+		"declaration": false,
+		"moduleResolution": "node",
+		"emitDecoratorMetadata": true,
+		"experimentalDecorators": true,
+		"importHelpers": true,
+		"target": "es2022",
+		"module": "esnext",
+		"lib": [
+			"es2020",
+			"dom"
+		],
+		"skipLibCheck": true,
+		"skipDefaultLibCheck": true,
+		"baseUrl": ".",
+		"resolveJsonModule": true,
+		"paths": {
+			"@vp/data-access": [
+				"libs/data-access/src/index.ts"
+			],
+			"@vp/feature-candidate": [
+				"libs/feature-candidate/src/index.ts"
+			],
+			"@vp/feature-faq": [
+				"libs/feature-faq/src/index.ts"
+			],
+			"@vp/feature-list": [
+				"libs/feature-list/src/index.ts"
+			],
+			"@vp/feature-question": [
+				"libs/feature-question/src/index.ts"
+			],
+			"@vp/step-choose": [
+				"libs/step-choose/src/index.ts"
+			],
+			"@vp/step-confirm": [
+				"libs/step-confirm/src/index.ts"
+			],
+			"@vp/step-legal-terms": [
+				"libs/step-legal-terms/src/index.ts"
+			],
+			"@vp/step-review": [
+				"libs/step-review/src/index.ts"
+			],
+			"@vp/step-start-voting": [
+				"libs/step-start-voting/src/index.ts"
+			],
+			"@vp/step-verify": [
+				"libs/step-verify/src/index.ts"
+			],
+			"@vp/ui-components": [
+				"libs/ui-components/src/index.ts"
+			],
+			"@vp/ui-confirmation": [
+				"libs/ui-confirmation/src/index.ts"
+			],
+			"@vp/ui-directives": [
+				"libs/ui-directives/src/index.ts"
+			],
+			"@vp/ui-guards": [
+				"libs/ui-guards/src/index.ts"
+			],
+			"@vp/ui-pipes": [
+				"libs/ui-pipes/src/index.ts"
+			],
+			"@vp/ui-services": [
+				"libs/ui-services/src/index.ts"
+			],
+			"@vp/ui-state": [
+				"libs/ui-state/src/index.ts"
+			],
+			"@vp/util-testing": [
+				"libs/util-testing/src/index.ts"
+			],
+			"@vp/util-types": [
+				"libs/util-types/src/index.ts"
+			]
+		}
+	},
+	"exclude": [
+		"node_modules",
+		"tmp"
+	],
+	"angularCompilerOptions": {
+		"extendedDiagnostics": {
+			"checks": {
+				"optionalChainNotNullable": "suppress"
+			}
+		}
+	}
 }

@@ -1,0 +1,33 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+<b>Download the public key for the components</b>
+<ul>
+  <li *ngFor="let component of this.phase.component">{{component.label}}</li>
+</ul>
+
+<button class="btn btn-dark  mt-2" (click)="downloadPublicKeys()">Download</button>
+
+<hr/>
+
+<b>Import the public keys of the other components</b>
+
+<form [formGroup]="importationForm" *ngIf="!importationInProgress">
+  <input [maxlength]="36" class="form-control form-control-monospace me-sm-3"
+         formControlName="publicKeyLocation" id="publicKeyLocation" type="file" multiple
+         (change)="selectFiles($event)">
+
+  <button type="submit" class="btn btn-dark mt-3" (click)="importPublicKeys()" [disabled]="selectedFiles?.length !== wantedNumberOfKey">Import
+  </button>
+</form>
+<div *ngIf="importationInProgress" class="pt-4">
+  <p>Importation in progress please wait...</p>
+  <div class="spinner-border" role="status"></div>
+</div>
+<div *ngIf="error" class="alert alert-danger mt-2" role="alert">
+  <em class="bi bi-exclamation-circle-fill error-icon">
+    <div class="mt-2 ms-2 error-msg">
+      Error occurred during importation. PLease check logs.
+    </div>
+  </em>
+</div>

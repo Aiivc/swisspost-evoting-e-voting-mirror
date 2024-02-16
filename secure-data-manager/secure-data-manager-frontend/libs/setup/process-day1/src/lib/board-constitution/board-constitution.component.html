@@ -1,0 +1,32 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+
+<h1 class="h2 fw-medium mb-3">
+    {{ 'boardConstitution.title' | translate }}
+</h1>
+<p class="mb-4">
+    {{ 'boardConstitution.instruction' | translate }}
+</p>
+
+<sdm-password-creation
+    (allPasswordsSet)="passwords = $event"
+    [boardMembers]="boardMembers"
+></sdm-password-creation>
+
+<div class="page-actions">
+    <p *ngIf="!passwords" class="page-actions__message text-primary">
+        <i aria-hidden="true" class="bi bi-pen"></i>
+        {{ 'boardConstitution.pageActions.setAllPasswords' | translate }}
+    </p>
+
+    <p *ngIf="passwords" class="page-actions__message text-success">
+        <i aria-hidden="true" class="bi bi-check-circle"></i>
+        {{ 'boardConstitution.pageActions.allPasswordsSet' | translate }}
+    </p>
+
+    <button (click)="constitute()" [disabled]="!passwords" class="btn btn-primary" type="button">
+        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+        {{ 'boardConstitution.pageActions.constitute' | translate }}
+    </button>
+</div>

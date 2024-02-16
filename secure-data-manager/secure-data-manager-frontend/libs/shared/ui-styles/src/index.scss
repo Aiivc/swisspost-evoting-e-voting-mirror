@@ -1,0 +1,18 @@
+/*!
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+@import './lib/base';
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/helpers';
+
+@import './lib/components';
+@import './lib/utilities';
+@import './lib/styles';
+
+@import 'bootstrap-icons/font/bootstrap-icons';
+

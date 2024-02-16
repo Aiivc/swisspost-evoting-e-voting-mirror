@@ -36,32 +36,11 @@ To improve code quality, we focus on the following tools:
 | [SonarQube](https://www.sonarqube.org/) | Code quality and code security                                                                     |
 | [JFrog X-Ray](https://jfrog.com/xray/)  | Common vulnerabilities and exposures (CVE) analysis, Open-source software (OSS) license compliance | |
 
-### SonarQube Analysis
-
-We parametrize SonarQube with the built-in Sonar way quality profile. The SonarQube analysis of the e-voting code reveals 0 bugs and 0 vulnerabilities.
-Moreover, we manually reviewed the security hotspots and identified no security issues. While we significantly reduced the number from the source code
-of 2019, we still have 51 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
-robustness. An example would be a method that contains too many if/else statements, therefore has a high cognitive complexity, hence is difficult to
-maintain. We plan to fix code smells continuously in future versions of the e-voting solution.
-
-![SonarQube](SonarQube.jpg)
-
-### JFrog X-Ray Analysis
-
-The X-Ray analysis indicates that the published source code contains no directly dependent Java component with known vulnerabilities except
-for the vulnerability [CVE-2016-1000027](https://nvd.nist.gov/vuln/detail/CVE-2016-1000027) in the Spring framework. 
-This particular vulnerability is [somewhat contested](https://github.com/spring-projects/spring-framework/issues/24434)
-and our internal analysis concluded that it cannot be exploited in the Swiss Post Voting System.
-Moreover, the Secure Data Manager Frontend uses AngularJS, which contains a known vulnerability (see [GitLab issue #7](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/7)). 
-Based on our analysis, the vulnerability cannot be exploited in the Swiss Post Voting System. 
-We will migrate the Secure Data Manager frontend from AngularJS to Angular (see known issues), making the issue obsolete.
-
 ## Known Issues
 
 We currently have the following known issues:
 
 * The Voter Portal does not support a stricter Content-Security-Policy (CSP) header after the Angular migration.
-* The Secure Data Manager frontend is built using AngularJS. We will migrate this component from AngularJS to Angular. After moving to Angular, we can update our current Node.js version.
 
 ## Changelog
 

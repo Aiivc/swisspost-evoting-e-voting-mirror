@@ -1,0 +1,15 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class GeneratePrintFileService {
+  private url = 'sdm-setup/generate-print-file';
+
+  constructor(private http: HttpClient) {}
+
+  generatePrintFile() {
+    return this.http.post(this.url, null);
+  }
+}

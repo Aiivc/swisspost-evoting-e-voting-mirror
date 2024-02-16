@@ -1,0 +1,65 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+
+<h1 class="h2 fw-medium mb-3">
+    {{ 'dataExchange.import.title.' + exchangeIndex | translate }}
+</h1>
+<p class="mb-4">
+    {{ 'dataExchange.import.instruction' | translate }}
+    {{ 'dataExchange.import.from.' + exchangeIndex | translate }}
+</p>
+
+<sdm-page-actions>
+    <i aria-hidden="true" class="bi bi-upload" onReady></i>
+    <p onReady>
+        {{ 'dataExchange.import.pageActions.instruction' | translate }}
+    </p>
+    <button
+        (click)="import()"
+        [disabled]="isImportDisabled"
+        class="btn btn-primary"
+        onReady
+        type="button"
+    >
+        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+        {{ 'dataExchange.import.pageActions.import' | translate }}
+    </button>
+
+    <div class="spinner" onProgress>
+        <span aria-hidden="true" class="spinner-border"></span>
+        <span class="visually-hidden" role="status">{{
+            'common.loading' | translate
+            }}</span>
+    </div>
+    <p onProgress>
+        {{ 'dataExchange.import.pageActions.inProgress' | translate }}
+    </p>
+
+    <i aria-hidden="true" class="bi bi-check-circle text-success" onComplete></i>
+    <p onComplete>
+        {{ 'dataExchange.import.pageActions.complete' | translate }}
+    </p>
+    <button
+        (click)="import()"
+        [disabled]="isImportDisabled"
+        class="btn btn-link"
+        onComplete
+        type="button"
+    >
+        {{ 'dataExchange.import.pageActions.import' | translate }}
+    </button>
+    <button class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
+        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+        {{ 'common.next' | translate }}
+    </button>
+</sdm-page-actions>
+
+<sdm-progress [displayMetrics]="false"/>
+
+<sdm-dropzone
+    [(ngModel)]="sdmZipToUpload"
+    [acceptedExtensions]="['.sdm']"
+    [maxCount]="1"
+    data-test="dropzone"
+></sdm-dropzone>

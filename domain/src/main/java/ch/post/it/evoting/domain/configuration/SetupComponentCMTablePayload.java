@@ -1,10 +1,12 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -19,21 +21,19 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.google.common.collect.ImmutableSortedMap;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 @JsonDeserialize(builder = SetupComponentCMTablePayload.Builder.class)
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "chunkId", "returnCodesMappingTable", "signature" })
 public final class SetupComponentCMTablePayload implements SignedPayload {
 
-	private static final int BASE64_ENCODED_HASH_OUTPUT_LENGTH = 44;
-	private static final int ENCODED_CHOICE_RETURN_CODE_SIZE = 44;
-	private static final int ENCODED_CAST_RETURN_CODE_SIZE = 48;
-
+	private static final int ENCODED_CHOICE_RETURN_CODE_SIZE = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+	private static final int ENCODED_CAST_RETURN_CODE_SIZE = BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final int chunkId;
@@ -74,7 +74,7 @@ public final class SetupComponentCMTablePayload implements SignedPayload {
 	}
 
 	public SortedMap<String, String> getReturnCodesMappingTable() {
-		return ImmutableSortedMap.copyOf(returnCodesMappingTable);
+		return returnCodesMappingTable;
 	}
 
 	public CryptoPrimitivesSignature getSignature() {

@@ -1,0 +1,10 @@
+/*!
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+.question--number {
+  min-width: 2.25em;
+
+  &::after {
+    content: '.';
+  }
+}

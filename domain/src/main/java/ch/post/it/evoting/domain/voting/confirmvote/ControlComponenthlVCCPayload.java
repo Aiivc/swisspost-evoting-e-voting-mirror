@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -15,14 +15,15 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
-@JsonPropertyOrder({ "encryptionGroup", "nodeId", "hashLongVoteCastCodeShare", "confirmationKey", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "nodeId", "hashLongVoteCastCodeShare", "confirmationKey", "unsuccessfulConfirmationAttemptCount",
+		"signature" })
 @JsonDeserialize(using = ControlComponenthlVCCSharePayloadDeserializer.class)
 public class ControlComponenthlVCCPayload implements SignedPayload {
 
@@ -34,6 +35,8 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 
 	private final ConfirmationKey confirmationKey;
 
+	private final int unsuccessfulConfirmationAttemptCount;
+
 	private CryptoPrimitivesSignature signature;
 
 	public ControlComponenthlVCCPayload(
@@ -41,14 +44,17 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 			final int nodeId,
 			final String hashLongVoteCastCodeShare,
 			final ConfirmationKey confirmationKey,
+			final int unsuccessfulConfirmationAttemptCount,
 			final CryptoPrimitivesSignature signature) {
-		this(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
+		this(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey, unsuccessfulConfirmationAttemptCount);
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponenthlVCCPayload(final GqGroup encryptionGroup, final int nodeId, final String hashLongVoteCastCodeShare,
-			final ConfirmationKey confirmationKey) {
+			final ConfirmationKey confirmationKey, final int unsuccessfulConfirmationAttemptCount) {
+		checkArgument(unsuccessfulConfirmationAttemptCount >= 0);
 		this.encryptionGroup = checkNotNull(encryptionGroup);
+		this.unsuccessfulConfirmationAttemptCount = unsuccessfulConfirmationAttemptCount;
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.hashLongVoteCastCodeShare = validateBase64Encoded(hashLongVoteCastCodeShare);
@@ -74,6 +80,10 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 		return confirmationKey;
 	}
 
+	public int getUnsuccessfulConfirmationAttemptCount() {
+		return unsuccessfulConfirmationAttemptCount;
+	}
+
 	@Override
 	public CryptoPrimitivesSignature getSignature() {
 		return signature;
@@ -90,7 +100,8 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 				encryptionGroup,
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(hashLongVoteCastCodeShare),
-				confirmationKey);
+				confirmationKey,
+				HashableBigInteger.from(unsuccessfulConfirmationAttemptCount));
 	}
 
 	@Override
@@ -106,11 +117,12 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 				encryptionGroup.equals(that.encryptionGroup) &&
 				hashLongVoteCastCodeShare.equals(that.hashLongVoteCastCodeShare) &&
 				confirmationKey.equals(that.confirmationKey) &&
+				unsuccessfulConfirmationAttemptCount == that.unsuccessfulConfirmationAttemptCount &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey, signature);
+		return Objects.hash(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
 	}
 }

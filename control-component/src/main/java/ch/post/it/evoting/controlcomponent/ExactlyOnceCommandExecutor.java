@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.commandmessaging.Command;
-import ch.post.it.evoting.commandmessaging.CommandId;
-import ch.post.it.evoting.commandmessaging.CommandService;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandEntity;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
 
 /**
  * Class for processing requests exactly once.
@@ -53,13 +54,14 @@ public class ExactlyOnceCommandExecutor {
 	 * @throws IllegalStateException if the request could not be processed correctly.
 	 */
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public byte[] process(final ExactlyOnceCommand exactlyOnceCommand) {
+	public <T> byte[] process(final ExactlyOnceCommand<T> exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
 		final LocalDateTime requestDateTime = LocalDateTime.now();
 		final String correlationId = exactlyOnceCommand.getCorrelationId();
 		final String contextId = exactlyOnceCommand.getContextId();
 		final String context = exactlyOnceCommand.getContext();
-		final Callable<byte[]> task = exactlyOnceCommand.getTask();
+		final Callable<T> task = exactlyOnceCommand.getTask();
+		final Function<T, byte[]> serializer = exactlyOnceCommand.getSerializer();
 		final byte[] requestContent = exactlyOnceCommand.getRequestContent();
 
 		final CommandId commandId = CommandId.builder()
@@ -68,17 +70,17 @@ public class ExactlyOnceCommandExecutor {
 				.correlationId(correlationId)
 				.nodeId(nodeId)
 				.build();
-		final List<Command> identicalCommand = commandService.findSemanticallyIdenticalCommand(commandId);
-		checkState(identicalCommand.size() <= 1, "There was a problem with exactly once processing, multiple semantically identical commands exist.");
+		final List<CommandEntity> identicalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandId);
+		checkState(identicalCommandEntity.size() <= 1, "There was a problem with exactly once processing, multiple semantically identical commands exist.");
 
-		byte[] result;
-		if (identicalCommand.size() == 1) {
-			final byte[] requestPayload = identicalCommand.get(0).getRequestPayload();
+		final byte[] result;
+		if (identicalCommandEntity.size() == 1) {
+			final byte[] requestPayload = identicalCommandEntity.get(0).getRequestPayload();
 			// Check if the identical command request payload is the same as the new request payload.
 			if (Arrays.equals(requestContent, requestPayload)) {
 				LOGGER.warn("Request already processed, returning previously calculated payload. [correlationId: {}, contextId: {}, context: {}]",
 						correlationId, contextId, context);
-				return identicalCommand.get(0).getResponsePayload();
+				return identicalCommandEntity.get(0).getResponsePayload();
 			} else {
 				final String errorMessage = String.format(
 						"Similar request previously treated but for different request payload. [correlationId: %s, contextId: %s, context: %s, nodeId: %s]",
@@ -87,8 +89,8 @@ public class ExactlyOnceCommandExecutor {
 			}
 		} else {
 			try {
-				result = task.call();
-			} catch (Exception e) {
+				result = serializer.apply(task.call());
+			} catch (final Exception e) {
 				throw new IllegalStateException("Failed to execute exactly once command", e);
 			}
 

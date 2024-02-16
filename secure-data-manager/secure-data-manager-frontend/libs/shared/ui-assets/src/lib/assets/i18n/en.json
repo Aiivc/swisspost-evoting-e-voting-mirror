@@ -1,0 +1,396 @@
+{
+	"common": {
+		"yes": "Yes",
+		"no": "No",
+		"outOf": "{{count}} out of {{total}}",
+		"loading": "Loading",
+		"next": "Next",
+		"cancel": "Cancel",
+		"confirm": "Confirm"
+	},
+	"error": {
+		"generic": "Something went wrong. Contact with Support."
+	},
+	"header": {
+		"languageSelector": {
+			"button": "Language selection. Current language is {{name}}.",
+			"menu": "Change language"
+		}
+	},
+	"stepper": {
+		"UPLOAD_PRE_CONFIGURATION": "Upload",
+		"PRE_CONFIGURE": "Preconfigure",
+		"ADMIN_BOARD_CONSTITUTION": "Admin Board",
+		"PRE_COMPUTE": "Precompute",
+		"EXPORT_TO_ONLINE_1": "Export [1]",
+		"IMPORT_FROM_SETUP_1": "Import [1]",
+		"REQUEST_CC_KEYS": "Request CC Keys",
+		"COMPUTE": "Compute",
+		"DOWNLOAD": "Download",
+		"EXPORT_TO_SETUP_2": "Export [2]",
+		"IMPORT_FROM_ONLINE_2": "Import [2]",
+		"GENERATE": "Generate",
+		"GENERATE_PRINT_FILE": "Print File",
+		"EXPORT_TO_ONLINE_3": "Export [3]",
+		"IMPORT_FROM_SETUP_3": "Import [3]",
+		"UPLOAD_CONFIGURATION_1": "Upload Configuration 1",
+		"CONSTITUTE_ELECTORAL_BOARD": "Electoral Board",
+		"SETUP_DATA_COLLECTION": "Verifier (Setup)",
+		"EXPORT_TO_ONLINE_4": "Export [4]",
+		"IMPORT_FROM_SETUP_4": "Import [4]",
+		"UPLOAD_CONFIGURATION_2": "Upload Configuration 2",
+		"MIX_DOWNLOAD": "Mix & Download",
+		"EXPORT_TO_TALLY_5": "Export [5]",
+		"IMPORT_FROM_ONLINE_5": "Import [5]",
+		"DECRYPT": "Decrypt",
+		"GENERATE_TALLY_FILES": "Tally",
+		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
+	},
+	"progress": {
+		"title": "Progress",
+		"startedAt": "Started:",
+		"notStarted": "Not Started",
+		"runTime": "Run time:",
+		"finishedAt": "Finished:",
+		"metric": {
+			"info": "Metrics processor",
+			"cpuUsed": "CPU used:",
+			"memoryUsed": "Memory used:"
+		}
+	},
+	"passwords": {
+		"boardMembers": {
+			"password": "Password:",
+			"activeMember": "Current board member is:",
+			"membersWithoutPassword": "Next board members",
+			"membersWithPassword": "Previous board members",
+			"allPasswordsSet": "All passwords are set, please continue."
+		},
+		"creation": {
+			"choosePassword": "Choose password",
+			"confirmPassword": "Confirm password",
+			"setPassword": "Set Password",
+			"passwordPolicy": {
+				"instruction": "The password must at least satisfy this policy:",
+				"length": "A length between {{minLength}} and {{maxLength}} characters.",
+				"digit": "It must contain at least 1 digit.",
+				"specialChar": "It must contain at least 1 special character.",
+				"lowerCaseChar": "It must contain at least 1 lowercase character.",
+				"uppercaseChar": "It must contain at least 1 uppercase character.",
+				"confirmed": "It must match the \"Confirm\" password input."
+			}
+		},
+		"validation": {
+			"password": "Enter password",
+			"validate": "Validate",
+			"error": {
+				"required": "Please enter a password.",
+				"invalid": "The password you entered is invalid."
+			}
+		}
+	},
+	"components": {
+		"dropzone": {
+			"label": "Click or drag file to this area to import",
+			"description": "Support for a single or bulk import. Maximum file size 2MB.",
+			"ariaLabel": "Select one or more files to import. Maximum file size is 2 mega bytes.",
+			"deleteButton": "Delete file {{name}}",
+			"maxExceeded": "You can select {{max}} files as a maximum.",
+			"incorrectTypes": "You can only select files with extension(s): {{extensions}}."
+		},
+		"policy": {
+			"met": "Met:"
+		}
+	},
+	"electionSelection": {
+		"title": "Select Election",
+		"instruction": "Please select your election below. If your election does not appear, you are also able to add an election.",
+		"existingElection": "Existing Elections:",
+		"addElection": "Add Election",
+		"select": "Select"
+	},
+	"uploadPreConfiguration": {
+		"title": "Upload Preconfiguration File",
+		"instruction": "Please upload the preconfiguration file of the election event.",
+		"preview": {
+			"title": "Preconfiguration file preview",
+			"alias": "Alias",
+			"date": "Contest date",
+			"description": "Description"
+		},
+		"pageActions": {
+			"instruction": "Please upload the preconfiguration file.",
+			"inProgress": "Preconfiguration file upload in progress...",
+			"complete": "Preconfiguration file has been uploaded successfully!",
+			"upload": "Upload"
+		}
+	},
+	"preConfigure": {
+		"title": "Preconfiguration of Election Event",
+		"instruction": "Please provide a seed value and verify the information below in order to proceed to the preconfiguration of the election.",
+		"encryptionGroupSeed": {
+			"title": "Encryption parameter seed",
+			"label": "Seed value",
+			"policy": {
+				"instruction": "The seed value should match the following format: CT_YYYYMMDD_XY01.",
+				"prefix": "CT: cantonal abbreviation, for example SG, TG...",
+				"date": "Polling date in 'YYYYMMDD' format.",
+				"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), followed by ascending sequence number.",
+				"delimiter": "An underscore \"_\" delimiter between each part.",
+				"ruleMet": "Met:",
+				"ruleUnmet": "Unmet:"
+			}
+		},
+		"eventSummary": {
+			"title": "Event summary",
+			"alias": "Alias",
+			"date": "Date",
+			"fromDate": "From",
+			"toDate": "To",
+			"totalVoters": "Total number of voters",
+			"administrationBoard": "Administration Board"
+		},
+		"pageActions": {
+			"preConfigure": "Preconfigure",
+			"previous": "Previous",
+			"instruction": "Please enter a seed and verify the event summary.",
+			"inProgress": "Preconfiguration in progress...",
+			"complete": "Preconfiguration has been processed successfully!"
+		}
+	},
+	"boardConstitution": {
+		"title": "Constitution of the Administration Board",
+		"instruction": "Please set your admin password.",
+		"pageActions": {
+			"setAllPasswords": "Please set all passwords.",
+			"allPasswordsSet": "You are able to constitute the administration board.",
+			"constitute": "Constitute"
+		}
+	},
+	"preCompute": {
+		"title": "Precomputation of Voting Cards",
+		"instruction": "Please start the precomputation of the voting card sets.",
+		"pageActions": {
+			"preCompute": "Precompute",
+			"instruction": "Please start precompute.",
+			"inProgress": "Precomputation in progress...",
+			"processCompleted": "Precomputation has been processed successfully!"
+		}
+	},
+	"dataExchange": {
+		"exportInfo": {
+			"title": "Export info",
+			"targetFolder": "Target folder",
+			"filename": "Export filename"
+		},
+		"export": {
+			"title": {
+				"1": "Export Election Event [1]",
+				"2": "Export Election Event [2]",
+				"3": "Export Election Event [3]",
+				"4": "Export Election Event [4]",
+				"5": "Export Election Event [5]"
+			},
+			"instruction": "Please verify the export folder.",
+			"pageActions": {
+				"export": "Export",
+				"complete": "Export has been successfully created.",
+				"goTo": {
+					"1": "Go to Online-PC",
+					"2": "Go to Setup-PC",
+					"3": "Go to Online-PC",
+					"4": "Go to Online-PC",
+					"5": "Go to Tally-PC"
+				},
+				"instruction": "Please verify the export folder.",
+				"inProgress": "Export in progress..."
+			}
+		},
+		"import": {
+			"title": {
+				"1": "Import Election Event [1]",
+				"2": "Import Election Event [2]",
+				"3": "Import Election Event [3]",
+				"4": "Import Election Event [4]",
+				"5": "Import Election Event [5]"
+			},
+			"instruction": "Please select the export file",
+			"from": {
+				"1": "from Setup.",
+				"2": "from Online.",
+				"3": "from Setup.",
+				"4": "from Setup.",
+				"5": "from Online."
+			},
+			"pageActions": {
+				"import": "Import",
+				"complete": "Import has been successfully processed!",
+				"instruction": "Please select the export file from Online.",
+				"inProgress": "Import in progress..."
+			}
+		}
+	},
+	"generate": {
+		"title": "Generation of Voting Cards",
+		"instruction": "Please wait for the generation to complete.",
+		"description": "Please wait until generate finished.",
+		"ballotBoxes": {
+			"title": "Ballot boxes and number of voting cards",
+			"ballotBoxesTitle": "Ballot boxes",
+			"votingCardsTitle": "Voting cards"
+		},
+		"pageActions": {
+			"generate": "Generate",
+			"instruction": "Please start generate.",
+			"processCompleted": "All the voting cards have been generated."
+		}
+	},
+	"requestCcKeys": {
+		"title": "Request Encryption Keys of the Control Components",
+		"instruction": "Please wait for the request CC keys to complete.",
+		"pageActions": {
+			"request": "Request",
+			"instruction": "Please start request CC keys.",
+			"processCompleted": "The request cc keys have been complete.."
+		}
+	},
+	"upload": {
+		"title": {
+			"1": "Upload Configuration 1",
+			"2": "Upload Configuration 2"
+		},
+		"instruction": "Please wait for the upload configuration to complete.",
+		"pageActions": {
+			"upload": "Upload",
+			"instruction": "Please start upload.",
+			"processCompleted": "The configuration have been uploaded.."
+		}
+	},
+	"constituteElectoralBoard": {
+		"title": "Constitution of the Electoral Board",
+		"instruction": "Please set your electoral board password.",
+		"pageActions": {
+			"setAllPasswords": "Please set all passwords.",
+			"allPasswordsSet": "You are able to constitute the electoral board.",
+			"constitute": "Constitute",
+			"complete": "The Electoral Board has been successfully constituted."
+		}
+	},
+	"compute": {
+		"title": "Computation Voting Cards",
+		"instruction": "Please start the computation of the voting card sets.",
+		"pageActions": {
+			"compute": "Compute",
+			"instruction": "Please start compute.",
+			"inProgress": "Computation in progress...",
+			"processCompleted": "Computation has been processed successfully!"
+		}
+	},
+	"dataCollection": {
+		"title": {
+			"setup": "Collecting Setup Data for the Verifier",
+			"tally": "Collecting Tally Data for the Verifier"
+		},
+		"instruction": "Please verify the output folder.",
+		"pageActions": {
+			"collect": "Collect",
+			"complete": "Dataset(s) has been successfully created.",
+			"instruction": "Please verify the output folder.",
+			"inProgress": "Data collection in progress..."
+		},
+		"datasetInfo": {
+			"title": "Dataset info",
+			"targetFolder": "Target folder",
+			"filename": "Filename(s)"
+		}
+	},
+	"download": {
+		"title": "Download Voting Cards",
+		"instruction": "Please start the download of the voting cards.",
+		"pageActions": {
+			"download": "Download",
+			"instruction": "Please start download.",
+			"complete": "Voting cards have been successfully downloaded."
+		}
+	},
+	"generatePrintFile": {
+		"title": "Generation of the Print File",
+		"instruction": "Please start the generation of the print file.",
+		"pageActions": {
+			"generate": "Generate",
+			"instruction": "Please start generate print file.",
+			"complete": "Print file has been successfully generated."
+		}
+	},
+	"mixAndDownload": {
+		"title": "Mixing and Downloading Ballot Box(es)",
+		"instruction": "You are able to mix and download, export test and regular ballot boxes.",
+		"uploadedBoxesSection": {
+			"mixAndDownloadReady": "Please select ballot boxes to mix and download",
+			"mixAndDownload": "Mix and Download Ballot Boxes"
+		},
+		"exportSection": {
+			"fullExportNotReady": "For full export please mix and download remaining regular ballot boxes",
+			"fullExportReady": "All regular ballot boxes are mixed and downloaded, please export",
+			"exportTemporary": "Temporary Export",
+			"export": "Export"
+		},
+		"confirmation": {
+			"title": "Confirm mixing and downloading Ballot Boxes",
+			"body": "Confirm mixing and downloading of Ballot Box(es)"
+		}
+	},
+	"authoriseDecrypt": {
+		"title": "Authorize Decrypt of the Electoral Board",
+		"instruction": "Please enter your electoral board password.",
+		"pageActions": {
+			"setAllPasswords": "Please enter all passwords.",
+			"allPasswordsSet": "You are now able to decrypt.",
+			"decrypt": "Decrypt"
+		}
+	},
+	"decrypt": {
+		"title": "Decryption Ballot Boxes",
+		"instruction": "You are able to decrypt, export test and regular ballot boxes.",
+		"mixedAndDownloadedBoxesSection": {
+			"decryptionReady": "Please select ballot boxes to decrypt",
+			"decryption": "Decrypt Ballot Boxes"
+		},
+		"tallySection": {
+			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes",
+			"fullTallyReady": "All ballot boxes are decrypted, please tally the election event.",
+			"tallyTemporary": "Temporary Tally",
+			"tally": "Tally"
+		},
+		"confirmation": {
+			"title": "Confirm decrypting Ballot Boxes",
+			"body": "Confirm decrypting of Ballot Box(es)"
+		}
+	},
+	"ballotBoxList": {
+		"category": "Category",
+		"name": "Ballot Box",
+		"from": "From",
+		"to": "To",
+		"grace": "Grace",
+		"id": "Ballot Box ID",
+		"status": "Status",
+		"selectAll": "Select all available ballot boxes."
+	},
+	"ballotBoxListItem": {
+		"select": "Select ballot boxes: {{name}}.",
+		"category": {
+			"TEST": "Test",
+			"REGULAR": "Regular"
+		},
+		"gracePeriod": "{{gracePeriod}}min",
+		"status": {
+			"uploaded": "Uploaded",
+			"mixing": "Mixing...",
+			"downloading": "Downloading...",
+			"mixedAndDownloaded": "Mixed and Downloaded",
+			"decrypting": "Decrypting...",
+			"decrypted": "Decrypted"
+		}
+	}
+}

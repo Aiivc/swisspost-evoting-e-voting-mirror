@@ -1,0 +1,38 @@
+/*!
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+
+@use 'sass:map';
+@use '../base';
+
+sdm-page-actions,
+.page-actions {
+  height: 5rem;
+  display: flex;
+  align-items: center;
+  padding: base.$spacer;
+  gap: base.$spacer;
+  margin-block-end: map.get(base.$spacers, 5);
+  border-radius: base.$card-border-radius;
+
+  > .btn:first-of-type {
+    margin-left: auto;
+  }
+}
+
+.page-actions-message {
+  display: flex;
+  align-items: center;
+  gap: base.$spacer;
+
+  > .bi:first-of-type {
+    font-size: map.get(base.$font-sizes, 2);
+  }
+}
+
+@each $status, $color in (ready: base.$info, in-progress: base.$gray-800, complete: base.$success, error: base.$danger) {
+  .page-actions-#{$status} {
+    background-color: shift-color($color, -90%);
+    color: $color;
+  }
+}

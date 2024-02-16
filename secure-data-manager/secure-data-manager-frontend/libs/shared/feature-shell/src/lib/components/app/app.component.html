@@ -1,0 +1,20 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+
+<div class="vh-100 d-flex flex-column">
+	<sdm-header></sdm-header>
+
+	<div class="flex-fill d-flex overflow-y-hidden">
+		<aside class="bg-light py-3 flex-shrink-0">
+			<sdm-stepper [activatedRouteSnapshot]="activatedRouteSnapshot"></sdm-stepper>
+		</aside>
+		<main class="flex-fill p-5 pb-0 overflow-y-auto">
+			<div class="row h-100">
+				<div class="col-10 offset-1">
+					<router-outlet #routerOutlet (activate)="registerRoute()" id="main-router-outlet"></router-outlet>
+				</div>
+			</div>
+		</main>
+	</div>
+</div>

@@ -1,0 +1,18 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+import {Injectable} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class PreComputeService {
+	private url = '/sdm-setup/pre-compute';
+
+  constructor(private httpClient: HttpClient) {}
+
+  preComputeVotingCardSets(): void {
+    this.httpClient.post(this.url, {}).subscribe();
+  }
+}

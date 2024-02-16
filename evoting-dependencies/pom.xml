@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
@@ -6,117 +9,89 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.3.4.0</version>
+		<version>1.4.0.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>1.3.4.0</version>
+	<version>1.4.0.0</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
 
 	<properties>
-		<!-- Internal properties -->
-		<!-- versions -->
-		<config-cryptographic-parameters-tool.version>${project.version}</config-cryptographic-parameters-tool.version>
+		<!-- INTERNAL properties -->
+		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
+		<crypto-primitives.version>1.4.0.11</crypto-primitives.version>
+		<crypto-primitives-ts.version>1.4.0.7</crypto-primitives-ts.version>
+		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<command-messaging.version>${project.version}</command-messaging.version>
+		<e-voting-libraries.version>1.4.0.64</e-voting-libraries.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-client-js.version>${project.version}</voting-client-js.version>
 		<voting-server.version>${project.version}</voting-server.version>
 		<xml-signature.version>${project.version}</xml-signature.version>
 
-		<!-- Other properties -->
-		<archunit.version>1.2.1</archunit.version>
-		<awaitility.version>4.2.0</awaitility.version>
+		<!-- PROD properties -->
 		<bouncycastle.version>1.77</bouncycastle.version>
-		<build.version>${project.version}</build.version>
-		<byte-buddy.version>1.14.5</byte-buddy.version>
-		<crypto-primitives.version>1.3.4.0</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.3.4.0</crypto-primitives-domain.version>
-		<crypto-primitives-ts.version>1.3.4.0</crypto-primitives-ts.version>
-		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.6.0</commons-cli.version>
-		<commons-codec.version>1.16.0</commons-codec.version>
 		<commons-io.version>2.15.1</commons-io.version>
 		<commons-lang3.version>3.14.0</commons-lang3.version>
-		<commons-pool2.version>2.11.1</commons-pool2.version>
-		<download-maven-plugin.version>1.8.0</download-maven-plugin.version>
-		<e-voting-libraries.version>1.3.5.0</e-voting-libraries.version>
-		<exec-maven-plugin.version>3.1.1</exec-maven-plugin.version>
-		<flyway-core.version>9.22.3</flyway-core.version>
 		<guava.version>33.0.0-jre</guava.version>
-		<h2.version>2.2.224</h2.version>
-		<hamcrest.version>2.2</hamcrest.version>
-		<httpclient.version>4.5.14</httpclient.version>
 		<jackson.version>2.16.1</jackson.version>
+		<jakarta.annotation.version>2.1.1</jakarta.annotation.version>
+		<jakarta.jms-api.version>3.1.0</jakarta.jms-api.version>
+		<jakarta.json.version>2.0.1</jakarta.json.version>
+		<jakarta.persistence-api.version>3.1.0</jakarta.persistence-api.version>
+		<jakarta.servlet.api.version>6.0.0</jakarta.servlet.api.version>
 		<jakarta.validation-api.version>3.0.2</jakarta.validation-api.version>
-		<javassist.version>3.30.2-GA</javassist.version>
-		<javax.annotation.version>1.3.2</javax.annotation.version>
-		<javax.json.version>1.1.4</javax.json.version>
-		<javax.servlet.api.version>4.0.1</javax.servlet.api.version>
-		<javax.validation-api.version>2.0.1.Final</javax.validation-api.version>
-		<javax.ws.rs.version>2.1.1</javax.ws.rs.version>
-		<jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
-		<jaxb-impl.version>2.3.9</jaxb-impl.version>
+		<jakarta.xml.bind-api.version>4.0.1</jakarta.xml.bind-api.version>
 		<jaxb-runtime.version>4.0.4</jaxb-runtime.version>
-		<jcommander.version>1.82</jcommander.version>
-		<jersey.version>2.41</jersey.version>
+		<ojdbc11.version>23.3.0.23.09</ojdbc11.version>
+		<slf4j.version>2.0.12</slf4j.version>
+		<spring-boot.version>3.2.2</spring-boot.version>
+		<spring-integration.version>6.2.1</spring-integration.version>
+		<spring.version>6.1.3</spring.version>
+		<spring-retry.version>2.0.5</spring-retry.version>
+
+		<!-- DEV properties -->
+		<archunit.version>1.2.1</archunit.version>
+		<assertj.version>3.25.3</assertj.version>
+		<awaitility.version>4.2.0</awaitility.version>
+		<commons-codec.version>1.16.1</commons-codec.version>
+		<flyway-core.version>10.7.2</flyway-core.version>
 		<jsonpath.version>2.9.0</jsonpath.version>
-		<jsoup.version>1.16.1</jsoup.version>
-		<junit-jupiter.version>5.10.1</junit-jupiter.version>
-		<junit-platform-suite.version>1.10.1</junit-platform-suite.version>
-		<assertj.version>3.25.2</assertj.version>
-		<log4j.version>2.22.1</log4j.version>
+		<junit-jupiter.version>5.10.2</junit-jupiter.version>
+		<mockito.version>5.10.0</mockito.version>
+		<postgresql.version>42.7.1</postgresql.version>
+		<testcontainers.version>1.19.5</testcontainers.version>
+		<system-stubs.version>2.1.6</system-stubs.version>
+
+		<!-- PLUGIN properties -->
+		<download-maven-plugin.version>1.8.0</download-maven-plugin.version>
+		<exec-maven-plugin.version>3.1.1</exec-maven-plugin.version>
 		<maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
 		<maven-assembly-plugin.version>3.6.0</maven-assembly-plugin.version>
 		<maven-clean-plugin.version>3.3.2</maven-clean-plugin.version>
 		<maven-compiler-plugin.version>3.12.1</maven-compiler-plugin.version>
 		<maven-dependency-plugin.version>3.6.1</maven-dependency-plugin.version>
+		<maven-install-plugin.version>3.1.1</maven-install-plugin.version>
 		<maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
 		<maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
 		<maven-scm-plugin.version>2.0.1</maven-scm-plugin.version>
-		<maven-site-plugin.version>4.0.0-M8</maven-site-plugin.version>
+		<maven-site-plugin.version>4.0.0-M13</maven-site-plugin.version>
 		<maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
-		<maven-war-plugin.version>3.4.0</maven-war-plugin.version>
-		<mockito.version>4.11.0</mockito.version>
-		<okhttp.version>4.12.0</okhttp.version>
-		<okio.version>3.7.0</okio.version>
 		<reproducible-build-maven-plugin.version>0.15.2</reproducible-build-maven-plugin.version>
-		<retrofit.version>2.9.0</retrofit.version>
-		<slf4j.version>1.7.36</slf4j.version>
-		<sonar-maven-plugin.version>3.10.0.2594</sonar-maven-plugin.version>
-		<spring-boot.version>2.7.18</spring-boot.version>
-		<spring-integration.version>6.2.1</spring-integration.version>
-		<spring.version>5.3.31</spring.version>
-		<spring-retry.version>2.0.5</spring-retry.version>
-		<system-stubs-jupiter.version>2.1.6</system-stubs-jupiter.version>
-		<swagger-annotations.version>1.6.12</swagger-annotations.version>
-		<testcontainers.version>1.19.4</testcontainers.version>
+		<sonar-maven-plugin.version>3.10.1.2184</sonar-maven-plugin.version>
 		<versions-maven-plugin.version>2.16.2</versions-maven-plugin.version>
 	</properties>
 
 	<dependencyManagement>
 		<dependencies>
-			<!-- Internal dependencies -->
-			<dependency>
-				<groupId>ch.post.it.evoting.domain</groupId>
-				<artifactId>domain</artifactId>
-				<version>${domain.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.commandmessaging</groupId>
-				<artifactId>command-messaging</artifactId>
-				<version>${command-messaging.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.domain</groupId>
-				<artifactId>domain</artifactId>
-				<version>${domain.version}</version>
-				<type>test-jar</type>
-			</dependency>
+			<!-- PROD DEPENDENCIES -->
+
+			<!-- ch.post.it.evoting -->
 			<dependency>
 				<groupId>ch.post.it.evoting</groupId>
 				<artifactId>voting-client-js</artifactId>
@@ -135,8 +110,44 @@
 				<version>${control-component.version}</version>
 			</dependency>
 			<dependency>
+				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
+				<artifactId>crypto-primitives</artifactId>
+				<version>${crypto-primitives.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.cryptoprimitives.ts</groupId>
+				<artifactId>crypto-primitives-ts</artifactId>
+				<version>${crypto-primitives-ts.version}</version>
+				<type>zip</type>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.domain</groupId>
+				<artifactId>domain</artifactId>
+				<version>${domain.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>e-voting-libraries-direct-trust</artifactId>
+				<version>${e-voting-libraries.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>e-voting-libraries-domain</artifactId>
+				<version>${e-voting-libraries.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>e-voting-libraries-protocol-algorithms</artifactId>
+				<version>${e-voting-libraries.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>e-voting-libraries-xml</artifactId>
+				<version>${e-voting-libraries.version}</version>
+			</dependency>
+			<dependency>
 				<groupId>ch.post.it.evoting.securedatamanager</groupId>
-				<artifactId>backend</artifactId>
+				<artifactId>secure-data-manager-backend</artifactId>
 				<version>${secure-data-manager.version}</version>
 			</dependency>
 			<dependency>
@@ -145,77 +156,33 @@
 				<version>${voting-server.version}</version>
 			</dependency>
 
-			<!-- Other dependencies -->
-			<!-- crypto-primitives -->
+			<!-- direct trust tool-->
 			<dependency>
-				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
-				<artifactId>crypto-primitives</artifactId>
-				<version>${crypto-primitives.version}</version>
+				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+				<artifactId>direct-trust-tool-cli</artifactId>
+				<version>${direct-trust-tool.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
-				<artifactId>crypto-primitives</artifactId>
-				<version>${crypto-primitives.version}</version>
-				<classifier>tests</classifier>
-				<type>test-jar</type>
-				<scope>test</scope>
-			</dependency>
-
-			<!-- crypto-primitives-domain -->
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
-				<artifactId>crypto-primitives-domain</artifactId>
-				<version>${crypto-primitives-domain.version}</version>
+				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+				<artifactId>direct-trust-tool-backend</artifactId>
+				<version>${direct-trust-tool.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
-				<artifactId>crypto-primitives-domain</artifactId>
-				<version>${crypto-primitives-domain.version}</version>
-				<classifier>tests</classifier>
-				<type>test-jar</type>
-				<scope>test</scope>
+				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+				<artifactId>direct-trust-tool-frontend</artifactId>
+				<version>${direct-trust-tool.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+				<artifactId>direct-trust-tool-package</artifactId>
+				<version>${direct-trust-tool.version}</version>
 			</dependency>
 
-			<!-- crypto-primitives-ts -->
+			<!-- tools -->
 			<dependency>
-				<groupId>ch.post.it.evoting.cryptoprimitives.ts</groupId>
-				<artifactId>crypto-primitives-ts</artifactId>
-				<version>${crypto-primitives-ts.version}</version>
-				<type>zip</type>
-			</dependency>
-
-			<!-- e-voting-libraries -->
-			<dependency>
-				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>direct-trust</artifactId>
-				<version>${e-voting-libraries.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>domain</artifactId>
-				<version>${e-voting-libraries.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>protocol-algorithms</artifactId>
-				<version>${e-voting-libraries.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>xml</artifactId>
-				<version>${e-voting-libraries.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>direct-trust</artifactId>
-				<version>${e-voting-libraries.version}</version>
-				<type>test-jar</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>domain</artifactId>
-				<version>${e-voting-libraries.version}</version>
-				<type>test-jar</type>
+				<groupId>ch.post.it.evoting.tools</groupId>
+				<artifactId>xml-signature</artifactId>
+				<version>${xml-signature.version}</version>
 			</dependency>
 
 			<!-- commons -->
@@ -235,13 +202,6 @@
 				<version>${commons-io.version}</version>
 			</dependency>
 
-			<!-- com.google -->
-			<dependency>
-				<groupId>com.google.guava</groupId>
-				<artifactId>guava</artifactId>
-				<version>${guava.version}</version>
-			</dependency>
-
 			<!-- com.fasterxml.jackson -->
 			<dependency>
 				<groupId>com.fasterxml.jackson</groupId>
@@ -251,92 +211,36 @@
 				<scope>import</scope>
 			</dependency>
 
+			<!-- jakarta -->
 			<dependency>
-				<groupId>javax.validation</groupId>
-				<artifactId>validation-api</artifactId>
-				<version>${javax.validation-api.version}</version>
+				<groupId>jakarta.annotation</groupId>
+				<artifactId>jakarta.annotation-api</artifactId>
+				<version>${jakarta.annotation.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>javax.annotation</groupId>
-				<artifactId>javax.annotation-api</artifactId>
-				<version>${javax.annotation.version}</version>
+				<groupId>jakarta.jms</groupId>
+				<artifactId>jakarta.jms-api</artifactId>
+				<version>${jakarta.jms-api.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>javax.servlet</groupId>
-				<artifactId>javax.servlet-api</artifactId>
-				<version>${javax.servlet.api.version}</version>
+				<groupId>jakarta.persistence</groupId>
+				<artifactId>jakarta.persistence-api</artifactId>
+				<version>${jakarta.persistence-api.version}</version>
 			</dependency>
-
+			<dependency>
+				<groupId>jakarta.servlet</groupId>
+				<artifactId>jakarta.servlet-api</artifactId>
+				<version>${jakarta.servlet.api.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>jakarta.validation</groupId>
 				<artifactId>jakarta.validation-api</artifactId>
 				<version>${jakarta.validation-api.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>javax.ws.rs</groupId>
-				<artifactId>javax.ws.rs-api</artifactId>
-				<version>${javax.ws.rs.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.glassfish</groupId>
-				<artifactId>javax.json</artifactId>
-				<version>${javax.json.version}</version>
-			</dependency>
-
-			<!-- org.glassfish.jersey -->
-			<!-- used by javax.ws.rs-api as default client implementation -->
-			<dependency>
-				<groupId>org.glassfish.jersey</groupId>
-				<artifactId>jersey-bom</artifactId>
-				<version>${jersey.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-
-			<!-- jaxb -->
-			<dependency>
-				<groupId>javax.xml.bind</groupId>
-				<artifactId>jaxb-api</artifactId>
-				<version>${jaxb-api.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.sun.xml.bind</groupId>
-				<artifactId>jaxb-impl</artifactId>
-				<version>${jaxb-impl.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.glassfish.jaxb</groupId>
-				<artifactId>jaxb-runtime</artifactId>
-				<version>${jaxb-runtime.version}</version>
-			</dependency>
-
-			<!-- junit -->
-			<dependency>
-				<groupId>org.junit.jupiter</groupId>
-				<artifactId>junit-jupiter</artifactId>
-				<version>${junit-jupiter.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.junit.platform</groupId>
-				<artifactId>junit-platform-suite</artifactId>
-				<version>${junit-platform-suite.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.assertj</groupId>
-				<artifactId>assertj-core</artifactId>
-				<version>${assertj.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.mockito</groupId>
-				<artifactId>mockito-bom</artifactId>
-				<version>${mockito.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-			<dependency>
-				<groupId>uk.org.webcompere</groupId>
-				<artifactId>system-stubs-jupiter</artifactId>
-				<version>${system-stubs-jupiter.version}</version>
+				<groupId>jakarta.xml.bind</groupId>
+				<artifactId>jakarta.xml.bind-api</artifactId>
+				<version>${jakarta.xml.bind-api.version}</version>
 			</dependency>
 
 			<!-- org.apache -->
@@ -344,26 +248,6 @@
 				<groupId>org.apache.commons</groupId>
 				<artifactId>commons-lang3</artifactId>
 				<version>${commons-lang3.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.logging.log4j</groupId>
-				<artifactId>log4j-api</artifactId>
-				<version>${log4j.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.logging.log4j</groupId>
-				<artifactId>log4j-core</artifactId>
-				<version>${log4j.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.logging.log4j</groupId>
-				<artifactId>log4j-slf4j-impl</artifactId>
-				<version>${log4j.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.httpcomponents</groupId>
-				<artifactId>httpclient</artifactId>
-				<version>${httpclient.version}</version>
 			</dependency>
 
 			<!-- org.bouncycastle -->
@@ -378,26 +262,13 @@
 				<version>${bouncycastle.version}</version>
 			</dependency>
 
-			<!-- org.hamcrest -->
-			<dependency>
-				<groupId>org.hamcrest</groupId>
-				<artifactId>hamcrest</artifactId>
-				<version>${hamcrest.version}</version>
-			</dependency>
-
 			<!-- org.slf4j -->
-			<dependency>
-				<groupId>org.slf4j</groupId>
-				<artifactId>jcl-over-slf4j</artifactId>
-				<version>${slf4j.version}</version>
-			</dependency>
 			<dependency>
 				<groupId>org.slf4j</groupId>
 				<artifactId>slf4j-api</artifactId>
 				<version>${slf4j.version}</version>
 			</dependency>
 
-			<!-- Spring -->
 			<!-- org.springframework -->
 			<dependency>
 				<groupId>org.springframework</groupId>
@@ -406,32 +277,39 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
-
 			<dependency>
 				<groupId>org.springframework.retry</groupId>
 				<artifactId>spring-retry</artifactId>
 				<version>${spring-retry.version}</version>
 			</dependency>
 
-			<!-- Spring-boot -->
+			<!-- org.glassfish -->
 			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot</artifactId>
-				<version>${spring-boot.version}</version>
+				<groupId>org.glassfish</groupId>
+				<artifactId>jakarta.json</artifactId>
+				<version>${jakarta.json.version}</version>
 			</dependency>
+			<!-- used by jakarta.xml.bind as default runtime -->
 			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-web</artifactId>
-				<version>${spring-boot.version}</version>
+				<groupId>org.glassfish.jaxb</groupId>
+				<artifactId>jaxb-runtime</artifactId>
+				<version>${jaxb-runtime.version}</version>
 			</dependency>
-			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-autoconfigure</artifactId>
-				<version>${spring-boot.version}</version>
-			</dependency>
+
+			<!-- org.springframework.boot -->
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-actuator</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-artemis</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
@@ -445,25 +323,128 @@
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>org.springframework.integration</groupId>
-				<artifactId>spring-integration-jdbc</artifactId>
-				<version>${spring-integration.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-jdbc</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-amqp</artifactId>
+				<artifactId>spring-boot-starter-web</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-test</artifactId>
+				<artifactId>spring-boot-starter-webflux</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
+			<dependency>
+				<groupId>org.springframework.integration</groupId>
+				<artifactId>spring-integration-jdbc</artifactId>
+				<version>${spring-integration.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.google.guava</groupId>
+				<artifactId>guava</artifactId>
+				<version>${guava.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.oracle.database.jdbc</groupId>
+				<artifactId>ojdbc11</artifactId>
+				<version>${ojdbc11.version}</version>
+				<scope>runtime</scope>
+			</dependency>
+
+			<!--DEV DEPENDENCIES-->
+
+			<!--ch.post.it.evoting-->
+			<dependency>
+				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
+				<artifactId>crypto-primitives</artifactId>
+				<version>${crypto-primitives.version}</version>
+				<classifier>tests</classifier>
+				<type>test-jar</type>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.domain</groupId>
+				<artifactId>domain</artifactId>
+				<version>${domain.version}</version>
+				<type>test-jar</type>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>e-voting-libraries-direct-trust</artifactId>
+				<version>${e-voting-libraries.version}</version>
+				<type>test-jar</type>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>e-voting-libraries-domain</artifactId>
+				<version>${e-voting-libraries.version}</version>
+				<type>test-jar</type>
+			</dependency>
+
+			<dependency>
+				<groupId>com.jayway.jsonpath</groupId>
+				<artifactId>json-path</artifactId>
+				<version>${jsonpath.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit-junit5</artifactId>
+				<version>${archunit.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.assertj</groupId>
+				<artifactId>assertj-core</artifactId>
+				<version>${assertj.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.awaitility</groupId>
+				<artifactId>awaitility</artifactId>
+				<version>${awaitility.version}</version>
+			</dependency>
+
+			<!-- org.junit.jupiter -->
+			<dependency>
+				<groupId>org.junit</groupId>
+				<artifactId>junit-bom</artifactId>
+				<version>${junit-jupiter.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<!-- org.flywaydb -->
+			<dependency>
+				<groupId>org.flywaydb</groupId>
+				<artifactId>flyway-core</artifactId>
+				<version>${flyway-core.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.flywaydb</groupId>
+				<artifactId>flyway-database-postgresql</artifactId>
+				<version>${flyway-core.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.mockito</groupId>
+				<artifactId>mockito-bom</artifactId>
+				<version>${mockito.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>org.postgresql</groupId>
+				<artifactId>postgresql</artifactId>
+				<version>${postgresql.version}</version>
+			</dependency>
+
+			<!-- org.springframework.boot -->
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-test</artifactId>
@@ -471,90 +452,11 @@
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-test-autoconfigure</artifactId>
-				<version>${spring-boot.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-log4j2</artifactId>
-				<version>${spring-boot.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-actuator</artifactId>
+				<artifactId>spring-boot-testcontainers</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 
-			<!-- Other com.* -->
-			<dependency>
-				<groupId>com.h2database</groupId>
-				<artifactId>h2</artifactId>
-				<version>${h2.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.squareup.okhttp3</groupId>
-				<artifactId>okhttp</artifactId>
-				<version>${okhttp.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.squareup.okhttp3</groupId>
-				<artifactId>logging-interceptor</artifactId>
-				<version>${okhttp.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.squareup.okio</groupId>
-				<artifactId>okio</artifactId>
-				<version>${okio.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.squareup.okio</groupId>
-				<artifactId>okio-jvm</artifactId>
-				<version>${okio.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.squareup.retrofit2</groupId>
-				<artifactId>retrofit</artifactId>
-				<version>${retrofit.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.squareup.retrofit2</groupId>
-				<artifactId>adapter-rxjava</artifactId>
-				<version>${retrofit.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.squareup.retrofit2</groupId>
-				<artifactId>converter-gson</artifactId>
-				<version>${retrofit.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.squareup.retrofit2</groupId>
-				<artifactId>converter-jackson</artifactId>
-				<version>${retrofit.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.jayway.jsonpath</groupId>
-				<artifactId>json-path</artifactId>
-				<version>${jsonpath.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.tngtech.archunit</groupId>
-				<artifactId>archunit-junit5</artifactId>
-				<version>${archunit.version}</version>
-			</dependency>
-
-			<!-- Other org.* -->
-			<dependency>
-				<groupId>org.awaitility</groupId>
-				<artifactId>awaitility</artifactId>
-				<version>${awaitility.version}</version>
-			</dependency>
-			<!-- javassist version upgrade for security reasons (used by hibernate) -->
-			<dependency>
-				<groupId>org.javassist</groupId>
-				<artifactId>javassist</artifactId>
-				<version>${javassist.version}</version>
-			</dependency>
-
+			<!-- org.testcontainers -->
 			<dependency>
 				<groupId>org.testcontainers</groupId>
 				<artifactId>testcontainers</artifactId>
@@ -567,21 +469,19 @@
 			</dependency>
 			<dependency>
 				<groupId>org.testcontainers</groupId>
-				<artifactId>rabbitmq</artifactId>
+				<artifactId>postgresql</artifactId>
 				<version>${testcontainers.version}</version>
 			</dependency>
 
 			<dependency>
-				<groupId>org.flywaydb</groupId>
-				<artifactId>flyway-core</artifactId>
-				<version>${flyway-core.version}</version>
+				<groupId>uk.org.webcompere</groupId>
+				<artifactId>system-stubs-core</artifactId>
+				<version>${system-stubs.version}</version>
 			</dependency>
-
-			<!-- Others -->
 			<dependency>
-				<groupId>io.swagger</groupId>
-				<artifactId>swagger-annotations</artifactId>
-				<version>${swagger-annotations.version}</version>
+				<groupId>uk.org.webcompere</groupId>
+				<artifactId>system-stubs-jupiter</artifactId>
+				<version>${system-stubs.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -604,6 +504,7 @@
 					<artifactId>maven-compiler-plugin</artifactId>
 					<version>${maven-compiler-plugin.version}</version>
 					<configuration>
+						<parameters>true</parameters>
 						<compilerArgs>
 							<arg>-Xlint:all,-processing</arg>
 						</compilerArgs>
@@ -667,7 +568,7 @@
 							<goals>
 								<goal>report</goal>
 							</goals>
-							<phase>prepare-package</phase>
+							<phase>verify</phase>
 						</execution>
 					</executions>
 				</plugin>
@@ -693,18 +594,8 @@
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-war-plugin</artifactId>
-					<version>${maven-war-plugin.version}</version>
-					<configuration>
-						<archive>
-							<manifest>
-								<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-							</manifest>
-							<manifestEntries>
-								<Implementation-Version>${build.version}</Implementation-Version>
-							</manifestEntries>
-						</archive>
-					</configuration>
+					<artifactId>maven-install-plugin</artifactId>
+					<version>${maven-install-plugin.version}</version>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
@@ -733,16 +624,6 @@
 					<groupId>org.codehaus.mojo</groupId>
 					<artifactId>versions-maven-plugin</artifactId>
 					<version>${versions-maven-plugin.version}</version>
-					<configuration>
-						<ruleSet>
-							<ignoreVersions>
-								<ignoreVersion>
-									<type>regex</type>
-									<version>(?i).+(alpha|beta|b|red|m).*</version>
-								</ignoreVersion>
-							</ignoreVersions>
-						</ruleSet>
-					</configuration>
 				</plugin>
 				<plugin>
 					<groupId>org.codehaus.mojo</groupId>
@@ -757,7 +638,7 @@
 				<plugin>
 					<groupId>org.springframework.boot</groupId>
 					<artifactId>spring-boot-maven-plugin</artifactId>
-					<version>${spring-boot-maven-plugin.version}</version>
+					<version>${spring-boot.version}</version>
 					<configuration>
 						<layers>
 							<enabled>false</enabled>
@@ -804,11 +685,11 @@
 			<properties>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk-17.0.10+7-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk-21.0.1+12-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jre_x64_windows_hotspot_17.0.10_7.zip
+					https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.1%2B12/OpenJDK21U-jre_x64_windows_hotspot_21.0.1_12.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>c67cecead5f837a4511619500eca4ad1a2ad452ca377dff910ab3536bd8b1ce9</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>38bb68f9db9c85a63496570c53a1bcbac18c808677595d7e939d2f5b38e9a7aa</openjdk-jre.win64.sha256>
 
 				<!-- docker registry for failsafe testContainers -->
 				<docker.registry/>

@@ -1,0 +1,396 @@
+{
+	"common": {
+		"yes": "Oui",
+		"no": "Non",
+		"outOf": "{{count}} sur {{total}}",
+		"loading": "Chargement",
+		"next": "Suivant",
+		"cancel": "Annuler",
+		"confirm": "Confirmer"
+	},
+	"error": {
+		"generic": "Quelque chose s'est mal passé. Contactez le support."
+	},
+	"header": {
+		"languageSelector": {
+			"button": "Sélection de la langue. La langue actuelle est {{name}}.",
+			"menu": "Changer de langue"
+		}
+	},
+	"stepper": {
+		"UPLOAD_PRE_CONFIGURATION": "Transférer",
+		"PRE_CONFIGURE": "Préconfigurer",
+		"ADMIN_BOARD_CONSTITUTION": "Constitution du conseil d'administration",
+		"PRE_COMPUTE": "Précalcul",
+		"EXPORT_TO_ONLINE_1": "Exporter [1]",
+		"IMPORT_FROM_SETUP_1": "Importer [1]",
+		"REQUEST_CC_KEYS": "Demander des clés CC",
+		"COMPUTE": "Calculer",
+		"DOWNLOAD": "Télécharger",
+		"EXPORT_TO_SETUP_2": "Exporter [2]",
+		"IMPORT_FROM_ONLINE_2": "Importer [2]",
+		"GENERATE": "Générer",
+		"GENERATE_PRINT_FILE": "Fichier d'impression",
+		"EXPORT_TO_ONLINE_3": "Exporter [3]",
+		"IMPORT_FROM_SETUP_3": "Importer [3]",
+		"UPLOAD_CONFIGURATION_1": "Transférer la configuration 1",
+		"CONSTITUTE_ELECTORAL_BOARD": "Constituer un bureau de vote",
+		"SETUP_DATA_COLLECTION": "Vérifier (Configuration)",
+		"EXPORT_TO_ONLINE_4": "Exporter [4]",
+		"IMPORT_FROM_SETUP_4": "Importer [4]",
+		"UPLOAD_CONFIGURATION_2": "Transférer la configuration 2",
+		"MIX_DOWNLOAD": "Mélanger et télécharger",
+		"EXPORT_TO_TALLY_5": "Exporter [5]",
+		"IMPORT_FROM_ONLINE_5": "Importer [5]",
+		"DECRYPT": "Décrypter",
+		"GENERATE_TALLY_FILES": "Décompte",
+		"TALLY_DATA_COLLECTION": "Vérifier (Décompte)"
+	},
+	"progress": {
+		"title": "Progrès",
+		"startedAt": "Commencé :",
+		"notStarted": "Non démarré",
+		"runTime": "Durée d'exécution :",
+		"finishedAt": "Terminé :",
+		"metric": {
+			"info": "Processeur de métriques",
+			"cpuUsed": "CPU utilisé :",
+			"memoryUsed": "Mémoire utilisée :"
+		}
+	},
+	"passwords": {
+		"boardMembers": {
+			"password": "Mot de passe :",
+			"activeMember": "Le membre actuel du conseil est :",
+			"membersWithoutPassword": "Membres suivants du conseil",
+			"membersWithPassword": "Anciens membres du conseil",
+			"allPasswordsSet": "Tous les mots de passe sont définis, veuillez continuer."
+		},
+		"creation": {
+			"choosePassword": "Choisissez un mot de passe",
+			"confirmPassword": "Confirmez le mot de passe",
+			"setPassword": "Définir le mot de passe",
+			"passwordPolicy": {
+				"instruction": "Le mot de passe doit au moins satisfaire à cette politique :",
+				"length": "Une longueur entre {{minLength}} et {{maxLength}} caractères.",
+				"digit": "Il doit contenir au moins 1 chiffre.",
+				"specialChar": "Il doit contenir au moins 1 caractère spécial.",
+				"lowerCaseChar": "Il doit contenir au moins 1 caractère minuscule.",
+				"uppercaseChar": "Il doit contenir au moins 1 caractère majuscule.",
+				"confirmed": "Il doit correspondre à la saisie du mot de passe \"Confirmer\"."
+			}
+		},
+		"validation": {
+			"password": "Entrez le mot de passe",
+			"validate": "Valider",
+			"error": {
+				"required": "Veuillez entrer un mot de passe.",
+				"invalid": "Le mot de passe que vous avez saisi est invalide."
+			}
+		}
+	},
+	"components": {
+		"dropzone": {
+			"label": "Cliquez ou faites glisser un fichier dans cette zone pour l'importer",
+			"description": "Prise en charge de l'importation unique ou en vrac. Taille maximale du fichier 2 Mo.",
+			"ariaLabel": "Sélectionnez un ou plusieurs fichiers à importer. La taille maximale du fichier est de 2 méga-octets.",
+			"deleteButton": "Supprimer le fichier {{name}}",
+			"maxExceeded": "Vous pouvez sélectionner {{max}} fichiers au maximum.",
+			"incorrectTypes": "Vous ne pouvez sélectionner que des fichiers avec l'extension(s) : {{extensions}}."
+		},
+		"policy": {
+			"met": "Atteint :"
+		}
+	},
+	"electionSelection": {
+		"title": "Sélectionner une élection",
+		"instruction": "Veuillez sélectionner votre élection ci-dessous. Si votre élection n'apparaît pas, vous pouvez également ajouter une élection.",
+		"existingElection": "Élections existantes :",
+		"addElection": "Ajouter une élection",
+		"select": "Sélectionner"
+	},
+	"uploadPreConfiguration": {
+		"title": "Transférer le fichier de préconfiguration",
+		"instruction": "Veuillez télécharger le fichier de préconfiguration de l'événement électoral.",
+		"preview": {
+			"title": "Aperçu du fichier de préconfiguration",
+			"alias": "Alias",
+			"date": "Date du concours",
+			"description": "Description"
+		},
+		"pageActions": {
+			"instruction": "Veuillez télécharger le fichier de préconfiguration.",
+			"inProgress": "Téléchargement du fichier de préconfiguration en cours...",
+			"complete": "Le fichier de préconfiguration a été téléchargé avec succès !",
+			"upload": "Transférer"
+		}
+	},
+	"preConfigure": {
+		"title": "Préconfiguration de l'événement électoral",
+		"instruction": "Veuillez fournir une valeur de graine et vérifier les informations ci-dessous afin de procéder à la préconfiguration de l'élection.",
+		"encryptionGroupSeed": {
+			"title": "Graine du paramètre de chiffrement",
+			"label": "Valeur de la graine",
+			"policy": {
+				"instruction": "La valeur de la graine doit correspondre au format suivant : CT_YYYYMMDD_XY01.",
+				"prefix": "CT : abréviation cantonale, par exemple SG, TG...",
+				"date": "Date du scrutin au format 'YYYYMMDD'.",
+				"suffix": "XY01 : Test à Test (TT) / Test à Prod (TP) / Prod à Prod (PP), suivi du numéro de séquence croissant.",
+				"delimiter": "Un délimiteur de tiret bas \"_\" entre chaque partie.",
+				"ruleMet": "Atteint :",
+				"ruleUnmet": "Non atteint :"
+			}
+		},
+		"eventSummary": {
+			"title": "Résumé de l'événement",
+			"alias": "Alias",
+			"date": "Date",
+			"fromDate": "De",
+			"toDate": "À",
+			"totalVoters": "Nombre total d'électeurs",
+			"administrationBoard": "Conseil d'administration"
+		},
+		"pageActions": {
+			"preConfigure": "Préconfigurer",
+			"previous": "Précédent",
+			"instruction": "Veuillez saisir une graine et vérifier le résumé de l'événement.",
+			"inProgress": "Préconfiguration en cours...",
+			"complete": "La préconfiguration a été traitée avec succès !"
+		}
+	},
+	"boardConstitution": {
+		"title": "Constitution du conseil d'administration",
+		"instruction": "Veuillez définir votre mot de passe administrateur.",
+		"pageActions": {
+			"setAllPasswords": "Veuillez définir tous les mots de passe.",
+			"allPasswordsSet": "Vous pouvez constituer le conseil d'administration.",
+			"constitute": "Constituer"
+		}
+	},
+	"preCompute": {
+		"title": "Précalcul des cartes de vote",
+		"instruction": "Veuillez démarrer le précalcul des jeux de cartes de vote.",
+		"pageActions": {
+			"preCompute": "Précalcul",
+			"instruction": "Veuillez démarrer le précalcul.",
+			"inProgress": "Précalcul en cours...",
+			"processCompleted": "Le précalcul a été traité avec succès !"
+		}
+	},
+	"dataExchange": {
+		"exportInfo": {
+			"title": "Informations d'exportation",
+			"targetFolder": "Dossier cible",
+			"filename": "Nom du fichier exporté"
+		},
+		"export": {
+			"title": {
+				"1": "Événement électoral Exporter [1]",
+				"2": "Événement électoral Exporter [2]",
+				"3": "Événement électoral Exporter [3]",
+				"4": "Événement électoral Exporter [4]",
+				"5": "Événement électoral Exporter [5]"
+			},
+			"instruction": "Veuillez vérifier le dossier d'exportation.",
+			"pageActions": {
+				"export": "Exporter",
+				"complete": "L'exportation a été créée avec succès.",
+				"goTo": {
+					"1": "Aller à Online-PC",
+					"2": "Aller à Setup-PC",
+					"3": "Aller à Online-PC",
+					"4": "Aller à Online-PC",
+					"5": "Aller à Tally-PC"
+				},
+				"instruction": "Veuillez vérifier le dossier d'exportation.",
+				"inProgress": "Exportation en cours..."
+			}
+		},
+		"import": {
+			"title": {
+				"1": "Importer Événement électoral [1]",
+				"2": "Importer Événement électoral [2]",
+				"3": "Importer Événement électoral [3]",
+				"4": "Importer Événement électoral [4]",
+				"5": "Importer Événement électoral [5]"
+			},
+			"instruction": "Veuillez sélectionner le fichier exporté",
+			"from": {
+				"1": "depuis la configuration.",
+				"2": "depuis en ligne.",
+				"3": "depuis la configuration.",
+				"4": "depuis la configuration.",
+				"5": "depuis en ligne."
+			},
+			"pageActions": {
+				"import": "Importer",
+				"complete": "L'importation a été traitée avec succès !",
+				"instruction": "Veuillez sélectionner le fichier exporté depuis en ligne.",
+				"inProgress": "Importation en cours..."
+			}
+		}
+	},
+	"generate": {
+		"title": "Génération de cartes de vote",
+		"instruction": "Veuillez patienter pendant que la génération se termine.",
+		"description": "Veuillez patienter jusqu'à ce que la génération soit terminée.",
+		"ballotBoxes": {
+			"title": "Urnes et nombre de cartes de vote",
+			"ballotBoxesTitle": "Urnes",
+			"votingCardsTitle": "Cartes de vote"
+		},
+		"pageActions": {
+			"generate": "Générer",
+			"instruction": "Veuillez démarrer la génération.",
+			"processCompleted": "Toutes les cartes de vote ont été générées."
+		}
+	},
+	"requestCcKeys": {
+		"title": "Demander des clés de chiffrement des composants de contrôle",
+		"instruction": "Veuillez patienter pendant que la demande de clés CC se termine.",
+		"pageActions": {
+			"request": "Demande",
+			"instruction": "Veuillez démarrer la demande de clés CC.",
+			"processCompleted": "La demande de clés cc est terminée."
+		}
+	},
+	"upload": {
+		"title": {
+			"1": "Transférer la configuration 1",
+			"2": "Transférer la configuration 2"
+		},
+		"instruction": "Veuillez patienter pendant que la configuration est téléchargée.",
+		"pageActions": {
+			"upload": "Transférer",
+			"instruction": "Veuillez démarrer le téléchargement.",
+			"processCompleted": "La configuration a été téléchargée."
+		}
+	},
+	"constituteElectoralBoard": {
+		"title": "Constitution du bureau de vote",
+		"instruction": "Veuillez définir votre mot de passe de bureau de vote.",
+		"pageActions": {
+			"setAllPasswords": "Veuillez définir tous les mots de passe.",
+			"allPasswordsSet": "Vous pouvez constituer le bureau de vote.",
+			"constitute": "Constituer",
+			"complete": "Le bureau de vote a été constitué avec succès."
+		}
+	},
+	"compute": {
+		"title": "Calcul des cartes de vote",
+		"instruction": "Veuillez démarrer le calcul des jeux de cartes de vote.",
+		"pageActions": {
+			"compute": "Calculer",
+			"instruction": "Veuillez démarrer le calcul.",
+			"inProgress": "Calcul en cours...",
+			"processCompleted": "Le calcul a été traité avec succès !"
+		}
+	},
+	"dataCollection": {
+		"title": {
+			"setup": "Collecte de données de configuration pour le vérificateur",
+			"tally": "Collecte de données de décompte pour le vérificateur"
+		},
+		"instruction": "Veuillez vérifier le dossier de sortie.",
+		"pageActions": {
+			"collect": "Collecter",
+			"complete": "Le(s) jeu(x) de données a/ont été créé(s) avec succès.",
+			"instruction": "Veuillez vérifier le dossier de sortie.",
+			"inProgress": "Collecte de données en cours..."
+		},
+		"datasetInfo": {
+			"title": "Informations sur le jeu de données",
+			"targetFolder": "Dossier cible",
+			"filename": "Nom(s) de fichier"
+		}
+	},
+	"download": {
+		"title": "Télécharger les cartes de vote",
+		"instruction": "Veuillez commencer le téléchargement des cartes de vote.",
+		"pageActions": {
+			"download": "Télécharger",
+			"instruction": "Veuillez commencer le téléchargement.",
+			"complete": "Les cartes de vote ont été téléchargées avec succès."
+		}
+	},
+	"generatePrintFile": {
+		"title": "Génération du fichier d'impression",
+		"instruction": "Veuillez commencer la génération du fichier d'impression.",
+		"pageActions": {
+			"generate": "Générer",
+			"instruction": "Veuillez commencer la génération du fichier d'impression.",
+			"complete": "Le fichier d'impression a été généré avec succès."
+		}
+	},
+	"mixAndDownload": {
+		"title": "Mélange et téléchargement des urnes",
+		"instruction": "Vous pouvez mélanger et télécharger, exporter des urnes de test et régulières.",
+		"uploadedBoxesSection": {
+			"mixAndDownloadReady": "Veuillez sélectionner les urnes à mélanger et à télécharger",
+			"mixAndDownload": "Mélanger et télécharger les urnes"
+		},
+		"exportSection": {
+			"fullExportNotReady": "Pour une exportation complète, veuillez mélanger et télécharger les urnes régulières restantes",
+			"fullExportReady": "Toutes les urnes régulières sont mélangées et téléchargées, veuillez exporter",
+			"exportTemporary": "Exportation temporaire",
+			"export": "Exporter"
+		},
+		"confirmation": {
+			"title": "Confirmer le mélange et le téléchargement des urnes",
+			"body": "Confirmer le mélange et le téléchargement des urnes"
+		}
+	},
+	"authoriseDecrypt": {
+		"title": "Autoriser le décryptage du bureau de vote",
+		"instruction": "Veuillez entrer votre mot de passe de bureau de vote.",
+		"pageActions": {
+			"setAllPasswords": "Veuillez entrer tous les mots de passe.",
+			"allPasswordsSet": "Vous pouvez maintenant décrypter.",
+			"decrypt": "Décrypter"
+		}
+	},
+	"decrypt": {
+		"title": "Décryptage des urnes",
+		"instruction": "Vous pouvez décrypter, exporter des urnes de test et régulières.",
+		"mixedAndDownloadedBoxesSection": {
+			"decryptionReady": "Veuillez sélectionner les urnes à décrypter",
+			"decryption": "Décrypter les urnes"
+		},
+		"tallySection": {
+			"fullTallyNotReady": "Pour comptabiliser l'événement électoral, veuillez décrypter les urnes restantes.",
+			"fullTallyReady": "Toutes les urnes sont décryptées. Veuillez comptabiliser l'événement électoral.",
+			"tallyTemporary": "Décompte Temporaire",
+			"tally": "Décompte"
+		},,
+		"confirmation": {
+			"title": "Confirmer le décryptage des urnes",
+			"body": "Confirmer le décryptage des urnes"
+		}
+	},
+	"ballotBoxList": {
+		"category": "Catégorie",
+		"name": "Urne",
+		"from": "De",
+		"to": "À",
+		"grace": "Délai de grâce",
+		"id": "Identifiant de l'urne",
+		"status": "Statut",
+		"selectAll": "Sélectionner toutes les urnes disponibles."
+	},
+	"ballotBoxListItem": {
+		"select": "Sélectionnez les urnes : {{name}}.",
+		"category": {
+			"TEST": "Test",
+			"REGULAR": "Régulier"
+		},
+		"gracePeriod": "{{gracePeriod}} min",
+		"status": {
+			"uploaded": "Transféré",
+			"mixing": "Mélange...",
+			"downloading": "Téléchargement...",
+			"mixedAndDownloaded": "Mélangé et téléchargé",
+			"decrypting": "Décryptage...",
+			"decrypted": "Décrypté"
+		}
+	}
+}

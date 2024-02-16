@@ -1,0 +1,67 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.votingserver.messaging;
+
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.Arrays;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+
+@Entity
+@IdClass(InProgressMessageId.class)
+public class InProgressMessage {
+
+	@Id
+	private String correlationId;
+
+	@Id
+	private int nodeId;
+
+	private byte[] responsePayload;
+
+	public InProgressMessage() {
+		//intentionally left blank
+	}
+
+	public InProgressMessage(final String correlationId, final int nodeId) {
+		checkNotNull(correlationId);
+		checkArgument(NODE_IDS.contains(nodeId));
+
+		this.correlationId = correlationId;
+		this.nodeId = nodeId;
+	}
+
+	public InProgressMessage(final String correlationId, final int nodeId, final byte[] responsePayload) {
+		checkNotNull(correlationId);
+		checkArgument(NODE_IDS.contains(nodeId));
+		checkNotNull(responsePayload);
+
+		this.correlationId = correlationId;
+		this.nodeId = nodeId;
+		this.responsePayload = Arrays.copyOf(responsePayload, responsePayload.length);
+	}
+
+	public byte[] getResponsePayload() {
+		return Arrays.copyOf(responsePayload, responsePayload.length);
+	}
+
+	public void setResponsePayload(final byte[] responsePayload) {
+		checkNotNull(responsePayload);
+		final byte[] responsePayloadCopy = Arrays.copyOf(responsePayload, responsePayload.length);
+		this.responsePayload = responsePayloadCopy;
+	}
+
+	public String getCorrelationId() {
+		return correlationId;
+	}
+
+	public int getNodeId() {
+		return nodeId;
+	}
+}

@@ -1,0 +1,35 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+<nav class="navbar navbar-expand bg-secondary border-bottom" data-bs-theme="dark">
+	<div class="container-fluid">
+		<span class="navbar-brand mb-0 h1 fw-light">{{ applicationName }}</span>
+
+		<ul class="navbar-nav ms-auto" role="menubar">
+			<li class="nav-item" display="dynamic" ngbDropdown role="none">
+				<a aria-haspopup="true" class="nav-link" data-test="currentLanguage" ngbDropdownToggle role="menuItem" tabindex="0">
+					<span aria-hidden="true">{{ currentLocale.id | uppercase }}</span>
+					<span class="visually-hidden">{{ 'header.languageSelector.button' | translate: currentLocale }}</span>
+				</a>
+				<div [attr.aria-label]="'header.languageSelector.menu' | translate" class="dropdown-menu" ngbDropdownMenu role="menu">
+					<ng-container *ngFor="let locale of appLocales">
+						<a
+								(click)="$event.preventDefault(); setLocale(locale)"
+								*ngIf="locale.id !== currentLocale.id"
+								[lang]="locale.id"
+								[title]="locale.name"
+								class="text-center"
+								data-test="language"
+								href="#"
+								ngbDropdownItem
+								role="menuitem"
+						>
+							<span aria-hidden="true">{{ locale.id | uppercase }}</span>
+							<span class="visually-hidden">{{ locale.name }}</span>
+						</a>
+					</ng-container>
+				</div>
+			</li>
+		</ul>
+	</div>
+</nav>

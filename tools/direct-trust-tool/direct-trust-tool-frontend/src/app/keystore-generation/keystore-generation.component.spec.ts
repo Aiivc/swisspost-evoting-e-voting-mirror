@@ -3,7 +3,7 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {KeystoreGenerationSetup} from './keystore-generation-setup.component';
+import {KeystoreGenerationSetup} from './keystore-generation.component';
 
 describe('ComponentSelectionComponent', () => {
   let component: KeystoreGenerationSetup;

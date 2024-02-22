@@ -6,14 +6,26 @@
 set -o errexit
 
 evoting_version="master"
+verifier_version="master"
+data_integration_service_version="master"
 fullexport="false"
 repository_base_url="https://gitlab.com/swisspost-evoting/"
 export_dir="/home/baseuser/data"
 
 while [[ $# -gt 0 ]]; do
   case $1 in
-    -v|--version)
+    -ev|--evoting-version)
       evoting_version="$2"
+      shift
+      shift
+      ;;
+    -vv|--verifier-version)
+      verifier_version="$2"
+      shift
+      shift
+      ;;
+    -dv|--data-integration-service-version)
+      data_integration_service_version="$2"
       shift
       shift
       ;;
@@ -31,8 +43,10 @@ while [[ $# -gt 0 ]]; do
       echo "Runs the e-voting build process and hashes computation. Exports the result in an archive in ${export_dir}."
       echo "Note that this script performs the build omitting the execution of tests (unit and integration) such that it can be done faster."
       echo
-      echo -e '-v, --version [VERSION] \t Provide a specific e-voting version to be cloned. Default is master branch as available on '${repository_base_url}e-voting/e-voting.
-      echo -e '-fe, --full-export \t\t Activate full export in the final archive. Default content is e-voting, evoting-e2e-dev and hashes_256.txt.'
+      echo -e '-ev, --evoting-version [VERSION] \t Provide a specific e-voting version to be cloned. Default is master branch as available on '${repository_base_url}e-voting/e-voting.
+      echo -e '-vv, --verifier-version [VERSION] \t Provide a specific verifier version to be cloned. Default is master branch as available on '${repository_base_url}verifier/verifier.
+      echo -e '-dv, --data-integration-service-version [VERSION] \t Provide a specific data-integration-service version to be cloned. Default is master branch as available on '${repository_base_url}e-voting/data-integration-service.
+      echo -e '-fe, --full-export \t\t Activate full export in the final archive. Default content is e-voting, evoting-e2e-dev, verifier and hashes_256.txt.'
       echo -e '-ms, --maven-settings [PATH] \t Provide a custom maven settings file for the build process. Default is empty.'
       echo
       echo "WARN: This script is meant to be used in a Docker container running the evoting-build Docker image."
@@ -51,6 +65,8 @@ rm -rf e-voting
 rm -rf evoting-e2e-dev
 rm -rf crypto-primitives*
 rm -rf e-voting-libraries
+rm -rf verifier
+rm -rf data-integration-service
 
 echo "Cloning e-voting $evoting_version branch..."
 
@@ -79,6 +95,21 @@ git clone -b crypto-primitives-ts-$crypto_primitives_ts_version ${repository_bas
 # Clone e-voting-libraries
 git clone -b e-voting-libraries-$e_voting_libraries_version ${repository_base_url}e-voting/e-voting-libraries.git
 
+# Clone verifier
+git clone -b verifier-$verifier_version ${repository_base_url}verifier/verifier.git
+
+# Clone data-integration-service
+git clone -b data-integration-service-$data_integration_service_version ${repository_base_url}e-voting/data-integration-service.git
+
+# Clean the package lock
+find . \
+  -type f -name 'package-lock.json' \
+  -not -path "**/node_modules/**" \
+  -not -path "**/target/**" \
+  -not -path "**/dist/**" \
+  -not -path "**/vendor/**" \
+  -exec sed -i '/"resolved": "http.*/d' {} \;
+
 # Build
 # Maven options to clean install while skipping tests execution and ensuring parallel build where possible.
 # The command avoids also the transfer progress logging and makes maven outputs quiet.
@@ -99,6 +130,14 @@ echo "E-voting-libraries successfully built!"
 echo "Building e-voting $evoting_version. Please wait..."
 mvn $maven_options -f e-voting
 echo "E-voting successfully built!"
+
+echo "Building verifier $verifier_version. Please wait..."
+mvn $maven_options -f verifier
+echo "Verifier successfully built!"
+
+echo "Building data-integration-service $data_integration_service_version. Please wait..."
+mvn $maven_options -f data-integration-service
+echo "Data-integration-service successfully built!"
 
 hash_filename="hashes_256.txt"
 echo "Creating $hash_filename file. Please wait..."
@@ -133,14 +172,14 @@ if [ -n "$evoting_e2e_dev_tagInfo" ]; then
   # Clone evoting-e2e-dev
   echo "A compatible version of the end-to-end is available."
   git clone -b infrastructure-$evoting_e2e_dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
-  export_default_folders="${export_default_folders} evoting-e2e-dev/"
+  export_default_folders="${export_default_folders} evoting-e2e-dev/ verifier/"
   mv evoting-e2e-dev/scripts/e2e.sh ${export_dir}
 else
   echo "WARN: A compatible version of end-to-end is not available. Skipping the clone of evoting-e2e-dev."
 fi
 
 if [ $fullexport == "true" ]; then
-  tar czfh build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ e-voting-libraries/
+  tar czfh build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ e-voting-libraries/ data-integration-service/
 else
   tar czfh build.tar.gz $export_default_folders
 fi

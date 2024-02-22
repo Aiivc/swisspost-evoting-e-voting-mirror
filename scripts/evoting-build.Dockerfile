@@ -1,55 +1,71 @@
-FROM centos:7
+FROM eclipse-temurin:21.0.1_12-jdk-jammy
 
 USER root
 
-RUN yum install glibc.i686 git bzip2 unzip -y
+ENV JAVA_HOME=/opt/java/openjdk
+ENV PATH "${JAVA_HOME}/bin:${PATH}"
+ENV LANG en_US.UTF-8
+ENV TIMEZONE='Europe/Zurich'
 
-ARG JAVA_URL=https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.1%2B12/OpenJDK21U-jdk_x64_linux_hotspot_21.0.1_12.tar.gz
-ARG MAVEN_URL=https://archive.apache.org/dist/maven/maven-3/3.9.4/binaries/apache-maven-3.9.4-bin.tar.gz
-ARG NODE_URL=https://nodejs.org/dist/v18.18.2/node-v18.18.2-linux-x64.tar.xz
-ARG CHROMIUM_URL=https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
-ARG YUM_DOCKER_URL=https://download.docker.com/linux/centos/docker-ce.repo
-ARG WINE_BINARIES_CENTOS7_URL=https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/package_files/35844850/download
-ARG USE_DOCKER_HOST
+ARG DEBIAN_FRONTEND=noninteractive
 
-#JAVA
-RUN mkdir -p /opt/customtools/java && curl -ksSL -o jdk.tar.gz $JAVA_URL && tar xvzf jdk.tar.gz -C /opt/customtools/java && rm jdk.tar.gz
-ENV JAVA_HOME="/opt/customtools/java/jdk-21.0.1+12/"
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked <<EOF
 
-#MAVEN
-RUN mkdir -p /opt/customtools/maven && curl -ksSL -o maven.tar.gz $MAVEN_URL && tar xvzf maven.tar.gz -C /opt/customtools/maven && rm maven.tar.gz
+    set -exu
+
+    # Update base OS
+    apt-get -qq update
+    apt-get -qq upgrade -y
+
+    # Add temporary build alias
+    alias install='apt-get -qq install -y --no-install-recommends'
+
+    # Set timezone as downstream consumers expect it
+    install tzdata \
+            locales-all
+    ln -fs /usr/share/zoneinfo/${TIMEZONE} /etc/localtime
+    dpkg-reconfigure -f noninteractive tzdata
+
+    # Set baseuser up
+    useradd baseuser
+
+    # Install git
+    install git
+
+    # Install vim
+    install vim
+
+    # Install wine
+    dpkg --add-architecture i386
+    mkdir -pm755 /etc/apt/keyrings
+    wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+    wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/jammy/winehq-jammy.sources
+    apt-get -qq update
+    install winehq-stable
+
+    # Install maven
+    mkdir -p /opt/customtools/maven
+    curl -ksSL -o maven.tar.gz https://archive.apache.org/dist/maven/maven-3/3.9.4/binaries/apache-maven-3.9.4-bin.tar.gz
+    tar xvzf maven.tar.gz -C /opt/customtools/maven
+    rm maven.tar.gz
+
+    # Install node
+    install xz-utils
+    mkdir -p /opt/customtools/node
+    curl -ksSL -o node.tar.xz https://nodejs.org/dist/v18.19.0/node-v18.19.0-linux-x64.tar.xz
+    tar xvJf node.tar.xz -C /opt/customtools/node
+    rm node.tar.xz
+
+EOF
+
 ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.9.4/"
-
-#NODE
-RUN mkdir -p /opt/customtools/node && curl -ksSL -o node.tar.xz $NODE_URL && tar -xf node.tar.xz -C /opt/customtools/node && rm node.tar.xz
-ENV NODE_HOME="/opt/customtools/node/node-v18.18.2-linux-x64/"
-
-#CHROMIUM
-RUN curl -ksSL -o google-chrome.rpm $CHROMIUM_URL && yum install google-chrome.rpm -y && rm google-chrome.rpm
-
-#WINE
-RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then cd /usr && curl -ksSL -o wine-binaries.tar.gz $WINE_BINARIES_CENTOS7_URL \
-&& tar xvzf ./wine-binaries.tar.gz && rm wine-binaries.tar.gz; fi
-
-ENV PATH="${JAVA_HOME}bin/:${MAVEN_HOME}bin/:${NODE_HOME}bin:${PATH}"
-
-#OPENSSL
-RUN yum install --setopt=sslverify=false openssl -y
-
-RUN useradd baseuser
-
-#DOCKER
-RUN if [[ "$USE_DOCKER_HOST" == true ]]; then yum install -y yum-utils && yum-config-manager --setopt=sslverify=false --add-repo $YUM_DOCKER_URL \
-&& yum install --setopt=sslverify=false -y docker-ce-cli && usermod -aG root baseuser; fi
+ENV NODE_HOME="/opt/customtools/node/node-v18.19.0-linux-x64/"
+ENV PATH="${MAVEN_HOME}bin/:${NODE_HOME}bin:${PATH}"
 
 USER baseuser
-
 WORKDIR /home/baseuser
-
 VOLUME [ "/home/baseuser/data" ]
-
-RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then wineboot; fi
-RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then wineserver -d; fi
 
 COPY --chmod=755 build.sh .
 COPY --chmod=755 environment-checker.sh .

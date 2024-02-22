@@ -15,13 +15,13 @@
       </div>
 
       <div class="col">
-        <div *ngIf="phase.currentPhase === null" class="pt-4">
+        <div *ngIf="session.currentPhase === null" class="pt-4">
           <p>Backend is starting, please wait...</p>
           <div class="spinner-border" role="status"></div>
         </div>
-        <app-keystore-generation-setup *ngIf="phase.currentPhase === Phase.GENERATE_KEYSTORE"></app-keystore-generation-setup>
-        <app-public-key-sharing *ngIf="phase.currentPhase === Phase.SHARING_PUBLIC_KEYS"></app-public-key-sharing>
-        <app-keystore-download *ngIf="phase.currentPhase === Phase.DOWNLOAD_KEYSTORE"></app-keystore-download>
+        <app-keystore-generation-setup *ngIf="session.currentPhase === Phase.GENERATE_KEYSTORE"></app-keystore-generation-setup>
+        <app-public-key-sharing *ngIf="session.currentPhase === Phase.SHARING_PUBLIC_KEYS"></app-public-key-sharing>
+        <app-keystore-download *ngIf="session.currentPhase === Phase.DOWNLOAD_KEYSTORE"></app-keystore-download>
       </div>
     </div>
   </div>

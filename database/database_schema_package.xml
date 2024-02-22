@@ -14,19 +14,13 @@
 		<!-- Control Components -->
 		<fileSet>
 			<directory>${project.basedir}/../control-component/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
+			<outputDirectory>./control-component</outputDirectory>
 		</fileSet>
 
-		<!-- Voting server - Orchestrator -->
+		<!-- Voting server -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/src/main/resources/db/migration/orchestrator</directory>
-			<outputDirectory>./voting_server</outputDirectory>
-		</fileSet>
-
-		<!-- Voting server - Processor -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/src/main/resources/db/migration/processor</directory>
-			<outputDirectory>./voting_server</outputDirectory>
+			<directory>${project.basedir}/../voting-server/src/main/resources/db/migration</directory>
+			<outputDirectory>./voting-server</outputDirectory>
 		</fileSet>
 
 	</fileSets>

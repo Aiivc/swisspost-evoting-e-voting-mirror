@@ -1,18 +1,19 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.web;
+package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,14 +21,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartRequest;
 
-import ch.post.it.evoting.directtrusttool.backend.process.PublicKeysService;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-
 @RestController
 @RequestMapping(BASE_PATH + "/public-keys")
 public class PublicKeysController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(PublicKeysController.class);
 	private final PublicKeysService publicKeysService;
 
 	public PublicKeysController(final PublicKeysService publicKeysService) {
@@ -38,6 +35,7 @@ public class PublicKeysController {
 	public String downloadPublicKeys(
 			@PathVariable
 			final String sessionId) {
+		validateUUID(sessionId);
 		return new String(Base64.getEncoder().encode(publicKeysService.downloadPublicKeys(sessionId)));
 	}
 
@@ -46,11 +44,13 @@ public class PublicKeysController {
 			@PathVariable
 			final String sessionId,
 			final MultipartRequest multipartRequest) {
+		validateUUID(sessionId);
+		checkNotNull(multipartRequest);
 
-		final Map<Alias, byte[]> componentKeys = multipartRequest.getFileMap().entrySet().stream()
-				.collect(Collectors.toUnmodifiableMap(kv -> Alias.valueOf(kv.getKey()), kv -> {
+		final Map<String, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()
+				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, kv -> {
 					try {
-						return kv.getValue().getBytes();
+						return new String(kv.getValue().getBytes(), StandardCharsets.UTF_8);
 					} catch (final IOException e) {
 						throw new UncheckedIOException(e);
 					}

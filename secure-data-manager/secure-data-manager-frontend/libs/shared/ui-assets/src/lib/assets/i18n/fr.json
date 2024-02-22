@@ -361,7 +361,7 @@
 			"fullTallyReady": "Toutes les urnes sont décryptées. Veuillez comptabiliser l'événement électoral.",
 			"tallyTemporary": "Décompte Temporaire",
 			"tally": "Décompte"
-		},,
+		},
 		"confirmation": {
 			"title": "Confirmer le décryptage des urnes",
 			"body": "Confirmer le décryptage des urnes"

@@ -22,6 +22,8 @@ import {PrimesMappingTableEntry} from "../../../../../src/domain/election/primes
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";
+import realValuesJson from './get-hash-context.json';
+import {ImmutableArray} from "crypto-primitives-ts/lib/cjs/immutable_array";
 
 describe("getHashContext", () => {
 
@@ -53,7 +55,7 @@ describe("getHashContext", () => {
 		expect(() => getHashContext(encryptionGroup, electionEventId, "nonUUID", primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).toThrow(FailedValidationError);
 	});
 
-	test("getHashContext with the primes mapping table group different from the encryption group should throw an IllegalArgumentError", () => {
+	test("with the primes mapping table group different from the encryption group should throw an IllegalArgumentError", () => {
 		const differentGroup: GqGroup = new GqGroup(ImmutableBigInteger.fromNumber(59), ImmutableBigInteger.fromNumber(29), ImmutableBigInteger.fromNumber(3));
 		const actualVotingOption: string = "actual-voting-option";
 		const encodedVotingOption: PrimeGqElement = PrimeGqElement.fromValue(7, differentGroup);
@@ -64,7 +66,7 @@ describe("getHashContext", () => {
 			.toThrow(new IllegalArgumentError("The pTable's group must be the same as the encryption group."));
 	});
 
-	test("getHashContext with the election public key's group different from the encryption group should throw an IllegalArgumentError", () => {
+	test("with the election public key's group different from the encryption group should throw an IllegalArgumentError", () => {
 		const differentGroup: GqGroup = new GqGroup(ImmutableBigInteger.fromNumber(59), ImmutableBigInteger.fromNumber(29), ImmutableBigInteger.fromNumber(3));
 		const differentGroupGenerator: GqGroupGenerator = new GqGroupGenerator(differentGroup);
 		const differentElectionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(differentGroupGenerator.genRandomGqElements(5));
@@ -73,7 +75,7 @@ describe("getHashContext", () => {
 			.toThrow(new IllegalArgumentError("The election public key's group must be the same as the encryption group."));
 	});
 
-	test("getHashContext with the choice return codes public key's group different from the encryption group should throw an IllegalArgumentError", () => {
+	test("with the choice return codes public key's group different from the encryption group should throw an IllegalArgumentError", () => {
 		const differentGroup: GqGroup = new GqGroup(ImmutableBigInteger.fromNumber(59), ImmutableBigInteger.fromNumber(29), ImmutableBigInteger.fromNumber(3));
 		const differentGroupGenerator: GqGroupGenerator = new GqGroupGenerator(differentGroup);
 		const differentChoiceReturnCodesPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(differentGroupGenerator.genRandomGqElements(5));
@@ -82,7 +84,7 @@ describe("getHashContext", () => {
 			.toThrow(new IllegalArgumentError("The choice return codes encryption public key's group must be the same as the encryption group."));
 	});
 
-	test("getHashContext with valid arguments should return a Base64 encoded string", () => {
+	test("with valid arguments should return a Base64 encoded string", () => {
 		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey)).not.toThrow();
 
 		let hashContext = getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
@@ -90,29 +92,94 @@ describe("getHashContext", () => {
 		expect(() => base64.base64Decode(hashContext)).not.toThrow();
 	});
 
-	test("getHashContext with specific values should give expected output", () => {
-		const encryptionGroup: GqGroup = new GqGroup(ImmutableBigInteger.fromNumber(47), ImmutableBigInteger.fromNumber(23), ImmutableBigInteger.fromNumber(2));
-		const electionEventId: string = "28B0482953C0C76E1E562F9428DFB7C4";
-		const verificationCardSetId = "2A178E59FF4373B220F49704639FADB9";
-		const pTableEntry: PrimesMappingTableEntry = new PrimesMappingTableEntry("HANHIWGMYNXIUIZ2AX6JNFOLPBDH5E3LJSPJF4EYQQETFWMCYA",
-			PrimeGqElement.fromValue(3, encryptionGroup),
-			"BLANK|semantic Information",
-			"correctness-information");
-		const primesMappingTable: PrimesMappingTable = new PrimesMappingTable(GroupVector.of(pTableEntry));
-		const electionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey([
-			GqElement.fromValue(ImmutableBigInteger.fromNumber(14), encryptionGroup),
-			GqElement.fromValue(ImmutableBigInteger.fromNumber(34), encryptionGroup),
-			GqElement.fromValue(ImmutableBigInteger.fromNumber(6), encryptionGroup)
-		]);
-		const choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey([
-			GqElement.fromValue(ImmutableBigInteger.fromNumber(7), encryptionGroup),
-			GqElement.fromValue(ImmutableBigInteger.fromNumber(7), encryptionGroup),
-			GqElement.fromValue(ImmutableBigInteger.fromNumber(32), encryptionGroup),
-			GqElement.fromValue(ImmutableBigInteger.fromNumber(6), encryptionGroup),
-			GqElement.fromValue(ImmutableBigInteger.fromNumber(7), encryptionGroup)
-		]);
-		expect(getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
-			.toBe("BkmDJYLpyCS00FGSv4s/kfGn4od6gvlEmjGdEfxlrJ0=");
+	describe("with specific values should give expected output", () => {
+
+		interface JsonFileArgument {
+			encryptionGroup: GqGroup;
+			electionEventId: string;
+			verificationCardSetId: string;
+			primesMappingTable: PrimesMappingTable;
+			electionPublicKey: ElGamalMultiRecipientPublicKey;
+			choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
+			hash: string;
+			description: string;
+		}
+
+		function jsonFileArgumentProvider(): JsonFileArgument[] {
+			const parametersList: any[] = JSON.parse(JSON.stringify(realValuesJson));
+
+			const args: JsonFileArgument[] = [];
+			parametersList.forEach(testParameters => {
+				const p: ImmutableBigInteger = readValue(testParameters.context.p);
+				const q: ImmutableBigInteger = readValue(testParameters.context.q);
+				const g: ImmutableBigInteger = readValue(testParameters.context.g);
+
+				const gqGroup: GqGroup = new GqGroup(p, q, g);
+
+				const electionEventId: string = testParameters.context.ee;
+
+				const verificationCardSetId: string = testParameters.context.vcs;
+
+				const primesMappingTableEntries: PrimesMappingTableEntry[] = [];
+				testParameters.context.pTable.forEach((entry: {
+					v: string;
+					pTilde: number;
+					sigma: string;
+					tau: string;
+				}) => {
+					primesMappingTableEntries.push(new PrimesMappingTableEntry(entry.v, PrimeGqElement.fromValue(entry.pTilde, gqGroup), entry.sigma, entry.tau));
+				});
+				const primesMappingTable: PrimesMappingTable = new PrimesMappingTable(GroupVector.from(primesMappingTableEntries));
+
+				const electionPublicKeyElements: GqElement[] = readValues(testParameters.context.ELpk).map(pk => GqElement.fromValue(pk, gqGroup)).elements();
+				const electionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(electionPublicKeyElements);
+
+				const choiceReturnCodeEncryptionPublicKeyElements: GqElement[] = readValues(testParameters.context.pkCCR)
+					.map(pk => GqElement.fromValue(pk, gqGroup)).elements();
+				const choiceReturnCodeEncryptionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(choiceReturnCodeEncryptionPublicKeyElements);
+
+				const hash: string = testParameters.output;
+
+				args.push({
+					encryptionGroup: gqGroup,
+					electionEventId: electionEventId,
+					verificationCardSetId: verificationCardSetId,
+					primesMappingTable: primesMappingTable,
+					electionPublicKey: electionPublicKey,
+					choiceReturnCodesEncryptionPublicKey: choiceReturnCodeEncryptionPublicKey,
+					hash: hash,
+					description: testParameters.description
+				});
+			});
+
+			return args;
+		}
+
+		function readValues(input: string[]): ImmutableArray<ImmutableBigInteger> {
+			const values: ImmutableBigInteger[] = [];
+			input.forEach(value => values.push(readValue(value)));
+			return ImmutableArray.from(values);
+		}
+
+		function readValue(value: string): ImmutableBigInteger {
+			return ImmutableBigInteger.fromString(value.substring(2), 16);
+		}
+
+		// @ts-ignore description is used by test definition
+		test.each(jsonFileArgumentProvider())("$description", ({
+																   encryptionGroup,
+																   electionEventId,
+																   verificationCardSetId,
+																   primesMappingTable,
+																   electionPublicKey,
+																   choiceReturnCodesEncryptionPublicKey,
+																   hash,
+																   description
+															   }) => {
+
+			expect(getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
+				.toBe(hash);
+		})
 	});
 
 	function genUUID(): string {

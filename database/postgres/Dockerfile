@@ -15,6 +15,8 @@ COPY --from=builder /flyway /flyway/
 RUN mv /flyway/flyway-* /flyway/flyway-commandline && \
     chmod a+x /flyway/flyway-commandline/flyway
 
+COPY ./postgres/resources/check_db_health.sh /usr/local/bin/check_db_health.sh
+RUN chmod +x /usr/local/bin/check_db_health.sh
 COPY ./postgres/resources/oracle_to_postgres.sh /flyway/oracle_to_postgres.sh
 COPY ./target/sql/schema /flyway/flyway-commandline/sql
 

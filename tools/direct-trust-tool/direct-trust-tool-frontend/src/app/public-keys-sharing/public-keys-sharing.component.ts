@@ -4,17 +4,17 @@
 import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {PhaseService} from "../phase.service";
+import {SessionService} from "../session/session.service";
 import {EvotingComponents} from "../app.module";
 
 @Component({
   selector: 'app-public-key-sharing',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './public-key-sharing.component.html',
-  styleUrl: './public-key-sharing.component.css'
+  templateUrl: './public-keys-sharing.component.html',
+  styleUrl: './public-keys-sharing.component.css'
 })
-export class PublicKeySharingComponent {
+export class PublicKeysSharingComponent {
 
   importationForm: FormGroup;
   importationInProgress: boolean = false;
@@ -22,7 +22,7 @@ export class PublicKeySharingComponent {
   selectedFiles: FileList | undefined;
   wantedNumberOfKey: number | undefined;
 
-  constructor(private fb: FormBuilder, public phase: PhaseService) {
+  constructor(private fb: FormBuilder, public phase: SessionService) {
     this.importationForm = this.fb.group({
       // eslint-disable-next-line @typescript-eslint/unbound-method
       publicKeyLocation: ['', [Validators.required]]

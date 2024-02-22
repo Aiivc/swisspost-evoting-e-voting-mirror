@@ -3,7 +3,10 @@
  */
 package ch.post.it.evoting.directtrusttool.backend;
 
-public class RouteConstants {
+public final class RouteConstants {
 	public static final String BASE_PATH = "api/direct-trust";
 
+	private RouteConstants() {
+		// Constant only class
+	}
 }

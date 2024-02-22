@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process;
 
@@ -22,8 +22,8 @@ public class Zipper {
 
 			filesMap.forEach((key, value) -> writeFileEntry(zos, key, value));
 
-			zos.close();
-			baos.close();
+			zos.flush();
+			baos.flush();
 
 			return baos.toByteArray();
 

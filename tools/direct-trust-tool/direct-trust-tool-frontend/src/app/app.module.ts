@@ -7,9 +7,9 @@ import {BrowserModule} from '@angular/platform-browser';
 import {AppComponent} from './app.component';
 import {HttpClientModule} from "@angular/common/http";
 import {FormsModule} from "@angular/forms";
-import {PublicKeySharingComponent} from "./public-key-sharing/public-key-sharing.component";
+import {PublicKeysSharingComponent} from "./public-keys-sharing/public-keys-sharing.component";
 import {KeystoreDownloadComponent} from "./keystore-download/keystore-download.component";
-import {KeystoreGenerationSetup} from "./keystore-generation-setup/keystore-generation-setup.component";
+import {KeystoreGenerationSetup} from "./keystore-generation/keystore-generation.component";
 
 @NgModule({
   declarations: [
@@ -20,7 +20,7 @@ import {KeystoreGenerationSetup} from "./keystore-generation-setup/keystore-gene
     HttpClientModule,
     FormsModule,
     KeystoreGenerationSetup,
-    PublicKeySharingComponent,
+    PublicKeysSharingComponent,
     KeystoreDownloadComponent
   ],
   providers: [],
@@ -28,6 +28,8 @@ import {KeystoreGenerationSetup} from "./keystore-generation-setup/keystore-gene
 })
 export class AppModule {
 }
+
+export const API_BASE_PATH = 'http://localhost:8080/api/direct-trust'
 
 export interface EvotingComponent {
   key: string,

@@ -33,27 +33,22 @@ pg_ctl -D "$PGDATA" \
             -w start
 
 echo "Creating schemas"
-# Declare an array of string with type
-declare -a StringArray=(
-                        "voting_server"
-                        "control_component"
-                        )
-for schema in ${StringArray[@]}; do
-    if [ "$schema" = "control_component" ]; then
-        for i in {1..4}
-        do
-          schema="control_component_"$i
+function run_flyway {
+  local schema=$1
+  local location=$2
 
-          /flyway/flyway-commandline/flyway baseline -url="jdbc:postgresql://localhost:5432/postgres" -user=${schema,,} -password=${schema,,} -schemas=$schema
-          /flyway/flyway-commandline/flyway -cleanDisabled="false" clean -url="jdbc:postgresql://localhost:5432/postgres" -user=${schema,,} -password=${schema,,} -schemas=$schema
-          /flyway/flyway-commandline/flyway migrate -url="jdbc:postgresql://localhost:5432/postgres" -user=${schema,,} -password=${schema,,} -schemas=$schema -locations=filesystem:/flyway/flyway-commandline/sql/control_components
+  /flyway/flyway-commandline/flyway baseline -url="jdbc:postgresql://localhost:5432/postgres" -user="${schema,,}" -password="${schema,,}" -schemas="$schema"
+  /flyway/flyway-commandline/flyway -cleanDisabled="false" clean -url="jdbc:postgresql://localhost:5432/postgres" -user="${schema,,}" -password="${schema,,}" -schemas="$schema"
+  /flyway/flyway-commandline/flyway migrate -url="jdbc:postgresql://localhost:5432/postgres" -user="${schema,,}" -password="${schema,,}" -schemas="$schema" -locations="$location"
+}
 
-        done
-      continue
+declare -a StringArray=("voting_server" "control_component_1" "control_component_2" "control_component_3" "control_component_4")
+
+for schema in "${StringArray[@]}"; do
+    if [[ "$schema" == control_component* ]]; then
+        location="filesystem:/flyway/flyway-commandline/sql/control_components"
+    else
+        location="filesystem:/flyway/flyway-commandline/sql/$schema"
     fi
-
-    /flyway/flyway-commandline/flyway baseline -url="jdbc:postgresql://localhost:5432/postgres" -user=${schema,,} -password=${schema,,} -schemas=$schema
-    /flyway/flyway-commandline/flyway -cleanDisabled="false" clean -url="jdbc:postgresql://localhost:5432/postgres" -user=${schema,,} -password=${schema,,} -schemas=$schema
-    /flyway/flyway-commandline/flyway migrate -url="jdbc:postgresql://localhost:5432/postgres" -user=${schema,,} -password=${schema,,} -schemas=$schema -locations=filesystem:/flyway/flyway-commandline/sql/$schema
-
+    run_flyway "$schema" "$location"
 done

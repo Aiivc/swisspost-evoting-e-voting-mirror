@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process;
+package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -11,7 +11,6 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
-import java.security.cert.CertificateFactory;
 import java.util.Map;
 
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -22,7 +21,7 @@ public class KeystoreKeyImporter {
 		// utility class
 	}
 
-	public static byte[] importPublicKeys(final byte[] keystoreBytes, final String password, final Map<Alias, byte[]> componentKeys) {
+	public static byte[] importPublicKeys(final byte[] keystoreBytes, final String password, final Map<Alias, Certificate> componentKeys) {
 
 		try {
 			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
@@ -53,18 +52,10 @@ public class KeystoreKeyImporter {
 		}
 	}
 
-	private static void validatePublicKey(final KeyStore keyStore) {
-
-	}
-
-	private static void saveCertificateInKeyStore(final Alias component, final byte[] key, final KeyStore keyStore) {
-
-		try (final ByteArrayInputStream bais = new ByteArrayInputStream(key)) {
-			final CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
-			final Certificate certificate = certificateFactory.generateCertificate(bais);
-			keyStore.setCertificateEntry(component.get(), certificate);
-
-		} catch (final IOException | KeyStoreException | CertificateException e) {
+	private static void saveCertificateInKeyStore(final Alias component, final Certificate key, final KeyStore keyStore) {
+		try {
+			keyStore.setCertificateEntry(component.get(), key);
+		} catch (final KeyStoreException e) {
 			throw new KeystoreImportationException(e);
 		}
 	}

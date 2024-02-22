@@ -3,14 +3,14 @@
  */
 import {TestBed} from '@angular/core/testing';
 
-import {PhaseService} from './phase.service';
+import {SessionService} from './session.service';
 
 describe('PhaseService', () => {
-  let service: PhaseService;
+  let service: SessionService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(PhaseService);
+    service = TestBed.inject(SessionService);
   });
 
   it('should be created', () => {

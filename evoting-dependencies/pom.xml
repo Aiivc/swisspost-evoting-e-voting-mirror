@@ -9,11 +9,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.4.0.0</version>
+		<version>1.4.0.1</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>1.4.0.0</version>
+	<version>1.4.0.1</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -48,7 +48,7 @@
 		<jakarta.validation-api.version>3.0.2</jakarta.validation-api.version>
 		<jakarta.xml.bind-api.version>4.0.1</jakarta.xml.bind-api.version>
 		<jaxb-runtime.version>4.0.4</jaxb-runtime.version>
-		<ojdbc11.version>23.3.0.23.09</ojdbc11.version>
+		<ojdbc10.version>19.22.0.0</ojdbc10.version>
 		<slf4j.version>2.0.12</slf4j.version>
 		<spring-boot.version>3.2.2</spring-boot.version>
 		<spring-integration.version>6.2.1</spring-integration.version>
@@ -351,8 +351,8 @@
 
 			<dependency>
 				<groupId>com.oracle.database.jdbc</groupId>
-				<artifactId>ojdbc11</artifactId>
-				<version>${ojdbc11.version}</version>
+				<artifactId>ojdbc10</artifactId>
+				<version>${ojdbc10.version}</version>
 				<scope>runtime</scope>
 			</dependency>
 

@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process;
+package ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -12,7 +12,6 @@ import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
-import java.security.cert.CertificateEncodingException;
 import java.security.cert.CertificateException;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -33,21 +32,17 @@ public class KeystoreCreator {
 	private static final int PASSWORD_LENGTH = 32;
 	private final LocalDate validFrom;
 	private final LocalDate validUntil;
-	private final GenKeysAndCert genKeysAndCertService;
 	private final Random random;
 	private final Alphabet base64Alphabet;
+	private final AuthorityInformation authorityInformation;
 
 	public KeystoreCreator(final LocalDate validUntil, final AuthorityInformation authorityInformation) {
-		checkNotNull(validUntil);
-		checkNotNull(authorityInformation);
-
+		this.validUntil = checkNotNull(validUntil);
+		this.authorityInformation = checkNotNull(authorityInformation);
 		this.validFrom = LocalDate.now();
 
-		checkArgument(validUntil.isAfter(validFrom));
+		checkArgument(this.validUntil.isAfter(validFrom));
 
-		this.validUntil = validUntil;
-		final SignatureFactory signatureFactory = SignatureFactory.getInstance();
-		this.genKeysAndCertService = signatureFactory.createGenKeysAndCert(authorityInformation);
 		this.random = RandomFactory.createRandom();
 		this.base64Alphabet = Base64Alphabet.getInstance();
 	}
@@ -66,7 +61,6 @@ public class KeystoreCreator {
 					password,
 					keysAndCert
 							.map(KeysAndCert::certificate)
-							.map(KeystoreCreator::encodeCertificate)
 							.orElse(null)
 			);
 
@@ -77,9 +71,21 @@ public class KeystoreCreator {
 
 	private Optional<KeysAndCert> generateKeyAndCert(final Alias component) {
 		if (component.hasPrivateKey()) {
-			return Optional.of(genKeysAndCertService.genKeysAndCert(validFrom, validUntil));
+			final SignatureFactory signatureFactory = SignatureFactory.getInstance();
+			final GenKeysAndCert keyAndCertGenerator = signatureFactory.createGenKeysAndCert(getAuthorityInformationForAlias(component));
+			return Optional.of(keyAndCertGenerator.genKeysAndCert(validFrom, validUntil));
 		}
 		return Optional.empty();
+	}
+
+	private AuthorityInformation getAuthorityInformationForAlias(final Alias component) {
+		return AuthorityInformation.builder()
+				.setCommonName(component.get())
+				.setCountry(authorityInformation.getCountry())
+				.setLocality(authorityInformation.getLocality())
+				.setOrganisation(authorityInformation.getOrganisation())
+				.setState(authorityInformation.getState())
+				.build();
 	}
 
 	private static void writeEntryToKeystore(final Alias component, final KeysAndCert k, final KeyStore keyStore) {
@@ -90,15 +96,7 @@ public class KeystoreCreator {
 		}
 	}
 
-	private static byte[] encodeCertificate(final Certificate certificate) {
-		try {
-			return certificate.getEncoded();
-		} catch (final CertificateEncodingException e) {
-			throw new KeystoreCreationException(e);
-		}
-	}
-
-	public record Output(byte[] keyStore, String password, byte[] publicKey) {
+	public record Output(byte[] keyStore, String password, Certificate publicKey) {
 		@Override
 		public boolean equals(final Object o) {
 			if (this == o) {
@@ -108,15 +106,15 @@ public class KeystoreCreator {
 				return false;
 			}
 			final Output output = (Output) o;
-			return Arrays.equals(keyStore, output.keyStore) && Objects.equals(password, output.password) && Arrays.equals(
-					publicKey, output.publicKey);
+			return Arrays.equals(keyStore, output.keyStore) && Objects.equals(password, output.password) && Objects.equals(publicKey,
+					output.publicKey);
 		}
 
 		@Override
 		public int hashCode() {
 			int result = Objects.hash(password);
 			result = 31 * result + Arrays.hashCode(keyStore);
-			result = 31 * result + Arrays.hashCode(publicKey);
+			result = 31 * result + Objects.hash(publicKey);
 			return result;
 		}
 
@@ -125,7 +123,7 @@ public class KeystoreCreator {
 			return "Output{" +
 					"keyStore=" + Arrays.toString(keyStore) +
 					", password='" + password + '\'' +
-					", publicKey=" + Arrays.toString(publicKey) +
+					", publicKey=" + publicKey +
 					'}';
 		}
 	}

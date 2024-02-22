@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.model;
+package ch.post.it.evoting.directtrusttool.backend.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -41,9 +41,7 @@ public class ComponentStorageRepository {
 		checkArgument(!wantedComponents.isEmpty());
 
 		final Path sessionDirectory = Path.of(sessionId);
-		wantedComponents.forEach(component -> {
-			fileRepository.createDirectory(sessionDirectory.resolve(component.name()));
-		});
+		wantedComponents.forEach(component -> fileRepository.createDirectory(sessionDirectory.resolve(component.name())));
 	}
 
 	public void deleteStorage(final String sessionId) {
@@ -78,7 +76,7 @@ public class ComponentStorageRepository {
 						return mapper.readValue(s, new TypeReference<HashMap<String, String>>() {
 						});
 					} catch (final JsonProcessingException e) {
-						throw new RuntimeException(e);
+						throw new ComponentStorageRepositoryException(e);
 					}
 				})
 				.orElse(new HashMap<>());
@@ -88,8 +86,8 @@ public class ComponentStorageRepository {
 		final Path propertyFile = Path.of(sessionId).resolve(PROPERTY_FILE);
 		try {
 			fileRepository.writeFile(propertyFile, mapper.writeValueAsBytes(map));
-		} catch (JsonProcessingException e) {
-			throw new RuntimeException(e);
+		} catch (final JsonProcessingException e) {
+			throw new ComponentStorageRepositoryException(e);
 		}
 	}
 
@@ -139,7 +137,7 @@ public class ComponentStorageRepository {
 	public enum Type {
 		KEYSTORE("keystore"),
 		PUBLIC_KEY("public-key"),
-		PASSWORD_FILE("password.txt");
+		PASSWORD("password.txt");
 
 		private final String keyLabel;
 
@@ -149,6 +147,12 @@ public class ComponentStorageRepository {
 
 		public String getKeyLabel() {
 			return keyLabel;
+		}
+	}
+
+	public static class ComponentStorageRepositoryException extends RuntimeException {
+		public ComponentStorageRepositoryException(final Throwable cause) {
+			super(cause);
 		}
 	}
 }

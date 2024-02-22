@@ -3,7 +3,7 @@
   -->
 <b>Download the public key for the components</b>
 <ul>
-  <li *ngFor="let component of this.phase.component">{{component.label}}</li>
+  <li *ngFor="let component of this.phase.currentComponents">{{ component.label }}</li>
 </ul>
 
 <button class="btn btn-dark  mt-2" (click)="downloadPublicKeys()">Download</button>
@@ -15,7 +15,7 @@
 <form [formGroup]="importationForm" *ngIf="!importationInProgress">
   <input [maxlength]="36" class="form-control form-control-monospace me-sm-3"
          formControlName="publicKeyLocation" id="publicKeyLocation" type="file" multiple
-         (change)="selectFiles($event)">
+         (change)="selectFiles($event)" accept=".pem">
 
   <button type="submit" class="btn btn-dark mt-3" (click)="importPublicKeys()" [disabled]="selectedFiles?.length !== wantedNumberOfKey">Import
   </button>

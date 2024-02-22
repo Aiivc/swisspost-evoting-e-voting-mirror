@@ -46,5 +46,14 @@
 				<include>direct-trust-tool-backend.jar</include>
 			</includes>
 		</fileSet>
+		<fileSet>
+			<fileMode>0644</fileMode>
+			<directoryMode>0755</directoryMode>
+			<directory>${project.basedir}/resources</directory>
+			<outputDirectory/>
+			<includes>
+				<include>application.properties</include>
+			</includes>
+		</fileSet>
 	</fileSets>
 </assembly>

@@ -6,7 +6,8 @@
     "test": "ng test",
     "build": "npm ci && ng build && run-script-os",
     "build:darwin:linux": "USE_HARD_LINKS=false BUILD_NUMBER=0 electron-builder build -w --publish=never",
-    "build:win32": "electron-builder build -w --publish=never"
+    "build:win32": "electron-builder build -w --publish=never",
+    "local_dev": "ng serve --proxy-config proxy-config.json"
   },
   "private": true,
   "dependencies": {

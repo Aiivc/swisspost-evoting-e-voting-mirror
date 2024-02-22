@@ -1,16 +1,20 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process;
+package ch.post.it.evoting.directtrusttool.backend.process.session;
 
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.util.Optional;
-import java.util.UUID;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.directtrusttool.backend.model.ComponentStorageRepository;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
 public class SessionService {
@@ -23,7 +27,7 @@ public class SessionService {
 	}
 
 	public String createNewSession() {
-		return UUID.randomUUID().toString().replace("-", "");
+		return createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 	}
 
 	public Phase getSessionPhase(final String sessionId) {
@@ -41,4 +45,9 @@ public class SessionService {
 	public void deleteSession(final String sessionId) {
 		componentStorageRepository.deleteStorage(sessionId);
 	}
+
+	public Set<Alias> getCurrentComponents(final String sessionId) {
+		return componentStorageRepository.selectedComponents(sessionId);
+	}
+
 }

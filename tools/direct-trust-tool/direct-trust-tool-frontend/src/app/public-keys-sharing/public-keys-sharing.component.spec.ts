@@ -3,19 +3,19 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {PublicKeySharingComponent} from './public-key-sharing.component';
+import {PublicKeysSharingComponent} from './public-keys-sharing.component';
 
 describe('PublicKeyImportComponent', () => {
-  let component: PublicKeySharingComponent;
-  let fixture: ComponentFixture<PublicKeySharingComponent>;
+  let component: PublicKeysSharingComponent;
+  let fixture: ComponentFixture<PublicKeysSharingComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PublicKeySharingComponent]
+      imports: [PublicKeysSharingComponent]
     })
       .compileComponents();
 
-    fixture = TestBed.createComponent(PublicKeySharingComponent);
+    fixture = TestBed.createComponent(PublicKeysSharingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

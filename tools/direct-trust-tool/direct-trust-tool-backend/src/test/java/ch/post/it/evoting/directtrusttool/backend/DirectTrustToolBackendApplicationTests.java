@@ -10,7 +10,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 class DirectTrustToolBackendApplicationTests {
 
 	@Test
+	@SuppressWarnings("java:S2699")
 	void contextLoads() {
+		// just try to boot spring
 	}
 
 }

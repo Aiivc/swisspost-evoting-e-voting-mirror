@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.4.0.0</version>
+		<version>1.4.0.1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -22,6 +22,13 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.controlcomponent</groupId>
 			<artifactId>control-component</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.controlcomponent</groupId>
+			<artifactId>control-component</artifactId>
+			<type>test-jar</type>
+			<version>${control-component.version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -50,6 +57,13 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<groupId>ch.post.it.evoting.securedatamanager</groupId>
+			<artifactId>secure-data-manager-backend</artifactId>
+			<type>test-jar</type>
+			<version>${secure-data-manager.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>ch.post.it.evoting.tools</groupId>
 			<artifactId>xml-signature</artifactId>
 			<scope>test</scope>
@@ -57,6 +71,13 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver</groupId>
 			<artifactId>voting-server</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.votingserver</groupId>
+			<artifactId>voting-server</artifactId>
+			<type>test-jar</type>
+			<version>${voting-server.version}</version>
 			<scope>test</scope>
 		</dependency>
 

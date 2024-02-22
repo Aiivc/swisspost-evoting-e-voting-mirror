@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.web.dto;
+package ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -11,18 +11,16 @@ import java.util.Set;
 
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-public record KeyStoreProperties(LocalDate validUntil, String commonName, String country, String state, String locality,
-								 String organisation, Set<Alias> wantedComponents) {
+public record KeyStorePropertiesDto(LocalDate validUntil, String country, String state, String locality,
+									String organisation, Set<Alias> wantedComponents) {
 
-	public KeyStoreProperties {
+	public KeyStorePropertiesDto {
 		checkNotNull(validUntil);
-		checkNotNull(commonName);
 		checkNotNull(country);
 		checkNotNull(state);
 		checkNotNull(locality);
 		checkNotNull(organisation);
 		checkNotNull(wantedComponents);
-		checkState(!commonName.isBlank());
 		checkState(!country.isBlank());
 		checkState(!state.isBlank());
 		checkState(!locality.isBlank());

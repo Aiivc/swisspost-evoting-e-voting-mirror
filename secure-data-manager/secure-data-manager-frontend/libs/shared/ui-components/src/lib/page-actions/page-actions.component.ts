@@ -1,5 +1,5 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component, HostBinding } from '@angular/core';
+import { Component, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WorkflowStateService } from '@sdm/shared-ui-services';
 import { ActivatedRoute } from '@angular/router';
@@ -11,11 +11,14 @@ import { WorkflowStatus } from '@sdm/shared-util-types';
   imports: [CommonModule],
   templateUrl: './page-actions.component.html',
 })
-export class PageActionsComponent {
-  @HostBinding('class.page-actions-ready') isReady = false;
-  @HostBinding('class.page-actions-in-progress') isInProgress = false;
-  @HostBinding('class.page-actions-complete') isComplete = false;
-  @HostBinding('class.page-actions-error') isError = false;
+export class PageActionsComponent implements OnChanges {
+  @Input() forceReady = false;
+  @Input() forceInProgress = false;
+  @Input() forceComplete = false;
+  @Input() forceError = false;
+
+  private workflowStatus!: WorkflowStatus;
+  private forcedStatus = false;
 
   constructor(
     readonly workflowStates: WorkflowStateService,
@@ -28,10 +31,37 @@ export class PageActionsComponent {
       .get(step)
       .pipe(takeUntilDestroyed())
       .subscribe((state) => {
-        this.isReady = state.status === WorkflowStatus.Ready;
-        this.isInProgress = state.status === WorkflowStatus.InProgress;
-        this.isComplete = state.status === WorkflowStatus.Complete;
-        this.isError = state.status === WorkflowStatus.Error;
+        this.workflowStatus = state.status;
       });
+  }
+
+  get isReady(): boolean {
+    return this.forceReady || this.isCurrentStatus(WorkflowStatus.Ready);
+  }
+
+  get isInProgress(): boolean {
+    return (
+      this.forceInProgress || this.isCurrentStatus(WorkflowStatus.InProgress)
+    );
+  }
+
+  get isComplete(): boolean {
+    return this.forceComplete || this.isCurrentStatus(WorkflowStatus.Complete);
+  }
+
+  get isError(): boolean {
+    return this.forceError || this.isCurrentStatus(WorkflowStatus.Error);
+  }
+
+  ngOnChanges() {
+    this.forcedStatus =
+      this.forceReady ||
+      this.forceInProgress ||
+      this.forceComplete ||
+      this.forceError;
+  }
+
+  private isCurrentStatus(status: WorkflowStatus): boolean {
+    return !this.forcedStatus && this.workflowStatus === status;
   }
 }

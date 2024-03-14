@@ -18,7 +18,6 @@ import java.util.List;
 
 import jakarta.json.JsonObject;
 
-import org.apache.commons.io.IOUtils;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -37,28 +36,21 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
+@ExtendWith(MockitoExtension.class)
 class BallotConfigServiceTest {
 
 	private static final String ELECTION_EVENT_ID = "bf346e85f64747dda4f37a64439bc942";
 	private static final Random random = RandomFactory.createRandom();
 
 	private static String JSON_BALLOT_WITHOUT_REPRESENTATIONS;
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	@InjectMocks
 	private BallotConfigService ballotConfigService;
@@ -68,8 +60,10 @@ class BallotConfigServiceTest {
 
 	@Mock
 	private BallotRepository ballotRepositoryMock;
+
 	@Mock
 	private ElectionEventContextPayloadService electionEventContextPayloadService;
+
 	@Mock
 	private BallotBoxService ballotBoxService;
 
@@ -82,11 +76,9 @@ class BallotConfigServiceTest {
 	@BeforeAll
 	public static void init() throws IOException {
 
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-
 		final ClassLoader classLoader = BallotConfigServiceTest.class.getClassLoader();
-		JSON_BALLOT_WITHOUT_REPRESENTATIONS = IOUtils
-				.toString(classLoader.getResource("ballot_result_without_representations.json").openStream(), StandardCharsets.UTF_8);
+		JSON_BALLOT_WITHOUT_REPRESENTATIONS = new String(
+				classLoader.getResource("ballot_result_without_representations.json").openStream().readAllBytes(), StandardCharsets.UTF_8);
 
 		Security.addProvider(new BouncyCastleProvider());
 	}

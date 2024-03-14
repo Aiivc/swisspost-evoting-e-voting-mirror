@@ -86,7 +86,7 @@ public class VoterInitialCodesPayloadService {
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the event id is not a valid UUID.
 	 */
-	@Cacheable("VoterInitialCodesMap")
+	@Cacheable("voterInitialCodesMap")
 	public Map<String, VoterInitialCodesByVcs> loadVoterInitialCodesMap(final String electionEventId) {
 		validateUUID(electionEventId);
 

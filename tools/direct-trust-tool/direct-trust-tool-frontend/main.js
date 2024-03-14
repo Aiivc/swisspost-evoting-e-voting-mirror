@@ -5,6 +5,7 @@ const {app, BrowserWindow, Menu} = require('electron');
 const url = require('url');
 const path = require('path');
 
+let child = null;
 function startBackend() {
   child = require('child_process').spawn('embedded-jre\\bin\\java.exe', ['-jar', 'direct-trust-tool-backend.jar', '']);
   child.stderr.on('data', function (data) {
@@ -54,4 +55,8 @@ const prepareWindow = function () {
 app.on('ready', function () {
   startBackend();
   prepareWindow();
+});
+
+app.on('before-quit', function() {
+  child.kill();
 });

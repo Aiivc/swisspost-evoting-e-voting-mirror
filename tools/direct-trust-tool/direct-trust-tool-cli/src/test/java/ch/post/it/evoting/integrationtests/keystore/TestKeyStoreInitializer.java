@@ -7,10 +7,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 
-import org.apache.commons.io.FileUtils;
 import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -36,8 +37,18 @@ public class TestKeyStoreInitializer implements ApplicationContextInitializer<Co
 		final Path keystorePasswordFilenamePath = KEYSTORE_DIRECTORY_PATH.resolve(directoryName).resolve(KEYSTORE_PASSWORD_FILENAME);
 
 		try {
-			if (Files.notExists(keystoreFilenamePath) || Files.notExists(keystorePasswordFilenamePath)) {
-				FileUtils.deleteDirectory(KEYSTORE_DIRECTORY_PATH.resolve(directoryName).toFile());
+			if ((Files.notExists(keystoreFilenamePath) || Files.notExists(keystorePasswordFilenamePath)) && Files.exists(
+					KEYSTORE_DIRECTORY_PATH.resolve(directoryName))) {
+				// Traverse the directory from the bottom up and delete all files and directories
+				try (final Stream<Path> paths = Files.walk(KEYSTORE_DIRECTORY_PATH.resolve(directoryName)).sorted(Comparator.reverseOrder())) {
+					paths.forEach(path -> {
+						try {
+							Files.delete(path);
+						} catch (final IOException e) {
+							throw new UncheckedIOException(e);
+						}
+					});
+				}
 			}
 
 			Files.createDirectories(KEYSTORE_DIRECTORY_PATH.resolve(directoryName));

@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,7 +49,7 @@ public class WhiteListService {
 
 	public List<Pattern> getImportList() {
 		return getList("[a-zA-Z0-9]{32}").stream()
-				.map(ImmutablePair::getLeft)
+				.map(Entry::pattern)
 				.toList();
 	}
 
@@ -59,12 +58,12 @@ public class WhiteListService {
 
 		final SyncExportPhase actualPhase = determineActualExportPhase(electionEventId);
 		return getList(electionEventId).stream()
-				.filter(pair -> fullExport || pair.getRight().isEmpty() || pair.getRight().stream().anyMatch(phase -> phase == actualPhase))
-				.map(ImmutablePair::getLeft)
+				.filter(pair -> fullExport || pair.phases().isEmpty() || pair.phases().stream().anyMatch(phase -> phase == actualPhase))
+				.map(Entry::pattern)
 				.toList();
 	}
 
-	private List<ImmutablePair<Pattern, List<SyncExportPhase>>> getList(final String electionEventId) {
+	private List<Entry> getList(final String electionEventId) {
 
 		final String config = "config/";
 		final String adminBoardsDirectory = config + "admin-boards/";
@@ -127,8 +126,8 @@ public class WhiteListService {
 		);
 	}
 
-	private ImmutablePair<Pattern, List<SyncExportPhase>> createEntry(final String regex, final SyncExportPhase... phases) {
-		return ImmutablePair.of(Pattern.compile(regex), Arrays.asList(phases));
+	private Entry createEntry(final String regex, final SyncExportPhase... phases) {
+		return new Entry(Pattern.compile(regex), Arrays.asList(phases));
 	}
 
 	private SyncExportPhase determineActualExportPhase(final String electionEventId) {
@@ -170,5 +169,8 @@ public class WhiteListService {
 		public String getExistingFileRegex() {
 			return existingFileRegex;
 		}
+	}
+
+	private record Entry(Pattern pattern, List<SyncExportPhase> phases) {
 	}
 }

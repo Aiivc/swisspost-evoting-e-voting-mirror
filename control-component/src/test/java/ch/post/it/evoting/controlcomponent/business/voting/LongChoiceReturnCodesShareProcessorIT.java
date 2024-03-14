@@ -7,7 +7,10 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
@@ -196,21 +199,22 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, combinedCCPartialDecryptPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
 		// Verifications.
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 	}
 
 	@Test
-	@DisplayName("a request with duplicated partial choice return codes writes to exception queue")
+	@DisplayName("a request with duplicated partial choice return codes writes to dead letter queue")
 	void duplicatePartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions - 1);
@@ -221,23 +225,26 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, combinedCCPartialDecryptPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
 		assertNull(responseMessage);
 		assertNotNull(dlqResponseMessage);
 		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
+
+		assertExceptionMessage("All pCC must be distinct.");
 	}
 
 	@Test
-	@DisplayName("a request with too few partial choice return codes writes to exception queue")
+	@DisplayName("a request with too few partial choice return codes writes to dead letter queue")
 	void tooFewPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions - 1);
@@ -247,22 +254,26 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, combinedCCPartialDecryptPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
 		assertNull(responseMessage);
 		assertNotNull(dlqResponseMessage);
 		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
+
+		final int psi = primesMappingTableAlgorithms.getBlankCorrectnessInformation(voteData.primesMappingTable()).size();
+		assertExceptionMessage(String.format("The number of partial choice return codes must be equal to psi. [psi: %s]", psi));
 	}
 
 	@Test
-	@DisplayName("a request with too many partial choice return codes writes to exception queue")
+	@DisplayName("a request with too many partial choice return codes writes to dead letter queue")
 	void tooManyPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions + 1);
@@ -272,40 +283,47 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, combinedCCPartialDecryptPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
 		assertNull(responseMessage);
 		assertNotNull(dlqResponseMessage);
 		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
+
+		final int psi = primesMappingTableAlgorithms.getBlankCorrectnessInformation(voteData.primesMappingTable()).size();
+		assertExceptionMessage(String.format("The number of partial choice return codes must be equal to psi. [psi: %s]", psi));
 	}
 
 	@Test
-	@DisplayName("a request with an invalid combination of voting options (two voting options from the same question) writes to the exception queue")
+	@DisplayName("a request with an invalid combination of voting options (two voting options from the same question) writes to the dead letter queue")
 	void twoPccForSameQuestion() throws IOException, JMSException {
 		// Selected voting options: Q1_YES, Q1_NO, D
 		final byte[] combinedControlComponentPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 1, 9);
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedControlComponentPartialDecryptPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, combinedControlComponentPartialDecryptPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
 		assertNull(responseMessage);
 		assertNotNull(dlqResponseMessage);
 		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
+
+		assertExceptionMessage("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");
 	}
 
 	/**

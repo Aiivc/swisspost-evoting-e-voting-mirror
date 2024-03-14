@@ -17,13 +17,11 @@ import java.util.stream.IntStream;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -36,14 +34,14 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.AdminBoardHashesPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -79,7 +77,6 @@ public class AdminBoardConfigService {
 	 * @param adminBoardId        the admin board id.
 	 * @param adminBoardPasswords the admin board passwords.
 	 */
-	@Transactional
 	public void constitute(final String adminBoardId, final List<char[]> adminBoardPasswords)
 			throws ResourceNotFoundException {
 		LOGGER.debug("Constituting Admin board... [adminBoardId: {}]", adminBoardId);
@@ -211,7 +208,7 @@ public class AdminBoardConfigService {
 		// get number of members, threshold
 		final String administrationBoardJSON = administrationBoardRepository.find(adminBoardId);
 
-		if (StringUtils.isEmpty(administrationBoardJSON) || JsonConstants.EMPTY_OBJECT.equals(administrationBoardJSON)) {
+		if (administrationBoardJSON == null || administrationBoardJSON.isEmpty() || JsonConstants.EMPTY_OBJECT.equals(administrationBoardJSON)) {
 			throw new ResourceNotFoundException("Administration Board not found");
 		}
 

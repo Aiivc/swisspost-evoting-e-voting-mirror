@@ -11,6 +11,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +26,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
 public class BoardPasswordHashService {
 
 	private final Argon2 argon2;
+	private static final Logger LOGGER = LoggerFactory.getLogger(BoardPasswordHashService.class);
 
 	public BoardPasswordHashService(
 			@Qualifier("argon2Standard")
@@ -59,7 +62,13 @@ public class BoardPasswordHashService {
 	 * @throws IllegalArgumentException if password is invalid.
 	 */
 	public boolean verifyPassword(final char[] boardMemberPassword, final byte[] boardMemberArgonHash) {
-		PasswordValidation.validate(boardMemberPassword, "board member");
+		try {
+			PasswordValidation.validate(boardMemberPassword, "board member");
+		} catch (final Exception e) {
+			LOGGER.error("Password does not comply with policy requirements.", e);
+			return false;
+		}
+
 		checkNotNull(boardMemberArgonHash);
 		final byte[] boardMemberHashTag = new byte[32];
 		final byte[] boardMemberHashSalt = new byte[16];

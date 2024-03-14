@@ -20,7 +20,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,10 +29,10 @@ import org.springframework.util.FileSystemUtils;
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 
 @Service
 public class ImportExportService {
@@ -156,7 +155,8 @@ public class ImportExportService {
 
 	public String getExportFilename(final String electionEventId, final int exchangeIndex, final String exportDate) {
 		final String electionEventAlias = electionEventService.getElectionEventAlias(electionEventId);
-		checkState(!StringUtils.isBlank(electionEventAlias), "The election event alias is blank. [electionEventId: %s]", electionEventId);
+		checkState(electionEventAlias != null && !electionEventAlias.isBlank(), "The election event alias is blank. [electionEventId: %s]",
+				electionEventId);
 
 		final String exportTime;
 		if (exportDate == null) {

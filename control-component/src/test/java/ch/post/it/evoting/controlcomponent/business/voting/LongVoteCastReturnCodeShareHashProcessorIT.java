@@ -5,7 +5,10 @@ package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -129,13 +132,14 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 	@Test
 	void happyPath() throws IOException, JMSException {
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, objectMapper.writeValueAsBytes(votingServerConfirmPayload), jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, votingServerConfirmPayload.getClass().getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, objectMapper.writeValueAsBytes(votingServerConfirmPayload), jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, votingServerConfirmPayload.getClass().getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		assertNotNull(responseMessage);
 
 		final ControlComponenthlVCCPayload responsePayload = objectMapper.readValue(responseMessage.getBody(byte[].class),

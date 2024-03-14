@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -147,17 +145,13 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 			voteCastReturnCodeService.waitForResponse(correlationId);
 			serviceCountDownLatch.countDown();
 		});
-		String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
-				this::getLongVoteCastReturnCodesShareHashResponsePayload);
+		broadcastIntegrationTestService.respondWith(this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
-				this::generateControlComponentlVCCSharePayload);
+		broadcastIntegrationTestService.respondWith(this::generateControlComponentlVCCSharePayload);
 
 		assertTrue(serviceCountDownLatch.await(30, SECONDS));
 	}
@@ -184,17 +178,13 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 			serviceCountDownLatch.countDown();
 		});
 
-		String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
-				this::getLongVoteCastReturnCodesShareHashResponsePayload);
+		broadcastIntegrationTestService.respondWith(this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
-				this::generateControlComponentlVCCSharePayloadNotVerified);
+		broadcastIntegrationTestService.respondWith(this::generateControlComponentlVCCSharePayloadNotVerified);
 
 		assertTrue(serviceCountDownLatch.await(30, SECONDS));
 	}

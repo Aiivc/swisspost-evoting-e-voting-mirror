@@ -3,12 +3,13 @@
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
 	providedIn: 'root',
 })
 export class GenerateTallyFilesService {
-	private url = 'sdm-tally/generate-tally-files';
+	private url = `${environment.backendPath}/sdm-tally/generate-tally-files`;
 
 	constructor(private http: HttpClient) {
 	}

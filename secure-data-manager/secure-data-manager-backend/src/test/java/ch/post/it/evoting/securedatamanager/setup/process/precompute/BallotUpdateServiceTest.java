@@ -30,11 +30,9 @@ import jakarta.json.JsonReader;
 import jakarta.json.JsonString;
 import jakarta.json.JsonValue;
 
-import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -49,19 +47,11 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith({ SystemStubsExtension.class })
 class BallotUpdateServiceTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String electionEventId = "df004676c0914e1ba69558f466663cec";
 	private static String JSON_BALLOT_1;
-	private static String JSON_BALLOT_2;
 	private static String JSON_BALLOT_3;
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 	private static ObjectMapper objectMapper;
 	private JsonObject ballotObject1;
 	private JsonObject ballotObject3;
@@ -73,12 +63,12 @@ class BallotUpdateServiceTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		final ClassLoader classLoader = BallotUpdateServiceTest.class.getClassLoader();
-		JSON_BALLOT_1 = IOUtils.toString(Objects.requireNonNull(classLoader.getResource("ballot.json")).openStream(),
-						StandardCharsets.UTF_8)
+		JSON_BALLOT_1 = new String(Objects.requireNonNull(classLoader.getResource("ballot.json")).openStream().readAllBytes(),
+				StandardCharsets.UTF_8)
 				.replaceAll("(\"representation\": \"\\d+\")", "\"representation\": \"1\"");
 
-		JSON_BALLOT_3 = IOUtils.toString(Objects.requireNonNull(classLoader.getResource("ballot_largerRepresentations.json")).openStream(),
-						StandardCharsets.UTF_8)
+		JSON_BALLOT_3 = new String(Objects.requireNonNull(classLoader.getResource("ballot_largerRepresentations.json")).openStream().readAllBytes(),
+				StandardCharsets.UTF_8)
 				.replaceAll("(\"representation\": \"\\d+\")", "\"representation\": \"1\"");
 	}
 
@@ -100,7 +90,6 @@ class BallotUpdateServiceTest {
 
 	@Test
 	void happyPathForOneBallot() {
-		environmentVariables.set("SECURITY_LEVEL", null);
 
 		final Ballot ballot = toBallot(ballotObject1);
 		final Map<String, String> mapRepresentation = new TreeMap<>();

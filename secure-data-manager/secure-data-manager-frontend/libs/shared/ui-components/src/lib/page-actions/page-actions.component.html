@@ -2,16 +2,15 @@
   ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 
-<!-- Message -->
-<div class="page-actions-message">
-    <ng-content *ngIf="isReady" select="[onReady]:not(.btn)"></ng-content>
-    <ng-content *ngIf="isInProgress" select="[onProgress]:not(.btn)"></ng-content>
-    <ng-content *ngIf="isComplete" select="[onComplete]:not(.btn)"></ng-content>
-    <ng-content *ngIf="isError" select="[on]:not(.btn)"></ng-content>
+<div
+		class="alert page-actions"
+		[class.alert-info]="isReady"
+		[class.alert-primary]="isInProgress"
+		[class.alert-success]="isComplete"
+		[class.alert-danger]="isError"
+>
+	<ng-content *ngIf="isReady" select="[onReady]"></ng-content>
+	<ng-content *ngIf="isInProgress" select="[onProgress]"></ng-content>
+	<ng-content *ngIf="isComplete" select="[onComplete]"></ng-content>
+	<ng-content *ngIf="isError" select="[onError]"></ng-content>
 </div>
-
-<!-- Action buttons -->
-<ng-content *ngIf="isReady" select="[onReady].btn"></ng-content>
-<ng-content *ngIf="isInProgress" select="[onProgress].btn"></ng-content>
-<ng-content *ngIf="isComplete" select="[onComplete].btn"></ng-content>
-<ng-content *ngIf="isError" select="[onError].btn"></ng-content>

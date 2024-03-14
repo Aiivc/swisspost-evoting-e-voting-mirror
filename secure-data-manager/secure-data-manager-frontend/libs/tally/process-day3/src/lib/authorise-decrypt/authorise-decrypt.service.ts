@@ -2,15 +2,16 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
-import {BallotBox, BoardMember} from '@sdm/shared-util-types';
-import {map, Observable, tap, timer} from 'rxjs';
+import {BoardMember} from '@sdm/shared-util-types';
+import {Observable} from 'rxjs';
 import {HttpClient} from "@angular/common/http";
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
 	providedIn: 'root',
 })
 export class AuthoriseDecryptService {
-	url = '/sdm-tally/validate-electoral-board';
+	url = `${environment.backendPath}/sdm-tally/validate-electoral-board`;
 
 	constructor(private httpClient: HttpClient) {
 	}

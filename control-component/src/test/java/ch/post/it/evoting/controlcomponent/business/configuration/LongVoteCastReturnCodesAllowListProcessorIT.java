@@ -3,7 +3,10 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -106,14 +109,15 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 
 		// Sends a request to the processor.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, longVoteCastReturnCodesAllowListPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentLVCCAllowListPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, longVoteCastReturnCodesAllowListPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentLVCCAllowListPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
 		// Collects the response of the processor.
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 

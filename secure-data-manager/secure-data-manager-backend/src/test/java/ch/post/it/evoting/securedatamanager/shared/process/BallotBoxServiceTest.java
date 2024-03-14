@@ -5,6 +5,8 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.mock;
@@ -14,7 +16,6 @@ import static org.mockito.Mockito.when;
 import java.nio.file.Paths;
 import java.util.List;
 
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -69,10 +70,9 @@ class BallotBoxServiceTest {
 		final List<String> ballotBoxes = ballotBoxService.getBallotBoxesId("12e590cc85ad49af96b15ca761dfe49d");
 
 		// then
-		Assertions.assertThat(ballotBoxes)
-				.isNotNull()
-				.hasSize(1)
-				.containsExactly("96e");
+		assertNotNull(ballotBoxes);
+		assertEquals(1, ballotBoxes.size());
+		assertEquals("96e",ballotBoxes.getFirst());
 	}
 
 	@Test

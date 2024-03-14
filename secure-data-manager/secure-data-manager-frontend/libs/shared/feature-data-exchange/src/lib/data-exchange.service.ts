@@ -5,12 +5,13 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {ExportInfo} from '@sdm/shared-util-types';
 import {Observable} from 'rxjs';
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
 	providedIn: 'root',
 })
 export class DataExchangeService {
-	private url = '/sdm-shared/data-exchange';
+	private url = `${environment.backendPath}/sdm-shared/data-exchange`;
 	private exportUrl = `${this.url}/export`;
 	private importUrl = `${this.url}/import`;
 
@@ -18,23 +19,23 @@ export class DataExchangeService {
 	}
 
 	getExportInfo(exchangeIndex: string): Observable<ExportInfo> {
-	  const options = exchangeIndex
-		? { params: new HttpParams().set('exchangeIndex', exchangeIndex) }
-		: {};
-  
-	  return this.httpClient.get<ExportInfo>(this.exportUrl, options);
+		const options = exchangeIndex
+			? {params: new HttpParams().set('exchangeIndex', exchangeIndex)}
+			: {};
+
+		return this.httpClient.get<ExportInfo>(this.exportUrl, options);
 	}
 
 	export(exchangeIndex: string): void {
-	  this.httpClient
-		.post(this.exportUrl, parseInt(exchangeIndex, 10))
-		.subscribe();
+		this.httpClient
+			.post(this.exportUrl, parseInt(exchangeIndex, 10))
+			.subscribe();
 	}
 
 	import(sdmZipFile: File, exchangeIndex: string): void {
-	  const formData = new FormData();
-	  formData.append('file', sdmZipFile);
-	  formData.append('exchangeIndex', exchangeIndex);
-	  this.httpClient.post(this.importUrl, formData).subscribe();
+		const formData = new FormData();
+		formData.append('file', sdmZipFile);
+		formData.append('exchangeIndex', exchangeIndex);
+		this.httpClient.post(this.importUrl, formData).subscribe();
 	}
 }

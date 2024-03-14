@@ -13,7 +13,6 @@ import java.util.stream.IntStream;
 
 import jakarta.annotation.PostConstruct;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
@@ -115,7 +114,7 @@ public class BallotRepository extends AbstractEntityRepository {
 				final List<String> relatedIds = ballotBoxRepository.listAliases(id);
 				// to maintain compatibility with FE, save as comma-separated
 				// string
-				ballot.field(JsonConstants.BALLOT_BOXES, StringUtils.join(relatedIds, ","));
+				ballot.field(JsonConstants.BALLOT_BOXES, String.join(",", relatedIds));
 				saveDocument(ballot);
 			}
 		} catch (final OException e) {

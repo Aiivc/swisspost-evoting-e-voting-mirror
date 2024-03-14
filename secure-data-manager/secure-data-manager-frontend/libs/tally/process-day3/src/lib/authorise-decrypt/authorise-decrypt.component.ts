@@ -10,7 +10,7 @@ import {RouterLinkToDirective} from '@sdm/shared-ui-directives';
 import {BoardMember, WorkflowStep} from '@sdm/shared-util-types';
 import {Observable, Subject} from 'rxjs';
 import {AuthoriseDecryptService} from './authorise-decrypt.service';
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router} from '@angular/router';
 
 @Component({
 	selector: 'sdm-authorise-decrypt',
@@ -45,8 +45,10 @@ export class AuthoriseDecryptComponent {
 		this.authoriseDecryptService
 			.validatePassword(boardMember, password)
 			.subscribe((wasValidated) => {
-				this.passwords.push(password);
-				this.isPasswordValid.next(wasValidated);
+				if (wasValidated) {
+					this.passwords.push(password);
+				}
+                this.isPasswordValid.next(wasValidated);
 			});
 	}
 
@@ -56,7 +58,7 @@ export class AuthoriseDecryptComponent {
 			relativeTo: this.route,
 			state: {
 				passwords: this.passwords,
-				ballotBoxesToDecrypt: ballotBoxesToDecrypt
+        		ballotBoxesToDecrypt: ballotBoxesToDecrypt
 			},
 		});
 		history.replaceState('ballotBoxesToDecrypt', '');

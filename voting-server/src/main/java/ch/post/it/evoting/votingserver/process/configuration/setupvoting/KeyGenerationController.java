@@ -6,9 +6,7 @@ package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
-import java.security.SignatureException;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -19,14 +17,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
 
 @RestController
 @RequestMapping("/api/v1/configuration/setupvoting")
@@ -34,11 +29,15 @@ public class KeyGenerationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationController.class);
 	private final KeyGenerationService keyGenerationService;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
+	private final ElectionEventContextService electionEventContextService;
 
-	public KeyGenerationController(final KeyGenerationService keyGenerationService, final SignatureKeystore<Alias> signatureKeystoreService) {
+	public KeyGenerationController(final KeyGenerationService keyGenerationService,
+			final IdempotenceService<IdempotenceContext> idempotenceService,
+			final ElectionEventContextService electionEventContextService) {
 		this.keyGenerationService = keyGenerationService;
-		this.signatureKeystoreService = signatureKeystoreService;
+		this.idempotenceService = idempotenceService;
+		this.electionEventContextService = electionEventContextService;
 	}
 
 	@PostMapping("/keygeneration/electionevent/{electionEventId}")
@@ -50,34 +49,15 @@ public class KeyGenerationController {
 		validateUUID(electionEventId);
 		checkNotNull(electionEventContextPayload);
 		checkArgument(electionEventId.equals(electionEventContextPayload.getElectionEventContext().electionEventId()));
-		verifyPayloadSignature(electionEventContextPayload);
+		electionEventContextService.verifyPayloadSignature(electionEventContextPayload);
 
-		LOGGER.info("Processing Key Generation calculation. [contextId: {}]", electionEventId);
+		LOGGER.debug("Saving the election event context. [contextId: {}]", electionEventId);
+		idempotenceService.execute(IdempotenceContext.SAVE_ELECTION_EVENT_CONTEXT, electionEventId,
+				() -> electionEventContextService.saveElectionEventContext(electionEventContextPayload));
+
+		LOGGER.info("Requesting control components Key Generation. [contextId: {}]", electionEventId);
 
 		final String correlationId = keyGenerationService.onRequest(electionEventContextPayload);
 		return keyGenerationService.waitForResponse(correlationId);
-	}
-
-	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-
-		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
-
-		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
-
-		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
-
-		final boolean isSignatureValid;
-		try {
-			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
-					additionalContextData, signature.signatureContents());
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(
-					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
-		}
-
-		if (!isSignatureValid) {
-			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
-		}
 	}
 }

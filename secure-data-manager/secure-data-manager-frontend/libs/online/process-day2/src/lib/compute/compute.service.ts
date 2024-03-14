@@ -3,16 +3,18 @@
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class ComputeService {
-	private url = '/sdm-online/compute';
+	private url = `${environment.backendPath}/sdm-online/compute`;
 
-  constructor(private httpClient: HttpClient) {}
+	constructor(private httpClient: HttpClient) {
+	}
 
-  compute(): void {
-    this.httpClient.post(this.url, {}).subscribe();
-  }
+	compute(): void {
+		this.httpClient.post(this.url, {}).subscribe();
+	}
 }

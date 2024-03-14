@@ -5,9 +5,7 @@ package ch.post.it.evoting.securedatamanager;
 
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Executors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +15,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
-import org.springframework.integration.util.CallerBlocksPolicy;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -223,9 +220,8 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	ExecutorService executorService() {
-		final CallerBlocksPolicy policy = new CallerBlocksPolicy(1000000000);
 		final int numberOfThreads = 20;
-		return new ThreadPoolExecutor(numberOfThreads, numberOfThreads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), policy);
+		return Executors.newFixedThreadPool(numberOfThreads);
 	}
 
 	@Bean(name = "keystoreServiceSdmConfig")

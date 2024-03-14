@@ -3,7 +3,10 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -141,13 +144,14 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
 
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, requestPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, requestPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		assertNotNull(responseMessage);
 
 		final byte[] response = responseMessage.getBody(byte[].class);
@@ -196,20 +200,22 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		// to create the verification card set. The failing one will retry once and will be able to process the message. Depending on the thread
 		// execution order, it may or may not generate a concurrent creation of the verification card set.
 		final String correlationId0 = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, requestPayloadBytes0, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId0);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, requestPayloadBytes0, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId0);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 		final String correlationId1 = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, requestPayloadBytes1, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId1);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, requestPayloadBytes1, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId1);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
-		final Message responseMessage0 = jmsTemplate.receive(VOTING_SERVER_QUEUE);
-		final Message responseMessage1 = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage0 = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
+		final Message responseMessage1 = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 
 		assertNotNull(responseMessage0);
 		assertNotNull(responseMessage1);

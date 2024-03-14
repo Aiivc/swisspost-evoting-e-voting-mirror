@@ -5,8 +5,10 @@ package ch.post.it.evoting.votingserver.process;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
+import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,10 +17,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @Service
 public class ElectionEventContextService {
@@ -28,14 +35,17 @@ public class ElectionEventContextService {
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ElectionEventContextRepository electionEventContextRepository;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public ElectionEventContextService(
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
-			final ElectionEventContextRepository electionEventContextRepository) {
+			final ElectionEventContextRepository electionEventContextRepository,
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextRepository = electionEventContextRepository;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -51,6 +61,7 @@ public class ElectionEventContextService {
 	@Transactional
 	public void saveElectionEventContext(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
+		verifyPayloadSignature(electionEventContextPayload);
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
@@ -99,6 +110,37 @@ public class ElectionEventContextService {
 	@Transactional
 	public List<ElectionEventDTO> retrieveAll() {
 		return electionEventContextRepository.findAllElectionEvents();
+	}
+
+	/**
+	 * Verifies the signature of the election event context payload.
+	 *
+	 * @param electionEventContextPayload the election event context payload to verify. Must be non-null.
+	 * @throws NullPointerException             if {@code electionEventContextPayload} is null.
+	 * @throws IllegalStateException            if an error occurred while verifying the signature of the election event context payload.
+	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
+	 */
+	public void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+
+		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
+
+		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
+
+		final boolean isSignatureValid;
+		try {
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					additionalContextData, signature.signatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
+		}
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
+		}
 	}
 
 }

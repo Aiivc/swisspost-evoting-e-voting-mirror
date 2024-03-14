@@ -19,6 +19,8 @@ $dropdown-min-width: 0;
 $h6-font-size: 1.125rem;
 $hr-color: #dee2e6;
 $hr-opacity: 1;
+$alert-border-width: 0;
+
 
 // Theming variables specific to each sdm application
 @import 'theme';
@@ -28,6 +30,12 @@ $hr-opacity: 1;
 
 // Include default map overrides here
 // More information: https://getbootstrap.com/docs/5.3/customize/sass/#maps-and-loops
+$grid-breakpoints: map-merge(
+                $grid-breakpoints,
+                (
+                        xxl: 1600px,
+                )
+);
 
 @import 'bootstrap/scss/maps';
 @import 'bootstrap/scss/mixins';

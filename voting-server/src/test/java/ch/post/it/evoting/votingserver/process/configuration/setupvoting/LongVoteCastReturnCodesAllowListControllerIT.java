@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -75,12 +73,9 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 			webClientCountDownLatch.countDown();
 		});
 
-		final String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(
-				CONTROL_COMPONENT,
-				VOTING_SERVER,
 				nodeId -> new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId));
 
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));

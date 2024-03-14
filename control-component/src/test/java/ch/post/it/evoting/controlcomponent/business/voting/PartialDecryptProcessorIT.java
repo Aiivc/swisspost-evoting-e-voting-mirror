@@ -5,9 +5,13 @@ package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -76,6 +80,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private byte[] encryptedVotePayloadBytes;
+	private ContextIds contextIds;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -128,7 +133,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 
 		// Request payload.
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(contextIds, gqGroup);
 
 		final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
@@ -159,14 +164,15 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 	void firstTimeCommand() throws JMSException {
 		// Send to request queue the VotingServerEncryptedVotePayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, encryptedVotePayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, encryptedVotePayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
 		// Verifications.
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 	}
@@ -178,17 +184,21 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, encryptedVotePayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, encryptedVotePayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
 		// There should not be any response.
-		assertNull(jmsTemplate.receive(VOTING_SERVER_QUEUE));
+		assertNull(jmsTemplate.receive(VOTING_SERVER_ADDRESS));
 		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 		assertNotNull(dlqResponseMessage);
 		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
+
+		assertExceptionMessage(
+				String.format("Could not verify the signature of the voting server encrypted vote payload. [contextIds: %s]", contextIds.toString()));
 	}
 
 	@Test
@@ -198,17 +208,23 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, encryptedVotePayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, encryptedVotePayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
 		// There should not be any response.
-		assertNull(jmsTemplate.receive(VOTING_SERVER_QUEUE));
+		assertNull(jmsTemplate.receive(VOTING_SERVER_ADDRESS));
 		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 		assertNotNull(dlqResponseMessage);
 		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
+
+		final String requestMessageType = checkNotNull(dlqResponseMessage.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+		final String expectedErrorMessage = String.format("The signature is not valid. [requestMessageType: %s, correlationId: %s, nodeId: %s]",
+				requestMessageType, correlationId, 1);
+		assertExceptionMessage(expectedErrorMessage);
 	}
 
 	private EncryptedVerifiableVote genEncryptedVerifiableVote(final ContextIds contextIds, final GqGroup gqGroup) {

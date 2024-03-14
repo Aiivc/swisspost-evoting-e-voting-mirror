@@ -4,8 +4,9 @@
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -18,7 +19,6 @@ import java.net.URL;
 import java.security.SignatureException;
 import java.util.List;
 
-import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +29,7 @@ import org.springframework.core.io.Resource;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Throwables;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -126,12 +127,13 @@ class MixOfflineTest {
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId)).thenReturn(
 				invalidNodeIdsPayloads.get(nodeId - 1)));
 
-		final ThrowingCallable mixOffline = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
-				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
+		final List<char[]> electoralBoardMembersPasswords = List.of("Password_ElectoralBoard1".toCharArray(),
+				"Password_ElectoralBoard2".toCharArray());
+		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+				() -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardMembersPasswords));
 
-		assertThatThrownBy(mixOffline)
-				.isInstanceOf(IllegalStateException.class)
-				.hasMessage("Wrong number of control component ballot box payloads.");
+		final String errorMessage = "Wrong number of control component ballot box payloads.";
+		assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 	}
 
 	@Test
@@ -141,14 +143,15 @@ class MixOfflineTest {
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId)).thenReturn(
 				invalidVotingClientProofsPayloads.get(nodeId - 1)));
 
-		final ThrowingCallable failedVerifyVotingClientProofs = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
-				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
+		final List<char[]> electoralBoardMembersPasswords = List.of("Password_ElectoralBoard1".toCharArray(),
+				"Password_ElectoralBoard2".toCharArray());
+		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+				() -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardMembersPasswords));
 
-		assertThatThrownBy(failedVerifyVotingClientProofs)
-				.isInstanceOf(IllegalStateException.class)
-				.hasMessage(
-						String.format("The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-								electionEventId, ballotId, ballotBoxId));
+		final String errorMessage = String.format(
+				"The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+				electionEventId, ballotId, ballotBoxId);
+		assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 	}
 
 	@Test
@@ -156,15 +159,14 @@ class MixOfflineTest {
 	void failedVerifyMixDecOfflineThrows() {
 		when(verifyMixDecOfflineService.verifyMixDecOffline(any(), any(), any(), any(), any())).thenReturn(false);
 
-		final ThrowingCallable failedVerifyMixDecOffline = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
-				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
+		final List<char[]> electoralBoardPasswords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
+		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+				() -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswords));
 
-		assertThatThrownBy(failedVerifyMixDecOffline)
-				.isInstanceOf(IllegalStateException.class)
-				.hasMessage(
-						String.format(
-								"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-								electionEventId, ballotId, ballotBoxId));
+		final String errorMessage = String.format(
+				"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+				electionEventId, ballotId, ballotBoxId);
+		assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 	}
 
 	@Test
@@ -172,12 +174,12 @@ class MixOfflineTest {
 	void failedMixDecOfflineThrows() {
 		when(ballotBoxService.isDecrypted(ballotBoxId)).thenReturn(true);
 
-		final ThrowingCallable failedVerifyMixDecOffline = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
-				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
+		final List<char[]> electoralBoardPasswords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
+				() -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswords));
 
-		assertThatThrownBy(failedVerifyMixDecOffline)
-				.isInstanceOf(IllegalArgumentException.class)
-				.hasMessage(String.format("The ballot box has already been decrypted. [ballotBoxId: %s]", ballotBoxId));
+		final String errorMessage = String.format(String.format("The ballot box has already been decrypted. [ballotBoxId: %s]", ballotBoxId));
+		assertEquals(errorMessage, Throwables.getRootCause(illegalArgumentException).getMessage());
 
 		verify(tallyComponentShufflePayloadFileRepository, times(0)).savePayload(any(), any(), any(), any());
 	}
@@ -208,7 +210,7 @@ class MixOfflineTest {
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
-		ballotBoxId = verificationCardSetContexts.get(0).getBallotBoxId();
+		ballotBoxId = verificationCardSetContexts.getFirst().getBallotBoxId();
 
 		final URL setupComponentPublicKeysPayloadUrl = MixOfflineFacadeTest.class.getResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");

@@ -4,17 +4,11 @@
 package ch.post.it.evoting.securedatamanager.shared.database;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MIN_PASSWORD_LENGTH;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Properties;
 import java.util.function.Predicate;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -45,30 +39,31 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 
 	private final OrientDB orientDB;
 	private final ODatabaseType databaseType;
-	private final String passwordFile;
+	private final String password;
 
 	/**
 	 * Create a DatabaseManagerFactory.
 	 *
 	 * @param databaseType a non-null string value representing the database type. It can take values from {@link ODatabaseType}.
 	 * @param databasePath the non-null path to the directory where database instances are stored. Can be empty.
-	 * @param passwordFile the non-null location of the file containing the new password for the admin user.
+	 * @param password     the non-null password for the admin user.
 	 */
 	public DatabaseManagerFactory(
 			@Value("${database.type}")
 			final String databaseType,
 			@Value("${database.path}")
 			final String databasePath,
-			@Value("${database.password.location}")
-			final String passwordFile) {
+			@Value("${database.password}")
+			final String password) {
 		checkNotNull(databaseType);
 		checkNotNull(databasePath);
-		checkNotNull(passwordFile);
+		checkNotNull(password);
+		checkArgument(isPasswordValid(password));
 
-		this.passwordFile = passwordFile;
+		this.password = password;
 		this.databaseType = ODatabaseType.valueOf(databaseType.toUpperCase(Locale.ENGLISH));
 		this.orientDB = new OrientDB(databaseType + ":" + databasePath, OrientDBConfig.builder()
-				.addGlobalUser(DEFAULT_USERNAME, getPasswordFromFile(passwordFile), OSecurityResourceAll.INSTANCE.getResourceString())
+				.addGlobalUser(DEFAULT_USERNAME, this.password, OSecurityResourceAll.INSTANCE.getResourceString())
 				.build());
 	}
 
@@ -91,29 +86,8 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 	 */
 	public DatabaseManager newDatabaseManager(final String databaseName) {
 		checkNotNull(databaseName);
-		final String password = getPasswordFromFile(this.passwordFile);
-		return new DatabaseManager(orientDB, databaseType, databaseName, DEFAULT_USERNAME, password);
+		return new DatabaseManager(orientDB, databaseType, databaseName, DEFAULT_USERNAME, this.password);
 	}
-
-	private String getPasswordFromFile(final String passwordFile) {
-		final Path path = Paths.get(passwordFile);
-		final Properties properties = new Properties();
-		try (final InputStream inputStream = Files.newInputStream(path)) {
-			properties.load(inputStream);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to read password file at location %s.", path), e);
-		}
-
-		final String password = properties.getProperty("password");
-		if (!isPasswordValid(password)) {
-			throw new IllegalArgumentException(String.format(
-					"The password must be non-null, have at least one upper case letter, at least one lower case letter, one digit and be at least of size %d.",
-					MIN_PASSWORD_LENGTH));
-		}
-
-		return password;
-	}
-
 
 	/**
 	 * Close the database connection. This will close all open databases.

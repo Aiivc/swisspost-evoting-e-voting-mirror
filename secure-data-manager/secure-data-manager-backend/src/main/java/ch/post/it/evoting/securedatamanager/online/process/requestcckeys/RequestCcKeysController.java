@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 /**
- * The configuration upload end-point.
+ * The request CC keys upload end-point.
  */
 @RestController
 @RequestMapping("/sdm-online/request-cc-keys")

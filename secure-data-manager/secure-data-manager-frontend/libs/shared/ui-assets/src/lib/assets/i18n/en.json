@@ -4,6 +4,7 @@
 		"no": "No",
 		"outOf": "{{count}} out of {{total}}",
 		"loading": "Loading",
+		"previous": "Previous",
 		"next": "Next",
 		"cancel": "Cancel",
 		"confirm": "Confirm"
@@ -72,7 +73,7 @@
 			"setPassword": "Set Password",
 			"passwordPolicy": {
 				"instruction": "The password must at least satisfy this policy:",
-				"length": "A length between {{minLength}} and {{maxLength}} characters.",
+				"length": "A length between 24 and 64 characters.",
 				"digit": "It must contain at least 1 digit.",
 				"specialChar": "It must contain at least 1 special character.",
 				"lowerCaseChar": "It must contain at least 1 lowercase character.",
@@ -109,22 +110,6 @@
 		"addElection": "Add Election",
 		"select": "Select"
 	},
-	"uploadPreConfiguration": {
-		"title": "Upload Preconfiguration File",
-		"instruction": "Please upload the preconfiguration file of the election event.",
-		"preview": {
-			"title": "Preconfiguration file preview",
-			"alias": "Alias",
-			"date": "Contest date",
-			"description": "Description"
-		},
-		"pageActions": {
-			"instruction": "Please upload the preconfiguration file.",
-			"inProgress": "Preconfiguration file upload in progress...",
-			"complete": "Preconfiguration file has been uploaded successfully!",
-			"upload": "Upload"
-		}
-	},
 	"preConfigure": {
 		"title": "Preconfiguration of Election Event",
 		"instruction": "Please provide a seed value and verify the information below in order to proceed to the preconfiguration of the election.",
@@ -144,16 +129,30 @@
 		"eventSummary": {
 			"title": "Event summary",
 			"alias": "Alias",
+			"seed": "Seed Value",
 			"date": "Date",
 			"fromDate": "From",
-			"toDate": "To",
+			"toDate": "to",
 			"totalVoters": "Total number of voters",
 			"administrationBoard": "Administration Board"
 		},
+		"confirmation": "I confirm that all the information are correct.",
 		"pageActions": {
-			"preConfigure": "Preconfigure",
-			"previous": "Previous",
-			"instruction": "Please enter a seed and verify the event summary.",
+			"uploadFile": {
+				"instruction": "Select file to upload.",
+				"inProgress": "File upload in progress...",
+				"upload": "Upload file"
+			},
+			"enterSeed": {
+				"instruction": "Please enter a seed.",
+				"backToUpload": "Change upload",
+				"confirm": "Confirm seed"
+			},
+			"startPreConfiguration": {
+				"instruction": "Please start the preconfiguration.",
+				"cancel": "Cancel preconfiguration",
+				"start": "Preconfigure"
+			},
 			"inProgress": "Preconfiguration in progress...",
 			"complete": "Preconfiguration has been processed successfully!"
 		}
@@ -250,8 +249,8 @@
 		"instruction": "Please wait for the request CC keys to complete.",
 		"pageActions": {
 			"request": "Request",
-			"instruction": "Please start request CC keys.",
-			"processCompleted": "The request cc keys have been complete.."
+			"instruction": "Please start the Request Encryption Keys of the Control Components.",
+			"processCompleted": "The Request Encryption Keys of the Control Components has been completed."
 		}
 	},
 	"upload": {
@@ -263,7 +262,7 @@
 		"pageActions": {
 			"upload": "Upload",
 			"instruction": "Please start upload.",
-			"processCompleted": "The configuration have been uploaded.."
+			"processCompleted": "The configuration has been uploaded."
 		}
 	},
 	"constituteElectoralBoard": {
@@ -372,7 +371,7 @@
 		"name": "Ballot Box",
 		"from": "From",
 		"to": "To",
-		"grace": "Grace",
+		"grace": "Grace period",
 		"id": "Ballot Box ID",
 		"status": "Status",
 		"selectAll": "Select all available ballot boxes."
@@ -383,7 +382,7 @@
 			"TEST": "Test",
 			"REGULAR": "Regular"
 		},
-		"gracePeriod": "{{gracePeriod}}min",
+		"gracePeriod": "{{gracePeriod}} s",
 		"status": {
 			"uploaded": "Uploaded",
 			"mixing": "Mixing...",
@@ -391,6 +390,49 @@
 			"mixedAndDownloaded": "Mixed and Downloaded",
 			"decrypting": "Decrypting...",
 			"decrypted": "Decrypted"
+		}
+	},
+	"selectSettings": {
+		"title": "Select Settings",
+		"instruction": "Please select your settings below. If your settings does not appear, you are also able to add a new one.",
+		"existingSettings": "Existing Settings:",
+		"noSettings": "No existing settings. Please add a new one.",
+		"add": "Add new",
+		"copy": "Copy",
+		"select": "Select"
+	},
+	"manageSettings": {
+		"title": "Manage Settings",
+		"instruction": "Please fill the settings below.",
+		"start": "Start SDM",
+		"starting": "SDM is starting with your settings.",
+		"properties": {
+			"overallSection": {
+				"title": "Overall",
+				"alias": "Alias of the settings",
+				"mode": "Mode of the Secure Data Manager",
+				"onlineHost": "Voter Portal Host (ONLINE Mode only)",
+				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
+				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)"
+			},
+			"dataSection": {
+				"title": "Workspace & Data Exchange",
+				"workspaceFolder": "Workspace folder",
+				"outputFolder": "Output folder",
+				"exportPwd": "SDM Export/Import encryption password",
+				"verifierDatasetPwd": "Verifier dataset encryption password",
+				"databasePwd": "Database encryption password"
+			},
+			"directTrustSection": {
+				"title": "Direct Trust",
+				"directTrustLocation": "Direct Trust keystore location (.p12 file)",
+				"directTrustPwdLocation": "Direct Trust password location (.txt file)"
+			},
+			"chunksSection": {
+				"title": "Chunks",
+				"choiceCodeGenerationChunkSize": "Maximum number voting cards for each chunk to be computed",
+				"chunkSizePlaceholder": "Enter chunk size"
+			}
 		}
 	}
 }

@@ -2,7 +2,7 @@
   "name": "voting-client-js",
   "license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
   "private": true,
-  "version": "1.4.0-1",
+  "version": "1.4.1-0-RC1",
   "scripts": {
     "build": "npx webpack --config webpack.config.js",
     "test": "jest --runInBand --coverage --colors --logHeapUsage"
@@ -16,11 +16,11 @@
     "lodash": "4.17.21"
   },
   "devDependencies": {
-    "@types/jest": "29.5.11",
-    "ts-jest": "29.1.1",
+    "@types/jest": "29.5.12",
+    "ts-jest": "29.1.2",
     "ts-loader": "9.5.1",
-    "typescript": "5.3.3",
-    "webpack": "5.89.0",
+    "typescript": "5.4.2",
+    "webpack": "5.90.3",
     "webpack-cli": "5.1.4"
   },
   "browser": {

@@ -3,20 +3,20 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -98,17 +98,15 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 					}
 				}).toList();
 
-		controlComponentCodeSharesPayloads.forEach(payload -> {
-			final int targetNodeId = payload.getNodeId();
-			broadcastIntegrationTestService.respondWithForGivenNodeId(CONTROL_COMPONENT + targetNodeId, VOTING_SERVER, nodeId -> payload,
-					targetNodeId);
-		});
+		broadcastIntegrationTestService.respondWith(nodeId -> controlComponentCodeSharesPayloads.get(nodeId - 1));
 
 		final String chunkCount = "1";
-		await()
-				.atMost(30, TimeUnit.SECONDS)
-				.pollDelay(100, TimeUnit.MILLISECONDS)
-				.until(() -> Objects.equals((webTestClient.get()
+
+		// Wait till the status is COMPUTED
+		final CompletableFuture<Boolean> future = new CompletableFuture<>();
+		try (final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1)) {
+			final ScheduledFuture<?> poller = scheduler.scheduleAtFixedRate(() -> {
+				if (Objects.equals((webTestClient.get()
 						.uri(uriBuilder -> uriBuilder
 								.path("/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunkcount/{chunkCount}/status")
 								.build(electionEventId, verificationCardSetId, chunkCount))
@@ -117,7 +115,18 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 						.expectBody(ComputingStatus.class)
 						.returnResult()
 						.getResponseBody()
-				), ComputingStatus.COMPUTED));
+				), ComputingStatus.COMPUTED)) {
+					future.complete(true);
+				}
+			}, 0, 100, TimeUnit.MILLISECONDS);
+
+			try {
+				future.orTimeout(30, TimeUnit.SECONDS).join();
+			} finally {
+				poller.cancel(true);
+				scheduler.shutdown();
+			}
+		}
 
 		final List<ControlComponentCodeSharesPayload> downloadedControlComponentCodeSharesPayloads = webTestClient
 				.post()

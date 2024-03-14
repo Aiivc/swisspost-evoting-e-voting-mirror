@@ -48,6 +48,14 @@ public class ContainersConfiguration {
 		return template;
 	}
 
+	@Bean(name = "multicastJmsTemplate")
+	public JmsTemplate multicastJmsTemplate(final JmsTemplate jmsTemplate) {
+		final JmsTemplate multicastJmsTemplate = new JmsTemplate();
+		BeanUtils.copyProperties(jmsTemplate, multicastJmsTemplate);
+		multicastJmsTemplate.setPubSubDomain(true);
+		return multicastJmsTemplate;
+	}
+
 	@Bean(name = "dlqListenerJmsTemplate")
 	public JmsTemplate dlqListenerJmsTemplate(final JmsTemplate jmsTemplate) {
 		final JmsTemplate dlqListenerJmsTemplate = new JmsTemplate();

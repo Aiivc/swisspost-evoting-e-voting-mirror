@@ -9,12 +9,14 @@
   <parent>
     <groupId>ch.post.it.evoting.direct-trust-tool</groupId>
     <artifactId>direct-trust-tool</artifactId>
-    <version>1.4.0.1</version>
+    <version>1.4.1.0-RC1</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
   <artifactId>direct-trust-tool-frontend</artifactId>
   <packaging>pom</packaging>
+
+  <name>Direct Trust Tool - Frontend</name>
 
   <build>
     <plugins>

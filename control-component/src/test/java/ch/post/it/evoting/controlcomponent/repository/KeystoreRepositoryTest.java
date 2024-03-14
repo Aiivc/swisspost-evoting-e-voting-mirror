@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent.repository;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,7 +12,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,6 +23,7 @@ class KeystoreRepositoryTest {
 	private static final String KEYSTORE_CONTENT = "keystore-content";
 	private static final String KEYSTORE_PASSWORD_CONTENT = "keystore-password-content";
 	private static final int NODE_ID = 1;
+
 	@TempDir
 	static Path tempKeystorePath;
 
@@ -30,14 +31,13 @@ class KeystoreRepositoryTest {
 
 	@BeforeAll
 	static void setUp() {
-
 		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.p12").toString();
 		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
 
 		try {
 			Files.writeString(Paths.get(keystoreLocation), KEYSTORE_CONTENT);
 			Files.writeString(Paths.get(keystorePasswordLocation), KEYSTORE_PASSWORD_CONTENT);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new RuntimeException(e);
 		}
 
@@ -46,34 +46,22 @@ class KeystoreRepositoryTest {
 
 	@Test
 	void testGetKeyStore() throws IOException {
-		// given
+		final String keyStoreContent = new String(keystoreRepository.getKeyStore().readAllBytes(), StandardCharsets.UTF_8);
 
-		// when
-		String keyStoreContent = IOUtils.toString(keystoreRepository.getKeyStore(), StandardCharsets.UTF_8);
-
-		// then
-		assertThat(keyStoreContent).isEqualTo(KEYSTORE_CONTENT);
+		assertEquals(KEYSTORE_CONTENT, keyStoreContent);
 	}
 
 	@Test
 	void testGetKeystorePassword() throws IOException {
-		// given
+		final char[] passwordContent = keystoreRepository.getKeystorePassword();
 
-		// when
-		char[] passwordContent = keystoreRepository.getKeystorePassword();
-
-		// then
-		assertThat(passwordContent).isEqualTo(KEYSTORE_PASSWORD_CONTENT.toCharArray());
+		assertArrayEquals(KEYSTORE_PASSWORD_CONTENT.toCharArray(), passwordContent);
 	}
 
 	@Test
 	void testGetKeystoreAlias() {
-		// given
+		final Alias alias = keystoreRepository.getKeystoreAlias();
 
-		// when
-		Alias alias = keystoreRepository.getKeystoreAlias();
-
-		// then
-		assertThat(alias).isEqualTo(Alias.CONTROL_COMPONENT_1);
+		assertEquals(Alias.CONTROL_COMPONENT_1, alias);
 	}
 }

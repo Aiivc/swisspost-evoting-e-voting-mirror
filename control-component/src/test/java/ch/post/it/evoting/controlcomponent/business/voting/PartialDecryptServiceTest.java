@@ -5,15 +5,15 @@
 package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 
-import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -23,6 +23,8 @@ import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
@@ -69,86 +71,65 @@ class PartialDecryptServiceTest {
 		@Test
 		@DisplayName("Voting at the begin of the election period works.")
 		void votingAtTheBeginOfElectionWorks() {
-			// given
 			when(ballotBoxEntity.isMixed()).thenReturn(false);
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 
-			// when
-			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime,
-					ballotBoxEntity);
-
-			// then
-			assertThatCode(validation).doesNotThrowAnyException();
+			assertDoesNotThrow(() -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime, ballotBoxEntity));
 		}
 
 		@Test
 		@DisplayName("Voting at the end of the election period works.")
 		void votingAtTheEndOfElectionWorks() {
-			// given
 			when(ballotBoxEntity.isMixed()).thenReturn(false);
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 
-			// when
-			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime,
-					ballotBoxEntity);
-
-			// then
-			assertThatCode(validation).doesNotThrowAnyException();
+			assertDoesNotThrow(() -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime, ballotBoxEntity));
 		}
 
 		@Test
 		@DisplayName("Voting before the election period fails.")
 		void votingBeforeElectionFails() {
-			// given
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
-			// when
-			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID,
-					() -> electionStartTime.minusSeconds(1), ballotBoxEntity);
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+					() -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime.minusSeconds(1), ballotBoxEntity));
 
-			// then
-			assertThatThrownBy(validation)
-					.isInstanceOf(IllegalStateException.class)
-					.hasMessage("Impossible to vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, "
-									+ "verificationCardId: %s, startTime: %s, finishTime: %s, gracePeriod: %s]", ANY_ID, ANY_ID, ANY_ID, electionStartTime,
-							electionEndTime, GRACE_PERIOD);
+			final String errorMessage = String.format(
+					"Impossible to vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, startTime: %s, finishTime: %s, gracePeriod: %s]",
+					ANY_ID, ANY_ID, ANY_ID, electionStartTime, electionEndTime, GRACE_PERIOD);
+			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
 		@Test
 		@DisplayName("Voting after the election period fails.")
 		void votingAfterElectionFails() {
-			// given
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
-			// when
-			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID,
-					() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1), ballotBoxEntity);
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+					() -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1),
+							ballotBoxEntity));
 
-			// then
-			assertThatThrownBy(validation)
-					.isInstanceOf(IllegalStateException.class)
-					.hasMessage("Impossible to vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, "
-									+ "verificationCardId: %s, startTime: %s, finishTime: %s, gracePeriod: %s]",
-							ANY_ID, ANY_ID, ANY_ID, electionStartTime, electionEndTime, GRACE_PERIOD);
+			final String errorMessage = String.format(
+					"Impossible to vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, startTime: %s, finishTime: %s, gracePeriod: %s]",
+					ANY_ID, ANY_ID, ANY_ID, electionStartTime, electionEndTime, GRACE_PERIOD);
+			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
 		@Test
 		@DisplayName("Voting in a mixed ballot box fails.")
 		void votingInMixedBallotBoxFails() {
-			// given
 			when(ballotBoxEntity.isMixed()).thenReturn(true);
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
-			// when
-			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> currentTime, ballotBoxEntity);
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+					() -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> currentTime, ballotBoxEntity));
 
-			// then
-			assertThatThrownBy(validation)
-					.isInstanceOf(IllegalStateException.class)
-					.hasMessage("Impossible to vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
-							ANY_ID, ANY_ID, ANY_ID);
+			final String errorMessage = String.format(
+					"Impossible to vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
+					ANY_ID, ANY_ID, ANY_ID);
+			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 	}
 }

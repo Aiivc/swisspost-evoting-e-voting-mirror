@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -48,7 +47,7 @@ public class ElectionEventDataGeneratorService {
 		validateUUID(electionEventId);
 
 		// basic validation of the input
-		if (StringUtils.isBlank(electionEventId)) {
+		if (electionEventId.isBlank()) {
 			return false;
 		}
 

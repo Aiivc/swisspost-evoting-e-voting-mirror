@@ -1,15 +1,17 @@
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class GenerateService {
-  private url = 'sdm-setup/generate';
+	private url = `${environment.backendPath}/sdm-setup/generate`;
 
-  constructor(private http: HttpClient) {}
+	constructor(private http: HttpClient) {
+	}
 
-  generate(): void {
-    this.http.post(this.url, null).subscribe();
-  }
+	generate(): void {
+		this.http.post(this.url, null).subscribe();
+	}
 }

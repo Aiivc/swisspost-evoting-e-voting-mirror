@@ -17,20 +17,16 @@ public class Zipper {
 	}
 
 	public static byte[] zip(final Map<String, byte[]> filesMap) {
-		try (final ByteArrayOutputStream baos = new ByteArrayOutputStream();
-				final ZipOutputStream zos = new ZipOutputStream(baos)) {
+		final ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		final ZipOutputStream zos = new ZipOutputStream(baos);
 
+		try (baos; zos) {
 			filesMap.forEach((key, value) -> writeFileEntry(zos, key, value));
-
-			zos.flush();
-			baos.flush();
-
-			return baos.toByteArray();
 
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
-
+		return baos.toByteArray();
 	}
 
 	private static void writeFileEntry(final ZipOutputStream zos, final String key, final byte[] value) {

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.spy;
@@ -12,11 +12,9 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Scanner;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +24,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
@@ -34,6 +31,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogRepository;
 
@@ -41,7 +39,6 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogRepositor
 class ImportExportOrientDbServiceTest {
 
 	private static final String EE_ID = "eeid";
-	private static final String EXPORT = "export";
 
 	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
@@ -74,12 +71,6 @@ class ImportExportOrientDbServiceTest {
 	private String workflowLogJson;
 	private ImportExportOrientDbService importExportOrientDbService;
 
-	private static Path getPathOfFileInResources(final String path) throws URISyntaxException {
-		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-		URL resource = classLoader.getResource(path);
-		return Paths.get(resource.toURI());
-	}
-
 	@BeforeEach
 	public void setUp() throws URISyntaxException {
 		importExportOrientDbService = spy(new ImportExportOrientDbService(
@@ -111,7 +102,7 @@ class ImportExportOrientDbServiceTest {
 		importExportOrientDbService.exportOrientDb(workingDirectory.resolve("db-export.json"), EE_ID);
 
 		// then
-		assertThat(Files.exists(workingDirectory.resolve("db-export.json"))).isTrue();
+		assertTrue(Files.exists(workingDirectory.resolve("db-export.json")));
 	}
 
 	/**
@@ -181,8 +172,8 @@ class ImportExportOrientDbServiceTest {
 		return workflowLogJson;
 	}
 
-	private String readJson(String fileName) throws IOException {
-		try (InputStream is = getClass().getResourceAsStream("/" + fileName); Scanner scanner = new Scanner(is, StandardCharsets.UTF_8)) {
+	private String readJson(final String fileName) throws IOException {
+		try (final InputStream is = getClass().getResourceAsStream("/" + fileName); final Scanner scanner = new Scanner(is, StandardCharsets.UTF_8)) {
 			return scanner.useDelimiter("\\A").next();
 		}
 	}

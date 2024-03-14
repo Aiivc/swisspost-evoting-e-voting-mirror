@@ -5,11 +5,17 @@ package ch.post.it.evoting.controlcomponent;
 
 import java.io.IOException;
 
+import jakarta.jms.ConnectionFactory;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.jms.DefaultJmsListenerContainerFactoryConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
+import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
+import org.springframework.jms.config.JmsListenerContainerFactory;
+import org.springframework.jms.listener.DefaultMessageListenerContainer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -128,4 +134,19 @@ public class ControlComponentsConfig {
 					return result.isVerified();
 				}, repository.getKeystoreAlias());
 	}
+
+	@Bean
+	public JmsListenerContainerFactory<DefaultMessageListenerContainer> customFactory(
+			final MessageErrorHandler errorHandler,
+			final DefaultJmsListenerContainerFactoryConfigurer configurer,
+			final ConnectionFactory connectionFactory) {
+
+		final DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
+		configurer.configure(factory, connectionFactory);
+		factory.setConnectionFactory(connectionFactory);
+		factory.setErrorHandler(errorHandler);
+
+		return factory;
+	}
+
 }

@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -80,7 +81,7 @@ class BoardPasswordHashServiceTest {
 		void verifyPasswordInvalidBoardMemberHashThrows() {
 			final char[] invalidPassword = "invalid".toCharArray();
 			final byte[] passwordHash = hashes.get(0);
-			assertThrows(IllegalArgumentException.class, () -> boardPasswordHashService.verifyPassword(invalidPassword, passwordHash));
+			assertFalse(boardPasswordHashService.verifyPassword(invalidPassword, passwordHash));
 		}
 	}
 

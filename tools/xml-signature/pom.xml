@@ -9,17 +9,15 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.4.0.1</version>
+		<version>1.4.1.0-RC1</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.tools</groupId>
 	<artifactId>xml-signature</artifactId>
-	<version>1.4.0.1</version>
-	<packaging>jar</packaging>
 
 	<properties>
-		<logback.version>1.4.14</logback.version>
+		<logback.version>1.5.3</logback.version>
 	</properties>
 
 	<dependencies>

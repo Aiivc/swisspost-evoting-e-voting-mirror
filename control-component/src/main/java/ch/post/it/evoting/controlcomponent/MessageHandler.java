@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -48,57 +48,51 @@ public class MessageHandler {
 		this.jmsTemplate = jmsTemplate;
 	}
 
-	@SuppressWarnings("java:S2139") // Disable this rule to ensure, on purpose, that the exception is logged.
-	@JmsListener(destination = CONTROL_COMPONENT + "${nodeID}", concurrency = "4")
 	@Transactional
+	@JmsListener(destination = CONTROL_COMPONENT_QUEUE + "${nodeID}", concurrency = "4", containerFactory = "customFactory")
 	public <T, U> void onMessage(final Message message) throws JMSException {
-		try {
-			checkNotNull(message);
-			final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
-			final String correlationId = checkNotNull(message.getJMSCorrelationID());
+		checkNotNull(message);
+		final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+		final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
-			LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
+		LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
 
-			final byte[] messageBody = message.getBody(byte[].class);
+		final byte[] messageBody = message.getBody(byte[].class);
 
-			@SuppressWarnings("unchecked")
-			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
+		@SuppressWarnings("unchecked")
+		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
 
-			final T payload = configuration.requestDeserializer().apply(messageBody);
+		final T payload = configuration.requestDeserializer().apply(messageBody);
 
-			checkState(configuration.signatureValidator().apply(payload),
-					"The signature is not valid. [requestMessageType: %s, correlationId: %s, nodeId: %s]", requestMessageType, correlationId, nodeId);
+		checkState(configuration.signatureValidator().apply(payload),
+				"The signature is not valid. [requestMessageType: %s, correlationId: %s, nodeId: %s]", requestMessageType, correlationId, nodeId);
 
-			final String contextId = configuration.contextIdExtractor().apply(payload);
-			final Context context = configuration.context();
-			final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
-			final Function<U, byte[]> responseSerializer = configuration.responseSerializer();
+		final String contextId = configuration.contextIdExtractor().apply(payload);
+		final Context context = configuration.context();
+		final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
+		final Function<U, byte[]> responseSerializer = configuration.responseSerializer();
 
-			// Exactly once process the payload.
-			final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
-					.setCorrelationId(correlationId)
-					.setContextId(contextId)
-					.setContext(context.toString())
-					.setTask(() -> exactlyOnceTask.apply(payload))
-					.setSerializer(responseSerializer)
-					.setRequestContent(messageBody)
-					.build();
+		// Exactly once process the payload.
+		final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
+				.setCorrelationId(correlationId)
+				.setContextId(contextId)
+				.setContext(context.toString())
+				.setTask(() -> exactlyOnceTask.apply(payload))
+				.setSerializer(responseSerializer)
+				.setRequestContent(messageBody)
+				.build();
 
-			final byte[] responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
-			final String responseMessageTypeName = configuration.responseType.getName();
+		final byte[] responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+		final String responseMessageTypeName = configuration.responseType.getName();
 
-			jmsTemplate.convertAndSend(VOTING_SERVER, responseAsBytes, jmsMessage -> {
-				jmsMessage.setJMSCorrelationID(correlationId);
-				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, responseMessageTypeName);
-				return jmsMessage;
-			});
+		jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responseAsBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, responseMessageTypeName);
+			return jmsMessage;
+		});
 
-			LOGGER.info("Response sent. [requestMessageType: {}, responseMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType,
-					responseMessageTypeName, correlationId, nodeId);
-		} catch (final Exception e) {
-			LOGGER.error("Unable to consume message.", e);
-			throw e;
-		}
+		LOGGER.info("Response sent. [requestMessageType: {}, responseMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType,
+				responseMessageTypeName, correlationId, nodeId);
 	}
 
 	private Configuration<?, ?> getConfiguration(final String requestMessageType) {

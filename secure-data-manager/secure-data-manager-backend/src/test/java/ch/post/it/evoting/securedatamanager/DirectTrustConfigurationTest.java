@@ -3,7 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,6 +17,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -116,20 +121,22 @@ class DirectTrustConfigurationTest {
 	void sdmConfigOnly() {
 		contextRunner
 				.withPropertyValues("role.isSetup=true")
-				.run(context -> assertThat(context)
-						.hasBean("sdmConfig")
-						.doesNotHaveBean("sdmTally")
-						.hasSingleBean(SignatureKeystore.class));
+				.run(context -> assertAll(
+						() -> assertTrue(context.containsBean("sdmConfig")),
+						() -> assertFalse(context.containsBean("sdmTally")),
+						() -> assertDoesNotThrow(() -> context.getBean(SignatureKeystore.class)))
+				);
 	}
 
 	@Test
 	void sdmTally() {
 		contextRunner
 				.withPropertyValues("role.isTally=true")
-				.run(context -> assertThat(context)
-						.hasBean("sdmTally")
-						.doesNotHaveBean("sdmConfig")
-						.hasSingleBean(SignatureKeystore.class));
+				.run(context -> assertAll(
+						() -> assertFalse(context.containsBean("sdmConfig")),
+						() -> assertTrue(context.containsBean("sdmTally")),
+						() -> assertDoesNotThrow(() -> context.getBean(SignatureKeystore.class)))
+				);
 	}
 
 	@Test
@@ -137,17 +144,19 @@ class DirectTrustConfigurationTest {
 		contextRunner
 				.withPropertyValues("role.isSetup=true")
 				.withPropertyValues("role.isTally=true")
-				.run(context -> assertThat(context)
-						.hasBean("sdmConfig")
-						.hasBean("sdmTally"));
+				.run(context -> assertAll(
+						() -> assertTrue(context.containsBean("sdmConfig")),
+						() -> assertTrue(context.containsBean("sdmTally")))
+				);
 	}
 
 	@Test
 	void sdmNoTallyAndNoConfig() {
 		contextRunner
-				.run(context -> assertThat(context)
-						.doesNotHaveBean("sdmConfig")
-						.doesNotHaveBean("sdmTally")
-						.doesNotHaveBean(SignatureKeystore.class));
+				.run(context -> assertAll(
+						() -> assertFalse(context.containsBean("sdmConfig")),
+						() -> assertFalse(context.containsBean("sdmTally")),
+						() -> assertThrows(NoSuchBeanDefinitionException.class, () -> context.getBean(SignatureKeystore.class)))
+				);
 	}
 }

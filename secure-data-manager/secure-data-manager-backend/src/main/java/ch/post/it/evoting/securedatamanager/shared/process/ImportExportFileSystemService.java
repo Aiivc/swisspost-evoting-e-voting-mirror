@@ -21,7 +21,6 @@ import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -74,14 +73,18 @@ public class ImportExportFileSystemService {
 
 		LOGGER.info("Eligible files. [pattern: {}]", pattern);
 
-		try (final Stream<Path> paths = Files.find(directory, MAX_DEPTH, (path, basicFileAttributes) ->
-				pattern.matcher(FilenameUtils.separatorsToUnix(directory.relativize(path).toString())).matches())) {
+		try (final Stream<Path> paths = Files.find(directory, MAX_DEPTH,
+				(path, basicFileAttributes) -> pattern.matcher(separatorsToUnix(directory.relativize(path).toString())).matches())) {
 
 			return paths.map(directory::relativize).toList();
 
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Cannot retrieve the list of file to import/export.", e);
 		}
+	}
+
+	private static String separatorsToUnix(final String path) {
+		return path == null ? null : path.replace('\\', '/');
 	}
 
 	/**

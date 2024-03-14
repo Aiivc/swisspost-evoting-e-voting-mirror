@@ -17,8 +17,9 @@ import static ch.post.it.evoting.directtrusttool.cli.commands.keystore.Parameter
 import static ch.post.it.evoting.directtrusttool.cli.commands.keystore.ParametersMapGenerator.getMapWithMandatoryParameter;
 import static ch.post.it.evoting.directtrusttool.cli.commands.keystore.ParametersMapGenerator.mapToParameters;
 import static java.lang.Integer.parseInt;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
 import ch.post.it.evoting.directtrusttool.cli.Parameters;
@@ -48,29 +51,26 @@ class KeyStoreParametersAdapterTest {
 		final AuthorityInformation info = holder.getAuthorityInformation();
 
 		// then
-		assertThat(holder.getAlias()).isEqualTo(ALIAS_VALUE);
-		assertThat(holder.getOutputPath()).isEqualTo(Paths.get(OUT_VALUE));
-		assertThat(holder.getPasswordLength()).isEqualTo(parseInt(PASSWORD_LENGTH_VALUE));
-		assertThat(holder.getValidFrom().format(formatter)).isEqualTo(VALID_FROM_VALUE);
-		assertThat(holder.getValidUntil().format(formatter)).isEqualTo(VALID_UNTIL_VALUE);
+		assertEquals(ALIAS_VALUE, holder.getAlias());
+		assertEquals(Paths.get(OUT_VALUE), holder.getOutputPath());
+		assertEquals(parseInt(PASSWORD_LENGTH_VALUE), holder.getPasswordLength());
+		assertEquals(VALID_FROM_VALUE, holder.getValidFrom().format(formatter));
+		assertEquals(VALID_UNTIL_VALUE, holder.getValidUntil().format(formatter));
 
-		assertThat(info.getCommonName()).isEqualTo(CERTIFICATE_COMMON_NAME_VALUE);
-		assertThat(info.getState()).isEqualTo(CERTIFICATE_STATE_VALUE);
-		assertThat(info.getCountry()).isEqualTo(CERTIFICATE_COUNTRY_VALUE);
-		assertThat(info.getOrganisation()).isEqualTo(CERTIFICATE_ORGANISATION_VALUE);
-		assertThat(info.getLocality()).isEqualTo(CERTIFICATE_LOCALITY_VALUE);
+		assertEquals(CERTIFICATE_COMMON_NAME_VALUE, info.getCommonName());
+		assertEquals(CERTIFICATE_STATE_VALUE, info.getState());
+		assertEquals(CERTIFICATE_COUNTRY_VALUE, info.getCountry());
+		assertEquals(CERTIFICATE_ORGANISATION_VALUE, info.getOrganisation());
+		assertEquals(CERTIFICATE_LOCALITY_VALUE, info.getLocality());
 	}
 
 	@ParameterizedTest(name = "{0} is expected to be invalid.")
 	@MethodSource("invalidParametersProvider")
-	void provideOneMissingParameter_holderThrowAnException(String missingParameterName, Map<String, String> parameters) {
-		// given
+	void provideOneMissingParameter_holderThrowAnException(final String missingParameterName, final Map<String, String> parameters) {
 		final Parameters currentParameter = mapToParameters(parameters);
 
-		// when / then
-		assertThatThrownBy(() -> adapter.adapt(currentParameter))
-				.isInstanceOf(IllegalArgumentException.class)
-				.hasMessageContaining(missingParameterName);
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () -> adapter.adapt(currentParameter));
+		assertTrue(Throwables.getRootCause(illegalArgumentException).getMessage().contains(missingParameterName));
 	}
 
 	static Stream<Arguments> invalidParametersProvider() {

@@ -3,23 +3,23 @@
  */
 package ch.post.it.evoting.votingserver;
 
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static org.awaitility.Awaitility.await;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
-import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.HashMap;
-import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import java.util.stream.StreamSupport;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.jms.JMSException;
@@ -35,9 +35,8 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 
+import ch.post.it.evoting.votingserver.messaging.InProgressMessageRepository;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 
 /**
@@ -48,14 +47,15 @@ public class BroadcastIntegrationTestService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BroadcastIntegrationTestService.class);
 	private final LinkedBlockingQueue<String> correlationQueue = new LinkedBlockingQueue<>(20);
-	private final Cache<String, HashMap<Integer, byte[]>> correlationCache = Caffeine.newBuilder().expireAfterWrite(120, TimeUnit.SECONDS)
-			.maximumSize(100)
-			.build();
+
 	@Autowired
 	private ObjectMapper objectMapper;
 
 	@Autowired
 	private JmsTemplate jmsTemplate;
+
+	@Autowired
+	private InProgressMessageRepository inProgressMessageRepository;
 
 	@SpyBean
 	private InProgressMessageService inProgressMessageService;
@@ -71,60 +71,28 @@ public class BroadcastIntegrationTestService {
 			notifyRequestEvent(correlationId, nodeId);
 			return null;
 		}).when(inProgressMessageService).storeRequest(Mockito.anyString(), Mockito.anyInt());
-
-		doAnswer(invocation -> {
-			final Object[] args = invocation.getArguments();
-			final String correlationId = (String) args[0];
-			final int nodeId = (int) args[1];
-			final byte[] payload = (byte[]) args[2];
-
-			invocation.callRealMethod();
-			notifyResponseEvent(correlationId, nodeId, payload);
-			return null;
-		}).when(inProgressMessageService).storeResponse(anyString(), anyInt(), any());
 	}
 
 	private void notifyRequestEvent(final String correlationId, final int nodeId) {
 		checkNotNull(correlationId);
 		checkArgument(NODE_IDS.contains(nodeId));
 
-		if (correlationCache.getIfPresent(correlationId) == null) {
-			correlationCache.put(correlationId, new HashMap<>());
+		if (!correlationQueue.contains(correlationId)) {
 			correlationQueue.offer(correlationId);
 		}
 	}
 
-	private void notifyResponseEvent(final String correlationId, final int nodeId, final byte[] payload) {
-		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.contains(nodeId));
-		checkNotNull(payload);
-
-		final HashMap<Integer, byte[]> nodeResponses = checkNotNull(correlationCache.getIfPresent(correlationId));
-		nodeResponses.put(nodeId, payload);
-		correlationCache.put(correlationId, nodeResponses);
-	}
-
-	public String waitForNextCorrelationId() throws InterruptedException {
-		return correlationQueue.poll(120, TimeUnit.SECONDS);
-	}
-
 	/**
-	 * Simulate CCs message consumer.
+	 * Simulate CCs message consumer. First consumes the message on all control-components and then responds to the voting-server address with the
+	 * {@code responsePayload}.
 	 *
-	 * @param requestQueuePattern  queue on which the simulated CCs should listen.
-	 * @param responseQueuePattern queue on which the simulated CCs should respond.
-	 * @param responsePayload      function of nodeId to response payload to create the response to be sent on the response queue.
+	 * @param responsePayload function of nodeId to response payload to create the response to be sent on the response queue.
 	 */
-	public void respondWith(final String requestQueuePattern, final String responseQueuePattern, final Function<Integer, Object> responsePayload) {
-		NODE_IDS.forEach((nodeId) -> {
-			final String responseQueue = responseQueuePattern.endsWith(".") ? responseQueuePattern + nodeId : responseQueuePattern;
-			respondWithForGivenNodeId(requestQueuePattern + nodeId, responseQueue, responsePayload, nodeId);
-		});
+	public void respondWith(final Function<Integer, Object> responsePayload) {
+		NODE_IDS.forEach((nodeId) -> respondWithForGivenNodeId(CONTROL_COMPONENT_QUEUE + nodeId, responsePayload, nodeId));
 	}
 
-	public void respondWithForGivenNodeId(final String requestQueue, final String responseQueue, final Function<Integer, Object> responsePayload,
-			final Integer nodeId) {
-
+	private void respondWithForGivenNodeId(final String requestQueue, final Function<Integer, Object> responsePayload, final Integer nodeId) {
 		final Message requestMessage = jmsTemplate.receive(requestQueue);
 		assert requestMessage != null;
 		LOGGER.info("Received request [queue: {}, nodeId: {}]", requestQueue, nodeId);
@@ -136,14 +104,13 @@ public class BroadcastIntegrationTestService {
 			final String payloadClass = payload.getClass().getName();
 			final String correlationId = requestMessage.getJMSCorrelationID();
 
-			jmsTemplate.convertAndSend(responseQueue, payloadBytes, jmsMessage -> {
+			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, payloadBytes, jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
 				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, payloadClass);
 				return jmsMessage;
 			});
 
-			LOGGER.info("Sent response [queue: {}, nodeId: {}, messageType : {}, correlationId : {}]", responseQueue, nodeId, payloadClass,
-					correlationId);
+			LOGGER.info("Sent response [nodeId: {}, messageType : {}, correlationId : {}]", nodeId, payloadClass, correlationId);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		} catch (final JMSException e) {
@@ -151,34 +118,29 @@ public class BroadcastIntegrationTestService {
 		}
 	}
 
-	public <T> List<T> getResponsePayloads(final String correlationId, final Class<T> clazz) {
-
-		final HashMap<Integer, byte[]> nodeResponses = checkNotNull(correlationCache.getIfPresent(correlationId));
-		return nodeResponses.values().stream().map(val -> {
-			try {
-				return objectMapper.readValue(val, clazz);
-			} catch (final IOException e) {
-				throw new UncheckedIOException(e);
-			}
-		}).toList();
-	}
-
-	/**
-	 * Wait with timeout for broadcast response to have been saved
-	 */
-	public void awaitBroadcastResponseSaved(final String correlationId, final long timeout, final TimeUnit unit) {
-		await().atMost(timeout, unit)
-				.until(() -> {
-					final HashMap<Integer, byte[]> nodeResponses = checkNotNull(correlationCache.getIfPresent(correlationId));
-					return nodeResponses.keySet().size() == NODE_IDS.size();
-				});
-	}
-
 	/**
 	 * Wait with timeout for broadcast request to have been saved
 	 */
-	public void awaitBroadcastRequestsSaved(final String correlationId, final long timeout, final TimeUnit unit) {
-		await().atMost(timeout, unit)
-				.until(() -> correlationCache.getIfPresent(correlationId) != null);
+	public void awaitBroadcastRequestsSaved(final long timeout, final TimeUnit unit) throws InterruptedException {
+		final String correlationId = correlationQueue.poll(120, TimeUnit.SECONDS);
+
+		final CompletableFuture<Boolean> future = new CompletableFuture<>();
+		try (final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1)) {
+			final ScheduledFuture<?> poller = scheduler.scheduleAtFixedRate(() -> {
+				final long count = StreamSupport.stream(inProgressMessageRepository.findAll().spliterator(), false)
+						.filter(ipm -> ipm.getCorrelationId().equals(correlationId))
+						.count();
+				if (count == NODE_IDS.size()) {
+					future.complete(true);
+				}
+			}, 0, 100, TimeUnit.MILLISECONDS);
+
+			try {
+				future.orTimeout(timeout, unit).join();
+			} finally {
+				poller.cancel(true);
+				scheduler.shutdown();
+			}
+		}
 	}
 }

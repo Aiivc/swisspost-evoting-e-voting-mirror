@@ -34,23 +34,23 @@ public class KeyGenerationService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationService.class);
 
 	private final ResponseCompletionService responseCompletionService;
-	private final ElectionEventContextService electionEventContextService;
 	private final MessageHandler messageHandler;
 	private final Serializer serializer;
+	private final ElectionEventContextService electionEventContextService;
 
 	public KeyGenerationService(
 			final ResponseCompletionService responseCompletionService,
-			final ElectionEventContextService electionEventContextService,
 			final MessageHandler messageHandler,
-			final Serializer serializer) {
+			final Serializer serializer,
+			final ElectionEventContextService electionEventContextService) {
 		this.responseCompletionService = responseCompletionService;
-		this.electionEventContextService = electionEventContextService;
 		this.messageHandler = messageHandler;
 		this.serializer = serializer;
+		this.electionEventContextService = electionEventContextService;
 	}
 
 	/**
-	 * Saves the election event context, uploads it to the control components and generates the CC Keys.
+	 * Uploads the election event context to the control components and generates the CC Keys.
 	 *
 	 * @param electionEventContextPayload the request payload. Must be non null.
 	 * @throws NullPointerException             if {@code electionEventContextPayload} is null.
@@ -62,9 +62,9 @@ public class KeyGenerationService {
 	@Transactional
 	public String onRequest(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
+		electionEventContextService.verifyPayloadSignature(electionEventContextPayload);
 
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		electionEventContextService.saveElectionEventContext(electionEventContextPayload);
 
 		final String correlationId = messageHandler.sendMessage(electionEventContextPayload);
 

@@ -2,7 +2,6 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 export enum WorkflowStep {
-	UploadPreConfiguration = 'UPLOAD_PRE_CONFIGURATION',
 	PreConfigure = 'PRE_CONFIGURE',
 	PreCompute = 'PRE_COMPUTE',
 	ExportToOnline1 = 'EXPORT_TO_ONLINE_1',

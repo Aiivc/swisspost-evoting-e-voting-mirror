@@ -4,16 +4,11 @@
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IN_PROGRESS;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.REQUEST_CC_KEYS;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -28,7 +23,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableFutureRunner;
 
 import reactor.core.publisher.Mono;
 
@@ -37,21 +32,18 @@ public class RequestCcKeysService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(RequestCcKeysService.class);
 
-	private final ExecutorService executorService;
-	private final WorkflowService workflowService;
 	private final WebClientFactory webClientFactory;
+	private final WorkflowCompletableFutureRunner workflowCompletableFutureRunner;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public RequestCcKeysService(
-			final ExecutorService executorService,
-			final WorkflowService workflowService,
 			final WebClientFactory webClientFactory,
+			final WorkflowCompletableFutureRunner workflowCompletableFutureRunner,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
-		this.executorService = executorService;
-		this.workflowService = workflowService;
 		this.webClientFactory = webClientFactory;
+		this.workflowCompletableFutureRunner = workflowCompletableFutureRunner;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
@@ -64,21 +56,7 @@ public class RequestCcKeysService {
 	public void requestCCKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		workflowService.notify(REQUEST_CC_KEYS, IN_PROGRESS);
-
-		CompletableFuture.runAsync(() -> {
-					performRequestCCKeys(electionEventId);
-				}, executorService)
-				.thenRun(() -> {
-					workflowService.notify(REQUEST_CC_KEYS, COMPLETE);
-					LOGGER.info("The workflow step [{}] has been successfully processed.", REQUEST_CC_KEYS.name());
-				})
-				.exceptionally(throwable -> {
-					workflowService.notify(REQUEST_CC_KEYS, ERROR);
-					LOGGER.error("The workflow step [{}] has failed.", REQUEST_CC_KEYS.name());
-					throw new IllegalStateException(
-							String.format("The workflow step [%s] failed.", REQUEST_CC_KEYS.name()), throwable);
-				});
+		workflowCompletableFutureRunner.run(REQUEST_CC_KEYS, () -> performRequestCCKeys(electionEventId));
 	}
 
 	void performRequestCCKeys(final String electionEventId) {

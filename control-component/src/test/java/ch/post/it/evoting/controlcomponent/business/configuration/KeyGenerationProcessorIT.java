@@ -5,9 +5,13 @@ package ch.post.it.evoting.controlcomponent.business.configuration;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -24,6 +28,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -40,6 +46,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @DisplayName("KeyGenerationProcessor consuming")
 class KeyGenerationProcessorIT extends ArtemisSupport {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationProcessorIT.class);
 
 	private static final Random RANDOM = RandomFactory.createRandom();
 
@@ -80,14 +88,15 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 	void firstTimeCommand() throws JMSException {
 		// Send to request queue the ElectionContextPayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, electionContextPayloadBytes, jmsMessage -> {
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, electionContextPayloadBytes, jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
 			return jmsMessage;
 		});
 
 		// Verifications.
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 	}
@@ -97,20 +106,22 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 	void identicalCommandTwice() throws JMSException {
 		// Send to request queue the ElectionContextPayload for the first time.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, electionContextPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, electionContextPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
-		final Message firstResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message firstResponseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 
 		// Send to request queue the ElectionContextPayload for the second time.
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, electionContextPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, electionContextPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
-		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 
 		// Verifications.
 		assertNotNull(firstResponseMessage);
@@ -125,28 +136,38 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 	void identicalCommandDifferentPayload() throws JMSException {
 		// Send to request queue the ElectionContextPayload.
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, electionContextPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, electionContextPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
-		final Message firstResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		LOGGER.info("waiting for response");
+		final Message firstResponseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
+		LOGGER.info("response received");
+
+		assertNotNull(firstResponseMessage);
+		assertEquals(correlationId, firstResponseMessage.getJMSCorrelationID());
 
 		// Send to request queue the modified ElectionContextPayload.
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, modifiedElectionContextPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, modifiedElectionContextPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
-		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
-		assertNotNull(firstResponseMessage);
-		assertEquals(correlationId, firstResponseMessage.getJMSCorrelationID());
 		assertNull(secondResponseMessage);
 		assertNotNull(dlqResponseMessage);
 		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
+
+		final String expectedErrorMessage = String.format(
+				"Similar request previously treated but for different request payload. [correlationId: %s, contextId: %s, context: %s, nodeId: %s]",
+				correlationId, electionEventContextPayload.getElectionEventContext().electionEventId(), "CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR", 1);
+		assertExceptionMessage(expectedErrorMessage);
 	}
 
 	@Test
@@ -161,18 +182,25 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 		// Send to request queue the ElectionContextPayload.
 		final String correlationId = UUID.randomUUID().toString();
 
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, wrongSignatureElectionContextPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-			return jsmMessage;
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, wrongSignatureElectionContextPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			return jmsMessage;
 		});
 
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
 		assertNull(responseMessage);
 		assertNotNull(dlqResponseMessage);
 		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
+
+		final String requestMessageType = checkNotNull(dlqResponseMessage.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+		final String expectedErrorMessage = String.format("The signature is not valid. [requestMessageType: %s, correlationId: %s, nodeId: %s]",
+				requestMessageType, correlationId, 1);
+		assertExceptionMessage(expectedErrorMessage);
 	}
+
 }

@@ -9,34 +9,34 @@ import {RoutingService} from '../routing/routing.service';
 import {WorkflowStateService} from './workflow-state.service';
 
 export const workflowGuard: CanActivateChildFn = (childRoute, routerState) => {
-  const path = childRoute.routeConfig?.path;
-  const isIntermediary = path && !new RegExp(`${path}$`).test(routerState.url);
+	const path = childRoute.routeConfig?.path;
+	const isIntermediary = path && !new RegExp(`${path}$`).test(routerState.url);
 
-  const step = childRoute.data?.['workflowStep'];
-  if (isIntermediary && !step) return true;
+	const step = childRoute.data?.['workflowStep'];
+	if (isIntermediary && !step) return true;
 
-  const workflowStates = inject(WorkflowStateService);
-  const routingService = inject(RoutingService);
-  const router = inject(Router);
+	const workflowStates = inject(WorkflowStateService);
+	const routingService = inject(RoutingService);
+	const router = inject(Router);
 
-  return workflowStates.getAll().pipe(
-    map((stateList) => {
-      if (step) {
-        const state = stateList.find(
-          (workflowState) => workflowState.step === step,
-        );
-        if (!state || state.status !== WorkflowStatus.Idle) return true;
-      }
+	return workflowStates.getAll().pipe(
+		map((stateList) => {
+			if (step) {
+				const state = stateList.find(
+					(workflowState) => workflowState.step === step,
+				);
+				if (!state || state.status !== WorkflowStatus.Idle) return true;
+			}
 
-      const readyStep = stateList.find(
-        (workflowState) => workflowState.status === WorkflowStatus.Ready,
-      );
-      if (!readyStep) return true;
+			const currentStep = stateList.find(
+				(workflowState) => workflowState.status === WorkflowStatus.Ready || workflowState.status === WorkflowStatus.Error,
+			);
+			if (!currentStep) return true;
 
-      const linkToReadyStep = routingService.getLinkTo(readyStep.step);
-      if (!linkToReadyStep) return true;
+			const linkToCurrentStep = routingService.getLinkTo(currentStep.step);
+			if (!linkToCurrentStep) return true;
 
-      return router.createUrlTree(linkToReadyStep);
-    }),
-  );
+			return router.createUrlTree(linkToCurrentStep);
+		}),
+	);
 };

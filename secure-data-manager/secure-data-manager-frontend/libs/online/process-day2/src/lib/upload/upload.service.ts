@@ -3,16 +3,18 @@
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class UploadService {
-	private url = '/sdm-online/upload';
+	private url = `${environment.backendPath}/sdm-online/upload`;
 
-  constructor(private httpClient: HttpClient) {}
+	constructor(private httpClient: HttpClient) {
+	}
 
-  upload(day: number): void {
-    this.httpClient.post(this.url, day).subscribe();
-  }
+	upload(day: number): void {
+		this.httpClient.post(this.url, day).subscribe();
+	}
 }

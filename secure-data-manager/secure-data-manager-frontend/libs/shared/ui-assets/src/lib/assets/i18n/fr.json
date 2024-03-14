@@ -4,6 +4,7 @@
 		"no": "Non",
 		"outOf": "{{count}} sur {{total}}",
 		"loading": "Chargement",
+		"previous": "Précédent",
 		"next": "Suivant",
 		"cancel": "Annuler",
 		"confirm": "Confirmer"
@@ -34,7 +35,7 @@
 		"EXPORT_TO_ONLINE_3": "Exporter [3]",
 		"IMPORT_FROM_SETUP_3": "Importer [3]",
 		"UPLOAD_CONFIGURATION_1": "Transférer la configuration 1",
-		"CONSTITUTE_ELECTORAL_BOARD": "Constituer un bureau de vote",
+		"CONSTITUTE_ELECTORAL_BOARD": "Constituer une commission électorale",
 		"SETUP_DATA_COLLECTION": "Vérifier (Configuration)",
 		"EXPORT_TO_ONLINE_4": "Exporter [4]",
 		"IMPORT_FROM_SETUP_4": "Importer [4]",
@@ -42,9 +43,9 @@
 		"MIX_DOWNLOAD": "Mélanger et télécharger",
 		"EXPORT_TO_TALLY_5": "Exporter [5]",
 		"IMPORT_FROM_ONLINE_5": "Importer [5]",
-		"DECRYPT": "Décrypter",
-		"GENERATE_TALLY_FILES": "Décompte",
-		"TALLY_DATA_COLLECTION": "Vérifier (Décompte)"
+		"DECRYPT": "Déchiffrer",
+		"GENERATE_TALLY_FILES": "Dépouillement",
+		"TALLY_DATA_COLLECTION": "Vérifier (Dépouillement)"
 	},
 	"progress": {
 		"title": "Progrès",
@@ -72,7 +73,7 @@
 			"setPassword": "Définir le mot de passe",
 			"passwordPolicy": {
 				"instruction": "Le mot de passe doit au moins satisfaire à cette politique :",
-				"length": "Une longueur entre {{minLength}} et {{maxLength}} caractères.",
+				"length": "Une longueur entre 24 et 64 caractères.",
 				"digit": "Il doit contenir au moins 1 chiffre.",
 				"specialChar": "Il doit contenir au moins 1 caractère spécial.",
 				"lowerCaseChar": "Il doit contenir au moins 1 caractère minuscule.",
@@ -109,25 +110,9 @@
 		"addElection": "Ajouter une élection",
 		"select": "Sélectionner"
 	},
-	"uploadPreConfiguration": {
-		"title": "Transférer le fichier de préconfiguration",
-		"instruction": "Veuillez télécharger le fichier de préconfiguration de l'événement électoral.",
-		"preview": {
-			"title": "Aperçu du fichier de préconfiguration",
-			"alias": "Alias",
-			"date": "Date du concours",
-			"description": "Description"
-		},
-		"pageActions": {
-			"instruction": "Veuillez télécharger le fichier de préconfiguration.",
-			"inProgress": "Téléchargement du fichier de préconfiguration en cours...",
-			"complete": "Le fichier de préconfiguration a été téléchargé avec succès !",
-			"upload": "Transférer"
-		}
-	},
 	"preConfigure": {
-		"title": "Préconfiguration de l'événement électoral",
-		"instruction": "Veuillez fournir une valeur de graine et vérifier les informations ci-dessous afin de procéder à la préconfiguration de l'élection.",
+		"title": "Préconfiguration du scrutin",
+		"instruction": "Veuillez fournir une valeur de graine et vérifier les informations ci-dessous afin de procéder à la préconfiguration du scrutin.",
 		"encryptionGroupSeed": {
 			"title": "Graine du paramètre de chiffrement",
 			"label": "Valeur de la graine",
@@ -142,18 +127,32 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Résumé de l'événement",
+			"title": "Résumé du scrutin",
 			"alias": "Alias",
+			"seed": "Valeur de la graine",
 			"date": "Date",
 			"fromDate": "De",
-			"toDate": "À",
+			"toDate": "à",
 			"totalVoters": "Nombre total d'électeurs",
 			"administrationBoard": "Conseil d'administration"
 		},
+		"confirmation": "Je confirme que toutes les informations sont correctes.",
 		"pageActions": {
-			"preConfigure": "Préconfigurer",
-			"previous": "Précédent",
-			"instruction": "Veuillez saisir une graine et vérifier le résumé de l'événement.",
+			"uploadFile": {
+				"instruction": "Sélectionnez le fichier à charger.",
+				"inProgress": "Chargement du fichier en cours...",
+				"upload": "Charges le fichier"
+			},
+			"enterSeed": {
+				"instruction": "Veuillez entrer une graine.",
+				"backToUpload": "Modifier le fichier",
+				"confirm": "Confirmer la graine"
+			},
+			"startPreConfiguration": {
+				"instruction": "Veuillez démarrer la préconfiguration.",
+				"cancel": "Annuler la préconfiguration",
+				"start": "Préconfigurer"
+			},
 			"inProgress": "Préconfiguration en cours...",
 			"complete": "La préconfiguration a été traitée avec succès !"
 		}
@@ -185,11 +184,11 @@
 		},
 		"export": {
 			"title": {
-				"1": "Événement électoral Exporter [1]",
-				"2": "Événement électoral Exporter [2]",
-				"3": "Événement électoral Exporter [3]",
-				"4": "Événement électoral Exporter [4]",
-				"5": "Événement électoral Exporter [5]"
+				"1": "Exporter Scrutin [1]",
+				"2": "Exporter Scrutin [2]",
+				"3": "Exporter Scrutin [3]",
+				"4": "Exporter Scrutin [4]",
+				"5": "Exporter Scrutin [5]"
 			},
 			"instruction": "Veuillez vérifier le dossier d'exportation.",
 			"pageActions": {
@@ -208,11 +207,11 @@
 		},
 		"import": {
 			"title": {
-				"1": "Importer Événement électoral [1]",
-				"2": "Importer Événement électoral [2]",
-				"3": "Importer Événement électoral [3]",
-				"4": "Importer Événement électoral [4]",
-				"5": "Importer Événement électoral [5]"
+				"1": "Importer scrutin [1]",
+				"2": "Importer scrutin [2]",
+				"3": "Importer scrutin [3]",
+				"4": "Importer scrutin [4]",
+				"5": "Importer scrutin[5]"
 			},
 			"instruction": "Veuillez sélectionner le fichier exporté",
 			"from": {
@@ -267,13 +266,13 @@
 		}
 	},
 	"constituteElectoralBoard": {
-		"title": "Constitution du bureau de vote",
-		"instruction": "Veuillez définir votre mot de passe de bureau de vote.",
+		"title": "Constitution de la commission électorale",
+		"instruction": "Veuillez définir votre mot de passe de la commission électorale.",
 		"pageActions": {
 			"setAllPasswords": "Veuillez définir tous les mots de passe.",
-			"allPasswordsSet": "Vous pouvez constituer le bureau de vote.",
+			"allPasswordsSet": "Vous pouvez constituer la commission électorale.",
 			"constitute": "Constituer",
-			"complete": "Le bureau de vote a été constitué avec succès."
+			"complete": "La commission électorale a été constituée avec succès."
 		}
 	},
 	"compute": {
@@ -341,30 +340,30 @@
 		}
 	},
 	"authoriseDecrypt": {
-		"title": "Autoriser le décryptage du bureau de vote",
-		"instruction": "Veuillez entrer votre mot de passe de bureau de vote.",
+		"title": "Autoriser le déchiffrement de la commission électorale",
+		"instruction": "Veuillez entrer votre mot de passe de la commission électorale.",
 		"pageActions": {
 			"setAllPasswords": "Veuillez entrer tous les mots de passe.",
-			"allPasswordsSet": "Vous pouvez maintenant décrypter.",
-			"decrypt": "Décrypter"
+			"allPasswordsSet": "Vous pouvez maintenant déchiffrer.",
+			"decrypt": "Déchiffrer"
 		}
 	},
 	"decrypt": {
-		"title": "Décryptage des urnes",
-		"instruction": "Vous pouvez décrypter, exporter des urnes de test et régulières.",
+		"title": "Déchiffrement des urnes",
+		"instruction": "Vous pouvez déchiffrer, exporter des urnes de test et régulières.",
 		"mixedAndDownloadedBoxesSection": {
-			"decryptionReady": "Veuillez sélectionner les urnes à décrypter",
-			"decryption": "Décrypter les urnes"
+			"decryptionReady": "Veuillez sélectionner les urnes à déchiffrer",
+			"decryption": "Déchiffrer les urnes"
 		},
 		"tallySection": {
-			"fullTallyNotReady": "Pour comptabiliser l'événement électoral, veuillez décrypter les urnes restantes.",
-			"fullTallyReady": "Toutes les urnes sont décryptées. Veuillez comptabiliser l'événement électoral.",
-			"tallyTemporary": "Décompte Temporaire",
-			"tally": "Décompte"
+			"fullTallyNotReady": "Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",
+			"fullTallyReady": "Toutes les urnes sont déchiffrées. Veuillez dépouiller le scrutin.",
+			"tallyTemporary": "Dépouillement temporaire",
+			"tally": "Dépouillement"
 		},
 		"confirmation": {
-			"title": "Confirmer le décryptage des urnes",
-			"body": "Confirmer le décryptage des urnes"
+			"title": "Confirmer le déchiffrement des urnes",
+			"body": "Confirmer le déchiffrement des urnes"
 		}
 	},
 	"ballotBoxList": {
@@ -372,7 +371,7 @@
 		"name": "Urne",
 		"from": "De",
 		"to": "À",
-		"grace": "Délai de grâce",
+		"grace": "Période de grâce",
 		"id": "Identifiant de l'urne",
 		"status": "Statut",
 		"selectAll": "Sélectionner toutes les urnes disponibles."
@@ -383,14 +382,57 @@
 			"TEST": "Test",
 			"REGULAR": "Régulier"
 		},
-		"gracePeriod": "{{gracePeriod}} min",
+		"gracePeriod": "{{gracePeriod}} s",
 		"status": {
-			"uploaded": "Transféré",
+			"uploaded": "Transférée",
 			"mixing": "Mélange...",
 			"downloading": "Téléchargement...",
-			"mixedAndDownloaded": "Mélangé et téléchargé",
-			"decrypting": "Décryptage...",
-			"decrypted": "Décrypté"
+			"mixedAndDownloaded": "Mélangée et téléchargée",
+			"decrypting": "Déchiffrer...",
+			"decrypted": "Déchiffrée"
+		}
+	},
+	"selectSettings": {
+		"title": "Sélectionner les paramètres",
+		"instruction": "Veuillez sélectionner vos paramètres ci-dessous. Si vos paramètres n'apparaissent pas, vous pouvez également en ajouter de nouveaux.",
+		"existingSettings": "Paramètres existants :",
+		"noSettings": "Aucun paramètre existant. Veuillez en ajouter un nouveau.",
+		"add": "Ajouter nouveau",
+		"copy": "Copier",
+		"select": "Sélectionner"
+	},
+	"manageSettings": {
+		"title": "Gérer les paramètres",
+		"instruction": "Veuillez remplir les paramètres ci-dessous.",
+		"start": "Démarrer SDM",
+		"starting": "SDM démarre avec vos paramètres.",
+		"properties": {
+			"overallSection": {
+				"title": "Général",
+				"alias": "Alias des paramètres",
+				"mode": "Mode du SDM",
+				"onlineHost": "Hôte du portail électoral (mode ONLINE uniquement)",
+				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
+				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
+			},
+			"dataSection": {
+				"title": "Espace de travail et échange de données",
+				"workspaceFolder": "Dossier de l'espace de travail",
+				"outputFolder": "Dossier de sortie",
+				"exportPwd": "Mot de passe de chiffrement de l'exportation/importation SDM",
+				"verifierDatasetPwd": "Mot de passe de chiffrement de l'ensemble de données du vérificateur",
+				"databasePwd": "Mot de passe de chiffrement de la base de données"
+			},
+			"directTrustSection": {
+				"title": "Direct Trust",
+				"directTrustLocation": "Emplacement du keystore de direct trust (.p12)",
+				"directTrustPwdLocation": "Emplacement du mot de passe du keystore de direct trust (.txt)"
+			},
+			"chunksSection": {
+				"title": "Chunks",
+				"choiceCodeGenerationChunkSize": "Nombre maximal de cartes de vote pour chaque chunk à calculer",
+				"chunkSizePlaceholder": "Entrez la taille du chunk"
+			}
 		}
 	}
 }

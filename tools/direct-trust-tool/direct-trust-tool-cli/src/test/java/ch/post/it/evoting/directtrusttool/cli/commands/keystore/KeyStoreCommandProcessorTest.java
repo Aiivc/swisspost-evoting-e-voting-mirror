@@ -3,15 +3,16 @@
  */
 package ch.post.it.evoting.directtrusttool.cli.commands.keystore;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,7 +40,6 @@ class KeyStoreCommandProcessorTest {
 
 	@Test
 	void provideOutputDirWhichAlreadyExist_creationIsSkippedWithoutException() throws IOException {
-		// given
 		final Path outputPath = tempDir.resolve("output");
 		Files.createDirectory(outputPath);
 
@@ -47,17 +47,16 @@ class KeyStoreCommandProcessorTest {
 		parametersMap.put(CommandParameter.OUT.getParameterName(), outputPath.toString());
 		final Parameters parameters = ParametersMapGenerator.mapToParameters(parametersMap);
 
-		// when
 		processor.accept(parameters);
 
-		// / then
-		assertThat(Files.list(outputPath)).hasSize(3);
+		try (final Stream<Path> list = Files.list(outputPath)) {
+			assertEquals(3, list.count());
+		}
 	}
 
 	@ParameterizedTest
 	@ValueSource(strings = { "signing_keystore_alias_value.p12", "signing_pw_alias_value.txt", "signing_certificate_alias_value.crt" })
-	void provideOutputDirWhichAlreadyExist_exceptionIsThrown(String fileName) throws IOException {
-		// given
+	void provideOutputDirWhichAlreadyExist_exceptionIsThrown(final String fileName) throws IOException {
 		System.out.println("use directory " + tempDir.toString());
 		final Map<String, String> parametersMap = ParametersMapGenerator.getMapWithAllParameter();
 		final Path outputPath = tempDir.resolve("output");
@@ -68,8 +67,6 @@ class KeyStoreCommandProcessorTest {
 
 		final Parameters parameters = ParametersMapGenerator.mapToParameters(parametersMap);
 
-		// when / then
-		assertThatThrownBy(() -> processor.accept(parameters))
-				.isInstanceOf(UncheckedIOException.class);
+		Assertions.assertThrows(UncheckedIOException.class, () -> processor.accept(parameters));
 	}
 }

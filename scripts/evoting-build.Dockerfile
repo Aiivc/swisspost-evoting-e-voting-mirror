@@ -39,10 +39,10 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     # Install wine
     dpkg --add-architecture i386
     mkdir -pm755 /etc/apt/keyrings
-    wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
-    wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/jammy/winehq-jammy.sources
-    apt-get -qq update
-    install winehq-stable
+    wget -O /etc/apt/keyrings/winehq-archive.key http://dl.winehq.org/wine-builds/winehq.key --no-check-certificate
+    wget -NP /etc/apt/sources.list.d/ http://dl.winehq.org/wine-builds/ubuntu/dists/jammy/winehq-jammy.sources --no-check-certificate
+    apt-get -o "Acquire::https::Verify-Peer=false" -qq update
+    install -o "Acquire::https::Verify-Peer=false" winehq-stable
 
     # Install maven
     mkdir -p /opt/customtools/maven

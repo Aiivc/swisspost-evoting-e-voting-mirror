@@ -44,7 +44,7 @@ public class DecryptController {
 	) {
 		final String electionEventId = electionEventService.findElectionEventId();
 
-		LOGGER.debug("Received request to generate print file. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Received request to decrypt ballot boxes. [electionEventId: {}]", electionEventId);
 
 		checkNotNull(decryptInput.ballotBoxIds());
 		decryptInput.ballotBoxIds().forEach(Validations::validateUUID);
@@ -54,7 +54,7 @@ public class DecryptController {
 
 		decryptService.decrypt(electionEventId, decryptInput.ballotBoxIds(), decryptInput.electoralBoardPasswords());
 
-		LOGGER.info("The print file generation has been started. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Ballot boxes have been decrypted. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

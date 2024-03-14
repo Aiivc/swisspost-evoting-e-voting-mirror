@@ -50,7 +50,7 @@
 					"fileReplacements": [
 						{
 							"replace": "libs/shared/ui-config/src/lib/environment.ts",
-							"with": "libs/shared/ui-config/src/lib/environment.prod.ts"
+							"with": "apps/sdm-online/src/environment.prod.ts"
 						}
 					],
 					"budgets": [
@@ -73,7 +73,13 @@
 					"vendorChunk": true,
 					"extractLicenses": false,
 					"sourceMap": true,
-					"namedChunks": true
+					"namedChunks": true,
+					"fileReplacements": [
+						{
+							"replace": "libs/shared/ui-config/src/lib/environment.ts",
+							"with": "apps/sdm-online/src/environment.ts"
+						}
+					]
 				}
 			},
 			"defaultConfiguration": "production"

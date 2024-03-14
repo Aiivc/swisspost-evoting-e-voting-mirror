@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IN_PROGRESS;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.tally.process.VerifyElectoralBoardPasswordService;
@@ -53,7 +55,10 @@ public class DecryptService {
 	}
 
 	public void decrypt(final String electionEventId, final List<String> ballotBoxIds, final List<char[]> electoralBoardPasswords) {
-		LOGGER.info("Generating the print file. [electionEventId: {}]", electionEventId);
+		validateUUID(electionEventId);
+		final List<String> ballotBoxIdsCopy = ballotBoxIds.stream().map(Validations::validateUUID).toList();
+
+		LOGGER.info("Decrypting ballot boxes... [electionEventId: {}]", electionEventId);
 
 		// Passwords validation
 		checkNotNull(electoralBoardPasswords);
@@ -65,7 +70,7 @@ public class DecryptService {
 
 		workflowService.notify(DECRYPT, IN_PROGRESS);
 
-		final List<CompletableFuture<Void>> futures = ballotBoxIds.stream()
+		final List<CompletableFuture<Void>> futures = ballotBoxIdsCopy.stream()
 				.map(ballotBoxId -> (Runnable) () -> {
 					workflowService.notify(DECRYPT_BALLOT_BOX, IN_PROGRESS, ballotBoxId);
 
@@ -102,6 +107,5 @@ public class DecryptService {
 
 	public List<BallotBox> getBallotBoxes(final String electionEventId) {
 		return ballotBoxService.getBallotBoxes(electionEventId);
-		//		return ballotBoxes.stream().filter(ballotBox -> DOWNLOADED.name().equals(ballotBox.status())).toList();
 	}
 }

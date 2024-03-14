@@ -16,7 +16,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -44,7 +43,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableFutureRunner;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -57,9 +56,7 @@ class RequestCcKeysServiceTest {
 	private static ElectionEventContextPayload electionEventContextPayload;
 
 	@Mock
-	private ExecutorService executorService;
-	@Mock
-	private WorkflowService workflowService;
+	private WorkflowCompletableFutureRunner workflowCompletableFutureRunner;
 	@Mock
 	private WebClientFactory webClientFactory;
 	@Mock
@@ -71,7 +68,7 @@ class RequestCcKeysServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		requestCcKeysService = new RequestCcKeysService(executorService, workflowService, webClientFactory, controlComponentPublicKeysService,
+		requestCcKeysService = new RequestCcKeysService(webClientFactory, workflowCompletableFutureRunner, controlComponentPublicKeysService,
 				electionEventContextPayloadService);
 	}
 

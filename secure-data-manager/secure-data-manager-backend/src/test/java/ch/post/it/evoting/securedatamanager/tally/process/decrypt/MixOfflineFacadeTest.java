@@ -5,9 +5,8 @@ package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContextWithIds;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatCode;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-import static org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -32,6 +31,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -46,17 +46,17 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.ProcessPlaintextsService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyMixDecOfflineService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyVotingClientProofsService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline.GetMixnetInitialCiphertextsService;
-import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 
 @ExtendWith(MockitoExtension.class)
 class MixOfflineFacadeTest {
@@ -136,7 +136,7 @@ class MixOfflineFacadeTest {
 					tallyComponentShufflePayloadFileRepository);
 
 			electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0).getBallotBoxId();
+			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().getFirst().getBallotBoxId();
 		}
 
 		@Test
@@ -174,45 +174,31 @@ class MixOfflineFacadeTest {
 		@Test
 		@DisplayName("Test ballot box can be mixed at any time.")
 		void testBallotBox() {
-			// given
 			when(ballotBoxService.isTestBallotBox(anyString())).thenReturn(true);
 
-			// when
-			final ThrowingCallable validation = () -> mixFacade.validateMixIsAllowed(ANY_ID, ANY_ID, () -> currentTime);
-
-			// then
-			assertThatCode(validation).doesNotThrowAnyException();
+			assertDoesNotThrow(() -> mixFacade.validateMixIsAllowed(ANY_ID, ANY_ID, () -> currentTime));
 		}
 
 		@Test
 		@DisplayName("Possible to mix after the grace period has expired.")
 		void prodBallotBoxWithElectionFinished() {
-			// given
 			when(ballotBoxService.isTestBallotBox(anyString())).thenReturn(false);
 
-			// when
-			final ThrowingCallable validation = () -> mixFacade.validateMixIsAllowed(ANY_ID, ANY_ID,
-					() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1));
-
-			// then
-			assertThatCode(validation).doesNotThrowAnyException();
+			assertDoesNotThrow(() -> mixFacade.validateMixIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1)));
 		}
 
 		@Test
 		@DisplayName("Not possible to mix before the election finish, including grace period has expired")
 		void prodBallotBoxWithElectionNotFinished() {
-			// given
 			when(ballotBoxService.isTestBallotBox(anyString())).thenReturn(false);
 
-			// when
-			final ThrowingCallable validation = () -> mixFacade.validateMixIsAllowed(ANY_ID, ANY_ID,
-					() -> electionEndTime.plusSeconds(GRACE_PERIOD));
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+					() -> mixFacade.validateMixIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime.plusSeconds(GRACE_PERIOD)));
 
-			// then
-			assertThatThrownBy(validation)
-					.isInstanceOf(IllegalStateException.class)
-					.hasMessage("The ballot box can not be mixed. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
-							ballotBoxService.isTestBallotBox(anyString()), electionEndTime, ANY_ID, ANY_ID);
+			final String errorMessage = String.format(
+					"The ballot box can not be mixed. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+					ballotBoxService.isTestBallotBox(anyString()), electionEndTime, ANY_ID, ANY_ID);
+			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 	}
 
@@ -228,7 +214,6 @@ class MixOfflineFacadeTest {
 		@Test
 		@DisplayName("Same unordered content in DB and in context pass validation.")
 		void eventAndDbContainSameIds() {
-			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts())
 					.thenReturn(List.of(
@@ -237,17 +222,12 @@ class MixOfflineFacadeTest {
 							genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 					));
 
-			// when
-			final ThrowingCallable validation = () -> mixFacade.validateBallotBoxConsistency(ANY_ID);
-
-			// then
-			assertThatCode(validation).doesNotThrowAnyException();
+			assertDoesNotThrow(() -> mixFacade.validateBallotBoxConsistency(ANY_ID));
 		}
 
 		@Test
 		@DisplayName("Break if there is a count mismatch between the DB and context.")
 		void eventAndDbContainDifferentIdsCount() {
-			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
@@ -255,21 +235,18 @@ class MixOfflineFacadeTest {
 					genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 			));
 
-			// when
-			final ThrowingCallable validation = () -> mixFacade.validateBallotBoxConsistency(ANY_ID);
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+					() -> mixFacade.validateBallotBoxConsistency(ANY_ID));
 
-			// then
-			assertThatThrownBy(validation)
-					.isInstanceOf(IllegalStateException.class)
-					.hasMessage(
-							"The number of ballot boxes in the DB and in the context mismatch. [electionEventId: %s, dbCount: %s, contextCount: %s]",
-							ANY_ID, 4, 3);
+			final String errorMessage = String.format(
+					"The number of ballot boxes in the DB and in the context mismatch. [electionEventId: %s, dbCount: %s, contextCount: %s]", ANY_ID,
+					4, 3);
+			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
 		@Test
 		@DisplayName("Break if there is a different ID between the DB and context.")
 		void eventAndDbContainDifferentIds() {
-			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_0, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
@@ -277,21 +254,18 @@ class MixOfflineFacadeTest {
 					genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 			));
 
-			// when
-			final ThrowingCallable validation = () -> mixFacade.validateBallotBoxConsistency(ANY_ID);
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+					() -> mixFacade.validateBallotBoxConsistency(ANY_ID));
 
-			// then
-			assertThatThrownBy(validation)
-					.isInstanceOf(IllegalStateException.class)
-					.hasMessage(
-							"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",
-							ANY_ID, List.of(ID_1, ID_3, ID_0), List.of(ID_1, ID_3, ID_2));
+			final String errorMessage = String.format(
+					"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",
+					ANY_ID, List.of(ID_1, ID_3, ID_0), List.of(ID_1, ID_3, ID_2));
+			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
 		@Test
 		@DisplayName("Break if there is a duplicate value in the DB.")
 		void dDbContainDuplicate() {
-			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_3, ID_3, ID_2));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
@@ -300,21 +274,17 @@ class MixOfflineFacadeTest {
 					genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 			));
 
-			// when
-			final ThrowingCallable validation = () -> mixFacade.validateBallotBoxConsistency(ANY_ID);
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+					() -> mixFacade.validateBallotBoxConsistency(ANY_ID));
 
-			// then
-			assertThatThrownBy(validation)
-					.isInstanceOf(IllegalStateException.class)
-					.hasMessage(
-							"There are duplicate values. [electionEventId: %s, dbContent: %s]",
-							ANY_ID, List.of(ID_1, ID_3, ID_3, ID_2));
+			final String errorMessage = String.format("There are duplicate values. [electionEventId: %s, dbContent: %s]", ANY_ID,
+					List.of(ID_1, ID_3, ID_3, ID_2));
+			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
 		@Test
 		@DisplayName("Break if there is a duplicate value in the context.")
 		void eventContainDuplicate() {
-			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_3, ID_0, ID_2));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
@@ -323,15 +293,12 @@ class MixOfflineFacadeTest {
 					genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 			));
 
-			// when
-			final ThrowingCallable validation = () -> mixFacade.validateBallotBoxConsistency(ANY_ID);
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+					() -> mixFacade.validateBallotBoxConsistency(ANY_ID));
 
-			// then
-			assertThatThrownBy(validation)
-					.isInstanceOf(IllegalStateException.class)
-					.hasMessage(
-							"There are duplicate values. [electionEventId: %s, contextContent: %s]",
-							ANY_ID, List.of(ID_3, ID_1, ID_3, ID_2));
+			final String errorMessage = String.format("There are duplicate values. [electionEventId: %s, contextContent: %s]", ANY_ID,
+					List.of(ID_3, ID_1, ID_3, ID_2));
+			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 	}
 

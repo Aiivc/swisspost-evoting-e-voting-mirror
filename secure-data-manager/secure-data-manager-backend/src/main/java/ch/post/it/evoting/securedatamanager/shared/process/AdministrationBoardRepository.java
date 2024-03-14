@@ -7,8 +7,6 @@ import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.AdministrationBoard;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
@@ -17,7 +15,6 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
  * Implementation of operations with administration board.
  */
 @Repository
-@Transactional(propagation = Propagation.MANDATORY)
 public class AdministrationBoardRepository extends AbstractEntityRepository {
 
 	/**

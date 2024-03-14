@@ -4,8 +4,22 @@
 <nav class="navbar navbar-expand bg-secondary border-bottom" data-bs-theme="dark">
 	<div class="container-fluid">
 		<span class="navbar-brand mb-0 h1 fw-light">{{ applicationName }}</span>
-
 		<ul class="navbar-nav ms-auto" role="menubar">
+
+			<ng-template #popContent>
+				<span *ngIf="votingServerConnected" class="text-success">Connected to : </span>
+				<span *ngIf="!votingServerConnected" class="text-danger">No connection to : </span>
+				{{ votingServerName }}
+			</ng-template>
+
+			<li class="nav-item" *ngIf="votingServerName.length > 0">
+				<div class="spinner-grow text-light" *ngIf="votingServerConnected === undefined"  style="width: 1.6rem; height: 1.6rem; margin-top: 0.5rem;"></div>
+				<i class="bi bi-circle-fill fs-4"
+				   *ngIf="votingServerConnected !== undefined"
+				   [ngClass]="{'text-success':votingServerConnected, 'text-danger':!votingServerConnected}"
+				   [ngbPopover]="popContent"
+				   popoverTitle="voting server connection"></i>
+			</li>
 			<li class="nav-item" display="dynamic" ngbDropdown role="none">
 				<a aria-haspopup="true" class="nav-link" data-test="currentLanguage" ngbDropdownToggle role="menuItem" tabindex="0">
 					<span aria-hidden="true">{{ currentLocale.id | uppercase }}</span>

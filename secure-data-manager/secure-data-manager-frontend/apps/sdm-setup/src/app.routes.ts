@@ -2,29 +2,23 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {
-	GenerateComponent,
-	GeneratePrintFileComponent,
-	PreComputeComponent,
-	PreConfigureComponent,
-	UploadPreConfigurationComponent
+  GenerateComponent,
+  GeneratePrintFileComponent,
+  PreComputeComponent,
+  PreConfigureComponent,
 } from '@sdm/setup-process-day1';
-import {ConstituteElectoralBoardComponent} from '@sdm/setup-process-day2';
-import {DataCollectionComponent} from '@sdm/shared-feature-data-collection';
-import {ExportComponent, ImportComponent} from '@sdm/shared-feature-data-exchange';
-import {SdmRoute, WorkflowStep} from '@sdm/shared-util-types';
+import { ConstituteElectoralBoardComponent } from '@sdm/setup-process-day2';
+import { DataCollectionComponent } from '@sdm/shared-feature-data-collection';
+import {
+  ExportComponent,
+  ImportComponent,
+} from '@sdm/shared-feature-data-exchange';
+import { SdmRoute, WorkflowStep } from '@sdm/shared-util-types';
 
 export const appRoutes: SdmRoute[] = [
   {
     path: 'setup-1',
     children: [
-      {
-        path: 'upload-pre-configuration',
-        component: UploadPreConfigurationComponent,
-        title: 'uploadPreConfiguration.title',
-        data: {
-          workflowStep: WorkflowStep.UploadPreConfiguration,
-        },
-      },
       {
         path: 'pre-configure',
         component: PreConfigureComponent,

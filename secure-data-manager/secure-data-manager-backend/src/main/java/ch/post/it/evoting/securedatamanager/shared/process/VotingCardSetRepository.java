@@ -17,7 +17,6 @@ import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonString;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -27,8 +26,8 @@ import com.orientechnologies.orient.core.record.impl.ODocument;
 import ch.post.it.evoting.evotinglibraries.domain.election.VotingCardSet;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
+import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 
 /**
  * Implementation of operations on voting card sets.
@@ -276,7 +275,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		attributeValueMap.put(JsonConstants.ID, votingCardSetId);
 		final String votingCardSetResultListAsJson = list(attributeValueMap);
-		if (StringUtils.isEmpty(votingCardSetResultListAsJson)) {
+		if (votingCardSetResultListAsJson == null || votingCardSetResultListAsJson.isEmpty()) {
 			throw new ResourceNotFoundException("Voting card set not found");
 		} else {
 			final JsonArray votingCardSetResultList = JsonUtils.getJsonObject(votingCardSetResultListAsJson).getJsonArray(JsonConstants.RESULT);

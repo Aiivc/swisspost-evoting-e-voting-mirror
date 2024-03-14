@@ -4,6 +4,7 @@
 		"no": "No",
 		"outOf": "{{count}} di {{total}}",
 		"loading": "Caricamento",
+		"previous": "Precedente",
 		"next": "Avanti",
 		"cancel": "Annulla",
 		"confirm": "Conferma"
@@ -72,7 +73,7 @@
 			"setPassword": "Imposta password",
 			"passwordPolicy": {
 				"instruction": "La password deve soddisfare almeno questa politica:",
-				"length": "Una lunghezza tra {{minLength}} e {{maxLength}} caratteri.",
+				"length": "Una lunghezza tra 24 e 64 caratteri.",
 				"digit": "Deve contenere almeno 1 cifra.",
 				"specialChar": "Deve contenere almeno 1 carattere speciale.",
 				"lowerCaseChar": "Deve contenere almeno 1 lettera minuscola.",
@@ -109,22 +110,6 @@
 		"addElection": "Aggiungi Elezione",
 		"select": "Seleziona"
 	},
-	"uploadPreConfiguration": {
-		"title": "Carica File di Preconfigurazione",
-		"instruction": "Si prega di caricare il file di preconfigurazione dell'evento elettorale.",
-		"preview": {
-			"title": "Anteprima del file di preconfigurazione",
-			"alias": "Alias",
-			"date": "Data della sfida",
-			"description": "Descrizione"
-		},
-		"pageActions": {
-			"instruction": "Si prega di caricare il file di preconfigurazione.",
-			"inProgress": "Caricamento del file di preconfigurazione in corso...",
-			"complete": "Il file di preconfigurazione è stato caricato con successo!",
-			"upload": "Carica"
-		}
-	},
 	"preConfigure": {
 		"title": "Preconfigurazione dell'Evento Elettorale",
 		"instruction": "Si prega di fornire un valore di seed e verificare le informazioni di seguito per procedere alla preconfigurazione dell'elezione.",
@@ -144,16 +129,30 @@
 		"eventSummary": {
 			"title": "Sommario evento",
 			"alias": "Alias",
+			"seed": "Seed",
 			"date": "Data",
 			"fromDate": "Da",
-			"toDate": "A",
+			"toDate": "a",
 			"totalVoters": "Numero totale di votanti",
 			"administrationBoard": "Scheda di amministrazione"
 		},
+		"confirmation": "Confermo che tutte le informazioni sono corrette.",
 		"pageActions": {
-			"preConfigure": "Preconfigura",
-			"previous": "Precedente",
-			"instruction": "Si prega di inserire un seed e verificare il sommario dell'evento.",
+			"uploadFile": {
+				"instruction": "Si prega di caricare il file di preconfigurazione.",
+				"inProgress": "Caricamento del file di preconfigurazione in corso...",
+				"upload": "Carica il file"
+			},
+			"enterSeed": {
+				"instruction": "Si prega di inserire un valore di seed.",
+				"backToUpload": "Modifica il file",
+				"confirm": "Conferma il seed"
+			},
+			"startPreConfiguration": {
+				"instruction": "Si prega di avviare la preconfigurazione.",
+				"cancel": "Annulla la preconfigurazione",
+				"start": "Preconfigura"
+			},
 			"inProgress": "Preconfigurazione in corso...",
 			"complete": "La preconfigurazione è stata elaborata con successo!"
 		}
@@ -356,12 +355,6 @@
 			"decryptionReady": "Si prega di selezionare le cabine elettorali da decrittare",
 			"decryption": "Decrittazione Cabine Elettorali"
 		},
-		"exportSection": {
-			"fullExportNotReady": "Per l'esportazione completa si prega di decrittare le cabine elettorali regolari rimanenti",
-			"fullExportReady": "Tutte le cabine elettorali regolari sono state decrittate, si prega di esportare",
-			"exportTemporary": "Esportazione temporanea",
-			"export": "Esporta"
-		},
 		"tallySection": {
 			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
 			"fullTallyReady": "Tutte le urne sono decifrate. Si prega di contare l'evento elettorale.",
@@ -389,7 +382,7 @@
 			"TEST": "Test",
 			"REGULAR": "Regolare"
 		},
-		"gracePeriod": "{{gracePeriod}}min",
+		"gracePeriod": "{{gracePeriod}} s",
 		"status": {
 			"uploaded": "Caricato",
 			"mixing": "Miscelazione in corso...",
@@ -397,6 +390,49 @@
 			"mixedAndDownloaded": "Miscelato e Scaricato",
 			"decrypting": "Decrittazione in corso...",
 			"decrypted": "Decrittato"
+		}
+	},
+	"selectSettings": {
+		"title": "Seleziona impostazioni",
+		"instruction": "Seleziona le tue impostazioni qui sotto. Se le tue impostazioni non appaiono, puoi anche aggiungerne di nuove.",
+		"existingSettings": "Impostazioni esistenti:",
+		"noSettings": "Nessuna impostazione esistente. Aggiungi una nuova.",
+		"add": "Aggiungi nuovo",
+		"copy": "Copia",
+		"select": "Seleziona"
+	},
+	"manageSettings": {
+		"title": "Gestisci impostazioni",
+		"instruction": "Compila le impostazioni qui sotto.",
+		"start": "Avvia SDM",
+		"starting": "SDM si avvia con le tue impostazioni.",
+		"properties": {
+			"overallSection": {
+				"title": "Generale",
+				"alias": "Alias delle impostazioni",
+				"mode": "Modalità del SDM",
+				"onlineHost": "Host del portale dei votanti (solo modalità ONLINE)",
+				"twoWaySSLLocation": "Posizione keystore SSL bidirezionale (.p12)",
+				"twoWaySSLPwdLocation": "Posizione password SSL bidirezionale (.txt)"
+			},
+			"dataSection": {
+				"title": "Spazio di lavoro e scambio dati",
+				"workspaceFolder": "Cartella di lavoro",
+				"outputFolder": "Cartella di output",
+				"exportPwd": "Password di crittografia export/import SDM",
+				"verifierDatasetPwd": "Password di crittografia set di dati del verificatore",
+				"databasePwd": "Password di crittografia del database"
+			},
+			"directTrustSection": {
+				"title": "Fiducia diretta",
+				"directTrustLocation": "Posizione keystore fiducia diretta (.p12)",
+				"directTrustPwdLocation": "Posizione password fiducia diretta (.txt)"
+			},
+			"chunksSection": {
+				"title": "Chunks",
+				"choiceCodeGenerationChunkSize": "Numero massimo di schede di voto per ogni chunk da calcolare",
+				"chunkSizePlaceholder": "Inserisci la dimensione del chunk"
+			}
 		}
 	}
 }

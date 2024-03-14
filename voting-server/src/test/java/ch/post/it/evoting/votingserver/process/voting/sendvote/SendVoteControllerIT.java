@@ -5,7 +5,8 @@ package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
@@ -156,9 +157,9 @@ class SendVoteControllerIT extends TestGroupSetup {
 
 		// Assert the response
 		final JsonNode jsonNode = objectMapper.readTree(responseBody);
-		assertThat(jsonNode.get("errorStatus").asText()).matches(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name());
-		assertThat(jsonNode.get("numberOfRemainingAttempts").asInt()).isEqualTo(attemptsLeft);
-		assertThat(jsonNode.get("timestamp").asText()).matches("^\\d{10}$");
+		assertTrue(jsonNode.get("errorStatus").asText().matches(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name()));
+		assertEquals(attemptsLeft, jsonNode.get("numberOfRemainingAttempts").asInt());
+		assertTrue(jsonNode.get("timestamp").asText().matches("^\\d{10}$"));
 	}
 
 	@Test

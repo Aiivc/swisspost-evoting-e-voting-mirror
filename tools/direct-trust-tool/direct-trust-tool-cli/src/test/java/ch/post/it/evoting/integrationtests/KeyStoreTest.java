@@ -3,7 +3,10 @@
  */
 package ch.post.it.evoting.integrationtests;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -22,6 +25,7 @@ import java.security.cert.CertificateEncodingException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -64,8 +68,14 @@ class KeyStoreTest {
 		commandLine.run(generateArgument(outputPath.toString()));
 
 		// then
-		assertThat(Files.list(outputPath)).containsExactlyInAnyOrder(outputPath.resolve(keystoreFileName),
-				outputPath.resolve(passwordFileName), outputPath.resolve(certificateFileName));
+		try(final Stream<Path> pathStream = Files.list(outputPath)){
+			final List<Path> list = pathStream.toList();
+			assertAll(
+					() -> assertTrue(list.contains(outputPath.resolve(keystoreFileName))),
+					() -> assertTrue(list.contains(outputPath.resolve(passwordFileName))),
+					() -> assertTrue(list.contains(outputPath.resolve(certificateFileName)))
+			);
+		}
 
 		final KeyStore keyStore = getKeyStore(outputPath, keystoreFileName, passwordFileName);
 
@@ -98,8 +108,8 @@ class KeyStoreTest {
 
 	private void validateKeyPair(final PrivateKey privateKey, final PublicKey publicKey) {
 		try {
-			assertThat(privateKey).isNotNull();
-			assertThat(publicKey).isNotNull();
+			assertNotNull(privateKey);
+			assertNotNull(publicKey);
 
 			final byte[] challenge = new byte[1000];
 			new java.util.Random().nextBytes(challenge);
@@ -112,21 +122,21 @@ class KeyStoreTest {
 			sig.initVerify(publicKey);
 			sig.update(challenge);
 
-			assertThat(sig.verify(signature)).isTrue();
+			assertTrue(sig.verify(signature));
 
-		} catch (SignatureException | NoSuchAlgorithmException | InvalidKeyException e) {
+		} catch (final SignatureException | NoSuchAlgorithmException | InvalidKeyException e) {
 			throw new IllegalStateException("should not happen", e);
 		}
 	}
 
 	private void validateCertificate(final Certificate fromKeyStore, final Certificate fromFile) {
 		try {
-			assertThat(fromKeyStore).isNotNull();
-			assertThat(fromFile).isNotNull();
+			assertNotNull(fromKeyStore);
+			assertNotNull(fromFile);
 
-			assertThat(fromFile.getEncoded()).isEqualTo(fromKeyStore.getEncoded());
+			assertArrayEquals(fromKeyStore.getEncoded(), fromFile.getEncoded());
 
-		} catch (CertificateEncodingException e) {
+		} catch (final CertificateEncodingException e) {
 			throw new IllegalStateException("should not happen", e);
 		}
 	}
@@ -142,10 +152,10 @@ class KeyStoreTest {
 				ks.load(stream, password);
 				return ks;
 
-			} catch (IOException e) {
+			} catch (final IOException e) {
 				throw new IllegalArgumentException("Cannot read key store. The password may be incorrect.", e);
 			}
-		} catch (IOException | CertificateException | NoSuchAlgorithmException | KeyStoreException e) {
+		} catch (final IOException | CertificateException | NoSuchAlgorithmException | KeyStoreException e) {
 			throw new IllegalStateException("should not happen", e);
 		}
 	}
@@ -157,7 +167,7 @@ class KeyStoreTest {
 			final CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
 			return certificateFactory.generateCertificate(stream);
 
-		} catch (IOException | CertificateException e) {
+		} catch (final IOException | CertificateException e) {
 			throw new IllegalStateException("should not happen", e);
 		}
 	}

@@ -3,16 +3,18 @@
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class DownloadService {
-	private url = '/sdm-online/download';
+	private url = `${environment.backendPath}/sdm-online/download`;
 
-  constructor(private httpClient: HttpClient) {}
+	constructor(private httpClient: HttpClient) {
+	}
 
-  download(): void {
-    this.httpClient.post(this.url, null).subscribe();
-  }
+	download(): void {
+		this.httpClient.post(this.url, null).subscribe();
+	}
 }

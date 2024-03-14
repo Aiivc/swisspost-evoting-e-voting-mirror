@@ -9,7 +9,6 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode.SE
 import static com.google.common.base.Preconditions.checkArgument;
 
 public enum WorkflowStep {
-	UPLOAD_PRE_CONFIGURATION(SERVER_MODE_SETUP),
 	PRE_CONFIGURE(SERVER_MODE_SETUP),
 	PRE_COMPUTE(SERVER_MODE_SETUP),
 	EXPORT_TO_ONLINE_1(SERVER_MODE_SETUP),

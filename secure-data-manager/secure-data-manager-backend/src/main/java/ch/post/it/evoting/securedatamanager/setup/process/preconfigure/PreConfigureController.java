@@ -3,6 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import java.io.InputStream;
+import org.springframework.web.multipart.MultipartFile;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
@@ -18,6 +22,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+
+import org.springframework.web.bind.annotation.RequestParam;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 @RestController
 @RequestMapping("/sdm-setup/pre-configure")
@@ -47,5 +55,24 @@ public class PreConfigureController {
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
 	public Configuration getConfiguration() {
 		return preConfigureService.getConfiguration();
+	}
+
+	@PostMapping("upload")
+	public void uploadConfiguration(
+			@RequestParam("file")
+			final MultipartFile configurationFile
+	) {
+		checkNotNull(configurationFile);
+
+		LOGGER.debug("Uploading the configuration of the election event...");
+
+		try (final InputStream configurationFileInputStream = configurationFile.getInputStream()) {
+			preConfigureService.uploadConfiguration(configurationFileInputStream);
+		} catch (final Exception e) {
+			LOGGER.error("The upload of the configuration of the election event failed.");
+			return;
+		}
+
+		LOGGER.info("The configuration of the election event has been uploaded.");
 	}
 }

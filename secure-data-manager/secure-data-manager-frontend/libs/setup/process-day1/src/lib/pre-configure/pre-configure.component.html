@@ -3,145 +3,219 @@
   -->
 
 <h1 class="h2 fw-medium mb-3">
-    {{ 'preConfigure.title' | translate }}
+	{{ 'preConfigure.title' | translate }}
 </h1>
 <p class="mb-4">
-    {{ 'preConfigure.instruction' | translate }}
+	{{ 'preConfigure.instruction' | translate }}
 </p>
 
-<sdm-page-actions>
-    <i aria-hidden="true" class="bi bi-pen" onReady></i>
-    <p onReady>
-        {{ 'preConfigure.pageActions.instruction' | translate }}
-    </p>
-    <button
-        class="btn btn-link link-primary"
-        onReady
-        sdmRouterLinkPrevious
-        type="button"
-    >
-        {{ 'preConfigure.pageActions.previous' | translate }}
-    </button>
-    <button
-        (click)="preConfigure()"
-        [disabled]="encryptionGroupSeed.invalid"
-        class="btn btn-primary"
-        onReady
-        type="button"
-    >
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'preConfigure.pageActions.preConfigure' | translate }}
-    </button>
+<sdm-page-actions [forceInProgress]="isLoadingConfigurationXml">
+	<!-- Upload pre-configuration file -->
+	<ng-container *ngIf="!configurationXml" onReady>
+		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+		<p>
+			{{ 'preConfigure.pageActions.uploadFile.instruction' | translate }}
+		</p>
 
-    <div class="spinner" onProgress>
-        <span aria-hidden="true" class="spinner-border"></span>
-        <span class="visually-hidden" role="status">{{
-            'common.loading' | translate
-            }}</span>
-    </div>
-    <p onProgress>
-        {{ 'preConfigure.pageActions.inProgress' | translate }}
-    </p>
+		<label class="btn btn-primary" for="preConfigurationFile">
+			<i aria-hidden="true" class="bi bi-upload"></i>
+			{{ 'preConfigure.pageActions.uploadFile.upload' | translate }}
+		</label>
+		<input (change)="uploadPreConfigurationFile($event)" accept=".xml" class="visually-hidden" id="preConfigurationFile" type="file"/>
+	</ng-container>
 
-    <i aria-hidden="true" class="bi bi-check-circle text-success" onComplete></i>
-    <p onComplete>
-        {{ 'preConfigure.pageActions.complete' | translate }}
-    </p>
-    <button class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'common.next' | translate }}
-    </button>
+	<ng-container *ngIf="!configurationXml" onProgress>
+		<div class="spinner">
+			<span aria-hidden="true" class="spinner-border"></span>
+			<span
+					class="visually-hidden"
+					role="status"
+			>{{ 'common.loading' | translate }}</span>
+		</div>
+		<p>
+			{{ 'preConfigure.pageActions.uploadFile.inProgress' | translate }}
+		</p>
+	</ng-container>
+
+	<!-- Enter encryption group seed -->
+	<ng-container *ngIf="configurationXml && !encryptionSeed" onReady>
+		<i aria-hidden="true" class="bi bi-pen"></i>
+		<p>
+			{{ 'preConfigure.pageActions.enterSeed.instruction' | translate }}
+		</p>
+		<button
+				(click)="cancelPreConfiguration()"
+				class="btn btn-link link-primary"
+				type="button"
+		>
+			<i aria-hidden="true" class="bi bi-arrow-left-circle"></i>
+			{{ 'preConfigure.pageActions.enterSeed.backToUpload' | translate }}
+		</button>
+		<button
+				(click)="confirmEncryptionSeed()"
+				class="btn btn-primary"
+				type="button"
+		>
+			<i aria-hidden="true" class="bi bi-check-circle"></i>
+			{{ 'preConfigure.pageActions.enterSeed.confirm' | translate }}
+		</button>
+	</ng-container>
+
+	<!-- Start pre-configuration -->
+	<ng-container *ngIf="encryptionSeed" onReady>
+		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+		<p>
+			{{ 'preConfigure.pageActions.startPreConfiguration.instruction' | translate }}
+		</p>
+		<button
+				(click)="cancelPreConfiguration()"
+				class="btn btn-link link-primary"
+				type="button"
+		>
+			<i aria-hidden="true" class="bi bi-x-lg"></i>
+			{{ 'preConfigure.pageActions.startPreConfiguration.cancel' | translate }}
+		</button>
+		<button
+				(click)="preConfigure()"
+				class="btn btn-primary"
+				type="button"
+		>
+			<i aria-hidden="true" class="bi bi-play-circle"></i>
+			{{ 'preConfigure.pageActions.startPreConfiguration.start' | translate }}
+		</button>
+	</ng-container>
+
+	<!-- Pre-configuration in progress -->
+	<ng-container *ngIf="configurationXml" onProgress>
+		<div class="spinner">
+			<span aria-hidden="true" class="spinner-border"></span>
+			<span
+					class="visually-hidden"
+					role="status"
+			>{{ 'common.loading' | translate }}</span>
+		</div>
+		<p>
+			{{ 'preConfigure.pageActions.inProgress' | translate }}
+		</p>
+	</ng-container>
+
+	<!-- Pre-configuration complete -->
+	<ng-container onComplete>
+		<i aria-hidden="true" class="bi bi-check-circle"></i>
+		<p>
+			{{ 'preConfigure.pageActions.complete' | translate }}
+		</p>
+		<button class="btn btn-primary" sdmRouterLinkNext type="button">
+			{{ 'common.next' | translate }}
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+		</button>
+	</ng-container>
 </sdm-page-actions>
 
 <sdm-progress/>
 
-<div class="card mb-5">
-    <div class="card-header">
-        {{ 'preConfigure.encryptionGroupSeed.title' | translate }}
-    </div>
-    <div
-        *ngIf="preConfigureStatus$ | async as preConfigureStatus"
-        class="card-body"
-    >
-        <form aria-describedby="seedInstruction seedPolicies" class="mb-3">
-            <label class="form-label" for="encryptionGroupSeed">{{
-                'preConfigure.encryptionGroupSeed.label' | translate
-                }}</label>
-            <input
-                [class.is-invalid]="!encryptionGroupSeed.valid"
-                [dropSpecialCharacters]="false"
-                [formControl]="encryptionGroupSeed"
-                [hidden]="preConfigureStatus !== WorkflowStatus.Ready"
-                [inputTransformFn]="inputTransformFn"
-                [outputTransformFn]="outputTransformFn"
-                [specialCharacters]="['_']"
-                class="form-control form-control-lg"
-                id="encryptionGroupSeed"
-                mask="UU_00000000_UU00"
-                type="text"
-            />
-            <p
-                [hidden]="preConfigureStatus === WorkflowStatus.Ready"
-                class="ms-3 mt-2 fs-5"
-            >
-                {{ encryptionGroupSeed.value }}
-            </p>
-        </form>
-        <ng-container *ngIf="preConfigureStatus === WorkflowStatus.Ready">
-            <p class="mb-3" id="seedInstruction">
-                {{ 'preConfigure.encryptionGroupSeed.policy.instruction' | translate }}
-            </p>
+<div *ngIf="configurationXml" class="card">
+	<div class="card-header">
+		{{ 'preConfigure.eventSummary.title' | translate }}
+	</div>
+	<div class="card-body">
+		<dl class="row mb-0">
+			<dt class="col-sm-3">
+				{{ 'preConfigure.eventSummary.alias' | translate }}
+			</dt>
+			<dd class="col-sm-9">
+				{{ configurationXml.contest.contestIdentification }}
+			</dd>
 
-            <ul
-                aria-labelledby="seedInstruction"
-                class="list-unstyled ms-3 d-flex flex-column gap-2"
-            >
-                <li *ngFor="let policy of seedPolicies">
-                    <sdm-policy
-                        [isMet]="!hasError(policy)"
-                        [label]="
-              'preConfigure.encryptionGroupSeed.policy.' + policy | translate
-            "
-                    ></sdm-policy>
-                </li>
-            </ul>
-        </ng-container>
-    </div>
+			<ng-container *ngIf="encryptionSeed">
+				<dt class="col-sm-3">
+					{{ 'preConfigure.eventSummary.seed' | translate }}
+				</dt>
+				<dd class="col-sm-9">
+					{{ encryptionSeed }}
+				</dd>
+			</ng-container>
+
+			<dt class="col-sm-3">
+				{{ 'preConfigure.eventSummary.date' | translate }}
+			</dt>
+			<dd class="col-sm-9">
+				{{ 'preConfigure.eventSummary.fromDate' | translate }}
+				{{ configurationXml.contest.evotingFromDate | date: 'dd.MM.yyyy HH:mm' }}
+				{{ 'preConfigure.eventSummary.toDate' | translate }}
+				{{ configurationXml.contest.evotingToDate | date: 'dd.MM.yyyy HH:mm' }}
+			</dd>
+
+			<dt class="col-sm-3">
+				{{ 'preConfigure.eventSummary.totalVoters' | translate }}
+			</dt>
+			<dd class="col-sm-9">{{ configurationXml.header.voterTotal }}</dd>
+
+			<dt class="col-sm-3">
+				{{ 'preConfigure.eventSummary.administrationBoard' | translate }}
+			</dt>
+			<dd class="col-sm-9">
+				<ul *ngFor="let member of configurationXml.contest.adminBoard.adminBoardMembers.adminBoardMemberName" class="list-unstyled">
+					<li>{{ member }}</li>
+				</ul>
+			</dd>
+		</dl>
+	</div>
 </div>
 
-<div class="card mb-5">
-    <div class="card-header">
-        {{ 'preConfigure.eventSummary.title' | translate }}
-    </div>
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-3">
-                {{ 'preConfigure.eventSummary.alias' | translate }}
-            </dt>
-            <dd class="col-sm-9">
-                {{ configurationXml?.contest?.contestIdentification }}
-            </dd>
-            <dt class="col-sm-3">
-                {{ 'preConfigure.eventSummary.date' | translate }}
-            </dt>
-            <dd class="col-sm-9">
-                {{ 'preConfigure.eventSummary.fromDate' | translate }}
-                {{ fromDate | date: 'dd.MM.yyyy HH:mm' }}
-                {{ 'preConfigure.eventSummary.toDate' | translate }}
-                {{ toDate | date: 'dd.MM.yyyy HH:mm' }}
-            </dd>
-            <dt class="col-sm-3">
-                {{ 'preConfigure.eventSummary.totalVoters' | translate }}
-            </dt>
-            <dd class="col-sm-9">{{ configurationXml?.header?.voterTotal }}</dd>
-            <dt class="col-sm-3">
-                {{ 'preConfigure.eventSummary.administrationBoard' | translate }}
-            </dt>
-            <dd class="col-sm-9">
-                <dl *ngFor="let member of adminBoardMembers">
-                    <dd>{{ member }}</dd>
-                </dl>
-            </dd>
-        </dl>
-    </div>
+<div *ngIf="configurationXml && !encryptionSeed && !wasPreConfigurationStarted" class="card">
+	<div class="card-header">
+		{{ 'preConfigure.encryptionGroupSeed.title' | translate }}
+	</div>
+	<div class="card-body">
+		<form aria-describedby="seedInstruction seedPolicies" class="mb-3">
+			<label
+					class="form-label"
+					for="encryptionGroupSeed"
+			>{{ 'preConfigure.encryptionGroupSeed.label' | translate }}</label>
+			<input
+				#encryptionSeedInput
+				[class.is-invalid]="wasEncryptionSeedSubmitted && !encryptionSeedControl.valid"
+				[dropSpecialCharacters]="false"
+				[formControl]="encryptionSeedControl"
+				[inputTransformFn]="inputTransformFn"
+				[outputTransformFn]="outputTransformFn"
+				[specialCharacters]="['_']"
+				class="form-control form-control-lg"
+				id="encryptionGroupSeed"
+				mask="UU_00000000_UU00"
+				type="text"
+			/>
+		</form>
+
+		<p class="mb-3" id="seedInstruction">
+			{{ 'preConfigure.encryptionGroupSeed.policy.instruction' | translate }}
+		</p>
+
+		<ul
+				aria-labelledby="seedInstruction"
+				class="list-unstyled ms-3 d-flex flex-column gap-2"
+		>
+			<li *ngFor="let policy of encryptionSeedPolicies">
+				<sdm-policy
+						[isMet]="!hasError(policy)"
+						[label]="'preConfigure.encryptionGroupSeed.policy.' + policy | translate"
+				></sdm-policy>
+			</li>
+		</ul>
+	</div>
+</div>
+
+<div *ngIf="encryptionSeed && !wasPreConfigurationStarted" class="form-check mt-3">
+	<input
+			[(ngModel)]="isSummaryValid"
+			[class.is-invalid]="wasSummaryConfirmed && !isSummaryValid"
+			class="form-check-input"
+			type="checkbox"
+			value=""
+			id="validateSummary"
+	/>
+	<label class="form-check-label" for="validateSummary">
+		{{  'preConfigure.confirmation' | translate }}
+	</label>
 </div>

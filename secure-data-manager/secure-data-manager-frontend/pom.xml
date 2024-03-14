@@ -10,7 +10,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.4.0.1</version>
+		<version>1.4.1.0-RC1</version>
 	</parent>
 
 	<artifactId>secure-data-manager-frontend</artifactId>
@@ -98,6 +98,20 @@
 							<arguments>
 								<argument>run</argument>
 								<argument>build:without-cache</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>npm package (package)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>package</phase>
+						<configuration>
+							<executable>npm</executable>
+							<arguments>
+								<argument>run</argument>
+								<argument>package:electron</argument>
 							</arguments>
 						</configuration>
 					</execution>

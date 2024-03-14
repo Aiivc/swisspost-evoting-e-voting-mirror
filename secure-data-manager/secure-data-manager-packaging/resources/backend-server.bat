@@ -3,32 +3,62 @@ rem Backend server startup and shutdown
 
 setlocal
 
-rem Set local environment variables
-set "SDM_HOME=%cd%"
-set "JAVA_HOME=%SDM_HOME%\${openjdk-jre.version}"
-set "JRE_HOME=%SDM_HOME%\${openjdk-jre.version}"
-
-rem Create SDM backend service
-set "SDM_SERVER_SERVICE=sdm-backend"
+REM Get action "startup" or "shutdown"
+if not "%1" == "startup" if not "%1" == "shutdown" goto errorAction
+if "%1" == "startup" goto startupAction
+if "%1" == "shutdown" goto shutdownAction
 
 
-rem Get action "startup" or "shutdown"
-if ""%1""=="""" goto errorAction
-if ""%1""==""startup"" goto startupServers
-if ""%1""==""shutdown"" goto shutdownServers
+:startupAction
+
+:setStartupOptions
+if "%2" == "-p" set "PROFILE=true" & set "PROFILE_VALUE=%3" & shift & shift & goto setStartupOptions
+if "%2" == "-d" set "DEBUG_ENABLED=true" & set "DEBUG_PORT=%3" & shift & shift & goto setStartupOptions
+if "%2" == "-w" set "USE_WINDOW=true" & shift & goto setStartupOptions
+
+REM Profile
+if not "%PROFILE%" == "true" goto errorProfile
+set "SPRING_PROFILE=--spring.profiles.active=%PROFILE_VALUE%"
+REM Local environment variables
+set "CURRENT_DIRECTORY=%cd%"
+set "SDM_JAR=-jar ./secure-data-manager-backend-runnable.jar"
+set "JAVA_BIN=embedded-jre\bin\java"
+set "JVM_OPTIONS=-Xms20G -Xmx20G -Dmemory.chunk.size=1024000 -Dstorage.diskCache.bufferSize=7800"
+set "SPRING_CONFIG_ADDITIONAL=--spring.config.additional-location=%CURRENT_DIRECTORY%\"
+REM Debug
+if "%DEBUG_ENABLED%" == "true" set "SDM_DEBUG=-Djava.rmi.server.hostname=localhost -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=%DEBUG_PORT%"
+
+REM Startup Spring Boot
+set "STARTUP=%JAVA_BIN% %JVM_OPTIONS% %SDM_DEBUG% %SDM_JAR% %SPRING_CONFIG_ADDITIONAL% %SPRING_PROFILE%"
+
+if "%USE_WINDOW%" == "true" (
+	start "sdm-backend-service" %STARTUP%
+) else (
+	%STARTUP%
+)
+goto end
+
+
+
+:shutdownAction
+
+:setShutdownOptions
+if "%2" == "-i" set "PID=%3" & shift & shift & goto setShutdownOptions
+if "%2" == "-w" set "USE_WINDOW=true" & shift & goto setShutdownOptions
+
+rem Shutdown Spring boot backend server
+taskkill /PID %PID% /T /F
+if "%USE_WINDOW%" == "true" (
+	taskkill /FI "WindowTitle eq sdm-backend-service*" /T /F
+)
+goto end
 
 :errorAction
-echo Missing action argument startup or shutdown
+echo Missing action argument "startup" or "shutdown"
 goto :end
 
-:startupServers
-rem Run Spring boot backend server
-start "%SDM_SERVER_SERVICE%" %JAVA_HOME%\bin\java -Xms20G -Xmx20G -Dmemory.chunk.size=1024000 -Dstorage.diskCache.bufferSize=7800 -Duser.home=%SDM_HOME% -jar %SDM_HOME%\sdm\secure-data-manager-backend-runnable.jar
-goto end
-
-:shutdownServers
-rem Shutdown Spring boot backend server
-taskkill /FI "WindowTitle eq %SDM_SERVER_SERVICE%*" /T /F
-goto end
+:errorProfile
+echo Missing -p profile
+goto :end
 
 :end

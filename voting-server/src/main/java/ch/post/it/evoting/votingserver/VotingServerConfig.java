@@ -21,7 +21,6 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
 import org.springframework.jms.config.JmsListenerContainerFactory;
-import org.springframework.jms.connection.CachingConnectionFactory;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.jms.listener.DefaultMessageListenerContainer;
 import org.springframework.jms.support.converter.MessageConverter;
@@ -48,6 +47,7 @@ import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.votingserver.messaging.MessageErrorHandler;
 import ch.post.it.evoting.votingserver.process.KeystoreRepository;
 
 @Configuration
@@ -107,19 +107,6 @@ public class VotingServerConfig {
 	}
 
 	@Bean
-	public JmsListenerContainerFactory<DefaultMessageListenerContainer> multicastConnectionFactory(
-			final CachingConnectionFactory connectionFactory,
-			final DefaultJmsListenerContainerFactoryConfigurer configurer) {
-
-		final DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
-		// The configurer has to be called before other factory changes.
-		configurer.configure(factory, connectionFactory);
-		factory.setPubSubDomain(true);
-
-		return factory;
-	}
-
-	@Bean
 	@Primary
 	public JmsTemplate jmsTemplate(
 			final ConnectionFactory connectionFactory,
@@ -144,6 +131,34 @@ public class VotingServerConfig {
 		return multicastJmsTemplate;
 	}
 
+	@Bean
+	public JmsListenerContainerFactory<DefaultMessageListenerContainer> customFactory(
+			final MessageErrorHandler errorHandler,
+			final DefaultJmsListenerContainerFactoryConfigurer configurer,
+			final ConnectionFactory connectionFactory) {
+
+		final DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
+		configurer.configure(factory, connectionFactory);
+		factory.setErrorHandler(errorHandler);
+
+		return factory;
+	}
+
+	@Bean
+	public JmsListenerContainerFactory<DefaultMessageListenerContainer> multicastConnectionFactory(
+			final MessageErrorHandler errorHandler,
+			final ConnectionFactory connectionFactory,
+			final DefaultJmsListenerContainerFactoryConfigurer configurer) {
+
+		final DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
+		// The configurer has to be called before other factory changes.
+		configurer.configure(factory, connectionFactory);
+		factory.setPubSubDomain(true);
+		factory.setErrorHandler(errorHandler);
+
+		return factory;
+	}
+
 	// Taken from Spring autoconfiguration. See JmsAutoConfiguration.class.
 	private void mapTemplateProperties(final JmsProperties.Template properties, final JmsTemplate template) {
 		final PropertyMapper map = PropertyMapper.get();
@@ -161,4 +176,5 @@ public class VotingServerConfig {
 				.as(Duration::toMillis)
 				.to(template::setReceiveTimeout);
 	}
+
 }

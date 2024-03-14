@@ -12,7 +12,6 @@ import java.util.List;
 
 import jakarta.json.JsonObject;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -21,13 +20,13 @@ import org.springframework.stereotype.Service;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
+import ch.post.it.evoting.securedatamanager.shared.process.BoardPasswordHashService;
+import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BoardPasswordHashService;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -150,7 +149,7 @@ public class ElectoralBoardConfigService {
 	 */
 	private JsonObject loadElectoralBoardJsonObject(final String electoralBoardId) throws ResourceNotFoundException {
 		final String electoralBoardJSON = electoralBoardRepository.find(electoralBoardId);
-		if (StringUtils.isEmpty(electoralBoardJSON) || JsonConstants.EMPTY_OBJECT.equals(electoralBoardJSON)) {
+		if (electoralBoardJSON == null || electoralBoardJSON.isEmpty() || JsonConstants.EMPTY_OBJECT.equals(electoralBoardJSON)) {
 			throw new ResourceNotFoundException(String.format("Electoral Board not found. [electoralBoardId: %s]", electoralBoardId));
 		}
 		return JsonUtils.getJsonObject(electoralBoardJSON);

@@ -39,15 +39,21 @@ public class ElectionEventContextPayloadService {
 
 	private final ObjectMapper objectMapper;
 	private final ElectionEventContextRepository electionEventContextRepository;
+	private final CacheableAllPrimesMappingTableLoader cacheableAllPrimesMappingTableLoader;
 	private final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository;
+	private final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader;
 
 	public ElectionEventContextPayloadService(
 			final ObjectMapper objectMapper,
 			final ElectionEventContextRepository electionEventContextRepository,
-			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository) {
+			final CacheableAllPrimesMappingTableLoader cacheableAllPrimesMappingTableLoader,
+			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository,
+			final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader) {
 		this.objectMapper = objectMapper;
 		this.electionEventContextRepository = electionEventContextRepository;
+		this.cacheableAllPrimesMappingTableLoader = cacheableAllPrimesMappingTableLoader;
 		this.electionEventContextPayloadFileRepository = electionEventContextPayloadFileRepository;
+		this.cacheableElectionEventContextPayloadLoader = cacheableElectionEventContextPayloadLoader;
 	}
 
 	/**
@@ -97,17 +103,10 @@ public class ElectionEventContextPayloadService {
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws IllegalStateException     if the requested election event context is not present.
 	 */
-	@Cacheable("electionEventContextPayloads")
 	public ElectionEventContextPayload load(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final ElectionEventContextPayload payload = electionEventContextPayloadFileRepository.findById(electionEventId)
-				.orElseThrow(() -> new IllegalStateException(
-						String.format("Requested election event context payload is not present. [electionEventId: %s]", electionEventId)));
-
-		LOGGER.info("Loaded election event context payload. [electionEventId: {}]", electionEventId);
-
-		return payload;
+		return cacheableElectionEventContextPayloadLoader.load(electionEventId);
 	}
 
 	/**
@@ -122,7 +121,11 @@ public class ElectionEventContextPayloadService {
 	public GqGroup loadEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return load(electionEventId).getEncryptionGroup();
+		final GqGroup encryptionGroup = load(electionEventId).getEncryptionGroup();
+
+		LOGGER.info("Loaded encryption group. [electionEventId: {}]", electionEventId);
+
+		return encryptionGroup;
 	}
 
 	/**
@@ -140,25 +143,17 @@ public class ElectionEventContextPayloadService {
 	}
 
 	/**
-	 * Loads all the primes mapping tables for the given {@code electionEventId}.
+	 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is cached.
 	 *
 	 * @param electionEventId the election event id for which to get the primes mapping tables. Must be non-null and a valid UUID.
 	 * @return the map of primes mapping tables with the verification card set id as key.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
 	 */
-	@Cacheable("AllPrimesMappingTables")
 	public Map<String, PrimesMappingTable> loadAllPrimesMappingTables(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return load(electionEventId).getElectionEventContext()
-				.verificationCardSetContexts()
-				.stream()
-				.parallel()
-				.collect(Collectors.toMap(
-						VerificationCardSetContext::getVerificationCardSetId,
-						VerificationCardSetContext::getPrimesMappingTable
-				));
+		return cacheableAllPrimesMappingTableLoader.load(electionEventId);
 	}
 
 	/**
@@ -170,7 +165,7 @@ public class ElectionEventContextPayloadService {
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} are not valid UUIDs.
 	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
 	 */
-	@Cacheable("PrimesMappingTable")
+	@Cacheable("primesMappingTables")
 	public PrimesMappingTable loadPrimesMappingTable(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -179,7 +174,82 @@ public class ElectionEventContextPayloadService {
 		checkState(allPrimesMappingTables.containsKey(verificationCardSetId),
 				"Primes mapping table not found. [electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId);
 
-		return allPrimesMappingTables.get(verificationCardSetId);
+		final PrimesMappingTable primesMappingTable = allPrimesMappingTables.get(verificationCardSetId);
+
+		LOGGER.info("Loaded primes mapping table. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
+
+		return primesMappingTable;
 	}
 
+	@Service
+	public static class CacheableElectionEventContextPayloadLoader {
+		private static final Logger LOGGER = LoggerFactory.getLogger(
+				ElectionEventContextPayloadService.CacheableElectionEventContextPayloadLoader.class);
+
+		private final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository;
+
+		public CacheableElectionEventContextPayloadLoader(
+				final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository) {
+			this.electionEventContextPayloadFileRepository = electionEventContextPayloadFileRepository;
+		}
+
+		/**
+		 * Loads the election event context payload for the given {@code electionEventId}. The result of this method is cached.
+		 *
+		 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+		 * @return the election event context payload for this {@code electionEventId}.
+		 * @throws FailedValidationException if {@code electionEventId} is invalid.
+		 * @throws IllegalStateException     if the requested election event context is not present.
+		 */
+		@Cacheable("electionEventContextPayloads")
+		public ElectionEventContextPayload load(final String electionEventId) {
+			validateUUID(electionEventId);
+
+			final ElectionEventContextPayload payload = electionEventContextPayloadFileRepository.findById(electionEventId)
+					.orElseThrow(() -> new IllegalStateException(
+							String.format("Requested election event context payload is not present. [electionEventId: %s]", electionEventId)));
+
+			LOGGER.info("Loaded election event context payload. [electionEventId: {}]", electionEventId);
+
+			return payload;
+		}
+	}
+
+	@Service
+	public static class CacheableAllPrimesMappingTableLoader {
+		private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextPayloadService.CacheableAllPrimesMappingTableLoader.class);
+
+		private final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader;
+
+		public CacheableAllPrimesMappingTableLoader(final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader) {
+			this.cacheableElectionEventContextPayloadLoader = cacheableElectionEventContextPayloadLoader;
+		}
+
+		/**
+		 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is cached.
+		 *
+		 * @param electionEventId the election event id for which to get the primes mapping tables. Must be non-null and a valid UUID.
+		 * @return the map of primes mapping tables with the verification card set id as key.
+		 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+		 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
+		 */
+		@Cacheable("allPrimesMappingTables")
+		public Map<String, PrimesMappingTable> load(final String electionEventId) {
+			validateUUID(electionEventId);
+
+			final Map<String, PrimesMappingTable> allPrimesMappingTables = cacheableElectionEventContextPayloadLoader.load(electionEventId)
+					.getElectionEventContext()
+					.verificationCardSetContexts()
+					.stream()
+					.parallel()
+					.collect(Collectors.toMap(
+							VerificationCardSetContext::getVerificationCardSetId,
+							VerificationCardSetContext::getPrimesMappingTable
+					));
+
+			LOGGER.info("Loaded all primes mapping tables. [electionEventId: {}]", electionEventId);
+
+			return allPrimesMappingTables;
+		}
+	}
 }

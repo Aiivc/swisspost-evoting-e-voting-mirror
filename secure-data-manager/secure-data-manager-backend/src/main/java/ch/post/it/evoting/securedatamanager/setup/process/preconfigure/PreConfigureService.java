@@ -3,14 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import java.io.InputStream;
+
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,35 +21,35 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableFutureRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
 public class PreConfigureService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreConfigureService.class);
-	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
 	private final ElectionEventService electionEventService;
 	private final PreConfigureRepository preConfigureRepository;
 	private final CantonConfigConfigService cantonConfigConfigService;
 	private final ElectionEventConfigService electionEventConfigService;
+	private final WorkflowCompletableFutureRunner workflowCompletableFutureRunner;
 	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
 
 	public PreConfigureService(
-			final ExecutorService executorService,
 			final WorkflowService workflowService,
 			final ElectionEventService electionEventService,
 			final PreConfigureRepository preConfigureRepository,
 			final CantonConfigConfigService cantonConfigConfigService,
 			final ElectionEventConfigService electionEventConfigService,
+			final WorkflowCompletableFutureRunner workflowCompletableFutureRunner,
 			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository) {
-		this.executorService = executorService;
 		this.workflowService = workflowService;
 		this.electionEventService = electionEventService;
 		this.preConfigureRepository = preConfigureRepository;
 		this.cantonConfigConfigService = cantonConfigConfigService;
 		this.electionEventConfigService = electionEventConfigService;
+		this.workflowCompletableFutureRunner = workflowCompletableFutureRunner;
 		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
 	}
 
@@ -88,37 +88,37 @@ public class PreConfigureService {
 	public void preConfigureElectionEvent(final String seed) {
 		validateSeed(seed);
 
-		LOGGER.debug("Starting the workflow step [{}]...", PRE_CONFIGURE.name());
-		workflowService.notify(PRE_CONFIGURE, WorkflowStatus.IN_PROGRESS);
+		workflowCompletableFutureRunner.run(PRE_CONFIGURE, () -> {
+			final String electionEventId;
+			try {
+				LOGGER.debug("Creating the elections_config file...");
+				electionEventId = preConfigureRepository.createElectionsConfig();
+				LOGGER.info("Successfully created the elections_config. [electionEventId: {}]", electionEventId);
 
-		CompletableFuture.runAsync(() -> {
-					final String electionEventId;
-					try {
-						LOGGER.debug("Creating the elections_config file...");
-						electionEventId = preConfigureRepository.createElectionsConfig();
-						LOGGER.info("Successfully created the elections_config. [electionEventId: {}]", electionEventId);
+				LOGGER.debug("Reading and saving configuration from elections_config file...");
+				preConfigureRepository.loadElectionEventInDatabase();
+				LOGGER.info("Successfully saved the elections_config. [electionEventId: {}]", electionEventId);
+			} catch (final IOException e) {
+				throw new UncheckedIOException(e);
+			}
 
-						LOGGER.debug("Reading and saving configuration from elections_config file...");
-						preConfigureRepository.loadElectionEventInDatabase();
-						LOGGER.info("Successfully saved the elections_config. [electionEventId: {}]", electionEventId);
-					} catch (IOException e) {
-						throw new UncheckedIOException(e);
-					}
+			LOGGER.debug("Creating the election event...");
+			electionEventConfigService.create(electionEventId, seed);
+			LOGGER.info("Successfully created the election event. [electionEventId: {}]", electionEventId);
+		});
 
-					LOGGER.debug("Creating the election event...");
-					electionEventConfigService.create(electionEventId, seed);
-					LOGGER.info("Successfully created the election event. [electionEventId: {}]", electionEventId);
-				}, executorService)
-				.thenRun(() -> {
-					LOGGER.info("The workflow step [{}] has been successfully processed.", PRE_CONFIGURE.name());
-					workflowService.notify(PRE_CONFIGURE, WorkflowStatus.COMPLETE);
-				})
-				.exceptionally(throwable -> {
-					LOGGER.error("The workflow step [{}] has failed.", PRE_CONFIGURE.name());
-					workflowService.notify(PRE_CONFIGURE, WorkflowStatus.ERROR);
-					throw new IllegalStateException(
-							String.format("The workflow step [%s] failed.", PRE_CONFIGURE.name()), throwable);
-				});
+	}
 
+	/**
+	 * Uploads the configuration of the election event.
+	 *
+	 * @param configurationFileInputStream the configuration stream of the election event.
+	 */
+	public void uploadConfiguration(final InputStream configurationFileInputStream) {
+		LOGGER.debug("Uploading the configuration of the election event...");
+
+		cantonConfigConfigFileRepository.savePreConfiguration(configurationFileInputStream);
+
+		LOGGER.info("The configuration of the election event has been uploaded.");
 	}
 }

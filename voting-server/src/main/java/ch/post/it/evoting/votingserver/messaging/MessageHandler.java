@@ -3,8 +3,10 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -21,6 +23,7 @@ import jakarta.jms.Message;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
@@ -29,8 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.domain.SharedQueue;
-
 @Component
 public class MessageHandler {
 
@@ -38,16 +39,17 @@ public class MessageHandler {
 
 	private final List<Configuration<?, ?>> configurations;
 	private final InProgressMessageService inProgressMessageService;
-	private final JmsTemplate jmsTemplate;
+	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
 
 	public MessageHandler(
-			final JmsTemplate jmsTemplate,
+			@Qualifier("multicastJmsTemplate")
+			final JmsTemplate multicastJmsTemplate,
 			final Serializer serializer,
 			@Lazy
 			final List<Configuration<?, ?>> configurations,
 			final InProgressMessageService inProgressMessageService) {
-		this.jmsTemplate = jmsTemplate;
+		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
@@ -57,22 +59,38 @@ public class MessageHandler {
 		return UUID.randomUUID().toString();
 	}
 
+	/**
+	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
+	 * transaction.
+	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final String correlationId) {
 		checkNotNull(correlationId);
 		return sendMessage(msg, correlationId, NODE_IDS);
 	}
 
+	/**
+	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
+	 * transaction.
+	 */
 	@Transactional
 	public <T> String sendMessage(final T msg) {
 		return sendMessage(msg, generateCorrelationId(), NODE_IDS);
 	}
 
+	/**
+	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
+	 * transaction.
+	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final Integer nodeId) {
 		return sendMessage(msg, generateCorrelationId(), Set.of(nodeId));
 	}
 
+	/**
+	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
+	 * transaction.
+	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final String correlationId, final Integer nodeId) {
 		return sendMessage(msg, correlationId, Set.of(nodeId));
@@ -97,63 +115,62 @@ public class MessageHandler {
 
 		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId));
 
-		nodes.forEach(nodeId ->
-				jmsTemplate.convertAndSend(CONTROL_COMPONENT + nodeId, payload, jmsMessage -> {
-					jmsMessage.setJMSCorrelationID(correlationId);
-					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
-					return jmsMessage;
-				})
-		);
+		// As this call is not transactional, it must be the last operation done in the current transaction.
+		mutlicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, payload, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
+			// Mixing case.
+			if (!configuration.broadcastRequest()) {
+				jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, String.valueOf(nodes.iterator().next()));
+			}
+			return jmsMessage;
+		});
 
 		return correlationId;
 	}
 
-	@SuppressWarnings("java:S2139") // Disable this rule to ensure, on purpose, that the exception is logged.
-	@JmsListener(destination = SharedQueue.VOTING_SERVER)
 	@Transactional
+	@JmsListener(destination = VOTING_SERVER_ADDRESS, containerFactory = "customFactory")
 	public <T, U> void onMessage(final Message message) throws JMSException {
-		try {
-			checkNotNull(message);
-			final String messageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
-			final String correlationId = checkNotNull(message.getJMSCorrelationID());
+		checkNotNull(message);
+		final String messageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+		final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
-			final byte[] messageBody = message.getBody(byte[].class);
+		LOGGER.info("Received new response. [messageType: {}, correlationId: {}]", messageType, correlationId);
 
-			@SuppressWarnings("unchecked")
-			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
+		final byte[] messageBody = message.getBody(byte[].class);
 
-			final U payload = configuration.responseDeserializer().apply(messageBody);
-			final int nodeId = configuration.nodeIdExtractor().apply(payload);
-			final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
-			final boolean aggregateResults = configuration.aggregateResponseResults();
+		@SuppressWarnings("unchecked")
+		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
 
-			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody);
+		final U payload = configuration.responseDeserializer().apply(messageBody);
+		final int nodeId = configuration.nodeIdExtractor().apply(payload);
+		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
+		final boolean aggregateResults = configuration.aggregateResponseResults();
 
-			if (aggregateResults) {
-				final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-				if (count == NODE_IDS.size()) {
-					LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
-					final List<U> payloads = inProgressMessageService.getAllNodesResponses(correlationId).stream()
-							.map(InProgressMessage::getResponsePayload)
-							.map(configuration.responseDeserializer)
-							.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
-							.toList();
-					checkState(payloads.size() == NODE_IDS.size(),
-							"The number of payloads does not correspond to the number of control component nodes");
-					responseHandler.accept(correlationId, payloads);
-					inProgressMessageService.removeInProgressMessages(correlationId);
-				} else {
-					LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
-				}
+		inProgressMessageService.storeResponse(correlationId, nodeId, messageBody);
+
+		if (aggregateResults) {
+			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
+			if (count == NODE_IDS.size()) {
+				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
+				final List<U> payloads = inProgressMessageService.getAllNodesResponses(correlationId).stream()
+						.map(InProgressMessage::getResponsePayload)
+						.map(configuration.responseDeserializer)
+						.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
+						.toList();
+				checkState(payloads.size() == NODE_IDS.size(),
+						"The number of payloads does not correspond to the number of control component nodes");
+				responseHandler.accept(correlationId, payloads);
+				inProgressMessageService.removeInProgressMessages(correlationId);
 			} else {
-				LOGGER.info("response received. [correlationId: {}]", correlationId);
-
-				responseHandler.accept(correlationId, List.of(payload));
-				inProgressMessageService.removeInProgressMessage(correlationId, nodeId);
+				LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
 			}
-		} catch (final Exception e) {
-			LOGGER.error("Unable to consume message.", e);
-			throw e;
+		} else {
+			LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
+
+			responseHandler.accept(correlationId, List.of(payload));
+			inProgressMessageService.removeInProgressMessage(correlationId, nodeId);
 		}
 	}
 

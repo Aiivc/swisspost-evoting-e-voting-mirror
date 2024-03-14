@@ -1,0 +1,43 @@
+{
+	"asar": false,
+	"buildVersion": "1",
+	"copyright": "(c) Copyright 2022 Swiss Post Ltd.",
+	"directories": {
+		"output": "target/electron"
+	},
+	"files": [
+		"electron/main.js",
+		"!node_modules",
+		"!**/*.ts",
+		"!**/package.json",
+		"!package-lock.json"
+	],
+	"extraResources": [
+		{
+			"from": "dist",
+			"to": "app",
+			"filter": [
+				"**/*"
+			]
+		},
+		{
+			"from": "electron",
+			"to": "app/electron",
+			"filter": [
+				"**/*"
+			]
+		}
+	],
+	"productName": "SecureDataManager",
+	"win": {
+		"icon": "electron/assets/post-logo.png",
+		"target": [
+			{
+				"target": "dir",
+				"arch": [
+					"x64"
+				]
+			}
+		]
+	}
+}

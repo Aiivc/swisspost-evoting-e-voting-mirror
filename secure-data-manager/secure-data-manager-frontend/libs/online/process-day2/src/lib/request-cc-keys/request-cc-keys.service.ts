@@ -3,16 +3,18 @@
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class RequestCcKeysService {
-	private url = '/sdm-online/request-cc-keys';
+	private url = `${environment.backendPath}/sdm-online/request-cc-keys`;
 
-  constructor(private httpClient: HttpClient) {}
+	constructor(private httpClient: HttpClient) {
+	}
 
-  requestCcKeys(): void {
-    this.httpClient.post(this.url, null).subscribe();
-  }
+	requestCcKeys(): void {
+		this.httpClient.post(this.url, null).subscribe();
+	}
 }

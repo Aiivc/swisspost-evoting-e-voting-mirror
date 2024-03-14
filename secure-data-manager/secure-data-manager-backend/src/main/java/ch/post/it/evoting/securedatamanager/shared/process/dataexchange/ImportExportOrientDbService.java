@@ -15,15 +15,12 @@ import jakarta.json.JsonObject;
 import jakarta.json.JsonObjectBuilder;
 import jakarta.json.JsonValue;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
@@ -32,8 +29,10 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextR
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EntityRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
 
@@ -83,8 +82,7 @@ public class ImportExportOrientDbService {
 		dumpJsonBuilder.add(JsonConstants.ADMINISTRATION_BOARDS, JsonUtils.getJsonObject(adminBoards).getJsonArray(JsonConstants.RESULT));
 
 		final String electionEvent = electionEventRepository.find(eeid);
-
-		if (StringUtils.isEmpty(electionEvent) || JsonConstants.EMPTY_OBJECT.equals(electionEvent)) {
+		if (electionEvent == null || electionEvent.isEmpty() || JsonConstants.EMPTY_OBJECT.equals(electionEvent)) {
 			throw new ResourceNotFoundException("Election Event not found");
 		}
 
@@ -117,7 +115,7 @@ public class ImportExportOrientDbService {
 		dumpJsonBuilder.add(JsonConstants.ELECTORAL_BOARDS, JsonUtils.getJsonObject(electoralBoards).getJsonArray(JsonConstants.RESULT));
 
 		final String electionEventContext = electionEventContextRepository.find(eeid);
-		if (!StringUtils.isEmpty(electionEventContext) && !JsonConstants.EMPTY_OBJECT.equals(electionEventContext)) {
+		if (!(electionEventContext == null || electionEventContext.isEmpty()) && !JsonConstants.EMPTY_OBJECT.equals(electionEventContext)) {
 			dumpJsonBuilder.add(JsonConstants.ELECTION_EVENT_CONTEXT, JsonUtils.getJsonObject(electionEventContext));
 		}
 

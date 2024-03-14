@@ -1,14 +1,20 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {CommonModule} from '@angular/common';
-import {Component} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
-import {TranslateModule} from '@ngx-translate/core';
-import {PolicyComponent} from '@sdm/shared-ui-components';
-import {BoardMembersComponent} from '../board-members/board-members.component';
-import {PasswordAbstractComponent} from '../password-abstract.component';
-import {PasswordValidators} from './password.validators';
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { PolicyComponent } from '@sdm/shared-ui-components';
+import { BoardMembersComponent } from '../board-members/board-members.component';
+import { PasswordAbstractComponent } from '../password-abstract.component';
+import { PasswordValidators } from './password.validators';
 
 @Component({
   selector: 'sdm-password-creation',
@@ -41,7 +47,10 @@ export class PasswordCreationComponent extends PasswordAbstractComponent {
 
     this.passwordForm = this.fb.nonNullable.group(
       {
-        password: ['', { validators: [PasswordValidators.validate] }],
+        password: [
+          '',
+          { validators: [Validators.required, PasswordValidators.validate] },
+        ],
         confirmation: '',
       },
       { validators: PasswordValidators.confirm },
@@ -57,6 +66,8 @@ export class PasswordCreationComponent extends PasswordAbstractComponent {
   }
 
   setPassword() {
+    if (this.passwordForm.invalid) return;
+
     this.registerPassword();
     this.passwordForm.reset();
   }

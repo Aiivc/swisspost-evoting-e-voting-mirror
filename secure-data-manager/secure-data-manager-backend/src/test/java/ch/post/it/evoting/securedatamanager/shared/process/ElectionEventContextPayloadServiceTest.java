@@ -42,6 +42,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService.CacheableAllPrimesMappingTableLoader;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService.CacheableElectionEventContextPayloadLoader;
 
 @DisplayName("An ElectionEventContextPayloadService")
 class ElectionEventContextPayloadServiceTest {
@@ -74,8 +76,13 @@ class ElectionEventContextPayloadServiceTest {
 
 		final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 
-		electionEventContextPayloadService = new ElectionEventContextPayloadService(objectMapper, electionEventContextRepository,
+		final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader = new CacheableElectionEventContextPayloadLoader(
 				electionEventContextPayloadFileRepository);
+		final CacheableAllPrimesMappingTableLoader cacheableAllPrimesMappingTableLoader = new CacheableAllPrimesMappingTableLoader(
+				cacheableElectionEventContextPayloadLoader);
+
+		electionEventContextPayloadService = new ElectionEventContextPayloadService(objectMapper, electionEventContextRepository,
+				cacheableAllPrimesMappingTableLoader, electionEventContextPayloadFileRepository, cacheableElectionEventContextPayloadLoader);
 
 		electionEventContextPayloadService.save(electionEventContextPayload);
 	}
@@ -101,9 +108,13 @@ class ElectionEventContextPayloadServiceTest {
 					objectMapper, pathResolver);
 
 			final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
+			final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader = new CacheableElectionEventContextPayloadLoader(
+					electionEventContextPayloadFileRepositoryTemp);
+			final CacheableAllPrimesMappingTableLoader cacheableAllPrimesMappingTableLoader = new CacheableAllPrimesMappingTableLoader(
+					cacheableElectionEventContextPayloadLoader);
 
 			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(objectMapper, electionEventContextRepository,
-					electionEventContextPayloadFileRepositoryTemp);
+					cacheableAllPrimesMappingTableLoader, electionEventContextPayloadFileRepositoryTemp, cacheableElectionEventContextPayloadLoader);
 		}
 
 		@BeforeEach
@@ -294,7 +305,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableExistingElectionEvent() {
 			final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.get(0);
+					.getFirst();
 			final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(
 					electionEventId, verificationCardSetContext.getVerificationCardSetId());
 
@@ -306,7 +317,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableInvalidElectionEventId() {
 			final String verificationCardSetId = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.get(0)
+					.getFirst()
 					.getVerificationCardSetId();
 			assertThrows(FailedValidationException.class,
 					() -> electionEventContextPayloadService.loadPrimesMappingTable(INVALID_ID, verificationCardSetId));
@@ -319,7 +330,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableMissingPayload() {
 			final String verificationCardSetId = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.get(0)
+					.getFirst()
 					.getVerificationCardSetId();
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventContextPayloadService.loadPrimesMappingTable(NOT_EXISTING_ELECTION_EVENT_PAYLOAD, verificationCardSetId));

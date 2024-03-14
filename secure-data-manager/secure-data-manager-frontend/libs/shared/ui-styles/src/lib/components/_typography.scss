@@ -1,6 +1,7 @@
 /*!
  * (c) Copyright 2024 Swiss Post Ltd.
  */
+@use "../base";
 
 ol,
 ul,
@@ -11,4 +12,8 @@ dd:last-child {
 
 dt {
   font-weight: normal;
+}
+
+dd {
+  color: base.$gray-600;
 }

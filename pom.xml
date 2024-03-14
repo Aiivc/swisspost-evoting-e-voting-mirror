@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.4.0.1</version>
+	<version>1.4.1.0-RC1</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -23,6 +23,7 @@
 		<module>tools/direct-trust-tool</module>
 		<module>tools/xml-signature</module>
 		<module>tools/protocol-simulator</module>
+		<module>tools/file-cryptor</module>
 		<module>database</module>
 		<module>end-to-end</module>
 		<module>vmgj</module>
@@ -47,10 +48,10 @@
 		<maven-javadoc-plugin.version>3.6.3</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.1</maven-release-plugin.version>
 		<versions-maven-plugin.version>2.16.2</versions-maven-plugin.version>
-		<spring-boot-maven-plugin.version>3.2.2</spring-boot-maven-plugin.version>
+		<spring-boot-maven-plugin.version>3.2.3</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-02-22T18:15:16+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-03-14T17:59:55+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

@@ -17,7 +17,6 @@ import java.util.Map;
 import jakarta.annotation.PostConstruct;
 import jakarta.json.JsonObject;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
@@ -227,7 +226,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 				// should be only one alias. to maintain compatibility with FE,
 				// save
 				// as comma-separated string
-				ballotBox.field(JSON_NAME_PARAM_BALLOT_ALIAS, StringUtils.join(aliases, ","));
+				ballotBox.field(JSON_NAME_PARAM_BALLOT_ALIAS, String.join(",", aliases));
 				saveDocument(ballotBox);
 			}
 		} catch (final OException e) {

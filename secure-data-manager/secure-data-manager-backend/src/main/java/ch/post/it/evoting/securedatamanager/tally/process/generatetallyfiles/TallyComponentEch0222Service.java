@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.ech.xmlns.ech_0222._1.Delivery;
@@ -77,7 +76,6 @@ public class TallyComponentEch0222Service {
 	 * @throws IllegalArgumentException  if the contest identification is blank.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	@Cacheable("tallyComponentEch0222s")
 	public Delivery load(final String electionEventId, final String contestIdentification) {
 		validateUUID(electionEventId);
 		checkNotNull(contestIdentification);

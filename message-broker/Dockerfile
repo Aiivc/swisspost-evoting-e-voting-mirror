@@ -1,6 +1,4 @@
-FROM apache/activemq-artemis:2.31.2-alpine
-
-COPY broker.xml /var/lib/artemis-instance/etc-override/broker.xml
+FROM apache/activemq-artemis:2.32.0-alpine
 
 ENTRYPOINT ["/docker-run.sh"]
 CMD ["run"]

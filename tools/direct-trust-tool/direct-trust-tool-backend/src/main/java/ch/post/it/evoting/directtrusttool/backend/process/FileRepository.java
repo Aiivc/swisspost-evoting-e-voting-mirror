@@ -9,9 +9,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.Optional;
+import java.util.stream.Stream;
 
-import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -97,10 +98,19 @@ public class FileRepository {
 
 	public void removeDirectory(final Path directory) {
 		final Path path = outputDirectory.resolve(directory);
-		try {
-			FileUtils.deleteDirectory(path.toFile());
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
+		if (Files.exists(path)) {
+			// Traverse the directory from the bottom up and delete all files and directories
+			try (final Stream<Path> paths = Files.walk(path).sorted(Comparator.reverseOrder())) {
+				paths.forEach(streamedPath -> {
+					try {
+						Files.delete(streamedPath);
+					} catch (final IOException e) {
+						throw new UncheckedIOException(e);
+					}
+				});
+			} catch (final IOException e) {
+				throw new UncheckedIOException(e);
+			}
 		}
 	}
 }

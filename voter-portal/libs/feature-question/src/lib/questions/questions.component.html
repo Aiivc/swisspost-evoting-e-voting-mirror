@@ -35,22 +35,25 @@
 <ng-template #questionDetails let-index="index" let-question="question">
 	<div class="question row gap-3 gap-md-0">
 		<div [id]="'question-' + question.id" class="col-md-9">
-			<p
+			<div
 					[attr.aria-level]="headingLevel"
-					class="fs-5 mb-0 d-flex gap-1"
+					class="fs-5 d-flex gap-1"
 					role="heading"
 			>
-				<span class="question--number">{{ question.questionNumber }}</span>
-				<span
-						[innerHTML]="question.text | markdown: { allowLinks: false, allowBlock: false }"
-						class="question--title flex-fill"
-				></span>
-			</p>
+				<p class="question--number mb-0">{{ question.questionNumber }}</p>
+				<div class="flex-fill">
+					<p
+							[innerHTML]="question.text | markdown: { allowLinks: false, allowBlock: false }"
+							class="question--title"
+					></p>
+					<ng-container
+							[ngTemplateOutletContext]="getTemplateContext(question, index)"
+							[ngTemplateOutlet]="$any(leftColumnTemplate)"
+					></ng-container>
 
-			<ng-container
-					[ngTemplateOutletContext]="getTemplateContext(question, index)"
-					[ngTemplateOutlet]="$any(leftColumnTemplate)"
-			></ng-container>
+				</div>
+			</div>
+
 		</div>
 
 		<div class="col">

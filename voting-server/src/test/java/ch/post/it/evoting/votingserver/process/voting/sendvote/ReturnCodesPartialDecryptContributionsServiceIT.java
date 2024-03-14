@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -120,8 +118,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 			webClientCountDownLatch.countDown();
 		});
 
-		final String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
 		final Resource ccPartialDecryptPayloadsResource = new ClassPathResource(
 				"/process/voting/sendvote/control-component-partial-decrypt-payloads.json");
@@ -129,17 +126,16 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 				.readValue(ccPartialDecryptPayloadsResource.getFile(), new TypeReference<>() {
 				});
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> ccPartialDecryptPayloads.get(nodeId - 1));
+		broadcastIntegrationTestService.respondWith(nodeId -> ccPartialDecryptPayloads.get(nodeId - 1));
 
-		final String secondCorrelationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondCorrelationId, 120, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 120, SECONDS);
 
 		final Resource ccLCCSharePayloadsResource = new ClassPathResource("/process/voting/sendvote/control-component-LCC-share-payloads.json");
 		final List<ControlComponentLCCSharePayload> ccLCCSharePayloads = objectMapper
 				.readValue(ccLCCSharePayloadsResource.getFile(), new TypeReference<>() {
 				});
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> ccLCCSharePayloads.get(nodeId - 1));
+		broadcastIntegrationTestService.respondWith(nodeId -> ccLCCSharePayloads.get(nodeId - 1));
 
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}

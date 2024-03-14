@@ -12,7 +12,8 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_SETUP_COMPONENT_ADMIN_BOARD_HASHES_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG;
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -263,11 +264,11 @@ class ImportExportFileSystemServiceTest {
 			final Function<FileExportInformation, String> getPathName) {
 		filesByExistence.get(true).stream()
 				.map(getPathName)
-				.forEach(pathName -> assertThat(baseDirectory.resolve(pathName)).exists());
+				.forEach(pathName -> assertTrue(baseDirectory.resolve(pathName).toFile().exists()));
 
 		filesByExistence.get(false).stream()
 				.map(getPathName)
-				.forEach(pathName -> assertThat(baseDirectory.resolve(pathName)).doesNotExist());
+				.forEach(pathName -> assertFalse(baseDirectory.resolve(pathName).toFile().exists()));
 	}
 
 	private List<FileExportInformation> getFiles() {

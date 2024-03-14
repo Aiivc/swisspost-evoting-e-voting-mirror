@@ -5,12 +5,13 @@ import {Injectable} from '@angular/core';
 import {BallotBox, DecryptInput} from '@sdm/shared-util-types';
 import {Observable} from 'rxjs';
 import {HttpClient} from "@angular/common/http";
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
 	providedIn: 'root'
 })
 export class DecryptService {
-	private url = '/sdm-tally/decrypt';
+	private url = `${environment.backendPath}/sdm-tally/decrypt`;
 
 	constructor(private httpClient: HttpClient) {
 	}

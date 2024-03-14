@@ -29,15 +29,15 @@ public class GenerateTallyFilesController {
 	}
 
 	@PostMapping()
-	public void generatePrintFile() {
+	public void generateTallyFiles() {
 
 		final String electionEventId = electionEventService.findElectionEventId();
 
-		LOGGER.debug("Received request to generate print file. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Received request to generate tally files. [electionEventId: {}]", electionEventId);
 
-		generateTallyFilesService.generatePrintFile(electionEventId);
+		generateTallyFilesService.generateTallyFiles(electionEventId);
 
-		LOGGER.info("The print file generation has been started. [electionEventId: {}]", electionEventId);
+		LOGGER.info("The tally files generation has been started. [electionEventId: {}]", electionEventId);
 	}
 
 }

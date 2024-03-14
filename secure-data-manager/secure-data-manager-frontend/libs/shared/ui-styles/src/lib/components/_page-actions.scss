@@ -5,28 +5,22 @@
 @use 'sass:map';
 @use '../base';
 
-sdm-page-actions,
 .page-actions {
   height: 5rem;
   display: flex;
   align-items: center;
-  padding: base.$spacer;
   gap: base.$spacer;
-  margin-block-end: map.get(base.$spacers, 5);
-  border-radius: base.$card-border-radius;
-
-  > .btn:first-of-type {
-    margin-left: auto;
-  }
-}
-
-.page-actions-message {
-  display: flex;
-  align-items: center;
-  gap: base.$spacer;
+  // padding: base.$spacer;
+  //
+  // margin-block-end: map.get(base.$spacers, 4);
+  // border-radius: base.$card-border-radius;
 
   > .bi:first-of-type {
     font-size: map.get(base.$font-sizes, 2);
+  }
+
+  > .btn:first-of-type {
+    margin-left: auto;
   }
 }
 

@@ -1,115 +1,157 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {CommonModule} from '@angular/common';
-import {Component, OnInit} from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
-import {TranslateModule} from '@ngx-translate/core';
+import { CommonModule } from '@angular/common';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import {
-	PageActionsComponent,
-	PolicyComponent,
+  FormBuilder,
+  FormControl,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import {
+  PageActionsComponent,
+  PolicyComponent,
 } from '@sdm/shared-ui-components';
 import {
-	RouterLinkNextDirective,
-	RouterLinkPreviousDirective,
+  RouterLinkNextDirective,
+  RouterLinkPreviousDirective,
 } from '@sdm/shared-ui-directives';
-import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {
-	ConfigurationXml,
-	Contest,
-	WorkflowStatus,
-	WorkflowStep,
+  ConfigurationXml,
+  WorkflowStatus,
+  WorkflowStep,
 } from '@sdm/shared-util-types';
-import {NgxMaskDirective} from 'ngx-mask';
-import {map, Observable} from 'rxjs';
-import {PreConfigureService} from './pre-configure.service';
-import {SeedValidator} from './seed.validator';
-import {ProgressComponent} from "@sdm/shared-feature-progress";
+import { NgxMaskDirective } from 'ngx-mask';
+import { PreConfigureService } from './pre-configure.service';
+import { SeedValidator } from './seed.validator';
+import { ProgressComponent } from '@sdm/shared-feature-progress';
+import { WorkflowStateService } from '@sdm/shared-ui-services';
+import { filter, map, mergeMap, Observable, take, tap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-	selector: 'sdm-preconfigure',
-	standalone: true,
-	imports: [
-		CommonModule,
-		ReactiveFormsModule,
-		TranslateModule,
-		NgxMaskDirective,
-		PolicyComponent,
-		PageActionsComponent,
-		RouterLinkNextDirective,
-		RouterLinkPreviousDirective,
-		ProgressComponent,
-	],
-	templateUrl: './pre-configure.component.html',
+  selector: 'sdm-preconfigure',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    NgxMaskDirective,
+    PolicyComponent,
+    PageActionsComponent,
+    RouterLinkNextDirective,
+    ProgressComponent,
+    FormsModule,
+  ],
+  templateUrl: './pre-configure.component.html',
 })
-export class PreConfigureComponent implements OnInit {
-	configurationXml: ConfigurationXml | undefined;
-	encryptionGroupSeed = new FormControl('NE_20231124_TT04', [
-		Validators.required,
-		SeedValidator.validate(),
-	]);
-	seedPolicies = ['prefix', 'date', 'suffix', 'delimiter'];
+export class PreConfigureComponent {
+  @ViewChild('encryptionSeedInput')
+  encryptionSeedInput?: ElementRef<HTMLInputElement>;
 
-	readonly WorkflowStatus = WorkflowStatus;
-	preConfigureStatus$: Observable<WorkflowStatus>;
+  configurationXml: ConfigurationXml | null = null;
+  isLoadingConfigurationXml = false;
 
-	constructor(
-		private readonly preConfigureService: PreConfigureService,
-		private readonly workflowStates: WorkflowStateService,
-	) {
-		this.preConfigureStatus$ = this.workflowStates
-			.get(WorkflowStep.PreConfigure)
-			.pipe(
-				map((event) => event.status),
-				takeUntilDestroyed(),
-			);
-	}
+  encryptionSeed: string | null = null;
+  encryptionSeedControl: FormControl<string>;
+  encryptionSeedPolicies = ['prefix', 'date', 'suffix', 'delimiter'];
+  wasEncryptionSeedSubmitted = false;
 
-	private get contest(): Contest | undefined {
-		return this.configurationXml?.contest;
-	}
+  isSummaryValid = false;
+  wasSummaryConfirmed = false;
 
-	get adminBoardMembers(): string[] {
-		return (
-			this.contest?.adminBoard?.adminBoardMembers?.adminBoardMemberName ?? []
-		);
-	}
+  wasPreConfigurationStarted = false;
 
-	get fromDate(): Date | string {
-		return this.contest?.evotingFromDate ?? '';
-	}
+  constructor(
+    private readonly preConfigureService: PreConfigureService,
+    private readonly fb: FormBuilder,
+    private readonly workflowStates: WorkflowStateService,
+  ) {
+    // create encryption seed control
+    this.encryptionSeedControl = this.fb.nonNullable.control('', [
+      Validators.required,
+      SeedValidator.validate(),
+    ]);
 
-	get toDate(): Date | string {
-		return this.contest?.evotingToDate ?? '';
-	}
+    // if the pre-configuration is in progress or complete when the component loads, then retrieve the configuration
+    this.workflowStates
+      .get(WorkflowStep.PreConfigure)
+      .pipe(
+        take(1),
+        filter((state) => state.status === WorkflowStatus.Complete),
+        mergeMap(() => this.preConfigureService.getConfiguration()),
+      )
+      .subscribe((configuration) => {
+        this.configurationXml = configuration;
+      });
 
-	ngOnInit(): void {
-		this.preConfigureService.getConfiguration().subscribe((configuration) => {
-			this.configurationXml = configuration;
-		});
-	}
+    // mark the pre-configuration as started as soon as a status in progress or complete is received
+    this.workflowStates
+      .get(WorkflowStep.PreConfigure)
+      .pipe(
+        filter((state) => state.status !== WorkflowStatus.Ready),
+        take(1),
+      )
+      .subscribe(() => {
+        this.wasPreConfigurationStarted = true;
+      });
+  }
 
-	preConfigure() {
-		if (this.encryptionGroupSeed.value === null) return;
+  uploadPreConfigurationFile(e: Event) {
+    const { files } = e.target as HTMLInputElement;
+    if (!files?.length) return;
 
-		this.preConfigureService.preConfigureElectionEvent(
-			this.encryptionGroupSeed.value,
-		);
-	}
+    this.isLoadingConfigurationXml = true;
+    this.preConfigureService.upload(files[0]).subscribe((configuration) => {
+      this.configurationXml = configuration;
+      this.isLoadingConfigurationXml = false;
 
-	hasError(policy: string): boolean {
-		const errors = this.encryptionGroupSeed.errors;
-		if (!errors) return false;
+      setTimeout(() => {
+        this.encryptionSeedInput?.nativeElement.focus();
+      });
+    });
+  }
 
-		return errors['seed'][policy];
-	}
+  confirmEncryptionSeed() {
+    this.wasEncryptionSeedSubmitted = true;
 
-	inputTransformFn = (value: unknown): string => {
-		return typeof value === 'string' ? value.toUpperCase() : String(value);
-	};
+    if (this.encryptionSeedControl.invalid) return;
+    this.encryptionSeed = this.encryptionSeedControl.value;
+  }
 
-	outputTransformFn = (value: string | number | null | undefined): string => {
-		return value ? String(value).toUpperCase() : '';
-	};
+  hasError(policy: string): boolean {
+    const errors = this.encryptionSeedControl.errors;
+    if (!errors?.['seed']) return false;
+
+    return errors['seed'][policy];
+  }
+
+  inputTransformFn = (value: unknown): string => {
+    return typeof value === 'string' ? value.toUpperCase() : String(value);
+  };
+
+  outputTransformFn = (value: string | number | null | undefined): string => {
+    return value ? String(value).toUpperCase() : '';
+  };
+
+  cancelPreConfiguration() {
+    this.configurationXml = null;
+
+    this.encryptionSeedControl.reset();
+    this.wasEncryptionSeedSubmitted = false;
+    this.encryptionSeed = null;
+
+    this.isSummaryValid = false;
+    this.wasSummaryConfirmed = false;
+  }
+
+  preConfigure() {
+    this.wasSummaryConfirmed = true;
+    if (!this.encryptionSeed || !this.isSummaryValid) return;
+
+    this.preConfigureService.preConfigureElectionEvent(this.encryptionSeed);
+  }
 }

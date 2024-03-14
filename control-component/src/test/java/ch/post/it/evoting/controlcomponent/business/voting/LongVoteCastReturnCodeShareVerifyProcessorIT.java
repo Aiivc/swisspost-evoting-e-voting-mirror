@@ -5,7 +5,10 @@ package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
@@ -161,14 +164,18 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 
 		controlComponenthlVCCRequestPayload = new ControlComponenthlVCCRequestPayload(List.of(
 				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 1, hashedLongVoteCastReturnCode),
-				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 2, otherCCRsHashedLongVoteCastReturnCodes.get(0)),
-				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 3, otherCCRsHashedLongVoteCastReturnCodes.get(1)),
-				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 4, otherCCRsHashedLongVoteCastReturnCodes.get(2))
+				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 2,
+						otherCCRsHashedLongVoteCastReturnCodes.get(0)),
+				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 3,
+						otherCCRsHashedLongVoteCastReturnCodes.get(1)),
+				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 4,
+						otherCCRsHashedLongVoteCastReturnCodes.get(2))
 		));
 	}
 
 	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
-			final Integer unsuccessfulConfirmationAttemptCount, final int nodeId, final String hashLongVoteCastCodeShare) throws IOException, SignatureException {
+			final Integer unsuccessfulConfirmationAttemptCount, final int nodeId, final String hashLongVoteCastCodeShare)
+			throws IOException, SignatureException {
 
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
 				new ControlComponenthlVCCPayload(gqGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey, unsuccessfulConfirmationAttemptCount);
@@ -185,13 +192,15 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 	@Test
 	void happyPath() throws IOException, JMSException {
 		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, objectMapper.writeValueAsBytes(controlComponenthlVCCRequestPayload), jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, controlComponenthlVCCRequestPayload.getClass().getName());
-			return jsmMessage;
-		});
+		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, objectMapper.writeValueAsBytes(controlComponenthlVCCRequestPayload),
+				jmsMessage -> {
+					jmsMessage.setJMSCorrelationID(correlationId);
+					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, controlComponenthlVCCRequestPayload.getClass().getName());
+					jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+					return jmsMessage;
+				});
 
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		assertNotNull(responseMessage);
 
 		final ControlComponentlVCCSharePayload responsePayload =

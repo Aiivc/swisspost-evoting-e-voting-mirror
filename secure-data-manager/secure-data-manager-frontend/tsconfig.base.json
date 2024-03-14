@@ -29,6 +29,9 @@
 			"@sdm/online-process-day3": [
 				"libs/online/process-day3/src/index.ts"
 			],
+			"@sdm/settings": [
+				"libs/settings/src/index.ts"
+			],
 			"@sdm/setup-process-day1": [
 				"libs/setup/process-day1/src/index.ts"
 			],

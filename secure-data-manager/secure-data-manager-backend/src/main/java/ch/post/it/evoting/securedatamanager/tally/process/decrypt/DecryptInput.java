@@ -5,5 +5,5 @@ package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import java.util.List;
 
-record DecryptInput(List<String> ballotBoxIds, List<char[]> electoralBoardPasswords) {
+public record DecryptInput(List<String> ballotBoxIds, List<char[]> electoralBoardPasswords) {
 }

@@ -57,7 +57,7 @@ public class EncryptedLongReturnCodeSharesController {
 		checkNotNull(setupComponentVerificationDataPayloads);
 
 		return setupComponentVerificationDataPayloads
-				.publishOn(Schedulers.parallel())
+				.publishOn(Schedulers.boundedElastic())
 				.doOnNext(setupComponentVerificationDataPayload -> {
 					checkNotNull(setupComponentVerificationDataPayload);
 					checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));

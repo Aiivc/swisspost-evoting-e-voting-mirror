@@ -5,18 +5,17 @@ package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -56,13 +55,13 @@ public class VotingCardSetGenerateBallotService {
 
 		// get ballot box from voting card set repository
 		final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
-		if (StringUtils.isEmpty(ballotBoxId)) {
+		if (ballotBoxId == null || ballotBoxId.isEmpty()) {
 			return false;
 		}
 
 		// get ballot from ballot box repository
 		final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
-		if (StringUtils.isEmpty(ballotId)) {
+		if (ballotId == null || ballotId.isEmpty()) {
 			return false;
 		}
 

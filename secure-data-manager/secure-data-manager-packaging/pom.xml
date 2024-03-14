@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.4.0.1</version>
+		<version>1.4.1.0-RC1</version>
 	</parent>
 
 	<artifactId>secure-data-manager-packaging</artifactId>
@@ -21,34 +21,18 @@
 		<package.finalName>secure-data-manager-package-${project.version}</package.finalName>
 	</properties>
 
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>ch.post.it.evoting.securedatamanager</groupId>
-				<artifactId>secure-data-manager-backend</artifactId>
-				<version>${project.version}</version>
-				<type>jar</type>
-				<classifier>runnable</classifier>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.securedatamanager</groupId>
-				<artifactId>secure-data-manager-frontend</artifactId>
-				<version>${project.version}</version>
-				<type>pom</type>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
-
 	<dependencies>
 		<dependency>
 			<groupId>ch.post.it.evoting.securedatamanager</groupId>
 			<artifactId>secure-data-manager-backend</artifactId>
+			<version>${project.version}</version>
 			<type>jar</type>
 			<classifier>runnable</classifier>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.securedatamanager</groupId>
 			<artifactId>secure-data-manager-frontend</artifactId>
+			<version>${project.version}</version>
 			<type>pom</type>
 		</dependency>
 	</dependencies>
@@ -78,31 +62,6 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-dependency-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>copy</id>
-						<goals>
-							<goal>copy</goal>
-						</goals>
-						<phase>package</phase>
-						<configuration>
-							<artifactItems>
-								<artifactItem>
-									<groupId>ch.post.it.evoting.securedatamanager</groupId>
-									<artifactId>secure-data-manager-backend</artifactId>
-									<type>jar</type>
-									<classifier>runnable</classifier>
-									<outputDirectory>${project.build.directory}/install/sdm/</outputDirectory>
-									<destFileName>secure-data-manager-backend-runnable.jar</destFileName>
-								</artifactItem>
-							</artifactItems>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
 				<groupId>ch.galinet</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
@@ -110,7 +69,7 @@
 				<artifactId>maven-assembly-plugin</artifactId>
 				<configuration>
 					<descriptors>
-						<descriptor>package.xml</descriptor>
+						<descriptor>assembly.xml</descriptor>
 					</descriptors>
 					<appendAssemblyId>false</appendAssemblyId>
 				</configuration>

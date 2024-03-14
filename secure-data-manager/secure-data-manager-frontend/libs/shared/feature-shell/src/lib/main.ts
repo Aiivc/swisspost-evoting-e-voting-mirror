@@ -4,7 +4,7 @@
 
 import {registerLocaleData} from '@angular/common';
 import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
-import {APP_INITIALIZER, ApplicationConfig, ErrorHandler, importProvidersFrom, LOCALE_ID} from '@angular/core';
+import {APP_INITIALIZER, ApplicationConfig, ErrorHandler, importProvidersFrom, inject, LOCALE_ID} from '@angular/core';
 import {bootstrapApplication, Title} from '@angular/platform-browser';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {provideRouter, TitleStrategy, withEnabledBlockingInitialNavigation} from '@angular/router';
@@ -25,76 +25,76 @@ import {TranslatedTitleStrategy} from './providers/translated-title-strategy';
 import {waitForTranslations} from './providers/wait-for-translations';
 
 export const bootstrapSdmApplication = (appRoutes: SdmRoute[]) => {
-  const routesWithGuard = [
-    {
-      path: '',
-      canActivateChild: [workflowGuard],
-      children: appRoutes,
-    },
-  ];
+	const routesWithGuard = [
+		{
+			path: '',
+			canActivateChild: [workflowGuard],
+			children: appRoutes,
+		},
+	];
 
-  const appConfig: ApplicationConfig = {
-    providers: [
-      provideHttpClient(withInterceptorsFromDi()),
-      provideRouter(routesWithGuard, withEnabledBlockingInitialNavigation()),
-      importProvidersFrom(BrowserAnimationsModule),
-      importProvidersFrom(TranslateModule.forRoot(translateModuleConfig)),
-      importProvidersFrom(ToastrModule.forRoot(toastModuleConfig)),
+	const appConfig: ApplicationConfig = {
+		providers: [
+			provideHttpClient(withInterceptorsFromDi()),
+			provideRouter(environment.workflowEnabled ? routesWithGuard : appRoutes, withEnabledBlockingInitialNavigation()),
+			importProvidersFrom(BrowserAnimationsModule),
+			importProvidersFrom(TranslateModule.forRoot(translateModuleConfig)),
+			importProvidersFrom(ToastrModule.forRoot(toastModuleConfig)),
 
-      provideEnvironmentNgxMask(),
-      // provideStore({}, storeConfig),
-      // provideDummyState(),
-      // provideStoreDevtools({
-      //   maxAge: 25,
-      //   logOnly: !environment.production,
-      //   autoPause: true,
-      // }),
+			provideEnvironmentNgxMask(),
+			// provideStore({}, storeConfig),
+			// provideDummyState(),
+			// provideStoreDevtools({
+			//   maxAge: 25,
+			//   logOnly: !environment.production,
+			//   autoPause: true,
+			// }),
 
-      {
-        provide: LOCALE_ID,
-        useFactory: (translateService: TranslateService) =>
-          `${translateService.defaultLang}-ch`,
-        deps: [TranslateService],
-      },
-      { provide: ErrorHandler, useClass: GlobalErrorHandler },
-      {
-        provide: HTTP_INTERCEPTORS,
-        useClass: HttpErrorInterceptor,
-        multi: true,
-      },
-      {
-        provide: TitleStrategy,
-        useClass: TranslatedTitleStrategy,
-      },
-      {
-        provide: APP_INITIALIZER,
-        useFactory: waitForTranslations,
-        deps: [TranslateService],
-        multi: true,
-      },
-      {
-        provide: APP_INITIALIZER,
-        useFactory: configureNgbComponents,
-        deps: [NgbProgressbarConfig, NgbModalConfig],
-        multi: true,
-      },
-      {
-        provide: APP_NAME,
-        useFactory: (title: Title) => title.getTitle(),
-        deps: [Title],
-      },
-      {
-        provide: APP_ROUTES,
-        useValue: appRoutes,
-      },
-    ],
-  };
+			{
+				provide: LOCALE_ID,
+				useFactory: (translateService: TranslateService) =>
+					`${translateService.defaultLang}-ch`,
+				deps: [TranslateService],
+			},
+			{provide: ErrorHandler, useClass: GlobalErrorHandler},
+			{
+				provide: HTTP_INTERCEPTORS,
+				useClass: HttpErrorInterceptor,
+				multi: true,
+			},
+			{
+				provide: TitleStrategy,
+				useClass: TranslatedTitleStrategy,
+			},
+			{
+				provide: APP_INITIALIZER,
+				useFactory: waitForTranslations,
+				deps: [TranslateService],
+				multi: true,
+			},
+			{
+				provide: APP_INITIALIZER,
+				useFactory: configureNgbComponents,
+				deps: [NgbProgressbarConfig, NgbModalConfig],
+				multi: true,
+			},
+			{
+				provide: APP_NAME,
+				useFactory: (title: Title) => title.getTitle(),
+				deps: [Title],
+			},
+			{
+				provide: APP_ROUTES,
+				useValue: appRoutes,
+			}
+		],
+	};
 
-  environment.locales.forEach((locale) => {
-    registerLocaleData(locale.data, locale.id);
-  });
+	environment.locales.forEach((locale) => {
+		registerLocaleData(locale.data, locale.id);
+	});
 
-  bootstrapApplication(AppComponent, appConfig).catch((err) =>
-    console.error(err),
-  );
+	bootstrapApplication(AppComponent, appConfig).catch((err) =>
+		console.error(err),
+	);
 };

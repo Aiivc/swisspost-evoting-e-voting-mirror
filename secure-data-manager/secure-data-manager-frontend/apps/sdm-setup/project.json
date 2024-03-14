@@ -50,7 +50,7 @@
 					"fileReplacements": [
 						{
 							"replace": "libs/shared/ui-config/src/lib/environment.ts",
-							"with": "libs/shared/ui-config/src/lib/environment.prod.ts"
+							"with": "apps/sdm-setup/src/environment.prod.ts"
 						}
 					],
 					"budgets": [

@@ -3,10 +3,15 @@
  */
 package ch.post.it.evoting.directtrusttool.cli;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.DefaultParser;
@@ -15,9 +20,6 @@ import org.apache.commons.cli.Option;
 import org.apache.commons.cli.OptionGroup;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,9 +61,9 @@ public class MainParametersProcessor {
 		if (cmd.hasOption(MutuallyExclusiveCommand.HELP.getCommandName())) {
 			printHelp(options);
 		} else {
-			final Option[] optionVector = cmd.getOptions();
+			final List<Option> optionVector = Arrays.asList(cmd.getOptions());
 			for (final MutuallyExclusiveCommand command : MutuallyExclusiveCommand.values()) {
-				if (ArrayUtils.contains(optionVector, command.generateOption())) {
+				if (optionVector.contains(command.generateOption())) {
 					mutuallyExclusiveCommand = command;
 					break;
 				}
@@ -80,13 +82,13 @@ public class MainParametersProcessor {
 			final String optionName = commandParameter.getParameterName();
 			final String[] optionValues = cmd.getOptionValues(optionName);
 			String optionValue = null;
-			if (!ArrayUtils.isEmpty(optionValues)) {
+			if (optionValues != null && optionValues.length != 0) {
 				optionValue = String.join(",", optionValues);
 			}
-			if (StringUtils.isEmpty(optionValue)) {
+			if (optionValue == null || optionValue.isEmpty()) {
 				optionValue = commandParameter.getDefaultValue();
 			}
-			if (commandParameter.isRequired() && StringUtils.isEmpty(optionValue)) {
+			if (commandParameter.isRequired() && (optionValue == null || optionValue.isEmpty())) {
 				throw new IllegalArgumentException(String.format("%s command requires %s parameter.", command.getCommandName(), optionName));
 			}
 			if (commandParameter.getNumberOfArgs() > 0 || commandParameter.getNumberOfArgs() == Option.UNLIMITED_VALUES) {
@@ -117,10 +119,21 @@ public class MainParametersProcessor {
 		formatter.printHelp("program", options, true);
 
 		try (final InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream("config-cmd.help.txt");
-				PrintWriter pw = new PrintWriter(System.out)) {
-			IOUtils.copy(is, pw, StandardCharsets.UTF_8);
+				final PrintWriter pw = new PrintWriter(System.out)) {
+			copyInputStreamToPrintWriter(is, pw);
 		} catch (final IOException e) {
 			LOGGER.warn("A error occurred when trying to print extend help.");
+		}
+	}
+
+	public static void copyInputStreamToPrintWriter(final InputStream is, final PrintWriter pw) {
+		try (final BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				pw.println(line);
+			}
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 }

@@ -3,16 +3,18 @@
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {environment} from "@sdm/shared-ui-config";
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class PreComputeService {
-	private url = '/sdm-setup/pre-compute';
+	private url = `${environment.backendPath}/sdm-setup/pre-compute`;
 
-  constructor(private httpClient: HttpClient) {}
+	constructor(private httpClient: HttpClient) {
+	}
 
-  preComputeVotingCardSets(): void {
-    this.httpClient.post(this.url, {}).subscribe();
-  }
+	preComputeVotingCardSets(): void {
+		this.httpClient.post(this.url, {}).subscribe();
+	}
 }

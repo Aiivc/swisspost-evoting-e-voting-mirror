@@ -13,6 +13,11 @@
 		"generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support."
 	},
 	"header": {
+		"votingServerConnection": {
+			"title": "Verbindung zum Voting Server",
+			"connectedTo": "Verbunden mit:",
+			"notConnectionTo": "Keine Verbindung zu:"
+		},
 		"languageSelector": {
 			"button": "Sprachauswahl. Aktuelle Sprache ist {{name}}.",
 			"menu": "Sprache ändern"
@@ -61,11 +66,12 @@
 	},
 	"passwords": {
 		"boardMembers": {
-			"password": "Passwort:",
+			"password": "Passwort gesetzt:",
 			"activeMember": "Aktuelles Mitglied ist:",
 			"membersWithoutPassword": "Nächste Mitglieder",
 			"membersWithPassword": "Vorherige Mitglieder",
-			"allPasswordsSet": "Alle Passwörter sind festgelegt. Bitte fahren Sie fort."
+			"allPasswordsSet": "Alle Passwörter sind festgelegt. Bitte fahren Sie fort.",
+			"allPasswordsSetTitle": "Passwort"
 		},
 		"creation": {
 			"choosePassword": "Passwort wählen",
@@ -119,7 +125,7 @@
 			"policy": {
 				"instruction": "Der Seed-Wert sollte dem folgenden Format entsprechen: CT_YYYYMMDD_XY01.",
 				"prefix": "CT: Kantonsabkürzung, z. B. SG, TG...",
-				"date": "Wahldatum im Format 'YYYYMMDD'.",
+				"date": "Datum des Urnengangs im Format 'YYYYMMDD'.",
 				"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), gefolgt von aufsteigender Sequenznummer.",
 				"delimiter": "Ein Unterstrich \"_\" als Trennzeichen zwischen jedem Teil.",
 				"ruleMet": "Erfüllt:",
@@ -127,14 +133,46 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Ereigniszusammenfassung",
+			"title": "Zusammenfassung des Urnengangs",
 			"alias": "Alias",
 			"seed": "Startwert",
 			"date": "Datum",
+			"contestDate": "Datum des Urnengangs:",
 			"fromDate": "Von",
 			"toDate": "bis",
 			"totalVoters": "Gesamtzahl der Wähler",
-			"administrationBoard": "Administrationsausschuss"
+			"electoralBoard": "Wahlbehörde",
+			"electoralBoardSummary": {
+				"id": "Id:",
+				"name": "Name:",
+				"description": "Beschreibung:"
+			},
+			"authorizations": "Urnen",
+			"authorizationSummary" : {
+				"fromDate": "Von:",
+				"toDate": "Bis:",
+				"gracePeriod": "Karenzfrist:"
+			},
+			"elections": "Wahlen",
+			"electionSummary": {
+				"id": "Id:",
+				"type": "Typ:",
+				"electionType": {
+					"1": "Proporzwahl",
+					"2": "Majorzwahl"
+				},
+				"description": "Description:",
+				"numberOfMandates": "Anzahl der Mandate:",
+				"candidateAccumulation": "Akkumulierung:",
+				"writeInsAllowed": "WriteIns erlaubt:",
+				"domainOfInfluence": "Einflussbereich:",
+				"countingCircles": "Auszählungskreise:"
+			},
+			"votes": "Abstimmungen",
+			"ballotSummary": {
+				"id": "Id:",
+				"countingCircles": "Auszählungskreise:"
+			}
 		},
 		"confirmation": "Ich bestätige, dass alle Informationen korrekt sind.",
 		"pageActions": {
@@ -154,16 +192,7 @@
 				"start": "Vorkonfigurieren"
 			},
 			"inProgress": "Vorkonfiguration in Bearbeitung...",
-			"complete": "Vorkonfiguration wurde erfolgreich verarbeitet!"
-		}
-	},
-	"boardConstitution": {
-		"title": "Konstituieren des Administrationsausschusses",
-		"instruction": "Bitte setzen Sie Ihr Admin-Passwort.",
-		"pageActions": {
-			"setAllPasswords": "Bitte setzen Sie alle Passwörter.",
-			"allPasswordsSet": "Sie können den Verwaltungsrat konstituieren.",
-			"constitute": "Konstituieren"
+			"complete": "Vorkonfiguration erfolgreich!"
 		}
 	},
 	"preCompute": {
@@ -272,6 +301,7 @@
 			"setAllPasswords": "Bitte setzen Sie alle Passwörter.",
 			"allPasswordsSet": "Sie können die Wahlbehörde konstituieren.",
 			"constitute": "Konstituieren",
+			"instruction": "Bitte beginnen Sie mit der Bildung des Wahlvorstands.",
 			"complete": "Die Wahlbehörde wurde erfolgreich konstituiert."
 		}
 	},

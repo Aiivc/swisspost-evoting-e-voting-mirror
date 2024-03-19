@@ -263,7 +263,7 @@ public class WorkflowService {
 
 	private void sendMessage(final WorkflowState state) {
 		if (emitter == null) {
-			LOGGER.error("No emitter available");
+			LOGGER.warn("No emitter available");
 			return;
 		}
 		try {

@@ -6,7 +6,11 @@
     "output": "target/electron"
   },
   "files": [
-    "main.js"
+    "main.js",
+    "!node_modules",
+    "!**/*.ts",
+    "!**/package.json",
+    "!package-lock.json"
   ],
   "extraResources": [
     {
@@ -17,6 +21,7 @@
       ]
     }
   ],
+  "productName": "DirectTrustTool",
   "win": {
     "target": [
       {

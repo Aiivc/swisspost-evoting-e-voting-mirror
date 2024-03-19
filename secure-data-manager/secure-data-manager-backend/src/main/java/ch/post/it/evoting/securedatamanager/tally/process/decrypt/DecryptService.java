@@ -63,7 +63,7 @@ public class DecryptService {
 		// Passwords validation
 		checkNotNull(electoralBoardPasswords);
 		electoralBoardPasswords.forEach(Preconditions::checkNotNull);
-		IntStream.range(0, electoralBoardPasswords.size())
+		IntStream.range(0, electoralBoardPasswords.size()).parallel()
 				.forEach(memberIndex -> checkArgument(
 						verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex,
 								electoralBoardPasswords.get(memberIndex))));

@@ -95,8 +95,6 @@ public final class Constants {
 
 	public static final String BALLOT_BOXES = "ballot_boxes/";
 
-	public static final String SDM_LANGS_DIR_NAME = "langs";
-
 	public static final String SDM_CONFIG_DIR = SDM_DIR_NAME + "/sdmConfig";
 
 	public static final String CONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/config";

@@ -23,3 +23,9 @@
    -webkit-box-orient: vertical;
    -webkit-line-clamp: 2; // Limite le texte à 2 lignes
 }
+
+.password-button {
+    border: 1px solid #ced4da;
+    border-radius: .25rem;
+    padding: .375rem .75rem;
+}

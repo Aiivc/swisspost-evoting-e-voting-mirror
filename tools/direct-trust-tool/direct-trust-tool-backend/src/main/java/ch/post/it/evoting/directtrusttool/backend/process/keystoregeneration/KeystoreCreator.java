@@ -53,7 +53,7 @@ public class KeystoreCreator {
 			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 			keyStore.load(null, password.toCharArray());
 			final Optional<KeysAndCert> keysAndCert = generateKeyAndCert(component);
-			keysAndCert.ifPresent(k -> writeEntryToKeystore(component, k, keyStore));
+			keysAndCert.ifPresent(k -> writeEntryToKeystore(component, k, keyStore, password.toCharArray()));
 			keyStore.store(baos, password.toCharArray());
 
 			return new Output(
@@ -88,11 +88,13 @@ public class KeystoreCreator {
 				.build();
 	}
 
-	private static void writeEntryToKeystore(final Alias component, final KeysAndCert k, final KeyStore keyStore) {
+	private static void writeEntryToKeystore(final Alias component, final KeysAndCert k, final KeyStore keyStore, final char[] password) {
 		try {
-			keyStore.setKeyEntry(component.get(), k.privateKey(), "".toCharArray(), new Certificate[] { k.certificate() });
+			keyStore.setKeyEntry(component.get(), k.privateKey(), password.clone(), new Certificate[] { k.certificate() });
 		} catch (final KeyStoreException e) {
 			throw new KeystoreCreationException(e);
+		} finally {
+			Arrays.fill(password, '0');
 		}
 	}
 

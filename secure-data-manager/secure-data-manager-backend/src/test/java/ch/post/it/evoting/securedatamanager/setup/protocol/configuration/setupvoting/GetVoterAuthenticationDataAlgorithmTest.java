@@ -35,7 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
-import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 
 @DisplayName("GetVoterAuthenticationDataAlgorithm")
 class GetVoterAuthenticationDataAlgorithmTest {
@@ -59,12 +59,12 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private static final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash,
 			BaseEncodingFactory.createBase16(),
 			argon2);
-	private static CantonConfigConfigService cantonConfigConfigService;
+	private static CantonConfigService cantonConfigConfigService;
 	private static GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm;
 
 	@BeforeAll
 	static void setUp() {
-		cantonConfigConfigService = mock(CantonConfigConfigService.class);
+		cantonConfigConfigService = mock(CantonConfigService.class);
 
 		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_YEAR));
 

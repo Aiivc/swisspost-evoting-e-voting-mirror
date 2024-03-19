@@ -96,7 +96,7 @@ public class ElectionEventContextPayloadService {
 	}
 
 	/**
-	 * Loads the election event context payload for the given {@code electionEventId}. The result of this method is cached.
+	 * Loads the election event context payload for the given {@code electionEventId}. The result of this method is stored in a synchronized cache.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the election event context payload for this {@code electionEventId}.
@@ -110,14 +110,14 @@ public class ElectionEventContextPayloadService {
 	}
 
 	/**
-	 * Loads the encryption group for the given {@code electionEventId}. The result of this method is cached.
+	 * Loads the encryption group for the given {@code electionEventId}. The result of this method is stored in a synchronized cache.
 	 *
 	 * @param electionEventId the election event id for which to get the encryption group. Must be non-null and a valid UUID.
 	 * @return the encryption group.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
 	 */
-	@Cacheable("gqGroups")
+	@Cacheable(value = "gqGroups", sync = true)
 	public GqGroup loadEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -143,7 +143,7 @@ public class ElectionEventContextPayloadService {
 	}
 
 	/**
-	 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is cached.
+	 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is stored in a synchronized cache.
 	 *
 	 * @param electionEventId the election event id for which to get the primes mapping tables. Must be non-null and a valid UUID.
 	 * @return the map of primes mapping tables with the verification card set id as key.
@@ -157,15 +157,16 @@ public class ElectionEventContextPayloadService {
 	}
 
 	/**
-	 * Loads the primes mapping table for the given {@code electionEventId} and {@code verificationCardSetId}.
+	 * Loads the primes mapping table for the given {@code electionEventId} and {@code verificationCardSetId}. The result of this method is stored in
+	 * a synchronized cache.
 	 *
 	 * @param electionEventId       the election event id for which to get the primes mapping table. Must be non-null and a valid UUID.
-	 * @param verificationCardSetId the verification card set id for which to get the the primes mapping table. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id for which to get the primes mapping table. Must be non-null and a valid UUID.
 	 * @return the primes mapping table.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} are not valid UUIDs.
 	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
 	 */
-	@Cacheable("primesMappingTables")
+	@Cacheable(value = "primesMappingTables", sync = true)
 	public PrimesMappingTable loadPrimesMappingTable(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -194,14 +195,15 @@ public class ElectionEventContextPayloadService {
 		}
 
 		/**
-		 * Loads the election event context payload for the given {@code electionEventId}. The result of this method is cached.
+		 * Loads the election event context payload for the given {@code electionEventId}. The result of this method is stored in a synchronized
+		 * cache.
 		 *
 		 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 		 * @return the election event context payload for this {@code electionEventId}.
 		 * @throws FailedValidationException if {@code electionEventId} is invalid.
 		 * @throws IllegalStateException     if the requested election event context is not present.
 		 */
-		@Cacheable("electionEventContextPayloads")
+		@Cacheable(value = "electionEventContextPayloads", sync = true)
 		public ElectionEventContextPayload load(final String electionEventId) {
 			validateUUID(electionEventId);
 
@@ -226,14 +228,14 @@ public class ElectionEventContextPayloadService {
 		}
 
 		/**
-		 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is cached.
+		 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is stored in a synchronized cache.
 		 *
 		 * @param electionEventId the election event id for which to get the primes mapping tables. Must be non-null and a valid UUID.
 		 * @return the map of primes mapping tables with the verification card set id as key.
 		 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 		 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
 		 */
-		@Cacheable("allPrimesMappingTables")
+		@Cacheable(value = "allPrimesMappingTables", sync = true)
 		public Map<String, PrimesMappingTable> load(final String electionEventId) {
 			validateUUID(electionEventId);
 

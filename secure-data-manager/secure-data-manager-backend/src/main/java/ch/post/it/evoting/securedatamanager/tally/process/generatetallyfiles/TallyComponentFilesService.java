@@ -29,6 +29,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Authorization
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 
@@ -41,7 +42,7 @@ public class TallyComponentFilesService {
 	private final TallyComponentDecryptService tallyComponentDecryptService;
 	private final TallyComponentEch0110Service tallyComponentEch0110Service;
 	private final TallyComponentEch0222Service tallyComponentEch0222Service;
-	private final CantonConfigTallyService cantonConfigTallyService;
+	private final CantonConfigService cantonConfigTallyService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final TallyComponentVotesService tallyComponentVotesService;
 
@@ -49,7 +50,7 @@ public class TallyComponentFilesService {
 			final TallyComponentDecryptService tallyComponentDecryptService,
 			final TallyComponentEch0110Service tallyComponentEch0110Service,
 			final TallyComponentEch0222Service tallyComponentEch0222Service,
-			final CantonConfigTallyService cantonConfigTallyService,
+			final CantonConfigService cantonConfigTallyService,
 			final BallotBoxRepository ballotBoxRepository,
 			final TallyComponentVotesService tallyComponentVotesService) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;

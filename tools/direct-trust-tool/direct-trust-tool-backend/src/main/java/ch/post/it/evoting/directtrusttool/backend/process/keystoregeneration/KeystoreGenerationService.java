@@ -10,6 +10,8 @@ import static com.google.common.base.Preconditions.checkState;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
@@ -20,6 +22,8 @@ import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService
 
 @Service
 public class KeystoreGenerationService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(KeystoreGenerationService.class);
 	private final ComponentStorageRepository componentStorageRepository;
 	private final SessionService sessionService;
 	private final PemConverterService pemConverterService;
@@ -39,6 +43,8 @@ public class KeystoreGenerationService {
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.GENERATE_KEYSTORE));
 
 		componentStorageRepository.createNewStorage(sessionId, properties.wantedComponents());
+
+		LOGGER.info("Storage created successfully. [sessionId: {}]", sessionId);
 
 		final KeystoreCreator keystoreCreator = new KeystoreCreator(properties.validUntil(),
 				AuthorityInformation.builder()
@@ -60,6 +66,8 @@ public class KeystoreGenerationService {
 							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PUBLIC_KEY),
 							pemConverterService.toPem(bytes).getBytes(StandardCharsets.UTF_8)));
 		});
+
+		LOGGER.info("Generated keystore successfully. [sessionId: {}]", sessionId);
 
 		sessionService.setPhase(sessionId, Phase.SHARING_PUBLIC_KEYS);
 	}

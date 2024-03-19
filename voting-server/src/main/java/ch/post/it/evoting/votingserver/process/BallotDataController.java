@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.domain.configuration.BallotDataPayload;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 
 @RestController
 @RequestMapping("api/v1/processor/configuration/setupvoting/ballotdata")
@@ -24,9 +26,13 @@ public class BallotDataController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotDataController.class);
 
 	private final BallotDataService ballotDataService;
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
 
-	public BallotDataController(final BallotDataService ballotDataService) {
+	public BallotDataController(
+			final BallotDataService ballotDataService,
+			final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.ballotDataService = ballotDataService;
+		this.idempotenceService = idempotenceService;
 	}
 
 	/**
@@ -57,7 +63,9 @@ public class BallotDataController {
 		checkArgument(ballotId.equals(ballotDataPayload.ballotId()),
 				"The request ballot id does not match the payload ballot id.");
 
-		ballotDataService.saveBallotData(electionEventId, ballotId, ballotDataPayload.ballot(), ballotDataPayload.ballotTextsJson());
+		idempotenceService.execute(IdempotenceContext.SAVE_BALLOT_DATA, String.format("%s-%s", electionEventId, ballotId),
+				() -> ballotDataService.saveBallotData(electionEventId, ballotId, ballotDataPayload.ballot(), ballotDataPayload.ballotTextsJson()));
+
 		LOGGER.info("Ballot data saved. [electionEventId: {}, ballotId: {}].", electionEventId, ballotId);
 	}
 

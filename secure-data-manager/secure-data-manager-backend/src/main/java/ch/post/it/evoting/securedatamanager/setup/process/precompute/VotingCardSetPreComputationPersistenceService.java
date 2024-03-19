@@ -53,18 +53,18 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthe
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKey;
 import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKeyPayload;
+import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKeyPayloadService;
+import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataService;
-import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigService;
-import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKeyPayloadService;
-import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 
 /**
  * Service that deals with the persistence of payloads generated in the pre-computation of voting card sets.
@@ -78,7 +78,7 @@ public class VotingCardSetPreComputationPersistenceService {
 
 	private final ElectionEventService electionEventService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final CantonConfigConfigService cantonConfigConfigService;
+	private final CantonConfigService cantonConfigConfigService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
@@ -90,7 +90,7 @@ public class VotingCardSetPreComputationPersistenceService {
 	public VotingCardSetPreComputationPersistenceService(
 			final ElectionEventService electionEventService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final CantonConfigConfigService cantonConfigConfigService,
+			final CantonConfigService cantonConfigConfigService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,

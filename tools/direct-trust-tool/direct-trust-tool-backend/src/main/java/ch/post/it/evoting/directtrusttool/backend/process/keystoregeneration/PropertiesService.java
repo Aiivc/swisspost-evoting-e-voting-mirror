@@ -15,15 +15,16 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 @Service
 public class PropertiesService {
 	private final String defaultCountry;
-	private final String defaultState;
+	private final State defaultState;
 	private final String defaultLocality;
 	private final String defaultOrganization;
 	private final Set<Alias> availableComponents;
+	private final Set<String> availableStates;
 
 	public PropertiesService(
 			@Value("${app.certificate.country:}")
 			final String defaultCountry,
-			@Value("${app.certificate.state:}")
+			@Value("${app.certificate.state:AARGAU}")
 			final String defaultState,
 			@Value("${app.certificate.locality:}")
 			final String defaultLocality,
@@ -33,7 +34,7 @@ public class PropertiesService {
 			final List<String> availableComponents) {
 
 		this.defaultCountry = defaultCountry;
-		this.defaultState = defaultState;
+		this.defaultState = State.valueOf(defaultState);
 		this.defaultLocality = defaultLocality;
 		this.defaultOrganization = defaultOrganization;
 
@@ -44,16 +45,22 @@ public class PropertiesService {
 					.map(Alias::getByComponentName)
 					.collect(Collectors.toSet());
 		}
+
+		this.availableStates = State.getLabels();
 	}
 
-	public Set<Alias> getAvailableComponent() {
+	public Set<Alias> getAvailableComponents() {
 		return availableComponents;
+	}
+
+	public Set<String> getAvailableStates() {
+		return availableStates;
 	}
 
 	public CertificateDefaultValueDto getCertificateDefaultValue() {
 		return new CertificateDefaultValueDto(
 				defaultCountry,
-				defaultState,
+				defaultState.getLabel(),
 				defaultLocality,
 				defaultOrganization
 		);

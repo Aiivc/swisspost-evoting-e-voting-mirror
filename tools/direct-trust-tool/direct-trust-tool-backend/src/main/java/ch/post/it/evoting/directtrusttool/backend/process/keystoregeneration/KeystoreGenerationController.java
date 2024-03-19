@@ -41,9 +41,14 @@ public class KeystoreGenerationController {
 		keystoreGenerationService.generateKeyStores(sessionId, properties);
 	}
 
-	@GetMapping(value = "available", produces = "application/json")
+	@GetMapping(value = "available/components", produces = "application/json")
 	public Set<Alias> getAvailableComponents() {
-		return propertiesService.getAvailableComponent();
+		return propertiesService.getAvailableComponents();
+	}
+
+	@GetMapping(value = "available/states", produces = "application/json")
+	public Set<String> getAvailableStates() {
+		return propertiesService.getAvailableStates();
 	}
 
 	@GetMapping(value = "default/certificate", produces = "application/json")

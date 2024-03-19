@@ -60,7 +60,8 @@ public class SetupComponentTallyDataPayloadService {
 	}
 
 	/**
-	 * Loads the setup component tally data payload for the given {@code electionEventId}.
+	 * Loads the setup component tally data payload for the given {@code electionEventId}. The result of this method is stored in a synchronized
+	 * cache.
 	 *
 	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
@@ -68,7 +69,7 @@ public class SetupComponentTallyDataPayloadService {
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 */
-	@Cacheable("cantonConfigTallys")
+	@Cacheable(value = "cantonConfigTallys", sync = true)
 	public SetupComponentTallyDataPayload load(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);

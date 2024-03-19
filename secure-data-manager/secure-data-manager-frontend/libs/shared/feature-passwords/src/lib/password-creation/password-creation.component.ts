@@ -15,6 +15,7 @@ import { PolicyComponent } from '@sdm/shared-ui-components';
 import { BoardMembersComponent } from '../board-members/board-members.component';
 import { PasswordAbstractComponent } from '../password-abstract.component';
 import { PasswordValidators } from './password.validators';
+import { NgbProgressbar } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'sdm-password-creation',
@@ -25,6 +26,7 @@ import { PasswordValidators } from './password.validators';
     TranslateModule,
     BoardMembersComponent,
     PolicyComponent,
+    NgbProgressbar,
   ],
   templateUrl: './password-creation.component.html',
 })
@@ -36,6 +38,8 @@ export class PasswordCreationComponent extends PasswordAbstractComponent {
     'lowerCaseChar',
     'uppercaseChar',
   ];
+  hidePassword = true;
+  hideConfirmationPassword = true;
 
   passwordForm: FormGroup<{
     password: FormControl<string>;

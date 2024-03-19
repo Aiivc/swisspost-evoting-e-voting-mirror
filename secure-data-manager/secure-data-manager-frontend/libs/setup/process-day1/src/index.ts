@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-export * from './lib/board-constitution/board-constitution.component';
 export * from './lib/election-selection/election-selection.component';
 export * from './lib/election-selection/election-selection.guard';
 export * from './lib/generate/generate.component';

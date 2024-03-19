@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21.0.1_12-jdk-jammy
+FROM eclipse-temurin:21.0.2_13-jdk-jammy
 
 USER root
 
@@ -46,7 +46,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 
     # Install maven
     mkdir -p /opt/customtools/maven
-    curl -ksSL -o maven.tar.gz https://archive.apache.org/dist/maven/maven-3/3.9.4/binaries/apache-maven-3.9.4-bin.tar.gz
+    curl -ksSL -o maven.tar.gz https://archive.apache.org/dist/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
     tar xvzf maven.tar.gz -C /opt/customtools/maven
     rm maven.tar.gz
 
@@ -59,7 +59,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 
 EOF
 
-ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.9.4/"
+ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.9.6/"
 ENV NODE_HOME="/opt/customtools/node/node-v18.19.0-linux-x64/"
 ENV PATH="${MAVEN_HOME}bin/:${NODE_HOME}bin:${PATH}"
 

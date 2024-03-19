@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.4.1.0-RC1</version>
+		<version>1.4.1.0-RC2</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -21,11 +21,12 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.4.1.0-b0</crypto-primitives.version>
+		<crypto-primitives.version>1.4.1.0-b1</crypto-primitives.version>
 		<crypto-primitives-ts.version>1.4.1.0-b0</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.4.1.0-b3</e-voting-libraries.version>
+		<e-voting-libraries.version>1.4.1.0-b5</e-voting-libraries.version>
+		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-client-js.version>${project.version}</voting-client-js.version>
@@ -607,11 +608,11 @@
 			<properties>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk-21.0.1+12-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk-21.0.2+13-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.1%2B12/OpenJDK21U-jre_x64_windows_hotspot_21.0.1_12.zip
+					https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.2%2B13/OpenJDK21U-jre_x64_windows_hotspot_21.0.2_13.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>38bb68f9db9c85a63496570c53a1bcbac18c808677595d7e939d2f5b38e9a7aa</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>a29b88541bc11276de4c4cbdfac60e374ef8a34a415f61cb02a2b6a46f0e1064</openjdk-jre.win64.sha256>
 
 				<!-- docker registry for failsafe testContainers -->
 				<docker.registry/>

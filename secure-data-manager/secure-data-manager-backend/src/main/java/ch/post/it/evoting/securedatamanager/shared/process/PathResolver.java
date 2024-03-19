@@ -312,11 +312,18 @@ public class PathResolver {
 	 * Provides the input directory path in the SDM workspace.
 	 * <p>
 	 * The path corresponds to the location {@value Constants#SDM_INPUT_FILES_BASE_DIR}.
+	 * <p>
+	 * If the folder {@value Constants#SDM_INPUT_FILES_BASE_DIR} does not exist, it will be created by creating all nonexistent parent directories
+	 * first.
 	 *
 	 * @return the input path in the SDM workspace.
 	 */
 	public Path resolveInputPath() {
-		return Paths.get(workspace, Constants.SDM_INPUT_FILES_BASE_DIR);
+		final Path inputPath = Paths.get(workspace, Constants.SDM_INPUT_FILES_BASE_DIR);
+
+		createFolderIfNotExists(inputPath);
+
+		return inputPath;
 	}
 
 	private void createFolderIfNotExists(final Path path) {

@@ -68,7 +68,7 @@ class KeyStoreTest {
 		commandLine.run(generateArgument(outputPath.toString()));
 
 		// then
-		try(final Stream<Path> pathStream = Files.list(outputPath)){
+		try (final Stream<Path> pathStream = Files.list(outputPath)) {
 			final List<Path> list = pathStream.toList();
 			assertAll(
 					() -> assertTrue(list.contains(outputPath.resolve(keystoreFileName))),
@@ -77,9 +77,10 @@ class KeyStoreTest {
 			);
 		}
 
-		final KeyStore keyStore = getKeyStore(outputPath, keystoreFileName, passwordFileName);
+		final char[] password = Files.readString(outputPath.resolve(passwordFileName)).toCharArray();
+		final KeyStore keyStore = getKeyStore(outputPath, keystoreFileName, password.clone());
 
-		final PrivateKey privateKey = (PrivateKey) keyStore.getKey(alias, "".toCharArray());
+		final PrivateKey privateKey = (PrivateKey) keyStore.getKey(alias, password.clone());
 		final PublicKey publicKey = keyStore.getCertificate(alias).getPublicKey();
 
 		validateKeyPair(privateKey, publicKey);
@@ -141,9 +142,8 @@ class KeyStoreTest {
 		}
 	}
 
-	private KeyStore getKeyStore(final Path outputPath, final String keyStoreFileName, final String passwordFileName) {
+	private KeyStore getKeyStore(final Path outputPath, final String keyStoreFileName, final char[] password) {
 		try {
-			final char[] password = Files.readString(outputPath.resolve(passwordFileName)).toCharArray();
 			final KeyStore ks = KeyStore.getInstance("PKCS12");
 
 			try (final ByteArrayInputStream stream = new ByteArrayInputStream(
@@ -155,7 +155,7 @@ class KeyStoreTest {
 			} catch (final IOException e) {
 				throw new IllegalArgumentException("Cannot read key store. The password may be incorrect.", e);
 			}
-		} catch (final IOException | CertificateException | NoSuchAlgorithmException | KeyStoreException e) {
+		} catch (final CertificateException | NoSuchAlgorithmException | KeyStoreException e) {
 			throw new IllegalStateException("should not happen", e);
 		}
 	}

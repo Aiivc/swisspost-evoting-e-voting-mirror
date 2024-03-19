@@ -29,10 +29,18 @@ public class KeystoreRepository {
 		this.keystorePasswordLocation = keystorePasswordLocation;
 	}
 
+	/**
+	 * @return the input stream containing the keystore.
+	 * @throws IOException if an I/O error occurs during the creation of the input stream.
+	 */
 	public InputStream getKeyStore() throws IOException {
 		return Files.newInputStream(Paths.get(keystoreLocation));
 	}
 
+	/**
+	 * @return a new {@code char} array containing the keystore password characters.
+	 * @throws IOException if an I/O error occurs reading the keystore password.
+	 */
 	public char[] getKeystorePassword() throws IOException {
 		final byte[] passwordBytes = Files.readAllBytes(Paths.get(keystorePasswordLocation));
 		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);

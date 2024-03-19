@@ -41,6 +41,7 @@ import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0222Factory;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableResultsFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
@@ -58,7 +59,7 @@ class TallyComponentFilesServiceTest {
 	private static final SignatureKeystore<Alias> signatureKeystoreMock = mock(SignatureKeystore.class);
 
 	private static Path testFolderPath;
-	private static CantonConfigTallyService cantonConfigTallyService;
+	private static CantonConfigService cantonConfigTallyService;
 	private static TallyComponentDecryptService tallyComponentDecryptService;
 	private static TallyComponentEch0110Service tallyComponentEch0110Service;
 	private static TallyComponentEch0222Service tallyComponentEch0222Service;
@@ -91,7 +92,7 @@ class TallyComponentFilesServiceTest {
 				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox.ballotId, ballotBox.ballotBoxId)).thenReturn(
 						testFolderPath.resolve("ballot_boxes").resolve(ballotBox.ballotBoxId)));
 
-		cantonConfigTallyService = new CantonConfigTallyService(new CantonConfigTallyFileRepository(pathResolverMock, signatureKeystoreMock));
+		cantonConfigTallyService = new CantonConfigService(new CantonConfigTallyFileRepository(pathResolverMock, signatureKeystoreMock));
 
 		tallyComponentDecryptService = new TallyComponentDecryptService(cantonConfigTallyService,
 				new TallyComponentDecryptFileRepository(testFolderPath, signatureKeystoreMock));

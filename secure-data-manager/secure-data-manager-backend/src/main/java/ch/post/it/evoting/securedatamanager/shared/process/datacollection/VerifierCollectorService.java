@@ -14,6 +14,7 @@ import java.io.PipedOutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -24,9 +25,9 @@ import org.springframework.util.FileSystemUtils;
 
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
-import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
-import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
+import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
+import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 
 @Service
 public class VerifierCollectorService {
@@ -65,7 +66,8 @@ public class VerifierCollectorService {
 		try {
 			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, zipDirectory);
 
-			final String datasetFilename = String.format("dataset-%s-%s.zip", verifierExportType, electionEventId);
+			final String verifierExportTypeName = verifierExportType.toString().toLowerCase(Locale.ENGLISH);
+			final String datasetFilename = String.format("dataset-%s-%s.zip", verifierExportTypeName, electionEventId);
 			final Path filePath = sdmOutputFolderPath.resolve(datasetFilename);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();

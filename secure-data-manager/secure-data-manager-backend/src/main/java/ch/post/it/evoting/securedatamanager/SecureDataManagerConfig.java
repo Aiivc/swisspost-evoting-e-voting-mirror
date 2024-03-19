@@ -35,15 +35,13 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
+import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory;
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -228,34 +226,16 @@ public class SecureDataManagerConfig {
 	@ConditionalOnProperty("role.isSetup")
 	SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
 		LOGGER.info("Create a sdm config keystore service.");
-
-		final Alias sdmConfig = Alias.SDM_CONFIG;
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "PKCS12", repository.getConfigKeystorePassword(),
-				keystore -> {
-					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, sdmConfig);
-					if (!result.isVerified()) {
-						LOGGER.error("Keystore validation failed. [alias: {}]", sdmConfig.get());
-						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
-					}
-					return result.isVerified();
-				}, sdmConfig);
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), repository.getConfigKeystorePassword(),
+				repository.getConfigKeystoreAlias());
 	}
 
 	@Bean(name = "keystoreServiceSdmTally")
 	@ConditionalOnProperty("role.isTally")
 	SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
 		LOGGER.info("Create a sdm tally keystore service.");
-
-		final Alias sdmTally = Alias.SDM_TALLY;
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
-				keystore -> {
-					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, sdmTally);
-					if (!result.isVerified()) {
-						LOGGER.error("Keystore validation failed. [alias: {}]", sdmTally.get());
-						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
-					}
-					return result.isVerified();
-				}, sdmTally);
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), repository.getTallyKeystorePassword(),
+				repository.getTallyKeystoreAlias());
 	}
 
 	@Bean

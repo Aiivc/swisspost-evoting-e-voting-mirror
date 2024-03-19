@@ -35,7 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
-import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 
 @DisplayName("Calling deriveExtendedAuthenticationChallenge")
 class DeriveBaseAuthenticationChallengeAlgorithmTest {
@@ -47,14 +47,14 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final int extendedAuthenticationFactorLength = 4;
 	private static DeriveBaseAuthenticationChallengeAlgorithm algorithm;
-	private static CantonConfigConfigService cantonConfigConfigService;
+	private static CantonConfigService cantonConfigConfigService;
 	private String electionEventId;
 	private String startVotingKey;
 	private String extendedAuthenticationFactor;
 
 	@BeforeAll
 	static void setupAll() {
-		cantonConfigConfigService = mock(CantonConfigConfigService.class);
+		cantonConfigConfigService = mock(CantonConfigService.class);
 		algorithm = new DeriveBaseAuthenticationChallengeAlgorithm(hash, argon2, base64);
 	}
 

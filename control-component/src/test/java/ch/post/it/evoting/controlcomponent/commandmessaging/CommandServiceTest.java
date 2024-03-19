@@ -29,11 +29,8 @@ class CommandServiceTest {
 	private static final String CONTEXT_KEY_GENERATION = "key-generation";
 	private static final String CONTEXT_ID_ONE = "context-id-1";
 	private static final String CORRELATION_ID_ONE = "1";
-	private static final String CORRELATION_ID_THREE = "3";
 	private static final int NODE_ID_ONE = 1;
 	private static final int NODE_ID_2 = 2;
-
-	private static SecureRandom secureRandom;
 
 	@Autowired
 	private CommandService commandService;
@@ -56,7 +53,7 @@ class CommandServiceTest {
 				.nodeId(NODE_ID_2)
 				.build();
 
-		secureRandom = new SecureRandom();
+		final SecureRandom secureRandom = new SecureRandom();
 		final byte[] requestPayload = new byte[10];
 
 		secureRandom.nextBytes(requestPayload);
@@ -66,8 +63,11 @@ class CommandServiceTest {
 
 	@Test
 	void findIdenticalCommand() {
-		final CommandId commandIdOneNodeOne = CommandId.builder().contextId(CONTEXT_ID_ONE).context(CONTEXT_KEY_GENERATION).correlationId(
-						CORRELATION_ID_ONE).nodeId(NODE_ID_ONE)
+		final CommandId commandIdOneNodeOne = CommandId.builder()
+				.contextId(CONTEXT_ID_ONE)
+				.context(CONTEXT_KEY_GENERATION)
+				.correlationId(CORRELATION_ID_ONE)
+				.nodeId(NODE_ID_ONE)
 				.build();
 
 		final Optional<CommandEntity> identicalCommand = commandService.findIdenticalCommand(commandIdOneNodeOne);
@@ -76,8 +76,11 @@ class CommandServiceTest {
 
 	@Test
 	void findSemanticallyIdenticalCommand() {
-		final CommandId commandIdOneNodeTwo = CommandId.builder().contextId(CONTEXT_ID_ONE).context(CONTEXT_KEY_GENERATION).correlationId("2").nodeId(
-						NODE_ID_ONE)
+		final CommandId commandIdOneNodeTwo = CommandId.builder()
+				.contextId(CONTEXT_ID_ONE)
+				.context(CONTEXT_KEY_GENERATION)
+				.correlationId("2")
+				.nodeId(NODE_ID_ONE)
 				.build();
 
 		final Optional<CommandEntity> identicalCommand = commandService.findIdenticalCommand(commandIdOneNodeTwo);
@@ -89,8 +92,11 @@ class CommandServiceTest {
 
 	@Test
 	void failToFindCommand() {
-		final CommandId commandIdTwoNodeTwo = CommandId.builder().contextId("unique-id-2").context(CONTEXT_KEY_GENERATION).correlationId(
-						CORRELATION_ID_ONE).nodeId(NODE_ID_ONE)
+		final CommandId commandIdTwoNodeTwo = CommandId.builder()
+				.contextId("unique-id-2")
+				.context(CONTEXT_KEY_GENERATION)
+				.correlationId(CORRELATION_ID_ONE)
+				.nodeId(NODE_ID_ONE)
 				.build();
 
 		final Optional<CommandEntity> identicalCommand = commandService.findIdenticalCommand(commandIdTwoNodeTwo);

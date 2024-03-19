@@ -13,6 +13,11 @@
 		"generic": "Something went wrong. Contact with Support."
 	},
 	"header": {
+		"votingServerConnection": {
+			"title": "Voting Server Connection",
+			"connectedTo": "Connected to:",
+			"noConnectionTo": "No connection to:"
+		},
 		"languageSelector": {
 			"button": "Language selection. Current language is {{name}}.",
 			"menu": "Change language"
@@ -61,11 +66,12 @@
 	},
 	"passwords": {
 		"boardMembers": {
-			"password": "Password:",
+			"password": "Password set:",
 			"activeMember": "Current board member is:",
 			"membersWithoutPassword": "Next board members",
 			"membersWithPassword": "Previous board members",
-			"allPasswordsSet": "All passwords are set, please continue."
+			"allPasswordsSet": "All passwords are set, please continue.",
+			"allPasswordsSetTitle": "Password"
 		},
 		"creation": {
 			"choosePassword": "Choose password",
@@ -131,10 +137,42 @@
 			"alias": "Alias",
 			"seed": "Seed Value",
 			"date": "Date",
+			"contestDate": "Contest date:",
 			"fromDate": "From",
 			"toDate": "to",
 			"totalVoters": "Total number of voters",
-			"administrationBoard": "Administration Board"
+			"electoralBoard": "Electoral Board",
+			"electoralBoardSummary": {
+				"id": "Id:",
+				"name": "Name:",
+				"description": "Description:"
+			},
+			"authorizations": "Authorizations",
+			"authorizationSummary" : {
+				"fromDate": "from:",
+				"toDate": "until:",
+				"gracePeriod": "Grace period:"
+			},
+			"elections": "Elections",
+			"electionSummary": {
+				"id": "Id:",
+				"type": "Type:",
+				"electionType": {
+					"1": "Proportional election",
+					"2": "Majority election"
+				},
+				"description": "Description:",
+				"numberOfMandates": "Number of mandates:",
+				"candidateAccumulation": "Candidate accumulation:",
+				"writeInsAllowed": "Write-ins allowed:",
+				"domainOfInfluence": "Domain of influence:",
+				"countingCircles": "Counting circles:"
+			},
+			"votes": "Votes",
+			"ballotSummary": {
+				"id": "Id:",
+				"countingCircles": "Counting circles:"
+			}
 		},
 		"confirmation": "I confirm that all the information are correct.",
 		"pageActions": {
@@ -155,15 +193,6 @@
 			},
 			"inProgress": "Preconfiguration in progress...",
 			"complete": "Preconfiguration has been processed successfully!"
-		}
-	},
-	"boardConstitution": {
-		"title": "Constitution of the Administration Board",
-		"instruction": "Please set your admin password.",
-		"pageActions": {
-			"setAllPasswords": "Please set all passwords.",
-			"allPasswordsSet": "You are able to constitute the administration board.",
-			"constitute": "Constitute"
 		}
 	},
 	"preCompute": {
@@ -272,6 +301,7 @@
 			"setAllPasswords": "Please set all passwords.",
 			"allPasswordsSet": "You are able to constitute the electoral board.",
 			"constitute": "Constitute",
+			"instruction": "Please start the constitution of the electoral board.",
 			"complete": "The Electoral Board has been successfully constituted."
 		}
 	},

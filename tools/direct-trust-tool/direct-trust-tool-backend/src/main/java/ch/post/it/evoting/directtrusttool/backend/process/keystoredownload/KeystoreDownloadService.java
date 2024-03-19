@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
@@ -24,6 +26,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
 public class KeystoreDownloadService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(KeystoreDownloadService.class);
 	private static final String KEYSTORE_PREFIX = "signing_keystore";
 	private static final String KEYSTORE_EXTENSION = "p12";
 	private static final String PASSWORD_PREFIX = "signing_pw";
@@ -47,6 +51,10 @@ public class KeystoreDownloadService {
 								createDownloableEntry(sessionId, KEYSTORE_PREFIX, component, userCustomSuffix, KEYSTORE_EXTENSION, KEYSTORE),
 								createDownloableEntry(sessionId, PASSWORD_PREFIX, component, userCustomSuffix, PASSWORD_EXTENSION, PASSWORD)))
 				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+
+		LOGGER.info("Files created successfully. Ready to create zip and download keystore. [sessionId: {}, userCustomSuffix: {}]", sessionId,
+				userCustomSuffix);
+
 		return Zipper.zip(filesMap);
 	}
 

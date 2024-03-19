@@ -5,9 +5,12 @@ package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -15,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -31,12 +35,15 @@ public class GetMixnetInitialCiphertextsService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GetMixnetInitialCiphertextsService.class);
 
+	private final ElectionContextService electionContextService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 
 	public GetMixnetInitialCiphertextsService(
+			final ElectionContextService electionContextService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm) {
+		this.electionContextService = electionContextService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
 	}
@@ -59,6 +66,7 @@ public class GetMixnetInitialCiphertextsService {
 		checkNotNull(ballotBoxEntity);
 		checkNotNull(electionPublicKey);
 		checkNotNull(confirmedVotes);
+		validateGetMixnetInitialCiphertextsIsAllowed(electionEventId, ballotBoxEntity, LocalDateTime::now);
 
 		final String ballotBoxId = ballotBoxEntity.getBallotBoxId();
 		final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfVotingCards();
@@ -77,5 +85,19 @@ public class GetMixnetInitialCiphertextsService {
 		LOGGER.debug("Performing GetMixnetInitialCiphertexts algorithm... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		return getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput);
+	}
+
+	private void validateGetMixnetInitialCiphertextsIsAllowed(final String electionEventId, final BallotBoxEntity ballotBoxEntity,
+			final Supplier<LocalDateTime> now) {
+
+		final LocalDateTime currentTime = now.get();
+		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
+
+		final boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
+
+		// Test ballot boxes can produce mixnet initial ciphertexts at any time. Real ballot boxes can produce mixnet initial ciphertexts only after the election event period ended.
+		checkState(ballotBoxEntity.isTestBallotBox() || afterEndTime,
+				"Cannot produce mixnet initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+				ballotBoxEntity.isTestBallotBox(), electionEndTime, electionEventId, ballotBoxEntity.getBallotBoxId());
 	}
 }

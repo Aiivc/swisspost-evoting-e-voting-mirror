@@ -18,10 +18,10 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
-import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigService;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService.VoterInitialCodesByVcs;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterReturnCodesPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 @Service
@@ -30,14 +30,14 @@ public class SetupComponentEvotingPrintService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintService.class);
 
-	private final CantonConfigConfigService cantonConfigConfigService;
+	private final CantonConfigService cantonConfigConfigService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository;
 	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	private final VoterReturnCodesPayloadService voterReturnCodesPayloadService;
 
 	public SetupComponentEvotingPrintService(
-			final CantonConfigConfigService cantonConfigConfigService,
+			final CantonConfigService cantonConfigConfigService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,

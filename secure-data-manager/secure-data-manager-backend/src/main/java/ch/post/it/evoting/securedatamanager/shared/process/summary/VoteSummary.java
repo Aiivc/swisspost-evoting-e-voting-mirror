@@ -1,0 +1,20 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.securedatamanager.shared.process.summary;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The vote summary.
+ *
+ * @param voteId            the vote id.
+ * @param voteDescription   the vote description.
+ * @param domainOfInfluence the domain of influence.
+ * @param countingCircles   the counting circles.
+ * @param ballots           the ballots.
+ */
+public record VoteSummary(String voteId, Map<String, String> voteDescription, String domainOfInfluence, List<String> countingCircles,
+						  List<BallotSummary> ballots) {
+}

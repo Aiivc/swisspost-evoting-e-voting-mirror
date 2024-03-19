@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class WorkflowCompletableFutureRunner {
-	private final Logger LOGGER = LoggerFactory.getLogger(WorkflowCompletableFutureRunner.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowCompletableFutureRunner.class);
 
 	private final WorkflowService workflowService;
 	private final ExecutorService executorService;

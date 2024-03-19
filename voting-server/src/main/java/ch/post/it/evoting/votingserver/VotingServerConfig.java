@@ -8,8 +8,6 @@ import java.time.Duration;
 
 import jakarta.jms.ConnectionFactory;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.jms.DefaultJmsListenerContainerFactoryConfigurer;
@@ -37,13 +35,11 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
-import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
+import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
@@ -53,8 +49,6 @@ import ch.post.it.evoting.votingserver.process.KeystoreRepository;
 @Configuration
 @EnableJpaRepositories
 public class VotingServerConfig {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(VotingServerConfig.class);
 
 	@Bean
 	public ObjectMapper objectMapper() {
@@ -80,15 +74,8 @@ public class VotingServerConfig {
 
 	@Bean
 	public SignatureKeystore<Alias> keystoreService(final KeystoreRepository repository) throws IOException {
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "PKCS12", repository.getKeystorePassword(),
-				keystore -> {
-					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, repository.getKeystoreAlias());
-					if (!result.isVerified()) {
-						LOGGER.error("Keystore validation failed. [alias: {}]", repository.getKeystoreAlias().get());
-						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
-					}
-					return result.isVerified();
-				}, repository.getKeystoreAlias());
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), repository.getKeystorePassword(),
+				repository.getKeystoreAlias());
 	}
 
 	@Bean

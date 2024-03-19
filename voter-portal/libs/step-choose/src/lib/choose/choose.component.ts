@@ -1,23 +1,14 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
-import { Store } from '@ngrx/store';
-import { ProcessCancellationService } from '@vp/ui-services';
-import {
-	ChooseActions,
-	getContests,
-	getContestsAndContestsUserData,
-} from '@vp/ui-state';
-import {
-	CandidatesQuestion,
-	Contest,
-	Question,
-	TemplateType,
-} from '@vp/util-types';
-import { debounceTime, take } from 'rxjs/operators';
-import { Subscription, switchMap } from 'rxjs';
+import {Component, OnDestroy, OnInit} from '@angular/core';
+import {FormArray, FormBuilder, FormGroup} from '@angular/forms';
+import {Store} from '@ngrx/store';
+import {ProcessCancellationService} from '@vp/ui-services';
+import {ChooseActions, getContests, getContestsAndContestsUserData,} from '@vp/ui-state';
+import {CandidatesQuestion, Contest, Question, TemplateType,} from '@vp/util-types';
+import {debounceTime, take} from 'rxjs/operators';
+import {Subscription, switchMap} from 'rxjs';
 
 @Component({
 	selector: 'vp-choose',
@@ -57,7 +48,7 @@ export class ChooseComponent implements OnInit, OnDestroy {
 
 					return this.ballotFormGroup.valueChanges;
 				}),
-				debounceTime(1000)
+				debounceTime(400)
 			)
 			.subscribe((ballotUserData) => {
 				this.store.dispatch(

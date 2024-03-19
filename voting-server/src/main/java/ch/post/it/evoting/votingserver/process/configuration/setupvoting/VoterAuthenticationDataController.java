@@ -71,6 +71,8 @@ public class VoterAuthenticationDataController {
 				verificationCardSetId);
 		idempotenceService.execute(IdempotenceContext.SAVE_VOTER_AUTHENTICATION_DATA, String.format("%s-%s", electionEventId, verificationCardSetId),
 				() -> voterAuthenticationDataService.saveVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload));
+
+		LOGGER.info("Saved all voter authentication data. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 	}
 
 	@GetMapping("electionevent/{electionEventId}/credentialid/{credentialId}")

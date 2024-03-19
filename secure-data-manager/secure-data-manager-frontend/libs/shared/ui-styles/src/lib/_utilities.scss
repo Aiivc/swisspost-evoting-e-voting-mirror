@@ -28,6 +28,21 @@ $utilities: map-merge(
   )
 );
 
+$utilities: map-merge(
+                $utilities,
+                (
+                        "min-viewport-width": map-merge(
+                                        map-get($utilities, "min-viewport-width"),
+                                        (
+                                                values: map-merge(
+                                                                map-get(map-get($utilities, "min-viewport-width"), "values"),
+                                                                (15: 15vw, 25: 25vw, 50: 50vw, 75: 75vw),
+                                                ),
+                                        ),
+                        ),
+                )
+);
+
 
 
 @import 'bootstrap/scss/utilities/api';

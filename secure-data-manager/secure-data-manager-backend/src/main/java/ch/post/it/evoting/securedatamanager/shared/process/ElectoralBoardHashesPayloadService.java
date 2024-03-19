@@ -56,7 +56,7 @@ public class ElectoralBoardHashesPayloadService {
 	}
 
 	/**
-	 * Loads the electoral board hashes for the given {@code electionEventId}. The result of this method is cached.
+	 * Loads the electoral board hashes for the given {@code electionEventId}. The result of this method is stored in a synchronized cache.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the electoral board key hashes for this {@code electionEventId}.
@@ -64,7 +64,7 @@ public class ElectoralBoardHashesPayloadService {
 	 * @throws FailedValidationException if {@code electionEventId} is an invalid UUID.
 	 * @throws IllegalStateException     if the requested electoral board hashes payload is not present. </li>
 	 */
-	@Cacheable("electoralBoardHashesPayloads")
+	@Cacheable(value = "electoralBoardHashesPayloads", sync = true)
 	public ElectoralBoardHashesPayload load(final String electionEventId) {
 		validateUUID(electionEventId);
 

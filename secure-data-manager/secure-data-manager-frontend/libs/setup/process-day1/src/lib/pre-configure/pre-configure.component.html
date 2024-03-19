@@ -9,9 +9,9 @@
 	{{ 'preConfigure.instruction' | translate }}
 </p>
 
-<sdm-page-actions [forceInProgress]="isLoadingConfigurationXml">
+<sdm-page-actions [forceInProgress]="isLoadingConfiguration">
 	<!-- Upload pre-configuration file -->
-	<ng-container *ngIf="!configurationXml" onReady>
+	<ng-container *ngIf="!contestSummary" onReady>
 		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 		<p>
 			{{ 'preConfigure.pageActions.uploadFile.instruction' | translate }}
@@ -24,7 +24,7 @@
 		<input (change)="uploadPreConfigurationFile($event)" accept=".xml" class="visually-hidden" id="preConfigurationFile" type="file"/>
 	</ng-container>
 
-	<ng-container *ngIf="!configurationXml" onProgress>
+	<ng-container *ngIf="!contestSummary" onProgress>
 		<div class="spinner">
 			<span aria-hidden="true" class="spinner-border"></span>
 			<span
@@ -38,7 +38,7 @@
 	</ng-container>
 
 	<!-- Enter encryption group seed -->
-	<ng-container *ngIf="configurationXml && !encryptionSeed" onReady>
+	<ng-container *ngIf="contestSummary && !encryptionSeed" onReady>
 		<i aria-hidden="true" class="bi bi-pen"></i>
 		<p>
 			{{ 'preConfigure.pageActions.enterSeed.instruction' | translate }}
@@ -86,7 +86,7 @@
 	</ng-container>
 
 	<!-- Pre-configuration in progress -->
-	<ng-container *ngIf="configurationXml" onProgress>
+	<ng-container *ngIf="contestSummary" onProgress>
 		<div class="spinner">
 			<span aria-hidden="true" class="spinner-border"></span>
 			<span
@@ -114,7 +114,7 @@
 
 <sdm-progress/>
 
-<div *ngIf="configurationXml" class="card">
+<div *ngIf="contestSummary" class="card">
 	<div class="card-header">
 		{{ 'preConfigure.eventSummary.title' | translate }}
 	</div>
@@ -123,8 +123,14 @@
 			<dt class="col-sm-3">
 				{{ 'preConfigure.eventSummary.alias' | translate }}
 			</dt>
-			<dd class="col-sm-9">
-				{{ configurationXml.contest.contestIdentification }}
+			<dd class="col-sm-12">
+				{{ contestSummary.contestId }}
+				{{ contestSummary.contest }}
+				{{ 'preConfigure.eventSummary.totalVoters' | translate }}
+				{{ contestSummary.voterTotal }}
+				{{ 'preConfigure.eventSummary.contestDate' | translate }}
+				{{ contestSummary.contestDate | date: 'dd.MM.yyyy HH:mm' }}
+
 			</dd>
 
 			<ng-container *ngIf="encryptionSeed">
@@ -139,31 +145,139 @@
 			<dt class="col-sm-3">
 				{{ 'preConfigure.eventSummary.date' | translate }}
 			</dt>
-			<dd class="col-sm-9">
+			<dd class="col-sm-12">
 				{{ 'preConfigure.eventSummary.fromDate' | translate }}
-				{{ configurationXml.contest.evotingFromDate | date: 'dd.MM.yyyy HH:mm' }}
+				{{ contestSummary.evotingFromDate | date: 'dd.MM.yyyy HH:mm' }}
 				{{ 'preConfigure.eventSummary.toDate' | translate }}
-				{{ configurationXml.contest.evotingToDate | date: 'dd.MM.yyyy HH:mm' }}
+				{{ contestSummary.evotingToDate | date: 'dd.MM.yyyy HH:mm' }}
 			</dd>
 
 			<dt class="col-sm-3">
-				{{ 'preConfigure.eventSummary.totalVoters' | translate }}
+				{{ 'preConfigure.eventSummary.electoralBoard' | translate }}
 			</dt>
-			<dd class="col-sm-9">{{ configurationXml.header.voterTotal }}</dd>
-
-			<dt class="col-sm-3">
-				{{ 'preConfigure.eventSummary.administrationBoard' | translate }}
-			</dt>
-			<dd class="col-sm-9">
-				<ul *ngFor="let member of configurationXml.contest.adminBoard.adminBoardMembers.adminBoardMemberName" class="list-unstyled">
-					<li>{{ member }}</li>
-				</ul>
+			<dd class="col-sm-12">
+				{{ 'preConfigure.eventSummary.electoralBoardSummary.id' | translate}}
+				{{ contestSummary.electoralBoard.electoralBoardId }}
+				{{ 'preConfigure.eventSummary.electoralBoardSummary.name' | translate}}
+				{{ contestSummary.electoralBoard.electoralBoardName }}
+				{{ 'preConfigure.eventSummary.electoralBoardSummary.description' | translate}}
+				{{ contestSummary.electoralBoard.electoralBoardDescription }}
+				<dl *ngFor="let member of electoralBoardMembers">
+					<dd>{{ member }}</dd>
+				</dl>
 			</dd>
+			<dt class="col-sm3 mt-3">
+				{{ 'preConfigure.eventSummary.authorizations' | translate }}
+			</dt>
+			<dd class="col-sm-12">
+				<dl *ngFor="let authorization of authorizations">
+					<div class="row mt-1">
+						<dt class="col-sm-3">
+							{{ authorization.authorization | translate }}
+						</dt>
+						<dd class="col-sm-9">
+							{{ authorizationType(authorization) }}
+							{{ 'preConfigure.eventSummary.authorizationSummary.fromDate' | translate }}
+							{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
+							{{ 'preConfigure.eventSummary.authorizationSummary.toDate' | translate }}
+							{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
+							{{ 'preConfigure.eventSummary.authorizationSummary.gracePeriod' | translate }}
+							{{ authorization.gracePeriod }}
+						</dd>
+					</div>
+				</dl>
+			</dd>
+			<div class="card-header">
+				{{ 'preConfigure.eventSummary.elections' | translate }}
+			</div>
+			<div class="card-body">
+				<dl *ngFor="let election of elections" class="mt-2">
+					<dt class="col-sm3">
+						{{ 'preConfigure.eventSummary.electionSummary.id' | translate }}
+						{{ election.electionId }}
+					</dt>
+					<dd class="col-sm-12">
+						<dl *ngFor="let description of election.electionDescription">
+							{{ description.shortDescription }}
+						</dl>
+						<dl>
+							{{ 'preConfigure.eventSummary.electionSummary.type' | translate }}
+							{{ 'preConfigure.eventSummary.electionSummary.electionType.' + election.electionType | translate }}
+						</dl>
+						<dl>
+							{{ 'preConfigure.eventSummary.electionSummary.numberOfMandates' | translate }}
+							{{ election.numberOfMandates }}
+						</dl>
+						<dl>
+							{{ 'preConfigure.eventSummary.electionSummary.candidateAccumulation' | translate }}
+							{{ election.candidateAccumulation }}
+						</dl>
+						<dl>
+							{{ 'preConfigure.eventSummary.electionSummary.writeInsAllowed' | translate }}
+							{{ election.writeInsAllowed }}
+						</dl>
+						<dl>
+							{{ 'preConfigure.eventSummary.electionSummary.countingCircles' | translate }}
+							<ul>
+								<li *ngFor="let countingCircle of countingCircles(election)">
+									{{ countingCircle }}
+								</li>
+							</ul>
+						</dl>
+					</dd>
+				</dl>
+			</div>
+			<div class="card-header">
+				{{ 'preConfigure.eventSummary.votes' | translate }}
+			</div>
+			<div class="card-body">
+				<dl *ngFor="let ballot of ballots" class="mt-2">
+					<dt class="col-sm3">
+						{{ 'preConfigure.eventSummary.ballotSummary.id' | translate }}
+						{{ ballot.ballotId }}
+					</dt>
+					<dd class="col-sm-12">
+						<dl *ngFor="let question of ballot.questions" class="mt-1">
+							<dt>
+								<dl *ngFor="let questionInfo of question.questionInfo">
+									{{ questionInfo.longDescription }}
+								</dl>
+							</dt>
+							<dd>
+								<dl class="row">
+									<div *ngFor="let answer of question.answers" class="col">
+										<div class="d-flex gap-1">
+											<p class="mb-0">
+												{{ answer.answerPosition }}
+											</p>
+											<div class="flex-fill">
+												<ul>
+													<li *ngFor="let language of ['de', 'fr', 'it', 'rm']">
+														{{ answer.answerInfo[language] }}
+													</li>
+												</ul>
+											</div>
+										</div>
+									</div>
+								</dl>
+								<dl class="mt-1">
+									{{ 'preConfigure.eventSummary.ballotSummary.countingCircles' | translate }}
+									<ul>
+										<li *ngFor="let countingCircle of countingCircles(ballot)">
+											{{ countingCircle }}
+										</li>
+									</ul>
+								</dl>
+							</dd>
+						</dl>
+					</dd>
+				</dl>
+			</div>
 		</dl>
 	</div>
 </div>
 
-<div *ngIf="configurationXml && !encryptionSeed && !wasPreConfigurationStarted" class="card">
+<div *ngIf="contestSummary && !encryptionSeed && !wasPreConfigurationStarted" class="card">
 	<div class="card-header">
 		{{ 'preConfigure.encryptionGroupSeed.title' | translate }}
 	</div>

@@ -43,6 +43,10 @@
     </button>
 </sdm-page-actions>
 
+<div class="mt-4 mb-4">
+	<img *ngIf="isComplete" [src]="importToExportLaptop()" alt="Export and import" class="w-50 mx-auto d-block">
+</div>
+
 <sdm-progress [displayMetrics]="false"/>
 
 <div class="card mb-5">

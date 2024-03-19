@@ -73,19 +73,19 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthe
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
+import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKeyPayloadService;
+import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.DeriveBaseAuthenticationChallengeAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.DeriveCredentialIdAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataService;
-import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigService;
-import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKeyPayloadService;
-import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 
 @ExtendWith(MockitoExtension.class)
@@ -114,7 +114,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
 			argon2);
-	private final CantonConfigConfigService cantonConfigConfigService = mock(CantonConfigConfigService.class);
+	private final CantonConfigService cantonConfigConfigService = mock(CantonConfigService.class);
 	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
 			hash, argon2, BaseEncodingFactory.createBase64());
 	@Spy

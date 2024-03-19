@@ -95,8 +95,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 		signedSetupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
 		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(),
-				"PKCS12",
-				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG);
+				"PKCS12", repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG);
 		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
 				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, verificationCardSetId));
 		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(signature));

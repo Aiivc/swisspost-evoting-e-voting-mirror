@@ -14,6 +14,8 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
@@ -25,6 +27,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
 public class PublicKeysService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(PublicKeysService.class);
 	private static final String KEY_FILE_EXTENSION = "pem";
 
 	private final ComponentStorageRepository componentStorageRepository;
@@ -50,6 +54,8 @@ public class PublicKeysService {
 					return componentStorageRepository.getBytes(key).map(bytes -> Map.entry(name, bytes)).stream();
 				})
 				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+
+		LOGGER.info("Files created successfully. Ready to create zip and download public keys. [sessionId: {}]", sessionId);
 
 		return Zipper.zip(filesMap);
 	}
@@ -81,9 +87,13 @@ public class PublicKeysService {
 					updatedKeystore);
 		});
 
+		LOGGER.info("Updated keystores successfully. [sessionId: {}]", sessionId);
+
 		componentStorageRepository.selectedComponents(sessionId)
 				.forEach(component -> componentStorageRepository.remove(
 						new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PUBLIC_KEY)));
+
+		LOGGER.info("Imported public keys successfully. [sessionId: {}]", sessionId);
 
 		sessionService.setPhase(sessionId, Phase.DOWNLOAD_KEYSTORE);
 	}

@@ -18,6 +18,7 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.evotinglibraries.xml.mapper.RawDataDeliveryMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 
 @Service
 @ConditionalOnProperty("role.isTally")
@@ -26,13 +27,13 @@ public class TallyComponentEch0222Service {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222Service.class);
 
 	private final TallyComponentDecryptService tallyComponentDecryptService;
-	private final CantonConfigTallyService cantonConfigTallyService;
+	private final CantonConfigService cantonConfigTallyService;
 	private final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository;
 	private final XmlNormalizer xmlNormalizer;
 
 	public TallyComponentEch0222Service(
 			final TallyComponentDecryptService tallyComponentDecryptService,
-			final CantonConfigTallyService cantonConfigTallyService,
+			final CantonConfigService cantonConfigTallyService,
 			final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository,
 			final XmlNormalizer xmlNormalizer) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;

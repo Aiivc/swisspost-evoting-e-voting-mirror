@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.Set;
 
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.validations.KeystoreOrganisationValidation;
 
 public record KeyStorePropertiesDto(LocalDate validUntil, String country, String state, String locality,
 									String organisation, Set<Alias> wantedComponents) {
@@ -22,9 +23,9 @@ public record KeyStorePropertiesDto(LocalDate validUntil, String country, String
 		checkNotNull(organisation);
 		checkNotNull(wantedComponents);
 		checkState(!country.isBlank());
-		checkState(!state.isBlank());
+		State.isValidLabel(state);
 		checkState(!locality.isBlank());
-		checkState(!organisation.isBlank());
+		KeystoreOrganisationValidation.validate(organisation);
 		checkState(!wantedComponents.isEmpty());
 	}
 }

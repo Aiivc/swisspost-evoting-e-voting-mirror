@@ -3,13 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import java.io.InputStream;
-
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 
 import org.slf4j.Logger;
@@ -17,62 +15,41 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigFileRepository;
-import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.summary.ContestSummary;
+import ch.post.it.evoting.securedatamanager.shared.process.summary.SummaryService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableFutureRunner;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
 public class PreConfigureService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreConfigureService.class);
-	private final WorkflowService workflowService;
-	private final ElectionEventService electionEventService;
 	private final PreConfigureRepository preConfigureRepository;
-	private final CantonConfigConfigService cantonConfigConfigService;
+	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
 	private final ElectionEventConfigService electionEventConfigService;
 	private final WorkflowCompletableFutureRunner workflowCompletableFutureRunner;
-	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
+	private final SummaryService summaryService;
 
 	public PreConfigureService(
-			final WorkflowService workflowService,
-			final ElectionEventService electionEventService,
 			final PreConfigureRepository preConfigureRepository,
-			final CantonConfigConfigService cantonConfigConfigService,
+			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository,
 			final ElectionEventConfigService electionEventConfigService,
 			final WorkflowCompletableFutureRunner workflowCompletableFutureRunner,
-			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository) {
-		this.workflowService = workflowService;
-		this.electionEventService = electionEventService;
+			final SummaryService summaryService) {
 		this.preConfigureRepository = preConfigureRepository;
-		this.cantonConfigConfigService = cantonConfigConfigService;
+		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
 		this.electionEventConfigService = electionEventConfigService;
 		this.workflowCompletableFutureRunner = workflowCompletableFutureRunner;
-		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
+		this.summaryService = summaryService;
 	}
 
 	/**
 	 * Reads the configuration anonymized XML file.
 	 *
-	 * @return the serialized Configuration object.
+	 * @return the serialized ContestSummary object.
 	 */
-	public Configuration getConfiguration() {
-		final Configuration configuration;
-		if (workflowService.isStepComplete(PRE_CONFIGURE)) {
-			final String electionEventId = electionEventService.findElectionEventId();
-			configuration = cantonConfigConfigService.load(electionEventId);
-		} else {
-			configuration = cantonConfigConfigFileRepository.loadPreConfiguration()
-					.orElseThrow(() -> new IllegalArgumentException(
-							"A configuration-anonymized.xml file in sdm/input is needed for the election event pre-configuration."));
-		}
-
-		checkState(configuration.getHeader().getVoterTotal() == configuration.getRegister().getVoter().size(),
-				"The counted number of voters in the configuration-anonymized does not equal the voter total.");
-
-		return configuration;
+	public ContestSummary getContestSummary() {
+		return summaryService.getContestSummary();
 	}
 
 	/**

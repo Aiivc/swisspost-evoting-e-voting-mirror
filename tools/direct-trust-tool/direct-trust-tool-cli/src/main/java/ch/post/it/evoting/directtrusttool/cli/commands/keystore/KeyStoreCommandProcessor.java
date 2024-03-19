@@ -115,7 +115,7 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 		try {
 			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 			keyStore.load(null, password.toCharArray());
-			keyStore.setKeyEntry(parameters.getAlias(), output.privateKey(), "".toCharArray(),
+			keyStore.setKeyEntry(parameters.getAlias(), output.privateKey(), password.toCharArray(),
 					new Certificate[] { output.certificate() });
 			return keyStore;
 		} catch (final KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {

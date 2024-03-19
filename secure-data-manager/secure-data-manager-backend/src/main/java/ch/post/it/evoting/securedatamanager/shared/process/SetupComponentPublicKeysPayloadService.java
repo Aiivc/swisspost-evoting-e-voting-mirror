@@ -56,14 +56,15 @@ public class SetupComponentPublicKeysPayloadService {
 	}
 
 	/**
-	 * Loads the setup component public keys payload for the given {@code electionEventId}. The result of this method is cached.
+	 * Loads the setup component public keys payload for the given {@code electionEventId}. The result of this method is stored in a synchronized
+	 * cache.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the setup component public keys payload for this {@code electionEventId}.
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws IllegalStateException     if the requested setup component public keys is not present.
 	 */
-	@Cacheable("setupComponentPublicKeysPayloads")
+	@Cacheable(value = "setupComponentPublicKeysPayloads", sync = true)
 	public SetupComponentPublicKeysPayload load(final String electionEventId) {
 		validateUUID(electionEventId);
 

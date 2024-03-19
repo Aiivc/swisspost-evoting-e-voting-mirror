@@ -47,14 +47,14 @@ public class SetupKeyPairService {
 	}
 
 	/**
-	 * Loads the setup key pair for the given election event id. The result of this method is cached.
+	 * Loads the setup key pair for the given election event id. The result of this method is stored in a synchronized cache.
 	 *
 	 * @param electionEventId the election event id for which to load the key pair.
 	 * @return the setup key pair.
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws IllegalArgumentException  if the setup key pair for this {@code electionEventId} is not found.
 	 */
-	@Cacheable("setupKeyPairs")
+	@Cacheable(value = "setupKeyPairs", sync = true)
 	public ElGamalMultiRecipientKeyPair load(final String electionEventId) {
 		validateUUID(electionEventId);
 

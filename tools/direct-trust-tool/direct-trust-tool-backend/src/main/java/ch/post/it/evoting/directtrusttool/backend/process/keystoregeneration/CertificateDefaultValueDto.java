@@ -9,7 +9,7 @@ public record CertificateDefaultValueDto(String country, String state, String lo
 
 	public CertificateDefaultValueDto {
 		checkNotNull(country);
-		checkNotNull(state);
+		State.isValidLabel(state);
 		checkNotNull(locality);
 		checkNotNull(organisation);
 	}

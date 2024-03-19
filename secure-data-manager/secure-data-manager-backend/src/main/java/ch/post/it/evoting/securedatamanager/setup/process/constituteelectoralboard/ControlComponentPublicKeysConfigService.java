@@ -50,7 +50,7 @@ public class ControlComponentPublicKeysConfigService {
 
 	/**
 	 * Loads all {@link ControlComponentPublicKeys} for the given {@code electionEventId}. Upon retrieving the public keys, the signatures of their
-	 * respective payloads are first verified. The result of this method is cached.
+	 * respective payloads are first verified.
 	 *
 	 * @param electionEventId the election event id for which to get the public keys.
 	 * @return the control component public keys for this {@code electionEventId}.
@@ -62,7 +62,6 @@ public class ControlComponentPublicKeysConfigService {
 	 *                                       <li>If any signature is invalid.</li>
 	 *                                   </ul>
 	 */
-	@Cacheable("controlComponentPublicKeys")
 	public List<ControlComponentPublicKeys> loadOrderByNodeId(final String electionEventId) {
 		validateUUID(electionEventId);
 

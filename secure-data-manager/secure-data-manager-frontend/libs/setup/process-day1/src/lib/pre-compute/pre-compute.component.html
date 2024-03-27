@@ -9,7 +9,7 @@
     {{ 'preCompute.instruction' | translate }}
 </p>
 
-<sdm-page-actions>
+<sdm-page-actions #pageActionsComponent>
     <i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
     <p onReady>
         {{ 'preCompute.pageActions.instruction' | translate }}
@@ -27,6 +27,9 @@
     </div>
     <p onProgress>
         {{ 'preCompute.pageActions.inProgress' | translate }}
+    </p>
+    <p onError>
+        {{ 'preCompute.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
     </p>
 
     <i aria-hidden="true" class="bi bi-check-circle" onComplete></i>

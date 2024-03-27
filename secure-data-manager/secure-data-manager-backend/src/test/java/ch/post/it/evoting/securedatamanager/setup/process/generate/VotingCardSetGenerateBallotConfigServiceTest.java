@@ -20,11 +20,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.VotingCardSetServiceTestSpringConfig;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
-import ch.post.it.evoting.securedatamanager.shared.VotingCardSetServiceTestSpringConfig;
 
 @ExtendWith(MockitoExtension.class)
 @SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)

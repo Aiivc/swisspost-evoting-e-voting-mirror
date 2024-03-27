@@ -107,6 +107,11 @@ public class SetupComponentCMTablePayloadFileRepository {
 						}
 					})
 					.toList();
+			if (setupComponentCMTablePayloads.isEmpty()) {
+				LOGGER.warn("No setup component CMTable payloads found. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+						verificationCardSetId);
+				return Optional.empty();
+			}
 			return Optional.of(new SetupComponentCMTablePayloadChunks(setupComponentCMTablePayloads));
 		} catch (final IOException e) {
 			LOGGER.warn("Failed to find the setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}]",

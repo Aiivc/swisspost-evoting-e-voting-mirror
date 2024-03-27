@@ -1,13 +1,35 @@
 # Changelog
 
-## Release 1.4.0
+## Release 1.4.1
 
-Release 1.4.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+Release 1.4.1 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
 We want to thank the experts for their high-quality, constructive remarks:
 
 * Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+Release 1.4.1 includes the following functionalities and improvements:
+
+* Prevented the execution of the GetMixnetInitialCiphertexts algorithm before the closing of regular ballot boxes (feedback from Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Provided a file-cryptor tool that facilitates the symmetric encryption and decryption for auditing purposes (feedback from Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Further reduced third-party dependencies in the e-voting system (feedback from Rolf Haenni, Reto Koenig, Philipp Locher and Eric Dubuis).
+* Various improvements in the Secure Data Manager Frontend.
+* Improved validations in the Secure Data Manager related to the display of various information in the Secure Data Manager.
+* Refactored the direct trust tool for better usability and robustness.
+* Improved recoverability of errors in the voting server and control components.
+* Improved the configuration of the Artemis message broker.
+* Improved idempotency in the voting server.
+* Added a health check endpoint to the voting server.
+* Removed code in the Secure Data Manager linked to the admin board functionality.
+* Fixed an out-of-memory problem when downloading large ballot boxes.
+* Fixed a bug where incorrect tally files were collected.
+* Fixed a small bug in the Voter Portal when quickly changing the selections.
+* Updated dependencies and third-party libraries.
+
+## Release 1.4.0
+
+Release 1.4.0 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
 
 Release 1.4.0 includes the following functionalities and improvements:
 

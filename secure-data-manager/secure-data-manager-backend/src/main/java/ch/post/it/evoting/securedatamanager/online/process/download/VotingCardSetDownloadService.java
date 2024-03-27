@@ -24,10 +24,10 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 /**
  * This is an application service that manages voting card sets.
@@ -63,9 +63,10 @@ public class VotingCardSetDownloadService {
 		validateUUID(votingCardSetId);
 		validateUUID(electionEventId);
 
-		LOGGER.info("Downloading the computed values. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
-
 		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+
+		LOGGER.info("Downloading the computed values. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]", electionEventId,
+				votingCardSetId, verificationCardSetId);
 
 		try {
 			deleteNodeContributions(electionEventId, verificationCardSetId);
@@ -84,7 +85,7 @@ public class VotingCardSetDownloadService {
 				.stream()
 				.parallel()
 				.forEach(contributions -> {
-					final int chunkId = contributions.get(0).getChunkId();
+					final int chunkId = contributions.getFirst().getChunkId();
 					try {
 						writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
 					} catch (final IOException e) {
@@ -102,7 +103,7 @@ public class VotingCardSetDownloadService {
 	}
 
 	private void deleteNodeContributions(final String electionEventId, final String verificationCardSetId) throws IOException {
-		final Path folder = pathResolver.resolveVoteVerificationPath(electionEventId).resolve(verificationCardSetId);
+		final Path folder = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
 		final Filter<Path> filter = VotingCardSetDownloadService::isNodeContributions;
 		try (final DirectoryStream<Path> files = newDirectoryStream(folder, filter)) {
 			for (final Path file : files) {
@@ -116,7 +117,7 @@ public class VotingCardSetDownloadService {
 			throws IOException {
 
 		final String fileName = Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + "." + chunkId + Constants.JSON;
-		final Path path = pathResolver.resolveVoteVerificationPath(electionEventId).resolve(verificationCardSetId).resolve(fileName);
+		final Path path = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId).resolve(fileName);
 
 		final byte[] bytes = DomainObjectMapper.getNewInstance().writeValueAsBytes(contributions);
 		Files.write(path, bytes);

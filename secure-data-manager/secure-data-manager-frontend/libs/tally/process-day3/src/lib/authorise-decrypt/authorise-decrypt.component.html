@@ -3,41 +3,40 @@
   -->
 
 <ng-container *ngIf="boardMembers$ | async as boardMembers">
-    <h1 class="h2 fw-medium mb-3">
-        {{ 'authoriseDecrypt.title' | translate }}
-    </h1>
-    <p class="mb-4">
-        {{ 'authoriseDecrypt.instruction' | translate }}
-    </p>
+	<h1 class="h2 fw-medium mb-3">
+		{{ 'authoriseDecrypt.title' | translate }}
+	</h1>
+	<p class="mb-4">
+		{{ 'authoriseDecrypt.instruction' | translate }}
+	</p>
 
-    <div [ngClass]="areAllPasswordsSet ? 'page-actions-complete' : 'page-actions-ready'" class="page-actions">
-        <p [ngSwitch]="areAllPasswordsSet" class="page-actions-message">
-            <ng-container *ngSwitchCase="false">
-                <i aria-hidden="true" class="bi bi-pen"></i>
-                {{ 'authoriseDecrypt.pageActions.setAllPasswords' | translate }}
-            </ng-container>
-            <ng-container *ngSwitchCase="true">
-                <i aria-hidden="true" class="bi bi-check-circle"></i>
-                {{ 'authoriseDecrypt.pageActions.allPasswordsSet' | translate }}
-            </ng-container>
-        </p>
+	<sdm-page-actions>
+		<i *ngIf="!areAllPasswordsSet" aria-hidden="true" class="bi bi-pen" onReady></i>
+		<p *ngIf="!areAllPasswordsSet" onReady>
+			{{ 'authoriseDecrypt.pageActions.setAllPasswords' | translate }}
+		</p>
 
-        <button
-            (click)="decrypt()"
-            [disabled]="!areAllPasswordsSet"
-            [sdmRouterLinkTo]="WorkflowStep.Decrypt"
-            class="btn btn-primary"
-            type="button"
-        >
-            <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-            {{ 'common.next' | translate }}
-        </button>
-    </div>
+		<i *ngIf="areAllPasswordsSet" aria-hidden="true" class="bi bi-check-circle" onReady></i>
+		<p *ngIf="areAllPasswordsSet" onReady>
+			{{ 'authoriseDecrypt.pageActions.allPasswordsSet' | translate }}
+		</p>
+		<button
+				(click)="decrypt()"
+				[disabled]="!areAllPasswordsSet"
+				[sdmRouterLinkTo]="WorkflowStep.Decrypt"
+				class="btn btn-primary"
+				type="button"
+				onReady
+		>
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			{{ 'common.next' | translate }}
+		</button>
+	</sdm-page-actions>
 
-    <sdm-password-validation
-        (allPasswordsSet)="areAllPasswordsSet = true"
-        (passwordSet)="validatePassword($event)"
-        [boardMembers]="boardMembers"
-        [isPasswordValid]="isPasswordValid"
-    ></sdm-password-validation>
+	<sdm-password-validation
+			(allPasswordsSet)="areAllPasswordsSet = true"
+			(passwordSet)="validatePassword($event)"
+			[boardMembers]="boardMembers"
+			[isPasswordValid]="isPasswordValid"
+	></sdm-password-validation>
 </ng-container>

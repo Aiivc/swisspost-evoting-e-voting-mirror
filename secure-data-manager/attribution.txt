@@ -1,1 +1,7 @@
 The Original Developers are Scytl Secure Electronic Voting S.A (succeeded by Scytl Election Technologies S.L.U)
+
+This favicon was generated using the following font:
+- Font Title: Akshar
+- Font Author: Copyright 2020 The Akshar Type Project Authors (https://github.com/tallchai/akshar-type)
+- Font Source: https://fonts.gstatic.com/s/akshar/v9/Yq6I-LyHWTfz9rGoqDaUbHvhkAUsSXYFy9CY94XsnPc.ttf
+- Font License: SIL Open Font License, 1.1 (http://scripts.sil.org/OFL))

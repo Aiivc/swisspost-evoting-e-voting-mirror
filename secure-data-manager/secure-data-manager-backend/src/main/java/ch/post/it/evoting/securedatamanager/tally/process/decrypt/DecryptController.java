@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -18,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @RestController
@@ -27,6 +25,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 public class DecryptController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DecryptController.class);
+
 	private final DecryptService decryptService;
 	private final ElectionEventService electionEventService;
 
@@ -37,24 +36,20 @@ public class DecryptController {
 		this.electionEventService = electionEventService;
 	}
 
-	@PostMapping()
+	@PostMapping
 	public void decrypt(
 			@RequestBody
-			final DecryptInput decryptInput
-	) {
+			final DecryptInput decryptInput) {
+
+		checkNotNull(decryptInput);
+
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		LOGGER.debug("Received request to decrypt ballot boxes. [electionEventId: {}]", electionEventId);
 
-		checkNotNull(decryptInput.ballotBoxIds());
-		decryptInput.ballotBoxIds().forEach(Validations::validateUUID);
-
-		checkNotNull(decryptInput.electoralBoardPasswords());
-		checkArgument(decryptInput.electoralBoardPasswords().size() >= 2);
-
 		decryptService.decrypt(electionEventId, decryptInput.ballotBoxIds(), decryptInput.electoralBoardPasswords());
 
-		LOGGER.info("Ballot boxes have been decrypted. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Decryption process has been started. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

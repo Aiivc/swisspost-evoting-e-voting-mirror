@@ -3,43 +3,52 @@
   -->
 
 <h1 class="h2 fw-medium mb-3">
-    {{ 'download.title' | translate }}
+	{{ 'download.title' | translate }}
 </h1>
 <p class="mb-4">
-    {{ 'download.instruction' | translate }}
+	{{ 'download.instruction' | translate }}
 </p>
 
-<sdm-page-actions>
-    <i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
-    <p onReady>
-        {{ 'download.pageActions.instruction' | translate }}
-    </p>
-    <button
-        (click)="download()"
-        class="btn btn-primary"
-        data-test="download"
-        onReady
-        type="button"
-    >
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'download.pageActions.download' | translate }}
-    </button>
+<sdm-page-actions #pageActionsComponent>
+	<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+	<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
+		{{ 'download.pageActions.error' | translate }}
+	</p>
+	<p onError *ngIf="pageActionsComponent.hasErrorFeedback">
+		{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
+	</p>
+	<p onReady>
+		{{ 'download.pageActions.instruction' | translate }}
+	</p>
+	<ng-container onReady [ngTemplateOutlet]="downloadButton"></ng-container>
+	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="downloadButton"></ng-container>
+	<ng-template #downloadButton>
+		<button
+				(click)="download()"
+				class="btn btn-primary"
+				data-test="download"
+				type="button"
+		>
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			{{ 'download.pageActions.download' | translate }}
+		</button>
+	</ng-template>
 
-    <div class="spinner" onProgress>
-        <span aria-hidden="true" class="spinner-border"></span>
-        <span class="visually-hidden" role="status">{{
-            'common.loading' | translate
-            }}</span>
-    </div>
+	<div class="spinner" onProgress>
+		<span aria-hidden="true" class="spinner-border"></span>
+		<span class="visually-hidden" role="status">{{
+			'common.loading' | translate
+			}}</span>
+	</div>
 
-    <i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
-    <p aria-live="polite" onComplete>
-        {{ 'download.pageActions.complete' | translate }}
-    </p>
-    <button class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'common.next' | translate }}
-    </button>
+	<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+	<p aria-live="polite" onComplete>
+		{{ 'download.pageActions.complete' | translate }}
+	</p>
+	<button class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
+		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+		{{ 'common.next' | translate }}
+	</button>
 </sdm-page-actions>
 
 <sdm-progress [displayMetrics]="false"/>

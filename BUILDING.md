@@ -31,10 +31,10 @@ Run the command
 docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:<VERSION>
 ```
 
-For example, if you want to build e-voting 1.4.0.x, you need to run
+For example, if you want to build e-voting 1.4.1.x, you need to run
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.4.0
+docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.4.1
 ```
 
 Moreover, you can also build the Docker image yourself using
@@ -48,10 +48,10 @@ Run the command
 docker run -v <SHARED_VOLUME>:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:<VERSION>
 ```
 
-For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.4.0 on a Windows machine, you need to run
+For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.4.1 on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.4.0
+winpty docker run -v c:\\tmp:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:1.4.1
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -70,10 +70,10 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.4.0.1, the verifier 1.5.0.0 and the data-integration-service 2.8.0.1 you need to run:
+For example, if you want to build the e-voting system 1.4.1.0, the verifier 1.5.1.0 and the data-integration-service 2.8.1.0 you need to run:
 
 ```sh
-./build.sh -ev 1.4.0.1 -vv 1.5.0.0 -dv 2.8.0.1
+./build.sh -ev 1.4.1.0 -vv 1.5.1.0 -dv 2.8.1.0
 ```
 
 The build script ensures that the correct build dependencies are provided using

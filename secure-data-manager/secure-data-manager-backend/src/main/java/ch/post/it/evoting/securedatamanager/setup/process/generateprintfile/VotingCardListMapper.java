@@ -56,7 +56,7 @@ public class VotingCardListMapper {
 	}
 
 	/**
-	 * Returns the voting card list to be outputed in evoting-print.
+	 * Returns the voting card list to be output in evoting-print.
 	 *
 	 * @param configuration               the configuration of the event.
 	 * @param voterInitialCodesPayloadMap the map of voter identification and voter initial codes payload.

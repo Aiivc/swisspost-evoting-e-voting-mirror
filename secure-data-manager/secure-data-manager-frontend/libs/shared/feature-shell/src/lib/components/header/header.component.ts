@@ -9,6 +9,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { environment } from '@sdm/shared-ui-config';
 import { APP_NAME, Locale, VotingServerHealth } from '@sdm/shared-util-types';
 import { VotingServerHealthService } from '@sdm/shared-ui-services';
+import packageInfo from 'package.json';
 
 const LOCALE_ID = 'sdm.language';
 
@@ -21,6 +22,8 @@ const LOCALE_ID = 'sdm.language';
 export class HeaderComponent implements OnInit {
   readonly appLocales = environment.locales;
   readonly remoteServerAvailable = environment.remoteServerAvailable;
+  readonly description = packageInfo.description;
+  readonly version = packageInfo.version;
   currentLocale!: Locale;
   votingServerConnected: boolean | undefined = undefined;
   votingServerName: string = '';

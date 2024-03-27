@@ -7,9 +7,6 @@
 			"alias": "TEST EE 10",
 			"dateFrom": "2015-01-01T01:01:00Z",
 			"dateTo": "2015-02-01T01:01:00Z",
-			"administrationBoard": {
-				"id": "60f3672954f74ac689a333ccd5bb6704"
-			},
 			"settings": {
 				"electionEvent": {
 					"id": "bc80c09dc13642a294754387f601a325"

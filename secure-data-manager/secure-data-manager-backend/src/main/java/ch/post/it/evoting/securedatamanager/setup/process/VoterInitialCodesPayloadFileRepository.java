@@ -58,14 +58,7 @@ public class VoterInitialCodesPayloadFileRepository {
 
 		final String electionEventId = voterInitialCodesPayload.electionEventId();
 
-		final Path votingCardSetIdPath = pathResolver.resolvePrintingPath(electionEventId).resolve(votingCardSetId);
-		try {
-			Files.createDirectory(votingCardSetIdPath);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to create voting card set id directory in printing. [path: %s]", votingCardSetIdPath),
-					e);
-		}
+		final Path votingCardSetIdPath = pathResolver.resolveVotingCardSetPath(electionEventId, votingCardSetId);
 		final Path payloadPath = votingCardSetIdPath.resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD);
 		try {
 			final byte[] payloadBytes = objectMapper.writeValueAsBytes(voterInitialCodesPayload);
@@ -119,7 +112,7 @@ public class VoterInitialCodesPayloadFileRepository {
 		validateUUID(electionEventId);
 
 		final List<Path> votingCarSetIdPaths;
-		final Path printingPath = pathResolver.resolvePrintingPath(electionEventId);
+		final Path printingPath = pathResolver.resolveVotingCardSetsPath(electionEventId);
 		try (final Stream<Path> paths = Files.walk(printingPath, 1)) {
 			votingCarSetIdPaths = paths
 					.filter(path -> !printingPath.equals(path))
@@ -147,8 +140,7 @@ public class VoterInitialCodesPayloadFileRepository {
 	}
 
 	private Path getPayloadPath(final String electionEventId, final String votingCardSetId) {
-		final Path printingPath = pathResolver.resolvePrintingPath(electionEventId);
-		return printingPath.resolve(votingCardSetId).resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD);
+		return pathResolver.resolveVotingCardSetPath(electionEventId, votingCardSetId).resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD);
 	}
 
 }

@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
@@ -10,7 +10,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   PageActionsComponent,
   PolicyComponent,
@@ -31,6 +31,7 @@ import { SeedValidator } from './seed.validator';
 import { ProgressComponent } from '@sdm/shared-feature-progress';
 import { SummaryService, WorkflowStateService } from '@sdm/shared-ui-services';
 import { filter, mergeMap, take } from 'rxjs';
+import { MarkdownPipe } from 'ngx-markdown';
 
 @Component({
   selector: 'sdm-preconfigure',
@@ -45,27 +46,29 @@ import { filter, mergeMap, take } from 'rxjs';
     RouterLinkNextDirective,
     ProgressComponent,
     FormsModule,
+    MarkdownPipe,
   ],
   templateUrl: './pre-configure.component.html',
 })
 export class PreConfigureComponent {
-  @ViewChild('encryptionSeedInput')
-  encryptionSeedInput?: ElementRef<HTMLInputElement>;
-
   contestSummary: ContestSummary | null = null;
+  elections: ElectionSummary[] = [];
+  ballots: BallotSummary[] = [];
+  authorizations: AuthorizationSummary[] = [];
+  authorizationsByElectionId = new Map<string, AuthorizationSummary[]>();
+  authorizationsByBallotId = new Map<string, AuthorizationSummary[]>();
   isLoadingConfiguration: boolean = false;
+  isUploadError: boolean = false;
 
   encryptionSeed: string | null = null;
   encryptionSeedControl: FormControl<string>;
   encryptionSeedPolicies = ['prefix', 'date', 'suffix', 'delimiter'];
-  wasEncryptionSeedSubmitted = false;
 
   isSummaryValid = false;
-  wasSummaryConfirmed = false;
-
   wasPreConfigurationStarted = false;
 
   constructor(
+    private readonly translate: TranslateService,
     private readonly preConfigureService: PreConfigureService,
     private readonly summaryService: SummaryService,
     private readonly fb: FormBuilder,
@@ -86,7 +89,7 @@ export class PreConfigureComponent {
         mergeMap(() => this.summaryService.getSummary()),
       )
       .subscribe((contestSummary) => {
-        this.contestSummary = contestSummary;
+        this.setContestSummary(contestSummary);
       });
 
     // mark the pre-configuration as started as soon as a status in progress or complete is received
@@ -101,35 +104,34 @@ export class PreConfigureComponent {
       });
   }
 
+  get eventName() {
+    if (!this.contestSummary) return '';
+    return (
+      this.contestSummary.contestDescription[this.translate.currentLang] ||
+      this.contestSummary.contestDescription[this.translate.defaultLang]
+    );
+  }
+
   uploadPreConfigurationFile(e: Event) {
+    this.isUploadError = false;
     const { files } = e.target as HTMLInputElement;
     if (!files?.length) return;
 
     this.isLoadingConfiguration = true;
-    this.preConfigureService.upload(files[0]).subscribe((contestSummary) => {
-      this.contestSummary = contestSummary;
+    this.preConfigureService.upload(files[0]).subscribe((isUploadValid) => {
       this.isLoadingConfiguration = false;
-
-      setTimeout(() => {
-        this.encryptionSeedInput?.nativeElement.focus();
-      });
+      if (isUploadValid) {
+        this.getContestSummary();
+      } else {
+        this.isUploadError = !isUploadValid;
+      }
     });
   }
 
-  get electoralBoardMembers(): string[] {
-    return this.contestSummary?.electoralBoard.members ?? [];
-  }
-
-  get elections(): ElectionSummary[] {
-    return (
-      this.contestSummary?.electionGroups?.flatMap(
-        (electionGroup) => electionGroup.elections,
-      ) ?? []
-    );
-  }
-
-  get ballots(): BallotSummary[] {
-    return this.contestSummary?.votes?.flatMap((vote) => vote.ballots) ?? [];
+  getContestSummary(): void {
+    this.preConfigureService
+      .getContestSummary()
+      .subscribe((contestSummary) => this.setContestSummary(contestSummary));
   }
 
   authorizationType(authorization: AuthorizationSummary): string {
@@ -138,34 +140,7 @@ export class PreConfigureComponent {
       : BallotBoxCategory.Regular;
   }
 
-  get authorizations(): AuthorizationSummary[] {
-    return this.contestSummary?.authorizations ?? [];
-  }
-
-  countingCircles(summary: ElectionSummary | BallotSummary): string[] {
-    if ('electionId' in summary) {
-      const electionGroup = this.contestSummary?.electionGroups?.find(
-        (electionGroup) =>
-          electionGroup.elections.find(
-            (election) => election.electionId === summary.electionId,
-          ),
-      );
-      if (!electionGroup) return [];
-
-      return electionGroup.countingCircles;
-    } else {
-      const electionGroup = this.contestSummary?.votes?.find((vote) =>
-        vote.ballots.find((ballot) => ballot.ballotId === summary.ballotId),
-      );
-      if (!electionGroup) return [];
-
-      return electionGroup.countingCircles;
-    }
-  }
-
   confirmEncryptionSeed() {
-    this.wasEncryptionSeedSubmitted = true;
-
     if (this.encryptionSeedControl.invalid) return;
     this.encryptionSeed = this.encryptionSeedControl.value;
   }
@@ -186,20 +161,67 @@ export class PreConfigureComponent {
   };
 
   cancelPreConfiguration() {
-    this.contestSummary = null;
+    this.clearContestSummary();
 
     this.encryptionSeedControl.reset();
-    this.wasEncryptionSeedSubmitted = false;
     this.encryptionSeed = null;
 
     this.isSummaryValid = false;
-    this.wasSummaryConfirmed = false;
   }
 
   preConfigure() {
-    this.wasSummaryConfirmed = true;
     if (!this.encryptionSeed || !this.isSummaryValid) return;
 
     this.preConfigureService.preConfigureElectionEvent(this.encryptionSeed);
+  }
+
+  private sortByName(a: AuthorizationSummary, b: AuthorizationSummary): number {
+    return a.authorizationName.localeCompare(b.authorizationName);
+  }
+
+  private clearContestSummary() {
+    this.contestSummary = null;
+    this.elections = [];
+    this.ballots = [];
+    this.authorizations = [];
+    this.authorizationsByElectionId.clear();
+    this.authorizationsByBallotId.clear();
+  }
+
+  private setContestSummary(contestSummary: ContestSummary) {
+    this.contestSummary = contestSummary;
+
+    this.elections = this.contestSummary.electionGroups.flatMap(
+      (electionGroup) => electionGroup.elections,
+    );
+
+    this.ballots = this.contestSummary.votes.flatMap((vote) => vote.ballots);
+
+    this.authorizations = this.contestSummary.authorizations.sort((a, b) =>
+      this.sortByName(a, b),
+    );
+
+    this.contestSummary.electionGroups.forEach((electionGroup) => {
+      const electionGroupAuthorizations = electionGroup.authorizations.sort(
+        (a, b) => this.sortByName(a, b),
+      );
+
+      electionGroup.elections.forEach((election) => {
+        this.authorizationsByElectionId.set(
+          election.electionId,
+          electionGroupAuthorizations,
+        );
+      });
+    });
+
+    this.contestSummary.votes.forEach((vote) => {
+      const voteAuthorizations = vote.authorizations.sort((a, b) =>
+        this.sortByName(a, b),
+      );
+
+      vote.ballots.forEach((ballot) => {
+        this.authorizationsByBallotId.set(ballot.ballotId, voteAuthorizations);
+      });
+    });
   }
 }

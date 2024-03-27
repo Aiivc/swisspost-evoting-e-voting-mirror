@@ -65,8 +65,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 			final Path tempDir) throws URISyntaxException, IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID));
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -128,9 +127,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID));
-
-			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			final SetupComponentPublicKeysPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new SetupComponentPublicKeysPayloadFileRepository(
 					objectMapper, pathResolver);
 

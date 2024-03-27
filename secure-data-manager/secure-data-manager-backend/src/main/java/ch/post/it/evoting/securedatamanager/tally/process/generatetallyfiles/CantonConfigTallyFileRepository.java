@@ -40,7 +40,8 @@ public class CantonConfigTallyFileRepository extends XmlFileRepository<Configura
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
-	public CantonConfigTallyFileRepository(final PathResolver pathResolver,
+	public CantonConfigTallyFileRepository(
+			final PathResolver pathResolver,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
 		this.pathResolver = pathResolver;
@@ -67,7 +68,7 @@ public class CantonConfigTallyFileRepository extends XmlFileRepository<Configura
 
 		LOGGER.debug("Loading canton config file. [electionEventId: {}]", electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(CANTON_CONFIG_XML);
+		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(CANTON_CONFIG_XML);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [electionEventId: {}, xmlFilePath: {}]", electionEventId, xmlFilePath);

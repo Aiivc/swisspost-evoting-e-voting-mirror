@@ -45,6 +45,7 @@
 			*ngFor="let ballotBox of ballotBoxes"
 			[ballotBox]="ballotBox"
 			[isSelected]="selectedBallotBoxes.has(ballotBox)"
+			[isShownWhenIdle]="showIdle"
 			sdm-ballot-box-list-item
 	></tr>
 	</tbody>

@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -79,7 +80,7 @@ public class BallotBoxService {
 
 	public void updateStatuses(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final JsonArray ballotBoxes = getBallotBoxesReadyToSynchronize(electionEventId);
 

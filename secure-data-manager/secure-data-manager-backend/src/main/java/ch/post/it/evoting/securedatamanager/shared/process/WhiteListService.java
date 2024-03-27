@@ -4,6 +4,9 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOTS;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -64,64 +67,53 @@ public class WhiteListService {
 	}
 
 	private List<Entry> getList(final String electionEventId) {
-
-		final String config = "config/";
-		final String adminBoardsDirectory = config + "admin-boards/";
-		final String electionEventDirectory = String.format("%s%s/", config, electionEventId);
-		final String customer = electionEventDirectory + "CUSTOMER/";
-		final String online = electionEventDirectory + "ONLINE/";
-		final String offline = electionEventDirectory + "OFFLINE/";
+		final String configurationDirectory = CONFIGURATION + "/";
+		final String electionEventDirectory = String.format("%s/", electionEventId);
+		final String ballotsDirectory = electionEventDirectory + BALLOTS + "/";
+		final String verificationCardSetsDirectory = electionEventDirectory + VERIFICATION_CARD_SETS + "/";
 
 		return List.of(
-				/*sdmConfig root*/
-				createEntry("sdmConfig/elections_config\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
+				// configuration root
+				createEntry(configurationDirectory + "elections_config\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
+						SyncExportPhase.AFTER_MIX_DOWNLOAD),
+				createEntry(configurationDirectory + "configuration-anonymized\\.xml", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
-				/* admin-boards directory*/
-				createEntry(adminBoardsDirectory + "[a-zA-Z0-9]{32}/setupComponentAdminBoardHashesPayload\\.json",
-						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
-
-				/*election root*/
+				// election root
 				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json",
 						SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 				createEntry(electionEventDirectory + "electionEventContextPayload\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(electionEventDirectory + "setupComponentPublicKeysPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-
-				/*customer directory*/
-				createEntry(customer + "input/configuration-anonymized\\.xml", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
+				createEntry(electionEventDirectory + "setupComponentElectoralBoardHashesPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
-				/*offline directory*/
-				createEntry(offline + "setupComponentElectoralBoardHashesPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
+				// election information directory
+				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballot\\.json", SyncExportPhase.AFTER_GENERATE_SIGN,
+						SyncExportPhase.AFTER_MIX_DOWNLOAD),
+				createEntry(ballotsDirectory
+								+ "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json",
+						SyncExportPhase.AFTER_MIX_DOWNLOAD),
+				createEntry(ballotsDirectory
+								+ "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
-				/*online directory*/
-				createEntry(online + "electionInformation/ballots/[a-zA-Z0-9]{32}/ballot\\.json", SyncExportPhase.AFTER_GENERATE_SIGN,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(
-						online
-								+ "electionInformation/ballots/[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json",
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(
-						online
-								+ "electionInformation/ballots/[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json",
+				// vote verification directory
+				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json",
 						SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentCMTablePayload\\.[0-9]+\\.json",
+				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentCMTablePayload\\.[0-9]+\\.json",
 						SyncExportPhase.AFTER_GENERATE_SIGN),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentLVCCAllowListPayload\\.json",
+				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentLVCCAllowListPayload\\.json",
 						SyncExportPhase.AFTER_GENERATE_SIGN),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json",
+				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json",
 						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json",
+				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json",
 						SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json",
+				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json",
 						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVoterAuthenticationDataPayload.json",
+				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentVoterAuthenticationDataPayload.json",
 						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE)
 		);
 	}

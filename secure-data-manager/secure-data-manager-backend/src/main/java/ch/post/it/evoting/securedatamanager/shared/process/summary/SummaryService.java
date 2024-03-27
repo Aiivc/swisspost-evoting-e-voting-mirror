@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AdminBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -96,15 +95,6 @@ public class SummaryService {
 		final int voterTotal = configuration.getHeader().getVoterTotal();
 		final List<String> extendedAuthenticationType = contest.getExtendedAuthenticationKeys().getKeyName();
 
-		final AdminBoardType adminBoard = contest.getAdminBoard();
-		final AdminBoardSummary adminBoardSummary = new AdminBoardSummary.Builder()
-				.adminBoardId(adminBoard.getAdminBoardIdentification())
-				.adminBoardName(adminBoard.getAdminBoardName())
-				.adminBoardDescription(adminBoard.getAdminBoardDescription())
-				.threshold(adminBoard.getAdminBoardThresholdValue())
-				.members(adminBoard.getAdminBoardMembers().getAdminBoardMemberName())
-				.build();
-
 		final ElectoralBoardType electoralBoard = contest.getElectoralBoard();
 		final ElectoralBoardSummary electoralBoardSummary = new ElectoralBoardSummary.Builder()
 				.electoralBoardId(electoralBoard.getElectoralBoardIdentification())
@@ -113,16 +103,16 @@ public class SummaryService {
 				.members(electoralBoard.getElectoralBoardMembers().getElectoralBoardMemberName())
 				.build();
 
-		final AuthorizationsType authorizations = configuration.getAuthorizations();
+		final AuthorizationsType authorizationsType = configuration.getAuthorizations();
+		final List<AuthorizationType> authorizations = authorizationsType.getAuthorization();
+		final List<AuthorizationSummary> authorizationsList = authorizations.stream()
+				.map(authorizationType -> getAuthorizationSummary(authorizationType, configuration.getRegister()))
+				.toList();
 		final List<ElectionGroupSummary> electionGroupList = contest.getElectionGroupBallot().stream()
-				.map(electionGroupBallotType -> getElectionGroupSummary(electionGroupBallotType, authorizations.getAuthorization())).toList();
+				.map(electionGroupBallotType -> getElectionGroupSummary(electionGroupBallotType, authorizationsList)).toList();
 
 		final List<VoteSummary> voteList = contest.getVoteInformation().stream()
-				.map(voteInformationType -> getVoteSummary(voteInformationType, authorizations.getAuthorization()))
-				.toList();
-
-		final List<AuthorizationSummary> authorizationsList = authorizations.getAuthorization().stream()
-				.map(authorizationType -> getAuthorizationSummary(authorizationType, configuration.getRegister()))
+				.map(voteInformationType -> getVoteSummary(voteInformationType, authorizationsList))
 				.toList();
 
 		ContestSummary.Builder contestSummaryBuilder = new ContestSummary.Builder()
@@ -131,9 +121,9 @@ public class SummaryService {
 				.withContestDate(contestDate.toGregorianCalendar().getTime())
 				.withEvotingFromDate(evotingFromDate.toGregorianCalendar().getTime())
 				.withEvotingToDate(evotingToDate.toGregorianCalendar().getTime())
+				.withGracePeriod(authorizations.getFirst().getAuthorizationGracePeriod())
 				.withVoterTotal(voterTotal)
 				.withExtendedAuthenticationType(extendedAuthenticationType)
-				.withAdminBoard(adminBoardSummary)
 				.withElectoralBoard(electoralBoardSummary)
 				.withElectionGroups(electionGroupList)
 				.withVotes(voteList)
@@ -143,7 +133,8 @@ public class SummaryService {
 			final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(
 					electionEventService.findElectionEventId());
 			final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-			final List<VerificationCardSetSummary> verificationCardSetSummaryList = electionEventContext.verificationCardSetContexts().stream().map(this::getVerificationCardSetSummary)
+			final List<VerificationCardSetSummary> verificationCardSetSummaryList = electionEventContext.verificationCardSetContexts().stream()
+					.map(this::getVerificationCardSetSummary)
 					.toList();
 
 			final PreconfigureSummary preconfigureSummary = new PreconfigureSummary.Builder()
@@ -179,31 +170,30 @@ public class SummaryService {
 
 		return new AuthorizationSummary.Builder()
 				.authorizationId(authorizationType.getAuthorizationIdentification())
-				.authorization(authorizationType.getAuthorizationName())
+				.authorizationName(authorizationType.getAuthorizationName())
 				.authorizationAlias(authorizationType.getAuthorizationAlias())
 				.isTest(authorizationType.isAuthorizationTest())
 				.fromDate(authorizationType.getAuthorizationFromDate().toGregorianCalendar().getTime())
 				.toDate(authorizationType.getAuthorizationToDate().toGregorianCalendar().getTime())
-				.gracePeriod(authorizationType.getAuthorizationGracePeriod())
 				.numberOfVoters(voterCount)
 				.authorizationObjects(authorizationObjectList)
 				.build();
 	}
 
 	private ElectionGroupSummary getElectionGroupSummary(final ElectionGroupBallotType electionGroupBallotType,
-			final List<AuthorizationType> authorizations) {
+			final List<AuthorizationSummary> authorizations) {
 		final String domainOfInfluence = electionGroupBallotType.getDomainOfInfluence();
-		final List<String> countingCircles = authorizations.stream().flatMap(authorizationType -> authorizationType.getAuthorizationObject().stream())
-				.filter(authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification()
-						.equals(domainOfInfluence))
-				.map(authorizationObjectType -> authorizationObjectType.getCountingCircle().getCountingCircleName()).toList();
+		final List<AuthorizationSummary> electionGroupAuthorizations = authorizations.stream()
+				.filter(authorizationSummary -> authorizationSummary.getAuthorizationObjects().stream()
+						.anyMatch(authorizationObjectSummary -> authorizationObjectSummary.getDomainOfInfluenceId().equals(domainOfInfluence)))
+				.toList();
 		final List<Description> descriptionList = electionGroupBallotType.getElectionGroupDescription().getElectionGroupDescriptionInfo().stream()
 				.map(electionGroupDescriptionInfo -> new Description(electionGroupDescriptionInfo.getLanguage().value(),
 						electionGroupDescriptionInfo.getElectionGroupDescriptionShort(),
 						electionGroupDescriptionInfo.getElectionGroupDescription()))
 				.toList();
 		return new ElectionGroupSummary(electionGroupBallotType.getElectionGroupIdentification(), descriptionList,
-				electionGroupBallotType.getElectionGroupPosition(), electionGroupBallotType.getDomainOfInfluence(), countingCircles,
+				electionGroupBallotType.getElectionGroupPosition(), electionGroupAuthorizations,
 				electionGroupBallotType.getElectionInformation().stream().map(this::getElectionSummary).toList());
 	}
 
@@ -257,21 +247,21 @@ public class SummaryService {
 
 	}
 
-	private VoteSummary getVoteSummary(final VoteInformationType voteInformationType, final List<AuthorizationType> authorizations) {
+	private VoteSummary getVoteSummary(final VoteInformationType voteInformationType, final List<AuthorizationSummary> authorizations) {
 		final VoteType vote = voteInformationType.getVote();
 		final Map<String, String> voteDescription = vote.getVoteDescription().getVoteDescriptionInfo().stream()
 				.collect(Collectors.toMap(descriptionInfo -> descriptionInfo.getLanguage().value(),
 						VoteDescriptionInformationType.VoteDescriptionInfo::getVoteDescription));
 
 		final String domainOfInfluence = vote.getDomainOfInfluence();
-		final List<String> countingCircles = authorizations.stream().flatMap(authorizationType -> authorizationType.getAuthorizationObject().stream())
-				.filter(authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification()
-						.equals(domainOfInfluence))
-				.map(authorizationObjectType -> authorizationObjectType.getCountingCircle().getCountingCircleName()).toList();
+		final List<AuthorizationSummary> voteAuthorizations = authorizations.stream()
+				.filter(authorizationSummary -> authorizationSummary.getAuthorizationObjects().stream()
+						.anyMatch(authorizationObjectSummary -> authorizationObjectSummary.getDomainOfInfluenceId().equals(domainOfInfluence)))
+				.toList();
 
 		final List<BallotSummary> ballots = vote.getBallot().stream().map(this::getBallotSummary).toList();
 
-		return new VoteSummary(vote.getVoteIdentification(), voteDescription, domainOfInfluence, countingCircles, ballots);
+		return new VoteSummary(vote.getVoteIdentification(), voteDescription, domainOfInfluence, voteAuthorizations, ballots);
 	}
 
 	private BallotSummary getBallotSummary(final BallotType ballotType) {

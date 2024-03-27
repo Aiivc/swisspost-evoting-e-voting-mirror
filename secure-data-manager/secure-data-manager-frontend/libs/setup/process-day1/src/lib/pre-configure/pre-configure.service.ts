@@ -4,7 +4,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ContestSummary } from '@sdm/shared-util-types';
-import { mergeMap, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '@sdm/shared-ui-config';
 
 @Injectable({
@@ -15,13 +15,11 @@ export class PreConfigureService {
 
   constructor(private httpClient: HttpClient) {}
 
-  upload(configurationFile: File): Observable<ContestSummary> {
+  upload(configurationFile: File): Observable<boolean> {
     const formData = new FormData();
     formData.append('file', configurationFile);
 
-    return this.httpClient
-      .post(`${this.url}/upload`, formData)
-      .pipe(mergeMap(() => this.getContestSummary()));
+    return this.httpClient.post<boolean>(`${this.url}/upload`, formData);
   }
 
   getContestSummary(): Observable<ContestSummary> {

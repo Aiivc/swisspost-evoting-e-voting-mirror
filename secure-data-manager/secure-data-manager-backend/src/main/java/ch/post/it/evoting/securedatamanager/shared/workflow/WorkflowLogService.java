@@ -38,9 +38,10 @@ public class WorkflowLogService {
 		this.workflowLogRepository = workflowLogRepository;
 	}
 
-	public synchronized void saveLog(final WorkflowStep workflowStep, final WorkflowStatus workflowStatus, final String contextId) {
+	public synchronized void saveLog(final WorkflowStep workflowStep, final WorkflowStatus workflowStatus, final String contextId,
+			final WorkflowExceptionCode exceptionCode) {
 		final WorkflowLog log = new WorkflowLog(random.genRandomString(ID_LENGTH, base16Alphabet), workflowStep.name(), workflowStatus.name(),
-				contextId, LocalDateTime.now());
+				contextId, exceptionCode.name(), LocalDateTime.now());
 		final String logJson;
 		try {
 			logJson = objectMapper.writeValueAsString(log);

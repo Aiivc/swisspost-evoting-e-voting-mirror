@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.securedatamanager.shared.Constants.TOO_SMALL_CHUNK_SIZE_MESSAGE;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -66,7 +67,7 @@ public class GenVerDatService {
 	public List<GenVerDatOutput> genVerDat(final VerificationCardSet precomputeContext, final int numberOfVotingCardsToGenerate) {
 		checkNotNull(precomputeContext);
 		checkArgument(numberOfVotingCardsToGenerate >= 0, "The number of voting cards to generate must be positive.");
-		checkArgument(chunkSize >= 0, "The chunk size must be positive.");
+		checkArgument(chunkSize > 0, TOO_SMALL_CHUNK_SIZE_MESSAGE);
 
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();

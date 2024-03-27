@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,6 @@ public class CantonConfigService {
 
 		return cantonConfigFileRepository.load(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Could not find the requested canton config file. [electionEventId: %s]", electionEventId)));
+						String.format(CONFIG_FILE_MISSING_MESSAGE + "[electionEventId: %s]", electionEventId)));
 	}
 }

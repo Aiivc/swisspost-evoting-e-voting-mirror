@@ -5,7 +5,9 @@ package ch.post.it.evoting.securedatamanager;
 
 import static org.mockito.Mockito.mock;
 
+import java.io.IOException;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -21,12 +23,11 @@ import ch.post.it.evoting.securedatamanager.online.process.download.VotingCardSe
 import ch.post.it.evoting.securedatamanager.setup.process.generate.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.VotingCardSetGenerateBallotService;
-import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.ElectionEventDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 /**
  * MVC Configuration
@@ -46,8 +47,8 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public PathResolver pathResolver() {
-		return new PathResolver(workspace, Path.of(""));
+	public PathResolver pathResolver() throws IOException {
+		return new PathResolver(Paths.get(workspace), Path.of(""), Path.of(""), Path.of(""), true, true);
 	}
 
 	@Bean
@@ -74,11 +75,6 @@ public class SdmDatabaseConfig {
 	@Bean
 	public BallotDataGeneratorService getBallotDataGeneratorService() {
 		return mock(BallotDataGeneratorService.class);
-	}
-
-	@Bean
-	public ElectionEventDataGeneratorService getElectionEventDataGeneratorService() {
-		return mock(ElectionEventDataGeneratorService.class);
 	}
 
 	@Bean

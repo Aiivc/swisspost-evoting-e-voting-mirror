@@ -45,12 +45,12 @@ import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatService;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 
 @ExtendWith(MockitoExtension.class)
@@ -58,7 +58,6 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
 	private static final List<String> BALLOT_ALIAS_LIST = List.of("BE-CH-1|BE-MU-10001 + BE-CT-1|BE-MU-10001");
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -132,7 +131,7 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 		doNothing().when(votingCardSetPrecomputationPersistenceService).persistPreComputationPayloads(any(), any(), any(), any(), any());
 
 		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
-				VERIFICATION_CARD_SET_ID, ADMIN_BOARD_ID);
+				VERIFICATION_CARD_SET_ID);
 		assertDoesNotThrow(
 				() -> verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext));
 	}

@@ -3,43 +3,52 @@
   -->
 
 <h1 class="h2 fw-medium mb-3">
-    {{ 'upload.title.' + day | translate }}
+	{{ 'upload.title.' + day | translate }}
 </h1>
 <p class="mb-4">
-    {{ 'upload.instruction' | translate }}
+	{{ 'upload.instruction' | translate }}
 </p>
 
-<sdm-page-actions>
-    <i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
-    <p onReady>
-        {{ 'upload.pageActions.instruction' | translate }}
-    </p>
-    <button
-        (click)="upload()"
-        class="btn btn-primary"
-        data-test="upload"
-        onReady
-        type="button"
-    >
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'upload.pageActions.upload' | translate }}
-    </button>
+<sdm-page-actions #pageActionsComponent>
+	<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+	<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
+		{{ 'upload.pageActions.error' | translate }}
+	</p>
+	<p onError *ngIf="pageActionsComponent.hasErrorFeedback">
+		{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
+	</p>
+	<p onReady>
+		{{ 'upload.pageActions.instruction' | translate }}
+	</p>
+	<ng-container onReady [ngTemplateOutlet]="uploadButton"></ng-container>
+	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="uploadButton"></ng-container>
+	<ng-template #uploadButton>
+		<button
+				(click)="upload()"
+				class="btn btn-primary"
+				data-test="upload"
+				type="button"
+		>
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			{{ 'upload.pageActions.upload' | translate }}
+		</button>
+	</ng-template>
 
-    <div class="spinner" onProgress>
-        <span aria-hidden="true" class="spinner-border"></span>
-        <span class="visually-hidden" role="status">{{
-            'common.loading' | translate
-            }}</span>
-    </div>
+	<div class="spinner" onProgress>
+		<span aria-hidden="true" class="spinner-border"></span>
+		<span class="visually-hidden" role="status">{{
+			'common.loading' | translate
+			}}</span>
+	</div>
 
-    <i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
-    <p aria-live="polite" onComplete>
-        {{ 'upload.pageActions.processCompleted' | translate }}
-    </p>
-    <button class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'common.next' | translate }}
-    </button>
+	<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+	<p aria-live="polite" onComplete>
+		{{ 'upload.pageActions.processCompleted' | translate }}
+	</p>
+	<button class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
+		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+		{{ 'common.next' | translate }}
+	</button>
 </sdm-page-actions>
 
 <sdm-progress [displayMetrics]="false"/>

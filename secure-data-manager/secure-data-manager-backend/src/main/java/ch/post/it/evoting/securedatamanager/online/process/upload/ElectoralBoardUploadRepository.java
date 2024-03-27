@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -21,8 +22,6 @@ import reactor.core.publisher.Mono;
  */
 @Repository
 public class ElectoralBoardUploadRepository {
-
-	private static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 
 	private final boolean isVoterPortalEnabled;
 	private final WebClientFactory webClientFactory;

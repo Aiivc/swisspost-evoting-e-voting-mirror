@@ -68,8 +68,7 @@ class ElectionEventContextPayloadServiceTest {
 		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(electionEventContextPayload)));
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -101,9 +100,7 @@ class ElectionEventContextPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
-
-			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
 					objectMapper, pathResolver);
 

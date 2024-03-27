@@ -6,28 +6,28 @@ package ch.post.it.evoting.securedatamanager.shared.process.summary;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class AuthorizationSummary {
 
 	private final String authorizationId;
-	private final String authorization;
+	private final String authorizationName;
 	private final String authorizationAlias;
 	private final boolean isTest;
 	private final Date fromDate;
 	private final java.util.Date toDate;
-	private final int gracePeriod;
 	private final long numberOfVoters;
 	private final List<AuthorizationObjectSummary> authorizationObjects;
 
-	private AuthorizationSummary(final String authorizationId, final String authorization, final String authorizationAlias, final boolean isTest,
-			final Date fromDate, final Date toDate, final int gracePeriod, final long numberOfVoters,
+	private AuthorizationSummary(final String authorizationId, final String authorizationName, final String authorizationAlias, final boolean isTest,
+			final Date fromDate, final Date toDate, final long numberOfVoters,
 			final List<AuthorizationObjectSummary> authorizationObjects) {
 		this.authorizationId = authorizationId;
-		this.authorization = authorization;
+		this.authorizationName = authorizationName;
 		this.authorizationAlias = authorizationAlias;
 		this.isTest = isTest;
 		this.fromDate = fromDate;
 		this.toDate = toDate;
-		this.gracePeriod = gracePeriod;
 		this.numberOfVoters = numberOfVoters;
 		this.authorizationObjects = authorizationObjects;
 	}
@@ -36,14 +36,15 @@ public class AuthorizationSummary {
 		return authorizationId;
 	}
 
-	public String getAuthorization() {
-		return authorization;
+	public String getAuthorizationName() {
+		return authorizationName;
 	}
 
 	public String getAuthorizationAlias() {
 		return authorizationAlias;
 	}
 
+	@JsonProperty("isTest")
 	public boolean isTest() {
 		return isTest;
 	}
@@ -54,10 +55,6 @@ public class AuthorizationSummary {
 
 	public Date getToDate() {
 		return toDate;
-	}
-
-	public int getGracePeriod() {
-		return gracePeriod;
 	}
 
 	public long getNumberOfVoters() {
@@ -71,12 +68,11 @@ public class AuthorizationSummary {
 	public static class Builder {
 
 		private String authorizationId;
-		private String authorization;
+		private String authorizationName;
 		private String authorizationAlias;
 		private boolean isTest;
 		private Date fromDate;
 		private Date toDate;
-		private int gracePeriod;
 		private long numberOfVoters;
 		private List<AuthorizationObjectSummary> authorizationObjects;
 
@@ -85,8 +81,8 @@ public class AuthorizationSummary {
 			return this;
 		}
 
-		public Builder authorization(final String authorization) {
-			this.authorization = authorization;
+		public Builder authorizationName(final String authorization) {
+			this.authorizationName = authorization;
 			return this;
 		}
 
@@ -110,11 +106,6 @@ public class AuthorizationSummary {
 			return this;
 		}
 
-		public Builder gracePeriod(final int gracePeriod) {
-			this.gracePeriod = gracePeriod;
-			return this;
-		}
-
 		public Builder numberOfVoters(final long numberOfVoters) {
 			this.numberOfVoters = numberOfVoters;
 			return this;
@@ -126,7 +117,7 @@ public class AuthorizationSummary {
 		}
 
 		public AuthorizationSummary build() {
-			return new AuthorizationSummary(authorizationId, authorization, authorizationAlias, isTest, fromDate, toDate, gracePeriod, numberOfVoters,
+			return new AuthorizationSummary(authorizationId, authorizationName, authorizationAlias, isTest, fromDate, toDate, numberOfVoters,
 					authorizationObjects);
 		}
 	}

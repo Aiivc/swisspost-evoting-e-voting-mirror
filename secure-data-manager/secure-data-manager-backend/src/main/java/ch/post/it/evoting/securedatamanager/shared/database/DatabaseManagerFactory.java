@@ -68,7 +68,7 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 	}
 
 	@VisibleForTesting
-	protected static boolean isPasswordValid(final String password) {
+	static boolean isPasswordValid(final String password) {
 		final Predicate<String> isNotNull = s -> !Objects.isNull(s);
 		final Predicate<String> isLongEnough = s -> s.length() >= MIN_PASSWORD_LENGTH;
 		final Predicate<String> containsDigit = s -> s.chars().anyMatch(Character::isDigit);

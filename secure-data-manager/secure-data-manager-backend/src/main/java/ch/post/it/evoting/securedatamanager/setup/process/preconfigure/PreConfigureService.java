@@ -4,7 +4,10 @@
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -90,9 +93,13 @@ public class PreConfigureService {
 	 * Uploads the configuration of the election event.
 	 *
 	 * @param configurationFileInputStream the configuration stream of the election event.
+	 * @param filename                     the configuration file name.
 	 */
-	public void uploadConfiguration(final InputStream configurationFileInputStream) {
+	public void uploadConfiguration(final InputStream configurationFileInputStream, final String filename) {
 		LOGGER.debug("Uploading the configuration of the election event...");
+		checkNotNull(filename);
+		checkArgument(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED.equals(filename),
+				"The wrong file has been uploaded. [expectedFile: %s, uploadedFile: %s]", CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED, filename);
 
 		cantonConfigConfigFileRepository.savePreConfiguration(configurationFileInputStream);
 

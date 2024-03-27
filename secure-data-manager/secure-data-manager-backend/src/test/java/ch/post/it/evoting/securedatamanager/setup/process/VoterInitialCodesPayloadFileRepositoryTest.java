@@ -54,9 +54,7 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		createDirectories(tempDir);
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		voterInitialCodesPayloadFileRepository = new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
 
@@ -85,14 +83,6 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 		return new VoterInitialCodesPayload(EXISTING_ELECTION_EVENT_ID, EXISTING_VOTING_CARD_SET_ID, voterInitialCodes);
 	}
 
-	private static void createDirectories(final Path tempDir) throws IOException {
-		Files.createDirectories(
-				tempDir.resolve("sdm/config")
-						.resolve(VoterInitialCodesPayloadFileRepositoryTest.EXISTING_ELECTION_EVENT_ID)
-						.resolve("ONLINE")
-						.resolve("printing"));
-	}
-
 	@Nested
 	@DisplayName("saving")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -106,9 +96,7 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			createDirectories(tempDir);
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			voterInitialCodesPayloadFileRepositoryTemp = new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
 		}
 

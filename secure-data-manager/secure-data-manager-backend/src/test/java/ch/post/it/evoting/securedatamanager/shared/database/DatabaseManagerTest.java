@@ -26,8 +26,6 @@ import com.orientechnologies.orient.core.metadata.security.OSecurity;
 import com.orientechnologies.orient.core.metadata.security.OSecurityResourceAll;
 import com.orientechnologies.orient.core.metadata.security.OUser;
 
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
-
 /**
  * Tests of {@link DatabaseManager}.
  */

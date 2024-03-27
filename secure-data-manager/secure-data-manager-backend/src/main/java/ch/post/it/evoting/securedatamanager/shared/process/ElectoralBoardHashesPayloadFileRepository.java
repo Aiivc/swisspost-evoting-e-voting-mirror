@@ -54,9 +54,7 @@ public class ElectoralBoardHashesPayloadFileRepository {
 		checkNotNull(electoralBoardHashesPayload);
 
 		final String electionEventId = electoralBoardHashesPayload.getElectionEventId();
-
-		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
-		final Path payloadPath = offlinePath.resolve(PAYLOAD_FILE_NAME);
+		final Path payloadPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(PAYLOAD_FILE_NAME);
 
 		try {
 			final byte[] payloadBytes = objectMapper.writeValueAsBytes(electoralBoardHashesPayload);
@@ -82,8 +80,7 @@ public class ElectoralBoardHashesPayloadFileRepository {
 	public boolean existsById(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
-		final Path payloadPath = offlinePath.resolve(PAYLOAD_FILE_NAME);
+		final Path payloadPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(PAYLOAD_FILE_NAME);
 		LOGGER.debug("Checking electoral board hashes payload file existence. [electionEventId: {}, path: {}]", electionEventId, payloadPath);
 
 		return Files.exists(payloadPath);
@@ -100,9 +97,7 @@ public class ElectoralBoardHashesPayloadFileRepository {
 	public Optional<ElectoralBoardHashesPayload> findById(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
-		final Path payloadPath = offlinePath.resolve(PAYLOAD_FILE_NAME);
-
+		final Path payloadPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(PAYLOAD_FILE_NAME);
 		if (!Files.exists(payloadPath)) {
 			LOGGER.debug("Requested electoral board hashes payload does not exist. [electionEventId: {}, path: {}]", electionEventId, payloadPath);
 			return Optional.empty();

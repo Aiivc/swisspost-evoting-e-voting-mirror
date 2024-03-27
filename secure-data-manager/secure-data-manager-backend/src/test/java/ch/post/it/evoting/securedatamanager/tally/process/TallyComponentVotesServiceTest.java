@@ -33,8 +33,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
-import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesFileRepository;
 
 @ExtendWith(MockitoExtension.class)
 class TallyComponentVotesServiceTest {

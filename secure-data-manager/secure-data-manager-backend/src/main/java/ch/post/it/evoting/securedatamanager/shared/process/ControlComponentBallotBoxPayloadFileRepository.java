@@ -90,7 +90,6 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 					final Path payloadPath = ballotBoxPath.resolve(FILE_PREFIX + nodeId + Constants.JSON);
 
 					try {
-						Files.createDirectories(ballotBoxPath);
 						final Path filePath = Files.createFile(payloadPath);
 						objectMapper.writeValue(filePath.toFile(), controlComponentBallotBoxPayload);
 						return filePath;

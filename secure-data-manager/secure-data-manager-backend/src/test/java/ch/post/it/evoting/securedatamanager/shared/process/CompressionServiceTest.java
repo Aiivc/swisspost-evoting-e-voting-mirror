@@ -18,8 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
-
 class CompressionServiceTest {
 
 	private CompressionService compressionService;

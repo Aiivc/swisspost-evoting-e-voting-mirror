@@ -222,6 +222,11 @@ public class SecureDataManagerConfig {
 		return Executors.newFixedThreadPool(numberOfThreads);
 	}
 
+	@Bean
+	ExecutorService singleThreadExecutorService() {
+		return Executors.newSingleThreadExecutor();
+	}
+
 	@Bean(name = "keystoreServiceSdmConfig")
 	@ConditionalOnProperty("role.isSetup")
 	SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {

@@ -25,8 +25,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 @Repository
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class CantonConfigOnlineFileRepository extends XmlFileRepository<Configuration> implements CantonConfigFileRepository {
-	private static final Logger LOGGER = LoggerFactory.getLogger(
-			ch.post.it.evoting.securedatamanager.tally.process.generatetallyfiles.CantonConfigTallyFileRepository.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(CantonConfigOnlineFileRepository.class);
 
 	private static final String CANTON_CONFIG_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 
@@ -56,7 +55,7 @@ public class CantonConfigOnlineFileRepository extends XmlFileRepository<Configur
 
 		LOGGER.debug("Loading canton config file. [electionEventId: {}]", electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(CANTON_CONFIG_XML);
+		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(CANTON_CONFIG_XML);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [electionEventId: {}, xmlFilePath: {}]", electionEventId, xmlFilePath);

@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContextWithIds;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -149,7 +150,7 @@ class MixOfflineFacadeTest {
 		void mixFacadeThrowsWhenBallotBoxIsNotDownloaded() throws SignatureException {
 			when(ballotBoxService.isDownloaded(ballotBoxId)).thenReturn(false);
 			when(signatureKeystoreSdmTallyService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-			assertThrows(CheckedIllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS));
+			assertThrows(IllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS));
 		}
 	}
 
@@ -196,7 +197,7 @@ class MixOfflineFacadeTest {
 					() -> mixFacade.validateMixIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime.plusSeconds(GRACE_PERIOD)));
 
 			final String errorMessage = String.format(
-					"The ballot box can not be mixed. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+					BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE + "[isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
 					ballotBoxService.isTestBallotBox(anyString()), electionEndTime, ANY_ID, ANY_ID);
 			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}

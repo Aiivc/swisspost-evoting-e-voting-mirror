@@ -27,7 +27,7 @@ import {
 import { combineLatest, filter, map, pipe, startWith } from 'rxjs';
 
 @Component({
-  // should be a selector for proper table displayed
+  // should be a selector for proper table display
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'tr[sdm-ballot-box-list-item]',
   standalone: true,
@@ -40,8 +40,9 @@ export class BallotBoxListItemComponent implements OnChanges {
   downloadStatus?: WorkflowStatus;
   decryptionStatus?: WorkflowStatus;
   globalStatus?: WorkflowStatus;
-  indicatorClass?: string;
+  indicatorClass = '';
   @Input({ required: true }) ballotBox!: BallotBox;
+  @Input({ required: true }) isShownWhenIdle!: boolean;
   @Input() isSelected?: boolean;
   @Output() selectedChange = new EventEmitter<boolean>();
   @Output() isSelectable = new EventEmitter<boolean>();
@@ -57,6 +58,10 @@ export class BallotBoxListItemComponent implements OnChanges {
     this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
       this.currentStep = data['workflowStep'];
     });
+  }
+
+  @HostBinding('class.d-none') get isHidden(): boolean {
+    return !this.isShownWhenIdle && this.globalStatus === WorkflowStatus.Idle;
   }
 
   private get allStatuses(): (WorkflowStatus | undefined)[] {
@@ -131,10 +136,12 @@ export class BallotBoxListItemComponent implements OnChanges {
 
   private getIndicatorClass() {
     switch (this.globalStatus) {
-      case WorkflowStatus.Idle:
-        return 'bg-danger border-danger text-white';
+      case WorkflowStatus.Ready:
+        return 'bg-info border-info';
       case WorkflowStatus.Complete:
         return 'bg-success border-success text-white';
+      case WorkflowStatus.Error:
+        return 'bg-danger border-danger text-white';
       default:
         return 'bg-dark-subtle border-dark-subtle';
     }

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.shared;
 
+import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -79,7 +81,7 @@ public class WebClientFactory {
 	}
 
 	public WebClient getWebClient() {
-		return getWebClient("Unsuccessful response");
+		return getWebClient(UNSUCCESSFUL_RESPONSE_MESSAGE);
 	}
 
 	public WebClient getWebClient(final String unsuccessfulResponseErrorMessage) {

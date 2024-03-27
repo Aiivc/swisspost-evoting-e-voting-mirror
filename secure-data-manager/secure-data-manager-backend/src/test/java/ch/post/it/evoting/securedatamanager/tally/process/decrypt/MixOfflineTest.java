@@ -186,7 +186,7 @@ class MixOfflineTest {
 
 	@Test
 	@DisplayName("happy path does not throw.")
-	void happyPathDoesNotThrow() throws CheckedIllegalStateException {
+	void happyPathDoesNotThrow() {
 		final List<char[]> passwords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevelInternal.STANDARD);

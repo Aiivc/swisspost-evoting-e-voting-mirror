@@ -2,46 +2,37 @@
   ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 <ng-container *ngIf="workflowState$ && (workflowState$ | async) as workflowState">
-	<div class="card mb-3" *ngIf="workflowState.startDate;">
-		<div class="card-header">
-			{{ 'progress.title' | translate }}
+	<div class="alert alert-light" *ngIf="workflowState.startDate;">
+		<div class="row">
+			<div class="col-3 text-nowrap">
+				<i aria-hidden="true" class="bi bi-stopwatch fs-5"></i>
+				{{ runTime | date:"H'h' mm'm' ss's'" }}
+			</div>
+			<div class="col-9">
+				<span *ngIf="workflowState.startDate;">{{ workflowState.startDate | date:'medium' }}</span>
+				<span *ngIf="workflowState.endDate;"> - {{ workflowState.endDate | date:'medium' }}</span>
+			</div>
 		</div>
-		<div class="card-body">
-			<dl class="row align-items-center">
-				<dt class="col-6">{{ 'progress.startedAt' | translate }}</dt>
-				<dd class="col-6">
-					<ng-container *ngIf="workflowState.startDate; else notStarted">
-						{{ workflowState.startDate | date:'medium' }}
-					</ng-container>
-
-					<ng-template #notStarted>
-						{{ 'progress.notStarted' | translate }}
-					</ng-template>
-				</dd>
-
-				<dt class="col-6">{{ 'progress.runTime' | translate }}</dt>
-				<dd class="col-6 fs-5" data-test="computationTime">{{ runTime | date:"H'h' mm'm' ss's'" }}</dd>
-
-				<ng-container *ngIf="displayMetrics && workflowState.startDate && !workflowState.endDate">
-					<dt class="col-6">
-						{{ 'progress.metric.cpuUsed' | translate }}
-						<span *ngIf="processorName$ | async as processorName">({{ processorName }})</span>
-					</dt>
-					<dd class="col-6">
-						<ngb-progressbar [value]="usedCpuPercentage"/>
-					</dd>
-
-					<dt class="col-6">{{ 'progress.metric.memoryUsed' | translate }}</dt>
-					<dd class="col-6">
-						<ngb-progressbar [value]="usedMemoryPercentage"/>
-					</dd>
-				</ng-container>
-
-				<ng-container *ngIf="workflowState.endDate">
-					<dt class="col-6">{{ 'progress.finishedAt' | translate }}</dt>
-					<dd class="col-6">{{ workflowState.endDate | date:'medium' }}</dd>
-				</ng-container>
-			</dl>
-		</div>
+		<ng-container *ngIf="displayMetrics && workflowState.startDate && !workflowState.endDate">
+			<div class="row mt-1">
+				<div class="col-3">
+					<i aria-hidden="true" class="bi bi-cpu fs-5"></i>
+					<span *ngIf="usedCpuPercentage > 0"> {{ usedCpuPercentage }}%</span>
+					<span *ngIf="processorName$ | async as processorName"> ({{ processorName }})</span>
+				</div>
+				<div class="col-9">
+					<ngb-progressbar [value]="usedCpuPercentage"/>
+				</div>
+			</div>
+			<div class="row mt-1">
+				<div class="col-3">
+					<i aria-hidden="true" class="bi bi-memory fs-5"></i>
+					<span *ngIf="usedMemoryPercentage > 0"> {{ usedMemoryPercentage }}%</span>
+				</div>
+				<div class="col-9">
+					<ngb-progressbar [value]="usedMemoryPercentage"/>
+				</div>
+			</div>
+		</ng-container>
 	</div>
 </ng-container>

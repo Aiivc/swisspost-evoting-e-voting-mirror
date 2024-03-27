@@ -12,9 +12,9 @@ import java.util.Map;
  * @param voteId            the vote id.
  * @param voteDescription   the vote description.
  * @param domainOfInfluence the domain of influence.
- * @param countingCircles   the counting circles.
+ * @param authorizations    the authorizations.
  * @param ballots           the ballots.
  */
-public record VoteSummary(String voteId, Map<String, String> voteDescription, String domainOfInfluence, List<String> countingCircles,
+public record VoteSummary(String voteId, Map<String, String> voteDescription, String domainOfInfluence, List<AuthorizationSummary> authorizations,
 						  List<BallotSummary> ballots) {
 }

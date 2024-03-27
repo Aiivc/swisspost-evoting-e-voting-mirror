@@ -24,11 +24,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 
 @ExtendWith(MockitoExtension.class)
 class ElectoralBoardConfigServiceTest {

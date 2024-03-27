@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -52,9 +51,8 @@ class VerificationCardSecretKeyPayloadFileRepositoryTest {
 
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+		pathResolver.resolveVerificationCardSetPath(EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
 		verificationCardSecretKeyPayloadFileRepository = new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
 
@@ -72,12 +70,6 @@ class VerificationCardSecretKeyPayloadFileRepositoryTest {
 				verificationCardSecretKeys);
 	}
 
-	private static void createDirectories(final Path tempDir, final String electionEventId, final String verificationCardSetId) throws IOException {
-		Files.createDirectories(
-				tempDir.resolve("sdm/config").resolve(electionEventId).resolve("OFFLINE")
-						.resolve(CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS).resolve(verificationCardSetId));
-	}
-
 	@Nested
 	@DisplayName("saving")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -91,9 +83,9 @@ class VerificationCardSecretKeyPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			pathResolver.resolveVerificationCardSetPath(EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			verificationCardSecretKeyPayloadFileRepositoryTemp = new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
 		}
 

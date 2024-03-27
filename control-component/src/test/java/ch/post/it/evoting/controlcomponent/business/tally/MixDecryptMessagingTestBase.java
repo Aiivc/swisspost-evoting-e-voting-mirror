@@ -274,7 +274,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 						controlComponentSigner.sign(controlComponentVotesHashPayload,
 								ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, ballotBoxId));
 					} catch (final IOException | SignatureException e) {
-						throw new IllegalStateException(e);
+						throw new IllegalStateException("Failed to test sign control component votes hash payload", e);
 					}
 
 					return controlComponentVotesHashPayload;

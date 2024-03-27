@@ -13,10 +13,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
-	@Value("${mvcTaskExecutor.poolSize:10}")
+	@Value("${mvcTaskExecutor.poolSize}")
 	private int taskExecutorPoolSize;
 
-	@Value("${mvcTaskExecutor.timeout:1200000}")
+	@Value("${mvcTaskExecutor.timeout}")
 	private long taskExecutorTimeout;
 
 	@Bean

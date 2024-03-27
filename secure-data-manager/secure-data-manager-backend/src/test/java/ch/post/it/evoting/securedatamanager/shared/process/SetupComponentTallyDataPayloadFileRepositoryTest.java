@@ -4,14 +4,11 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -61,9 +58,7 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		setupComponentTallyDataPayloadFileRepository = new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);
 
@@ -95,11 +90,6 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 		return setupComponentTallyDataPayload;
 	}
 
-	private static void createDirectories(final Path tempDir, final String electionEventId, final String verificationCardSetId) throws IOException {
-		Files.createDirectories(
-				tempDir.resolve("sdm/config").resolve(electionEventId).resolve("ONLINE").resolve("voteVerification").resolve(verificationCardSetId));
-	}
-
 	@Nested
 	@DisplayName("saving")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -113,9 +103,7 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			setupComponentTallyDataPayloadFileRepositoryTemp = new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -136,24 +124,6 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 		@DisplayName("null setup component tally data payload throws NullPointerException")
 		void saveNullSetupComponentTallyData() {
 			assertThrows(NullPointerException.class, () -> setupComponentTallyDataPayloadFileRepositoryTemp.save(null));
-		}
-
-		@Test
-		@DisplayName("invalid path throws UncheckedIOException")
-		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
-			final SetupComponentTallyDataPayloadFileRepository repository =
-					new SetupComponentTallyDataPayloadFileRepository(DomainObjectMapper.getNewInstance(), pathResolver);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(setupComponentTallyDataPayload));
-
-			final Path voteVerificationPath = pathResolver.resolveElectionEventPath(EXISTING_ELECTION_EVENT_ID).resolve("ONLINE")
-					.resolve("voteVerification").resolve(VERIFICATION_CARD_SET_ID).resolve(CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD);
-			final String errorMessage = String.format(
-					"Failed to serialize setup component tally data payload. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
-					EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, voteVerificationPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 	}
 

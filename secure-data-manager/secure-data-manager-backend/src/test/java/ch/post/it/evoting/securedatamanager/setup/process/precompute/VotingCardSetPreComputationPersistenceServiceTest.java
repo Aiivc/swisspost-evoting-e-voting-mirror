@@ -93,7 +93,6 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
 	private static final String BALLOT_ALIAS = "9997c020-cc5c-33b4-b7ff-0696c2d36092";
 	private static final List<String> BALLOT_ALIAS_LIST = List.of(BALLOT_ALIAS);
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -199,7 +198,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 		@Test
 		void persistPrecomputationPayloads() {
 			final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
-					VERIFICATION_CARD_SET_ID, ADMIN_BOARD_ID);
+					VERIFICATION_CARD_SET_ID);
 			final List<GenVerDatOutput> genVerDatOutputs = List.of(getGenVerDatOutput(
 							random.genRandomString(ID_LENGTH, base16Alphabet),
 							random.genRandomString(ID_LENGTH, base16Alphabet),

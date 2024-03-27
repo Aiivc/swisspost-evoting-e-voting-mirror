@@ -46,11 +46,11 @@ public class EncryptionDecryptionService {
 			@Value("${target.file-path}")
 			final Path targetFilePath) {
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
-		this.mode = checkNotNull(mode);
+		this.mode = checkNotNull(mode, "The mode is required.");
+		PasswordValidation.validate(password, "file-cryptor");
 		this.password = password;
-		PasswordValidation.validate(this.password, "file-cryptor");
-		this.sourcePath = checkNotNull(sourceFilePath);
-		this.targetPath = checkNotNull(targetFilePath);
+		this.sourcePath = checkNotNull(sourceFilePath, "The source file path is required.");
+		this.targetPath = checkNotNull(targetFilePath, "The target file path is required.");
 	}
 
 	@SuppressWarnings("java:S1301")

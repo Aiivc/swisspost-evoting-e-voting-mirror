@@ -4,6 +4,9 @@
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_NOT_CLOSED_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -32,7 +35,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShuff
 public class MixDecryptOnlineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineService.class);
-	private static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 	private final BallotBoxService ballotBoxService;
 	private final WebClientFactory webClientFactory;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
@@ -70,14 +72,19 @@ public class MixDecryptOnlineService {
 		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
 		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
 
-		if (!isTestBallotBox && LocalDateTime.now().isBefore(ballotBoxFinishDate)) {
+		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
+		final boolean beforeGracePeriod = LocalDateTime.now().isBefore(ballotBoxFinishDate.plusSeconds(gracePeriod));
+
+		if (!isTestBallotBox && beforeGracePeriod) {
 			LOGGER.error("The ballot box is not yet closed and cannot be mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
 					ballotBoxId);
-			return false;
+			final String errorMessage = String.format(BALLOT_BOX_NOT_CLOSED_MESSAGE + "[electionEventId: %s, ballotBoxId: %s]",
+					electionEventId, ballotBoxId);
+			throw new IllegalStateException(errorMessage);
 		}
 
 		final ResponseEntity<Void> response = webClientFactory.getWebClient(
-						String.format("Failed to start online mixing. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId))
+						String.format(START_ONLINE_MIXING_FAILED_MESSAGE + "[electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId))
 				.put()
 				.uri(uriBuilder -> uriBuilder.path("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mix")
 						.build(electionEventId, ballotBoxId))

@@ -4,8 +4,6 @@
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_DIR_NAME_ONLINE;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_DIR_NAME_VOTEVERIFICATION;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,7 +13,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
 import java.util.Collections;
@@ -43,10 +40,10 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadService;
 
 import reactor.core.publisher.Mono;
 
@@ -68,10 +65,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 			@TempDir
 			final Path tempDir) throws IOException {
 
-		Files.createDirectories(
-				tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(CONFIG_DIR_NAME_ONLINE).resolve(CONFIG_DIR_NAME_VOTEVERIFICATION)
-						.resolve(VERIFICATION_CARD_SET_ID));
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(
 				objectMapper, pathResolver);

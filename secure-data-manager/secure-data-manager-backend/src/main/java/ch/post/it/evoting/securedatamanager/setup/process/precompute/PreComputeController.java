@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
-import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

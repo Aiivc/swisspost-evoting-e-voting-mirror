@@ -13,8 +13,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 
@@ -38,7 +36,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
@@ -58,13 +55,12 @@ class SetupKeyPairServiceTest {
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
-			final Path tempDir) throws URISyntaxException, IOException {
+			final Path tempDir) throws IOException {
 		gqGroup = GroupTestData.getGqGroup();
 		objectMapper = DomainObjectMapper.getNewInstance();
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(gqGroup);
@@ -91,9 +87,7 @@ class SetupKeyPairServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 			final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
 					electionEventContextPayloadService);

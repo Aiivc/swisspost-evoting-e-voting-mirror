@@ -4,16 +4,15 @@
 import {ElectionEventStatus} from './election-event-status';
 
 export interface ElectionEvent {
-  id: string;
-  defaultTitle: string;
-  defaultDescription: string;
-  alias: string;
-  dateFrom: string;
-  dateTo: string;
-  gracePeriod: string;
-  administrationBoard: { id: string };
-  status: ElectionEventStatus;
-  settings: { electionEvent: { id: string } };
-  details: string;
-  synchronized: string;
+	id: string;
+	defaultTitle: string;
+	defaultDescription: string;
+	alias: string;
+	dateFrom: string;
+	dateTo: string;
+	gracePeriod: string;
+	status: ElectionEventStatus;
+	settings: { electionEvent: { id: string } };
+	details: string;
+	synchronized: string;
 }

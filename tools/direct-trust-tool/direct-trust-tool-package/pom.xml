@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
 		<artifactId>direct-trust-tool</artifactId>
-		<version>1.4.1.0-RC2</version>
+		<version>1.4.1.0</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
@@ -63,51 +63,6 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-dependency-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>copy</id>
-						<goals>
-							<goal>copy</goal>
-						</goals>
-						<phase>package</phase>
-						<configuration>
-							<artifactItems>
-								<artifactItem>
-									<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
-									<artifactId>direct-trust-tool-backend</artifactId>
-									<type>jar</type>
-									<classifier>runnable</classifier>
-									<outputDirectory>${project.build.directory}/install/direct-trust-tool-backend/</outputDirectory>
-									<destFileName>direct-trust-tool-backend.jar</destFileName>
-								</artifactItem>
-							</artifactItems>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-antrun-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>rename</id>
-						<phase>compile</phase>
-						<goals>
-							<goal>run</goal>
-						</goals>
-						<configuration>
-							<target>
-								<move todir="${project.build.directory}/install/OpenJDK-win64/embedded-jre">
-									<fileset dir="${project.build.directory}/install/OpenJDK-win64/${openjdk-jre.version}"/>
-								</move>
-							</target>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
 				<groupId>ch.galinet</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
@@ -115,7 +70,7 @@
 				<artifactId>maven-assembly-plugin</artifactId>
 				<configuration>
 					<descriptors>
-						<descriptor>package.xml</descriptor>
+						<descriptor>assembly.xml</descriptor>
 					</descriptors>
 					<appendAssemblyId>false</appendAssemblyId>
 				</configuration>

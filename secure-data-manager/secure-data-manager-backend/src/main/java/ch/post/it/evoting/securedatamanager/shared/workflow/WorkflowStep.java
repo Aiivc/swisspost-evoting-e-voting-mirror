@@ -79,13 +79,26 @@ public enum WorkflowStep {
 		}
 		return UPLOAD_CONFIGURATION_2;
 	}
-
 	public WorkflowStep getParent() {
 		return switch (this) {
 			case MIX_BALLOT_BOX, DOWNLOAD_BALLOT_BOX -> MIX_DOWNLOAD;
 			case DECRYPT_BALLOT_BOX -> DECRYPT;
 			default -> throw new IllegalStateException("This step has no parent.");
 		};
+	}
+
+	public WorkflowStep getNextStep() {
+		final int nextStepIndex = this.ordinal() + 1;
+
+		if (nextStepIndex >= values().length) {
+			return WorkflowStep.values()[values().length - 1];
+		}
+
+		return WorkflowStep.values()[nextStepIndex];
+	}
+
+	public boolean shouldDatabaseBeEmtpy() {
+		return this == IMPORT_FROM_SETUP_1 || this == IMPORT_FROM_ONLINE_5;
 	}
 
 	public boolean isFractionable() {

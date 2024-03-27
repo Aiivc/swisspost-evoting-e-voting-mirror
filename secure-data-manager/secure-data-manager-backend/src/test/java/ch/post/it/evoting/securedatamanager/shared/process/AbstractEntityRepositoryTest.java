@@ -38,9 +38,9 @@ import com.orientechnologies.orient.core.metadata.schema.OType;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
+import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 
 /**
  * Tests of {@link AbstractEntityRepository}.

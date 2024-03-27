@@ -17,7 +17,6 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -30,21 +29,21 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableResultsFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Repository
 @ConditionalOnProperty("role.isTally")
 public class TallyComponentDecryptFileRepository extends XmlFileRepository<Results> {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentDecryptFileRepository.class);
 
-	private final Path sdmOutputFolderPath;
+	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
 	public TallyComponentDecryptFileRepository(
-			@Value("${sdm.output.folder.path}")
-			final Path sdmOutputFolderPath,
+			final PathResolver pathResolver,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
-		this.sdmOutputFolderPath = sdmOutputFolderPath;
+		this.pathResolver = pathResolver;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 	}
 
@@ -72,7 +71,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 		LOGGER.debug("Saving file... [path: {}, electionEventId: {}]", extendedFilename, electionEventId);
 
-		final Path xmlFilePath = sdmOutputFolderPath.resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolveOutputPath().resolve(extendedFilename);
 
 		final Path writePath = write(results, XsdConstants.TALLY_COMPONENT_DECRYPT_XSD, xmlFilePath);
 
@@ -117,7 +116,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 		LOGGER.debug("Loading file... [extendedFilename: {}, electionEventId: {}]", extendedFilename, electionEventId);
 
-		final Path xmlFilePath = sdmOutputFolderPath.resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolveOutputPath().resolve(extendedFilename);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [path: {}, electionEventId: {}]", xmlFilePath, electionEventId);

@@ -9,8 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManagerFactory;
-
 class DatabaseManagerFactoryTest {
 
 	private static final String noUpperCase = "aaaaaaaaaaa1";

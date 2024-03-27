@@ -50,11 +50,11 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 	private static SetupComponentCMTablePayloadFileRepository setupComponentCMTablePayloadFileRepository;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
+	static void setUpAll() throws URISyntaxException, IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				SetupComponentCMTablePayloadFileRepositoryTest.class.getResource("/returnCodesMappingTablePayloadFileRepositoryTest/").toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
 		setupComponentCMTablePayloadFileRepository = new SetupComponentCMTablePayloadFileRepository(objectMapper, pathResolver);
 	}
 
@@ -72,10 +72,7 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(
-					tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("ONLINE/voteVerification").resolve(VERIFICATION_CARD_SET_ID));
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			setupComponentCMTablePayloadFileRepositoryTemp = new SetupComponentCMTablePayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -107,22 +104,6 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 		@DisplayName("null payload throws NullPointerException")
 		void saveNullPayload() {
 			assertThrows(NullPointerException.class, () -> setupComponentCMTablePayloadFileRepositoryTemp.save(null));
-		}
-
-		@Test
-		@DisplayName("invalid path throws UncheckedIOException")
-		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
-			final SetupComponentCMTablePayloadFileRepository repository = new SetupComponentCMTablePayloadFileRepository(
-					DomainObjectMapper.getNewInstance(), pathResolver);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(setupComponentCMTablePayload));
-
-			final String errorMessage = String.format(
-					"Unable to write the setup component CMTable payload file. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-					ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

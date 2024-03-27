@@ -6,9 +6,6 @@
 	"dateFrom": "2019-04-29T13:00:00Z",
 	"dateTo": "2019-06-29T13:00:00Z",
 	"gracePeriod": "900",
-	"administrationBoard": {
-		"id": "04aaae83afe4407bb683466ce62a2e9e"
-	},
 	"status": "READY",
 	"settings": {
 		"electionEvent": {

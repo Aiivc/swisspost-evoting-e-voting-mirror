@@ -3,7 +3,8 @@
  */
 export interface SettingsApi {
 	getSettingsList: () => Settings[];
-	saveSettings: (settings: Settings) => void;
+	saveSettings: (settings: Settings, startSDM: boolean) => void;
+	deleteSettings: (id: number) => void;
 }
 
 declare global {
@@ -21,6 +22,8 @@ export interface Settings {
 	twoWaySSLPwdLocation: string;
 	workspaceFolder: string;
 	outputFolder: string;
+	printFolder: string;
+	verifierFolder: string;
 	exportPwd: string;
 	verifierDatasetPwd: string;
 	databasePwd: string;

@@ -9,15 +9,22 @@
 </p>
 
 
-<sdm-page-actions>
+<sdm-page-actions #pageActionsComponent>
 	<i aria-hidden="true" class="bi bi-eye" onReady></i>
+	<p onError>
+		{{ 'dataCollection.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
+	</p>
 	<p onReady>
 		{{ 'dataCollection.pageActions.instruction' | translate }}
 	</p>
-	<button (click)="collect()" class="btn btn-primary" onReady type="button">
-		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-		{{ 'dataCollection.pageActions.collect' | translate }}
-	</button>
+	<ng-container onReady [ngTemplateOutlet]="collectButton"></ng-container>
+	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="collectButton"></ng-container>
+	<ng-template #collectButton>
+		<button (click)="collect()" class="btn btn-primary" type="button">
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			{{ 'dataCollection.pageActions.collect' | translate }}
+		</button>
+	</ng-template>
 
 	<div class="spinner" onProgress>
 		<span aria-hidden="true" class="spinner-border"></span>

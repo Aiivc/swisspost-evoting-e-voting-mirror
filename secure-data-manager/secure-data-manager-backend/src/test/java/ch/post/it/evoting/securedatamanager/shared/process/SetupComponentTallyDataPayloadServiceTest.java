@@ -64,9 +64,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepository =
 				new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);
@@ -101,11 +99,6 @@ class SetupComponentTallyDataPayloadServiceTest {
 		return setupComponentTallyDataPayload;
 	}
 
-	private static void createDirectories(final Path tempDir, final String electionEventId, final String verificationCardSetId) throws IOException {
-		Files.createDirectories(
-				tempDir.resolve("sdm/config").resolve(electionEventId).resolve("ONLINE").resolve("voteVerification").resolve(verificationCardSetId));
-	}
-
 	@Nested
 	@DisplayName("saving")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -120,9 +113,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 			final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepositoryTemp =
 					new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);

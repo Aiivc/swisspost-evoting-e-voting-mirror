@@ -36,8 +36,8 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
+import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
 
 /**
  * Tests of {@link ElectoralBoardRepository}.

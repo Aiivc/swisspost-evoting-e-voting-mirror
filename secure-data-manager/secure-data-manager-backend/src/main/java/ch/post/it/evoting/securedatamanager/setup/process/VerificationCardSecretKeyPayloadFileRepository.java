@@ -51,15 +51,7 @@ public class VerificationCardSecretKeyPayloadFileRepository {
 		final String electionEventId = verificationCardSecretKeyPayload.electionEventId();
 		final String verificationCardSetId = verificationCardSecretKeyPayload.verificationCardSetId();
 
-		final Path verificationCardSetIdPath = pathResolver.resolveVerificationCardSecretKeys(electionEventId).resolve(verificationCardSetId);
-		try {
-			Files.createDirectories(verificationCardSetIdPath);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to create verification card secret keys directory. [path: %s]", verificationCardSetIdPath),
-					e);
-		}
-		final Path payloadPath = verificationCardSetIdPath.resolve(CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD);
+		final Path payloadPath = getPayloadPath(electionEventId, verificationCardSetId);
 		try {
 			final byte[] payloadBytes = objectMapper.writeValueAsBytes(verificationCardSecretKeyPayload);
 
@@ -109,7 +101,7 @@ public class VerificationCardSecretKeyPayloadFileRepository {
 	}
 
 	private Path getPayloadPath(final String electionEventId, final String verificationCardSetId) {
-		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSecretKeys(electionEventId).resolve(verificationCardSetId);
+		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
 		return verificationCardSetPath.resolve(String.format(CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD));
 	}
 }

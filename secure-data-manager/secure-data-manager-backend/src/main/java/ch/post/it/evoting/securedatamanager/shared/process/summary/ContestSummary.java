@@ -19,9 +19,9 @@ public class ContestSummary {
 	private final Date contestDate;
 	private final Date evotingFromDate;
 	private final Date evotingToDate;
+	private final int gracePeriod;
 	private final int voterTotal;
 	private final List<String> extendedAuthenticationType;
-	private final AdminBoardSummary adminBoard;
 	private final ElectoralBoardSummary electoralBoard;
 	private final List<ElectionGroupSummary> electionGroups;
 	private final List<VoteSummary> votes;
@@ -37,19 +37,18 @@ public class ContestSummary {
 	 * @param evotingFromDate    the start date of the contest.
 	 * @param evotingToDate      the end date of the contest
 	 * @param voterTotal         the total number of voters.
-	 * @param adminBoard         the administration board.
 	 * @param electionGroups     the election groups.
 	 * @param votes              the votes.
 	 * @param authorizations     the authorizations.
 	 */
-	public ContestSummary(final String contestId,
+	private ContestSummary(final String contestId,
 			final Map<String, String> contestDescription,
 			final Date contestDate,
 			final Date evotingFromDate,
 			final Date evotingToDate,
+			final int gracePeriod,
 			final int voterTotal,
 			final List<String> extendedAuthenticationType,
-			final AdminBoardSummary adminBoard,
 			final ElectoralBoardSummary electoralBoard,
 			final List<ElectionGroupSummary> electionGroups,
 			final List<VoteSummary> votes,
@@ -60,10 +59,11 @@ public class ContestSummary {
 		this.contestDate = checkNotNull(contestDate);
 		this.evotingFromDate = checkNotNull(evotingFromDate);
 		this.evotingToDate = checkNotNull(evotingToDate);
+		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
+		this.gracePeriod = gracePeriod;
 		checkArgument(voterTotal > 0, "There must be at least one voter.");
 		this.voterTotal = voterTotal;
 		this.extendedAuthenticationType = checkNotNull(extendedAuthenticationType);
-		this.adminBoard = checkNotNull(adminBoard);
 		this.electoralBoard = checkNotNull(electoralBoard);
 		this.electionGroups = checkNotNull(electionGroups);
 		this.votes = checkNotNull(votes);
@@ -91,16 +91,16 @@ public class ContestSummary {
 		return evotingToDate;
 	}
 
+	public int getGracePeriod() {
+		return gracePeriod;
+	}
+
 	public int getVoterTotal() {
 		return voterTotal;
 	}
 
 	public List<String> getExtendedAuthenticationType() {
 		return extendedAuthenticationType;
-	}
-
-	public AdminBoardSummary getAdminBoard() {
-		return adminBoard;
 	}
 
 	public ElectoralBoardSummary getElectoralBoard() {
@@ -129,9 +129,9 @@ public class ContestSummary {
 		private Date contestDate;
 		private Date evotingFromDate;
 		private Date evotingToDate;
+		private int gracePeriod;
 		private int voterTotal;
 		private List<String> extendedAuthenticationType;
-		private AdminBoardSummary adminBoard;
 		private ElectoralBoardSummary electoralBoard;
 		private List<ElectionGroupSummary> electionGroups;
 		private List<VoteSummary> votes;
@@ -163,6 +163,11 @@ public class ContestSummary {
 			return this;
 		}
 
+		public Builder withGracePeriod(final int gracePeriod) {
+			this.gracePeriod = gracePeriod;
+			return this;
+		}
+
 		public Builder withVoterTotal(final int voterTotal) {
 			this.voterTotal = voterTotal;
 			return this;
@@ -170,11 +175,6 @@ public class ContestSummary {
 
 		public Builder withExtendedAuthenticationType(final List<String> extendedAuthenticationType) {
 			this.extendedAuthenticationType = extendedAuthenticationType;
-			return this;
-		}
-
-		public Builder withAdminBoard(final AdminBoardSummary adminBoard) {
-			this.adminBoard = adminBoard;
 			return this;
 		}
 
@@ -204,8 +204,8 @@ public class ContestSummary {
 		}
 
 		public ContestSummary build() {
-			return new ContestSummary(contestId, contestDescription, contestDate, evotingFromDate, evotingToDate, voterTotal, extendedAuthenticationType,
-					adminBoard, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary);
+			return new ContestSummary(contestId, contestDescription, contestDate, evotingFromDate, evotingToDate, gracePeriod, voterTotal,
+					extendedAuthenticationType, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary);
 		}
 	}
 }

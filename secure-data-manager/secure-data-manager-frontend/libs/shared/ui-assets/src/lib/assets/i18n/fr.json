@@ -7,10 +7,15 @@
 		"previous": "Précédent",
 		"next": "Suivant",
 		"cancel": "Annuler",
-		"confirm": "Confirmer"
+		"confirm": "Confirmer",
+		"save": "Enregistrer",
+		"delete": "Supprimer",
+		"close": "Fermer"
 	},
 	"error": {
-		"generic": "Quelque chose s'est mal passé. Contactez le support."
+		"generic": "Quelque chose s'est mal passé. Contactez le support.",
+		"TIME_OUT": "La demande a expiré. Veuillez réessayer s'il vous plaît.",
+		"CONNECTION_ERROR": "Une erreur de connexion s'est produite. Veuillez vérifier votre connexion et réessayer."
 	},
 	"header": {
 		"votingServerConnection": {
@@ -26,7 +31,6 @@
 	"stepper": {
 		"UPLOAD_PRE_CONFIGURATION": "Transférer",
 		"PRE_CONFIGURE": "Préconfigurer",
-		"ADMIN_BOARD_CONSTITUTION": "Constitution du conseil d'administration",
 		"PRE_COMPUTE": "Précalcul",
 		"EXPORT_TO_ONLINE_1": "Exporter [1]",
 		"IMPORT_FROM_SETUP_1": "Importer [1]",
@@ -51,18 +55,6 @@
 		"DECRYPT": "Déchiffrer",
 		"GENERATE_TALLY_FILES": "Dépouillement",
 		"TALLY_DATA_COLLECTION": "Vérifier (Dépouillement)"
-	},
-	"progress": {
-		"title": "Progrès",
-		"startedAt": "Commencé :",
-		"notStarted": "Non démarré",
-		"runTime": "Durée d'exécution :",
-		"finishedAt": "Terminé :",
-		"metric": {
-			"info": "Processeur de métriques",
-			"cpuUsed": "CPU utilisé :",
-			"memoryUsed": "Mémoire utilisée :"
-		}
 	},
 	"passwords": {
 		"boardMembers": {
@@ -133,53 +125,64 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Résumé du scrutin",
-			"alias": "Alias",
-			"seed": "Valeur de la graine",
-			"date": "Date",
-			"contestDate": "Date du scrutin:",
-			"fromDate": "De",
-			"toDate": "à",
-			"totalVoters": "Nombre total d'électeurs",
-			"electoralBoard": "Commission électorale",
-			"electoralBoardSummary": {
-				"id": "Id:",
-				"name": "Nom:",
-				"description": "Déscription:"
+			"electionEvent": {
+				"title": "Scrutin",
+				"alias": "Alias",
+				"name": "Nom",
+				"seed": "Valeur de la graine",
+				"contestDate": "Date du scrutin",
+				"electionDate": "Date du vote",
+				"gracePeriod": "Période de grâce",
+				"totalVoters": "Nombre total d'électeurs",
+				"extendedFactor": {
+					"title": "Facteur d'autorisation étendu",
+					"birthDate": "Date de naissance",
+					"birthYear": "Année de naissance"
+				}
 			},
-			"authorizations": "Urnes",
-			"authorizationSummary" : {
-				"fromDate": "De:",
-				"toDate": "À:",
-				"gracePeriod": "Période de grâce:"
+			"electoralBoard": {
+				"title": "Commission électorale",
+				"id": "Identifiant",
+				"name": "Nom",
+				"description": "Description",
+				"boardMembers": "Membres de la commission"
 			},
-			"elections": "Elections",
-			"electionSummary": {
-				"id": "Id:",
-				"type": "Type:",
-				"electionType": {
+			"authorizations": {
+				"title": "Urnes",
+				"name": "Nom",
+				"type": "Type",
+				"date": "Date",
+				"numberOfVoters": "Nombre d'électeurs"
+			},
+			"elections": {
+				"title": "Élections",
+				"id": "Identifiant",
+				"description": "Description",
+				"type": {
+					"title": "Type",
 					"1": "Scrutin à la proportionnelle",
 					"2": "Scrutin à la majorité"
 				},
-				"description": "Déscription:",
-				"numberOfMandates": "Nombre de mandats:",
-				"candidateAccumulation": "Accumulation des candidats:",
-				"writeInsAllowed": "Write-ins autorisés:",
-				"domainOfInfluence": "Domaine d'influence:",
-				"countingCircles": "Circonscription de dépouillement:"
+				"numberOfMandates": "Nombre de mandats",
+				"candidateAccumulation": "Accumulation des candidats",
+				"writeInsAllowed": "Write-ins autorisés",
+				"authorizations": "Urnes"
 			},
-			"votes": "Votes",
-			"ballotSummary": {
-				"id": "Id:",
-				"countingCircles": "Circonscription de dépouillement:"
-			}
+			"votes": {
+				"title": "Votes",
+				"ballotId": "Identifiant",
+				"authorizations": "Urnes"
+			},
+			"dateFrom": "De",
+			"dateTo": "à"
 		},
 		"confirmation": "Je confirme que toutes les informations sont correctes.",
 		"pageActions": {
 			"uploadFile": {
 				"instruction": "Sélectionnez le fichier à charger.",
 				"inProgress": "Chargement du fichier en cours...",
-				"upload": "Charges le fichier"
+				"upload": "Charges le fichier",
+				"error": "Le fichier chargé n'est pas valide. Sélectionnez un autre fichier à charger."
 			},
 			"enterSeed": {
 				"instruction": "Veuillez entrer une graine.",
@@ -192,7 +195,12 @@
 				"start": "Préconfigurer"
 			},
 			"inProgress": "Préconfiguration en cours...",
-			"complete": "La préconfiguration a été traitée avec succès !"
+			"complete": "La préconfiguration a été traitée avec succès !",
+			"error": {
+				"DEFAULT": "La préconfiguration a échoué. Veuillez réessayer s'il vous plaît.",
+				"IO_EXCEPTION": "La lecture du fichier a échoué. Veuillez vérifier le fichier et réessayer.",
+				"UNCHECKED_IO_EXCEPTION": "Le téléversement a échoué. Veuillez vérifier que le dossier input existe et réessayer."
+			}
 		}
 	},
 	"preCompute": {
@@ -202,7 +210,11 @@
 			"preCompute": "Précalcul",
 			"instruction": "Veuillez démarrer le précalcul.",
 			"inProgress": "Précalcul en cours...",
-			"processCompleted": "Le précalcul a été traité avec succès !"
+			"processCompleted": "Le précalcul a été traité avec succès !",
+			"error": {
+				"DEFAULT": "Le précalcul a échoué. Veuillez réessayer s'il vous plaît.",
+				"NEGATIVE_CHUNK_SIZE": "Le précalcul n'a pas pu être démarré. Veuillez vérifier la taille du chunk et réessayer."
+			}
 		}
 	},
 	"dataExchange": {
@@ -231,7 +243,12 @@
 					"5": "Aller à Tally-PC"
 				},
 				"instruction": "Veuillez vérifier le dossier d'exportation.",
-				"inProgress": "Exportation en cours..."
+				"inProgress": "Exportation en cours...",
+				"error": {
+					"DEFAULT": "L'exportation a échoué. Veuillez réessayer s'il vous plaît.",
+					"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
+					"OUTPUT_FOLDER_MISSING": "L'exportation a échoué. Veuillez vérifier que le dossier output existe et réessayer."
+				}
 			}
 		},
 		"import": {
@@ -242,7 +259,7 @@
 				"4": "Importer scrutin [4]",
 				"5": "Importer scrutin[5]"
 			},
-			"instruction": "Veuillez sélectionner le fichier exporté",
+			"instruction": "Veuillez sélectionner le fichier d'importation correspondant pour continuer le processus.",
 			"from": {
 				"1": "depuis la configuration.",
 				"2": "depuis en ligne.",
@@ -253,8 +270,19 @@
 			"pageActions": {
 				"import": "Importer",
 				"complete": "L'importation a été traitée avec succès !",
-				"instruction": "Veuillez sélectionner le fichier exporté depuis en ligne.",
-				"inProgress": "Importation en cours..."
+				"instruction": "Veuillez sélectionner le fichier d'importation requis.",
+				"importNumber": {
+					"1": "[1]",
+					"2": "[2]",
+					"3": "[3]",
+					"4": "[4]",
+					"5": "[5]"
+				},
+				"inProgress": "Importation en cours...",
+				"error": {
+					"DEFAULT": "L'import a échoué. Veuillez réessayer s'il vous plaît.",
+					"CHECK_ZIP_PASSWORD": "L'import a échoué. Veuillez vérifier le mot de passe du fichier zip et réessayer."
+				}
 			}
 		}
 	},
@@ -270,7 +298,8 @@
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez démarrer la génération.",
-			"processCompleted": "Toutes les cartes de vote ont été générées."
+			"processCompleted": "Toutes les cartes de vote ont été générées.",
+			"error": "La génération a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"requestCcKeys": {
@@ -287,11 +316,12 @@
 			"1": "Transférer la configuration 1",
 			"2": "Transférer la configuration 2"
 		},
-		"instruction": "Veuillez patienter pendant que la configuration est téléchargée.",
+		"instruction": "Veuillez patienter pendant que la configuration est téléversée.",
 		"pageActions": {
 			"upload": "Transférer",
-			"instruction": "Veuillez démarrer le téléchargement.",
-			"processCompleted": "La configuration a été téléchargée."
+			"instruction": "Veuillez démarrer le téléversement.",
+			"processCompleted": "La configuration a été téléversée.",
+			"error": "Le transfer a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"constituteElectoralBoard": {
@@ -302,7 +332,8 @@
 			"allPasswordsSet": "Vous pouvez constituer la commission électorale.",
 			"constitute": "Constituer",
 			"instruction": "Veuillez commencer la constitution du bureau électoral.",
-			"complete": "La commission électorale a été constituée avec succès."
+			"complete": "La commission électorale a été constituée avec succès.",
+			"error": "La constitution a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"compute": {
@@ -312,7 +343,8 @@
 			"compute": "Calculer",
 			"instruction": "Veuillez démarrer le calcul.",
 			"inProgress": "Calcul en cours...",
-			"processCompleted": "Le calcul a été traité avec succès !"
+			"processCompleted": "Le calcul a été traité avec succès !",
+			"error": "Le calcul a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"dataCollection": {
@@ -325,7 +357,12 @@
 			"collect": "Collecter",
 			"complete": "Le(s) jeu(x) de données a/ont été créé(s) avec succès.",
 			"instruction": "Veuillez vérifier le dossier de sortie.",
-			"inProgress": "Collecte de données en cours..."
+			"inProgress": "Collecte de données en cours...",
+			"error": {
+				"DEFAULT": "La collecte de données a échoué.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
+				"OUTPUT_FOLDER_MISSING": "La collecte de données a échoué. Veuillez vérifier que le dossier verifier-output existe et réessayer."
+			}
 		},
 		"datasetInfo": {
 			"title": "Informations sur le jeu de données",
@@ -339,7 +376,8 @@
 		"pageActions": {
 			"download": "Télécharger",
 			"instruction": "Veuillez commencer le téléchargement.",
-			"complete": "Les cartes de vote ont été téléchargées avec succès."
+			"complete": "Les cartes de vote ont été téléchargées avec succès.",
+			"error": "Le téléchargement a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"generatePrintFile": {
@@ -348,7 +386,13 @@
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez commencer la génération du fichier d'impression.",
-			"complete": "Le fichier d'impression a été généré avec succès."
+			"complete": "Le fichier d'impression a été généré avec succès.",
+			"error": {
+				"DEFAULT": "La génération a échoué.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
+				"OUTPUT_FOLDER_MISSING": "La génération a échoué. Veuillez vérifier que le dossier print-output existe et réessayer.",
+				"CONFIGURATION_ANONYMIZED_MISSING": "La génération a échoué. Veuillez vérifier que le fichier configuration-anonymized.xml existe et réessayer."
+			}
 		}
 	},
 	"mixAndDownload": {
@@ -383,7 +427,9 @@
 		"instruction": "Vous pouvez déchiffrer, exporter des urnes de test et régulières.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Veuillez sélectionner les urnes à déchiffrer",
-			"decryption": "Déchiffrer les urnes"
+			"decryption": "Déchiffrer les urnes",
+			"decryptionInProgress": "Déchiffrement en cours...",
+			"decryptionError": "Le déchiffrement a échoué."
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",
@@ -419,39 +465,51 @@
 			"downloading": "Téléchargement...",
 			"mixedAndDownloaded": "Mélangée et téléchargée",
 			"decrypting": "Déchiffrer...",
-			"decrypted": "Déchiffrée"
+			"decrypted": "Déchiffrée",
+			"error": "Erreur"
 		}
 	},
 	"selectSettings": {
-		"title": "Sélectionner les paramètres",
-		"instruction": "Veuillez sélectionner vos paramètres ci-dessous. Si vos paramètres n'apparaissent pas, vous pouvez également en ajouter de nouveaux.",
-		"existingSettings": "Paramètres existants :",
-		"noSettings": "Aucun paramètre existant. Veuillez en ajouter un nouveau.",
-		"add": "Ajouter nouveau",
-		"copy": "Copier",
-		"select": "Sélectionner"
+		"title": "Sélectionner un événement électoral",
+		"instruction": "Veuillez sélectionner vos paramètres ci-dessous.",
+		"existingSettings": "Événement électoral existant :",
+		"pageActions": {
+			"selectInstruction": "Veuillez sélectionner un événement électoral.",
+			"add": "Ajouter nouveau",
+			"copy": "Copier",
+			"select": "Sélectionner",
+			"addSettingsInstruction": "Aucune configuration existante, veuillez en ajouter une nouvelle.",
+			"addSettings": "Ajouter une configuration"
+		}
 	},
 	"manageSettings": {
-		"title": "Gérer les paramètres",
-		"instruction": "Veuillez remplir les paramètres ci-dessous.",
-		"start": "Démarrer SDM",
-		"starting": "SDM démarre avec vos paramètres.",
+		"title": "Gérer les propriétés de l'événement électoral",
+		"instruction": "Vérifiez la configuration SDM pour l'événement électoral ci-dessous.",
+		"pageActions": {
+			"instruction": "Veuillez vérifier la configuration.",
+			"delete": "Supprimer",
+			"save": "Enregistrer",
+			"start": "Démarrer SDM",
+			"starting": "SDM démarre avec votre configuration."
+		},
 		"properties": {
 			"overallSection": {
 				"title": "Général",
-				"alias": "Alias des paramètres",
-				"mode": "Mode du SDM",
+				"alias": "Graine de l'événement électoral",
+				"mode": "Mode du Gestionnaire de données sécurisé",
 				"onlineHost": "Hôte du portail électoral (mode ONLINE uniquement)",
+				"votingServerUrl": "URL du serveur de vote (mode ONLINE uniquement)",
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
 				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
 			},
 			"dataSection": {
-				"title": "Espace de travail et échange de données",
+				"title": "Espace de travail & Échange de données",
 				"workspaceFolder": "Dossier de l'espace de travail",
-				"outputFolder": "Dossier de sortie",
-				"exportPwd": "Mot de passe de chiffrement de l'exportation/importation SDM",
-				"verifierDatasetPwd": "Mot de passe de chiffrement de l'ensemble de données du verifier",
-				"databasePwd": "Mot de passe de chiffrement de la base de données"
+				"outputFolder": "Dossier d'exportation",
+				"printFolder": "Dossier des données d'impression",
+				"verifierFolder": "Dossier des données du Verifier",
+				"disFolder": "Dossier des données du DIS",
+				"password": "Mot de passe de chiffrement pour la base de données, l'import/export SDM et les datasets du Verifier"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",
@@ -460,8 +518,9 @@
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Nombre maximal de cartes de vote pour chaque chunk à calculer",
-				"chunkSizePlaceholder": "Entrez la taille du chunk"
+				"choiceCodeGenerationChunkSize": "Nombre maximal de bulletins de vote à calculer pour chaque fragment",
+				"normalElectionEvent": "100 (Taille d'événement normale)",
+				"bigElectionEvent": "20 (Taille d'événement important)"
 			}
 		}
 	}

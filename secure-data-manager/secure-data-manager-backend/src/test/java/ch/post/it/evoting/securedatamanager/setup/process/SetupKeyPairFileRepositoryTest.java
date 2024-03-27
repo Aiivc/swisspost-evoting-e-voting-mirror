@@ -40,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
@@ -66,8 +65,7 @@ class SetupKeyPairFileRepositoryTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
-		pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(gqGroup);
@@ -93,9 +91,7 @@ class SetupKeyPairFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, pathResolver, electionEventContextPayloadService);
 		}
 
@@ -172,8 +168,7 @@ class SetupKeyPairFileRepositoryTest {
 				final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
 						() -> setupKeyPairFileRepository.findById(electionEventId));
 
-				final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
-				final Path setupKeyPairPath = offlinePath.resolve(SETUP_KEY_PAIR_FILE_NAME);
+				final Path setupKeyPairPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(SETUP_KEY_PAIR_FILE_NAME);
 				final String errorMessage = String.format("Failed to deserialize setup key pair. [electionEventId: %s, path: %s]",
 						electionEventId, setupKeyPairPath);
 				assertEquals(errorMessage, exception.getMessage());

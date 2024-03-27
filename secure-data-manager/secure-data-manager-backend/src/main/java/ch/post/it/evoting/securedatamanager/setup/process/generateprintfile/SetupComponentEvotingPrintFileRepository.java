@@ -13,7 +13,6 @@ import java.security.SignatureException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -26,21 +25,21 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableSetupComponentEvotingPrintFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Repository
 @ConditionalOnProperty("role.isSetup")
 public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<VotingCardList> {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintFileRepository.class);
 
-	private final Path sdmOutputFolderPath;
+	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 
 	public SetupComponentEvotingPrintFileRepository(
-			@Value("${sdm.output.folder.path}")
-			final Path sdmOutputFolderPath,
+			final PathResolver pathResolver,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig) {
-		this.sdmOutputFolderPath = sdmOutputFolderPath;
+		this.pathResolver = pathResolver;
 		this.signatureKeystoreServiceSdmConfig = signatureKeystoreServiceSdmConfig;
 	}
 
@@ -67,8 +66,7 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 		LOGGER.debug("Saving file {}... [electionEventId: {}]", SETUP_COMPONENT_EVOTING_PRINT_XML, electionEventId);
 
 		final String extendedFilename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, votingCardList.getContest().getContestIdentification());
-		final Path xmlFilePath = sdmOutputFolderPath.resolve(extendedFilename);
-
+		final Path xmlFilePath = pathResolver.resolvePrintingOutputPath().resolve(extendedFilename);
 		final Path writePath = write(votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD, xmlFilePath);
 
 		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);

@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -52,11 +53,11 @@ class ControlComponentPublicKeysConfigServiceTest {
 	private static SignatureKeystore<Alias> signatureKeystore;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
+	static void setUpAll() throws URISyntaxException, IOException {
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysConfigServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);

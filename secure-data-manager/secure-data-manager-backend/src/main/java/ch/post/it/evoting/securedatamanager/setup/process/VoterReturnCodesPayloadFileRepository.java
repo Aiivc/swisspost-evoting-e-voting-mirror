@@ -108,7 +108,7 @@ public class VoterReturnCodesPayloadFileRepository {
 		validateUUID(electionEventId);
 
 		final List<Path> votingCarSetIdPaths;
-		final Path printingPath = payloadResolver.resolvePrintingPath(electionEventId);
+		final Path printingPath = payloadResolver.resolveVotingCardSetsPath(electionEventId);
 		try (final Stream<Path> paths = Files.walk(printingPath, 1)) {
 			votingCarSetIdPaths = paths
 					.filter(path -> !printingPath.equals(path))
@@ -136,7 +136,6 @@ public class VoterReturnCodesPayloadFileRepository {
 	}
 
 	private Path payloadPath(final String electionEventId, final String votingCardSetId) {
-		final Path printingPath = payloadResolver.resolvePrintingPath(electionEventId);
-		return printingPath.resolve(votingCardSetId).resolve(Constants.CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD);
+		return payloadResolver.resolveVotingCardSetPath(electionEventId, votingCardSetId).resolve(Constants.CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD);
 	}
 }

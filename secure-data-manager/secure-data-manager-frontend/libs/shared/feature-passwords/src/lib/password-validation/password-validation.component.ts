@@ -11,59 +11,57 @@ import {BoardMembersComponent} from '../board-members/board-members.component';
 import {PasswordAbstractComponent} from '../password-abstract.component';
 
 @Component({
-  selector: 'sdm-password-validation',
-  standalone: true,
-  imports: [
-    CommonModule,
-    BoardMembersComponent,
-    FormsModule,
-    ReactiveFormsModule,
-    TranslateModule,
-  ],
-  templateUrl: './password-validation.component.html',
+	selector: 'sdm-password-validation',
+	standalone: true,
+	imports: [
+		CommonModule,
+		BoardMembersComponent,
+		FormsModule,
+		ReactiveFormsModule,
+		TranslateModule,
+	],
+	templateUrl: './password-validation.component.html',
 })
 export class PasswordValidationComponent extends PasswordAbstractComponent {
-  @ViewChild('form') passwordForm!: NgForm;
-  @ViewChild('input') passwordInput?: ElementRef<HTMLInputElement>;
+	@ViewChild('form') passwordForm!: NgForm;
+	@ViewChild('input') passwordInput?: ElementRef<HTMLInputElement>;
 
-  @Input({ required: true }) isPasswordValid!: Subject<boolean>;
-  @Output() passwordSet = new EventEmitter<[BoardMember, string]>();
+	@Input({required: true}) isPasswordValid!: Subject<boolean>;
+	@Output() passwordSet = new EventEmitter<[BoardMember, string]>();
 
-  password: FormControl<string>;
-  isValidating = false;
+	password: FormControl<string>;
+	isValidating = false;
 
-  constructor(private readonly fb: FormBuilder) {
-    super();
+	constructor(private readonly fb: FormBuilder) {
+		super();
 
-    this.password = this.fb.nonNullable.control('', {
-      validators: [Validators.required],
-    });
-  }
+		this.password = this.fb.nonNullable.control('', {
+			validators: [Validators.required],
+		});
+	}
 
-  setPassword() {
-    if (this.passwordInput) this.passwordInput.nativeElement.focus();
+	setPassword() {
+		if (!this.activeMember || this.password.invalid) return;
 
-    if (!this.activeMember || this.password.invalid) return;
+		this.passwordSet.emit([this.activeMember, this.password.value]);
 
-    this.passwordSet.emit([this.activeMember, this.password.value]);
+		this.isValidating = true;
+		this.isPasswordValid.pipe(take(1)).subscribe((wasValidated) => {
+			this.isValidating = false;
 
-    this.isValidating = true;
-    this.isPasswordValid.pipe(take(1)).subscribe((wasValidated) => {
-      this.isValidating = false;
+			if (!wasValidated) {
+				this.password.setErrors({invalid: true});
+				return;
+			}
 
-      if (!wasValidated) {
-        this.password.setErrors({ invalid: true });
-        return;
-      }
+			this.registerPassword();
 
-      this.registerPassword();
+			this.password.reset();
+			this.markFormAsNotSubmitted();
+		});
+	}
 
-      this.password.reset();
-      this.markFormAsNotSubmitted();
-    });
-  }
-
-  markFormAsNotSubmitted() {
-    if (this.passwordForm.submitted) this.passwordForm.resetForm();
-  }
+	markFormAsNotSubmitted() {
+		if (this.passwordForm.submitted) this.passwordForm.resetForm();
+	}
 }

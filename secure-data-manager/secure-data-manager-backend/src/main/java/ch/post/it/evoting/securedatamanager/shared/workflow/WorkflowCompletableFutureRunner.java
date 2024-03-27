@@ -3,9 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IN_PROGRESS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -21,12 +18,15 @@ public class WorkflowCompletableFutureRunner {
 
 	private final WorkflowService workflowService;
 	private final ExecutorService executorService;
+	private final WorkflowExceptionHandler workflowExceptionHandler;
 
 	public WorkflowCompletableFutureRunner(
 			final WorkflowService workflowService,
-			final ExecutorService executorService) {
+			final ExecutorService executorService,
+			final WorkflowExceptionHandler workflowExceptionHandler) {
 		this.workflowService = workflowService;
 		this.executorService = executorService;
+		this.workflowExceptionHandler = workflowExceptionHandler;
 	}
 
 	public void run(final WorkflowStep workflowStep, final Runnable runnable) {
@@ -35,16 +35,17 @@ public class WorkflowCompletableFutureRunner {
 
 		LOGGER.debug("Starting the workflow step [{}]...", workflowStep.name());
 
-		workflowService.notify(workflowStep, IN_PROGRESS);
+		workflowService.notifyInProgress(workflowStep);
 
 		CompletableFuture
 				.runAsync(runnable, executorService)
 				.thenRun(() -> {
-					workflowService.notify(workflowStep, COMPLETE);
+					workflowService.notifyComplete(workflowStep);
 					LOGGER.info("The workflow step [{}] has been successfully processed.", workflowStep.name());
 				})
 				.exceptionally(throwable -> {
-					workflowService.notify(workflowStep, ERROR);
+					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(workflowStep, throwable);
+					workflowService.notifyError(workflowStep, exceptionCode);
 					LOGGER.error(String.format("The workflow step [%s] has failed.", workflowStep.name()), throwable);
 					throw new IllegalStateException(String.format("The workflow step [%s] failed.", workflowStep.name()), throwable);
 				});

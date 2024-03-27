@@ -18,8 +18,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -43,7 +41,6 @@ public class NodeContributionsResponsesFileRepository {
 		}
 		throw new IllegalStateException(String.format("No chunk id found. [path: %s]", chunkFilePath));
 	};
-	private static final Logger LOGGER = LoggerFactory.getLogger(NodeContributionsResponsesFileRepository.class);
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
@@ -71,12 +68,6 @@ public class NodeContributionsResponsesFileRepository {
 		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
 		final Predicate<String> patternPredicate = FILE_PATTERN.asPredicate();
 
-		if (!Files.exists(verificationCardSetPath)) {
-			LOGGER.warn("Requested verification card set directory does not exist. [electionEventId: {}, verificationCardSetId: {}, path: {}]",
-					electionEventId, verificationCardSetId, verificationCardSetPath);
-			return List.of();
-		}
-
 		try (final Stream<Path> paths = Files.walk(verificationCardSetPath, 1)) {
 			return paths.filter(path -> patternPredicate.test(path.getFileName().toString()))
 					.sorted(Comparator.comparingInt(EXTRACT_CHUNK_ID_FROM_PATH))
@@ -88,7 +79,7 @@ public class NodeContributionsResponsesFileRepository {
 		}
 	}
 
-	public int getChunkId(Path path) {
+	public int getChunkId(final Path path) {
 		return EXTRACT_CHUNK_ID_FROM_PATH.applyAsInt(path);
 	}
 
@@ -98,7 +89,7 @@ public class NodeContributionsResponsesFileRepository {
 					path.toFile(),
 					new TypeReference<>() {
 					});
-			checkState(getChunkId(path) == controlComponentCodeSharesPayloads.get(0).getChunkId());
+			checkState(getChunkId(path) == controlComponentCodeSharesPayloads.getFirst().getChunkId());
 			return controlComponentCodeSharesPayloads.stream()
 					.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
 					.toList();

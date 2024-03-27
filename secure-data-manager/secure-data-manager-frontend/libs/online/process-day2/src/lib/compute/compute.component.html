@@ -9,15 +9,25 @@
 	{{ 'compute.instruction' | translate }}
 </p>
 
-<sdm-page-actions>
+<sdm-page-actions #pageActionsComponent>
 	<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+	<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
+		{{ 'compute.pageActions.error' | translate }}
+	</p>
+	<p onError *ngIf="pageActionsComponent.hasErrorFeedback">
+		{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
+	</p>
 	<p onReady>
 		{{ 'compute.pageActions.instruction' | translate }}
 	</p>
-	<button (click)="compute()" class="btn btn-primary" onReady type="button">
-		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-		{{ 'compute.pageActions.compute' | translate }}
-	</button>
+	<ng-container onReady [ngTemplateOutlet]="computeButton"></ng-container>
+	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="computeButton"></ng-container>
+	<ng-template #computeButton>
+		<button (click)="compute()" class="btn btn-primary" type="button">
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			{{ 'compute.pageActions.compute' | translate }}
+		</button>
+	</ng-template>
 
 	<div class="spinner" onProgress>
 		<span aria-hidden="true" class="spinner-border"></span>

@@ -12,12 +12,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataService;
-import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
+import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
 
 /**
  * This is a service for handling election event entities.
@@ -32,7 +33,6 @@ public class ElectionEventConfigService {
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	public ElectionEventConfigService(
@@ -40,13 +40,11 @@ public class ElectionEventConfigService {
 			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventRepository electionEventRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
 			final ElectionEventContextPersistenceService electionEventContextPersistenceService) {
 		this.genSetupDataService = genSetupDataService;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
 		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
 	}
 
@@ -73,7 +71,7 @@ public class ElectionEventConfigService {
 		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupDataOutput.getSetupKeyPair();
 		setupKeyPairService.save(electionEventId, setupKeyPair);
 
-		if (electionEventDataGeneratorService.generate(electionEventId)) {
+		if (!JsonConstants.EMPTY_OBJECT.equals(electionEventRepository.find(electionEventId))) {
 			configurationEntityStatusService.update(Status.READY.name(), electionEventId, electionEventRepository);
 		} else {
 			return false;

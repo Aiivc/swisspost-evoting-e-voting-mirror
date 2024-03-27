@@ -3,12 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import java.io.InputStream;
-import org.springframework.web.multipart.MultipartFile;
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
+import java.io.InputStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,14 +17,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import ch.post.it.evoting.securedatamanager.shared.process.summary.ContestSummary;
-
-import org.springframework.web.bind.annotation.RequestParam;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 @RestController
 @RequestMapping("/sdm-setup/pre-configure")
@@ -58,7 +55,7 @@ public class PreConfigureController {
 	}
 
 	@PostMapping("upload")
-	public void uploadConfiguration(
+	public boolean uploadConfiguration(
 			@RequestParam("file")
 			final MultipartFile configurationFile
 	) {
@@ -67,12 +64,12 @@ public class PreConfigureController {
 		LOGGER.debug("Uploading the configuration of the election event...");
 
 		try (final InputStream configurationFileInputStream = configurationFile.getInputStream()) {
-			preConfigureService.uploadConfiguration(configurationFileInputStream);
+			preConfigureService.uploadConfiguration(configurationFileInputStream, configurationFile.getOriginalFilename());
+			LOGGER.info("The configuration of the election event has been uploaded.");
+			return true;
 		} catch (final Exception e) {
 			LOGGER.error("The upload of the configuration of the election event failed.", e);
-			return;
+			return false;
 		}
-
-		LOGGER.info("The configuration of the election event has been uploaded.");
 	}
 }

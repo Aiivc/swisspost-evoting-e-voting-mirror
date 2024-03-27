@@ -21,7 +21,6 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
@@ -49,7 +48,6 @@ public class ImportExportOrientDbService {
 	private final BallotTextRepository ballotTextRepository;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ElectoralBoardRepository electoralBoardRepository;
-	private final AdministrationBoardRepository administrationBoardRepository;
 	private final ElectionEventContextRepository electionEventContextRepository;
 
 	private final WorkflowLogRepository workflowLogRepository;
@@ -61,7 +59,6 @@ public class ImportExportOrientDbService {
 			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
-			final AdministrationBoardRepository administrationBoardRepository,
 			final ElectionEventContextRepository electionEventContextRepository,
 			final WorkflowLogRepository workflowLogRepository) {
 		this.electionEventRepository = electionEventRepository;
@@ -70,16 +67,12 @@ public class ImportExportOrientDbService {
 		this.ballotTextRepository = ballotTextRepository;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
-		this.administrationBoardRepository = administrationBoardRepository;
 		this.electionEventContextRepository = electionEventContextRepository;
 		this.workflowLogRepository = workflowLogRepository;
 	}
 
 	public void exportOrientDb(final Path dbDump, final String eeid) throws ResourceNotFoundException, IOException {
 		final JsonObjectBuilder dumpJsonBuilder = Json.createObjectBuilder();
-
-		final String adminBoards = administrationBoardRepository.list();
-		dumpJsonBuilder.add(JsonConstants.ADMINISTRATION_BOARDS, JsonUtils.getJsonObject(adminBoards).getJsonArray(JsonConstants.RESULT));
 
 		final String electionEvent = electionEventRepository.find(eeid);
 		if (electionEvent == null || electionEvent.isEmpty() || JsonConstants.EMPTY_OBJECT.equals(electionEvent)) {
@@ -147,10 +140,6 @@ public class ImportExportOrientDbService {
 		}
 
 		final JsonObject dumpJson = JsonUtils.getJsonObject(dump);
-		final JsonArray adminBoards = dumpJson.getJsonArray(JsonConstants.ADMINISTRATION_BOARDS);
-		for (final JsonValue adminBoard : adminBoards) {
-			saveOrUpdate(adminBoard, administrationBoardRepository, Status.class);
-		}
 
 		final JsonArray electionEvents = dumpJson.getJsonArray(JsonConstants.ELECTION_EVENTS);
 		for (final JsonValue electionEvent : electionEvents) {

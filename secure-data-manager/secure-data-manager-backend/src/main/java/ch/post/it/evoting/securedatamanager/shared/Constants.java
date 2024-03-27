@@ -12,6 +12,7 @@ public final class Constants {
 	// ////////////////////////////////////
 
 	public static final String JSON = ".json";
+	public static final String XML = ".xml";
 
 	// ////////////////////////////////////
 	//
@@ -19,43 +20,29 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot.json";
-
-	public static final String CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD = "setupComponentVerificationDataPayload.";
-
+	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
+	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot" + JSON;
+	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized" + XML;
+	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload" + JSON;
 	public static final String CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_CM_TABLE_PAYLOAD = "setupComponentCMTablePayload.";
+	public static final String CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD = "setupComponentVerificationDataPayload.";
+	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD = "setupComponentPublicKeysPayload" + JSON;
+	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD = "setupComponentTallyDataPayload" + JSON;
+	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD =
+			"setupComponentVerificationCardKeystoresPayload" + JSON;
+	public static final String CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD = "verificationCardSecretKeyPayload" + JSON;
+	public static final String CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD = "voterInitialCodesPayload" + JSON;
+	public static final String CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD = "voterReturnCodesPayload" + JSON;
+	public static final String CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD = "setupComponentElectoralBoardHashesPayload" + JSON;
+	public static final String DBDUMP_FILE_NAME = "db_dump" + JSON;
+	public static final String SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG = "elections_config" + JSON;
+	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s" + XML;
+	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair" + JSON;
+	public static final String TALLY_COMPONENT_DECRYPT_XML = "evoting-decrypt_%s" + XML;
+	public static final String TALLY_COMPONENT_ECH_0110_XML = "eCH-0110_%s" + XML;
+	public static final String TALLY_COMPONENT_ECH_0222_XML = "eCH-0222_%s" + XML;
 
-	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD = "setupComponentTallyDataPayload.json";
-	public static final String CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD = "voterInitialCodesPayload.json";
-	public static final String CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD = "voterReturnCodesPayload.json";
-
-	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD = "setupComponentVerificationCardKeystoresPayload.json";
-
-	public static final String CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD = "verificationCardSecretKeyPayload.json";
-
-	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
-
-	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD = "setupComponentPublicKeysPayload.json";
-
-	public static final String CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD = "setupComponentElectoralBoardHashesPayload.json";
-
-	public static final String CONFIG_SETUP_COMPONENT_ADMIN_BOARD_HASHES_PAYLOAD = "setupComponentAdminBoardHashesPayload.json";
-
-	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized.xml";
-
-	public static final String SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG = "elections_config.json";
-
-	public static final String DBDUMP_FILE_NAME = "db_dump.json";
-
-	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair.json";
-
-	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s.xml";
-
-	public static final String TALLY_COMPONENT_DECRYPT_XML = "evoting-decrypt_%s.xml";
-
-	public static final String TALLY_COMPONENT_ECH_0110_XML = "eCH-0110_%s.xml";
-
-	public static final String TALLY_COMPONENT_ECH_0222_XML = "eCH-0222_%s.xml";
+	public static final String IMPORT_EXPORT_MANIFEST = "manifest.json";
 
 	// ////////////////////////////////////
 	//
@@ -63,58 +50,37 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final String CONFIG_DIR_NAME_BALLOTBOXES = "ballotBoxes";
-
-	public static final String CONFIG_DIR_NAME_BALLOTS = "ballots";
-
-	public static final String CONFIG_DIR_NAME_CUSTOMER = "CUSTOMER";
-
-	public static final String CONFIG_DIR_NAME_ELECTIONINFORMATION = "electionInformation";
-
-	public static final String CONFIG_DIR_NAME_OFFLINE = "OFFLINE";
-
-	public static final String CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS = "verificationCardSecretKeys";
-
-	public static final String CONFIG_DIR_NAME_ONLINE = "ONLINE";
-
-	public static final String CONFIG_DIR_NAME_OUTPUT = "output";
-
-	public static final String CONFIG_DIR_NAME_INPUT = "input";
-
-	public static final String CONFIG_DIR_NAME_PRINTING = "printing";
-
-	public static final String CONFIG_DIR_NAME_VOTEVERIFICATION = "voteVerification";
-
-	public static final String SDM_DIR_NAME = "sdm";
-
-	public static final String SETUP = "setup/";
-
-	public static final String TALLY = "tally/";
-
-	public static final String VERIFICATION_CARD_SETS = "verification_card_sets/";
-
-	public static final String BALLOT_BOXES = "ballot_boxes/";
-
-	public static final String SDM_CONFIG_DIR = SDM_DIR_NAME + "/sdmConfig";
-
-	public static final String CONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/config";
-
-	public static final String ADMIN_BOARDS_DIR = "admin-boards";
-
-	public static final String SDM_INPUT_FILES_BASE_DIR = SDM_DIR_NAME + "/input";
+	public static final String BALLOTS = "ballots";
+	public static final String BALLOT_BOXES = "ballotBoxes";
+	public static final String CONFIGURATION = "configuration";
+	public static final String VERIFICATION_CARD_SETS = "verificationCardSets";
+	public static final String VOTING_CARD_SETS = "votingCardSets";
 
 	// ////////////////////////////////////
 	//
-	// tags and miscellaneous constants
+	// exception messages
 	//
 	// ////////////////////////////////////
 
-	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
+	public static final String CANNOT_UNZIP_FILE_MESSAGE = "Cannot unzip the file.";
+	public static final String UNSUCCESSFUL_RESPONSE_MESSAGE = "Unsuccessful response";
+	public static final String GET_STATUS_UNSUCCESSFUL_MESSAGE = "Get status unsuccessful.";
+	public static final String START_ONLINE_MIXING_FAILED_MESSAGE = "Failed to start online mixing.";
+	public static final String BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE = "The ballot box can not be mixed.";
+	public static final String TOO_SMALL_CHUNK_SIZE_MESSAGE = "The chunk size must be strictly positive.";
+	public static final String USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE = "usbDirectory is not a directory.";
+	public static final String CONFIG_FILE_MISSING_MESSAGE = "Could not find the requested canton config file.";
+	public static final String BALLOT_BOX_NOT_CLOSED_MESSAGE = "The ballot box is not yet closed and cannot be mixed.";
+	public static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
+	public static final String UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE = "Upload Election Event Context and request for the Control Components keys failed.";
 
-	public static final String ELECTION_EVENT_ID = "electionEventId";
-
-	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetID";
-
+	// ////////////////////////////////////
+	//
+	// pattern
+	//
+	// ////////////////////////////////////
+	public static final String DATE_TIME_FORMAT_PATTERN = "uuuuMMdd_HHmm";
+	
 	private Constants() {
 	}
 

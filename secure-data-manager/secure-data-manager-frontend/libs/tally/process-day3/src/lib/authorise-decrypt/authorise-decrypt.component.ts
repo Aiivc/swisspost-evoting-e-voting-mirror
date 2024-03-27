@@ -37,8 +37,7 @@ export class AuthoriseDecryptComponent {
 		private readonly router: Router,
 		private readonly route: ActivatedRoute,
 	) {
-		this.boardMembers$ =
-			this.authoriseDecryptService.getElectoralBoardMembers();
+		this.boardMembers$ = this.authoriseDecryptService.getElectoralBoardMembers();
 	}
 
 	validatePassword([boardMember, password]: [BoardMember, string]) {
@@ -48,7 +47,7 @@ export class AuthoriseDecryptComponent {
 				if (wasValidated) {
 					this.passwords.push(password);
 				}
-                this.isPasswordValid.next(wasValidated);
+				this.isPasswordValid.next(wasValidated);
 			});
 	}
 
@@ -58,7 +57,7 @@ export class AuthoriseDecryptComponent {
 			relativeTo: this.route,
 			state: {
 				passwords: this.passwords,
-        		ballotBoxesToDecrypt: ballotBoxesToDecrypt
+				ballotBoxesToDecrypt: ballotBoxesToDecrypt
 			},
 		});
 		history.replaceState('ballotBoxesToDecrypt', '');

@@ -3,14 +3,36 @@
  */
 const getModeConfig = (mode) => {
 	switch (mode) {
-		case 'SETTINGS':
-			return {mode: 'SETTINGS', app: 'sdm-settings', clientUrl: 'http://localhost:4203/'};
+		case 'LAUNCHER':
+			return {
+				mode: 'LAUNCHER',
+				app: 'sdm-launcher',
+				clientUrl: 'http://localhost:4203/',
+			};
 		case 'SETUP':
-			return {mode: 'SETUP', app: 'sdm-setup', clientUrl: 'http://localhost:4200/', backendUrl: 'http://localhost:8090', debugPort: '6090'};
+			return {
+				mode: 'SETUP',
+				app: 'sdm-setup',
+				clientUrl: 'http://localhost:4200/',
+				backendUrl: 'http://localhost:8090',
+				debugPort: '6090',
+			};
 		case 'ONLINE':
-			return {mode: 'ONLINE', app: 'sdm-online', clientUrl: 'http://localhost:4202/', backendUrl: 'http://localhost:8092', debugPort: '6092'};
+			return {
+				mode: 'ONLINE',
+				app: 'sdm-online',
+				clientUrl: 'http://localhost:4202/',
+				backendUrl: 'http://localhost:8092',
+				debugPort: '6092',
+			};
 		case 'TALLY':
-			return {mode: 'TALLY', app: 'sdm-tally', clientUrl: 'http://localhost:4201/', backendUrl: 'http://localhost:8091', debugPort: '6091'};
+			return {
+				mode: 'TALLY',
+				app: 'sdm-tally',
+				clientUrl: 'http://localhost:4201/',
+				backendUrl: 'http://localhost:8091',
+				debugPort: '6091',
+			};
 	}
 	throw Error('Application mode is not valid.');
 };
@@ -20,35 +42,36 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 	let directTrustLocation = '';
 	let directTrustPwdLocation = '';
 	if (rawSettings.mode === 'SETUP') {
-		directTrustLocation = getValueFromKey(rawSettings.properties, "direct.trust.keystore.location.config");
-		directTrustPwdLocation = getValueFromKey(rawSettings.properties, "direct.trust.keystore.password.location.config");
+		directTrustLocation = getValueFromKey(rawSettings.properties, 'direct.trust.keystore.location.config');
+		directTrustPwdLocation = getValueFromKey(rawSettings.properties, 'direct.trust.keystore.password.location.config');
 	}
 	if (rawSettings.mode === 'TALLY') {
-		directTrustLocation = getValueFromKey(rawSettings.properties, "direct.trust.keystore.location.tally");
-		directTrustPwdLocation = getValueFromKey(rawSettings.properties, "direct.trust.keystore.password.location.tally");
+		directTrustLocation = getValueFromKey(rawSettings.properties, 'direct.trust.keystore.location.tally');
+		directTrustPwdLocation = getValueFromKey(rawSettings.properties, 'direct.trust.keystore.password.location.tally');
 	}
 
-
 	return {
-		"id": rawSettings.id,
-		"alias": rawSettings.alias,
-		"mode": rawSettings.mode,
-		"onlineHost": getValueFromKey(rawSettings.properties, "voter.portal.host"),
-		"twoWaySSLLocation": getValueFromKey(rawSettings.properties, "voting-server.connection.client-keystore-location"),
-		"twoWaySSLPwdLocation": getValueFromKey(rawSettings.properties, "voting-server.connection.client-keystore-password-location"),
-		"outputFolder": getValueFromKey(rawSettings.properties, "sdm.output.folder.path"),
-		"workspaceFolder": getValueFromKey(rawSettings.properties, "sdm.workspace"),
-		"exportPwd": getValueFromKey(rawSettings.properties, "import.export.zip.password"),
-		"verifierDatasetPwd": getValueFromKey(rawSettings.properties, "verifier.export.zip.password"),
-		"databasePwd": getValueFromKey(rawSettings.properties, "database.password"),
-		"choiceCodeGenerationChunkSize": getValueFromKey(rawSettings.properties, "choiceCodeGenerationChunkSize"),
-		"directTrustLocation": directTrustLocation,
-		"directTrustPwdLocation": directTrustPwdLocation
+		id: rawSettings.id,
+		alias: rawSettings.alias,
+		mode: rawSettings.mode,
+		onlineHost: getValueFromKey(rawSettings.properties, 'voter.portal.host'),
+		twoWaySSLLocation: getValueFromKey(rawSettings.properties, 'voting-server.connection.client-keystore-location'),
+		twoWaySSLPwdLocation: getValueFromKey(rawSettings.properties, 'voting-server.connection.client-keystore-password-location'),
+		outputFolder: getValueFromKey(rawSettings.properties, 'sdm.output.folder.path'),
+		printFolder: getValueFromKey(rawSettings.properties, 'sdm.output.print.folder.path'),
+		verifierFolder: getValueFromKey(rawSettings.properties, 'sdm.output.verifier.folder.path'),
+		workspaceFolder: getValueFromKey(rawSettings.properties, 'sdm.workspace'),
+		exportPwd: getValueFromKey(rawSettings.properties, 'import.export.zip.password'),
+		verifierDatasetPwd: getValueFromKey(rawSettings.properties, 'verifier.export.zip.password'),
+		databasePwd: getValueFromKey(rawSettings.properties, 'database.password'),
+		choiceCodeGenerationChunkSize: getValueFromKey(rawSettings.properties, 'choiceCodeGenerationChunkSize'),
+		directTrustLocation: directTrustLocation,
+		directTrustPwdLocation: directTrustPwdLocation,
 	};
-}
+};
 
 function getValueFromKey(properties, key) {
-	let property = properties.find(prop => prop.key === key);
+	let property = properties.find((prop) => prop.key === key);
 	if (property) {
 		return property.value;
 	}
@@ -65,49 +88,60 @@ const convertUISettingsToRawSettings = (UISettings) => {
 
 	// Properties
 	rawSettings.properties = [];
+
+	// Common properties
+	rawSettings.properties.push({key: 'sdm.workspace', value: UISettings.workspaceFolder});
+	rawSettings.properties.push({key: 'sdm.output.folder.path', value: UISettings.outputFolder});
+	rawSettings.properties.push({key: 'import.export.zip.password', value: UISettings.exportPwd});
+	rawSettings.properties.push({key: 'verifier.export.zip.password', value: UISettings.verifierDatasetPwd});
+	rawSettings.properties.push({key: 'database.password', value: UISettings.databasePwd});
+
+
 	if (UISettings.mode === 'ONLINE') {
-		rawSettings.properties.push({key: "server.port", value: "8092"});
-		rawSettings.properties.push({key: "role.isSetup", value: "false"});
-		rawSettings.properties.push({key: "role.isTally", value: "false"});
-		rawSettings.properties.push({key: "voter.portal.enabled", value: "true"});
-		rawSettings.properties.push({key: "voter.portal.host", value: UISettings.onlineHost});
+		// Only for Online
+		rawSettings.properties.push({key: 'server.port', value: '8092'});
+		rawSettings.properties.push({key: 'role.isSetup', value: 'false'});
+		rawSettings.properties.push({key: 'role.isTally', value: 'false'});
+		rawSettings.properties.push({key: 'voter.portal.enabled', value: 'true'});
+		rawSettings.properties.push({key: 'voter.portal.host', value: UISettings.onlineHost});
+
 		if (UISettings.twoWaySSLLocation && UISettings.twoWaySSLLocation.trim() !== ''
 			&& UISettings.twoWaySSLPwdLocation && UISettings.twoWaySSLPwdLocation.trim() !== '') {
-			rawSettings.properties.push({key: "voting-server.connection.client-keystore-location", value: UISettings.twoWaySSLLocation});
-			rawSettings.properties.push({key: "voting-server.connection.client-keystore-password-location", value: UISettings.twoWaySSLPwdLocation});
+			rawSettings.properties.push({key: 'voting-server.connection.client-keystore-location', value: UISettings.twoWaySSLLocation});
+			rawSettings.properties.push({key: 'voting-server.connection.client-keystore-password-location', value: UISettings.twoWaySSLPwdLocation});
 		}
+
 	} else {
-		rawSettings.properties.push({key: "voter.portal.enabled", value: "false"});
-		rawSettings.properties.push({key: "voter.portal.host", value: "http://dummy"});
+
+		// Common to Setup & Tally
+		rawSettings.properties.push({key: 'voter.portal.enabled', value: 'false'});
+		rawSettings.properties.push({key: 'voter.portal.host', value: 'http://dummy'});
+		rawSettings.properties.push({key: 'sdm.output.verifier.folder.path', value: UISettings.verifierFolder});
 
 		if (UISettings.mode === 'SETUP') {
-			rawSettings.properties.push({key: "server.port", value: "8090"});
-			rawSettings.properties.push({key: "role.isSetup", value: "true"});
-			rawSettings.properties.push({key: "role.isTally", value: "false"});
-			rawSettings.properties.push({key: "direct.trust.keystore.location.config", value: UISettings.directTrustLocation});
-			rawSettings.properties.push({key: "direct.trust.keystore.password.location.config", value: UISettings.directTrustPwdLocation});
+			// Only for Setup
+			rawSettings.properties.push({key: 'server.port', value: '8090'});
+			rawSettings.properties.push({key: 'role.isSetup', value: 'true'});
+			rawSettings.properties.push({key: 'role.isTally', value: 'false'});
+			rawSettings.properties.push({key: 'direct.trust.keystore.location.config', value: UISettings.directTrustLocation});
+			rawSettings.properties.push({key: 'direct.trust.keystore.password.location.config', value: UISettings.directTrustPwdLocation});
+			rawSettings.properties.push({key: 'choiceCodeGenerationChunkSize', value: UISettings.choiceCodeGenerationChunkSize});
+			rawSettings.properties.push({key: 'sdm.output.print.folder.path', value: UISettings.printFolder});
 		} else {
-			rawSettings.properties.push({key: "server.port", value: "8091"});
-			rawSettings.properties.push({key: "role.isSetup", value: "false"});
-			rawSettings.properties.push({key: "role.isTally", value: "true"});
-			rawSettings.properties.push({key: "direct.trust.keystore.location.tally", value: UISettings.directTrustLocation});
-			rawSettings.properties.push({key: "direct.trust.keystore.password.location.tally", value: UISettings.directTrustPwdLocation});
+			// Only for Tally
+			rawSettings.properties.push({key: 'server.port', value: '8091'});
+			rawSettings.properties.push({key: 'role.isSetup', value: 'false'});
+			rawSettings.properties.push({key: 'role.isTally', value: 'true'});
+			rawSettings.properties.push({key: 'direct.trust.keystore.location.tally', value: UISettings.directTrustLocation});
+			rawSettings.properties.push({key: 'direct.trust.keystore.password.location.tally', value: UISettings.directTrustPwdLocation});
 		}
 	}
 
-	rawSettings.properties.push({key: "sdm.workspace", value: UISettings.workspaceFolder});
-	rawSettings.properties.push({key: "sdm.output.folder.path", value: UISettings.outputFolder});
-	rawSettings.properties.push({key: "import.export.zip.password", value: UISettings.exportPwd});
-	rawSettings.properties.push({key: "verifier.export.zip.password", value: UISettings.verifierDatasetPwd});
-	rawSettings.properties.push({key: "database.password", value: UISettings.databasePwd});
-	rawSettings.properties.push({key: "choiceCodeGenerationChunkSize", value: UISettings.choiceCodeGenerationChunkSize});
-
 	return rawSettings;
-}
-
+};
 
 module.exports = {
 	getModeConfig: getModeConfig,
 	convertToUISettings: convertRawSettingsToUISettings,
-	convertToRawSettings: convertUISettingsToRawSettings
+	convertToRawSettings: convertUISettingsToRawSettings,
 };

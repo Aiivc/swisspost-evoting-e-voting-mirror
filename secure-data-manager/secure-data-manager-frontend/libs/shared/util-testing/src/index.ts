@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-export * from './lib/mocks/mock-administration-board';
 export * from './lib/mocks/mock-board-member';
 export * from './lib/mocks/mock-component';
 export * from './lib/mocks/mock-election-event';

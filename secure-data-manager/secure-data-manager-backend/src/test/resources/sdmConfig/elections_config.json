@@ -262,20 +262,6 @@
 			"status": "LOCKED"
 		}
 	],
-	"administrationBoards": [
-		{
-			"id": "56e7344c34854561a775d45149b93832",
-			"defaultTitle": "Administration Authority 1",
-			"defaultDescription": "Administration Authority 1 Description",
-			"alias": "AB1",
-			"minimumThreshold": 1,
-			"administrationBoard": [
-				"Administrator 1",
-				"Administrator 2"
-			],
-			"status": "LOCKED"
-		}
-	],
 	"translations": [
 		{
 			"id": "8365b61d3f194c11bbd03e421462b6aden_US",

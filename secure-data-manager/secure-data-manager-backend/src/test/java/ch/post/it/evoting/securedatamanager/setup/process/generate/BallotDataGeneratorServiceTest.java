@@ -72,9 +72,9 @@ class BallotDataGeneratorServiceTest {
 		repository = mock(BallotRepository.class);
 		when(repository.find(ID)).thenReturn(JSON);
 		baseFolder = createTempDirectory("user");
-		final Path ballotPath = baseFolder.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION)
-				.resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(ID);
+		final Path ballotPath = baseFolder.resolve(ELECTION_EVENT_ID)
+				.resolve(Constants.BALLOTS)
+				.resolve(ID);
 		file = ballotPath.resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
 		final PathResolver pathResolver = mock(PathResolver.class);
 		when(pathResolver.resolveBallotPath(ELECTION_EVENT_ID, ID)).thenReturn(ballotPath);

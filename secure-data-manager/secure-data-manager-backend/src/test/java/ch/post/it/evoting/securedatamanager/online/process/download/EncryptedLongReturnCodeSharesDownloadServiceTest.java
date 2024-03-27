@@ -34,14 +34,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.shared.VotingCardSetServiceTestSpringConfig;
+import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 
 @ExtendWith(MockitoExtension.class)
 @SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)
@@ -50,7 +50,6 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 	private static final String ELECTION_EVENT_ID = "A3D790FD1AC543F9B0A05CA79A20C9E2";
 	private static final String VERIFICATION_CARD_SET_ID = "E8C82C55701C4BBDBEF2CD8A675549D1";
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
-	private static final String ONLINE_PATH = "ONLINE";
 	private static final String VOTE_VERIFICATION_FOLDER = "voteVerification";
 
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -72,8 +71,7 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 		setStatusForVotingCardSetFromRepository(Status.COMPUTED.name(), votingCardSetRepositoryMock);
 
 		final Path basePath = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH));
-		final Path voteVerificationPath = basePath.resolve(ELECTION_EVENT_ID).resolve(ONLINE_PATH).resolve(VOTE_VERIFICATION_FOLDER);
-		final Path verificationCardSetPath = voteVerificationPath.resolve(VERIFICATION_CARD_SET_ID);
+		final Path verificationCardSetPath = basePath.resolve(ELECTION_EVENT_ID).resolve(VOTE_VERIFICATION_FOLDER).resolve(VERIFICATION_CARD_SET_ID);
 
 		final List<List<ControlComponentCodeSharesPayload>> payloads = IntStream.range(0, 3).mapToObj(
 				i -> {
@@ -90,7 +88,7 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 				}
 		).toList();
 
-		when(pathResolver.resolveVoteVerificationPath(ELECTION_EVENT_ID)).thenReturn(voteVerificationPath);
+		when(pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(verificationCardSetPath);
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 		when(setupComponentVerificationDataPayloadFileRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
 		when(encryptedLongReturnCodeSharesDownloadServiceMock.downloadGenEncLongCodeShares(anyString(), anyString(), anyInt()))

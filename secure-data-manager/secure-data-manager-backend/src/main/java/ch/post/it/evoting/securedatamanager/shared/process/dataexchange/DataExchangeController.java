@@ -72,6 +72,6 @@ public class DataExchangeController {
 
 		dataExchangeService.importSDMData(exchangeIndex, zip);
 
-		LOGGER.info("SDM data successfully imported. [exchangeIndex: {}]", exchangeIndex);
+		LOGGER.info("SDM data import has been successfully started. [exchangeIndex: {}]", exchangeIndex);
 	}
 }

@@ -24,7 +24,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.securedatamanager.shared.process.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
@@ -45,8 +44,6 @@ class ImportExportOrientDbServiceTest {
 	@Mock
 	private BallotRepository ballotRepository;
 	@Mock
-	private AdministrationBoardRepository administrationBoardRepository;
-	@Mock
 	private ElectionEventContextRepository electionEventContextRepository;
 	@Mock
 	private ElectionEventRepository electionEventRepository;
@@ -62,7 +59,6 @@ class ImportExportOrientDbServiceTest {
 	private Path workingDirectory;
 
 	private String votingCardSetJson;
-	private String administrationBoardJson;
 	private String electionEventJson;
 	private String ballotJson;
 	private String ballotTextJson;
@@ -80,7 +76,6 @@ class ImportExportOrientDbServiceTest {
 				ballotTextRepository,
 				votingCardSetRepository,
 				electoralBoardRepository,
-				administrationBoardRepository,
 				electionEventContextRepository,
 				workflowLogRepository));
 	}
@@ -89,7 +84,6 @@ class ImportExportOrientDbServiceTest {
 	void exportOrientDb() throws IOException, ResourceNotFoundException {
 
 		// given
-		when(administrationBoardRepository.list()).thenReturn(getAdministrationBoardJson());
 		when(electionEventRepository.find(anyString())).thenReturn(getElectionEventJson());
 		when(ballotRepository.listByElectionEvent(anyString())).thenReturn(getBallotJson());
 		when(ballotTextRepository.list(any())).thenReturn(getBallotTextJson());
@@ -114,14 +108,6 @@ class ImportExportOrientDbServiceTest {
 		}
 
 		return votingCardSetJson;
-	}
-
-	private String getAdministrationBoardJson() throws IOException {
-		if (null == administrationBoardJson) {
-			administrationBoardJson = readJson("administrationBoards.json");
-		}
-
-		return administrationBoardJson;
 	}
 
 	private String getElectionEventJson() throws IOException {
@@ -166,7 +152,7 @@ class ImportExportOrientDbServiceTest {
 
 	private String getWorkflowLogJson() throws IOException {
 		if (null == workflowLogJson) {
-			workflowLogJson = readJson("administrationBoards.json");
+			workflowLogJson = readJson("workflow_result.json");
 		}
 
 		return workflowLogJson;

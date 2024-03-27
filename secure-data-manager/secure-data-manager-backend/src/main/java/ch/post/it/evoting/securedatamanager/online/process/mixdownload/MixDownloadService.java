@@ -4,9 +4,6 @@
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IN_PROGRESS;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_DOWNLOAD;
@@ -26,6 +23,8 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 
 @Service
@@ -35,16 +34,19 @@ public class MixDownloadService {
 
 	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
+	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final BallotBoxService ballotBoxService;
 	private MixDecryptOnlineService mixDecryptOnlineService;
 
 	public MixDownloadService(
 			final ExecutorService executorService,
 			final WorkflowService workflowService,
+			final WorkflowExceptionHandler workflowExceptionHandler,
 			final BallotBoxService ballotBoxService,
 			final MixDecryptOnlineService mixDecryptOnlineService) {
 		this.executorService = executorService;
 		this.workflowService = workflowService;
+		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.ballotBoxService = ballotBoxService;
 		this.mixDecryptOnlineService = mixDecryptOnlineService;
 	}
@@ -52,28 +54,28 @@ public class MixDownloadService {
 	public void mixAndDownload(final String electionEventId, final List<String> ballotBoxIds) {
 		validateUUID(electionEventId);
 
-		workflowService.notify(MIX_DOWNLOAD, IN_PROGRESS);
+		workflowService.notifyInProgress(MIX_DOWNLOAD);
 
 		final List<CompletableFuture<Void>> futures = ballotBoxIds.stream()
 				.map(ballotBoxId -> (Runnable) () -> {
 
 					// Start mixing
-					workflowService.notify(MIX_BALLOT_BOX, IN_PROGRESS, ballotBoxId);
+					workflowService.notifyInProgress(MIX_BALLOT_BOX, ballotBoxId);
 					mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId);
 
 					// Polling mixing status
 					final BallotBoxStatus ballotBoxStatus = pollBallotBoxStatus(electionEventId, ballotBoxId);
 					if (BallotBoxStatus.MIXING_ERROR.equals(ballotBoxStatus)) {
-						workflowService.notify(MIX_BALLOT_BOX, ERROR, ballotBoxId);
+						workflowService.notifyError(MIX_BALLOT_BOX, ballotBoxId, WorkflowExceptionCode.DEFAULT);
 						throw new IllegalStateException(
-								String.format("Mixing failed failed. [electionEventId: %s, ballotBoxId:%s]", electionEventId, ballotBoxId));
+								String.format("Mixing failed. [electionEventId: %s, ballotBoxId:%s]", electionEventId, ballotBoxId));
 					}
-					workflowService.notify(MIX_BALLOT_BOX, COMPLETE, ballotBoxId);
+					workflowService.notifyComplete(MIX_BALLOT_BOX, ballotBoxId);
 
 					// Download
-					workflowService.notify(DOWNLOAD_BALLOT_BOX, IN_PROGRESS, ballotBoxId);
+					workflowService.notifyInProgress(DOWNLOAD_BALLOT_BOX, ballotBoxId);
 					mixDecryptOnlineService.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId);
-					workflowService.notify(DOWNLOAD_BALLOT_BOX, COMPLETE, ballotBoxId);
+					workflowService.notifyComplete(DOWNLOAD_BALLOT_BOX, ballotBoxId);
 
 				})
 				.map(task -> CompletableFuture.runAsync(task, executorService))
@@ -82,7 +84,8 @@ public class MixDownloadService {
 		CompletableFuture.allOf(futures.toArray(new CompletableFuture[] {}))
 				.thenRun(() -> LOGGER.info("All requested ballot boxes have been mixed and downloaded. [electionEventId: {}]", electionEventId))
 				.exceptionally(throwable -> {
-					workflowService.notify(MIX_DOWNLOAD, ERROR);
+					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(MIX_DOWNLOAD, throwable);
+					workflowService.notifyError(MIX_DOWNLOAD, exceptionCode);
 					LOGGER.error("Some ballot box mix or download failed. [electionEventId: {}}]", electionEventId, throwable);
 					return null;
 				});
@@ -102,7 +105,9 @@ public class MixDownloadService {
 					sleep.get();
 				} catch (final InterruptedException | ExecutionException e) {
 					Thread.currentThread().interrupt();
-					throw new IllegalStateException(e);
+					final String errorMessage = String.format("Error while polling ballot box status. [electionEvenId: %s, ballotBoxId: %s]", electionEventId,
+							ballotBoxId);
+					throw new IllegalStateException(errorMessage, e);
 				}
 				
 				LOGGER.info("Poll mix status, [verificationCardSetId: {}]", ballotBoxId);

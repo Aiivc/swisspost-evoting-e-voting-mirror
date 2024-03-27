@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
@@ -31,11 +30,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataService;
-import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
+import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 
 @DisplayName("An electionEventService")
 @ExtendWith(MockitoExtension.class)
@@ -54,7 +54,7 @@ class ElectionEventConfigServiceTest {
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
-	private ElectionEventDataGeneratorService electionEventDataGeneratorService;
+	private ElectionEventRepository electionEventRepository;
 	@Mock
 	private ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
@@ -62,8 +62,8 @@ class ElectionEventConfigServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		electionEventConfigService = new ElectionEventConfigService(genSetupDataService, setupKeyPairService, mock(ElectionEventRepository.class),
-				configurationEntityStatusService, electionEventDataGeneratorService, electionEventContextPersistenceService);
+		electionEventConfigService = new ElectionEventConfigService(genSetupDataService, setupKeyPairService, electionEventRepository,
+				configurationEntityStatusService, electionEventContextPersistenceService);
 	}
 
 	@BeforeAll
@@ -89,7 +89,7 @@ class ElectionEventConfigServiceTest {
 		doNothing().when(setupKeyPairService).save(anyString(), any());
 		doNothing().when(electionEventContextPersistenceService).persist(anyString(), anyString(), any());
 
-		when(electionEventDataGeneratorService.generate(anyString())).thenReturn(false);
+		when(electionEventRepository.find(anyString())).thenReturn(JsonConstants.EMPTY_OBJECT);
 
 		assertFalse(electionEventConfigService.create(ELECTION_EVENT_ID, SEED));
 	}
@@ -103,7 +103,7 @@ class ElectionEventConfigServiceTest {
 		doNothing().when(setupKeyPairService).save(anyString(), any());
 		doNothing().when(electionEventContextPersistenceService).persist(anyString(), anyString(), any());
 
-		when(electionEventDataGeneratorService.generate(anyString())).thenReturn(true);
+		when(electionEventRepository.find(anyString())).thenReturn(JsonConstants.ELECTION_EVENT);
 
 		assertTrue(electionEventConfigService.create(ELECTION_EVENT_ID, SEED));
 	}

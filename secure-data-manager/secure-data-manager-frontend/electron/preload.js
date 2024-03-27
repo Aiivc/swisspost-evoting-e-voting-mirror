@@ -3,14 +3,17 @@
  */
 const fs = require('fs');
 const path = require('path');
-const {contextBridge, ipcRenderer} = require("electron");
-const {join} = require("path");
-const {convertToRawSettings, convertToUISettings, getModeConfig} = require("./utils");
-
+const {contextBridge, ipcRenderer} = require('electron');
+const {join} = require('path');
+const {
+	convertToRawSettings,
+	convertToUISettings,
+	getModeConfig,
+} = require('./utils');
 
 function readRawSettingsJson() {
 	const file = path.join(__dirname, './settings.json');
-	const rawSettings = fs.readFileSync(file, "utf8");
+	const rawSettings = fs.readFileSync(file, 'utf8');
 	return JSON.parse(rawSettings);
 }
 
@@ -27,7 +30,7 @@ function getUISettingsList() {
 	return settingsList;
 }
 
-function saveUISettings(UISettings) {
+function saveUISettings(UISettings, startSDM) {
 	const convertedRawSettings = convertToRawSettings(UISettings);
 
 	const rawSettingsList = readRawSettingsJson();
@@ -40,29 +43,59 @@ function saveUISettings(UISettings) {
 	const file = path.join(__dirname, `./settings.json`);
 	fs.writeFile(file, JSON.stringify(rawSettingsList), (err) => {
 		if (err) console.log(err);
-		writeApplicationProperties(convertedRawSettings);
+		if (startSDM) {
+			writeApplicationProperties(convertedRawSettings);
+		}
+	});
+}
+
+function deleteUISettings(id) {
+	const rawSettingsList = readRawSettingsJson();
+	let newIndex = 0;
+	let result = [];
+	for (let index in rawSettingsList) {
+		if (rawSettingsList[index].id !== id) {
+			rawSettingsList[index].id = newIndex;
+			result[newIndex] = rawSettingsList[index];
+			newIndex++;
+		}
+	}
+
+	const file = path.join(__dirname, `./settings.json`);
+	fs.writeFile(file, JSON.stringify(result), (err) => {
+		if (err) console.log(err);
 	});
 }
 
 function writeApplicationProperties(rawSettings) {
-	let properties = "";
+	let properties = '';
 	const debugConfig = readDebugConfig();
-	rawSettings.properties.forEach(property => {
-		const debugProperty = debugConfig.properties
-			.filter((debugProperty) => debugProperty.key === property.key);
+	rawSettings.properties.forEach((property) => {
+		const debugProperty = debugConfig.properties.filter(
+			(debugProperty) => debugProperty.key === property.key,
+		);
 
-		properties += getPropertyLine(property.key, debugProperty.length === 1 ? debugProperty[0].value : property.value);
+		properties += getPropertyLine(
+			property.key,
+			debugProperty.length === 1 ? debugProperty[0].value : property.value,
+		);
 	});
 
-	debugConfig.properties.forEach(property => {
-		const propertyFound = rawSettings.properties
-			.find((rawProperty) => rawProperty.key === property.key)
+	debugConfig.properties.forEach((property) => {
+		const propertyFound = rawSettings.properties.find(
+			(rawProperty) => rawProperty.key === property.key,
+		);
 		if (!propertyFound) {
 			properties += getPropertyLine(property.key, property.value);
 		}
 	});
 
-	const file = join(__dirname, '..', '..', `./application-profile_${rawSettings.id}.properties`);
+	const file = join(
+		__dirname,
+		'..',
+		'..',
+		`./application-profile_${rawSettings.id}.properties`,
+	);
 	fs.writeFile(file, properties, (err) => {
 		if (err) console.log(err);
 		startupSdmBackend(rawSettings.mode, rawSettings.id);
@@ -73,15 +106,7 @@ function getPropertyLine(key, value) {
 	if (typeof value === 'string') {
 		value = value.replace(/\\/g, '\\\\');
 	}
-	return key + "=" + value + "\n";
-}
-
-function getValueFromKey(properties, key) {
-	let property = properties.find(prop => prop.key === key);
-	if (property) {
-		return property.value;
-	}
-	return null;
+	return key + '=' + value + '\n';
 }
 
 function startupSdmBackend(mode, id) {
@@ -90,54 +115,64 @@ function startupSdmBackend(mode, id) {
 		mode: mode,
 		profileId: id,
 		debug: debugConfig.debug,
-		useWindow: debugConfig.useWindow
+		useWindow: debugConfig.useWindow,
 	});
 	if (reply.pid !== null) {
 		checkBackend(mode);
 	} else {
-		console.error("Backend not started.");
+		console.error('Backend not started.');
 	}
 }
 
 function checkBackend(mode) {
 	const modeConfig = getModeConfig(mode);
 	setTimeout(() => {
-		fetch(`${modeConfig.backendUrl}/actuator/health`, {method: 'GET'}).then(response => {
-			// network error in the 4xx–5xx range
-			if (!response.ok) {
-				console.error('Backend server error response (4xx–5xx).', response);
+		fetch(`${modeConfig.backendUrl}/actuator/health`, {method: 'GET'}).then(
+			(response) => {
+				// network error in the 4xx–5xx range
+				if (!response.ok) {
+					console.error('Backend server error response (4xx–5xx).', response);
+					// recursive check
+					checkBackend(mode);
+				}
+				response.json().then((data) => {
+					if (data.status === 'UP') {
+						console.log('Backend server is ready.');
+						startupSdmFrontend(mode);
+					} else {
+						console.error('Ready but not UP.', data);
+					}
+				});
+			},
+			(error) => {
+				console.error(
+					'Backend server is not reachable (error on fetch).',
+					error,
+				);
 				// recursive check
 				checkBackend(mode);
-			}
-			response.json().then(data => {
-				if (data.status === 'UP') {
-					console.log('Backend server is ready.');
-					startupSdmFrontend(mode);
-				} else {
-					console.error('Ready but not UP.', data);
-				}
-			});
-		}, (error) => {
-			console.error('Backend server is not reachable (error on fetch).', error);
-			// recursive check
-			checkBackend(mode);
-		});
+			},
+		);
 	}, 3000);
 }
 
 function startupSdmFrontend(mode) {
 	const debugConfig = readDebugConfig();
-	ipcRenderer.sendSync('startup-sdm-frontend', {mode: mode, useWindow: debugConfig.useWindow});
+	ipcRenderer.sendSync('startup-sdm-frontend', {
+		mode: mode,
+		useWindow: debugConfig.useWindow,
+	});
 }
 
 function readDebugConfig() {
 	const file = path.join(__dirname, './debug-config.json');
-	const debug = fs.readFileSync(file, "utf8");
+	const debug = fs.readFileSync(file, 'utf8');
 	return JSON.parse(debug);
 }
 
 // Exposed API
-contextBridge.exposeInMainWorld("SettingsApi", {
+contextBridge.exposeInMainWorld('SettingsApi', {
 	getSettingsList: getUISettingsList,
-	saveSettings: saveUISettings
+	saveSettings: saveUISettings,
+	deleteSettings: deleteUISettings,
 });

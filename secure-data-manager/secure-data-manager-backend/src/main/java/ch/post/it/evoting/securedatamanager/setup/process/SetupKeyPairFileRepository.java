@@ -60,15 +60,7 @@ public class SetupKeyPairFileRepository {
 		validateUUID(electionEventId);
 		checkNotNull(setupKeyPair);
 
-		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
-		try {
-			Files.createDirectories(offlinePath);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to create OFFLINE directory. [path: %s]", offlinePath),
-					e);
-		}
-
-		final Path setupKeyPairPath = offlinePath.resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
+		final Path setupKeyPairPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
 		try {
 			final Path writePath = Files.write(setupKeyPairPath, objectMapper.writeValueAsBytes(setupKeyPair));
 			LOGGER.debug("Successfully persisted setup key pair. [electionEventId: {}, path: {}]", electionEventId, setupKeyPairPath);
@@ -92,9 +84,7 @@ public class SetupKeyPairFileRepository {
 	public Optional<ElGamalMultiRecipientKeyPair> findById(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
-		final Path setupKeyPairPath = offlinePath.resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
-
+		final Path setupKeyPairPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
 		if (!Files.exists(setupKeyPairPath)) {
 			LOGGER.debug("Requested setup key pair does not exist. [electionEventId: {}, path: {}]", electionEventId, setupKeyPairPath);
 			return Optional.empty();

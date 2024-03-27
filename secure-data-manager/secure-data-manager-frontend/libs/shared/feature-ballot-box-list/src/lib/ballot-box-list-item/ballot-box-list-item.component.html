@@ -28,6 +28,9 @@
 
 		<!-- Global status is COMPLETE -->
 		<i *ngSwitchCase="WorkflowStatus.Complete" class="bi bi-check-circle"></i>
+
+		<!-- Global status is ERROR -->
+		<i *ngSwitchCase="WorkflowStatus.Error" class="bi bi-x-circle"></i>
 	</td>
 
 	<td class="ps-3">
@@ -45,7 +48,7 @@
 	<td>
 		{{ 'ballotBoxListItem.gracePeriod' | translate: ballotBox }}
 	</td>
-	<td>{{ ballotBox.id }}</td>
+	<td class="text-break">{{ ballotBox.id }}</td>
 
 	<td class="fw-bold" [ngSwitch]="globalStatus">
 
@@ -81,6 +84,11 @@
           else mixedAndDownloaded
         "
 			/>
+		</ng-container>
+
+		<!-- Global status is ERROR -->
+		<ng-container *ngSwitchCase="WorkflowStatus.Error">
+			{{ 'ballotBoxListItem.status.error' | translate }}
 		</ng-container>
 
 		<!-- All possible statuses -->

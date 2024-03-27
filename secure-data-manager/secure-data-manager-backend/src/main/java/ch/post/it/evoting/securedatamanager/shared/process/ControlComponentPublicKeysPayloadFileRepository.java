@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -150,11 +149,6 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
 		final Predicate<String> patternPredicate = PAYLOAD_FILE_PATTERN.asPredicate();
-
-		if (!Files.exists(electionEventPath)) {
-			LOGGER.debug("Request election event does not exist. [electionEventId: {}, path: {}]", electionEventId, electionEventPath);
-			return Collections.emptyList();
-		}
 
 		try (final Stream<Path> paths = Files.walk(electionEventPath, 1).parallel()) {
 			return paths.filter(path -> patternPredicate.test(path.getFileName().toString()))

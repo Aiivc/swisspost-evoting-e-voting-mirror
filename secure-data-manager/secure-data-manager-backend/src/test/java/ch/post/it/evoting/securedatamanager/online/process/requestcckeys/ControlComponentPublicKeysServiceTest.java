@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
@@ -55,13 +54,13 @@ class ControlComponentPublicKeysServiceTest {
 	private static ControlComponentPublicKeysService controlComponentPublicKeysService;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
+	static void setUpAll() throws URISyntaxException, IOException {
 		gqGroup = SerializationUtils.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -83,9 +82,7 @@ class ControlComponentPublicKeysServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID));
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(
 					objectMapper, pathResolver);
 

@@ -4,14 +4,11 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -58,9 +55,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		setupComponentVerificationCardKeystoresPayloadFileRepository = new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper,
 				pathResolver);
@@ -93,11 +88,6 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 		return setupComponentVerificationCardKeystoresPayload;
 	}
 
-	private static void createDirectories(final Path tempDir, final String electionEventId, final String verificationCardSetId) throws IOException {
-		Files.createDirectories(
-				tempDir.resolve("sdm/config").resolve(electionEventId).resolve("ONLINE").resolve("voteVerification").resolve(verificationCardSetId));
-	}
-
 	@Nested
 	@DisplayName("saving")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -111,9 +101,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp = new SetupComponentVerificationCardKeystoresPayloadFileRepository(
 					objectMapper, pathResolver);
 		}
@@ -137,26 +125,6 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 		@DisplayName("null setup component verification card keystores payload throws NullPointerException")
 		void saveNullSetupComponentVerificationCardKeystoresPayload() {
 			assertThrows(NullPointerException.class, () -> setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp.save(null));
-		}
-
-		@Test
-		@DisplayName("invalid path throws UncheckedIOException")
-		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
-			final SetupComponentVerificationCardKeystoresPayloadFileRepository repository =
-					new SetupComponentVerificationCardKeystoresPayloadFileRepository(DomainObjectMapper.getNewInstance(), pathResolver);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(
-					setupComponentVerificationCardKeystoresPayload));
-
-			final Path voteVerificationPath = pathResolver.resolveElectionEventPath(EXISTING_ELECTION_EVENT_ID).resolve("ONLINE")
-					.resolve("voteVerification").resolve(VERIFICATION_CARD_SET_ID)
-					.resolve(CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD);
-			final String errorMessage = String.format(
-					"Failed to serialize setup component verification card keystores payload. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
-					EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, voteVerificationPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 	}
 

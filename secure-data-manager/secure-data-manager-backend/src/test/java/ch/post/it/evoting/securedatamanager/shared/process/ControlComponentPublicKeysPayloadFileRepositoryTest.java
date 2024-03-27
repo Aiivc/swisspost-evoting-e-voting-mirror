@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_LENGTH;
-import static ch.post.it.evoting.securedatamanager.shared.process.ControlComponentPublicKeysPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -64,7 +63,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 	private static ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
+	static void setUpAll() throws URISyntaxException, IOException {
 		gqGroup = SerializationUtils.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();
@@ -72,7 +71,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysPayloadFileRepositoryTest.class.getResource("/controlComponentPublicKeysTest/"))
 						.toURI());
-		pathResolver = new PathResolver(path.toString(), Path.of(""));
+		pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}
 
@@ -90,9 +89,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID));
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -121,23 +118,6 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@DisplayName("null payload throws NullPointerException")
 		void saveNullPayload() {
 			assertThrows(NullPointerException.class, () -> controlComponentPublicKeysPayloadFileRepositoryTemp.save(null));
-		}
-
-		@Test
-		@DisplayName("invalid path throws UncheckedIOException")
-		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
-			final ControlComponentPublicKeysPayloadFileRepository repository = new ControlComponentPublicKeysPayloadFileRepository(
-					DomainObjectMapper.getNewInstance(), pathResolver);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(controlComponentPublicKeysPayload));
-
-			final Path payloadPath = pathResolver.resolveElectionEventPath(ELECTION_EVENT_ID).resolve(String.format(PAYLOAD_FILE_NAME, NODE_ID));
-			final String errorMessage = String.format(
-					"Failed to serialize control component public keys payload. [electionEventId: %s, nodeId: %s, path: %s]", ELECTION_EVENT_ID,
-					NODE_ID, payloadPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

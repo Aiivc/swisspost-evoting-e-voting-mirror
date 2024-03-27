@@ -7,12 +7,13 @@ They contain the following tools:
 
 | Tool                                 | Description                                                                                                                                                                                                                       |
 |--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| config-cryptographic-parameters tool | Generates the ElGamal parameters and the prime numbers encoding the voting options in a verifiable manner. Moreover, the config-cryptographic-parameters tool generates the certificates and keystore to ensure channel security. |
+| direct-trust-tool                    | Tool with a command-line and a graphical interface generating the certificates and keystore to ensure channel security.                                                                                                           |
+| file-cryptor-tool                    | Command-line tool for symmetrically encrypting and decrypting files.                                                                                                                                                              |
 | xml-signature tool                   | Stand-alone tool generating and verifying digital signatures using the direct trust approach.                                                                                                                                     |
 
 ## Usage
 
-Tools are stand-alone components that one executes using a command-line interface.
+Tools are stand-alone components that one executes using a command-line or graphical interface.
 
 ## Development
 

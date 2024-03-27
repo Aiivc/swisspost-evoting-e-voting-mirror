@@ -19,8 +19,7 @@ public class ElectionEventService {
 
 	private final ElectionEventRepository electionEventRepository;
 
-	public ElectionEventService(
-			final ElectionEventRepository electionEventRepository) {
+	public ElectionEventService(final ElectionEventRepository electionEventRepository) {
 		this.electionEventRepository = electionEventRepository;
 	}
 
@@ -71,11 +70,6 @@ public class ElectionEventService {
 
 		final String electionEventId = electionEventRepository.listIds().get(0);
 		return validateUUID(electionEventId);
-	}
-
-	public String findAdministrationBoardId(final String electionEventId) {
-		validateUUID(electionEventId);
-		return electionEventRepository.getAdministrationBoardId(electionEventId);
 	}
 
 }

@@ -4,9 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IN_PROGRESS;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.GENERATE;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -19,10 +16,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 
 @Service
@@ -31,6 +30,7 @@ public class GenerateService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenerateService.class);
 	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
+	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
@@ -40,12 +40,14 @@ public class GenerateService {
 			final VotingCardSetRepository votingCardSetRepository,
 			final ExecutorService executorService,
 			final WorkflowService workflowService,
+			final WorkflowExceptionHandler workflowExceptionHandler,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService,
 			final ReturnCodesPayloadsGenerateService returnCodesPayloadsGenerateService) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.executorService = executorService;
 		this.workflowService = workflowService;
+		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.votingCardSetGenerateBallotService = votingCardSetGenerateBallotService;
 		this.returnCodesPayloadsGenerateService = returnCodesPayloadsGenerateService;
@@ -62,7 +64,7 @@ public class GenerateService {
 
 		LOGGER.info("Generating the voting card set. [electionEventId: {}]", electionEventId);
 
-		workflowService.notify(GENERATE, IN_PROGRESS);
+		workflowService.notifyInProgress(GENERATE);
 
 		validateUUID(electionEventId);
 
@@ -113,11 +115,12 @@ public class GenerateService {
 								LOGGER.info("Changed the status of the voting card set. [votingCardSetId: {}]", votingCardSetId);
 							});
 
-					workflowService.notify(GENERATE, COMPLETE);
+					workflowService.notifyComplete(GENERATE);
 					LOGGER.info("Voting cards has been successfully generated. [electionEventId: {}]", electionEventId);
 				})
 				.exceptionally(throwable -> {
-					workflowService.notify(GENERATE, ERROR);
+					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(GENERATE, throwable);
+					workflowService.notifyError(GENERATE, exceptionCode);
 					LOGGER.error("Some of the generation failed. [electionEventId: {}}]", electionEventId, throwable);
 					return null;
 				});

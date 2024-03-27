@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -56,7 +57,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentCMTablePayloadChunks);
-		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 		retryableRemoteCall.remoteCall(electionEventId, verificationCardSetId, Flux.fromIterable(setupComponentCMTablePayloadChunks.payloads()));

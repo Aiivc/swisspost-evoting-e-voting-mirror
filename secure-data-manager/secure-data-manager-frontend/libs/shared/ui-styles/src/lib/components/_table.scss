@@ -7,7 +7,8 @@
   margin-block-start: -1 * map.get(base.$spacers, 2);
 
   > thead > * > * {
-    padding-block: map.get(base.$spacers, 4);
+    padding-block-start: map.get(base.$spacers, 2);
+    padding-block-end: map.get(base.$spacers, 3);
     border-bottom-width: map.get(base.$border-widths, 3);
     border-bottom-color: var(--bs-primary);
   }

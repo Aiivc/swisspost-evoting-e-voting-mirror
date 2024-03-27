@@ -7,10 +7,15 @@
 		"previous": "Zurück",
 		"next": "Weiter",
 		"cancel": "Abbrechen",
-		"confirm": "Bestätigen"
+		"confirm": "Bestätigen",
+		"save": "Speichern",
+		"delete": "Löschen",
+		"close": "Schliessen"
 	},
 	"error": {
-		"generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support."
+		"generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support.",
+		"TIME_OUT": "Zeitüberschreitung. Bitte versuchen Sie es erneut.",
+		"CONNECTION_ERROR": "Verbindungsfehler. Bitte versuchen Sie es erneut."
 	},
 	"header": {
 		"votingServerConnection": {
@@ -26,7 +31,6 @@
 	"stepper": {
 		"UPLOAD_PRE_CONFIGURATION": "Hochladen",
 		"PRE_CONFIGURE": "Vorkonfigurieren",
-		"ADMIN_BOARD_CONSTITUTION": "Administrationsausschuss",
 		"PRE_COMPUTE": "Vorberechnen",
 		"EXPORT_TO_ONLINE_1": "Exportieren [1]",
 		"IMPORT_FROM_SETUP_1": "Importieren [1]",
@@ -51,18 +55,6 @@
 		"DECRYPT": "Entschlüsseln",
 		"GENERATE_TALLY_FILES": "Tally",
 		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
-	},
-	"progress": {
-		"title": "Fortschritt",
-		"startedAt": "Gestartet am:",
-		"notStarted": "Nicht gestartet",
-		"runTime": "Laufzeit:",
-		"finishedAt": "Beendet am:",
-		"metric": {
-			"info": "Metrikenprozessor",
-			"cpuUsed": "CPU verwendet:",
-			"memoryUsed": "Speicher verwendet:"
-		}
 	},
 	"passwords": {
 		"boardMembers": {
@@ -118,7 +110,7 @@
 	},
 	"preConfigure": {
 		"title": "Vorkonfiguration des Urnengangs",
-		"instruction": "Bitte geben Sie einen Seedwert ein und überprüfen Sie die unten stehenden Informationen, um mit der Vorkonfiguration des Urnengangs fortzufahren.",
+		"instruction": "Bitte geben Sie einen Seedwert ein und überprüfen Sie die untenstehenden Informationen, um mit der Vorkonfiguration des Urnengangs fortzufahren.",
 		"encryptionGroupSeed": {
 			"title": "Verschlüsselungsparameter-Seed",
 			"label": "Seed-Wert",
@@ -133,58 +125,69 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Zusammenfassung des Urnengangs",
-			"alias": "Alias",
-			"seed": "Startwert",
-			"date": "Datum",
-			"contestDate": "Datum des Urnengangs:",
-			"fromDate": "Von",
-			"toDate": "bis",
-			"totalVoters": "Gesamtzahl der Wähler",
-			"electoralBoard": "Wahlbehörde",
-			"electoralBoardSummary": {
-				"id": "Id:",
-				"name": "Name:",
-				"description": "Beschreibung:"
+			"electionEvent": {
+				"title": "Urnengang",
+				"alias": "Alias",
+				"name": "Name",
+				"seed": "Seed-Wert",
+				"contestDate": "Datum des Urnengangs",
+				"electionDate": "Datum der Wahlen",
+				"gracePeriod": "Karenzfrist",
+				"totalVoters": "Gesamtzahl der Wähler",
+				"extendedFactor": {
+					"title": "Erweiterte Autorisierungsfaktor",
+					"birthDate": "Geburtsdatum",
+					"birthYear": "Geburtsjahr"
+				}
 			},
-			"authorizations": "Urnen",
-			"authorizationSummary" : {
-				"fromDate": "Von:",
-				"toDate": "Bis:",
-				"gracePeriod": "Karenzfrist:"
+			"electoralBoard": {
+				"title": "Wahlbehörde",
+				"id": "Id",
+				"name": "Name",
+				"description": "Beschreibung",
+				"boardMembers": "Mitglieder der Wahlbehörde"
 			},
-			"elections": "Wahlen",
-			"electionSummary": {
-				"id": "Id:",
-				"type": "Typ:",
-				"electionType": {
+			"authorizations": {
+				"title": "Urnen",
+				"name": "Name",
+				"type": "Typ",
+				"date": "Datum",
+				"numberOfVoters": "Anzahl Wähler"
+			},
+			"elections": {
+				"title": "Wahlen",
+				"id": "Id",
+				"description": "Beschreibung",
+				"type": {
+					"title": "Typ",
 					"1": "Proporzwahl",
 					"2": "Majorzwahl"
 				},
-				"description": "Description:",
-				"numberOfMandates": "Anzahl der Mandate:",
-				"candidateAccumulation": "Akkumulierung:",
-				"writeInsAllowed": "WriteIns erlaubt:",
-				"domainOfInfluence": "Einflussbereich:",
-				"countingCircles": "Auszählungskreise:"
+				"numberOfMandates": "Anzahl der Mandate",
+				"candidateAccumulation": "Akkumulierung",
+				"writeInsAllowed": "WriteIns erlaubt",
+				"authorizations": "Urnen"
 			},
-			"votes": "Abstimmungen",
-			"ballotSummary": {
-				"id": "Id:",
-				"countingCircles": "Auszählungskreise:"
-			}
+			"votes": {
+				"title": "Abstimmungen",
+				"ballotId": "Id",
+				"authorizations": "Urnen"
+			},
+			"dateFrom": "Von",
+			"dateTo": "bis"
 		},
 		"confirmation": "Ich bestätige, dass alle Informationen korrekt sind.",
 		"pageActions": {
 			"uploadFile": {
 				"instruction": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
 				"inProgress": "Vor-Konfigurationsdatei wird hochgeladen...",
-				"upload": "Datei hochladen"
+				"upload": "Datei hochladen",
+				"error": "Die hochgeladene Vor-Konfigurationsdatei ist ungültig. Wählen Sie eine andere Vor-Konfigurationsdatei zum Hochladen aus."
 			},
 			"enterSeed": {
-				"instruction": "Bitte geben Sie einen Startwert ein.",
+				"instruction": "Bitte geben Sie einen Seed-Wert ein.",
 				"backToUpload": "Upload ändern",
-				"confirm": "Startwert bestätigen"
+				"confirm": "Seed-Wert bestätigen"
 			},
 			"startPreConfiguration": {
 				"instruction": "Bitte starten Sie die Vorkonfiguration.",
@@ -192,7 +195,12 @@
 				"start": "Vorkonfigurieren"
 			},
 			"inProgress": "Vorkonfiguration in Bearbeitung...",
-			"complete": "Vorkonfiguration erfolgreich!"
+			"complete": "Vorkonfiguration erfolgreich!",
+			"error": {
+				"DEFAULT": "Die Konfiguration ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+				"IO_EXCEPTION": "Die Datei konnte nicht gelesen werden. Bitte überprüfen Sie die Datei und versuchen Sie es erneut.",
+				"UNCHECKED_IO_EXCEPTION": "Die Datei konnte nicht geladen werden. Bitte überprüfen Sie, dass der input-Order existiert und versuchen Sie es erneut."
+			}
 		}
 	},
 	"preCompute": {
@@ -202,7 +210,11 @@
 			"preCompute": "Vorberechnen",
 			"instruction": "Bitte starten Sie die Vorberechnung.",
 			"inProgress": "Vorberechnung läuft...",
-			"processCompleted": "Die Vorberechnung wurde erfolgreich abgeschlossen!"
+			"processCompleted": "Die Vorberechnung wurde erfolgreich abgeschlossen!",
+			"error": {
+				"DEFAULT": "Die Vorberechnung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+				"NEGATIVE_CHUNK_SIZE": "Die Vorberechnung konnte nicht gestartet werden. Bitte überprüfen Sie die Chunk-Grösse und versuchen Sie es erneut."
+			}
 		}
 	},
 	"dataExchange": {
@@ -224,14 +236,19 @@
 				"export": "Exportieren",
 				"complete": "Export wurde erfolgreich erstellt.",
 				"goTo": {
-					"1": "Gehe zu Online-PC",
-					"2": "Gehe zu Setup-PC",
-					"3": "Gehe zu Online-PC",
-					"4": "Gehe zu Online-PC",
-					"5": "Gehe zu Tally-PC"
+					"1": "Gehen Sie zum Online-PC",
+					"2": "Gehen Sie zum Setup-PC",
+					"3": "Gehen Sie zum Online-PC",
+					"4": "Gehen Sie zum Online-PC",
+					"5": "Gehen Sie zum Tally-PC"
 				},
 				"instruction": "Bitte überprüfen Sie den Exportordner.",
-				"inProgress": "Export läuft..."
+				"inProgress": "Export läuft...",
+				"error": {
+					"DEFAULT": "Der Export ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+					"BAD_SDM_OUTPUT_FOLDER_PATH": "Der Export ist fehlgeschlagen. Bitte überprüfen Sie den Dateipfad und versuchen Sie es erneut.",
+					"OUTPUT_FOLDER_MISSING": "Der Export ist fehlgeschlagen. Bitte überprüfen Sie, dass der output-Order existiert und versuchen Sie es erneut."
+				}
 			}
 		},
 		"import": {
@@ -242,7 +259,7 @@
 				"4": "Urnengang importieren [4]",
 				"5": "Urnengang importieren [5]"
 			},
-			"instruction": "Bitte wählen Sie die Exportdatei aus",
+			"instruction": "Bitte wählen Sie die entsprechende Importdatei aus, um den Vorgang fortzusetzen.",
 			"from": {
 				"1": "aus Setup.",
 				"2": "aus Online.",
@@ -253,8 +270,19 @@
 			"pageActions": {
 				"import": "Importieren",
 				"complete": "Import wurde erfolgreich verarbeitet!",
-				"instruction": "Bitte wählen Sie die Exportdatei aus Online.",
-				"inProgress": "Import läuft..."
+				"instruction": "Bitte wählen Sie die angeforderte Importdatei aus.",
+				"importNumber": {
+					"1": "[1]",
+					"2": "[2]",
+					"3": "[3]",
+					"4": "[4]",
+					"5": "[5]"
+				},
+				"inProgress": "Import läuft...",
+				"error": {
+					"DEFAULT": "Der Import ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+					"CHECK_ZIP_PASSWORD": "Der Import ist fehlgeschlagen. Bitte überprüfen Sie das ZIP Passwort und versuchen Sie es erneut."
+				}
 			}
 		}
 	},
@@ -270,7 +298,8 @@
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung.",
-			"processCompleted": "Alle Stimmrechtsausweise wurden generiert."
+			"processCompleted": "Alle Stimmrechtsausweise wurden generiert.",
+			"error": "Die Generierung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
 	},
 	"requestCcKeys": {
@@ -279,7 +308,8 @@
 		"pageActions": {
 			"request": "Anfordern",
 			"instruction": "Bitte starten Sie die Anforderung der CC-Schlüssel.",
-			"processCompleted": "Die Anforderung der CC-Schlüssel wurde abgeschlossen."
+			"processCompleted": "Die Anforderung der CC-Schlüssel wurde abgeschlossen.",
+			"error": "Die Anforderung der CC-Schlüssel ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
 	},
 	"upload": {
@@ -291,7 +321,8 @@
 		"pageActions": {
 			"upload": "Hochladen",
 			"instruction": "Bitte starten Sie den Upload.",
-			"processCompleted": "Die Konfiguration wurde hochgeladen."
+			"processCompleted": "Die Konfiguration wurde hochgeladen.",
+			"error": "Der Upload ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
 	},
 	"constituteElectoralBoard": {
@@ -302,7 +333,8 @@
 			"allPasswordsSet": "Sie können die Wahlbehörde konstituieren.",
 			"constitute": "Konstituieren",
 			"instruction": "Bitte beginnen Sie mit der Bildung des Wahlvorstands.",
-			"complete": "Die Wahlbehörde wurde erfolgreich konstituiert."
+			"complete": "Die Wahlbehörde wurde erfolgreich konstituiert.",
+			"error": "Die Konstitution ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
 	},
 	"compute": {
@@ -312,7 +344,8 @@
 			"compute": "Berechnen",
 			"instruction": "Bitte starten Sie die Berechnung.",
 			"inProgress": "Berechnung läuft...",
-			"processCompleted": "Die Berechnung wurde erfolgreich abgeschlossen!"
+			"processCompleted": "Die Berechnung wurde erfolgreich abgeschlossen!",
+			"error": "Die Berechnung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
 	},
 	"dataCollection": {
@@ -323,9 +356,14 @@
 		"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
 		"pageActions": {
 			"collect": "Sammlung",
-			"complete": "Dataset(s) wurde erfolgreich erstellt.",
+			"complete": "Dataset(s) wurde(n) erfolgreich erstellt.",
 			"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
-			"inProgress": "Datensammlung läuft..."
+			"inProgress": "Datensammlung läuft...",
+			"error": {
+				"DEFAULT": "Die Datensammlung ist fehlgeschlagen.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "Die Datensammlung ist fehlgeschlagen. Bitte überprüfen Sie den Dateipfad und versuchen Sie es erneut.",
+				"OUTPUT_FOLDER_MISSING": "Die Datensammlung ist fehlgeschlagen. Bitte überprüfen Sie, dass der verifier-output Ordner existiert und versuchen Sie es erneut."
+			}
 		},
 		"datasetInfo": {
 			"title": "Dataset-Info",
@@ -339,7 +377,8 @@
 		"pageActions": {
 			"download": "Herunterladen",
 			"instruction": "Bitte starten Sie den Download.",
-			"complete": "Die Stimmrechtsausweise wurden erfolgreich heruntergeladen."
+			"complete": "Die Stimmrechtsausweise wurden erfolgreich heruntergeladen.",
+			"error": "Der Download ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
 	},
 	"generatePrintFile": {
@@ -348,7 +387,13 @@
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung der Druckdatei.",
-			"complete": "Die Druckdatei wurde erfolgreich generiert."
+			"complete": "Die Druckdatei wurde erfolgreich generiert.",
+			"error": {
+				"DEFAULT": "Die Generierung ist fehlgeschlagen.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie den Dateipfad und versuchen Sie es erneut.",
+				"OUTPUT_FOLDER_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, dass der print-output-Order existiert und versuchen Sie es erneut.",
+				"CONFIGURATION_ANONYMIZED_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, ob die configuration-anonymized.xml vorhanden ist und versuchen Sie es erneut."
+			}
 		}
 	},
 	"mixAndDownload": {
@@ -383,7 +428,9 @@
 		"instruction": "Sie können entschlüsseln, Test- und reguläre Urnen exportieren.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Bitte wählen Sie die Urnen zum Entschlüsseln aus",
-			"decryption": "Urnen entschlüsseln"
+			"decryption": "Urnen entschlüsseln",
+			"decryptionInProgress": "Entschlüsselung läuft...",
+			"decryptionError": "Entschlüsselung fehlgeschlagen."
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
@@ -419,39 +466,51 @@
 			"downloading": "Herunterladen...",
 			"mixedAndDownloaded": "Gemischt und Heruntergeladen",
 			"decrypting": "Entschlüsseln...",
-			"decrypted": "Entschlüsselt"
+			"decrypted": "Entschlüsselt",
+			"error": "Fehler"
 		}
 	},
 	"selectSettings": {
-		"title": "Einstellungen auswählen",
-		"instruction": "Bitte wählen Sie Ihre Einstellungen unten aus. Wenn Ihre Einstellungen nicht angezeigt werden, können Sie auch neue hinzufügen.",
-		"existingSettings": "Bestehende Einstellungen:",
-		"noSettings": "Keine bestehenden Einstellungen. Bitte fügen Sie neue hinzu.",
-		"add": "Neu hinzufügen",
-		"copy": "Kopieren",
-		"select": "Auswählen"
+		"title": "Wahlereignis auswählen",
+		"instruction": "Bitte wählen Sie Ihre Einstellungen unten aus.",
+		"existingSettings": "Bestehendes Wahlereignis:",
+		"pageActions": {
+			"selectInstruction": "Bitte wählen Sie ein Wahlereignis aus.",
+			"add": "Neues hinzufügen",
+			"copy": "Kopieren",
+			"select": "Auswählen",
+			"addSettingsInstruction": "Keine vorhandene Konfiguration, bitte fügen Sie eine neue hinzu.",
+			"addSettings": "Konfiguration hinzufügen"
+		}
 	},
 	"manageSettings": {
-		"title": "Einstellungen verwalten",
-		"instruction": "Bitte füllen Sie die untenstehenden Einstellungen aus.",
-		"start": "Starten Sie den SDM",
-		"starting": "SDM wird mit Ihren Einstellungen gestartet.",
+		"title": "Verwalten Sie die Eigenschaften des Wahlereignisses",
+		"instruction": "Überprüfen Sie die SDM-Konfiguration für das Wahlereignis unten.",
+		"pageActions": {
+			"instruction": "Bitte überprüfen Sie die Konfiguration.",
+			"delete": "Löschen",
+			"save": "Speichern",
+			"start": "Starten Sie SDM",
+			"starting": "SDM wird mit Ihrer Konfiguration gestartet."
+		},
 		"properties": {
 			"overallSection": {
-				"title": "Allgemein",
-				"alias": "Alias der Einstellungen",
+				"title": "Gesamt",
+				"alias": "Seed des Wahlereignisses",
 				"mode": "Modus des Secure Data Managers",
-				"onlineHost": "Host des Wählerportals (nur ONLINE-Modus)",
-				"twoWaySSLLocation": "Speicherort des 2-way-SSL-Keystores (.p12-Datei)",
-				"twoWaySSLPwdLocation": "Speicherort des 2-way-SSL-Passworts (.txt-Datei)"
+				"onlineHost": "URL des Wählerportals (nur ONLINE-Modus)",
+				"votingServerUrl": "URL des Wahl-Servers (NUR ONLINE-Modus)",
+				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
+				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)"
 			},
 			"dataSection": {
 				"title": "Arbeitsbereich & Datenaustausch",
 				"workspaceFolder": "Arbeitsbereichsordner",
-				"outputFolder": "Ausgabeordner",
-				"exportPwd": "Verschlüsselungspasswort für den SDM-Export/Import",
-				"verifierDatasetPwd": "Verschlüsselungspasswort für das Verifier-Dataset",
-				"databasePwd": "Verschlüsselungspasswort für die SDM-Datenbank"
+				"outputFolder": "Exportordner",
+				"printFolder": "Druckdatenordner",
+				"verifierFolder": "Ordner für Verifier-Daten",
+				"disFolder": "Ordner für DIS-Daten",
+				"password": "Verschlüsselungspasswort für SDM-Datenbank, den SDM Import/Export und das Verifier-Dataset"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",
@@ -460,8 +519,9 @@
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Maximale Anzahl von Stimmkarten für jeden Chunk, der berechnet werden soll",
-				"chunkSizePlaceholder": "Geben Sie die Chunk-Grösse ein"
+				"choiceCodeGenerationChunkSize": "Maximale Anzahl von Wahlkarten, die für jeden Chunk berechnet werden sollen",
+				"normalElectionEvent": "100 (Normale Ereignisgröße)",
+				"bigElectionEvent": "20 (Große Ereignisgröße)"
 			}
 		}
 	}

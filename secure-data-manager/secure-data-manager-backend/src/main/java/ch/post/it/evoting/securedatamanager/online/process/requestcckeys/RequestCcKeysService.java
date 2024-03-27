@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.REQUEST_CC_KEYS;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -63,7 +64,7 @@ public class RequestCcKeysService {
 		// Upload the Election Event Context
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
-						String.format("Upload Election Event Context and request for the Control Components keys failed. [electionEventId: %s]",
+						String.format(UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE + "[electionEventId: %s]",
 								electionEventId))
 				.post()
 				.uri(uriBuilder -> uriBuilder.path("api/v1/configuration/setupvoting/keygeneration/electionevent/{electionEventId}")

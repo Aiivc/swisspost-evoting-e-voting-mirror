@@ -38,7 +38,11 @@
 			}}</span>
 	</div>
 
-	<i class="bi bi-check-circle" onCompletearia-hidden="true"></i>
+	<p onError>
+        {{ 'constituteElectoralBoard.pageActions.error' | translate }}
+    </p>
+
+    <i class="bi bi-check-circle" onCompletearia-hidden="true"></i>
 	<p onComplete>
 		{{ 'constituteElectoralBoard.pageActions.complete' | translate }}
 	</p>

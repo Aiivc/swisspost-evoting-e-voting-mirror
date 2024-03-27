@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.NONE;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.valueOf;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IDLE;
@@ -12,12 +14,14 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_BALLOT_BOX;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
@@ -114,6 +118,14 @@ public class WorkflowService {
 				}).toList();
 	}
 
+	public WorkflowStep getCurrentWorkflowStep() {
+		return getWorkflowStateList().stream()
+				.filter(workflowState -> workflowState.status().equals(READY))
+				.map(WorkflowState::step)
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("Cannot determine the current workflow step."));
+	}
+
 	private WorkflowState buildState(final WorkflowStep workflowStep, final String contextId, final List<WorkflowLog> workflowLogs,
 			final AtomicBoolean readiness) {
 		// Look up for start log
@@ -136,51 +148,49 @@ public class WorkflowService {
 					.orElse(null);
 
 			if (endLog != null && endLog.logDate().isAfter(startLog.logDate())) {
-				// End log exists and is after start log, returns COMPLETE or ERROR state
+				// End log exists and is after start log, returns COMPLETE, ERROR or READY state.
+				// READY state is when forcing parent to go IN_PROGRESS->READY when not all children are COMPLETE.
+
+				// ERROR.
+				if (ERROR.name().equals(endLog.status())) {
+					return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), ERROR, startLog.contextId(),
+							valueOf(endLog.exceptionCode()));
+				}
+				// Next step will be READY.
 				if (COMPLETE.name().equals(endLog.status())) {
 					readiness.set(true);
 				}
+				// COMPLETE or READY.
 				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
-						startLog.contextId());
+						startLog.contextId(), NONE);
 			} else {
 				// End log not exists, returns IN_PROGRESS state
-				return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId());
+				return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId(), NONE);
 			}
 		} else {
 			// No start log for current step, decides if state is READY or IDLE based on readiness.
 			if (readiness.get()) {
 				readiness.set(false);
-				return new WorkflowState(workflowStep, null, null, READY, contextId);
+				return new WorkflowState(workflowStep, null, null, READY, contextId, NONE);
 			} else {
-				return new WorkflowState(workflowStep, null, null, IDLE, contextId);
+				return new WorkflowState(workflowStep, null, null, IDLE, contextId, NONE);
 			}
 		}
 	}
 
-	/**
-	 * Notify with an empty contextId. For all steps but children steps.
-	 */
-	public void notify(final WorkflowStep step, final WorkflowStatus status) {
-		notify(step, status, "");
-	}
-
-	/**
-	 * Notify with contextId.
-	 */
-	public void notify(final WorkflowStep step, final WorkflowStatus status, final String contextId) {
-		workflowLogService.saveLog(step, status, contextId);
+	private void notify(final WorkflowStep step, final WorkflowStatus status, final String contextId, final WorkflowExceptionCode exceptionCode) {
+		workflowLogService.saveLog(step, status, contextId, exceptionCode);
 
 		if (ERROR.equals(status)) {
-			LOGGER.error("Workflow failed. [step: {}, status: {}, contextId: {}] has failed.", step, status, contextId);
+			LOGGER.error("Workflow failed. [step: {}, status: {}, contextId: {}, exceptionCode: {}] has failed.", step, status, contextId,
+					exceptionCode.name());
 		} else {
 			LOGGER.info("Workflow notification. [step: {}, status: {}, contextId: {}].", step, status, contextId);
 		}
 
 		// Notify subscribers.
 		final WorkflowState workflowState = this.getState(step, contextId);
-		if (workflowState == null) {
-			throw new IllegalStateException(String.format("Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId));
-		}
+		checkState(Objects.nonNull(workflowState), "Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId);
 		this.sendMessage(workflowState);
 
 		// Verify children states to determine parent state.
@@ -199,7 +209,7 @@ public class WorkflowService {
 					});
 			if (allComplete) {
 				// Notify parent step as COMPLETE.
-				notify(step.getParent(), COMPLETE);
+				notify(step.getParent(), COMPLETE, "", NONE);
 				return;
 			}
 
@@ -212,11 +222,36 @@ public class WorkflowService {
 						return false;
 					});
 
-			// If not, then other children are necessarily ready so parent is READY.
+			// If no child is in progress, parent is not in progress anymore and must be forced to return to READY state by sending a notification.
 			if (!inProgress) {
-				notify(step.getParent(), READY);
+				notify(step.getParent(), READY, "", NONE);
 			}
 		}
+	}
+
+	public void notifyInProgress(final WorkflowStep step, final String contextId) {
+		notify(step, IN_PROGRESS, contextId, NONE);
+	}
+
+	public void notifyInProgress(final WorkflowStep step) {
+		notifyInProgress(step, "");
+
+	}
+
+	public void notifyComplete(final WorkflowStep step, final String contextId) {
+		notify(step, COMPLETE, contextId, NONE);
+	}
+
+	public void notifyComplete(final WorkflowStep step) {
+		notifyComplete(step, "");
+	}
+
+	public void notifyError(final WorkflowStep step, final String contextId, final WorkflowExceptionCode exceptionCode) {
+		notify(step, ERROR, contextId, exceptionCode);
+	}
+
+	public void notifyError(final WorkflowStep step, final WorkflowExceptionCode exceptionCode) {
+		notifyError(step, "", exceptionCode);
 	}
 
 	public ServerMode getServerMode() {
@@ -241,6 +276,10 @@ public class WorkflowService {
 
 	public boolean isStepReady(final WorkflowStep step) {
 		return stepHasStatus(step, WorkflowStatus.READY);
+	}
+
+	public boolean isStepInProgress(final WorkflowStep step) {
+		return stepHasStatus(step, IN_PROGRESS);
 	}
 
 	private boolean stepHasStatus(final WorkflowStep step, final WorkflowStatus workflowStatus) {
@@ -274,21 +313,22 @@ public class WorkflowService {
 		}
 	}
 
-	private List<BallotBox> getBallotBoxesByStep(final String electionEventId, final WorkflowStep workflowStep) {
-		return switch (workflowStep) {
-			case MIX_BALLOT_BOX, DOWNLOAD_BALLOT_BOX -> ballotBoxService.getBallotBoxes(electionEventId);
-			case DECRYPT_BALLOT_BOX -> ballotBoxService.getBallotBoxes(electionEventId);
-			default -> Collections.emptyList();
-		};
-	}
-
 	private boolean getChildStepReadiness(final WorkflowStep workflowStep, final String contextId) {
 		return switch (workflowStep) {
-			case MIX_BALLOT_BOX -> true;
+			case MIX_BALLOT_BOX -> isBallotBoxMixable(contextId);
 			case DOWNLOAD_BALLOT_BOX -> hasCompleteLog(MIX_BALLOT_BOX, contextId);
 			case DECRYPT_BALLOT_BOX -> hasCompleteLog(DOWNLOAD_BALLOT_BOX, contextId);
 			default -> false;
 		};
+	}
+
+	private boolean isBallotBoxMixable(final String ballotBoxId) {
+		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
+		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
+		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
+		final boolean afterGracePeriod = LocalDateTime.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
+
+		return isTestBallotBox || afterGracePeriod;
 	}
 
 	private boolean hasCompleteLog(final WorkflowStep workflowStep, final String contextId) {

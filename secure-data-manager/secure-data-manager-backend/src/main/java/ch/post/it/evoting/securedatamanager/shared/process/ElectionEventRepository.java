@@ -116,18 +116,6 @@ public class ElectionEventRepository extends AbstractEntityRepository {
 		return listIds().contains(electionEventId);
 	}
 
-	/**
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @return the related administration board id.
-	 * @throws FailedValidationException if {@code electionEventId} is null or not a valid UUID.
-	 */
-	public String getAdministrationBoardId(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return JsonUtils.getJsonObject(getElectionEventJson(electionEventId)).getJsonObject(JsonConstants.ADMINISTRATION_BOARD)
-				.getString(JsonConstants.ID);
-	}
-
 	private String getElectionEventJson(final String electionEventId) {
 		final String electionEventJson = find(electionEventId);
 		checkState(electionEventJson != null, "Could not find any election event object. [electionEventId: %s]", electionEventId);

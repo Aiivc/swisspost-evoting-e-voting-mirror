@@ -73,8 +73,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 			final Path tempDir) throws IOException {
 		objectMapper = spy(DomainObjectMapper.getNewInstance());
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID));
-		pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 		setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 
 		setupComponentPublicKeysPayloadFileRepository.save(validSetupComponentPublicKeysPayload());
@@ -132,9 +131,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID));
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			setupComponentPublicKeysPayloadFileRepository1 = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -155,23 +152,6 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 		@DisplayName("null election event context payload throws NullPointerException")
 		void saveNullElectionEventContext() {
 			assertThrows(NullPointerException.class, () -> setupComponentPublicKeysPayloadFileRepository1.save(null));
-		}
-
-		@Test
-		@DisplayName("invalid path throws UncheckedIOException")
-		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
-			final SetupComponentPublicKeysPayloadFileRepository repository = new SetupComponentPublicKeysPayloadFileRepository(
-					DomainObjectMapper.getNewInstance(), pathResolver);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(setupComponentPublicKeysPayload));
-
-			final Path setupComponentPublicKeysPath = pathResolver.resolveElectionEventPath(EXISTING_ELECTION_EVENT_ID).resolve(PAYLOAD_FILE_NAME);
-			final String errorMessage = String.format(
-					"Failed to serialize setup component public keys payload. [electionEventId: %s, path: %s]", EXISTING_ELECTION_EVENT_ID,
-					setupComponentPublicKeysPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

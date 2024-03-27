@@ -65,7 +65,9 @@ public class ConstituteElectoralBoardService {
 			LOGGER.debug("Constituting the Electoral Board...");
 			final boolean constituted = electoralBoardConfigService.constitute(electionEventId, electoralBoard.id(), passwords);
 			if (!constituted) {
-				throw new IllegalStateException();
+				throw new IllegalStateException(
+						"Failed to constitute the Electoral Board. [electionEventId: %s, electoralBoardId: %s]".formatted(electionEventId,
+								electoralBoard.id()));
 			}
 			LOGGER.info("Electoral Board successfully constituted.");
 
@@ -73,7 +75,10 @@ public class ConstituteElectoralBoardService {
 			try {
 				electoralBoardConfigService.sign(electionEventId, electoralBoard.id());
 			} catch (final ResourceNotFoundException e) {
-				throw new IllegalStateException(e);
+				final String errorMessage = String.format("Failed to sign the Electoral Board. [electionEventId: %s, electoralBoardId: %s]",
+						electionEventId,
+						electoralBoard.id());
+				throw new IllegalStateException(errorMessage, e);
 			}
 			LOGGER.info("Electoral Board successfully signed.");
 

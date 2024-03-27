@@ -45,11 +45,12 @@
 		<sdm-ballot-box-list
 				[ballotBoxes]="exportableBallotBoxes"
 				[describedById]="'exportable-ballot-box-list-desc'"
+				[showIdle]="false"
 		></sdm-ballot-box-list>
 	</section>
 
 	<section *ngIf="decryptableBallotBoxes.size">
-		<div class="d-flex align-items-center gap-3 py-3 border-bottom text-info">
+		<div *ngIf="decryptStatus === WorkflowStatus.Ready" class="d-flex align-items-center gap-3 py-3 border-bottom text-info">
 			<i aria-hidden="true" class="bi bi-unlock fs-2"></i>
 			<p id="decryptable-ballot-box-list-desc">{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionReady' | translate }}</p>
 			<button (click)="openModal(confirmation)" [disabled]="!hasSelection" class="btn btn-primary ms-auto" type="button">
@@ -58,10 +59,24 @@
 			</button>
 		</div>
 
+		<div *ngIf="decryptStatus === WorkflowStatus.InProgress" class="d-flex align-items-center gap-3 py-3 border-bottom">
+			<div class="spinner">
+				<span aria-hidden="true" class="spinner-border"></span>
+				<span class="visually-hidden" role="status">{{ 'common.loading' | translate }}</span>
+			</div>
+			<p>{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionInProgress' | translate }}</p>
+		</div>
+
+		<div *ngIf="decryptStatus === WorkflowStatus.Error" class="d-flex align-items-center gap-3 py-3 border-bottom text-danger">
+			<i aria-hidden="true" class="bi bi-x-circle fs-2"></i>
+			<p>{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionError' | translate }}</p>
+		</div>
+
 		<sdm-ballot-box-list
 				(ballotBoxesSelected)="selectedBallotBoxes = $event"
 				[ballotBoxes]="decryptableBallotBoxes"
 				[describedById]="'decryptable-ballot-box-list-desc'"
+				[showIdle]="false"
 		></sdm-ballot-box-list>
 	</section>
 </ng-container>

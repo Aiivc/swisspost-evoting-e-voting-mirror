@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.SignatureException;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -39,7 +38,6 @@ class ElectoralBoardHashesPayloadServiceTest {
 
 	private static final String ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
 	private static final String MISSING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String INVALID_SIGNATURE_ELECTION_EVENT_ID = "b771a92fa3849d3d414bd34dcf6e4de4";
 	private static final String INVALID_ID = "invalidId";
 
 	private static ObjectMapper objectMapper;
@@ -53,9 +51,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepository =
 				new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
@@ -95,9 +91,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
-
-			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(
 					objectMapper, pathResolver);
 
@@ -113,11 +107,11 @@ class ElectoralBoardHashesPayloadServiceTest {
 
 		@Test
 		@DisplayName("a valid payload does not throw")
-		void saveValidPayload() throws SignatureException {
+		void saveValidPayload() {
 			assertDoesNotThrow(() -> electoralBoardHashesPayloadServiceTemp.save(electoralBoardHashesPayload));
 
 			assertTrue(Files.exists(
-					pathResolver.resolveOfflinePath(ELECTION_EVENT_ID).resolve(ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME)));
+					pathResolver.resolveElectionEventPath(ELECTION_EVENT_ID).resolve(ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME)));
 		}
 
 		@Test

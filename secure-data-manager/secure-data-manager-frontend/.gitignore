@@ -43,3 +43,4 @@ Thumbs.db
 
 .angular
 .nx
+/app/node_modules/

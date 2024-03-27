@@ -30,7 +30,7 @@
 	],
 	"productName": "SecureDataManager",
 	"win": {
-		"icon": "electron/assets/post-logo.png",
+		"icon": "electron/assets/secure-data-manager-logo.png",
 		"target": [
 			{
 				"target": "dir",

@@ -4,13 +4,13 @@
 
 export interface ContestSummary {
   contestId: string;
-  contest: string;
+  contestDescription: { [lang: string]: string };
   contestDate: Date;
   evotingFromDate: Date;
   evotingToDate: Date;
+  gracePeriod: number;
   voterTotal: number;
-  extendedAuhenticationType: string[];
-  adminBoard: AdminBoardSummary;
+  extendedAuthenticationType: string[];
   electoralBoard: ElectoralBoardSummary;
   electionGroups: ElectionGroupSummary[];
   votes: VoteSummary[];
@@ -21,8 +21,7 @@ export interface ContestSummary {
 export interface ElectionGroupSummary {
   electionGroupId: string;
   electionGroupDescription: Description[];
-  domainOfInfluence: string;
-  countingCircles: string[];
+  authorizations: AuthorizationSummary[];
   elections: ElectionSummary[];
 }
 
@@ -62,8 +61,7 @@ export interface VoteSummary {
   voteDescription: {
     [language: string]: string;
   };
-  domainOfInfluence: string;
-  countingCircles: string[];
+  authorizations: AuthorizationSummary[];
   ballots: BallotSummary[];
 }
 
@@ -87,14 +85,6 @@ export interface AnswerSummary {
   };
 }
 
-export interface AdminBoardSummary {
-  adminBoardId: string;
-  adminBoardName: string;
-  adminBoardDescription: string;
-  threshold: number;
-  members: string[];
-}
-
 export interface ElectoralBoardSummary {
   electoralBoardId: string;
   electoralBoardName: string;
@@ -104,12 +94,21 @@ export interface ElectoralBoardSummary {
 
 export interface AuthorizationSummary {
   authorizationId: string;
-  authorization: string;
+  authorizationName: string;
   authorizationAlias: string;
   isTest: boolean;
   fromDate: Date;
   toDate: Date;
-  gracePeriod: number;
+  numberOfVoters: number;
+  authorizationObjects: AuthorizationObjectSummary[];
+}
+
+export interface AuthorizationObjectSummary {
+  domainOfInfluenceId: string;
+  domainOfInfluenceType: string;
+  domainOfInfluenceName: string;
+  countingCircleId: string;
+  countingCircleName: string;
 }
 
 export interface PreconfigureSummary {

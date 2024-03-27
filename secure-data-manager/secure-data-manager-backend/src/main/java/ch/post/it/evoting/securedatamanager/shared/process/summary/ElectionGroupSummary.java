@@ -10,11 +10,10 @@ import java.util.List;
  *
  * @param electionGroupId          the election group identifier.
  * @param electionGroupDescription the election group description.
- * @param domainOfInfluence        the domain of influence.
- * @param countingCircles          the list of counting circles.
+ * @param authorizations           the list of authorizations.
  * @param elections                the list of elections.
  */
 public record ElectionGroupSummary(String electionGroupId, List<Description> electionGroupDescription, int electionGroupPosition,
-								   String domainOfInfluence, List<String> countingCircles, List<ElectionSummary> elections) {
+								   List<AuthorizationSummary> authorizations, List<ElectionSummary> elections) {
 
 }

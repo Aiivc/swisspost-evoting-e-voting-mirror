@@ -7,10 +7,15 @@
 		"previous": "Previous",
 		"next": "Next",
 		"cancel": "Cancel",
-		"confirm": "Confirm"
+		"confirm": "Confirm",
+		"save": "Save",
+		"delete": "Delete",
+		"close": "Close"
 	},
 	"error": {
-		"generic": "Something went wrong. Contact with Support."
+		"generic": "Something went wrong. Please contact support.",
+		"TIME_OUT": "The operation has timed out. Please try again.",
+		"CONNECTION_ERROR": "The connection to the server has failed. Please check the connection and try again."
 	},
 	"header": {
 		"votingServerConnection": {
@@ -26,7 +31,6 @@
 	"stepper": {
 		"UPLOAD_PRE_CONFIGURATION": "Upload",
 		"PRE_CONFIGURE": "Preconfigure",
-		"ADMIN_BOARD_CONSTITUTION": "Admin Board",
 		"PRE_COMPUTE": "Precompute",
 		"EXPORT_TO_ONLINE_1": "Export [1]",
 		"IMPORT_FROM_SETUP_1": "Import [1]",
@@ -51,18 +55,6 @@
 		"DECRYPT": "Decrypt",
 		"GENERATE_TALLY_FILES": "Tally",
 		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
-	},
-	"progress": {
-		"title": "Progress",
-		"startedAt": "Started:",
-		"notStarted": "Not Started",
-		"runTime": "Run time:",
-		"finishedAt": "Finished:",
-		"metric": {
-			"info": "Metrics processor",
-			"cpuUsed": "CPU used:",
-			"memoryUsed": "Memory used:"
-		}
 	},
 	"passwords": {
 		"boardMembers": {
@@ -133,53 +125,64 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Event summary",
-			"alias": "Alias",
-			"seed": "Seed Value",
-			"date": "Date",
-			"contestDate": "Contest date:",
-			"fromDate": "From",
-			"toDate": "to",
-			"totalVoters": "Total number of voters",
-			"electoralBoard": "Electoral Board",
-			"electoralBoardSummary": {
-				"id": "Id:",
-				"name": "Name:",
-				"description": "Description:"
+			"electionEvent": {
+				"title": "Election Event",
+				"alias": "Alias",
+				"name": "Name",
+				"seed": "Seed Value",
+				"contestDate": "Contest Date",
+				"electionDate": "Voting Date",
+				"gracePeriod": "Grace Period",
+				"totalVoters": "Total Number of Voters",
+				"extendedFactor": {
+					"title": "Extended Authorization Factor",
+					"birthDate": "Date of Birth",
+					"birthYear": "Year of Birth"
+				}
 			},
-			"authorizations": "Authorizations",
-			"authorizationSummary" : {
-				"fromDate": "from:",
-				"toDate": "until:",
-				"gracePeriod": "Grace period:"
+			"electoralBoard": {
+				"title": "Electoral Board",
+				"id": "Id",
+				"name": "Name",
+				"description": "Description",
+				"boardMembers": "Board Members"
 			},
-			"elections": "Elections",
-			"electionSummary": {
-				"id": "Id:",
-				"type": "Type:",
-				"electionType": {
+			"authorizations": {
+				"title": "Authorizations",
+				"name": "Name",
+				"type": "Type",
+				"date": "Date",
+				"numberOfVoters": "Number of Voters"
+			},
+			"elections": {
+				"title": "Elections",
+				"id": "Id",
+				"description": "Description",
+				"type": {
+					"title": "Type",
 					"1": "Proportional election",
 					"2": "Majority election"
 				},
-				"description": "Description:",
-				"numberOfMandates": "Number of mandates:",
-				"candidateAccumulation": "Candidate accumulation:",
-				"writeInsAllowed": "Write-ins allowed:",
-				"domainOfInfluence": "Domain of influence:",
-				"countingCircles": "Counting circles:"
+				"numberOfMandates": "Number of Mandates",
+				"candidateAccumulation": "Candidate Accumulation",
+				"writeInsAllowed": "Write-ins Allowed",
+				"authorizations": "Authorizations"
 			},
-			"votes": "Votes",
-			"ballotSummary": {
-				"id": "Id:",
-				"countingCircles": "Counting circles:"
-			}
+			"votes": {
+				"title": "Votes",
+				"ballotId": "Id",
+				"authorizations": "Authorizations"
+			},
+			"dateFrom": "From",
+			"dateTo": "to"
 		},
 		"confirmation": "I confirm that all the information are correct.",
 		"pageActions": {
 			"uploadFile": {
 				"instruction": "Select file to upload.",
 				"inProgress": "File upload in progress...",
-				"upload": "Upload file"
+				"upload": "Upload file",
+				"error": "The uploaded file is not valid. Select another file to upload."
 			},
 			"enterSeed": {
 				"instruction": "Please enter a seed.",
@@ -192,7 +195,12 @@
 				"start": "Preconfigure"
 			},
 			"inProgress": "Preconfiguration in progress...",
-			"complete": "Preconfiguration has been processed successfully!"
+			"complete": "Preconfiguration has been processed successfully!",
+			"error": {
+				"default": "The preconfiguration of the election event has failed. Please try again.",
+				"IO_EXCEPTION": "The file could not be read. Please check the file and try again.",
+				"UNCHECKED_IO_EXCEPTION": "The file upload has failed. Please check that the input folder exists and try again."
+			}
 		}
 	},
 	"preCompute": {
@@ -202,7 +210,11 @@
 			"preCompute": "Precompute",
 			"instruction": "Please start precompute.",
 			"inProgress": "Precomputation in progress...",
-			"processCompleted": "Precomputation has been processed successfully!"
+			"processCompleted": "Precomputation has been processed successfully!",
+			"error": {
+				"DEFAULT": "The pre-computation of the voting card sets has failed. Please try again.",
+				"NEGATIVE_CHUNK_SIZE": "The pre-computation could not be started. Please check the chunk size and try again."
+			}
 		}
 	},
 	"dataExchange": {
@@ -231,7 +243,12 @@
 					"5": "Go to Tally-PC"
 				},
 				"instruction": "Please verify the export folder.",
-				"inProgress": "Export in progress..."
+				"inProgress": "Export in progress...",
+				"error": {
+					"DEFAULT": "The export of the election event has failed. Please try again.",
+					"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
+					"OUTPUT_FOLDER_MISSING": "The export has failed. Please check that the output folder exists and try again."
+				}
 			}
 		},
 		"import": {
@@ -242,7 +259,7 @@
 				"4": "Import Election Event [4]",
 				"5": "Import Election Event [5]"
 			},
-			"instruction": "Please select the export file",
+			"instruction": "Please select the corresponding import file to continue the process.",
 			"from": {
 				"1": "from Setup.",
 				"2": "from Online.",
@@ -253,8 +270,19 @@
 			"pageActions": {
 				"import": "Import",
 				"complete": "Import has been successfully processed!",
-				"instruction": "Please select the export file from Online.",
-				"inProgress": "Import in progress..."
+				"instruction": "Please select to requested import file",
+				"importNumber": {
+					"1": "[1]",
+					"2": "[2]",
+					"3": "[3]",
+					"4": "[4]",
+					"5": "[5]"
+				},
+				"inProgress": "Import in progress...",
+				"error": {
+					"DEFAULT": "The import of the election event has failed. Please try again.",
+					"CHECK_ZIP_PASSWORD": "The import of the election event has failed. Please check the zip password and try again."
+				}
 			}
 		}
 	},
@@ -270,7 +298,8 @@
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate.",
-			"processCompleted": "All the voting cards have been generated."
+			"processCompleted": "All the voting cards have been generated.",
+			"error": "The generation of the voting cards has failed. Please try again."
 		}
 	},
 	"requestCcKeys": {
@@ -279,7 +308,8 @@
 		"pageActions": {
 			"request": "Request",
 			"instruction": "Please start the Request Encryption Keys of the Control Components.",
-			"processCompleted": "The Request Encryption Keys of the Control Components has been completed."
+			"processCompleted": "The Request Encryption Keys of the Control Components has been completed.",
+			"error": "The request of the encryption keys of the control components has failed. Please try again."
 		}
 	},
 	"upload": {
@@ -291,7 +321,8 @@
 		"pageActions": {
 			"upload": "Upload",
 			"instruction": "Please start upload.",
-			"processCompleted": "The configuration has been uploaded."
+			"processCompleted": "The configuration has been uploaded.",
+			"error": "The upload of the configuration has failed. Please try again."
 		}
 	},
 	"constituteElectoralBoard": {
@@ -302,7 +333,8 @@
 			"allPasswordsSet": "You are able to constitute the electoral board.",
 			"constitute": "Constitute",
 			"instruction": "Please start the constitution of the electoral board.",
-			"complete": "The Electoral Board has been successfully constituted."
+			"complete": "The Electoral Board has been successfully constituted.",
+			"error": "The constitution of the electoral board has failed. Please try again."
 		}
 	},
 	"compute": {
@@ -312,7 +344,8 @@
 			"compute": "Compute",
 			"instruction": "Please start compute.",
 			"inProgress": "Computation in progress...",
-			"processCompleted": "Computation has been processed successfully!"
+			"processCompleted": "Computation has been processed successfully!",
+			"error": "The computation of the voting card sets has failed. Please try again."
 		}
 	},
 	"dataCollection": {
@@ -325,7 +358,12 @@
 			"collect": "Collect",
 			"complete": "Dataset(s) has been successfully created.",
 			"instruction": "Please verify the output folder.",
-			"inProgress": "Data collection in progress..."
+			"inProgress": "Data collection in progress...",
+			"error": {
+				"DEFAULT": "The data collection has failed.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
+				"OUTPUT_FOLDER_MISSING": "The data collection has failed. Please check that the verifier-output folder exists and try again."
+			}
 		},
 		"datasetInfo": {
 			"title": "Dataset info",
@@ -339,7 +377,8 @@
 		"pageActions": {
 			"download": "Download",
 			"instruction": "Please start download.",
-			"complete": "Voting cards have been successfully downloaded."
+			"complete": "Voting cards have been successfully downloaded.",
+			"error": "The download of the voting cards has failed. Please try again."
 		}
 	},
 	"generatePrintFile": {
@@ -348,7 +387,13 @@
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate print file.",
-			"complete": "Print file has been successfully generated."
+			"complete": "Print file has been successfully generated.",
+			"error": {
+				"DEFAULT": "The generation of the print file has failed.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
+				"OUTPUT_FOLDER_MISSING": "The generation of the print file has failed. Please check that the print output folder exists and try again.",
+				"CONFIGURATION_ANONYMIZED_MISSING": "The generation of the print file has failed. Please check that the configuration-anonymized.xml exists and try again."
+			}
 		}
 	},
 	"mixAndDownload": {
@@ -383,7 +428,9 @@
 		"instruction": "You are able to decrypt, export test and regular ballot boxes.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Please select ballot boxes to decrypt",
-			"decryption": "Decrypt Ballot Boxes"
+			"decryption": "Decrypt Ballot Boxes",
+			"decryptionInProgress": "Decryption in progress...",
+			"decryptionError": "Decryption has failed."
 		},
 		"tallySection": {
 			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes",
@@ -419,39 +466,51 @@
 			"downloading": "Downloading...",
 			"mixedAndDownloaded": "Mixed and Downloaded",
 			"decrypting": "Decrypting...",
-			"decrypted": "Decrypted"
+			"decrypted": "Decrypted",
+			"error": "Error"
 		}
 	},
 	"selectSettings": {
-		"title": "Select Settings",
-		"instruction": "Please select your settings below. If your settings does not appear, you are also able to add a new one.",
-		"existingSettings": "Existing Settings:",
-		"noSettings": "No existing settings. Please add a new one.",
-		"add": "Add new",
-		"copy": "Copy",
-		"select": "Select"
+		"title": "Select election event",
+		"instruction": "Please select your settings below.",
+		"existingSettings": "Existing election event:",
+		"pageActions": {
+			"selectInstruction": "Please select election event.",
+			"add": "Add new",
+			"copy": "Copy",
+			"select": "Select",
+			"addSettingsInstruction": "No existing configuration, please add a new one.",
+			"addSettings": "Add configuration"
+		}
 	},
 	"manageSettings": {
-		"title": "Manage Settings",
-		"instruction": "Please fill the settings below.",
-		"start": "Start SDM",
-		"starting": "SDM is starting with your settings.",
+		"title": "Manage election event properties",
+		"instruction": "Verify the SDM configuration for the election event below.",
+		"pageActions": {
+			"instruction": "Please check the configuration.",
+			"delete": "Delete",
+			"save": "Save",
+			"start": "Start SDM",
+			"starting": "SDM is starting with your configuration."
+		},
 		"properties": {
 			"overallSection": {
 				"title": "Overall",
-				"alias": "Alias of the settings",
+				"alias": "Election event seed",
 				"mode": "Mode of the Secure Data Manager",
-				"onlineHost": "Voter Portal Host (ONLINE Mode only)",
+				"onlineHost": "Voter Portal URL (ONLINE Mode only)",
+				"votingServerUrl": "Voting Server URL (ONLINE Mode only)",
 				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
 				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)"
 			},
 			"dataSection": {
 				"title": "Workspace & Data Exchange",
 				"workspaceFolder": "Workspace folder",
-				"outputFolder": "Output folder",
-				"exportPwd": "SDM Export/Import encryption password",
-				"verifierDatasetPwd": "Verifier dataset encryption password",
-				"databasePwd": "Database encryption password"
+				"outputFolder": "Export folder",
+				"printFolder": "Print data folder",
+				"verifierFolder": "Verifier data folder",
+				"disFolder": "DIS data folder",
+				"password": "Encryption password for database, SDM import/export and verifier dataset"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",
@@ -461,7 +520,8 @@
 			"chunksSection": {
 				"title": "Chunks",
 				"choiceCodeGenerationChunkSize": "Maximum number voting cards for each chunk to be computed",
-				"chunkSizePlaceholder": "Enter chunk size"
+				"normalElectionEvent": "100 (Normal event size)",
+				"bigElectionEvent": "20 (Big event size)"
 			}
 		}
 	}

@@ -2,23 +2,13 @@
   ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 
-<p class="pb-2">
-    <span aria-hidden="true">
-		{{ 'passwords.boardMembers.password' | translate }} {{ membersWithPassword.length }}/{{ boardMembers.length }}
-	</span>
-    <span class="visually-hidden">
-		{{ 'passwords.boardMembers.password' | translate }}
-        {{ 'common.outOf' | translate: {count: membersWithPassword.length, total: boardMembers.length} }}
-	</span>
-</p>
-
 <div class="row flex-row-reverse">
-    <div class="col" data-test="content">
-        <ng-container *ngIf="passwords.size < boardMembers.length; else successMessage">
-            <ng-content></ng-content>
-        </ng-container>
+	<div class="col" data-test="content">
+		<ng-container *ngIf="passwords.size < boardMembers.length; else successMessage">
+			<ng-content></ng-content>
+		</ng-container>
 
-        <ng-template #successMessage>
+		<ng-template #successMessage>
 			<div class="card mb-3">
 				<div class="card-header">
 					{{ 'passwords.boardMembers.allPasswordsSetTitle' | translate }}
@@ -28,51 +18,40 @@
 					<p role="alert">{{ 'passwords.boardMembers.allPasswordsSet' | translate }}</p>
 				</div>
 			</div>
-        </ng-template>
-    </div>
-    <div class="col-3">
-        <ng-template #memberName let-indicator="indicator" let-member="member">
-            <li
-                *ngIf="member !== activeMember"
-                class="list-group-item rounded-0 border-0 px-4 py-2 mb-2"
-                data-test="member"
-            >
-                <i [ngClass]="indicator" class="bi me-2"></i>
-                <span>{{ member.name }}</span>
-            </li>
-        </ng-template>
+		</ng-template>
+	</div>
+	<div class="col-3">
+		<ng-template #memberName let-indicator="indicator" let-member="member">
+			<li
+					*ngIf="member !== activeMember"
+					class="rounded-0 border-0 px-4 py-2 mb-2"
+					data-test="member"
+			>
+				<i [ngClass]="indicator" class="bi me-2"></i>
+				<span>{{ member.name }}</span>
+			</li>
+		</ng-template>
 
-		<ul [attr.aria-label]="'passwords.boardMembers.activeMember' | translate"
+		<ul [attr.aria-label]="'passwords.boardMembers' | translate"
 			class="list-group"
-			data-test="activeMember">
+			data-test="boardMembers"
+			*ngIf="boardMembers.length !== 0">
 
-			<div *ngIf="membersWithoutPassword.length !== 0" aria-live="polite" class="px-4 py-2 h-100 d-flex align-items-center">
-				<i class="bi text-secondary me-2 bi-circle-fill"></i>
-				<p aria-hidden="true">{{ activeMember?.name }}</p>
-				<p *ngIf="showActiveMember"
-				   class="visually-hidden">{{ 'passwords.boardMembers.activeMember' | translate }} {{ activeMember?.name }}</p>
+			<div *ngFor="let member of boardMembers; index as i"
+				 aria-live="polite"
+				 class="px-2 py-2 h-100 d-flex align-items-center mt-1 rounded border"
+				 [class.border-black]="member === activeMember">
+				<i *ngIf="member === activeMember" class="bi text-secondary me-2 bi-circle-fill"></i>
+				<i *ngIf="member !== activeMember && !this.passwords.has(member.id)" class="bi text-secondary me-2 bi-circle"></i>
+				<i *ngIf="member !== activeMember && this.passwords.has(member.id)" class="vi text-success me-2 bi-check-circle "></i>
+				<p aria-hidden="true">{{ member.name }}</p>
 			</div>
-
 		</ul>
 
-        <ul [attr.aria-label]="'passwords.boardMembers.membersWithoutPassword' | translate"
-            class="list-group"
-            data-test="membersWithoutPassword">
-            <ng-container
-                *ngFor="let member of membersWithoutPassword; index as i"
-                [ngTemplateOutletContext]="{ member: member, indicator: 'bi-circle' }"
-                [ngTemplateOutlet]="memberName"
-            ></ng-container>
-        </ul>
-
-        <ul [attr.aria-label]="'passwords.boardMembers.membersWithPassword' | translate"
-            class="list-group"
-            data-test="membersWithPassword">
-            <ng-container
-                *ngFor="let member of membersWithPassword; index as i"
-                [ngTemplateOutletContext]="{ member: member, indicator: 'bi-check-circle text-success' }"
-                [ngTemplateOutlet]="memberName"
-            ></ng-container>
-        </ul>
-    </div>
+		<p class="pb-2 mt-2 text-muted">
+			<span aria-hidden="true">
+				{{ 'passwords.boardMembers.password' | translate }} {{ membersWithPassword.length }}/{{ boardMembers.length }}
+			</span>
+		</p>
+	</div>
 </div>

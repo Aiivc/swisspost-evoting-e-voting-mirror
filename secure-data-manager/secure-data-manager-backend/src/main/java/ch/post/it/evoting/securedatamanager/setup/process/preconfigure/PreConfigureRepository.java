@@ -10,7 +10,6 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -40,17 +39,16 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EntityRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 /**
  * Saves the election configuration information to the corresponding repositories.
@@ -62,7 +60,7 @@ public class PreConfigureRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreConfigureRepository.class);
 
 	private static final String EMPTY_SIGNATURE = "";
-	private static final String ERROR_SAVING_DUPLICATED = "Error saving entity: {0}. It is duplicated.";
+	private static final String ERROR_SAVING_DUPLICATED = "Error saving entity: {}. It is duplicated.";
 
 	private final ElectionEventRepository electionEventRepository;
 	private final BallotBoxRepository ballotBoxRepository;
@@ -70,7 +68,6 @@ public class PreConfigureRepository {
 	private final BallotTextRepository ballotTextRepository;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ElectoralBoardRepository electoralBoardRepository;
-	private final AdministrationBoardRepository administrationBoardRepository;
 	private final ObjectReader jsonReader;
 	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
 	private final ObjectMapper objectMapper;
@@ -83,7 +80,6 @@ public class PreConfigureRepository {
 			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
-			final AdministrationBoardRepository administrationBoardRepository,
 			final ObjectReader jsonReader,
 			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository,
 			final ObjectMapper objectMapper,
@@ -94,7 +90,6 @@ public class PreConfigureRepository {
 		this.ballotTextRepository = ballotTextRepository;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
-		this.administrationBoardRepository = administrationBoardRepository;
 		this.jsonReader = jsonReader;
 		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
 		this.objectMapper = objectMapper;
@@ -102,7 +97,7 @@ public class PreConfigureRepository {
 	}
 
 	/**
-	 * Creates the elections_config using the configuration-anonymized and saves it. Saves the customer input files: configuration-anonymized and
+	 * Creates the elections_config using the configuration-anonymized and saves it. Saves the input files: configuration-anonymized and
 	 * encryptionParameters.
 	 *
 	 * @return the generated election event id.
@@ -119,7 +114,7 @@ public class PreConfigureRepository {
 
 		// Create and save elections_config
 		final ObjectNode electionsConfig = ElectionsConfigFactory.createElectionsConfig(configuration);
-		final Path electionsConfigPath = pathResolver.resolveSdmConfigPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
+		final Path electionsConfigPath = pathResolver.resolveConfigurationPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
 		try {
 			final byte[] electionsConfigBytes = objectMapper.writeValueAsBytes(electionsConfig);
 			Files.write(electionsConfigPath, electionsConfigBytes);
@@ -128,12 +123,7 @@ public class PreConfigureRepository {
 			throw new UncheckedIOException("Failed to serialize elections_config.", e);
 		}
 
-		// Copy the input file to sdm/{ee}/CUSTOMER/input
 		final String electionEventId = electionsConfig.get(JsonConstants.ELECTION_EVENTS).get(0).get(JsonConstants.ID).asText();
-		cantonConfigConfigFileRepository.save(electionEventId, configuration);
-
-		// Rename the input file to {ee}-configuration-anonymized
-		cantonConfigConfigFileRepository.renameConfigurationFile(electionEventId);
 
 		LOGGER.info("Election pre-configuration completed.");
 
@@ -151,7 +141,7 @@ public class PreConfigureRepository {
 		final JsonObjectBuilder jsonBuilderResult = Json.createObjectBuilder();
 
 		// load json from file
-		final Path electionsConfigPath = pathResolver.resolveSdmConfigPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
+		final Path electionsConfigPath = pathResolver.resolveConfigurationPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
 		try (final InputStream is = Files.newInputStream(electionsConfigPath)) {
 
 			final JsonNode rootNode = jsonReader.readTree(is);
@@ -176,9 +166,6 @@ public class PreConfigureRepository {
 			// save electoral boards
 			saveElectoralBoards(jsonBuilderResult, rootNode);
 
-			// save admin boards
-			saveAdminBoards(jsonBuilderResult, rootNode);
-
 			// because the relations ballot/ballotbox, votingcardset/ballot,
 			// electoralboard/ballotbox we needed to put them
 			// in the json
@@ -201,13 +188,6 @@ public class PreConfigureRepository {
 			}
 			return result.toString();
 		}
-	}
-
-	// save admin boards
-	private void saveAdminBoards(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ADMINISTRATION_BOARDS),
-				administrationBoardRepository, Status.class);
-		jsonBuilderResult.add(JsonConstants.ADMINISTRATION_BOARDS, jsonArraySaved);
 	}
 
 	// save electoral boards
@@ -250,7 +230,7 @@ public class PreConfigureRepository {
 			} catch (final ORecordDuplicatedException e) {
 				// duplicated error
 				final String entityName = ballotTextRepository.getClass().getName();
-				LOGGER.error(MessageFormat.format(ERROR_SAVING_DUPLICATED, entityName, e));
+				LOGGER.error(ERROR_SAVING_DUPLICATED, entityName, e);
 			}
 		}
 
@@ -313,7 +293,7 @@ public class PreConfigureRepository {
 			} catch (final ORecordDuplicatedException e) {
 				// duplicated error
 				final String entityName = repository.getClass().getName();
-				LOGGER.error(MessageFormat.format(ERROR_SAVING_DUPLICATED, entityName, e));
+				LOGGER.error(ERROR_SAVING_DUPLICATED, entityName, e);
 			}
 		}
 		return jsonArraySaved;

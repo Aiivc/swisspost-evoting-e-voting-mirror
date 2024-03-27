@@ -4,8 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_DIR_NAME_ONLINE;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_DIR_NAME_VOTEVERIFICATION;
 import static ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -60,11 +58,7 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 			@TempDir
 			final Path tempDir) throws IOException {
 
-		Files.createDirectories(
-				tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(CONFIG_DIR_NAME_ONLINE).resolve(CONFIG_DIR_NAME_VOTEVERIFICATION)
-						.resolve(VERIFICATION_CARD_SET_ID));
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository =
 				new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
@@ -101,11 +95,7 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(
-					tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(CONFIG_DIR_NAME_ONLINE).resolve(CONFIG_DIR_NAME_VOTEVERIFICATION)
-							.resolve(VERIFICATION_CARD_SET_ID));
-
-			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepositoryTemp =
 					new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
 

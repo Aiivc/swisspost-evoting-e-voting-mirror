@@ -60,12 +60,12 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupta
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardHashesPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardHashesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
 
 @DisplayName("An ElectoralBoardConstitutionService")
@@ -141,14 +141,12 @@ class ElectoralBoardConstitutionServiceTest {
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.exists(ELECTION_EVENT_ID)).thenReturn(true);
 
-		final ZqGroup zqGroup = controlComponentPublicKeysList.get(0).ccmjSchnorrProofs().getGroup();
+		final ZqGroup zqGroup = controlComponentPublicKeysList.getFirst().ccmjSchnorrProofs().getGroup();
 		when(zeroKnowledgeProofServiceMock.genSchnorrProof(any(), any(), anyList())).thenReturn(
 				new SchnorrProof(ZqElement.create(3, zqGroup), ZqElement.create(2, zqGroup)));
 		when(zeroKnowledgeProofServiceMock.verifySchnorrProof(any(), any(), any())).thenReturn(true);
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
-
-		pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -158,9 +156,9 @@ class ElectoralBoardConstitutionServiceTest {
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		final ElectionEventContextPayload electionEventContextPayload = genElectionEventContextPayload(
-				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup(),
-				controlComponentPublicKeysList.get(0).ccrjChoiceReturnCodesEncryptionPublicKey().size(),
-				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().size());
+				controlComponentPublicKeysList.getFirst().ccmjElectionPublicKey().getGroup(),
+				controlComponentPublicKeysList.getFirst().ccrjChoiceReturnCodesEncryptionPublicKey().size(),
+				controlComponentPublicKeysList.getFirst().ccmjElectionPublicKey().size());
 
 		final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService = new SetupComponentPublicKeysPayloadService(
 				setupComponentPublicKeysPayloadFileRepository);
@@ -168,7 +166,8 @@ class ElectoralBoardConstitutionServiceTest {
 		final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(
 				electoralBoardHashesPayloadFileRepository);
 
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup(),
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(
+				controlComponentPublicKeysList.getFirst().ccmjElectionPublicKey().getGroup(),
 				1);
 		when(electionEventContextPayloadService.loadPrimesMappingTable(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
 
@@ -192,10 +191,7 @@ class ElectoralBoardConstitutionServiceTest {
 	@DisplayName("constitutes successfully and persists the payloads.")
 	void constituteHappyPath() {
 		assertDoesNotThrow(() -> electoralBoardConstitutionService.constitute(ELECTION_EVENT_ID, PASSWORDS, HASHES));
-
-		assertTrue(Files.exists(
-				pathResolver.resolveOfflinePath(ELECTION_EVENT_ID)
-						.resolve("setupComponentElectoralBoardHashesPayload.json")));
+		assertTrue(Files.exists(pathResolver.resolveElectionEventPath(ELECTION_EVENT_ID).resolve("setupComponentElectoralBoardHashesPayload.json")));
 	}
 
 	@Test

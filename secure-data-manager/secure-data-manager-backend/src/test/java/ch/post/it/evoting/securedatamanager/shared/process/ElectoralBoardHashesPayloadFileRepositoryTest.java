@@ -52,10 +52,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID).resolve("OFFLINE"));
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(CORRUPTED_ELECTION_EVENT_ID).resolve("OFFLINE"));
-
-		pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		electoralBoardHashesPayloadFileRepository = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
 
@@ -94,9 +91,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID).resolve("OFFLINE"));
-
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -117,24 +112,6 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 		@DisplayName("null electoral board hashes payload throws NullPointerException")
 		void saveNullElectionEventContext() {
 			assertThrows(NullPointerException.class, () -> electoralBoardHashesPayloadFileRepositoryTemp.save(null));
-		}
-
-		@Test
-		@DisplayName("invalid path throws UncheckedIOException")
-		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
-			final ElectoralBoardHashesPayloadFileRepository repository =
-					new ElectoralBoardHashesPayloadFileRepository(DomainObjectMapper.getNewInstance(), pathResolver);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(electoralBoardHashesPayload));
-
-			final Path electionEventContextPath = pathResolver.resolveElectionEventPath(EXISTING_ELECTION_EVENT_ID).resolve("OFFLINE")
-					.resolve(PAYLOAD_FILE_NAME);
-			final String errorMessage = String.format(
-					"Failed to serialize electoral board hashes payload. [electionEventId: %s, path: %s]", EXISTING_ELECTION_EVENT_ID,
-					electionEventContextPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 		private ElectoralBoardHashesPayload getValidElectoralBoardHashesPayload() {
@@ -197,7 +174,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
 					() -> electoralBoardHashesPayloadFileRepository.findById(CORRUPTED_ELECTION_EVENT_ID));
 
-			final Path electionEventPath = pathResolver.resolveElectionEventPath(CORRUPTED_ELECTION_EVENT_ID).resolve("OFFLINE");
+			final Path electionEventPath = pathResolver.resolveElectionEventPath(CORRUPTED_ELECTION_EVENT_ID);
 			final Path electionEventContextPath = electionEventPath.resolve(PAYLOAD_FILE_NAME);
 			final String errorMessage = String.format("Failed to deserialize electoral board hashes payload. [electionEventId: %s, path: %s]",
 					CORRUPTED_ELECTION_EVENT_ID, electionEventContextPath);

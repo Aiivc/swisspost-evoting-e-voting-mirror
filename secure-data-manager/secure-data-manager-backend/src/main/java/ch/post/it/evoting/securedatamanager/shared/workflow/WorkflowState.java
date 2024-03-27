@@ -5,5 +5,6 @@ package ch.post.it.evoting.securedatamanager.shared.workflow;
 
 import java.time.LocalDateTime;
 
-public record WorkflowState(WorkflowStep step, LocalDateTime startDate, LocalDateTime endDate, WorkflowStatus status, String contextId) {
+public record WorkflowState(WorkflowStep step, LocalDateTime startDate, LocalDateTime endDate, WorkflowStatus status, String contextId,
+							WorkflowExceptionCode exceptionCode) {
 }

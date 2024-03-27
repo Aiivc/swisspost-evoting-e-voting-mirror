@@ -59,9 +59,7 @@ class VoterInitialCodesPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		createDirectories(tempDir);
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final VoterInitialCodesPayloadFileRepository voterInitialCodesPayloadFileRepository =
 				new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
@@ -92,12 +90,6 @@ class VoterInitialCodesPayloadServiceTest {
 		return new VoterInitialCodesPayload(EXISTING_ELECTION_EVENT_ID, EXISTING_VOTING_CARD_SET_ID, voterInitialCodes);
 	}
 
-	private static void createDirectories(final Path tempDir) throws IOException {
-		Files.createDirectories(
-				tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID).resolve("ONLINE").resolve("voteVerification")
-						.resolve(EXISTING_VOTING_CARD_SET_ID));
-	}
-
 	@Nested
 	@DisplayName("saving")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -112,9 +104,7 @@ class VoterInitialCodesPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			createDirectories(tempDir);
-
-			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 			final VoterInitialCodesPayloadFileRepository voterInitialCodesPayloadFileRepositoryTemp =
 					new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
@@ -132,7 +122,7 @@ class VoterInitialCodesPayloadServiceTest {
 		void saveValidPayload() {
 			assertDoesNotThrow(() -> voterInitialCodesPayloadServiceTemp.save(voterInitialCodesPayload, EXISTING_VOTING_CARD_SET_ID));
 
-			assertTrue(Files.exists(pathResolver.resolvePrintingPath(EXISTING_ELECTION_EVENT_ID).resolve(EXISTING_VOTING_CARD_SET_ID)
+			assertTrue(Files.exists(pathResolver.resolveVotingCardSetPath(EXISTING_ELECTION_EVENT_ID, EXISTING_VOTING_CARD_SET_ID)
 					.resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD)));
 		}
 

@@ -4,8 +4,8 @@
 package ch.post.it.evoting.securedatamanager.setup.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -44,7 +44,6 @@ class VerificationCardSecretKeyPayloadServiceTest {
 
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String MISSING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String INVALID_ID = "invalidId";
@@ -59,9 +58,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepository =
 				new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
@@ -81,11 +78,6 @@ class VerificationCardSecretKeyPayloadServiceTest {
 				verificationCardSecretKeys);
 	}
 
-	private static void createDirectories(final Path tempDir, final String electionEventId, final String verificationCardSetId) throws IOException {
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve("OFFLINE")
-				.resolve(CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS).resolve(verificationCardSetId));
-	}
-
 	@Nested
 	@DisplayName("saving")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -100,9 +92,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
-			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 			final VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepositoryTemp =
 					new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
@@ -122,9 +112,9 @@ class VerificationCardSecretKeyPayloadServiceTest {
 		void saveValidPayload() {
 			assertDoesNotThrow(() -> verificationCardSecretKeyPayloadServiceTemp.save(verificationCardSecretKeyPayload));
 
-			assertTrue(Files.exists(pathResolver.resolveOfflinePath(ELECTION_EVENT_ID)
-					.resolve(CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS).resolve(VERIFICATION_CARD_SET_ID)
-					.resolve(String.format(CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD, VERIFICATION_CARD_ID))));
+			assertTrue(Files.exists(pathResolver.resolveElectionEventPath(ELECTION_EVENT_ID)
+					.resolve(VERIFICATION_CARD_SETS).resolve(VERIFICATION_CARD_SET_ID)
+					.resolve(CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD)));
 		}
 
 		@Test

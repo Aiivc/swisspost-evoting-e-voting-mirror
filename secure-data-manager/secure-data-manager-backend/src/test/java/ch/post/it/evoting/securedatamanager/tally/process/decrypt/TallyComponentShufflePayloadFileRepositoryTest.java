@@ -28,7 +28,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecr
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.tally.process.decrypt.TallyComponentShufflePayloadFileRepository;
 
 @DisplayName("Use TallyComponentShufflePayloadPersistenceService to ")
 class TallyComponentShufflePayloadFileRepositoryTest {

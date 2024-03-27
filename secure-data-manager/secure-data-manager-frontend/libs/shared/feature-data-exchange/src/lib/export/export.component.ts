@@ -7,12 +7,13 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterLinkNextDirective } from '@sdm/shared-ui-directives';
-import { ExportInfo, WorkflowStatus } from '@sdm/shared-util-types';
+import { WorkflowStatus } from '@sdm/shared-util-types';
 import { DataExchangeService } from '../data-exchange.service';
 import { PageActionsComponent } from '@sdm/shared-ui-components';
 import { ProgressComponent } from '@sdm/shared-feature-progress';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkflowStateService } from '@sdm/shared-ui-services';
+import { ExportInformationComponent } from '../export-information/export-information.component';
 
 @Component({
   selector: 'sdm-export',
@@ -24,30 +25,23 @@ import { WorkflowStateService } from '@sdm/shared-ui-services';
     PageActionsComponent,
     RouterLinkNextDirective,
     ProgressComponent,
+    ExportInformationComponent,
   ],
   templateUrl: './export.component.html',
 })
 export class ExportComponent {
   exchangeIndex = '';
-  exportInfo?: ExportInfo;
-
   private workflowStatus!: WorkflowStatus;
 
   constructor(
     private readonly dataExchangeService: DataExchangeService,
     private readonly activatedRoute: ActivatedRoute,
     readonly workflowStates: WorkflowStateService,
-    readonly route: ActivatedRoute,
   ) {
     this.exchangeIndex = this.activatedRoute.snapshot.data['exchangeIndex'];
-    this.dataExchangeService
-      .getExportInfo(this.exchangeIndex)
-      .subscribe((exportInfo) => {
-        this.exportInfo = exportInfo;
-      });
-    const step = route.snapshot.data['workflowStep'];
-    if (!step) return;
 
+    const step = this.activatedRoute.snapshot.data['workflowStep'];
+    if (!step) return;
     workflowStates
       .get(step)
       .pipe(takeUntilDestroyed())
@@ -57,7 +51,7 @@ export class ExportComponent {
   }
 
   export() {
-    this.dataExchangeService.export(this.exchangeIndex);
+    this.dataExchangeService.export(this.exchangeIndex).subscribe();
   }
 
   get isComplete(): boolean {

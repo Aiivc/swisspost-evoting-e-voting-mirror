@@ -6,14 +6,11 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
-import static ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadFileRepository.PAYLOAD_FILE_NAME;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -63,10 +60,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final ElectionEventContextPayload unsignedElectionEventContextPayload = genElectionEventContextPayload();
 		unsignedElectionEventId = unsignedElectionEventContextPayload.getElectionEventContext().electionEventId();
 
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
-		Files.createDirectories(tempDir.resolve("sdm/config").resolve(unsignedElectionEventId));
-
-		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
 
@@ -88,8 +82,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
-			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
+			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 			electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
 		}
@@ -111,23 +104,6 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		@DisplayName("null election event context payload throws NullPointerException")
 		void saveNullElectionEventContext() {
 			assertThrows(NullPointerException.class, () -> electionEventContextPayloadFileRepositoryTemp.save(null));
-		}
-
-		@Test
-		@DisplayName("invalid path throws UncheckedIOException")
-		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
-			final ElectionEventContextPayloadFileRepository repository = new ElectionEventContextPayloadFileRepository(
-					DomainObjectMapper.getNewInstance(), pathResolver);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(electionEventContextPayload));
-
-			final Path electionEventContextPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(PAYLOAD_FILE_NAME);
-			final String errorMessage = String.format(
-					"Failed to serialize election event context payload. [electionEventId: %s, path: %s]", electionEventId,
-					electionEventContextPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

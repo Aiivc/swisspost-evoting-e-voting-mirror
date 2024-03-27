@@ -8,11 +8,14 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -52,37 +55,10 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 	}
 
 	/**
-	 * Saves the canton config for the given election event id and validates it against the related XSD. The canton config is located in the
-	 * {@value CANTON_CONFIG_XML} file and the related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
+	 * Saves the preconfiguration file and validates it against the related XSD. The file is saved in the following path
+	 * {@value Constants#CONFIGURATION}/{@value CANTON_CONFIG_XML}.
 	 * <p>
-	 * This method also validates the signature of the loaded file.
-	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @param configuration   the configuration. Must be non-null.
-	 * @throws NullPointerException      if any input is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
-	 * @throws IllegalStateException     if the signature is invalid, or it could not be verified.
-	 */
-	public void save(final String electionEventId, final Configuration configuration) {
-		validateUUID(electionEventId);
-		checkNotNull(configuration);
-		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid. [electionEventId: %s]",
-				electionEventId);
-
-		LOGGER.debug("Saving canton config file. [electionEventId: {}]", electionEventId);
-
-		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(CANTON_CONFIG_XML);
-
-		final Path writePath = write(configuration, XsdConstants.CANTON_CONFIG_XSD, xmlFilePath);
-
-		LOGGER.debug("Configuration file successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);
-	}
-
-	/**
-	 * Saves the preconfiguration file and validates it against the related XSD. The file is saved in the followinf path
-	 * {@value Constants#SDM_INPUT_FILES_BASE_DIR}/{@value CANTON_CONFIG_XML} folder and the related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
-	 * <p>
-	 * This method also validates the signature of the loaded file.
+	 * This method also validates the signature of the saved file.
 	 *
 	 * @param configurationFileInputStream the configuration InputStream. Must be non-null.
 	 * @throws NullPointerException  if any input is null.
@@ -95,8 +71,9 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 
 		final Configuration configuration = read(configurationFileInputStream, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
+		checkState(isValidEvotingToDate(configuration), "The election event period should not be finished yet.");
 
-		final Path xmlFilePath = pathResolver.resolveInputPath().resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
+		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
 		final Path writePath = write(configuration, XsdConstants.CANTON_CONFIG_XSD, xmlFilePath);
 
 		LOGGER.info("Preconfiguration file successfully saved. [path: {}]", writePath);
@@ -122,7 +99,7 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 
 		LOGGER.debug("Loading canton config file. [electionEventId: {}]", electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(CANTON_CONFIG_XML);
+		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(CANTON_CONFIG_XML);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [electionEventId: {}, xmlFilePath: {}]", electionEventId, xmlFilePath);
@@ -140,8 +117,8 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 	}
 
 	/**
-	 * Loads the canton config from the {@value Constants#SDM_INPUT_FILES_BASE_DIR} directory for the pre-configuration phase and validates it against
-	 * the related XSD. The canton config is located in the {@value CANTON_CONFIG_XML} file and the related XSD in
+	 * Loads the canton config from the {@value Constants#CONFIGURATION} directory for the pre-configuration phase and validates it against the
+	 * related XSD. The canton config is located in the {@value CANTON_CONFIG_XML} file and the related XSD in
 	 * {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
 	 * If the canton config file or the related XSD does not exist this method returns an empty Optional.
@@ -155,7 +132,7 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 
 		LOGGER.debug("Loading canton config file for pre-configuration.");
 
-		final Path xmlFilePath = pathResolver.resolveInputPath().resolve(CANTON_CONFIG_XML);
+		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(CANTON_CONFIG_XML);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [xmlFilePath: {}]", xmlFilePath);
@@ -165,22 +142,11 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 
 		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
+		checkState(isValidEvotingToDate(configuration), "The election event period should not be finished yet.");
 
 		LOGGER.debug("File successfully loaded. [file: {}]", CANTON_CONFIG_XML);
 
 		return Optional.of(configuration);
-	}
-
-	/**
-	 * Renames the canton config file from {@value CANTON_CONFIG_XML} to {ee}-{@value CANTON_CONFIG_XML} at the end of the pre-configuration phase.
-	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 */
-	public void renameConfigurationFile(final String electionEventId) throws IOException {
-		validateUUID(electionEventId);
-		Files.move(pathResolver.resolveInputPath().resolve(CANTON_CONFIG_XML),
-				pathResolver.resolveInputPath().resolve(electionEventId + "-" + CANTON_CONFIG_XML));
-
 	}
 
 	private boolean isSignatureValid(final Configuration configuration) {
@@ -194,4 +160,11 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 		}
 	}
 
+	private boolean isValidEvotingToDate(final Configuration configuration) {
+		final LocalDateTime evotingToDate = OffsetDateTime.parse(configuration.getContest().getEvotingToDate().toXMLFormat(),
+						DateTimeFormatter.ISO_DATE_TIME)
+				.atZoneSameInstant(ZoneId.systemDefault())
+				.toLocalDateTime();
+		return evotingToDate.isAfter(LocalDateTime.now());
+	}
 }

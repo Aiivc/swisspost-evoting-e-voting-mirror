@@ -55,7 +55,7 @@ public class VotingServerHealthService {
 	public void run() {
 		if (!listeners.isEmpty()) {
 			final VotingServerHealth health = getHealth();
-			LOGGER.debug("Voting Server health retrieved. [status: {}]", health.status());
+			LOGGER.debug("Voting Server health retrieved. [status: {}]", health != null ? health.status() : "");
 			listeners.forEach(consumer -> consumer.accept(health));
 		}
 	}

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
@@ -37,11 +38,11 @@ class NodeContributionsResponsesFileRepositoryTest {
 	private static NodeContributionsResponsesFileRepository nodeContributionsResponsesRepository;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
+	static void setUpAll() throws URISyntaxException, IOException {
 
 		final Path path = Paths.get(
 				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/valid").toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		nodeContributionsResponsesRepository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
 	}
@@ -79,10 +80,10 @@ class NodeContributionsResponsesFileRepositoryTest {
 
 	@Test
 	@DisplayName("get payload with invalid node contribution throws")
-	void getPayloadsWithInvalidNodeContributions() throws URISyntaxException {
+	void getPayloadsWithInvalidNodeContributions() throws URISyntaxException, IOException {
 		final Path path = Paths.get(
 				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/invalid").toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
+		final PathResolver pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
 
 		final NodeContributionsResponsesFileRepository repository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
 

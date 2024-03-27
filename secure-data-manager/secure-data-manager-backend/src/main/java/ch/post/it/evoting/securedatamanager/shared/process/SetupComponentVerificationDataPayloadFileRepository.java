@@ -78,11 +78,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 */
 	private Path getStoragePath(final String electionEventId, final String verificationCardSetId, final int chunkId) {
 		final String fileName = CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + chunkId + Constants.JSON;
-		return getVerificationCardSetFolder(electionEventId, verificationCardSetId).resolve(fileName);
-	}
-
-	private Path getVerificationCardSetFolder(final String electionEventId, final String verificationCardSetId) {
-		return pathResolver.resolveVoteVerificationPath(electionEventId).resolve(verificationCardSetId);
+		return pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId).resolve(fileName);
 	}
 
 	private static boolean isPayloadFile(final Path file) {
@@ -105,6 +101,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 				electionEventId, verificationCardSetId, chunkId);
 
 		final Path file = getStoragePath(electionEventId, verificationCardSetId, chunkId);
+
 		try {
 			if (!exists(file.getParent())) {
 				createDirectories(file.getParent());
@@ -210,7 +207,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		final Path verificationCardSetPath = getVerificationCardSetFolder(electionEventId, verificationCardSetId);
+		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
 		try (final Stream<Path> paths = Files.walk(verificationCardSetPath, 1)) {
 			return paths.filter(SetupComponentVerificationDataPayloadFileRepository::isPayloadFile)
 					.sorted(Comparator.comparingInt(EXTRACT_CHUNK_ID_FROM_PATH)).toList();
@@ -226,7 +223,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	}
 
 	private DirectoryStream<Path> getPayloadFiles(final String electionEventId, final String verificationCardSetId) throws IOException {
-		final Path folder = getVerificationCardSetFolder(electionEventId, verificationCardSetId);
+		final Path folder = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
 		final Filter<? super Path> filter = SetupComponentVerificationDataPayloadFileRepository::isPayloadFile;
 		return newDirectoryStream(folder, filter);
 	}

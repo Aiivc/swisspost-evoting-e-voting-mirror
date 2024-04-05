@@ -14,13 +14,14 @@ XML (eXtensible Markup Language) files are widely used as an interface between d
 The XML signature tool is a standalone tool executed via a command-line interface.
 
 ```bash
-java -Ddirect.trust.keystore.location=<direct-trust-keystoreFile> -Ddirect.trust.keystore.password.location=<direct-trust-passFile> -jar xml-signature.jar <CONFIG|PRINT> <SIGN|VERIFY> <filePath>
+java -Ddirect.trust.keystore.location=<direct-trust-keystoreFile> -Ddirect.trust.keystore.password.location=<direct-trust-passFile> -Ddirect.trust.signingAlias=<alias> -jar xml-signature.jar <CONFIG|PRINT> <SIGN|VERIFY> <filePath>
 ```
 
 The following parameters must be provided:
 
 * The location of the direct trust keystore
 * The password file for the direct trust keystore
+* The alias of the direct-trust participant
 * The xml-signature jar
 * The path of the XML file to sign or to verify
 

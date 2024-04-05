@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -17,6 +18,7 @@ public class ContestSummary {
 	private final String contestId;
 	private final Map<String, String> contestDescription;
 	private final Date contestDate;
+	private final String electionEventSeed;
 	private final Date evotingFromDate;
 	private final Date evotingToDate;
 	private final int gracePeriod;
@@ -34,6 +36,7 @@ public class ContestSummary {
 	 * @param contestId          the contest identifier.
 	 * @param contestDescription the contest description.
 	 * @param contestDate        the contest date.
+	 * @param electionEventSeed  the election event seed.
 	 * @param evotingFromDate    the start date of the contest.
 	 * @param evotingToDate      the end date of the contest
 	 * @param voterTotal         the total number of voters.
@@ -44,6 +47,7 @@ public class ContestSummary {
 	private ContestSummary(final String contestId,
 			final Map<String, String> contestDescription,
 			final Date contestDate,
+			final String electionEventSeed,
 			final Date evotingFromDate,
 			final Date evotingToDate,
 			final int gracePeriod,
@@ -57,6 +61,7 @@ public class ContestSummary {
 		this.contestId = checkNotNull(contestId);
 		this.contestDescription = checkNotNull(contestDescription);
 		this.contestDate = checkNotNull(contestDate);
+		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.evotingFromDate = checkNotNull(evotingFromDate);
 		this.evotingToDate = checkNotNull(evotingToDate);
 		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
@@ -81,6 +86,10 @@ public class ContestSummary {
 
 	public Date getContestDate() {
 		return contestDate;
+	}
+
+	public String getElectionEventSeed() {
+		return electionEventSeed;
 	}
 
 	public Date getEvotingFromDate() {
@@ -127,6 +136,7 @@ public class ContestSummary {
 		private String contestId;
 		private Map<String, String> contestDescription;
 		private Date contestDate;
+		private String electionEventSeed;
 		private Date evotingFromDate;
 		private Date evotingToDate;
 		private int gracePeriod;
@@ -150,6 +160,11 @@ public class ContestSummary {
 
 		public Builder withContestDate(final Date contestDate) {
 			this.contestDate = contestDate;
+			return this;
+		}
+
+		public Builder withElectionEventSeed(final String electionEventSeed) {
+			this.electionEventSeed = electionEventSeed;
 			return this;
 		}
 
@@ -204,8 +219,8 @@ public class ContestSummary {
 		}
 
 		public ContestSummary build() {
-			return new ContestSummary(contestId, contestDescription, contestDate, evotingFromDate, evotingToDate, gracePeriod, voterTotal,
-					extendedAuthenticationType, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary);
+			return new ContestSummary(contestId, contestDescription, contestDate, electionEventSeed, evotingFromDate, evotingToDate, gracePeriod,
+					voterTotal, extendedAuthenticationType, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary);
 		}
 	}
 }

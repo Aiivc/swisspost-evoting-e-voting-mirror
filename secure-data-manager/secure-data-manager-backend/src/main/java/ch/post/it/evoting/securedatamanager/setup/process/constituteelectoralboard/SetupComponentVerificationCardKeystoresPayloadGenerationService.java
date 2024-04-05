@@ -14,7 +14,6 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -31,10 +30,10 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenCredDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenCredDatService;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationCardKeystoresPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 /**
  * Creates and persists the setup component verification card keystores payload in the SDM file system.
@@ -56,7 +55,6 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			final GenCredDatService genCredDatService,
 			final ElectionEventService electionEventService,
 			final VotingCardSetRepository votingCardSetRepository,
-			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {

@@ -31,6 +31,7 @@ export class PasswordValidationComponent extends PasswordAbstractComponent {
 
 	password: FormControl<string>;
 	isValidating = false;
+	hideConfirmationPassword = true;
 
 	constructor(private readonly fb: FormBuilder) {
 		super();

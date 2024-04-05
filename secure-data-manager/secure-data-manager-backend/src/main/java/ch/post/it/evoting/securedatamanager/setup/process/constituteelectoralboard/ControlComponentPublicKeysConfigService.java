@@ -13,7 +13,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +40,6 @@ public class ControlComponentPublicKeysConfigService {
 
 	public ControlComponentPublicKeysConfigService(
 			final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository,
-			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.controlComponentPublicKeysPayloadFileRepository = controlComponentPublicKeysPayloadFileRepository;
 		this.signatureKeystoreService = signatureKeystoreService;

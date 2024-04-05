@@ -157,7 +157,7 @@ public class DecryptService {
 					if (throwable != null) {
 						final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DECRYPT, throwable);
 						workflowService.notifyError(DECRYPT, exceptionCode);
-						LOGGER.error("The workflow step [{}] has failed.", DECRYPT.name());
+						LOGGER.error("The workflow step [{}] has failed.", DECRYPT.name(), throwable);
 					} else {
 						LOGGER.info("The workflow step [{}] has been successfully processed.", DECRYPT.name());
 					}

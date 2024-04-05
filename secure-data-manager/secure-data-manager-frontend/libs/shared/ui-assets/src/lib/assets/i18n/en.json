@@ -53,7 +53,6 @@
 		"EXPORT_TO_TALLY_5": "Export [5]",
 		"IMPORT_FROM_ONLINE_5": "Import [5]",
 		"DECRYPT": "Decrypt",
-		"GENERATE_TALLY_FILES": "Tally",
 		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
 	},
 	"passwords": {
@@ -101,29 +100,13 @@
 			"met": "Met:"
 		}
 	},
-	"electionSelection": {
-		"title": "Select Election",
-		"instruction": "Please select your election below. If your election does not appear, you are also able to add an election.",
-		"existingElection": "Existing Elections:",
-		"addElection": "Add Election",
-		"select": "Select"
-	},
 	"preConfigure": {
 		"title": "Preconfiguration of Election Event",
-		"instruction": "Please provide a seed value and verify the information below in order to proceed to the preconfiguration of the election.",
-		"encryptionGroupSeed": {
-			"title": "Encryption parameter seed",
-			"label": "Seed value",
-			"policy": {
-				"instruction": "The seed value should match the following format: CT_YYYYMMDD_XY01.",
-				"prefix": "CT: cantonal abbreviation, for example SG, TG...",
-				"date": "Polling date in 'YYYYMMDD' format.",
-				"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), followed by ascending sequence number.",
-				"delimiter": "An underscore \"_\" delimiter between each part.",
-				"ruleMet": "Met:",
-				"ruleUnmet": "Unmet:"
-			}
+		"instruction": {
+			"upload": "Please upload the election event configuration file.",
+			"validateAndStart": "Please validate the election event configuration and start the preconfiguration."
 		},
+		"encryptionGroupSeed": "Encryption parameter seed",
 		"eventSummary": {
 			"electionEvent": {
 				"title": "Election Event",
@@ -131,11 +114,11 @@
 				"name": "Name",
 				"seed": "Seed Value",
 				"contestDate": "Contest Date",
-				"electionDate": "Voting Date",
+				"electionDate": "Contest period",
 				"gracePeriod": "Grace Period",
 				"totalVoters": "Total Number of Voters",
 				"extendedFactor": {
-					"title": "Extended Authorization Factor",
+					"title": "Extended Authentication Factor",
 					"birthDate": "Date of Birth",
 					"birthYear": "Year of Birth"
 				}
@@ -184,13 +167,8 @@
 				"upload": "Upload file",
 				"error": "The uploaded file is not valid. Select another file to upload."
 			},
-			"enterSeed": {
-				"instruction": "Please enter a seed.",
-				"backToUpload": "Change upload",
-				"confirm": "Confirm seed"
-			},
-			"startPreConfiguration": {
-				"instruction": "Please start the preconfiguration.",
+			"validateAndStart": {
+				"instruction": "Please validate the Election event contest and start the preconfiguration.",
 				"cancel": "Cancel preconfiguration",
 				"start": "Preconfigure"
 			},
@@ -281,7 +259,11 @@
 				"inProgress": "Import in progress...",
 				"error": {
 					"DEFAULT": "The import of the election event has failed. Please try again.",
-					"CHECK_ZIP_PASSWORD": "The import of the election event has failed. Please check the zip password and try again."
+					"CHECK_ZIP_PASSWORD": "The import of the election event has failed. Please check the zip password and try again.",
+					"USB_DIRECTORY_NOT_EXIST": "The import of the election event has failed. Please check that the USB directory exists and try again.",
+					"IMPORT_STEP_NOT_EXIST": "The import content does not correspond to a valid import. Please check the import content and try again.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "The import content does not match the current import step. Please check the import content and try again.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "The import content does not match the current election event. Please check the import content and try again."
 				}
 			}
 		}
@@ -298,6 +280,7 @@
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate.",
+			"inProgress": "Generation in progress...",
 			"processCompleted": "All the voting cards have been generated.",
 			"error": "The generation of the voting cards has failed. Please try again."
 		}
@@ -308,6 +291,7 @@
 		"pageActions": {
 			"request": "Request",
 			"instruction": "Please start the Request Encryption Keys of the Control Components.",
+			"inProgress": "Request CC keys in progress...",
 			"processCompleted": "The Request Encryption Keys of the Control Components has been completed.",
 			"error": "The request of the encryption keys of the control components has failed. Please try again."
 		}
@@ -321,6 +305,10 @@
 		"pageActions": {
 			"upload": "Upload",
 			"instruction": "Please start upload.",
+			"inProgress": {
+				"1": "Upload configuration 1 in progress...",
+				"2": "Upload configuration 2 in progress..."
+			},
 			"processCompleted": "The configuration has been uploaded.",
 			"error": "The upload of the configuration has failed. Please try again."
 		}
@@ -333,6 +321,7 @@
 			"allPasswordsSet": "You are able to constitute the electoral board.",
 			"constitute": "Constitute",
 			"instruction": "Please start the constitution of the electoral board.",
+			"inProgress": "Constitution in progress...",
 			"complete": "The Electoral Board has been successfully constituted.",
 			"error": "The constitution of the electoral board has failed. Please try again."
 		}
@@ -377,6 +366,7 @@
 		"pageActions": {
 			"download": "Download",
 			"instruction": "Please start download.",
+			"inProgress": "Download in progress...",
 			"complete": "Voting cards have been successfully downloaded.",
 			"error": "The download of the voting cards has failed. Please try again."
 		}
@@ -387,13 +377,18 @@
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate print file.",
+			"inProgress": "Generation in progress...",
 			"complete": "Print file has been successfully generated.",
 			"error": {
 				"DEFAULT": "The generation of the print file has failed.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
 				"OUTPUT_FOLDER_MISSING": "The generation of the print file has failed. Please check that the print output folder exists and try again.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "The generation of the print file has failed. Please check that the configuration-anonymized.xml exists and try again."
 			}
+		},
+		"printInfo": {
+			"title": "Print info",
+			"targetFolder": "Target folder",
+			"filename": "Filename"
 		}
 	},
 	"mixAndDownload": {
@@ -401,17 +396,20 @@
 		"instruction": "You are able to mix and download, export test and regular ballot boxes.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Please select ballot boxes to mix and download",
-			"mixAndDownload": "Mix and Download Ballot Boxes"
+			"mixAndDownload": "Mix and Download Ballot Boxes",
+			"mixAndDownloadInProgress": "Mix and Download Ballot Boxes in progress...",
+			"error": "Mixing and downloading has failed."
 		},
 		"exportSection": {
 			"fullExportNotReady": "For full export please mix and download remaining regular ballot boxes",
 			"fullExportReady": "All regular ballot boxes are mixed and downloaded, please export",
 			"exportTemporary": "Temporary Export",
-			"export": "Export"
+			"export": "Export",
+			"error": "Export has failed."
 		},
 		"confirmation": {
 			"title": "Confirm mixing and downloading Ballot Boxes",
-			"body": "Confirm mixing and downloading of Ballot Box(es)"
+			"body": "Please confirm mixing and downloading of Ballot Box(es)."
 		}
 	},
 	"authoriseDecrypt": {
@@ -425,7 +423,7 @@
 	},
 	"decrypt": {
 		"title": "Decryption Ballot Boxes",
-		"instruction": "You are able to decrypt, export test and regular ballot boxes.",
+		"instruction": "You are able to decrypt test and regular ballot boxes.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Please select ballot boxes to decrypt",
 			"decryption": "Decrypt Ballot Boxes",
@@ -433,14 +431,12 @@
 			"decryptionError": "Decryption has failed."
 		},
 		"tallySection": {
-			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes",
-			"fullTallyReady": "All ballot boxes are decrypted, please tally the election event.",
-			"tallyTemporary": "Temporary Tally",
-			"tally": "Tally"
+			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes.",
+			"fullTallyReady": "All ballot boxes are decrypted, please collect the Verifier tally dataset."
 		},
 		"confirmation": {
-			"title": "Confirm decrypting Ballot Boxes",
-			"body": "Confirm decrypting of Ballot Box(es)"
+			"title": "Confirm decrypting of Ballot Boxes",
+			"body": "Please confirm decrypting of Ballot Box(es)."
 		}
 	},
 	"ballotBoxList": {
@@ -467,7 +463,11 @@
 			"mixedAndDownloaded": "Mixed and Downloaded",
 			"decrypting": "Decrypting...",
 			"decrypted": "Decrypted",
-			"error": "Error"
+			"error": {
+				"DEFAULT": "Error",
+				"TIME_OUT": "Timed out",
+				"CONNECTION_ERROR": "Connection error"
+			}
 		}
 	},
 	"selectSettings": {
@@ -496,7 +496,18 @@
 		"properties": {
 			"overallSection": {
 				"title": "Overall",
-				"alias": "Election event seed",
+				"electionEventSeed": {
+					"label": "Election event seed",
+					"policy": {
+						"instruction": "The seed value should match the following format: CT_YYYYMMDD_XY01.",
+						"prefix": "CT: cantonal abbreviation, for example SG, TG...",
+						"date": "Polling date in 'YYYYMMDD' format.",
+						"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), followed by ascending sequence number.",
+						"delimiter": "An underscore \"_\" delimiter between each part.",
+						"ruleMet": "Met:",
+						"ruleUnmet": "Unmet:"
+					}
+				},
 				"mode": "Mode of the Secure Data Manager",
 				"onlineHost": "Voter Portal URL (ONLINE Mode only)",
 				"votingServerUrl": "Voting Server URL (ONLINE Mode only)",
@@ -506,6 +517,7 @@
 			"dataSection": {
 				"title": "Workspace & Data Exchange",
 				"workspaceFolder": "Workspace folder",
+				"workspaceFolderError": "The workspace folder does not exist.",
 				"outputFolder": "Export folder",
 				"printFolder": "Print data folder",
 				"verifierFolder": "Verifier data folder",
@@ -519,9 +531,9 @@
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Maximum number voting cards for each chunk to be computed",
-				"normalElectionEvent": "100 (Normal event size)",
-				"bigElectionEvent": "20 (Big event size)"
+				"choiceCodeGenerationChunkSize": "Maximum number of voting cards for each chunk to be computed",
+				"normalElectionEvent": "100 (Normal election event size)",
+				"bigElectionEvent": "20 (Big election event size)"
 			}
 		}
 	}

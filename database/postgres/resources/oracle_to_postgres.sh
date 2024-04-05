@@ -10,12 +10,13 @@ migrate_sql_file() {
 
     if [ "${IN_PLACE_MIGRATION}" == true ]; then
       sed -i "s/NUMBER(/NUMERIC(/g" "$sql_file"
+      sed -i "s/VARCHAR2(1)/BOOL/g" "$sql_file"
       sed -i "s/VARCHAR2/VARCHAR/g" "$sql_file"
       sed -i "s/BLOB/BYTEA/g" "$sql_file"
       sed -i "s/ CHAR)/)/g" "$sql_file"
       sed -i "s/NOCYCLE/NO CYCLE/g" "$sql_file"
     else
-      sed -b -e "s/NUMBER(/NUMERIC(/g" -e "s/VARCHAR2/VARCHAR/g" -e "s/BLOB/BYTEA/g" -e "s/ CHAR)/)/g" -e "s/NOCYCLE/NO CYCLE/g" "$sql_file" > "${sql_file%.*}_postgres.sql"
+      sed -b -e "s/NUMBER(/NUMERIC(/g" -e "s/VARCHAR2(1)/BOOL/g" -e "s/VARCHAR2/VARCHAR/g" -e "s/BLOB/BYTEA/g" -e "s/ CHAR)/)/g" -e "s/NOCYCLE/NO CYCLE/g" "$sql_file" > "${sql_file%.*}_postgres.sql"
     fi
 }
 

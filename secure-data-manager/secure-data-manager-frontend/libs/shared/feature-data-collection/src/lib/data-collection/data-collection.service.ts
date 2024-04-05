@@ -8,18 +8,19 @@ import {DatasetInfo} from "@sdm/shared-util-types";
 import {environment} from '@sdm/shared-ui-config';
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class DataCollectionService {
-	private url = `${environment.backendPath}/sdm-shared/data-collect`;
+	private urlSuffix = `collect-verifier-data`;
 
-  constructor(private httpClient: HttpClient) {}
+	constructor(private httpClient: HttpClient) {
+	}
 
-  getDatasetFilenameList(): Observable<DatasetInfo> {
-    return this.httpClient.get<DatasetInfo>(this.url);
-  }
+	getDatasetFilenameList(mode: string): Observable<DatasetInfo> {
+		return this.httpClient.get<DatasetInfo>(`${environment.backendPath}/sdm-${mode}/${this.urlSuffix}`);
+	}
 
-  collect(): void {
-    this.httpClient.post(this.url, null).subscribe();
-  }
+	collect(mode: string): void {
+		this.httpClient.post(`${environment.backendPath}/sdm-${mode}/${this.urlSuffix}`, null).subscribe();
+	}
 }

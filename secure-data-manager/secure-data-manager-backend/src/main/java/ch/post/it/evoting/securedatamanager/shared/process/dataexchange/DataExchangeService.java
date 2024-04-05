@@ -4,8 +4,8 @@
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.*;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -58,10 +58,10 @@ public class DataExchangeService {
 			LOGGER.info("SDM data successfully exported. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep);
 			workflowService.notifyComplete(exportWorkflowStep);
 		}).exceptionally(throwable -> {
-			LOGGER.info("SDM data export failed. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep);
 			final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(exportWorkflowStep, throwable);
 			workflowService.notifyError(exportWorkflowStep, exceptionCode);
-			throw new IllegalStateException(String.format("The workflow step [%s] failed.", exportWorkflowStep.name()), throwable);
+			LOGGER.error("SDM data export failed. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep, throwable);
+			return null;
 		});
 
 	}
@@ -75,22 +75,19 @@ public class DataExchangeService {
 		CompletableFuture.runAsync(
 				() -> {
 					try (final InputStream inputStream = zip.getInputStream()) {
-			importExportService.importElectionEventData(inputStream);
-					} catch (final Throwable e) {
-			final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(importWorkflowStep, e);
-						if (!exceptionCode.equals(NONE)) {
-				workflowService.notifyError(importWorkflowStep, exceptionCode);
-				throw new IllegalStateException("The import of the election event failed.", e);
-			}
+						importExportService.importElectionEventData(exchangeIndex, inputStream);
+					} catch (final IOException e) {
+						throw new IllegalStateException("The import of the election event failed.", e);
 					}
 				}, executorService
 		).thenRun(() -> {
 			workflowService.notifyComplete(importWorkflowStep);
 			LOGGER.info("SDM data successfully imported. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
 		}).exceptionally(throwable -> {
-			LOGGER.info("SDM data import failed. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
-			workflowService.notifyError(importWorkflowStep, DEFAULT);
-			throw new IllegalStateException(String.format("The workflow step [%s] failed.", importWorkflowStep.name()), throwable);
+			final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(importWorkflowStep, throwable);
+			workflowService.notifyError(importWorkflowStep, exceptionCode);
+			LOGGER.error("SDM data import failed. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep, throwable);
+			return null;
 		});
 	}
 

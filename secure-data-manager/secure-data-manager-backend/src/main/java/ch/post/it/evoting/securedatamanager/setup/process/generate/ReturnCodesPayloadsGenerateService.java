@@ -16,7 +16,6 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -39,10 +38,10 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -66,7 +65,6 @@ public class ReturnCodesPayloadsGenerateService {
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
 			@Value("${CMTable.chunk.size}")
 			final int chunkSize,
-			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;

@@ -20,7 +20,6 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -69,7 +68,7 @@ public class MixOfflineFacade {
 	private final VerifyMixOfflineService verifyMixOfflineService;
 	private final ProcessPlaintextsService processPlaintextsService;
 	private final TallyComponentVotesService tallyComponentVotesService;
-	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
 
@@ -79,8 +78,7 @@ public class MixOfflineFacade {
 			final VerifyMixOfflineService verifyMixOfflineService,
 			final ProcessPlaintextsService processPlaintextsService,
 			final TallyComponentVotesService tallyComponentVotesService,
-			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository) {
 		this.ballotBoxService = ballotBoxService;
@@ -88,7 +86,7 @@ public class MixOfflineFacade {
 		this.verifyMixOfflineService = verifyMixOfflineService;
 		this.processPlaintextsService = processPlaintextsService;
 		this.tallyComponentVotesService = tallyComponentVotesService;
-		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
 	}
@@ -211,7 +209,7 @@ public class MixOfflineFacade {
 
 		final boolean isSignatureValid;
 		try {
-			isSignatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
 					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
@@ -260,7 +258,7 @@ public class MixOfflineFacade {
 
 	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 		try {
-			final byte[] signature = signatureKeystoreServiceSdmTally.generateSignature(payload, additionalContextData);
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException se) {
 			throw new IllegalStateException(

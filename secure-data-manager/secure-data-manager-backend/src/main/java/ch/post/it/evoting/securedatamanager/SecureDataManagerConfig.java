@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -11,8 +12,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
@@ -227,20 +230,43 @@ public class SecureDataManagerConfig {
 		return Executors.newSingleThreadExecutor();
 	}
 
-	@Bean(name = "keystoreServiceSdmConfig")
+	@Bean
 	@ConditionalOnProperty("role.isSetup")
-	SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
-		LOGGER.info("Create a sdm config keystore service.");
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), repository.getConfigKeystorePassword(),
-				repository.getConfigKeystoreAlias());
+	KeystoreRepository keystoreConfigRepository(
+			@Value("${direct.trust.keystore.location.config:}")
+			final Path keystoreLocation,
+			@Value("${direct.trust.keystore.password.location.config:}")
+			final Path keystorePasswordLocation) throws IOException {
+		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG);
 	}
 
-	@Bean(name = "keystoreServiceSdmTally")
+	@Bean
 	@ConditionalOnProperty("role.isTally")
-	SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
-		LOGGER.info("Create a sdm tally keystore service.");
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), repository.getTallyKeystorePassword(),
-				repository.getTallyKeystoreAlias());
+	KeystoreRepository keystoreTallyRepository(
+			@Value("${direct.trust.keystore.location.tally:}")
+			final Path keystoreLocation,
+			@Value("${direct.trust.keystore.password.location.tally:}")
+			final Path keystorePasswordLocation) throws IOException {
+		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY);
+	}
+
+	@Bean
+	@Conditional(RoleCondition.class)
+	SignatureKeystore<Alias> signatureKeystoreService(
+			@Value("${role.isSetup}")
+			final boolean isSetup,
+			@Value("${role.isTally}")
+			final boolean isTally,
+			final KeystoreRepository repository) throws IOException {
+
+		LOGGER.debug("Creating a signature keystore service... [role.isSetup: {}, role.isTally: {}]", isSetup, isTally);
+
+		final SignatureKeystore<Alias> signatureKeystore = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(),
+				repository.getKeystorePassword(), repository.getKeystoreAlias());
+
+		LOGGER.info("Created a signature keystore service. [role.isSetup: {}, role.isTally: {}]", isSetup, isTally);
+
+		return signatureKeystore;
 	}
 
 	@Bean
@@ -267,4 +293,19 @@ public class SecureDataManagerConfig {
 		return new StreamedEncryptionDecryptionService(random, argon2);
 	}
 
+	static class RoleCondition extends AnyNestedCondition {
+
+		public RoleCondition() {
+			super(ConfigurationPhase.REGISTER_BEAN);
+		}
+
+		@ConditionalOnProperty(name = "role.isSetup")
+		static class IsSetupCondition {
+		}
+
+		@ConditionalOnProperty(name = "role.isTally")
+		static class IsTallyCondition {
+		}
+
+	}
 }

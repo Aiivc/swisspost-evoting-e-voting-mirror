@@ -95,14 +95,14 @@ public class ImportExportFileSystemService {
 	 * @param electionEventId to export.
 	 * @param usbDirectory    where export.
 	 */
-	public void exportFileSystem(final String electionEventId, final Path usbDirectory) {
+	public void exportFileSystem(final String electionEventId, final Path usbDirectory, final int exchangeIndex) {
 		validateUUID(electionEventId);
 		checkNotNull(usbDirectory);
 		checkArgument(Files.isDirectory(usbDirectory), "usbDirectory is not a directory. [%s]", usbDirectory);
 
 		final Path workspace = pathResolver.resolveWorkspacePath();
 
-		whiteListService.getExportList(electionEventId).stream()
+		whiteListService.getExportList(electionEventId, exchangeIndex).stream()
 				.flatMap(pattern -> getEligibleFiles(workspace, pattern).stream())
 				.forEach(file -> copyFile().accept(workspace.resolve(file), usbDirectory.resolve(file)));
 	}

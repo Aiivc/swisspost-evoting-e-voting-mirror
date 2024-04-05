@@ -21,7 +21,7 @@
 		"votingServerConnection": {
 			"title": "Connessione al voting server",
 			"connectedTo": "Connesso a:",
-			"notConnectionTo": "Nessuna connessione a:"
+			"noConnectionTo": "Nessuna connessione a:"
 		},
 		"languageSelector": {
 			"button": "Selezione lingua. Lingua corrente: {{name}}.",
@@ -53,7 +53,6 @@
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
 		"IMPORT_FROM_ONLINE_5": "Importa [5]",
 		"DECRYPT": "Decritta",
-		"GENERATE_TALLY_FILES": "Conteggio",
 		"TALLY_DATA_COLLECTION": "Verificatore (Tally)"
 	},
 	"passwords": {
@@ -101,29 +100,13 @@
 			"met": "Soddisfatto:"
 		}
 	},
-	"electionSelection": {
-		"title": "Seleziona Elezione",
-		"instruction": "Si prega di selezionare la propria elezione di seguito. Se la propria elezione non appare, è anche possibile aggiungere un'elezione.",
-		"existingElection": "Elezioni Esistenti:",
-		"addElection": "Aggiungi Elezione",
-		"select": "Seleziona"
-	},
 	"preConfigure": {
 		"title": "Preconfigurazione dell'Evento Elettorale",
-		"instruction": "Si prega di fornire un valore di seed e verificare le informazioni di seguito per procedere alla preconfigurazione dell'elezione.",
-		"encryptionGroupSeed": {
-			"title": "Seme del parametro di crittografia",
-			"label": "Valore seed",
-			"policy": {
-				"instruction": "Il valore del seed dovrebbe corrispondere al seguente formato: CT_YYYYMMDD_XY01.",
-				"prefix": "CT: abbreviazione cantonale, ad esempio SG, TG...",
-				"date": "Data del sondaggio nel formato 'YYYYMMDD'.",
-				"suffix": "XY01: Test a Test (TT) / Test a Prod (TP) / Prod a Prod (PP), seguito dal numero di sequenza ascendente.",
-				"delimiter": "Un delimitatore di trattino basso \"_\" tra ogni parte.",
-				"ruleMet": "Soddisfatto:",
-				"ruleUnmet": "Non soddisfatto:"
-			}
+		"instruction": {
+			"upload": "Si prega di caricare il file di preconfigurazione.",
+			"validateAndStart": "Si prega di validare l'evento elettorale e avviare la preconfigurazione."
 		},
+		"encryptionGroupSeed": "Seme del parametro di crittografia",
 		"eventSummary": {
 			"electionEvent": {
 				"title": "Scheda elettorale",
@@ -184,13 +167,8 @@
 				"upload": "Carica il file",
 				"error": "Il file di preconfigurazione caricato non è valido. Seleziona un altro file da caricare."
 			},
-			"enterSeed": {
-				"instruction": "Si prega di inserire un valore di seed.",
-				"backToUpload": "Modifica il file",
-				"confirm": "Conferma il seed"
-			},
-			"startPreConfiguration": {
-				"instruction": "Si prega di avviare la preconfigurazione.",
+			"validateAndStart": {
+				"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
 				"cancel": "Annulla la preconfigurazione",
 				"start": "Preconfigura"
 			},
@@ -281,7 +259,11 @@
 				"inProgress": "Importazione in corso...",
 				"error": {
 					"DEFAULT": "L'importatione non è riuscita. Riprovare.",
-					"CHECK_ZIP_PASSWORD": "L'importazione non è riuscita. Si prega di verificare la password del file ZIP e riprovare."
+					"CHECK_ZIP_PASSWORD": "L'importazione non è riuscita. Si prega di verificare la password del file ZIP e riprovare.",
+					"USB_DIRECTORY_NOT_EXIST": "L'importazione non è riuscita. Si prega di verificare che la cartella USB esista e riprovare.",
+					"IMPORT_STEP_NOT_EXIST": "L'importazione non corrisponde a un passo di importazione valido. Si prega di controllare il contenuto dell'importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "L'importazione non corrisponde al passo di importazione corrente. Si prega di controllare il contenuto dell'importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "L'importazione non corrisponde all'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare."
 				}
 			}
 		}
@@ -298,6 +280,7 @@
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione.",
+			"inProgress": "Generazione in corso...",
 			"processCompleted": "Tutte le schede elettorali sono state generate.",
 			"error": "La generazione non è riuscita. Riprovare."
 		}
@@ -308,6 +291,7 @@
 		"pageActions": {
 			"request": "Richiesta",
 			"instruction": "Si prega di avviare la richiesta delle chiavi CC.",
+			"inProgress": "Richiesta Chiavi dei CC in corso...",
 			"processCompleted": "La richiesta delle chiavi CC è stata completata.",
 			"error": "La richiesta delle chiavi CC non è riuscita. Riprovare."
 		}
@@ -321,6 +305,10 @@
 		"pageActions": {
 			"upload": "Carica",
 			"instruction": "Si prega di avviare il caricamento.",
+			"inProgress": {
+				"1": "Carica Configurazione 1 in corso...",
+				"2": "Carica Configurazione 2 in corso..."
+			},
 			"processCompleted": "La configurazione è stata caricata.",
 			"error": "Il caricamento della configurazione non è riuscito. Riprovare."
 		}
@@ -333,6 +321,7 @@
 			"allPasswordsSet": "È possibile costituire la scheda elettorale.",
 			"constitute": "Costituisci",
 			"instruction": "Si prega di avviare la costituzione del comitato elettorale.",
+			"inProgress": "Costituzione in corso...",
 			"complete": "La scheda elettorale è stata costituita con successo.",
 			"error": "La costituzione della scheda elettorale non è riuscita. Riprovare."
 		}
@@ -376,6 +365,7 @@
 		"pageActions": {
 			"download": "Scarica",
 			"instruction": "Si prega di avviare il download.",
+			"inProgress": "Scarica in corso...",
 			"complete": "Le schede elettorali sono state scaricate con successo.",
 			"error": "Il download non è riuscito. Riprovare."
 		}
@@ -386,13 +376,18 @@
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione del file di stampa.",
+			"inProgress": "Generazione in corso...",
 			"complete": "Il file di stampa è stato generato con successo.",
 			"error": {
 				"DEFAULT": "La generazione del file di stampa non è riuscita.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "La generazione del file di stampa non è riuscita. Si prega di verificare la cartella di output e riprovare.",
 				"OUTPUT_FOLDER_MISSING": "La generazione del file di stampa non è riuscita. Si prega di verificare che la cartella di output dei file di stampa esista e riprovare.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "La generazione del file di stampa non è riuscita. Si prega di verificare che il file configuration-anonymized.xml esista e riprovare."
 			}
+		},
+		"printInfo": {
+			"title": "Informazioni di stampa",
+			"targetFolder": "Cartella di destinazione",
+			"filename": "Nome del file"
 		}
 	},
 	"mixAndDownload": {
@@ -400,17 +395,20 @@
 		"instruction": "È possibile miscelare e scaricare, esportare cabine elettorali di test e regolari.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
-			"mixAndDownload": "Miscela e Scarica Cabine Elettorali"
+			"mixAndDownload": "Miscela e Scarica Cabine Elettorali",
+			"mixAndDownloadInProgress": "Miscela e Scarica in corso...",
+			"error": "La miscelazione e il download non sono riusciti."
 		},
 		"exportSection": {
 			"fullExportNotReady": "Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali regolari rimanenti",
 			"fullExportReady": "Tutte le cabine elettorali regolari sono state miscelate e scaricate, si prega di esportare",
 			"exportTemporary": "Esportazione temporanea",
-			"export": "Esporta"
+			"export": "Esporta",
+			"error": "L'esportazione non è riuscita."
 		},
 		"confirmation": {
 			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
-			"body": "Conferma miscelazione e scaricamento della/e Cabina/e Elettorale/i"
+			"body": "Per favore conferma la miscelazione e il download della/e Cabina/e Elettorale/i."
 		}
 	},
 	"authoriseDecrypt": {
@@ -424,7 +422,7 @@
 	},
 	"decrypt": {
 		"title": "Decrittazione Cabine Elettorali",
-		"instruction": "È possibile decrittare, esportare cabine elettorali di test e regolari.",
+		"instruction": "È possibile decrittare cabine elettorali di test e regolari.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Si prega di selezionare le cabine elettorali da decrittare",
 			"decryption": "Decrittazione Cabine Elettorali",
@@ -433,13 +431,11 @@
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
-			"fullTallyReady": "Tutte le urne sono decifrate. Si prega di contare l'evento elettorale.",
-			"tallyTemporary": "Conteggio Temporaneo",
-			"tally": "Conteggio"
+			"fullTallyReady": "Tutte le cabine elettorali sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
 		},
 		"confirmation": {
 			"title": "Conferma decrittazione Cabine Elettorali",
-			"body": "Conferma decrittazione della/e Cabina/e Elettorale/i"
+			"body": "Per favore conferma la decrittazione della/e Cabina/e Elettorale/i."
 		}
 	},
 	"ballotBoxList": {
@@ -466,7 +462,11 @@
 			"mixedAndDownloaded": "Miscelato e Scaricato",
 			"decrypting": "Decrittazione in corso...",
 			"decrypted": "Decrittato",
-			"error": "Errore"
+			"error": {
+				"DEFAULT": "Errore",
+				"TIME_OUT": "Timeout",
+				"CONNECTION_ERROR": "Errore di connessione"
+			}
 		}
 	},
 	"selectSettings": {
@@ -495,7 +495,18 @@
 		"properties": {
 			"overallSection": {
 				"title": "Complessivo",
-				"alias": "Seed dell'evento elettorale",
+				"electionEventSeed": {
+					"label": "Seed dell'evento elettorale",
+					"policy": {
+						"instruction": "Il valore del seed dovrebbe corrispondere al seguente formato: CT_YYYYMMDD_XY01.",
+						"prefix": "CT: abbreviazione cantonale, ad esempio SG, TG...",
+						"date": "Data del sondaggio nel formato 'YYYYMMDD'.",
+						"suffix": "XY01: Test a Test (TT) / Test a Prod (TP) / Prod a Prod (PP), seguito dal numero di sequenza ascendente.",
+						"delimiter": "Un delimitatore di trattino basso \"_\" tra ogni parte.",
+						"ruleMet": "Soddisfatto:",
+						"ruleUnmet": "Non soddisfatto:"
+					}
+				},
 				"mode": "Modalità del SDM",
 				"onlineHost": "URL del portale dei votanti (solo modalità ONLINE)",
 				"votingServerUrl": "URL del Server di Voto (solo modalità ONLINE)",
@@ -505,6 +516,7 @@
 			"dataSection": {
 				"title": "Spazio di Lavoro e Scambio Dati",
 				"workspaceFolder": "Cartella dello Spazio di Lavoro",
+				"workspaceFolderError": "La Cartella dello Spazio di Lavoro non esiste.",
 				"outputFolder": "Cartella di Esportazione",
 				"printFolder": "Cartella dei Dati di Stampa",
 				"verifierFolder": "Cartella dei Dati del Verifier",

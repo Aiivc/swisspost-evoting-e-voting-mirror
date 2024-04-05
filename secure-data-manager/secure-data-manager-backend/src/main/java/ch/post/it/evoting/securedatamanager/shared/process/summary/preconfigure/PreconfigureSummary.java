@@ -16,7 +16,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 public class PreconfigureSummary {
 
 	private final GqGroup encryptionGroup;
-	private final String seed;
 	private final int maximumNumberOfVotingOptions;
 	private final int maximumNumberOfSelections;
 	private final int maximumNumberOfWriteInsPlusOne;
@@ -24,17 +23,14 @@ public class PreconfigureSummary {
 
 	/**
 	 * @param encryptionGroup                the encryption group.
-	 * @param seed                           the seed.
 	 * @param maximumNumberOfVotingOptions   the maximum number of voting options.
 	 * @param maximumNumberOfSelections      the maximum number of selections.
 	 * @param maximumNumberOfWriteInsPlusOne the maximum number of write-ins plus one.
 	 * @param verificationCardSets           the verification card sets.
 	 */
-	private PreconfigureSummary(final GqGroup encryptionGroup, final String seed, final int maximumNumberOfVotingOptions,
-			final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne,
-			final List<VerificationCardSetSummary> verificationCardSets) {
+	private PreconfigureSummary(final GqGroup encryptionGroup, final int maximumNumberOfVotingOptions, final int maximumNumberOfSelections,
+			final int maximumNumberOfWriteInsPlusOne, final List<VerificationCardSetSummary> verificationCardSets) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.seed = checkNotNull(seed);
 		checkArgument(maximumNumberOfVotingOptions > 0, "The maximum number of voting options must be greater than 0.");
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be greater than 0.");
@@ -46,10 +42,6 @@ public class PreconfigureSummary {
 
 	public GqGroup getEncryptionGroup() {
 		return encryptionGroup;
-	}
-
-	public String getSeed() {
-		return seed;
 	}
 
 	public int getMaximumNumberOfVotingOptions() {
@@ -70,7 +62,6 @@ public class PreconfigureSummary {
 
 	public static class Builder {
 		private GqGroup encryptionGroup;
-		private String seed;
 		private int maximumNumberOfVotingOptions;
 		private int maximumNumberOfSelections;
 		private int maximumNumberOfWriteInsPlusOne;
@@ -78,11 +69,6 @@ public class PreconfigureSummary {
 
 		public Builder withEncryptionGroup(final GqGroup encryptionGroup) {
 			this.encryptionGroup = encryptionGroup;
-			return this;
-		}
-
-		public Builder withSeed(final String seed) {
-			this.seed = seed;
 			return this;
 		}
 
@@ -107,8 +93,8 @@ public class PreconfigureSummary {
 		}
 
 		public PreconfigureSummary build() {
-			return new PreconfigureSummary(encryptionGroup, seed, maximumNumberOfVotingOptions, maximumNumberOfSelections,
-					maximumNumberOfWriteInsPlusOne, verificationCardSets);
+			return new PreconfigureSummary(encryptionGroup, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
+					verificationCardSets);
 		}
 	}
 }

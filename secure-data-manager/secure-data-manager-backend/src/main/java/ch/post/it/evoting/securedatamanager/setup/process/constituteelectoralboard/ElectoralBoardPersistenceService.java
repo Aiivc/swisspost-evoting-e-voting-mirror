@@ -12,7 +12,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -44,16 +43,15 @@ public class ElectoralBoardPersistenceService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardPersistenceService.class);
 
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
-	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 
 	public ElectoralBoardPersistenceService(
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
-			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
-		this.signatureKeystoreServiceSdmConfig = signatureKeystoreServiceSdmConfig;
+		this.signatureKeystoreService = signatureKeystoreService;
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
 	}
 
@@ -127,7 +125,7 @@ public class ElectoralBoardPersistenceService {
 
 	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 		try {
-			final byte[] signature = signatureKeystoreServiceSdmConfig.generateSignature(payload, additionalContextData);
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

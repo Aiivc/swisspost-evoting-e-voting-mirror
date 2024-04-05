@@ -27,7 +27,6 @@ export enum WorkflowStep {
 	ExportToTally5 = 'EXPORT_TO_TALLY_5',
 	ImportFromOnline5 = 'IMPORT_FROM_ONLINE_5',
 	Decrypt = 'DECRYPT',
-	GenerateTallyFiles = 'GENERATE_TALLY_FILES',
 	TallyDataCollection = 'TALLY_DATA_COLLECTION',
 	DecryptBallotBox = "DECRYPT_BALLOT_BOX",
 }

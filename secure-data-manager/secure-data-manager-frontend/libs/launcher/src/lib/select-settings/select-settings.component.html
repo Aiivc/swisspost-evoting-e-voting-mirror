@@ -10,7 +10,7 @@
 
 <ng-container *ngIf="settingsList.length > 0; else noSettings">
 	<div class="alert alert-info page-actions">
-		<i class="bi bi-cursor" aria-hidden="true"></i>
+		<i aria-hidden="true" class="bi bi-cursor"></i>
 		<p>
 			{{ 'selectSettings.pageActions.selectInstruction' | translate }}
 		</p>
@@ -39,7 +39,7 @@
 				   id="settings--{{settings.id}}"
 				   type="radio">
 			<label class="form-check-label fw-light fs-5" for="settings--{{settings.id}}">
-				{{ settings.alias }} [{{ settings.mode }}]
+				{{ settings.electionEventSeed }} [{{ settings.mode }}]
 			</label>
 		</li>
 	</ul>
@@ -47,7 +47,7 @@
 
 <ng-template #noSettings>
 	<div class="alert alert-info page-actions">
-		<i class="bi bi-cursor" aria-hidden="true"></i>
+		<i aria-hidden="true" class="bi bi-cursor"></i>
 		<p>
 			{{ 'selectSettings.pageActions.addSettingsInstruction' | translate }}
 		</p>

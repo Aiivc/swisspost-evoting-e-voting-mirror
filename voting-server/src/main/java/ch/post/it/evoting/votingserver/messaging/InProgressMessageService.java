@@ -31,7 +31,7 @@ public class InProgressMessageService {
 	}
 
 	@Transactional
-	public void storeResponse(final String correlationId, final int nodeId, final byte[] payload) {
+	public void storeResponse(final String correlationId, final int nodeId, final byte[] payload, final String responseMessageType) {
 		checkNotNull(correlationId);
 		checkArgument(NODE_IDS.contains(nodeId));
 		checkNotNull(payload);
@@ -43,6 +43,7 @@ public class InProgressMessageService {
 						String.format("Unable to find the InProgressMessage. [correlationId: %s, nodeId: %s]", correlationId, nodeId)));
 
 		inProgressMessage.setResponsePayload(payloadCopy);
+		inProgressMessage.setResponseMessageType(responseMessageType);
 		inProgressMessageRepository.save(inProgressMessage);
 	}
 
@@ -71,5 +72,19 @@ public class InProgressMessageService {
 	public void removeInProgressMessages(final String correlationId) {
 		checkNotNull(correlationId);
 		inProgressMessageRepository.deleteAllByCorrelationId(correlationId);
+	}
+
+	@Transactional
+	public void setDetectedForAggregation(final String correlationId) {
+		checkNotNull(correlationId);
+		inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId).forEach(inProgressMessage -> {
+			inProgressMessage.setDetectedForAggregation(true);
+			inProgressMessageRepository.save(inProgressMessage);
+		});
+	}
+
+	@Transactional
+	public List<InProgressMessage> findAggregateReadyMessages() {
+		return inProgressMessageRepository.findAggregateReadyMessages(NODE_IDS.size());
 	}
 }

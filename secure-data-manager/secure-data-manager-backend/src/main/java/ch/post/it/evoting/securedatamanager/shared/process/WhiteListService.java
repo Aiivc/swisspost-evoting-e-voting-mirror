@@ -8,21 +8,14 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOTS;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 /**
  * Define regexp patterns that will match the files needed to import/export the SDM files.
@@ -35,18 +28,15 @@ public class WhiteListService {
 	// enough to reach the end of SDM structure while preventing wasting time in incorrect deep tree.
 	public static final int MAX_DEPTH = 10;
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(WhiteListService.class);
 	/**
-	 * To allow us to optimize the size of the export ZIP file, we handle only the relevant files for the specific export step. However, for testing
-	 * purposes, we sometimes desire to export all files.
+	 * To optimize the size of the export ZIP file, we handle only the relevant files for the specific export step. However, exporting all files can
+	 * be enforced by setting this property.
 	 */
 	private final boolean fullExport;
-	private final PathResolver pathResolver;
 
-	public WhiteListService(final PathResolver pathResolver,
+	public WhiteListService(
 			@Value("${export.forceFull}")
 			final boolean fullExport) {
-		this.pathResolver = pathResolver;
 		this.fullExport = fullExport;
 	}
 
@@ -56,12 +46,12 @@ public class WhiteListService {
 				.toList();
 	}
 
-	public List<Pattern> getExportList(final String electionEventId) {
+	public List<Pattern> getExportList(final String electionEventId, final int exchangeIndex) {
 		validateUUID(electionEventId);
 
-		final SyncExportPhase actualPhase = determineActualExportPhase(electionEventId);
+		final WorkflowStep currentWorkflowStep = WorkflowStep.getExportStep(exchangeIndex);
 		return getList(electionEventId).stream()
-				.filter(pair -> fullExport || pair.phases().isEmpty() || pair.phases().stream().anyMatch(phase -> phase == actualPhase))
+				.filter(pair -> fullExport || pair.steps().isEmpty() || pair.steps().stream().anyMatch(step -> step == currentWorkflowStep))
 				.map(Entry::pattern)
 				.toList();
 	}
@@ -74,95 +64,51 @@ public class WhiteListService {
 
 		return List.of(
 				// configuration root
-				createEntry(configurationDirectory + "elections_config\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(configurationDirectory + "configuration-anonymized\\.xml", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
+				createEntry(configurationDirectory + "elections_config\\.json",
+						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
+				createEntry(configurationDirectory + "configuration-anonymized\\.xml",
+						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
 
 				// election root
 				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json",
-						SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
-				createEntry(electionEventDirectory + "electionEventContextPayload\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(electionEventDirectory + "setupComponentPublicKeysPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(electionEventDirectory + "setupComponentElectoralBoardHashesPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
+						WorkflowStep.EXPORT_TO_SETUP_2),
+				createEntry(electionEventDirectory + "electionEventContextPayload\\.json",
+						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
+				createEntry(electionEventDirectory + "setupComponentPublicKeysPayload\\.json",
+						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5),
+				createEntry(electionEventDirectory + "setupComponentElectoralBoardHashesPayload\\.json",
+						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5),
 
-				// election information directory
-				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballot\\.json", SyncExportPhase.AFTER_GENERATE_SIGN,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(ballotsDirectory
-								+ "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json",
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(ballotsDirectory
-								+ "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
+				// ballots directory
+				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballot\\.json",
+						WorkflowStep.EXPORT_TO_ONLINE_3, WorkflowStep.EXPORT_TO_TALLY_5),
+				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json",
+						WorkflowStep.EXPORT_TO_TALLY_5),
+				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
+						WorkflowStep.EXPORT_TO_TALLY_5),
 
-				// vote verification directory
+				// verification card sets directory
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json",
-						SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
+						WorkflowStep.EXPORT_TO_SETUP_2),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentCMTablePayload\\.[0-9]+\\.json",
-						SyncExportPhase.AFTER_GENERATE_SIGN),
+						WorkflowStep.EXPORT_TO_ONLINE_3),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentLVCCAllowListPayload\\.json",
-						SyncExportPhase.AFTER_GENERATE_SIGN),
+						WorkflowStep.EXPORT_TO_ONLINE_3),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json",
-						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
+						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json",
-						SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN),
+						WorkflowStep.EXPORT_TO_ONLINE_4),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json",
-						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE),
+						WorkflowStep.EXPORT_TO_ONLINE_1),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentVoterAuthenticationDataPayload.json",
-						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE)
+						WorkflowStep.EXPORT_TO_ONLINE_1)
 		);
 	}
 
-	private Entry createEntry(final String regex, final SyncExportPhase... phases) {
-		return new Entry(Pattern.compile(regex), Arrays.asList(phases));
+	private Entry createEntry(final String regex, final WorkflowStep... steps) {
+		return new Entry(Pattern.compile(regex), Arrays.asList(steps));
 	}
 
-	private SyncExportPhase determineActualExportPhase(final String electionEventId) {
-		final Optional<SyncExportPhase> actualPhase = Arrays.stream(SyncExportPhase.values())
-				.sorted(Comparator.reverseOrder())
-				.filter(phase -> fileExists(phase.getExistingFileRegex(), electionEventId))
-				.findFirst();
-
-		actualPhase.ifPresent(phase -> LOGGER.info("actual export phase is determined. [actualExportPhase: {}]", phase));
-		return actualPhase.orElseThrow(() -> new IllegalStateException("Unable to determine the actual export phase"));
-	}
-
-	private boolean fileExists(final String existingFileRegex, final String electionEventId) {
-		final Pattern pattern = Pattern.compile(existingFileRegex);
-		try (final Stream<Path> walkStream = Files.walk(pathResolver.resolveElectionEventPath(electionEventId)).parallel()) {
-			return walkStream
-					.filter(Files::exists)
-					.anyMatch(path -> pattern.matcher(path.getFileName().toString()).matches());
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("unable to check if the file exists in electionEventId directory. [regex: %s, electionEventId: %s]",
-							existingFileRegex, electionEventId), e);
-		}
-	}
-
-	private enum SyncExportPhase {
-		AFTER_PRE_CONFIGURATION_PRE_COMPUTE("setupComponentVoterAuthenticationDataPayload\\.json"),
-		AFTER_CC_KEYS_COMPUTE_DOWNLOAD("controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
-		AFTER_GENERATE_SIGN("setupComponentCMTablePayload\\.[0-9]+\\.json"),
-		AFTER_ELECTORAL_BOARD_SIGN("setupComponentElectoralBoardHashesPayload\\.json"),
-		AFTER_MIX_DOWNLOAD("controlComponentBallotBoxPayload_[1-4]{1}\\.json");
-
-		private final String existingFileRegex;
-
-		SyncExportPhase(final String existingFileRegex) {
-			this.existingFileRegex = existingFileRegex;
-		}
-
-		public String getExistingFileRegex() {
-			return existingFileRegex;
-		}
-	}
-
-	private record Entry(Pattern pattern, List<SyncExportPhase> phases) {
+	private record Entry(Pattern pattern, List<WorkflowStep> steps) {
 	}
 }

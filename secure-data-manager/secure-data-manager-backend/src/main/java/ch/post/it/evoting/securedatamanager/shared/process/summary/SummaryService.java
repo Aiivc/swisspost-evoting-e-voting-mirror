@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -13,6 +14,7 @@ import java.util.stream.Collectors;
 
 import javax.xml.datatype.XMLGregorianCalendar;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -50,15 +52,22 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 @Service
 public class SummaryService {
 
+	private final String electionEventSeed;
 	private final WorkflowService workflowService;
 	private final CantonConfigService cantonConfigService;
 	private final CantonConfigFileRepository cantonConfigFileRepository;
 	private final ElectionEventService electionEventService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
-	public SummaryService(final WorkflowService workflowService, final CantonConfigService cantonConfigService,
-			final CantonConfigFileRepository cantonConfigFileRepository, final ElectionEventService electionEventService,
+	public SummaryService(
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed,
+			final WorkflowService workflowService,
+			final CantonConfigService cantonConfigService,
+			final CantonConfigFileRepository cantonConfigFileRepository,
+			final ElectionEventService electionEventService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
+		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.workflowService = workflowService;
 		this.cantonConfigService = cantonConfigService;
 		this.cantonConfigFileRepository = cantonConfigFileRepository;
@@ -119,6 +128,7 @@ public class SummaryService {
 				.withContestId(contestIdentification)
 				.withContestDescription(contestDescription)
 				.withContestDate(contestDate.toGregorianCalendar().getTime())
+				.withElectionEventSeed(electionEventSeed)
 				.withEvotingFromDate(evotingFromDate.toGregorianCalendar().getTime())
 				.withEvotingToDate(evotingToDate.toGregorianCalendar().getTime())
 				.withGracePeriod(authorizations.getFirst().getAuthorizationGracePeriod())
@@ -139,7 +149,6 @@ public class SummaryService {
 
 			final PreconfigureSummary preconfigureSummary = new PreconfigureSummary.Builder()
 					.withEncryptionGroup(electionEventContextPayload.getEncryptionGroup())
-					.withSeed(electionEventContextPayload.getSeed())
 					.withMaximumNumberOfVotingOptions(electionEventContext.maximumNumberOfVotingOptions())
 					.withMaximumNumberOfSelections(electionEventContext.maximumNumberOfSelections())
 					.withMaximumNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())

@@ -32,4 +32,10 @@ public class GeneratePrintFileService {
 
 		workflowCompletableFutureRunner.run(GENERATE_PRINT_FILE, () -> setupComponentEvotingPrintService.generatePrintFile(electionEventId));
 	}
+
+	public PrintInfo getPrintInfo() {
+		final String filename = setupComponentEvotingPrintService.getPrintFileName();
+		final String filepath = setupComponentEvotingPrintService.getPrintOutputDirectory();
+		return new PrintInfo(filepath, filename);
+	}
 }

@@ -1,91 +1,78 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally.process.generatetallyfiles;
+package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
-import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
-import ch.ech.xmlns.ech_0110._4.Delivery;
+import ch.ech.xmlns.ech_0222._1.Delivery;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
-import ch.post.it.evoting.evotinglibraries.xml.mapper.DeliveryMapper;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
+import ch.post.it.evoting.evotinglibraries.xml.mapper.RawDataDeliveryMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 
 @Service
 @ConditionalOnProperty("role.isTally")
-public class TallyComponentEch0110Service {
+public class TallyComponentEch0222Service {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0110Service.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222Service.class);
 
 	private final TallyComponentDecryptService tallyComponentDecryptService;
 	private final CantonConfigService cantonConfigTallyService;
-	private final TallyComponentEch0110FileRepository tallyComponentEch0110FileRepository;
+	private final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository;
 	private final XmlNormalizer xmlNormalizer;
 
-	public TallyComponentEch0110Service(
+	public TallyComponentEch0222Service(
 			final TallyComponentDecryptService tallyComponentDecryptService,
 			final CantonConfigService cantonConfigTallyService,
-			final TallyComponentEch0110FileRepository tallyComponentEch0110FileRepository,
+			final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository,
 			final XmlNormalizer xmlNormalizer) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;
 		this.cantonConfigTallyService = cantonConfigTallyService;
-		this.tallyComponentEch0110FileRepository = tallyComponentEch0110FileRepository;
+		this.tallyComponentEch0222FileRepository = tallyComponentEch0222FileRepository;
 		this.xmlNormalizer = xmlNormalizer;
 	}
 
 	/**
-	 * Generates and persists the delivery tally file.
-	 * <p>
-	 * Note: this normalizes writeIns before writing to the file.
+	 * Generates and persists the eCH-0222 tally file.
 	 *
-	 * @param electionEventId    the election event id. Must be non-null and a valid UUID.
-	 * @param authorizationTypes the configuration authorizations to be included in the delivery tally file. Must be non-null and not contain any null
-	 *                           entry.
-	 * @throws NullPointerException      if any input is null or if {@code authorizationTypes} contains a null entry.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public void generate(final String electionEventId, final Set<AuthorizationType> authorizationTypes) {
+	public void generate(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkNotNull(authorizationTypes);
-		authorizationTypes.stream().parallel().forEach(Preconditions::checkNotNull);
-		final List<AuthorizationType> authorizations = List.copyOf(authorizationTypes);
 
-		LOGGER.debug("Generating tally component eCH-0110 file... [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Generating tally component eCH-0222 file... [electionEventId: {}]", electionEventId);
 
 		final Configuration configuration = cantonConfigTallyService.load(electionEventId);
 		final Results results = tallyComponentDecryptService.load(electionEventId, configuration.getContest().getContestIdentification());
 
-		final Delivery delivery = DeliveryMapper.INSTANCE.map(electionEventId, configuration, results, authorizations);
-		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0110(delivery);
+		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, results);
+		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0220(delivery);
 
-		tallyComponentEch0110FileRepository.save(normalizedDelivery, electionEventId);
+		tallyComponentEch0222FileRepository.save(normalizedDelivery, electionEventId);
 
-		LOGGER.info("Tally component eCH-0110 file successfully generated. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Tally component eCH-0222 file successfully generated. [electionEventId: {}]", electionEventId);
 	}
 
 	/**
-	 * Loads the tally component eCH-0110 for the given election event id and validates its signature.
+	 * Loads the tally component eCH-0222 for the given election event id and validates its signature.
 	 * <p>
 	 * The result of this method is cached.
 	 *
 	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
 	 * @param contestIdentification the contest identification. Must be non-null and non-blank.
-	 * @return the tally component eCH-0110 as {@link Delivery}.
+	 * @return the tally component eCH-0222 as {@link Delivery}.
 	 * @throws NullPointerException      if the election event id or the contest identification is null.
 	 * @throws IllegalArgumentException  if the contest identification is blank.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
@@ -95,9 +82,9 @@ public class TallyComponentEch0110Service {
 		checkNotNull(contestIdentification);
 		checkArgument(!contestIdentification.isBlank(), "The contest identification cannot be blank.");
 
-		return tallyComponentEch0110FileRepository.load(electionEventId, contestIdentification)
+		return tallyComponentEch0222FileRepository.load(electionEventId, contestIdentification)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Could not find the requested tally component eCH-0110 file. [electionEventId: %s, contestIdentification: %s]",
+						String.format("Could not find the requested tally component eCH-0222 file. [electionEventId: %s, contestIdentification: %s]",
 								electionEventId, contestIdentification)));
 	}
 }

@@ -59,7 +59,7 @@ public abstract class ArtemisSupport {
 			.withCopyFileToContainer(MountableFile.forHostPath(
 					Path.of(System.getProperty("user.dir")).resolveSibling("message-broker/node0/")), "/var/lib/artemis-instance/etc-override/")
 			.withExposedPorts(61616, 8161)
-			.withCreateContainerCmdModifier(cmd -> ((CreateContainerCmd) cmd).withName("message-broker-1").withHostName("message-broker-1"));
+			.withCreateContainerCmdModifier(cmd -> ((CreateContainerCmd) cmd).withHostName("message-broker-1"));
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ArtemisSupport.class);
 

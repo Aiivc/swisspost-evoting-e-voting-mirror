@@ -3,23 +3,25 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.database;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MIN_PASSWORD_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.Locale;
-import java.util.Objects;
-import java.util.function.Predicate;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.orientechnologies.orient.core.db.ODatabaseType;
 import com.orientechnologies.orient.core.db.OrientDB;
 import com.orientechnologies.orient.core.db.OrientDBConfig;
 import com.orientechnologies.orient.core.metadata.security.OSecurityResourceAll;
 import com.orientechnologies.orient.core.metadata.security.OUser;
+
+import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 /**
  * Factory of {@link DatabaseManager} for a single local database.
@@ -51,31 +53,22 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 	public DatabaseManagerFactory(
 			@Value("${database.type}")
 			final String databaseType,
-			@Value("${database.path}")
-			final String databasePath,
+			@Value("${database.path:}")
+			final Path databasePath,
 			@Value("${database.password}")
-			final String password) {
+			final String password) throws IOException {
 		checkNotNull(databaseType);
 		checkNotNull(databasePath);
 		checkNotNull(password);
-		checkArgument(isPasswordValid(password));
+		PasswordValidation.validate(password.toCharArray(), "database");
+		checkArgument(Files.isDirectory(databasePath.toRealPath(LinkOption.NOFOLLOW_LINKS)),
+				"The given database path is not a directory. [path: %s]", databasePath);
 
 		this.password = password;
 		this.databaseType = ODatabaseType.valueOf(databaseType.toUpperCase(Locale.ENGLISH));
 		this.orientDB = new OrientDB(databaseType + ":" + databasePath, OrientDBConfig.builder()
 				.addGlobalUser(DEFAULT_USERNAME, this.password, OSecurityResourceAll.INSTANCE.getResourceString())
 				.build());
-	}
-
-	@VisibleForTesting
-	static boolean isPasswordValid(final String password) {
-		final Predicate<String> isNotNull = s -> !Objects.isNull(s);
-		final Predicate<String> isLongEnough = s -> s.length() >= MIN_PASSWORD_LENGTH;
-		final Predicate<String> containsDigit = s -> s.chars().anyMatch(Character::isDigit);
-		final Predicate<String> containsLowerCase = s -> s.chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c));
-		final Predicate<String> containsUpperCase = s -> s.chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c));
-
-		return isNotNull.and(isLongEnough).and(containsDigit).and(containsLowerCase).and(containsUpperCase).test(password);
 	}
 
 	/**

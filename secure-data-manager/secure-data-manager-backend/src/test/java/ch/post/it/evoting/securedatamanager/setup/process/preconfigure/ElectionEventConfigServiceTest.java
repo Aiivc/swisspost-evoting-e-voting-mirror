@@ -62,7 +62,7 @@ class ElectionEventConfigServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		electionEventConfigService = new ElectionEventConfigService(genSetupDataService, setupKeyPairService, electionEventRepository,
+		electionEventConfigService = new ElectionEventConfigService(SEED, genSetupDataService, setupKeyPairService, electionEventRepository,
 				configurationEntityStatusService, electionEventContextPersistenceService);
 	}
 
@@ -91,7 +91,7 @@ class ElectionEventConfigServiceTest {
 
 		when(electionEventRepository.find(anyString())).thenReturn(JsonConstants.EMPTY_OBJECT);
 
-		assertFalse(electionEventConfigService.create(ELECTION_EVENT_ID, SEED));
+		assertFalse(electionEventConfigService.create(ELECTION_EVENT_ID));
 	}
 
 	@DisplayName("executing create(), with a successful election event generation, returns a successful response and write the related file.")
@@ -105,7 +105,7 @@ class ElectionEventConfigServiceTest {
 
 		when(electionEventRepository.find(anyString())).thenReturn(JsonConstants.ELECTION_EVENT);
 
-		assertTrue(electionEventConfigService.create(ELECTION_EVENT_ID, SEED));
+		assertTrue(electionEventConfigService.create(ELECTION_EVENT_ID));
 	}
 
 }

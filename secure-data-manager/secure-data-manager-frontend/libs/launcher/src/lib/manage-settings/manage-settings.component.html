@@ -25,7 +25,7 @@
 		<i aria-hidden="true" class="bi bi-trash"></i>
 		{{ 'manageSettings.pageActions.delete' | translate }}
 	</button>
-	<button (click)="startSDM()" class="btn btn-primary" [disabled]="!settingsForm.valid" type="button">
+	<button (click)="startSDM()" [disabled]="!settingsForm.valid" class="btn btn-primary" type="button">
 		<i aria-hidden="true" class="bi bi-play-circle"></i>
 		{{ 'manageSettings.pageActions.start' | translate }}
 	</button>
@@ -38,7 +38,7 @@
 			<span class="visually-hidden" role="status">{{ 'common.loading' | translate }}</span>
 		</div>
 		<p>
-			{{ 'manageSettings.pageActions.starting' | translate }} [{{settingsForm.value.alias}}]
+			{{ 'manageSettings.pageActions.starting' | translate }} [{{ settingsForm.value.electionEventSeed }}]
 		</p>
 	</div>
 </ng-template>
@@ -65,8 +65,29 @@
 				</ul>
 			</div>
 			<div class="mb-3">
-				<label class="form-label" for="aliasInput">{{ 'manageSettings.properties.overallSection.alias' | translate }}</label>
-				<input class="form-control form-control" formControlName="alias" id="aliasInput" type="text"/>
+				<label class="form-label" for="electionEventSeedInput">
+					{{ 'manageSettings.properties.overallSection.electionEventSeed.label' | translate }}
+				</label>
+				<input [dropSpecialCharacters]="false"
+					   [inputTransformFn]="inputTransformFn"
+					   [outputTransformFn]="outputTransformFn"
+					   [specialCharacters]="['_']"
+					   class="form-control form-control-lg"
+					   formControlName="electionEventSeed"
+					   id="electionEventSeedInput"
+					   mask="UU_00000000_UU00"
+					   type="text"/>
+				<p class="mb-3 mt-3" id="electionEventSeedInstruction">
+					{{ 'manageSettings.properties.overallSection.electionEventSeed.policy.instruction' | translate }}
+				</p>
+				<ul aria-labelledby="electionEventSeedInstruction" class="list-unstyled ms-3 d-flex flex-column gap-2 mb-4">
+					<li *ngFor="let policy of electionEventSeedPolicies">
+						<sdm-policy
+								[isMet]="!electionEventSeedHasError(policy)"
+								[label]="'manageSettings.properties.overallSection.electionEventSeed.policy.' + policy | translate">
+						</sdm-policy>
+					</li>
+				</ul>
 			</div>
 			<ng-container *ngIf="mode.value === 'ONLINE'">
 				<div class="mb-3">
@@ -98,6 +119,11 @@
 					   for="workspaceInput">{{ 'manageSettings.properties.dataSection.workspaceFolder' | translate }}</label>
 				<input class="form-control form-control" formControlName="workspaceFolder" id="workspaceInput" type="text"/>
 			</div>
+			<div *ngIf="!workspaceValid" class="ms-3 mb-4">
+				<i *ngIf="!workspaceValid" aria-hidden="true" class="ms-3 mb-4 bi me-2 text-danger bi-x-circle">
+					{{ 'manageSettings.properties.dataSection.workspaceFolderError' | translate }}
+				</i>
+			</div>
 			<div class="mb-3">
 				<label class="form-label"
 					   for="outputFolderInput">{{ 'manageSettings.properties.dataSection.outputFolder' | translate }}</label>
@@ -114,9 +140,25 @@
 				<input class="form-control form-control" formControlName="verifierFolder" id="verifierFolderInput" type="text"/>
 			</div>
 			<div class="mb-3">
-				<label class="form-label"
-					   for="passwordInput">{{ 'manageSettings.properties.dataSection.password' | translate }}</label>
-				<input class="form-control form-control" formControlName="password" id="passwordInput" type="text"/>
+				<label class="form-label" for="passwordInput"
+					   id="passwordInstruction">{{ 'manageSettings.properties.dataSection.password' | translate }}</label>
+				<div class="input-group">
+					<input [type]="hidePassword ? 'password' : 'text'" class="form-control form-control" formControlName="password"
+						   id="passwordInput"/>
+					<button (click)="hidePassword = !hidePassword"
+							class="btn btn-with-border password-button align-items-center d-flex"
+							type="button">
+						<i [ngClass]="{'bi bi-eye-slash': !hidePassword, 'bi bi-eye-fill': hidePassword}"
+						   class="fa"></i>
+					</button>
+				</div>
+				<ul aria-labelledby="passwordInstruction" class="list-unstyled ms-3 d-flex flex-column gap-2 mt-3 mb-4" id="passwordPolicies">
+					<li *ngFor="let policy of passwordPolicies">
+						<sdm-policy [attr.data-test]="'policy-' + policy"
+									[isMet]="!!password.value && !passwordHasError(policy)"
+									[label]="'passwords.creation.passwordPolicy.' + policy | translate"></sdm-policy>
+					</li>
+				</ul>
 			</div>
 		</div>
 	</div>

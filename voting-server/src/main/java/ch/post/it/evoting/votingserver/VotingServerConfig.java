@@ -8,8 +8,14 @@ import java.time.Duration;
 
 import jakarta.jms.ConnectionFactory;
 
+import org.quartz.JobBuilder;
+import org.quartz.JobDetail;
+import org.quartz.SimpleScheduleBuilder;
+import org.quartz.Trigger;
+import org.quartz.TriggerBuilder;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jms.DefaultJmsListenerContainerFactoryConfigurer;
 import org.springframework.boot.autoconfigure.jms.JmsProperties;
 import org.springframework.boot.context.properties.PropertyMapper;
@@ -43,6 +49,7 @@ import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.votingserver.messaging.AggregatorJob;
 import ch.post.it.evoting.votingserver.messaging.MessageErrorHandler;
 import ch.post.it.evoting.votingserver.process.KeystoreRepository;
 
@@ -164,4 +171,23 @@ public class VotingServerConfig {
 				.to(template::setReceiveTimeout);
 	}
 
+	@Bean
+	JobDetail aggregatorJob() {
+		return JobBuilder.newJob(AggregatorJob.class)
+				.withIdentity("aggregator-job")
+				.storeDurably()
+				.build();
+	}
+
+	@Bean
+	Trigger aggregatorTrigger(final JobDetail aggregatorJob,
+			@Value("${aggregator-job.interval:10000}")
+			final int interval) {
+		return TriggerBuilder.newTrigger()
+				.withIdentity("aggregator-job-trigger")
+				.forJob(aggregatorJob)
+				.startNow()
+				.withSchedule(SimpleScheduleBuilder.simpleSchedule().withIntervalInMilliseconds(interval).repeatForever())
+				.build();
+	}
 }

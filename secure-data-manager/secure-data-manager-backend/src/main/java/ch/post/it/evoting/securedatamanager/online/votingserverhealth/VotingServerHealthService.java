@@ -3,9 +3,15 @@
  */
 package ch.post.it.evoting.securedatamanager.online.votingserverhealth;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Duration;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
@@ -33,11 +39,21 @@ public class VotingServerHealthService {
 			final WebClientFactory webClientFactory,
 			@Value("${voter.portal.host}")
 			final String voterPortalHost,
+			@Value("${voting-server.health-check.fixed-rate}")
+			final long fixedRate,
 			@Value("${voting-server.health-check.read-timeout}")
-			final long readTimeout) {
+			final long readTimeout) throws URISyntaxException {
 		this.webClientFactory = webClientFactory;
-		this.voterPortalHost = voterPortalHost;
+		this.voterPortalHost = checkNotNull(voterPortalHost);
 		this.readTimeout = readTimeout;
+
+		checkArgument(readTimeout > 0, "The read timeout must be greater than 0. [readTimeout: %s]", readTimeout);
+		checkArgument(readTimeout < fixedRate, "The read timeout must be less than the fixed rate. [readTimeout: %s, fixedRate: %s]", readTimeout, fixedRate);
+
+		final URI votingServerURI = new URI(voterPortalHost);
+		checkNotNull(votingServerURI.getScheme());
+		checkArgument(Objects.isNull(votingServerURI.getQuery()) && Objects.isNull(votingServerURI.getFragment()) &&
+				votingServerURI.getPath().isEmpty(), "The voting server host is not valid.");
 	}
 
 	public void addListener(final Consumer<VotingServerHealth> consumer) {

@@ -4,19 +4,27 @@
 
 <div class="modal-header p-0 overflow-hidden">
 	<div
-			class="alert page-actions rounded-0 m-0 w-100 alert-primary"
-			[class.alert-primary]="!isComplete"
-			[class.alert-success]="isComplete"
+			class="alert page-actions rounded-0 m-0 w-100"
+			[class.alert-primary]="exportStatus === WorkflowStatus.InProgress"
+			[class.alert-success]="exportStatus === WorkflowStatus.Complete"
+			[class.alert-danger]="exportStatus === WorkflowStatus.Error"
 	>
-		<ng-container *ngIf="!isComplete">
-			<span aria-hidden="true" class="spinner-border"></span>
-			<span class="visually-hidden" role="status">{{ 'common.loading' | translate }}</span>
-			{{ 'dataExchange.export.pageActions.inProgress' | translate }}
+		<ng-container *ngIf="exportStatus !== WorkflowStatus.Complete">
+			<div class="spinner">
+				<span aria-hidden="true" class="spinner-border"></span>
+				<span class="visually-hidden" role="status">{{ 'common.loading' | translate }}</span>
+			</div>
+			<p>{{ 'dataExchange.export.pageActions.inProgress' | translate }}</p>
 		</ng-container>
 
-		<ng-container *ngIf="isComplete">
+		<ng-container *ngIf="exportStatus === WorkflowStatus.Complete">
 			<i class="bi bi-check-circle" aria-hidden="true"></i>
 			{{ 'dataExchange.export.pageActions.complete' | translate }}
+		</ng-container>
+
+		<ng-container *ngIf="exportStatus === WorkflowStatus.Error">
+			<i class="bi bi-check-circle" aria-hidden="true"></i>
+			{{ 'dataExchange.export.pageActions.error.' + errorFeedbackCode | translate }}
 		</ng-container>
 	</div>
 </div>
@@ -24,8 +32,7 @@
 <div class="modal-body">
 	<sdm-export-information [exchangeIndex]="exchangeIndex"></sdm-export-information>
 </div>
-
-<div class="modal-footer">
+<div class="modal-footer" *ngIf="exportStatus !== WorkflowStatus.InProgress">
 	<button type="button" class="btn btn-outline-primary" (click)="activeModal.close('Close click')">
 		{{ 'common.close' | translate }}
 	</button>

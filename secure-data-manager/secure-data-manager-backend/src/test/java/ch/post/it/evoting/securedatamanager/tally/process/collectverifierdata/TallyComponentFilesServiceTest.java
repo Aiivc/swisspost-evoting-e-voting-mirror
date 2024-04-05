@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally.process.generatetallyfiles;
+package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -78,7 +78,7 @@ class TallyComponentFilesServiceTest {
 				Objects.requireNonNull(TallyComponentFilesServiceTest.class.getResource("/TallyComponentFilesServiceTest/")).toURI());
 
 		when(pathResolverMock.resolveConfigurationPath()).thenReturn(testFolderPath);
-		when(pathResolverMock.resolveOutputPath()).thenReturn(tempDir);
+		when(pathResolverMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(tempDir);
 
 		record BallotBox(String ballotId, String ballotBoxId) {
 		}

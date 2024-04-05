@@ -47,7 +47,7 @@ public class WorkflowCompletableFutureRunner {
 					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(workflowStep, throwable);
 					workflowService.notifyError(workflowStep, exceptionCode);
 					LOGGER.error(String.format("The workflow step [%s] has failed.", workflowStep.name()), throwable);
-					throw new IllegalStateException(String.format("The workflow step [%s] failed.", workflowStep.name()), throwable);
+					return null;
 				});
 	}
 

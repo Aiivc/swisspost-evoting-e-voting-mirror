@@ -51,7 +51,8 @@ class GenVerCardSetKeysAlgorithmTest {
 
 	private static final int NODES_NUMBER = NODE_IDS.size();
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PSI_SUP - 1) + 2;
+	private static final int PSI_INF = 2;
+	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PSI_SUP - 1) + PSI_INF;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
@@ -164,7 +165,7 @@ class GenVerCardSetKeysAlgorithmTest {
 	@Test
 	@DisplayName("a too long Choice Return Codes encryption public key vector throws")
 	void testGenVerCardSetKeysWithTooLongChoiceReturnCodesEncryptionPublicKeysVectorThrows() {
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooManyPublicKeys = ccrPublicKeys.append(ccrPublicKeys.get(0));
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooManyPublicKeys = ccrPublicKeys.append(ccrPublicKeys.getFirst());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenVerCardSetKeysInput(tooManyPublicKeys, ccrSchnorrProofs));
@@ -188,7 +189,7 @@ class GenVerCardSetKeysAlgorithmTest {
 	@Test
 	@DisplayName("a too few Choice Return Codes encryption public key elements throws")
 	void testGenVerCardSetKeysWithTooFewKeyElementsThrows() {
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooFewElementsPublicKeys = genKeyPairs(1).stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooFewElementsPublicKeys = genKeyPairs(PSI_INF - 1).stream()
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(toGroupVector());
 
@@ -220,7 +221,7 @@ class GenVerCardSetKeysAlgorithmTest {
 				.mapToObj(j -> {
 					final ElGamalMultiRecipientKeyPair CCRKeyPair = ccrKeyPairs.get(j);
 					final List<String> i_aux = Arrays.asList(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j));
-					return IntStream.range(0, 2)
+					return IntStream.range(0, PSI_INF - 1)
 							.parallel()
 							.mapToObj(i -> {
 								final ZqElement EL_sk_j_i = CCRKeyPair.getPrivateKey().get(i);

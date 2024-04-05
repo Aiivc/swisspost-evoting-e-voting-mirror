@@ -9,10 +9,7 @@ import { ActivatedRoute } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
 import { BallotBoxListComponent } from '@sdm/shared-feature-ballot-box-list';
-import {
-  DataExchangeService,
-  ExportModalComponent,
-} from '@sdm/shared-feature-data-exchange';
+import { ExportModalComponent } from '@sdm/shared-feature-data-exchange';
 import { WorkflowStateService } from '@sdm/shared-ui-services';
 import {
   BallotBox,
@@ -50,7 +47,6 @@ export class MixAndDownloadComponent {
     private readonly workflowStates: WorkflowStateService,
     private readonly modalService: NgbModal,
     private readonly activatedRoute: ActivatedRoute,
-    private readonly dataExchangeService: DataExchangeService,
   ) {
     this.exchangeIndex = this.activatedRoute.snapshot.data['exchangeIndex'];
 
@@ -100,10 +96,6 @@ export class MixAndDownloadComponent {
   export() {
     const modalRef = this.modalService.open(ExportModalComponent);
     modalRef.componentInstance.exchangeIndex = this.exchangeIndex;
-
-    this.dataExchangeService.export(this.exchangeIndex).subscribe(() => {
-      modalRef.componentInstance.isComplete = true;
-    });
   }
 
   get hasSelection(): boolean {

@@ -90,9 +90,6 @@ public class GenerateService {
 										votingCardSetId));
 					}
 
-					// Update voting card set status to GENERATING
-					configurationEntityStatusService.update(Status.GENERATING.name(), votingCardSetId, votingCardSetRepository);
-
 					// Generate the Return Codes payloads
 					returnCodesPayloadsGenerateService.generate(electionEventId, votingCardSetId);
 				})

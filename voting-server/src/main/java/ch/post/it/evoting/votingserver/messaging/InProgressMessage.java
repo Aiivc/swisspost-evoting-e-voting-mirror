@@ -9,9 +9,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
+
+import ch.post.it.evoting.domain.converters.BooleanConverter;
 
 @Entity
 @IdClass(InProgressMessageId.class)
@@ -25,6 +28,11 @@ public class InProgressMessage {
 
 	private byte[] responsePayload;
 
+	@Convert(converter = BooleanConverter.class)
+	private boolean detectedForAggregation;
+
+	private String responseMessageType;
+
 	public InProgressMessage() {
 		//intentionally left blank
 	}
@@ -35,6 +43,7 @@ public class InProgressMessage {
 
 		this.correlationId = correlationId;
 		this.nodeId = nodeId;
+		this.detectedForAggregation = false;
 	}
 
 	public InProgressMessage(final String correlationId, final int nodeId, final byte[] responsePayload) {
@@ -45,6 +54,7 @@ public class InProgressMessage {
 		this.correlationId = correlationId;
 		this.nodeId = nodeId;
 		this.responsePayload = Arrays.copyOf(responsePayload, responsePayload.length);
+		this.detectedForAggregation = false;
 	}
 
 	public byte[] getResponsePayload() {
@@ -63,5 +73,21 @@ public class InProgressMessage {
 
 	public int getNodeId() {
 		return nodeId;
+	}
+
+	public boolean isDetectedForAggregation() {
+		return detectedForAggregation;
+	}
+
+	public void setDetectedForAggregation(final boolean b) {
+		this.detectedForAggregation = b;
+	}
+
+	public String getResponseMessageType() {
+		return responseMessageType;
+	}
+
+	public void setResponseMessageType(final String messageType) {
+		this.responseMessageType = messageType;
 	}
 }

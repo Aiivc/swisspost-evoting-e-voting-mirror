@@ -12,7 +12,6 @@ import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -33,14 +32,13 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintFileRepository.class);
 
 	private final PathResolver pathResolver;
-	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public SetupComponentEvotingPrintFileRepository(
 			final PathResolver pathResolver,
-			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.pathResolver = pathResolver;
-		this.signatureKeystoreServiceSdmConfig = signatureKeystoreServiceSdmConfig;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -63,9 +61,10 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 
 		LOGGER.debug("Setup component evoting print successfully signed. [electionEventId: {}]", electionEventId);
 
-		LOGGER.debug("Saving file {}... [electionEventId: {}]", SETUP_COMPONENT_EVOTING_PRINT_XML, electionEventId);
-
 		final String extendedFilename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, votingCardList.getContest().getContestIdentification());
+
+		LOGGER.debug("Saving file {}... [electionEventId: {}]", extendedFilename, electionEventId);
+
 		final Path xmlFilePath = pathResolver.resolvePrintingOutputPath().resolve(extendedFilename);
 		final Path writePath = write(votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD, xmlFilePath);
 
@@ -77,7 +76,7 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentEvotingPrint();
 
 		try {
-			return signatureKeystoreServiceSdmConfig.generateSignature(hashable, additionalContextData);
+			return signatureKeystoreService.generateSignature(hashable, additionalContextData);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign setup component evoting print. [electionEventId: %s]", electionEventId));
 		}

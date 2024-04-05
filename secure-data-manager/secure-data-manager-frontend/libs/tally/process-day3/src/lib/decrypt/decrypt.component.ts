@@ -9,23 +9,28 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
 import {BallotBoxListComponent} from '@sdm/shared-feature-ballot-box-list';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
-import {BallotBox, WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
+import {BallotBox, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
 import {concat, map, Observable, startWith, tap} from 'rxjs';
 import {filter} from 'rxjs/operators';
 import {DecryptService} from './decrypt.service';
-import {GenerateTallyFilesService} from "./generate-tally-files.service";
-import {RouterLinkNextDirective} from "@sdm/shared-ui-directives";
+import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
+import {PageActionsComponent} from '@sdm/shared-ui-components';
 
 @Component({
 	selector: 'sdm-decrypt',
 	standalone: true,
-	imports: [CommonModule, TranslateModule, BallotBoxListComponent, RouterLinkNextDirective],
+	imports: [
+		CommonModule,
+		TranslateModule,
+		BallotBoxListComponent,
+		RouterLinkNextDirective,
+		PageActionsComponent,
+	],
 	templateUrl: './decrypt.component.html',
 })
 export class DecryptComponent implements OnInit {
 	readonly WorkflowStatus = WorkflowStatus;
 	decryptStatus$: Observable<WorkflowStatus>;
-	tallyFilesStatus$: Observable<WorkflowStatus>;
 	exportableBallotBoxes = new Set<BallotBox>();
 	decryptableBallotBoxes = new Set<BallotBox>();
 	selectedBallotBoxes: BallotBox[] = [];
@@ -34,7 +39,6 @@ export class DecryptComponent implements OnInit {
 	constructor(
 		private readonly workflowStates: WorkflowStateService,
 		private readonly decryptService: DecryptService,
-		private readonly generateTallyFilesService: GenerateTallyFilesService,
 		private readonly modalService: NgbModal,
 		private readonly router: Router,
 		private readonly route: ActivatedRoute,
@@ -43,14 +47,9 @@ export class DecryptComponent implements OnInit {
 			map((state) => state.status),
 			startWith(WorkflowStatus.Ready),
 		);
-		this.tallyFilesStatus$ = this.workflowStates.get(WorkflowStep.GenerateTallyFiles).pipe(
-			map((state) => state.status),
-			startWith(WorkflowStatus.Idle),
-		);
 
 		const fetchBallotBoxes$ = this.decryptService.getBallotBoxes().pipe(
 			tap((ballotBoxes) => {
-				this.decryptableBallotBoxes = new Set(ballotBoxes);
 				ballotBoxes.forEach((ballotBox) => {
 					this.ballotBoxById.set(ballotBox.id, ballotBox);
 				});
@@ -60,13 +59,16 @@ export class DecryptComponent implements OnInit {
 		const moveDecryptedBallotBoxes$ = this.workflowStates
 			.get(WorkflowStep.DecryptBallotBox)
 			.pipe(
-				filter((state) => state.status === WorkflowStatus.Complete),
 				tap((state) => {
 					const ballotBox = this.ballotBoxById.get(state.contextId ?? '');
 					if (!ballotBox) return;
-
-					this.decryptableBallotBoxes.delete(ballotBox);
-					this.exportableBallotBoxes.add(ballotBox);
+					if (state.status === WorkflowStatus.Ready) {
+						this.decryptableBallotBoxes.add(ballotBox);
+					}
+					if (state.status === WorkflowStatus.Complete) {
+						this.decryptableBallotBoxes.delete(ballotBox);
+						this.exportableBallotBoxes.add(ballotBox);
+					}
 				}),
 			);
 
@@ -76,17 +78,13 @@ export class DecryptComponent implements OnInit {
 	}
 
 	ngOnInit(): void {
-		console.log(history.state);
 		const passwords: string[] = history.state['passwords'];
 		const ballotBoxes: BallotBox[] = history.state['ballotBoxesToDecrypt'];
-		console.log(passwords);
-		console.log(ballotBoxes);
 		if (passwords?.length > 0 && ballotBoxes?.length > 0) {
 			this.decryptService.decrypt(ballotBoxes, passwords);
 		}
 		history.replaceState('passwords', '');
 		history.replaceState('ballotBoxesToDecrypt', '');
-		console.log(history.state);
 	}
 
 	openModal(modalTemplate: TemplateRef<null>) {
@@ -105,13 +103,7 @@ export class DecryptComponent implements OnInit {
 		});
 	}
 
-	tally() {
-		this.generateTallyFilesService.generateTallyFiles();
-	}
-
 	get hasSelection(): boolean {
 		return this.selectedBallotBoxes.length > 0;
 	}
-
-
 }

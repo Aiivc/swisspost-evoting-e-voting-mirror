@@ -60,8 +60,8 @@ public class MixDownloadService {
 				.map(ballotBoxId -> (Runnable) () -> {
 
 					// Start mixing
-					workflowService.notifyInProgress(MIX_BALLOT_BOX, ballotBoxId);
 					mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId);
+					workflowService.notifyInProgress(MIX_BALLOT_BOX, ballotBoxId);
 
 					// Polling mixing status
 					final BallotBoxStatus ballotBoxStatus = pollBallotBoxStatus(electionEventId, ballotBoxId);
@@ -86,6 +86,18 @@ public class MixDownloadService {
 				.exceptionally(throwable -> {
 					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(MIX_DOWNLOAD, throwable);
 					workflowService.notifyError(MIX_DOWNLOAD, exceptionCode);
+
+					// Handle MIX_BALLOT_BOX and DOWNLOAD_BALLOT_BOX status
+					ballotBoxIds.forEach(ballotBoxId -> {
+						final BallotBoxStatus ballotBoxStatus = ballotBoxService.getBallotBoxStatus(ballotBoxId);
+						if (BallotBoxStatus.MIXING.equals(ballotBoxStatus)) {
+							workflowService.notifyError(MIX_BALLOT_BOX, ballotBoxId, exceptionCode);
+						}
+						if (BallotBoxStatus.MIXED.equals(ballotBoxStatus)) {
+							workflowService.notifyError(DOWNLOAD_BALLOT_BOX, ballotBoxId, exceptionCode);
+						}
+					});
+
 					LOGGER.error("Some ballot box mix or download failed. [electionEventId: {}}]", electionEventId, throwable);
 					return null;
 				});

@@ -41,7 +41,7 @@ class VerifyElectoralBoardPasswordServiceTest {
 			ELECTORAL_BOARD_HASHES, ELECTORAL_BOARD_HASHES_SIGNATURE);
 	private static final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = mock(ElectoralBoardHashesPayloadService.class);
 	@SuppressWarnings("unchecked")
-	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally = mock(SignatureKeystore.class);
+	private static final SignatureKeystore<Alias> signatureKeystoreService = mock(SignatureKeystore.class);
 	private static final BoardPasswordHashService boardPasswordHashService = mock(BoardPasswordHashService.class);
 	private static VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService;
 
@@ -49,9 +49,9 @@ class VerifyElectoralBoardPasswordServiceTest {
 	static void setUp() throws SignatureException {
 		verifyElectoralBoardPasswordService = new VerifyElectoralBoardPasswordService(
 				boardPasswordHashService,
-				signatureKeystoreServiceSdmTally,
+				signatureKeystoreService,
 				electoralBoardHashesPayloadService);
-		when(signatureKeystoreServiceSdmTally.verifySignature(any(), any(), any(), any())).thenReturn(true);
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 	}
 
 	@Test

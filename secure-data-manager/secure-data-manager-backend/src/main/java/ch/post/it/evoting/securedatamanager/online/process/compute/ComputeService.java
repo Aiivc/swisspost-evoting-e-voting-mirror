@@ -68,9 +68,11 @@ public class ComputeService {
 	public void compute(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		LOGGER.info("Computing the voting card set. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Computing the voting card sets. [electionEventId: {}]", electionEventId);
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final List<String> precomputedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
+		final List<String> computingVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTING);
 
 		workflowService.notifyInProgress(COMPUTE);
 
@@ -79,12 +81,17 @@ public class ComputeService {
 				// Prepare the pre-computation tasks.
 				.map(votingCardSetId -> (Runnable) () -> {
 
-					// Start computing
 					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
-					verificationCardSetComputeService.computeVerificationCardSet(electionEventId, votingCardSetId, verificationCardSetId);
+					if (precomputedVotingCardSetIds.contains(votingCardSetId)) {
+						// Start computing
+						verificationCardSetComputeService.computeVerificationCardSet(electionEventId, votingCardSetId, verificationCardSetId);
 
-					// Polling status
-					pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
+						// Polling status
+						pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
+					}
+					if (computingVotingCardSetIds.contains(votingCardSetId)) {
+						pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
+					}
 
 				})
 				// Run the computation tasks.
@@ -93,8 +100,14 @@ public class ComputeService {
 
 		CompletableFuture.allOf(computationFutures.toArray(new CompletableFuture[] {}))
 				.thenRun(() -> {
-					workflowService.notifyComplete(COMPUTE);
-					LOGGER.info("The voting card set has been successfully computed. [electionEventId: {}]", electionEventId);
+					final List<String> computedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTED);
+					if (computedVotingCardSetIds.size() == votingCardSetIds.size()) {
+						workflowService.notifyComplete(COMPUTE);
+						LOGGER.info("The voting card sets has been successfully computed. [electionEventId: {}]", electionEventId);
+					} else {
+						workflowService.notifyError(COMPUTE, WorkflowExceptionCode.DEFAULT);
+						LOGGER.error("Not all voting card sets were computed. [electionEventId: {}}]", electionEventId);
+					}
 				})
 				.exceptionally(throwable -> {
 					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(COMPUTE, throwable);

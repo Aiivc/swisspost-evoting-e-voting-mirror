@@ -34,14 +34,14 @@ export class DataCollectionComponent {
 		this.mode = this.route.snapshot.data['mode'];
 
 		this.dataCollectionService
-			.getDatasetFilenameList()
+			.getDatasetFilenameList(this.mode)
 			.subscribe((datasetInfo) => {
 				this.datasetInfo = datasetInfo;
 			});
 	}
 
 	collect() {
-		this.dataCollectionService.collect();
+		this.dataCollectionService.collect(this.mode);
 	}
 
 	get datasetFilenameList(): string[] {

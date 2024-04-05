@@ -4,10 +4,13 @@
 package ch.post.it.evoting.securedatamanager.shared;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
+import static com.google.common.base.Preconditions.checkArgument;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
@@ -26,7 +29,6 @@ import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.http.codec.json.Jackson2JsonDecoder;
 import org.springframework.http.codec.json.Jackson2JsonEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -66,10 +68,10 @@ public class WebClientFactory {
 			final int maximumMessageSize,
 			@Value("${voting-server.connection.keep-alive}")
 			final boolean keepAlive,
-			@Value("${voting-server.connection.client-keystore-location}")
+			@Value("${voting-server.connection.client-keystore-location:}")
 			final String keystoreLocation,
-			@Value("${voting-server.connection.client-keystore-password-location}")
-			final String keystorePasswordLocation) {
+			@Value("${voting-server.connection.client-keystore-password-location:}")
+			final String keystorePasswordLocation) throws IOException {
 		this.objectMapper = objectMapper;
 		this.connectionTimeout = connectionTimeout;
 		this.votingServerUrl = votingServerUrl;
@@ -78,6 +80,8 @@ public class WebClientFactory {
 		this.keepAlive = keepAlive;
 		this.keystoreLocation = keystoreLocation;
 		this.keystorePasswordLocation = keystorePasswordLocation;
+
+		validateKeystoreLocations(keystoreLocation, keystorePasswordLocation);
 	}
 
 	public WebClient getWebClient() {
@@ -116,7 +120,7 @@ public class WebClientFactory {
 				)
 				.responseTimeout(Duration.ofSeconds(responseTimeout));
 
-		if (StringUtils.hasText(keystoreLocation)) {
+		if (!keystoreLocation.isBlank()) {
 			httpClient = httpClient.secure(sslContextSpec -> sslContextSpec.sslContext(getSslContext()));
 		}
 
@@ -143,6 +147,26 @@ public class WebClientFactory {
 
 		} catch (final KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException | UnrecoverableKeyException e) {
 			throw new IllegalArgumentException(e);
+		}
+	}
+
+	private void validateKeystoreLocations(final String keystoreLocation, final String keystorePasswordLocation) throws IOException {
+		if (!keystoreLocation.isBlank()) {
+			final Path keystoreLocationPath = Paths.get(keystoreLocation).toRealPath(LinkOption.NOFOLLOW_LINKS);
+			checkArgument(Files.isRegularFile(keystoreLocationPath), "The given Two-Way SSL keystore location is not a file. [path: %s]",
+					keystoreLocationPath);
+			checkArgument(keystoreLocation.endsWith(Constants.P12),
+					"The given Two-Way SSL keystore location does not have the correct extension. [path: %s]",
+					keystoreLocationPath);
+		}
+		if (!keystorePasswordLocation.isBlank()) {
+			final Path keystorePasswordLocationPath = Paths.get(keystorePasswordLocation).toRealPath(LinkOption.NOFOLLOW_LINKS);
+			checkArgument(Files.isRegularFile(keystorePasswordLocationPath),
+					"The given Two-Way SSL keystore password location is not a file. [path: %s]",
+					keystorePasswordLocationPath);
+			checkArgument(keystorePasswordLocation.endsWith(Constants.TXT),
+					"The given Two-Way SSL keystore password location does not have the correct extension. [path: %s]",
+					keystorePasswordLocationPath);
 		}
 	}
 }

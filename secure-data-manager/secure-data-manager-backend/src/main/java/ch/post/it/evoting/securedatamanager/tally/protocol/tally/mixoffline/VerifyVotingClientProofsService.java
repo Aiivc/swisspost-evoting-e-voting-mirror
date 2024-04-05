@@ -15,7 +15,6 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -52,7 +51,6 @@ public class VerifyVotingClientProofsService {
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	public VerifyVotingClientProofsService(
-			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystore,
 			final IdentifierValidationService identifierValidationService,
 			final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm,

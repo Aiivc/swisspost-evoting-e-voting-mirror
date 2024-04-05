@@ -13,7 +13,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -35,15 +34,14 @@ public class VerifyElectoralBoardPasswordService {
 
 	private final BoardPasswordHashService boardPasswordHashService;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
-	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public VerifyElectoralBoardPasswordService(
 			final BoardPasswordHashService boardPasswordHashService,
-			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
-		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.signatureKeystoreService = signatureKeystoreService;
 		this.boardPasswordHashService = boardPasswordHashService;
 	}
 
@@ -78,7 +76,7 @@ public class VerifyElectoralBoardPasswordService {
 
 		final boolean isSignatureValid;
 		try {
-			isSignatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electoralBoardHashesPayload,
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electoralBoardHashesPayload,
 					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

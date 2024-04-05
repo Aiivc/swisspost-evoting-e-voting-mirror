@@ -8,16 +8,7 @@
 		<i *ngSwitchDefault class="bi bi-clock-history" aria-hidden="true"></i>
 
 		<!-- Global status is READY -->
-		<input
-				*ngSwitchCase="WorkflowStatus.Ready"
-				[ngModel]="isSelected"
-				(ngModelChange)="selectedChange.emit($event)"
-				class="form-check-input"
-				type="checkbox"
-				[attr.aria-label]="
-        'ballotBoxListItem.select' | translate: ballotBox
-      "
-		/>
+		<ng-container *ngSwitchCase="WorkflowStatus.Ready" [ngTemplateOutlet]="checkBox"></ng-container>
 
 		<!-- Global status is IN_PROGRESS -->
 		<span
@@ -30,7 +21,21 @@
 		<i *ngSwitchCase="WorkflowStatus.Complete" class="bi bi-check-circle"></i>
 
 		<!-- Global status is ERROR -->
-		<i *ngSwitchCase="WorkflowStatus.Error" class="bi bi-x-circle"></i>
+		<div *ngSwitchCase="WorkflowStatus.Error">
+			<ng-container *ngIf="exceptionCode !== WorkflowExceptionCode.Default" [ngTemplateOutlet]="checkBox"></ng-container>
+			<i *ngIf="exceptionCode === WorkflowExceptionCode.Default" class="bi bi-x-circle"></i>
+		</div>
+
+		<ng-template #checkBox>
+			<input
+					[ngModel]="isSelected"
+					(ngModelChange)="selectedChange.emit($event)"
+					class="form-check-input"
+					type="checkbox"
+					[disabled]="!isCheckboxEnabled"
+					[attr.aria-label]="'ballotBoxListItem.select' | translate: ballotBox"
+			/>
+		</ng-template>
 	</td>
 
 	<td class="ps-3">
@@ -88,7 +93,7 @@
 
 		<!-- Global status is ERROR -->
 		<ng-container *ngSwitchCase="WorkflowStatus.Error">
-			{{ 'ballotBoxListItem.status.error' | translate }}
+			{{ 'ballotBoxListItem.status.error.' + exceptionCode | translate }}
 		</ng-container>
 
 		<!-- All possible statuses -->

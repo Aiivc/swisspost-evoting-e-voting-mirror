@@ -18,7 +18,11 @@
 		{{ 'dataExchange.import.pageActions.instruction' | translate }} {{ 'dataExchange.import.pageActions.importNumber.' + exchangeIndex | translate }}
 	</p>
 
-	<input onReady type="file" id="selectedFile" style="display: none;" (change)="onFileSelected($event)"/>
+	<ng-container onReady [ngTemplateOutlet]="fileSelector"></ng-container>
+	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="fileSelector"></ng-container>
+	<ng-template #fileSelector>
+		<input type="file" id="selectedFile" style="display: none;" (change)="onFileSelected($event)"/>
+	</ng-template>
 
 	<ng-container onReady [ngTemplateOutlet]="importButton"></ng-container>
 	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="importButton"></ng-container>

@@ -20,6 +20,7 @@ import { WorkflowStateService } from '@sdm/shared-ui-services';
 import {
   BallotBox,
   BallotBoxCategory,
+  WorkflowExceptionCode,
   WorkflowState,
   WorkflowStatus,
   WorkflowStep,
@@ -40,9 +41,11 @@ export class BallotBoxListItemComponent implements OnChanges {
   downloadStatus?: WorkflowStatus;
   decryptionStatus?: WorkflowStatus;
   globalStatus?: WorkflowStatus;
+  exceptionCode?: WorkflowExceptionCode;
   indicatorClass = '';
   @Input({ required: true }) ballotBox!: BallotBox;
   @Input({ required: true }) isShownWhenIdle!: boolean;
+  @Input({ required: true }) isCheckboxEnabled!: boolean;
   @Input() isSelected?: boolean;
   @Output() selectedChange = new EventEmitter<boolean>();
   @Output() isSelectable = new EventEmitter<boolean>();
@@ -57,6 +60,13 @@ export class BallotBoxListItemComponent implements OnChanges {
   ) {
     this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
       this.currentStep = data['workflowStep'];
+    });
+
+    const step = this.route.snapshot.data['workflowStep'];
+    if (!step) return;
+
+    this.workflowStates.get(step).subscribe((state: WorkflowState) => {
+      this.exceptionCode = state.exceptionCode;
     });
   }
 
@@ -107,7 +117,10 @@ export class BallotBoxListItemComponent implements OnChanges {
       this.globalStatus = this.getGlobalStatus();
       this.indicatorClass = this.getIndicatorClass();
 
-      this.isSelectable.emit(this.globalStatus === WorkflowStatus.Ready);
+      this.isSelectable.emit(
+        this.globalStatus === WorkflowStatus.Ready ||
+          this.globalStatus === WorkflowStatus.Error,
+      );
     });
   }
 
@@ -146,4 +159,6 @@ export class BallotBoxListItemComponent implements OnChanges {
         return 'bg-dark-subtle border-dark-subtle';
     }
   }
+
+  protected readonly WorkflowExceptionCode = WorkflowExceptionCode;
 }

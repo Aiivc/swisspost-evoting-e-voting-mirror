@@ -33,6 +33,13 @@ public class ElectionEventService {
 	}
 
 	/**
+	 * @return the election event alias.
+	 */
+	public String getElectionEventAlias() {
+		return electionEventRepository.getElectionEventAlias(findElectionEventId());
+	}
+
+	/**
 	 * @return the election event description based on the given id.
 	 */
 	public String getElectionEventDescription(final String electionEventId) {

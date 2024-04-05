@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,7 @@ public class ElectionEventConfigService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventConfigService.class);
 
+	private final String electionEventSeed;
 	private final GenSetupDataService genSetupDataService;
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
@@ -36,11 +38,14 @@ public class ElectionEventConfigService {
 	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	public ElectionEventConfigService(
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed,
 			final GenSetupDataService genSetupDataService,
 			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventRepository electionEventRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventContextPersistenceService electionEventContextPersistenceService) {
+		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.genSetupDataService = genSetupDataService;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
@@ -52,19 +57,17 @@ public class ElectionEventConfigService {
 	 * Creates an election event based on the given id and if everything ok, it sets its status to ready.
 	 *
 	 * @param electionEventId identifies the election event to be created. Must be non-null and a valid UUID.
-	 * @param seed            the encryption parameters seed. Must be non-null and a valid seed.
 	 * @return true if the creation was successful, false otherwise.
 	 */
-	public boolean create(final String electionEventId, final String seed) {
+	public boolean create(final String electionEventId) {
 		validateUUID(electionEventId);
-		validateSeed(seed);
 
 		// Generate setup data.
-		final GenSetupDataOutput genSetupDataOutput = genSetupDataService.genSetupData(electionEventId, seed);
-		LOGGER.info("Successfully generated the setup data. [electionEventId: {}]", electionEventId);
+		final GenSetupDataOutput genSetupDataOutput = genSetupDataService.genSetupData(electionEventId, electionEventSeed);
+		LOGGER.info("Successfully generated the setup data. [electionEventId: {}, seed: {}]", electionEventId, electionEventSeed);
 
 		// Create and persist the election event context payload.
-		electionEventContextPersistenceService.persist(electionEventId, seed, genSetupDataOutput);
+		electionEventContextPersistenceService.persist(electionEventId, electionEventSeed, genSetupDataOutput);
 		LOGGER.info("Successfully persisted election event context payload. [electionEventId: {}]", electionEventId);
 
 		// Persist the setup key pair.

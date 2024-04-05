@@ -24,8 +24,8 @@ public class TestKeyStoreInitializer implements ApplicationContextInitializer<Co
 	public static final Path KEYSTORE_DIRECTORY_PATH = Path.of("target", "direct-trust");
 	public static final Path TALLY_DIRECTORY = Path.of("tally");
 	public static final Path CONFIG_DIRECTORY = Path.of("config");
-	public static final Path KEYSTORE_FILENAME = Path.of("signing_keystore_test.p12");
-	public static final Path KEYSTORE_PASSWORD_FILENAME = Path.of("signing_pw_test.txt");
+	public static final Path KEYSTORE_FILENAME = Path.of("signing_keystore_sdm_test.p12");
+	public static final Path KEYSTORE_PASSWORD_FILENAME = Path.of("signing_pw_sdm_test.txt");
 
 	@Override
 	public void initialize(final ConfigurableApplicationContext applicationContext) {

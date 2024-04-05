@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
@@ -22,7 +24,7 @@ import com.orientechnologies.orient.core.record.impl.ODocument;
  */
 public final class DatabaseFixture {
 	private static final String TYPE = "memory";
-	private static final String PATH = "";
+	private static final Path PATH = Paths.get("");
 	private static String name;
 	private DatabaseManagerFactory factory;
 	private DatabaseManager databaseManager;
@@ -68,8 +70,8 @@ public final class DatabaseFixture {
 	 *
 	 * @throws OException failed to setup.
 	 */
-	public void setUp() throws OException {
-		factory = new DatabaseManagerFactory(TYPE, PATH, "Password4Tests");
+	public void setUp() throws OException, IOException {
+		factory = new DatabaseManagerFactory(TYPE, PATH, "LongPassword_Password4Tests");
 		databaseManager = factory.newDatabaseManager(name);
 		databaseManager.createDatabase();
 	}

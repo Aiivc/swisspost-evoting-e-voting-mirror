@@ -72,8 +72,8 @@ public class DownloadService {
 				.exceptionally(throwable -> {
 					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DOWNLOAD, throwable);
 					workflowService.notifyError(DOWNLOAD, exceptionCode);
-					LOGGER.error("The workflow step [{}] has failed.", DOWNLOAD.name());
-					throw new IllegalStateException(String.format("The workflow step [%s] failed.", DOWNLOAD.name()), throwable);
+					LOGGER.error("The workflow step [{}] has failed.", DOWNLOAD.name(), throwable);
+					return null;
 				});
 	}
 

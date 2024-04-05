@@ -5,11 +5,16 @@ package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.math.BigInteger;
 import java.time.Instant;
 
@@ -20,8 +25,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.reactive.server.EntityExchangeResult;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -132,19 +139,29 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 		// Request payload.
 		final byte[] confirmVotePayloadBytes = objectMapper.writeValueAsBytes(confirmVotePayload);
 
-		// Expected response payload.
-		final int attemptsLeft = 3;
-		final ObjectNode errorMessageNode = objectMapper.createObjectNode();
-		errorMessageNode.put("errorStatus", VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name());
-		errorMessageNode.put("numberOfRemainingAttempts", attemptsLeft);
-		errorMessageNode.put("timestamp", Instant.now().getEpochSecond());
-
 		webTestClient.post().uri(targetUrl)
 				.contentType(MediaType.APPLICATION_JSON)
 				.bodyValue(confirmVotePayloadBytes)
 				.exchange()
 				.expectStatus().isUnauthorized()
-				.expectBody().json(errorMessageNode.toString());
+				.expectBody()
+				.consumeWith(consumer -> {
+					try {
+						final JsonNode jsonNode = objectMapper.readTree(consumer.getResponseBody());
+						checkNotNull(jsonNode);
+
+						assertEquals(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name(), jsonNode.get("errorStatus").asText());
+						assertEquals(3, jsonNode.get("numberOfRemainingAttempts").asInt());
+
+						final long now = Instant.now().getEpochSecond();
+						final long timestamp = jsonNode.get("timestamp").asLong();
+
+						// The timestamp should be within 2 seconds of the current time.
+						assertTrue(Math.abs(now - timestamp) <= 2);
+					} catch (final IOException e) {
+						fail(e);
+					}
+				});
 	}
 
 	@Test

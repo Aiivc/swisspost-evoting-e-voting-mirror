@@ -10,16 +10,12 @@
 		{{ 'authoriseDecrypt.instruction' | translate }}
 	</p>
 
-	<sdm-page-actions>
+	<sdm-page-actions [forceComplete]="areAllPasswordsSet">
 		<i *ngIf="!areAllPasswordsSet" aria-hidden="true" class="bi bi-pen" onReady></i>
 		<p *ngIf="!areAllPasswordsSet" onReady>
 			{{ 'authoriseDecrypt.pageActions.setAllPasswords' | translate }}
 		</p>
 
-		<i *ngIf="areAllPasswordsSet" aria-hidden="true" class="bi bi-check-circle" onReady></i>
-		<p *ngIf="areAllPasswordsSet" onReady>
-			{{ 'authoriseDecrypt.pageActions.allPasswordsSet' | translate }}
-		</p>
 		<button
 				(click)="decrypt()"
 				[disabled]="!areAllPasswordsSet"
@@ -29,7 +25,23 @@
 				onReady
 		>
 			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-			{{ 'common.next' | translate }}
+			{{ 'authoriseDecrypt.pageActions.decrypt' | translate }}
+		</button>
+
+		<i *ngIf="areAllPasswordsSet" aria-hidden="true" class="bi bi-arrow-right-circle" onComplete></i>
+		<p *ngIf="areAllPasswordsSet" onComplete>
+			{{ 'authoriseDecrypt.pageActions.allPasswordsSet' | translate }}
+		</p>
+		<button
+				(click)="decrypt()"
+				[disabled]="!areAllPasswordsSet"
+				[sdmRouterLinkTo]="WorkflowStep.Decrypt"
+				class="btn btn-primary"
+				type="button"
+				onComplete
+		>
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			{{ 'authoriseDecrypt.pageActions.decrypt' | translate }}
 		</button>
 	</sdm-page-actions>
 

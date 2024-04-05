@@ -24,6 +24,7 @@
 				class="btn btn-primary"
 				type="button"
 		>
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 			{{ 'generatePrintFile.pageActions.generate' | translate }}
 		</button>
 	</ng-template>
@@ -34,6 +35,9 @@
 			'common.loading' | translate
 			}}</span>
 	</div>
+	<p onProgress>
+		{{ 'generatePrintFile.pageActions.inProgress' | translate }}
+	</p>
 
 
 	<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
@@ -55,3 +59,21 @@
 </sdm-page-actions>
 
 <sdm-progress/>
+
+<div class="card">
+	<div class="card-header">
+		{{ 'generatePrintFile.printInfo.title' | translate }}
+	</div>
+	<div class="card-body">
+		<dl *ngIf="printInfo" class="row mb-0">
+			<dt class="col-sm-4">
+				{{ 'generatePrintFile.printInfo.targetFolder' | translate }}
+			</dt>
+			<dd class="col-sm-8">{{ printInfo.outputFolder }}</dd>
+			<dt class="col-sm-4">
+				{{ 'generatePrintFile.printInfo.filename' | translate }}
+			</dt>
+			<dd class="col-sm-8">{{ printInfo.filename }}</dd>
+		</dl>
+	</div>
+</div>

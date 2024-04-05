@@ -36,9 +36,12 @@
 	<div class="spinner" onProgress>
 		<span aria-hidden="true" class="spinner-border"></span>
 		<span class="visually-hidden" role="status">
-      {{ 'common.loading' | translate }}
-    </span>
+		  {{ 'common.loading' | translate }}
+		</span>
 	</div>
+	<p onProgress>
+		{{ 'requestCcKeys.pageActions.inProgress' | translate }}
+	</p>
 
 
 	<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>

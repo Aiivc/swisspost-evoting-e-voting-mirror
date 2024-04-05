@@ -21,7 +21,7 @@
 		"votingServerConnection": {
 			"title": "Verbindung zum Voting Server",
 			"connectedTo": "Verbunden mit:",
-			"notConnectionTo": "Keine Verbindung zu:"
+			"noConnectionTo": "Keine Verbindung zu:"
 		},
 		"languageSelector": {
 			"button": "Sprachauswahl. Aktuelle Sprache ist {{name}}.",
@@ -53,7 +53,6 @@
 		"EXPORT_TO_TALLY_5": "Exportieren [5]",
 		"IMPORT_FROM_ONLINE_5": "Importieren [5]",
 		"DECRYPT": "Entschlüsseln",
-		"GENERATE_TALLY_FILES": "Tally",
 		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
 	},
 	"passwords": {
@@ -75,7 +74,7 @@
 				"digit": "Es muss mindestens 1 Ziffer enthalten.",
 				"specialChar": "Es muss mindestens 1 Sonderzeichen enthalten.",
 				"lowerCaseChar": "Es muss mindestens 1 Kleinbuchstaben enthalten.",
-				"uppercaseChar": "Es muss mindestens 1 Großbuchstaben enthalten.",
+				"uppercaseChar": "Es muss mindestens 1 Grossbuchstaben enthalten.",
 				"confirmed": "Es muss mit der Eingabe des Passworts \"Bestätigen\" übereinstimmen."
 			}
 		},
@@ -101,29 +100,13 @@
 			"met": "Erfüllt:"
 		}
 	},
-	"electionSelection": {
-		"title": "Wählen Sie die Wahl aus",
-		"instruction": "Bitte wählen Sie unten Ihre Wahl aus. Wenn Ihre Wahl nicht angezeigt wird, können Sie auch eine Wahl hinzufügen.",
-		"existingElection": "Bestehende Wahlen:",
-		"addElection": "Wahl hinzufügen",
-		"select": "Auswählen"
-	},
 	"preConfigure": {
 		"title": "Vorkonfiguration des Urnengangs",
-		"instruction": "Bitte geben Sie einen Seedwert ein und überprüfen Sie die untenstehenden Informationen, um mit der Vorkonfiguration des Urnengangs fortzufahren.",
-		"encryptionGroupSeed": {
-			"title": "Verschlüsselungsparameter-Seed",
-			"label": "Seed-Wert",
-			"policy": {
-				"instruction": "Der Seed-Wert sollte dem folgenden Format entsprechen: CT_YYYYMMDD_XY01.",
-				"prefix": "CT: Kantonsabkürzung, z. B. SG, TG...",
-				"date": "Datum des Urnengangs im Format 'YYYYMMDD'.",
-				"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), gefolgt von aufsteigender Sequenznummer.",
-				"delimiter": "Ein Unterstrich \"_\" als Trennzeichen zwischen jedem Teil.",
-				"ruleMet": "Erfüllt:",
-				"ruleUnmet": "Nicht erfüllt:"
-			}
+		"instruction": {
+			"upload": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
+			"validateAndStart": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration."
 		},
+		"encryptionGroupSeed": "Verschlüsselungsparameter-Seed",
 		"eventSummary": {
 			"electionEvent": {
 				"title": "Urnengang",
@@ -131,11 +114,11 @@
 				"name": "Name",
 				"seed": "Seed-Wert",
 				"contestDate": "Datum des Urnengangs",
-				"electionDate": "Datum der Wahlen",
+				"electionDate": "Periode des Urnengangs",
 				"gracePeriod": "Karenzfrist",
-				"totalVoters": "Gesamtzahl der Wähler",
+				"totalVoters": "Gesamtzahl Stimmberechtigte",
 				"extendedFactor": {
-					"title": "Erweiterte Autorisierungsfaktor",
+					"title": "Erweitertes Authentifizierungsmerkmal",
 					"birthDate": "Geburtsdatum",
 					"birthYear": "Geburtsjahr"
 				}
@@ -184,13 +167,8 @@
 				"upload": "Datei hochladen",
 				"error": "Die hochgeladene Vor-Konfigurationsdatei ist ungültig. Wählen Sie eine andere Vor-Konfigurationsdatei zum Hochladen aus."
 			},
-			"enterSeed": {
-				"instruction": "Bitte geben Sie einen Seed-Wert ein.",
-				"backToUpload": "Upload ändern",
-				"confirm": "Seed-Wert bestätigen"
-			},
-			"startPreConfiguration": {
-				"instruction": "Bitte starten Sie die Vorkonfiguration.",
+			"validateAndStart": {
+				"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
 				"cancel": "Vorkonfiguration abbrechen",
 				"start": "Vorkonfigurieren"
 			},
@@ -281,7 +259,11 @@
 				"inProgress": "Import läuft...",
 				"error": {
 					"DEFAULT": "Der Import ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
-					"CHECK_ZIP_PASSWORD": "Der Import ist fehlgeschlagen. Bitte überprüfen Sie das ZIP Passwort und versuchen Sie es erneut."
+					"CHECK_ZIP_PASSWORD": "Der Import ist fehlgeschlagen. Bitte überprüfen Sie das ZIP Passwort und versuchen Sie es erneut.",
+					"USB_DIRECTORY_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie, dass der USB-Ordner existiert und versuchen Sie es erneut.",
+					"IMPORT_STEP_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie den Urnengang und versuchen Sie es erneut.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "Der Importinhalt entspricht nicht dem aktuellen Import-Schritt. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "Der Importinhalt entspricht nicht dem aktuellen Urnengang. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut."
 				}
 			}
 		}
@@ -298,6 +280,7 @@
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung.",
+			"inProgress": "Generierung läuft...",
 			"processCompleted": "Alle Stimmrechtsausweise wurden generiert.",
 			"error": "Die Generierung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -308,6 +291,7 @@
 		"pageActions": {
 			"request": "Anfordern",
 			"instruction": "Bitte starten Sie die Anforderung der CC-Schlüssel.",
+			"inProgress": "Anforderung der CC-Schlüssel läuft...",
 			"processCompleted": "Die Anforderung der CC-Schlüssel wurde abgeschlossen.",
 			"error": "Die Anforderung der CC-Schlüssel ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -321,6 +305,10 @@
 		"pageActions": {
 			"upload": "Hochladen",
 			"instruction": "Bitte starten Sie den Upload.",
+			"inProgress": {
+				"1": "Konfiguration 1 hochladen läuft...",
+				"2": "Konfiguration 2 hochladen läuft..."
+			},
 			"processCompleted": "Die Konfiguration wurde hochgeladen.",
 			"error": "Der Upload ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -333,6 +321,7 @@
 			"allPasswordsSet": "Sie können die Wahlbehörde konstituieren.",
 			"constitute": "Konstituieren",
 			"instruction": "Bitte beginnen Sie mit der Bildung des Wahlvorstands.",
+			"inProgress": "Konstitution läuft...",
 			"complete": "Die Wahlbehörde wurde erfolgreich konstituiert.",
 			"error": "Die Konstitution ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -377,6 +366,7 @@
 		"pageActions": {
 			"download": "Herunterladen",
 			"instruction": "Bitte starten Sie den Download.",
+			"inProgress": "Herunterladen läuft...",
 			"complete": "Die Stimmrechtsausweise wurden erfolgreich heruntergeladen.",
 			"error": "Der Download ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -387,13 +377,18 @@
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung der Druckdatei.",
+			"inProgress": "Generierung läuft...",
 			"complete": "Die Druckdatei wurde erfolgreich generiert.",
 			"error": {
 				"DEFAULT": "Die Generierung ist fehlgeschlagen.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie den Dateipfad und versuchen Sie es erneut.",
 				"OUTPUT_FOLDER_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, dass der print-output-Order existiert und versuchen Sie es erneut.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, ob die configuration-anonymized.xml vorhanden ist und versuchen Sie es erneut."
 			}
+		},
+		"printInfo": {
+			"title": "Druckinfo",
+			"targetFolder": "Zielordner",
+			"filename": "Dateiname"
 		}
 	},
 	"mixAndDownload": {
@@ -401,17 +396,20 @@
 		"instruction": "Sie können Urnen mischen und herunterladen, Test- und reguläre Urnen exportieren.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
-			"mixAndDownload": "Urnen mischen und herunterladen"
+			"mixAndDownload": "Urnen mischen und herunterladen",
+			"mixAndDownloadInProgress": "Urnen mischen und herunterladen läuft...",
+			"error": "Fehler beim Mischen und Herunterladen"
 		},
 		"exportSection": {
 			"fullExportNotReady": "Zum vollständigen Export mischen und laden Sie bitte die verbleibenden regulären Urnen herunter",
 			"fullExportReady": "Alle regulären Urnen sind gemischt und heruntergeladen, bitte exportieren",
 			"exportTemporary": "Temporärer Export",
-			"export": "Exportieren"
+			"export": "Exportieren",
+			"error": "Fehler beim Exportieren"
 		},
 		"confirmation": {
 			"title": "Bestätigen Sie das Mischen und Herunterladen von Urnen",
-			"body": "Bestätigen Sie das Mischen und Herunterladen von Urnen"
+			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von Urnen."
 		}
 	},
 	"authoriseDecrypt": {
@@ -425,7 +423,7 @@
 	},
 	"decrypt": {
 		"title": "Entschlüsselung der Urnen",
-		"instruction": "Sie können entschlüsseln, Test- und reguläre Urnen exportieren.",
+		"instruction": "Sie können Test- und reguläre Urnen entschlüsseln.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Bitte wählen Sie die Urnen zum Entschlüsseln aus",
 			"decryption": "Urnen entschlüsseln",
@@ -434,13 +432,11 @@
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
-			"fullTallyReady": "Alle Urnen sind entschlüsselt. Bitte generieren Sie die Auszählungsdateien.",
-			"tallyTemporary": "Vorläufige Auszählung",
-			"tally": "Auszählung"
+			"fullTallyReady": "Alle Urnen sind entschlüsselt, bitte starten Sie die Datensammlung für den Verifier."
 		},
 		"confirmation": {
 			"title": "Bestätigen Sie das Entschlüsseln der Urnen",
-			"body": "Bestätigen Sie das Entschlüsseln der Urnen"
+			"body": "Bitte bestätigen Sie das Entschlüsseln der Urnen."
 		}
 	},
 	"ballotBoxList": {
@@ -467,16 +463,20 @@
 			"mixedAndDownloaded": "Gemischt und Heruntergeladen",
 			"decrypting": "Entschlüsseln...",
 			"decrypted": "Entschlüsselt",
-			"error": "Fehler"
+			"error": {
+				"DEFAULT": "Fehler",
+				"TIME_OUT": "Zeitüberschreitung",
+				"CONNECTION_ERROR": "Verbindungsfehler"
+			}
 		}
 	},
 	"selectSettings": {
-		"title": "Wahlereignis auswählen",
+		"title": "Urnengang auswählen",
 		"instruction": "Bitte wählen Sie Ihre Einstellungen unten aus.",
-		"existingSettings": "Bestehendes Wahlereignis:",
+		"existingSettings": "Bestehende Urnengänge:",
 		"pageActions": {
-			"selectInstruction": "Bitte wählen Sie ein Wahlereignis aus.",
-			"add": "Neues hinzufügen",
+			"selectInstruction": "Bitte wählen Sie einen Urnengang aus.",
+			"add": "Neuer hinzufügen",
 			"copy": "Kopieren",
 			"select": "Auswählen",
 			"addSettingsInstruction": "Keine vorhandene Konfiguration, bitte fügen Sie eine neue hinzu.",
@@ -484,8 +484,8 @@
 		}
 	},
 	"manageSettings": {
-		"title": "Verwalten Sie die Eigenschaften des Wahlereignisses",
-		"instruction": "Überprüfen Sie die SDM-Konfiguration für das Wahlereignis unten.",
+		"title": "Verwalten Sie die Eigenschaften des Urnengangs",
+		"instruction": "Überprüfen Sie die SDM-Konfiguration des Urnengangs.",
 		"pageActions": {
 			"instruction": "Bitte überprüfen Sie die Konfiguration.",
 			"delete": "Löschen",
@@ -496,20 +496,32 @@
 		"properties": {
 			"overallSection": {
 				"title": "Gesamt",
-				"alias": "Seed des Wahlereignisses",
+				"electionEventSeed": {
+					"label": "Seed-Wert des Urnengangs",
+					"policy": {
+						"instruction": "Der Seed-Wert sollte dem folgenden Format entsprechen: CT_YYYYMMDD_XY01.",
+						"prefix": "CT: Kantonsabkürzung, z. B. SG, TG...",
+						"date": "Datum des Urnengangs im Format 'YYYYMMDD'.",
+						"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), gefolgt von aufsteigender Sequenznummer.",
+						"delimiter": "Ein Unterstrich \"_\" als Trennzeichen zwischen jedem Teil.",
+						"ruleMet": "Erfüllt:",
+						"ruleUnmet": "Nicht erfüllt:"
+					}
+				},
 				"mode": "Modus des Secure Data Managers",
-				"onlineHost": "URL des Wählerportals (nur ONLINE-Modus)",
-				"votingServerUrl": "URL des Wahl-Servers (NUR ONLINE-Modus)",
+				"onlineHost": "URL des Wahl- und Abstimmungsportals (nur ONLINE-Modus)",
+				"votingServerUrl": "URL des Voting Servers (NUR ONLINE-Modus)",
 				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)"
 			},
 			"dataSection": {
 				"title": "Arbeitsbereich & Datenaustausch",
 				"workspaceFolder": "Arbeitsbereichsordner",
+				"workspaceFolderError": "Der Arbeitsbereichsordner existiert nicht.",
 				"outputFolder": "Exportordner",
-				"printFolder": "Druckdatenordner",
+				"printFolder": "Ordner für die Druckdatei",
 				"verifierFolder": "Ordner für Verifier-Daten",
-				"disFolder": "Ordner für DIS-Daten",
+				"disFolder": "Ordner der DIS-Daten",
 				"password": "Verschlüsselungspasswort für SDM-Datenbank, den SDM Import/Export und das Verifier-Dataset"
 			},
 			"directTrustSection": {
@@ -519,9 +531,9 @@
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Maximale Anzahl von Wahlkarten, die für jeden Chunk berechnet werden sollen",
-				"normalElectionEvent": "100 (Normale Ereignisgröße)",
-				"bigElectionEvent": "20 (Große Ereignisgröße)"
+				"choiceCodeGenerationChunkSize": "Maximale Anzahl Stimmrechtsausweise, die für jeden Chunk berechnet werden sollen",
+				"normalElectionEvent": "100 (Normaler Urnengang)",
+				"bigElectionEvent": "20 (Grosser Urnengang)"
 			}
 		}
 	}

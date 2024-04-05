@@ -34,15 +34,18 @@
 	<div class="spinner" onProgress>
 		<span aria-hidden="true" class="spinner-border"></span>
 		<span class="visually-hidden" role="status">{{
-				'common.loading' | translate
+			'common.loading' | translate
 			}}</span>
 	</div>
+	<p onProgress>
+		{{ 'constituteElectoralBoard.pageActions.inProgress' | translate }}
+	</p>
 
 	<p onError>
-        {{ 'constituteElectoralBoard.pageActions.error' | translate }}
-    </p>
+		{{ 'constituteElectoralBoard.pageActions.error' | translate }}
+	</p>
 
-    <i class="bi bi-check-circle" onCompletearia-hidden="true"></i>
+	<i class="bi bi-check-circle" onCompletearia-hidden="true"></i>
 	<p onComplete>
 		{{ 'constituteElectoralBoard.pageActions.complete' | translate }}
 	</p>

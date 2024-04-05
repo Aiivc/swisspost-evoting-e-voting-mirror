@@ -24,6 +24,7 @@ import jakarta.jms.Message;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
@@ -39,6 +40,7 @@ public class MessageHandler {
 
 	private final List<Configuration<?, ?>> configurations;
 	private final InProgressMessageService inProgressMessageService;
+	private final boolean enableAggregationCheck;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
 
@@ -48,11 +50,14 @@ public class MessageHandler {
 			final Serializer serializer,
 			@Lazy
 			final List<Configuration<?, ?>> configurations,
-			final InProgressMessageService inProgressMessageService) {
+			final InProgressMessageService inProgressMessageService,
+			@Value("${message-handler.enable-aggregation-check}")
+			final boolean enableAggregationCheck) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
+		this.enableAggregationCheck = enableAggregationCheck;
 	}
 
 	public String generateCorrelationId() {
@@ -148,21 +153,13 @@ public class MessageHandler {
 		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
 		final boolean aggregateResults = configuration.aggregateResponseResults();
 
-		inProgressMessageService.storeResponse(correlationId, nodeId, messageBody);
-
 		if (aggregateResults) {
+			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
 			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-			if (count == NODE_IDS.size()) {
+			if (enableAggregationCheck && count == NODE_IDS.size()) {
 				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
-				final List<U> payloads = inProgressMessageService.getAllNodesResponses(correlationId).stream()
-						.map(InProgressMessage::getResponsePayload)
-						.map(configuration.responseDeserializer)
-						.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
-						.toList();
-				checkState(payloads.size() == NODE_IDS.size(),
-						"The number of payloads does not correspond to the number of control component nodes");
-				responseHandler.accept(correlationId, payloads);
-				inProgressMessageService.removeInProgressMessages(correlationId);
+				inProgressMessageService.setDetectedForAggregation(correlationId);
+				handleResponseForAggregatedMessages(correlationId, messageType);
 			} else {
 				LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
 			}
@@ -170,8 +167,34 @@ public class MessageHandler {
 			LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
 
 			responseHandler.accept(correlationId, List.of(payload));
-			inProgressMessageService.removeInProgressMessage(correlationId, nodeId);
 		}
+	}
+
+	public <T, U> void handleResponseForAggregatedMessages(final String correlationId, final String messageType) {
+		checkNotNull(correlationId);
+		checkNotNull(messageType);
+
+		@SuppressWarnings("unchecked")
+		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
+		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
+
+		final List<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
+
+		checkState(allNodesResponses.stream().allMatch(InProgressMessage::isDetectedForAggregation), "Not all nodes have completed their aggregation");
+
+		final List<U> payloads = allNodesResponses.stream()
+				.map(InProgressMessage::getResponsePayload)
+				.map(configuration.responseDeserializer)
+				.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
+				.toList();
+
+		checkState(payloads.size() == NODE_IDS.size(),
+				"The number of payloads does not correspond to the number of control component nodes");
+
+		responseHandler.accept(correlationId, payloads);
+		inProgressMessageService.removeInProgressMessages(correlationId);
+
+		LOGGER.info("Response for aggregated messages handled. [correlationId: {}]", correlationId);
 	}
 
 	private Configuration<?, ?> getConfiguration(final String responseMessageType) {

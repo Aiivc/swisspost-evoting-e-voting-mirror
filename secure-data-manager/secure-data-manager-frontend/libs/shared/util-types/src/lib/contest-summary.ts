@@ -6,6 +6,7 @@ export interface ContestSummary {
   contestId: string;
   contestDescription: { [lang: string]: string };
   contestDate: Date;
+  electionEventSeed: string;
   evotingFromDate: Date;
   evotingToDate: Date;
   gracePeriod: number;
@@ -113,7 +114,6 @@ export interface AuthorizationObjectSummary {
 
 export interface PreconfigureSummary {
   encryptionGroup: string;
-  seed: string;
   maximumNumberOfVotingOptions: number;
   maximumNumberOfSelections: number;
   maximumNumberOfWriteInsPlusOne: number;

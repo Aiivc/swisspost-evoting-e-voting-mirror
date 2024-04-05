@@ -120,7 +120,7 @@ public class WorkflowService {
 
 	public WorkflowStep getCurrentWorkflowStep() {
 		return getWorkflowStateList().stream()
-				.filter(workflowState -> workflowState.status().equals(READY))
+				.filter(workflowState -> workflowState.status().equals(READY) || workflowState.status().equals(IN_PROGRESS))
 				.map(WorkflowState::step)
 				.findFirst()
 				.orElseThrow(() -> new IllegalStateException("Cannot determine the current workflow step."));
@@ -128,6 +128,7 @@ public class WorkflowService {
 
 	private WorkflowState buildState(final WorkflowStep workflowStep, final String contextId, final List<WorkflowLog> workflowLogs,
 			final AtomicBoolean readiness) {
+
 		// Look up for start log
 		final WorkflowLog startLog = workflowLogs.stream()
 				.filter(workflowLog -> workflowLog.workflowStep().equals(workflowStep.name()))
@@ -136,38 +137,7 @@ public class WorkflowService {
 				.max(Comparator.comparing(WorkflowLog::logDate))
 				.orElse(null);
 
-		if (startLog != null) {
-			// Start log exists, look up for end log
-			final WorkflowLog endLog = workflowLogs.stream()
-					.filter(workflowLog -> workflowLog.workflowStep().equals(workflowStep.name()))
-					.filter(workflowLog -> workflowLog.contextId().equals(contextId))
-					.filter(workflowLog -> COMPLETE.name().equals(workflowLog.status())
-							|| ERROR.name().equals(workflowLog.status())
-							|| (READY.name().equals(workflowLog.status()) && workflowStep.isFractionable()))
-					.max(Comparator.comparing(WorkflowLog::logDate))
-					.orElse(null);
-
-			if (endLog != null && endLog.logDate().isAfter(startLog.logDate())) {
-				// End log exists and is after start log, returns COMPLETE, ERROR or READY state.
-				// READY state is when forcing parent to go IN_PROGRESS->READY when not all children are COMPLETE.
-
-				// ERROR.
-				if (ERROR.name().equals(endLog.status())) {
-					return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), ERROR, startLog.contextId(),
-							valueOf(endLog.exceptionCode()));
-				}
-				// Next step will be READY.
-				if (COMPLETE.name().equals(endLog.status())) {
-					readiness.set(true);
-				}
-				// COMPLETE or READY.
-				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
-						startLog.contextId(), NONE);
-			} else {
-				// End log not exists, returns IN_PROGRESS state
-				return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId(), NONE);
-			}
-		} else {
+		if (startLog == null) {
 			// No start log for current step, decides if state is READY or IDLE based on readiness.
 			if (readiness.get()) {
 				readiness.set(false);
@@ -175,6 +145,37 @@ public class WorkflowService {
 			} else {
 				return new WorkflowState(workflowStep, null, null, IDLE, contextId, NONE);
 			}
+		}
+
+		// Start log exists, look up for end log
+		final WorkflowLog endLog = workflowLogs.stream()
+				.filter(workflowLog -> workflowLog.workflowStep().equals(workflowStep.name()))
+				.filter(workflowLog -> workflowLog.contextId().equals(contextId))
+				.filter(workflowLog -> COMPLETE.name().equals(workflowLog.status())
+						|| ERROR.name().equals(workflowLog.status())
+						|| (READY.name().equals(workflowLog.status()) && workflowStep.isFractionable()))
+				.max(Comparator.comparing(WorkflowLog::logDate))
+				.orElse(null);
+
+		if (endLog != null && endLog.logDate().isAfter(startLog.logDate())) {
+			// End log exists and is after start log, returns COMPLETE, ERROR or READY state.
+			// READY state is when forcing parent to go IN_PROGRESS->READY when not all children are COMPLETE.
+
+			// ERROR.
+			if (ERROR.name().equals(endLog.status())) {
+				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), ERROR, startLog.contextId(),
+						valueOf(endLog.exceptionCode()));
+			}
+			// Next step will be READY.
+			if (COMPLETE.name().equals(endLog.status())) {
+				readiness.set(true);
+			}
+			// COMPLETE or READY.
+			return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
+					startLog.contextId(), NONE);
+		} else {
+			// End log not exists, returns IN_PROGRESS state
+			return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId(), NONE);
 		}
 	}
 

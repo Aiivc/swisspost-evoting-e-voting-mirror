@@ -10,37 +10,25 @@
 	</p>
 
 	<section *ngIf="exportableBallotBoxes.size" class="mb-5">
-		<div class="d-flex align-items-center gap-3 py-3 border-bottom">
-			<ng-container *ngIf="decryptStatus === WorkflowStatus.Complete; else temporaryTally">
-				<i aria-hidden="true" class="bi bi-check-circle fs-2 text-success"></i>
-				<p class="text-success" id="exportable-ballot-box-list-desc">
-					{{ 'decrypt.tallySection.fullTallyReady' | translate }}
-				</p>
-				<button (click)="tally()" class="btn btn-primary ms-auto" type="button">
-					{{ 'decrypt.tallySection.tally' | translate }}
-					<i aria-hidden="true" class="bi bi-upload"></i>
-				</button>
+		<sdm-page-actions [forceReady]="decryptStatus !== WorkflowStatus.Complete">
+			<i aria-hidden="true" class="bi bi-info-circle" onReady></i>
+			<p id="exportable-ballot-box-list-desc" onReady>
+				{{ 'decrypt.tallySection.fullTallyNotReady' | translate }}
+			</p>
+			<button [disabled]="true" class="btn btn-primary" sdmRouterLinkNext type="button" onReady>
+				{{ 'common.next' | translate }}
+				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			</button>
 
-				<ng-container *ngIf="tallyFilesStatus$ | async as tallyFilesStatus">
-					<button *ngIf="tallyFilesStatus === WorkflowStatus.Complete" class="btn btn-primary" sdmRouterLinkNext type="button">
-						<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-						{{ 'common.next' | translate }}
-					</button>
-				</ng-container>
-
-			</ng-container>
-
-			<ng-template #temporaryTally>
-				<i aria-hidden="true" class="bi bi-info-circle fs-2 text-info"></i>
-				<p class="text-info">
-					{{ 'decrypt.tallySection.fullTallyNotReady' | translate }}
-				</p>
-				<button (click)="tally()" class="btn btn-outline-primary ms-auto" type="button">
-					{{ 'decrypt.tallySection.tallyTemporary' | translate }}
-					<i aria-hidden="true" class="bi bi-upload"></i>
-				</button>
-			</ng-template>
-		</div>
+			<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+			<p onComplete>
+				{{ 'decrypt.tallySection.fullTallyReady' | translate }}
+			</p>
+			<button [disabled]="decryptStatus !== WorkflowStatus.Complete" class="btn btn-primary" sdmRouterLinkNext type="button" onComplete>
+				{{ 'common.next' | translate }}
+				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			</button>
+		</sdm-page-actions>
 
 		<sdm-ballot-box-list
 				[ballotBoxes]="exportableBallotBoxes"
@@ -50,33 +38,34 @@
 	</section>
 
 	<section *ngIf="decryptableBallotBoxes.size">
-		<div *ngIf="decryptStatus === WorkflowStatus.Ready" class="d-flex align-items-center gap-3 py-3 border-bottom text-info">
-			<i aria-hidden="true" class="bi bi-unlock fs-2"></i>
-			<p id="decryptable-ballot-box-list-desc">{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionReady' | translate }}</p>
-			<button (click)="openModal(confirmation)" [disabled]="!hasSelection" class="btn btn-primary ms-auto" type="button">
-				{{ 'decrypt.mixedAndDownloadedBoxesSection.decryption' | translate }}
+		<sdm-page-actions>
+			<ng-container onReady>
 				<i aria-hidden="true" class="bi bi-unlock"></i>
-			</button>
-		</div>
-
-		<div *ngIf="decryptStatus === WorkflowStatus.InProgress" class="d-flex align-items-center gap-3 py-3 border-bottom">
-			<div class="spinner">
-				<span aria-hidden="true" class="spinner-border"></span>
-				<span class="visually-hidden" role="status">{{ 'common.loading' | translate }}</span>
-			</div>
-			<p>{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionInProgress' | translate }}</p>
-		</div>
-
-		<div *ngIf="decryptStatus === WorkflowStatus.Error" class="d-flex align-items-center gap-3 py-3 border-bottom text-danger">
-			<i aria-hidden="true" class="bi bi-x-circle fs-2"></i>
-			<p>{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionError' | translate }}</p>
-		</div>
+				<p id="decryptable-ballot-box-list-desc">{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionReady' | translate }}</p>
+				<button (click)="openModal(confirmation)" [disabled]="!hasSelection" class="btn btn-primary" type="button">
+					<i aria-hidden="true" class="bi bi-unlock"></i>
+					{{ 'decrypt.mixedAndDownloadedBoxesSection.decryption' | translate }}
+				</button>
+			</ng-container>
+			<ng-container onProgress>
+				<div class="spinner">
+					<span aria-hidden="true" class="spinner-border"></span>
+					<span class="visually-hidden" role="status">{{ 'common.loading' | translate }}</span>
+				</div>
+				<p>{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionInProgress' | translate }}</p>
+			</ng-container>
+			<ng-container onError>
+				<i aria-hidden="true" class="bi bi-x-circle fs-2"></i>
+				<p>{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionError' | translate }}</p>
+			</ng-container>
+		</sdm-page-actions>
 
 		<sdm-ballot-box-list
 				(ballotBoxesSelected)="selectedBallotBoxes = $event"
 				[ballotBoxes]="decryptableBallotBoxes"
 				[describedById]="'decryptable-ballot-box-list-desc'"
 				[showIdle]="false"
+				[enableCheckbox]="decryptStatus !== WorkflowStatus.InProgress"
 		></sdm-ballot-box-list>
 	</section>
 </ng-container>

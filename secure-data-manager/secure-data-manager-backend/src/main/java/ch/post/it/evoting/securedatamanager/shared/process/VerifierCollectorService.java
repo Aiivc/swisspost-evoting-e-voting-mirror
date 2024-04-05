@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared.process.datacollection;
+package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -29,11 +29,6 @@ import org.springframework.util.FileSystemUtils;
 
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
-import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 
 @Service
 public class VerifierCollectorService {

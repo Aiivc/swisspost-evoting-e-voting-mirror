@@ -75,9 +75,9 @@ public final class VerifierWhiteList {
 			return List.of(
 
 					// The 3 following exist at the root of the output folder.
-					createEntry(tallyFilesFormat.apply("evoting-decrypt"), tallyPath, false),
-					createEntry(tallyFilesFormat.apply("eCH-0110"), tallyPath, false),
-					createEntry(tallyFilesFormat.apply("eCH-0222"), tallyPath, false),
+					createEntry(join(electionEventId, tallyFilesFormat.apply("evoting-decrypt")), tallyPath, false),
+					createEntry(join(electionEventId, tallyFilesFormat.apply("eCH-0110")), tallyPath, false),
+					createEntry(join(electionEventId, tallyFilesFormat.apply("eCH-0222")), tallyPath, false),
 
 					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
 					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),

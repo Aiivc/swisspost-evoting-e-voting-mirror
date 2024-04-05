@@ -21,7 +21,6 @@ import jakarta.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -92,7 +91,6 @@ public class VotingCardSetPreComputationPersistenceService {
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final CantonConfigService cantonConfigConfigService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
-			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,

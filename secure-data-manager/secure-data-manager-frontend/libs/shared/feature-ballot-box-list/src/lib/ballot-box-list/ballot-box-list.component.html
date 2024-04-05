@@ -9,6 +9,7 @@
 				#mainCheckbox
 				(ngModelChange)="selectOrUnselectAll($event)"
 				*ngIf="selectableBallotBoxes.size"
+				[disabled]="!enableCheckbox"
 				[attr.aria-label]="'ballotBoxList.selectAll' | translate"
 				[ngModel]="allSelected"
 				class="form-check-input"
@@ -46,6 +47,7 @@
 			[ballotBox]="ballotBox"
 			[isSelected]="selectedBallotBoxes.has(ballotBox)"
 			[isShownWhenIdle]="showIdle"
+			[isCheckboxEnabled]="enableCheckbox"
 			sdm-ballot-box-list-item
 	></tr>
 	</tbody>

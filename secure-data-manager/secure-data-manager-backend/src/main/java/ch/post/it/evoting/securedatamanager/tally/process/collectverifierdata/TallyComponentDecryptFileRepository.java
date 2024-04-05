@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally.process.generatetallyfiles;
+package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_DECRYPT_XML;
@@ -16,7 +16,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -37,14 +36,13 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentDecryptFileRepository.class);
 
 	private final PathResolver pathResolver;
-	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public TallyComponentDecryptFileRepository(
 			final PathResolver pathResolver,
-			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.pathResolver = pathResolver;
-		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -71,7 +69,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 		LOGGER.debug("Saving file... [path: {}, electionEventId: {}]", extendedFilename, electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveOutputPath().resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(extendedFilename);
 
 		final Path writePath = write(results, XsdConstants.TALLY_COMPONENT_DECRYPT_XSD, xmlFilePath);
 
@@ -83,7 +81,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt();
 
 		try {
-			return signatureKeystoreServiceSdmTally.generateSignature(hashable, additionalContextData);
+			return signatureKeystoreService.generateSignature(hashable, additionalContextData);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign contest results. [electionEventId: %s]", electionEventId));
 		}
@@ -116,7 +114,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 		LOGGER.debug("Loading file... [extendedFilename: {}, electionEventId: {}]", extendedFilename, electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveOutputPath().resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(extendedFilename);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [path: {}, electionEventId: {}]", xmlFilePath, electionEventId);
@@ -141,7 +139,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 		final Hashable hashable = HashableResultsFactory.fromResults(results);
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt();
 		try {
-			return signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_TALLY, hashable, additionalContextData, signature);
+			return signatureKeystoreService.verifySignature(Alias.SDM_TALLY, hashable, additionalContextData, signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Unable to verify tally component decrypt signature. [electionEventId: %s]", electionEventId), e);

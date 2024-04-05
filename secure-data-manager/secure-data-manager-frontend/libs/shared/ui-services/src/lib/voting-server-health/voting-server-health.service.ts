@@ -4,7 +4,7 @@
 import { Injectable, NgZone } from '@angular/core';
 import { Observable, Subscriber } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { VotingServerHealth } from '../../../../util-types/src/lib/voting-server-health';
+import { VotingServerHealth } from '@sdm/shared-util-types';
 import { environment } from '@sdm/shared-ui-config';
 
 @Injectable({

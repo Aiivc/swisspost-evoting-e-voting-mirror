@@ -73,8 +73,6 @@ public final class VerifierWhiteList {
 		}
 		case TALLY -> {
 			return List.of(
-
-					// The 3 following exist at the root of the output folder.
 					createEntry(join(electionEventId, tallyFilesFormat.apply("evoting-decrypt")), tallyPath, false),
 					createEntry(join(electionEventId, tallyFilesFormat.apply("eCH-0110")), tallyPath, false),
 					createEntry(join(electionEventId, tallyFilesFormat.apply("eCH-0222")), tallyPath, false),

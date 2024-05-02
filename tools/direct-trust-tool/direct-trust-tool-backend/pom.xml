@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
 		<artifactId>direct-trust-tool</artifactId>
-		<version>1.4.1.1</version>
+		<version>1.4.2.0</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
@@ -28,6 +28,10 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>e-voting-libraries-domain</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-direct-trust</artifactId>
 		</dependency>
 
 		<!-- com.fasterxml.jackson -->

@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
 import java.util.List;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,22 +21,18 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class GenCredDatContextTest extends TestGroupSetup {
 
-	private final static int bound = 12;
-	private final static int start = 21;
-	private final static int differentStart = 41;
-	private final static int maxSize = 4;
+	private static final int bound = 12;
+	private static final int start = 21;
+	private static final int differentStart = 41;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private final Random rand = RandomFactory.createRandom();
@@ -66,11 +60,8 @@ class GenCredDatContextTest extends TestGroupSetup {
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi_max);
 
-		final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
-				.distinct()
-				.collect(GroupVector.toGroupVector());
-		primesMappingTable = genPrimesMappingTable(encodedVotingOptions);
+		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(electionPublicKey.getGroup());
+		primesMappingTable = primesMappingTableGenerator.generate(1);
 	}
 
 	@Test
@@ -373,11 +364,8 @@ class GenCredDatContextTest extends TestGroupSetup {
 		@Test
 		@DisplayName("primesMappingTable and electionPublicKey have the same GqGroup.")
 		void encodedVotingOptionsGqGroupTest() {
-			final GqGroupGenerator generator = new GqGroupGenerator(otherGqGroup);
-			final GroupVector<PrimeGqElement, GqGroup> otherGroupEncodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
-					.distinct()
-					.collect(GroupVector.toGroupVector());
-			final PrimesMappingTable primesMappingTableDifferentGqGroup = genPrimesMappingTable(otherGroupEncodedVotingOptions);
+			final PrimesMappingTableGenerator otherGroupPrimesMappingTableGenerator = new PrimesMappingTableGenerator(otherGqGroup);
+			final PrimesMappingTable primesMappingTableDifferentGqGroup = otherGroupPrimesMappingTableGenerator.generate(1);
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()

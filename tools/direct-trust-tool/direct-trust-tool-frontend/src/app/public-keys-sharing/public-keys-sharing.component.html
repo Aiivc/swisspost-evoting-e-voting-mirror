@@ -16,7 +16,7 @@
 
 <b>Import the public keys of the other components</b>
 
-<form *ngIf="!importationInProgress" [formGroup]="importationForm">
+<form *ngIf="!importInProgress" [formGroup]="importForm">
   <input (change)="selectFiles($event)" [maxlength]="36" accept=".pem" class="form-control form-control-monospace me-sm-3"
          formControlName="publicKeyLocation" id="publicKeyLocation" multiple type="file">
 
@@ -25,7 +25,7 @@
   </button>
 
 </form>
-<div *ngIf="importationInProgress" class="pt-4">
+<div *ngIf="importInProgress" class="pt-4">
   <p>Import in progress please wait...</p>
   <div class="spinner-border" role="status"></div>
 </div>

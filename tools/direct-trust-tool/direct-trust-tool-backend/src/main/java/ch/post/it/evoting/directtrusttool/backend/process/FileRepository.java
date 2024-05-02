@@ -87,15 +87,6 @@ public class FileRepository {
 		return Files.exists(path);
 	}
 
-	public void removeFile(final Path fileName) {
-		final Path path = outputDirectory.resolve(fileName);
-		try {
-			Files.deleteIfExists(path);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
-	}
-
 	public void removeDirectory(final Path directory) {
 		final Path path = outputDirectory.resolve(directory);
 		if (Files.exists(path)) {

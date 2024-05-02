@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.4.1.1</version>
+	<version>1.4.2.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -32,13 +32,13 @@
 	</modules>
 
 	<properties>
-		<jacoco.version>0.8.11</jacoco.version>
+		<jacoco.version>0.8.12</jacoco.version>
 
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
 		<maven.compiler.release>21</maven.compiler.release>
 
-		<maven-dependency-check.version>9.0.9</maven-dependency-check.version>
+		<maven-dependency-check.version>9.1.0</maven-dependency-check.version>
 		<maven-deploy-plugin.version>3.1.1</maven-deploy-plugin.version>
 
 		<maven-enforcer-plugin.version>3.4.1</maven-enforcer-plugin.version>
@@ -51,7 +51,7 @@
 		<spring-boot-maven-plugin.version>3.2.3</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-04-05T13:46:37+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-05-02T18:16:56+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

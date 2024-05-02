@@ -3,15 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContext;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
-import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,27 +18,21 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class VerificationCardSetServiceTest {
-
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 
 	private static ElectionEventRepository electionEventRepository;
 	private static VerificationCardSetRepository verificationCardSetRepository;
 	private static VerificationCardSetService verificationCardSetService;
 
 	private String electionEventId;
+	private GqGroup encryptionGroup;
 	private List<VerificationCardSetContext> verificationCardSetContexts;
 
 	@BeforeAll
@@ -54,9 +45,13 @@ class VerificationCardSetServiceTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final VerificationCardSetContext verificationCardSetContext = genVerificationCardSetContext();
-		verificationCardSetContexts = List.of(verificationCardSetContext);
+		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
+		encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		electionEventId = electionEventContext.electionEventId();
+		verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 	}
 
 	@Test
@@ -72,7 +67,7 @@ class VerificationCardSetServiceTest {
 
 	@Test
 	void saveAllFromContextWithValidArgumentsThrows() {
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, GQ_GROUP);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		doReturn(Optional.of(electionEventEntity)).when(electionEventRepository).findById(electionEventId);
 		assertDoesNotThrow(() -> verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts));
 	}
@@ -89,11 +84,11 @@ class VerificationCardSetServiceTest {
 
 	@Test
 	void getVerificationCardSetEntityWhenEntityPresentReturns() {
-		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
+		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.getFirst();
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
-				.setElectionEventEntity(new ElectionEventEntity(electionEventId, GQ_GROUP))
+				.setElectionEventEntity(new ElectionEventEntity(electionEventId, encryptionGroup))
 				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())
 				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
@@ -110,7 +105,7 @@ class VerificationCardSetServiceTest {
 
 	@Test
 	void getVerificationCardSetEntityWhenEntityNotPresentThrows() {
-		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
+		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.getFirst();
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		doReturn(Optional.empty()).when(verificationCardSetRepository).findById(verificationCardSetId);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,

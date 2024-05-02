@@ -37,10 +37,11 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
+import ch.post.it.evoting.domain.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
@@ -58,7 +59,9 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
 	private final Random random = RandomFactory.createRandom();
-	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
+	private final SetupComponentPublicKeysPayloadGenerator setupComponentPublicKeysPayloadGenerator = new SetupComponentPublicKeysPayloadGenerator(
+			gqGroup);
+	private final VerifiableShuffleGenerator verifiableShuffleGenerator = new VerifiableShuffleGenerator(gqGroup);
 	private VerifyMixDecOnlineContext context;
 	private VerifyMixDecInput input;
 
@@ -79,7 +82,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(l);
+		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayloadGenerator.generate(l,
+				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE).getSetupComponentPublicKeys();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys()
 				.stream()
@@ -91,7 +95,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
-		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
+		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts,
+				verifiableShuffleGenerator.genVerifiableShuffle(N, l).shuffleArgument());
 		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
@@ -111,7 +116,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	void validParamsNode3() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(l);
+		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayloadGenerator.generate(l,
+				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE).getSetupComponentPublicKeys();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys()
 				.stream()
@@ -123,7 +129,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
-		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
+		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts,
+				verifiableShuffleGenerator.genVerifiableShuffle(N, l).shuffleArgument());
 		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
@@ -193,8 +200,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("wrong number of verifiable shuffles throws IllegalArgumentException")
 	void wrongNumberOfVerifiableShufflesThrows() {
-		final VerifiableDecryptions verifiableDecryptions = input.precedingVerifiableDecryptedVotes().get(0);
-		final VerifiableShuffle verifiableShuffle = input.precedingVerifiableShuffledVotes().get(0);
+		final VerifiableDecryptions verifiableDecryptions = input.precedingVerifiableDecryptedVotes().getFirst();
+		final VerifiableShuffle verifiableShuffle = input.precedingVerifiableShuffledVotes().getFirst();
 		final VerifyMixDecInput wrongShufflesInput = new VerifyMixDecInput(
 				input.initialCiphertexts(),
 				Arrays.asList(verifiableShuffle, verifiableShuffle),

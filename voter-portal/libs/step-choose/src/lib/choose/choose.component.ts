@@ -13,7 +13,6 @@ import {Subscription, switchMap} from 'rxjs';
 @Component({
 	selector: 'vp-choose',
 	templateUrl: './choose.component.html',
-	styleUrls: ['./choose.component.scss'],
 })
 export class ChooseComponent implements OnInit, OnDestroy {
 	ballotFormGroup!: FormGroup;

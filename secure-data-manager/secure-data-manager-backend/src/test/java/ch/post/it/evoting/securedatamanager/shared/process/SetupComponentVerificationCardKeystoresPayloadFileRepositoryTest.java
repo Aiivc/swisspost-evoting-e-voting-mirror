@@ -34,6 +34,7 @@ import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
 @DisplayName("A SetupComponentVerificationCardKeystoresPayloadFileRepository")
 class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
@@ -55,7 +56,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		setupComponentVerificationCardKeystoresPayloadFileRepository = new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper,
 				pathResolver);
@@ -101,7 +102,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp = new SetupComponentVerificationCardKeystoresPayloadFileRepository(
 					objectMapper, pathResolver);
 		}

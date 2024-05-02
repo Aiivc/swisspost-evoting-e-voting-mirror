@@ -32,9 +32,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
@@ -197,7 +196,7 @@ class BallotConfigServiceTest {
 					""";
 		final JsonObject jsonObject = JsonUtils.getJsonObject(value);
 
-		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GroupTestData.getLargeGqGroup());
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate();
 		when(electionEventContextPayloadService.loadPrimesMappingTable(anyString(), anyString())).thenReturn(primesMappingTable);
 
 		when(ballotBoxService.listBallotBoxIds(anyString())).thenReturn(List.of(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())));

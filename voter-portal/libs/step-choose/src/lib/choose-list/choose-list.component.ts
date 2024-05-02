@@ -13,7 +13,6 @@ import {catchError, filter, map, switchMap} from 'rxjs/operators';
 @Component({
 	selector: 'vp-choose-list',
 	templateUrl: './choose-list.component.html',
-	styleUrls: ['./choose-list.component.scss'],
 })
 export class ChooseListComponent implements OnInit, OnDestroy {
 	@Input() electionContest!: ElectionContest;

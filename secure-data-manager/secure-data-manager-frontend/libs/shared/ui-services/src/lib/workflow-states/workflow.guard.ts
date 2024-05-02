@@ -19,7 +19,7 @@ export const workflowGuard: CanActivateChildFn = (childRoute, routerState) => {
 	const routingService = inject(RoutingService);
 	const router = inject(Router);
 
-	return workflowStates.getAll().pipe(
+	return workflowStates.getSnapshot().pipe(
 		map((stateList) => {
 			if (step) {
 				const state = stateList.find(

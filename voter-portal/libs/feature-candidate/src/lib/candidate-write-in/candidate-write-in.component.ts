@@ -29,7 +29,6 @@ import {takeUntil} from "rxjs/operators";
 @Component({
 	selector: 'vp-candidate-write-in',
 	templateUrl: './candidate-write-in.component.html',
-	styleUrls: ['./candidate-write-in.component.scss'],
 })
 export class CandidateWriteInComponent implements OnInit, OnDestroy {
 	@ViewChild('writeIn', {read: ElementRef}) writeInInput:

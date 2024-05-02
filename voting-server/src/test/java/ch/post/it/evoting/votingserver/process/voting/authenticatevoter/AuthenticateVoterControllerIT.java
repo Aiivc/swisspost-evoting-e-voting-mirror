@@ -3,10 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 
-import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -49,6 +47,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.BallotGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.VerificationCardState;
@@ -235,7 +235,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	}
 
 	private AuthenticateVoterResponsePayload authenticateVoterResponsePayload() {
-		final Ballot ballot = genBallot(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet));
+		final Ballot ballot = new BallotGenerator().generate(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet));
 		final VoterMaterial voterMaterial = new VoterMaterial(ballot, "ballot tests", List.of("1111", "2222", "3333", "4444"), "55555555");
 
 		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId,
@@ -252,7 +252,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final int size = 7;
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, size);
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(size);
 
 		return new AuthenticateVoterResponsePayload(VerificationCardState.INITIAL, voterMaterial, voterAuthenticationData, verificationCardKeystore,
 				votingClientPublicKeys, primesMappingTable);

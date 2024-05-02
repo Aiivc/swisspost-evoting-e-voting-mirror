@@ -7,7 +7,6 @@ import {Candidate, Nullable} from '@vp/util-types';
 @Component({
 	selector: 'vp-candidate-details',
 	templateUrl: './candidate-details.component.html',
-	styleUrls: ['./candidate-details.component.scss'],
 })
 export class CandidateDetailsComponent {
 	@Input() candidate: Nullable<Candidate>;

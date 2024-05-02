@@ -7,7 +7,6 @@ import {ContestVerifyData, TemplateType} from '@vp/util-types';
 @Component({
 	selector: 'vp-verify-contest-container',
 	templateUrl: './verify-contest-container.component.html',
-	styleUrls: ['./verify-contest-container.component.scss'],
 })
 export class VerifyContestContainerComponent {
 	readonly TemplateType = TemplateType;

@@ -38,8 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentPublicKeysPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
 @DisplayName("A ControlComponentPublicKeysConfigService")
 class ControlComponentPublicKeysConfigServiceTest {
@@ -57,7 +56,7 @@ class ControlComponentPublicKeysConfigServiceTest {
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysConfigServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
-		final PathResolver pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final SetupPathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);

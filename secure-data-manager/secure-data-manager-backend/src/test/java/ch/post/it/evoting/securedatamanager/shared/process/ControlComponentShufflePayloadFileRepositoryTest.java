@@ -19,11 +19,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
 @DisplayName("Use ControlComponentShufflePayloadFileRepository to ")
@@ -44,8 +42,8 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 	static void setUpAll() {
 		final int numVotes = random.nextInt(10) + 2; // Should be at least 2
 		final int voteSize = random.nextInt(10) + 1;
-		final GqGroup group = GroupTestData.getGqGroup();
-		expectedControlComponentShufflePayload = new ControlComponentShufflePayloadGenerator(group).genPayload(numVotes, voteSize, nodeId);
+		final ControlComponentShufflePayloadGenerator controlComponentShufflePayloadGenerator = new ControlComponentShufflePayloadGenerator();
+		expectedControlComponentShufflePayload = controlComponentShufflePayloadGenerator.generate(nodeId, numVotes, voteSize);
 		payloadResolver = Mockito.mock(PathResolver.class);
 		controlComponentShufflePayloadFileRepository = new ControlComponentShufflePayloadFileRepository(DomainObjectMapper.getNewInstance(),
 				payloadResolver);

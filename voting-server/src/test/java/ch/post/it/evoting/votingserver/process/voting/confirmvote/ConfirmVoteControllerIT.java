@@ -41,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
@@ -99,11 +100,13 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 				.when(verifyAuthenticationChallengeService)
 				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, confirmVotePayload.authenticationChallenge());
 
-		final String correlationId = "1234567890";
 		final String shortVoteCastReturnCode = "55555555";
+
+		final ResponseCompletionCompletableFuture<String> future = new ResponseCompletionCompletableFuture<>(2000);
+		future.complete(shortVoteCastReturnCode);
+
 		when(voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey()))
-				.thenReturn(correlationId);
-		when(voteCastReturnCodeService.waitForResponse(correlationId)).thenReturn(shortVoteCastReturnCode);
+				.thenReturn(future);
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/confirmvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",

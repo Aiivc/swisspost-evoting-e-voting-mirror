@@ -1,15 +1,24 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, ElementRef, Input, OnChanges, Self } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { WorkflowStateService } from '@sdm/shared-ui-services';
+import {
+  VotingServerHealthService,
+  WorkflowStateService,
+} from '@sdm/shared-ui-services';
 import { ActivatedRoute } from '@angular/router';
-import { WorkflowExceptionCode, WorkflowStatus } from '@sdm/shared-util-types';
+import {
+  VotingServerHealth,
+  WorkflowExceptionCode,
+  WorkflowStatus,
+} from '@sdm/shared-util-types';
 import { TranslateModule } from '@ngx-translate/core';
+import { CdkObserveContent } from '@angular/cdk/observers';
+import { environment } from '@sdm/shared-ui-config';
 
 @Component({
   selector: 'sdm-page-actions',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, CdkObserveContent],
   templateUrl: './page-actions.component.html',
 })
 export class PageActionsComponent implements OnChanges {
@@ -20,23 +29,37 @@ export class PageActionsComponent implements OnChanges {
 
   private workflowStatus!: WorkflowStatus;
   private forcedStatus = false;
+  private isConnectedToServer = true;
 
   public errorFeedbackCode!: WorkflowExceptionCode;
 
   constructor(
-    readonly workflowStates: WorkflowStateService,
-    readonly route: ActivatedRoute,
+    @Self() private readonly el: ElementRef<HTMLElement>,
+    private readonly workflowStates: WorkflowStateService,
+    private readonly route: ActivatedRoute,
+    private readonly votingServerHealth: VotingServerHealthService,
   ) {
-    const step = route.snapshot.data['workflowStep'];
+    const step = this.route.snapshot.data['workflowStep'];
     if (!step) return;
 
-    workflowStates
+    this.workflowStates
       .get(step)
       .pipe(takeUntilDestroyed())
       .subscribe((state) => {
         this.workflowStatus = state.status;
         this.errorFeedbackCode =
           state.exceptionCode ?? WorkflowExceptionCode.None;
+      });
+
+    if (!environment.remoteServerAvailable) return;
+
+    this.isConnectedToServer = false;
+    this.votingServerHealth
+      .get()
+      .pipe(takeUntilDestroyed())
+      .subscribe((votingServerHealth: VotingServerHealth) => {
+        this.isConnectedToServer = votingServerHealth.status;
+        this.disableButtonsIfNoConnection();
       });
   }
 
@@ -72,6 +95,21 @@ export class PageActionsComponent implements OnChanges {
       this.forceInProgress ||
       this.forceComplete ||
       this.forceError;
+  }
+
+  disableButtonsIfNoConnection() {
+    if (!environment.remoteServerAvailable) return;
+
+    if (typeof this.isConnectedToServer === undefined) return;
+
+    const actionButtons = this.el.nativeElement.querySelectorAll('button');
+    actionButtons.forEach((button) => {
+      if (!this.isConnectedToServer && !button.disabled)
+        button.setAttribute('disabled', '');
+
+      if (this.isConnectedToServer && button.disabled)
+        button.removeAttribute('disabled');
+    });
   }
 
   private isCurrentStatus(status: WorkflowStatus): boolean {

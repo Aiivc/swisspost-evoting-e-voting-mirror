@@ -15,7 +15,6 @@ import {SendVoteModalComponent} from '../send-vote-modal/send-vote-modal.compone
 @Component({
 	selector: 'vp-review',
 	templateUrl: './review.component.html',
-	styleUrls: ['./review.component.scss'],
 })
 export class ReviewComponent {
 	contestsAndValues$: Observable<ContestAndContestUserData[] | undefined>;

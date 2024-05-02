@@ -44,12 +44,6 @@
 			<source>${project.basedir}/resources/backend-server.bat</source>
 			<outputDirectory>resources</outputDirectory>
 		</file>
-		<!-- Version -->
-		<file>
-			<fileMode>0644</fileMode>
-			<source>${project.basedir}/resources/version.txt</source>
-			<outputDirectory>resources</outputDirectory>
-		</file>
 		<!-- Java security -->
 		<file>
 			<fileMode>0644</fileMode>

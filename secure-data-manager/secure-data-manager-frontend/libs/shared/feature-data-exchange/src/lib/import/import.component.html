@@ -19,13 +19,13 @@
 	</p>
 
 	<ng-container onReady [ngTemplateOutlet]="fileSelector"></ng-container>
-	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="fileSelector"></ng-container>
+	<ng-container onError [ngTemplateOutlet]="fileSelector"></ng-container>
 	<ng-template #fileSelector>
 		<input type="file" id="selectedFile" style="display: none;" (change)="onFileSelected($event)"/>
 	</ng-template>
 
 	<ng-container onReady [ngTemplateOutlet]="importButton"></ng-container>
-	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="importButton"></ng-container>
+	<ng-container onError [ngTemplateOutlet]="importButton"></ng-container>
 	<ng-template #importButton>
 		<button class="btn btn-primary" type="button" onclick="document.getElementById('selectedFile').click();">
 			<i class="bi bi-arrow-right-circle"></i>

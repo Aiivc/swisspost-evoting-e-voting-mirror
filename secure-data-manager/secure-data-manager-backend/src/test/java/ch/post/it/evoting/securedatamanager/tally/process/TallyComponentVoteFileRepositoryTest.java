@@ -37,11 +37,10 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 class TallyComponentVoteFileRepositoryTest {
 
-	private static final PathResolver pathResolverMock = mock(PathResolver.class);
+	private static final TallyPathResolver pathResolverMock = mock(TallyPathResolver.class);
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static TallyComponentVotesFileRepository tallyComponentVotesFileRepository;

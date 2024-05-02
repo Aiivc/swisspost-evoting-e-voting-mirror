@@ -57,7 +57,7 @@ public class KeystoreGenerationService {
 
 		componentStorageRepository.selectedComponents(sessionId).forEach(component -> {
 			final KeystoreCreator.Output output = keystoreCreator.generateKeyStore(component);
-			componentStorageRepository.putString(
+			componentStorageRepository.putCharArray(
 					new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD), output.password());
 			componentStorageRepository.putBytes(new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE),
 					output.keyStore());

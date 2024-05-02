@@ -21,6 +21,9 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
 /**
  * Web service for retrieving the short Vote Cast Return Code (in collaboration with the control components).
  */
@@ -54,7 +57,7 @@ public class ConfirmVoteController {
 	 * @return the short Vote Cast Return Code.
 	 */
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
-	public ConfirmVoteResponsePayload retrieveShortVoteCastReturnCode(
+	public Mono<ConfirmVoteResponsePayload> retrieveShortVoteCastReturnCode(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
@@ -94,10 +97,11 @@ public class ConfirmVoteController {
 		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, authenticationChallenge);
 
 		// Retrieve Vote Cast Code.
-		final String correlationId = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey());
-		final String shortVoteCastReturnCode = voteCastReturnCodeService.waitForResponse(correlationId);
-
-		return new ConfirmVoteResponsePayload(shortVoteCastReturnCode);
+		return Mono.just(1)
+				.subscribeOn(Schedulers.boundedElastic())
+				.map(integer -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey())
+						.thenApply(ConfirmVoteResponsePayload::new))
+				.flatMap(Mono::fromFuture);
 	}
 
 }

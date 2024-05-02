@@ -84,19 +84,19 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 						.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
 						.build();
 
-		@Test()
+		@Test
 		@DisplayName("The context is null")
 		void testWithNullContext() {
 			assertThrows(NullPointerException.class, () -> combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(null, input));
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The input is null")
 		void testWithNullInput() {
 			assertThrows(NullPointerException.class, () -> combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, null));
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Vector of Verification Card Ids with different columns")
 		void differentSizeVerificationCardIdsThrows() {
 			final CombineEncLongCodeSharesContext context = new CombineEncLongCodeSharesContext.Builder()
@@ -117,7 +117,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The context and input are not null")
 		void testWithNonNullContextAndInput() {
 			final CombineEncLongCodeSharesOutput output = combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, input);
@@ -142,7 +142,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		private final String electionEventId = "0123456789abcdef0123456789abcdef";
 		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
 
-		@Test()
+		@Test
 		@DisplayName("The encryptionParameters null")
 		void contextWithNullEncryptionParameters() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
@@ -156,7 +156,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Election Event Id null")
 		void contextWithNullElectionEventId() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
@@ -170,7 +170,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Verification Card Set Id null")
 		void contextWithNullVerificationCardSetId() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
@@ -184,7 +184,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Verification Card Ids null")
 		void contextWithNullVerificationCardIds() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
@@ -198,7 +198,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Election Event Id invalid UUID")
 		void contextWithInvalidElectionEventId() {
 			final String invalidElectionEventId = "zdiauzdi134";
@@ -221,7 +221,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Verification Card Set Id invalid UUID")
 		void contextWithInvalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "zdiauzdi134";
@@ -244,7 +244,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The number of voting options is negative")
 		void contextWithNegativeNumberOfVotingOptions() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
@@ -263,7 +263,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The maximum number of voting options is negative")
 		void contextWithNegativeMaximumNumberOfVotingOptions() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
@@ -282,7 +282,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with Vector of Verification Card Ids of invalid UUID format")
 		void contextWithInvalidVerificationCardIds() {
 			final String verificationCardId_invalid = "f51188102c2421385zS";
@@ -304,7 +304,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with Vector of Verification Card Ids with duplicates")
 		void contextWithDuplicatesInVerificationCardIds() {
 			final List<String> duplicateVerificationCardIds = List.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(0));
@@ -349,7 +349,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertTrue(ex.getMessage().startsWith(expectedMessage));
 		}
 
-		@Test()
+		@Test
 		@DisplayName("output for input with same size and Gq group")
 		void contextWithCorrectValues() {
 			final CombineEncLongCodeSharesContext context =
@@ -393,7 +393,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_2 = otherGroupElGamalGenerator.genRandomCiphertextMatrix(4, 4, 1);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with Matrix Choice Return Codes null")
 		void inputWithChoiceReturnCodesMatrixNull() {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
@@ -404,7 +404,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with Matrix of Confirmation Keys null")
 		void inputWithNullMatrixConfirmationKeys() {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
@@ -415,7 +415,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with Setup Secret Key null")
 		void inputWithNullSetupSecretKey() {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
@@ -426,7 +426,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with different column size of both matrices")
 		void inputWithDifferentMatrixColumnSizes() {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
@@ -442,7 +442,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with matrices column size != 4")
 		void inputWithWrongMatrixColumnSize() {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
@@ -460,7 +460,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with matrix with different row numbers")
 		void inputWithDifferentMatrixRowSizes() {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
@@ -476,7 +476,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with matrices having different group")
 		void inputWithDifferentGroupMatrix() {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
@@ -492,7 +492,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Constructor with correct values")
 		void inputWithCrrectValues() {
 			final CombineEncLongCodeSharesInput input =
@@ -545,7 +545,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			longVoteCastReturnCodesVector_3 = Arrays.asList("lVCC1", "lVCC2", "lVCC3");
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Vector encrypted pre-Choice Return Codes null")
 		void outputWithNullEncryptedPreChoiceReturnCodes() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -556,7 +556,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Vector pre-Choice Return Codes null")
 		void outputWithNullPreVoteCastReturnCodes() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -567,7 +567,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Vector long Vote Cast Return Codes null")
 		void outputWithNullLongVoteCastReturnCodesVector() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -577,7 +577,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Vector Encrypted Pre-Choice Return Codes empty")
 		void outputWithEmptyPreChoiceReturnCodes() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -593,7 +593,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("The Vector of pre-Vote Cast Return Codes empty")
 		void outputWithEmptyPreVoteCastReturnCodes() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -611,7 +611,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Vector of long Vote Cast Return Codes empty")
 		void outputWithEmptyLongVoteCastReturnCodesVector() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -629,7 +629,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Vector of pre-Vote Cast Return Codes is of incorrect size")
 		void buildInputWithWrongChoiceReturnCodesMatrixColumnSize() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -647,7 +647,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("Vector of long Vote Cast Return Codes is of incorrect size")
 		void buildInputWithWrongLongVoteCastReturnCodesSize() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -665,7 +665,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("the Vector of pre-Choice Return Codes and the Vector of pre-Vote Cast Return Codes have different Gd groups")
 		void buildInputWithWrongConfirmationKeysMatrixRowSize() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
@@ -681,7 +681,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			assertEquals(expectedMessage, actualMessage);
 		}
 
-		@Test()
+		@Test
 		@DisplayName("output for input with same size and Gd group")
 		void outputWithCorrectValues() {
 			final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()

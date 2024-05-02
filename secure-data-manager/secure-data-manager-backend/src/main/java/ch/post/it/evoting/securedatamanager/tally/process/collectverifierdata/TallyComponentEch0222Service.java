@@ -18,7 +18,7 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.evotinglibraries.xml.mapper.RawDataDeliveryMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 
 @Service
 @ConditionalOnProperty("role.isTally")
@@ -27,17 +27,17 @@ public class TallyComponentEch0222Service {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222Service.class);
 
 	private final TallyComponentDecryptService tallyComponentDecryptService;
-	private final CantonConfigService cantonConfigTallyService;
+	private final EvotingConfigService evotingConfigService;
 	private final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository;
 	private final XmlNormalizer xmlNormalizer;
 
 	public TallyComponentEch0222Service(
 			final TallyComponentDecryptService tallyComponentDecryptService,
-			final CantonConfigService cantonConfigTallyService,
+			final EvotingConfigService evotingConfigService,
 			final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository,
 			final XmlNormalizer xmlNormalizer) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;
-		this.cantonConfigTallyService = cantonConfigTallyService;
+		this.evotingConfigService = evotingConfigService;
 		this.tallyComponentEch0222FileRepository = tallyComponentEch0222FileRepository;
 		this.xmlNormalizer = xmlNormalizer;
 	}
@@ -54,7 +54,7 @@ public class TallyComponentEch0222Service {
 
 		LOGGER.debug("Generating tally component eCH-0222 file... [electionEventId: {}]", electionEventId);
 
-		final Configuration configuration = cantonConfigTallyService.load(electionEventId);
+		final Configuration configuration = evotingConfigService.load();
 		final Results results = tallyComponentDecryptService.load(electionEventId, configuration.getContest().getContestIdentification());
 
 		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, results);

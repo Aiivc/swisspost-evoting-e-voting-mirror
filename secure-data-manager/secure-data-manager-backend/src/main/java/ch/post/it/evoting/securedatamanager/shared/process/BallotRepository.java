@@ -36,18 +36,14 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 @Repository
 public class BallotRepository extends AbstractEntityRepository {
 
-	@Autowired
-	@Lazy
 	BallotBoxRepository ballotBoxRepository;
 
-	/**
-	 * Constructor
-	 *
-	 * @param databaseManager the injected database manager
-	 */
-	@Autowired
-	public BallotRepository(final DatabaseManager databaseManager) {
+	public BallotRepository(
+			final DatabaseManager databaseManager,
+			@Lazy
+			final BallotBoxRepository ballotBoxRepository) {
 		super(databaseManager);
+		this.ballotBoxRepository = ballotBoxRepository;
 	}
 
 	@PostConstruct

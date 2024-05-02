@@ -16,7 +16,7 @@ import com.google.common.base.Preconditions;
  *
  * @param shortChoiceReturnCodes the short Choice Return Codes. Must be non-null and non-empty.
  */
-record SendVoteResponsePayload(List<String> shortChoiceReturnCodes) {
+public record SendVoteResponsePayload(List<String> shortChoiceReturnCodes) {
 
 	/**
 	 * @throws NullPointerException     if {@code shortChoiceReturnCodes} is null or contains any null.
@@ -26,7 +26,7 @@ record SendVoteResponsePayload(List<String> shortChoiceReturnCodes) {
 	 *                                      <li>the short Choice Return Codes are not digits of length {@value SHORT_CHOICE_RETURN_CODE_LENGTH}.</li>
 	 *                                  </ul>
 	 */
-	SendVoteResponsePayload(final List<String> shortChoiceReturnCodes) {
+	public SendVoteResponsePayload(final List<String> shortChoiceReturnCodes) {
 		checkNotNull(shortChoiceReturnCodes).forEach(Preconditions::checkNotNull);
 		this.shortChoiceReturnCodes = List.copyOf(shortChoiceReturnCodes);
 

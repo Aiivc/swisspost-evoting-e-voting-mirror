@@ -43,6 +43,9 @@
       "@sdm/shared-feature-progress": [
         "libs/shared/feature-progress/src/index.ts"
       ],
+      "@sdm/shared-feature-scrollbar": [
+        "libs/shared/feature-scrollbar/src/index.ts"
+      ],
       "@sdm/shared-feature-shell": ["libs/shared/feature-shell/src/index.ts"],
       "@sdm/shared-ui-assets": ["libs/shared/ui-assets/src/index.ts"],
       "@sdm/shared-ui-components": ["libs/shared/ui-components/src/index.ts"],

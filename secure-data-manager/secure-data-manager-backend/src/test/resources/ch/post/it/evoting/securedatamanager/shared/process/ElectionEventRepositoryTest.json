@@ -6,7 +6,7 @@
 		"alias": "legislative2017T2",
 		"dateFrom": "2016-10-13T10:00:00Z",
 		"dateTo": "2026-11-05T09:00:00Z",
-		"gracePeriod": "600",
+		"gracePeriod": 600,
 		"status": "READY",
 		"settings": {
 			"electionEvent": {
@@ -35,7 +35,7 @@
 		"alias": "legislative2018T2",
 		"dateFrom": "2017-10-13T10:00:00Z",
 		"dateTo": "2027-11-05T09:00:00Z",
-		"gracePeriod": "600",
+		"gracePeriod": 600,
 		"status": "READY",
 		"settings": {
 			"electionEvent": {

@@ -8,7 +8,6 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -58,6 +57,8 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -125,7 +126,8 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, genPrimesMappingTable(encryptionGroup, 25));
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(25);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, primesMappingTable);
 
 		// Save ccrjReturnCodesKeys.
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
@@ -194,7 +196,8 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 		final GqGroup encryptionGroup = electionEventEntity.getEncryptionGroup();
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, genPrimesMappingTable(encryptionGroup, 25));
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(25);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, primesMappingTable);
 
 		// Send two messages roughly at the same time to test that when two chunks are processed at the same time, one will success and one fail
 		// to create the verification card set. The failing one will retry once and will be able to process the message. Depending on the thread

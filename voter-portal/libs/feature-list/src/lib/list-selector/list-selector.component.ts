@@ -8,7 +8,6 @@ import {Candidate, CandidateList} from '@vp/util-types';
 @Component({
 	selector: 'vp-list-selector',
 	templateUrl: './list-selector.component.html',
-	styleUrls: ['./list-selector.component.scss'],
 })
 export class ListSelectorComponent implements OnInit {
 	@Input() list!: CandidateList;

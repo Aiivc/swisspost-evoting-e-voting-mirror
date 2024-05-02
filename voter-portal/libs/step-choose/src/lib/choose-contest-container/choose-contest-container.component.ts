@@ -11,7 +11,6 @@ import {startWith} from 'rxjs/operators';
 @Component({
 	selector: 'vp-choose-contest-container',
 	templateUrl: './choose-contest-container.component.html',
-	styleUrls: ['./choose-contest-container.component.scss'],
 })
 export class ChooseContestContainerComponent implements OnInit {
 	@Input() contest!: Contest;

@@ -13,32 +13,34 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
-import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierCollectorService;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableFutureRunner;
+import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
 public class CollectVerifierDataService {
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(CollectVerifierDataService.class);
 
 	private final PathResolver pathResolver;
+	private final WorkflowStepRunner workflowStepRunner;
 	private final ElectionEventService electionEventService;
 	private final VerifierCollectorService verifierCollectorService;
-	private final WorkflowCompletableFutureRunner workflowCompletableFutureRunner;
 
 	public CollectVerifierDataService(
 			final PathResolver pathResolver,
+			final WorkflowStepRunner workflowStepRunner,
 			final ElectionEventService electionEventService,
-			final VerifierCollectorService verifierCollectorService,
-			final WorkflowCompletableFutureRunner workflowCompletableFutureRunner) {
+			final VerifierCollectorService verifierCollectorService) {
 		this.pathResolver = pathResolver;
+		this.workflowStepRunner = workflowStepRunner;
 		this.electionEventService = electionEventService;
 		this.verifierCollectorService = verifierCollectorService;
-		this.workflowCompletableFutureRunner = workflowCompletableFutureRunner;
 	}
 
 	public void collectVerifierData(final String electionEventId) {
@@ -46,10 +48,13 @@ public class CollectVerifierDataService {
 
 		LOGGER.debug("Collecting the setup data... [electionEventId: {}]", electionEventId);
 
-		workflowCompletableFutureRunner.run(SETUP_DATA_COLLECTION, () -> {
-			final List<VerifierExportType> datasetExportTypes = List.of(VerifierExportType.CONTEXT, VerifierExportType.SETUP);
-			datasetExportTypes.forEach(verifierExportType -> verifierCollectorService.collectDataset(verifierExportType, electionEventId));
-		});
+		final WorkflowTask workflowTask = new WorkflowTask(
+				() -> performCollect(electionEventId),
+				() -> LOGGER.info("Collection of setup data successful. [electionEventId: {}]", electionEventId),
+				throwable -> LOGGER.error("Collection of setup data failed. [electionEventId: {}]", electionEventId, throwable)
+		);
+
+		workflowStepRunner.run(SETUP_DATA_COLLECTION, workflowTask);
 	}
 
 	public DatasetInfo getDatasetFilenameList() {
@@ -59,4 +64,10 @@ public class CollectVerifierDataService {
 				List.of(verifierCollectorService.getExportFilename(VerifierExportType.CONTEXT, electionEventId),
 						verifierCollectorService.getExportFilename(VerifierExportType.SETUP, electionEventId)));
 	}
+
+	private void performCollect(final String electionEventId) {
+		final List<VerifierExportType> datasetExportTypes = List.of(VerifierExportType.CONTEXT, VerifierExportType.SETUP);
+		datasetExportTypes.forEach(verifierExportType -> verifierCollectorService.collectDataset(verifierExportType, electionEventId));
+	}
+
 }

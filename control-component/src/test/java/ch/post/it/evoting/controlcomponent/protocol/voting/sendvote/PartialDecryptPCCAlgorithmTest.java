@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,6 +47,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
@@ -97,7 +97,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI, random);
-			primesMappingTable = genPrimesMappingTable(gqGroup, 1);
+			primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(1);
 			electionPublicKey = elGamalGenerator.genRandomPublicKey(DELTA);
 			choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(PSI);
 
@@ -153,7 +153,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("context and input with different groups throws IllegalArgumentException")
 		void differentGroupContextInput() {
-			final PrimesMappingTable otherGroupPrimesMappingTable = genPrimesMappingTable(otherGqGroup, 1);
+			final PrimesMappingTable otherGroupPrimesMappingTable = new PrimesMappingTableGenerator(otherGqGroup).generate(1);
 			final DecryptPCCContext otherContext = new DecryptPCCContext.Builder()
 					.setEncryptionGroup(otherGqGroup)
 					.setNodeId(NODE_ID)

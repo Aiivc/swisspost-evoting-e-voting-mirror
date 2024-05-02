@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -40,8 +39,10 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService.CacheableAllPrimesMappingTableLoader;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService.CacheableElectionEventContextPayloadLoader;
 
@@ -52,6 +53,7 @@ class ElectionEventContextPayloadServiceTest {
 	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ID = "invalidId";
 	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE = "Requested election event context payload is not present. [electionEventId: %s]";
+	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 	private static String electionEventId;
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
@@ -64,11 +66,11 @@ class ElectionEventContextPayloadServiceTest {
 			final Path tempDir) throws URISyntaxException, IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		electionEventContextPayload = genElectionEventContextPayload();
+		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(electionEventContextPayload)));
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
-		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -100,7 +102,7 @@ class ElectionEventContextPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
 					objectMapper, pathResolver);
 
@@ -117,7 +119,7 @@ class ElectionEventContextPayloadServiceTest {
 		@BeforeEach
 		void setUp() {
 			// Create payload.
-			electionEventContextPayload = genElectionEventContextPayload(electionEventId);
+			electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		}
 
 		@Test
@@ -126,7 +128,8 @@ class ElectionEventContextPayloadServiceTest {
 			assertDoesNotThrow(() -> electionEventContextPayloadServiceTemp.save(electionEventContextPayload));
 
 			assertTrue(Files.exists(
-					pathResolver.resolveElectionEventPath(electionEventId).resolve(ElectionEventContextPayloadFileRepository.PAYLOAD_FILE_NAME)));
+					pathResolver.resolveElectionEventPath(electionEventContextPayload.getElectionEventContext().electionEventId())
+							.resolve(ElectionEventContextPayloadFileRepository.PAYLOAD_FILE_NAME)));
 		}
 
 		@Test

@@ -40,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
@@ -90,17 +91,17 @@ class SendVoteControllerTest extends TestGroupSetup {
 	@Test
 	@DisplayName("retrieveShortChoiceReturnCodes with valid parameters and happy path")
 	void retrieveShortChoiceReturnCodesHappyPath() {
-		final String correlationId = "1234567890";
 		final SendVoteResponsePayload shotChoiceReturnCodes = new SendVoteResponsePayload(List.of("1234"));
 
 		/* Expectations */
+		final ResponseCompletionCompletableFuture<List<String>> future = new ResponseCompletionCompletableFuture<>(120);
+		future.complete(shotChoiceReturnCodes.shortChoiceReturnCodes());
 		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class)))
-				.thenReturn(correlationId);
-		when(mockChoiceReturnCodesService.waitForResponse(correlationId)).thenReturn(shotChoiceReturnCodes.shortChoiceReturnCodes());
+				.thenReturn(future);
 
 		/* Execution */
 		final SendVoteResponsePayload response = sendVoteController.retrieveShortChoiceReturnCodes(electionEventId, verificationCardSetId,
-				credentialId, verificationCardId, sendVotePayload);
+				credentialId, verificationCardId, sendVotePayload).block();
 
 		/* Verification */
 		verify(mockChoiceReturnCodesService).retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class));

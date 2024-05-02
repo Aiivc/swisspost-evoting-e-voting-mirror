@@ -20,6 +20,7 @@
 	"header": {
 		"votingServerConnection": {
 			"title": "Voting Server Connection",
+			"connecting": "Connecting...",
 			"connectedTo": "Connected to:",
 			"noConnectionTo": "No connection to:"
 		},
@@ -88,24 +89,13 @@
 		}
 	},
 	"components": {
-		"dropzone": {
-			"label": "Click or drag file to this area to import",
-			"description": "Support for a single or bulk import. Maximum file size 2MB.",
-			"ariaLabel": "Select one or more files to import. Maximum file size is 2 mega bytes.",
-			"deleteButton": "Delete file {{name}}",
-			"maxExceeded": "You can select {{max}} files as a maximum.",
-			"incorrectTypes": "You can only select files with extension(s): {{extensions}}."
-		},
 		"policy": {
 			"met": "Met:"
 		}
 	},
 	"preConfigure": {
 		"title": "Preconfiguration of Election Event",
-		"instruction": {
-			"upload": "Please upload the election event configuration file.",
-			"validateAndStart": "Please validate the election event configuration and start the preconfiguration."
-		},
+		"instruction": "Please validate the election event configuration and start the preconfiguration.",
 		"encryptionGroupSeed": "Encryption parameter seed",
 		"eventSummary": {
 			"electionEvent": {
@@ -131,51 +121,65 @@
 				"boardMembers": "Board Members"
 			},
 			"authorizations": {
-				"title": "Authorizations",
+				"emptyRegular": "There are no regular ballot boxes configured.",
+				"emptyTest": "There are no test ballot boxes configured.",
+				"titleRegular": "Regular Ballot Boxes",
+				"titleTest": "Test Ballot Boxes",
 				"name": "Name",
 				"type": "Type",
 				"date": "Date",
 				"numberOfVoters": "Number of Voters"
 			},
 			"elections": {
-				"title": "Elections",
+				"empty": "There are no elections configured.",
+				"title": "Election",
 				"id": "Id",
+				"position": "Position",
 				"description": "Description",
 				"type": {
 					"title": "Type",
 					"1": "Proportional election",
 					"2": "Majority election"
 				},
+				"primarySecondary": {
+					"title": "Primary/Secondary election",
+					"0": "No",
+					"1": "Primary election",
+					"2": "Secondary election"
+				},
 				"numberOfMandates": "Number of Mandates",
 				"candidateAccumulation": "Candidate Accumulation",
 				"writeInsAllowed": "Write-ins Allowed",
-				"authorizations": "Authorizations"
+				"testAuthorizations": "Test Ballot Boxes",
+				"regularAuthorizations": "Regular Ballot Boxes",
+				"emptyTestAuthorizations": "No test ballot boxes",
+				"emptyRegularAuthorizations": "No regular ballot boxes"
 			},
 			"votes": {
-				"title": "Votes",
-				"ballotId": "Id",
-				"authorizations": "Authorizations"
+				"empty": "There are no votes configured.",
+				"title": "Vote",
+				"id": "Id",
+				"position": "Position",
+				"testAuthorizations": "Test Ballot Boxes",
+				"regularAuthorizations": "Regular Ballot Boxes",
+				"emptyTestAuthorizations": "No test ballot boxes",
+				"emptyRegularAuthorizations": "No regular ballot boxes",
+				"questions": "Questions"
 			},
 			"dateFrom": "From",
 			"dateTo": "to"
 		},
-		"confirmation": "I confirm that all the information are correct.",
+		"confirmation": "I confirm that all the information is correct.",
 		"pageActions": {
-			"uploadFile": {
-				"instruction": "Select file to upload.",
-				"inProgress": "File upload in progress...",
-				"upload": "Upload file",
-				"error": "The uploaded file is not valid. Select another file to upload."
-			},
-			"validateAndStart": {
-				"instruction": "Please validate the Election event contest and start the preconfiguration.",
-				"cancel": "Cancel preconfiguration",
-				"start": "Preconfigure"
-			},
+			"instruction": "Please validate the Election event contest and start the preconfiguration.",
+			"loadingSummary": "Loading contest summary...",
+			"preConfigure": "Preconfigure",
+			"reload": "Reload",
 			"inProgress": "Preconfiguration in progress...",
 			"complete": "Preconfiguration has been processed successfully!",
 			"error": {
-				"default": "The preconfiguration of the election event has failed. Please try again.",
+				"DEFAULT": "The preconfiguration of the election event has failed. Please try again.",
+				"LOADING_SUMMARY_ERROR": "The loading of the contest summary has failed. Please try again.",
 				"IO_EXCEPTION": "The file could not be read. Please check the file and try again.",
 				"UNCHECKED_IO_EXCEPTION": "The file upload has failed. Please check that the input folder exists and try again."
 			}
@@ -263,7 +267,8 @@
 					"USB_DIRECTORY_NOT_EXIST": "The import of the election event has failed. Please check that the USB directory exists and try again.",
 					"IMPORT_STEP_NOT_EXIST": "The import content does not correspond to a valid import. Please check the import content and try again.",
 					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "The import content does not match the current import step. Please check the import content and try again.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "The import content does not match the current election event. Please check the import content and try again."
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "The import content does not match the current election event. Please check the import content and try again.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED": "The import content does not match the current election event seed. Please check the import content and try again."
 				}
 			}
 		}
@@ -311,6 +316,12 @@
 			},
 			"processCompleted": "The configuration has been uploaded.",
 			"error": "The upload of the configuration has failed. Please try again."
+		},
+		"voterPortalUrlSection": {
+			"title": "Voter Portal URL",
+			"ready": "The Voter Portal is ready, please copy the URL.",
+			"url": "URL",
+			"copy": "Copy URL"
 		}
 	},
 	"constituteElectoralBoard": {
@@ -401,9 +412,9 @@
 			"error": "Mixing and downloading has failed."
 		},
 		"exportSection": {
-			"fullExportNotReady": "For full export please mix and download remaining regular ballot boxes",
-			"fullExportReady": "All regular ballot boxes are mixed and downloaded, please export",
-			"exportTemporary": "Temporary Export",
+			"fullExportNotReady": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> urns mixed and downloaded. For full export please mix and download remaining ballot boxes.",
+			"fullExportReady": "All ballot boxes are mixed and downloaded, please export.",
+			"exportTemporary": "Partial Export",
 			"export": "Export",
 			"error": "Export has failed."
 		},
@@ -418,7 +429,11 @@
 		"pageActions": {
 			"setAllPasswords": "Please enter all passwords.",
 			"allPasswordsSet": "You are now able to decrypt.",
-			"decrypt": "Decrypt"
+			"decrypt": "Decrypt",
+			"back": "Back"
+		},
+		"error": {
+			"INVALID_SIGNATURE": "Could not validate the signature of the password hash."
 		}
 	},
 	"decrypt": {
@@ -428,16 +443,27 @@
 			"decryptionReady": "Please select ballot boxes to decrypt",
 			"decryption": "Decrypt Ballot Boxes",
 			"decryptionInProgress": "Decryption in progress...",
-			"decryptionError": "Decryption has failed."
+			"error": {
+				"DEFAULT": "Decryption has failed.",
+				"INVALID_SIGNATURE": "Could not validate the signature of the password hash."
+			}
 		},
 		"tallySection": {
-			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes.",
+			"displayTestVotes": "Display test votes",
+			"fullTallyNotReady": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> urns decrypted. To tally the election event please decrypt remaining ballot boxes.",
 			"fullTallyReady": "All ballot boxes are decrypted, please collect the Verifier tally dataset."
 		},
-		"confirmation": {
-			"title": "Confirm decrypting of Ballot Boxes",
-			"body": "Please confirm decrypting of Ballot Box(es)."
+		"testVotesModal": {
+			"title": "Test votes"
 		}
+	},
+	"ballotBoxTestVoteList": {
+		"writeIns": "Write-ins",
+		"vote": "Vote",
+		"noWriteIns": "No write-ins selected",
+		"emptyBallotBox": "Empty ballot box",
+		"emptyCandidatePosition": "Empty candidate position",
+		"writeInPosition": "Write-in candidate"
 	},
 	"ballotBoxList": {
 		"category": "Category",
@@ -501,7 +527,7 @@
 					"policy": {
 						"instruction": "The seed value should match the following format: CT_YYYYMMDD_XY01.",
 						"prefix": "CT: cantonal abbreviation, for example SG, TG...",
-						"date": "Polling date in 'YYYYMMDD' format.",
+						"date": "Election event date in 'YYYYMMDD' format.",
 						"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), followed by ascending sequence number.",
 						"delimiter": "An underscore \"_\" delimiter between each part.",
 						"ruleMet": "Met:",
@@ -519,6 +545,7 @@
 				"workspaceFolder": "Workspace folder",
 				"workspaceFolderError": "The workspace folder does not exist.",
 				"outputFolder": "Export folder",
+				"externalConfigurationFolder": "External configuration location (configuration-anonymized.xml).",
 				"printFolder": "Print data folder",
 				"verifierFolder": "Verifier data folder",
 				"disFolder": "DIS data folder",

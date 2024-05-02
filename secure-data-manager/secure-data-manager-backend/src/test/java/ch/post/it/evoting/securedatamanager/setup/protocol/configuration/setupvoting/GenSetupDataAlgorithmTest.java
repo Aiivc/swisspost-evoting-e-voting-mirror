@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.BallotGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
@@ -39,9 +39,8 @@ class GenSetupDataAlgorithmTest {
 
 	@BeforeEach
 	void setUp() {
-		final String electionEventId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-
-		final Ballot ballot = genBallot(electionEventId, random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()));
+		final BallotGenerator ballotGenerator = new BallotGenerator();
+		final Ballot ballot = ballotGenerator.generate();
 		final List<String> actualVotingOptions = ballot.getActualVotingOptions();
 		final List<String> semanticInformation = ballot.getSemanticInformation();
 		final List<String> correctnessInformation = ballot.getCorrectnessInformation();

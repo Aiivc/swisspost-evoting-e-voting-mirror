@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -45,6 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
@@ -98,7 +98,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 			final ZqElement ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, PSI, 1);
+			final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(PSI, 1);
 
 			final List<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
 			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());

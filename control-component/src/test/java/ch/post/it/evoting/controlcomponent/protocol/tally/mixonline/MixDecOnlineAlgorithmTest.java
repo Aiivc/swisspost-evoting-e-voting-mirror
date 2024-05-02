@@ -84,7 +84,8 @@ class MixDecOnlineAlgorithmTest {
 		ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(delta_max);
 		mixDecOnlineContext = generateMixDecryptContext(l);
 
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = ControlComponentVotesHashPayloadGenerator.generate(
+		final ControlComponentVotesHashPayloadGenerator controlComponentVotesHashPayloadGenerator = new ControlComponentVotesHashPayloadGenerator();
+		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
 				mixDecOnlineContext.getElectionEventId(), mixDecOnlineContext.getBallotBoxId());
 		encryptedConfirmedVotesHash = controlComponentVotesHashPayloads.stream()
 				.filter(payload -> payload.getNodeId() == nodeId)

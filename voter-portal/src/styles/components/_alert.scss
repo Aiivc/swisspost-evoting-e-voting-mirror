@@ -1,7 +1,7 @@
 /*!
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-@use "styles/bootstrap-overrides" as app;
+@use "../bootstrap-overrides" as app;
 
 .alert {
   vp-icon:first-child {

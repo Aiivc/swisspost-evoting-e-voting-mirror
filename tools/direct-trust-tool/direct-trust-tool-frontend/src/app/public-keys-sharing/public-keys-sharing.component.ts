@@ -16,14 +16,14 @@ import {EvotingComponents} from "../app.module";
 })
 export class PublicKeysSharingComponent {
 
-  importationForm: FormGroup;
-  importationInProgress: boolean = false;
+  importForm: FormGroup;
+  importInProgress: boolean = false;
   error: boolean = false;
   selectedFiles: FileList | undefined;
   wantedNumberOfKey: number | undefined;
 
   constructor(private fb: FormBuilder, public phase: SessionService) {
-    this.importationForm = this.fb.group({
+    this.importForm = this.fb.group({
       // eslint-disable-next-line @typescript-eslint/unbound-method
       publicKeyLocation: ['', [Validators.required]]
     });

@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.online.process.compute;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.GET_STATUS_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.COMPUTE;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -18,6 +19,7 @@ import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +34,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHan
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class ComputeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ComputeService.class);
@@ -47,7 +50,7 @@ public class ComputeService {
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public ComputeService(
-			final ExecutorService executorService,
+			final ExecutorService fixedThreadExecutorService,
 			final WorkflowService workflowService,
 			final WorkflowExceptionHandler workflowExceptionHandler,
 			final WebClientFactory webClientFactory,
@@ -55,7 +58,7 @@ public class ComputeService {
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VerificationCardSetComputeService verificationCardSetComputeService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		this.executorService = executorService;
+		this.executorService = fixedThreadExecutorService;
 		this.workflowService = workflowService;
 		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.webClientFactory = webClientFactory;
@@ -95,12 +98,13 @@ public class ComputeService {
 
 				})
 				// Run the computation tasks.
-				.map(preComputationTask -> CompletableFuture.runAsync(preComputationTask, executorService))
+				.map(computationTask -> CompletableFuture.runAsync(computationTask, executorService))
 				.toList();
 
 		CompletableFuture.allOf(computationFutures.toArray(new CompletableFuture[] {}))
 				.thenRun(() -> {
-					final List<String> computedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTED);
+					final List<String> computedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
+							Status.COMPUTED);
 					if (computedVotingCardSetIds.size() == votingCardSetIds.size()) {
 						workflowService.notifyComplete(COMPUTE);
 						LOGGER.info("The voting card sets has been successfully computed. [electionEventId: {}]", electionEventId);
@@ -161,9 +165,8 @@ public class ComputeService {
 		}
 
 		// Update status
-		if (computingStatus != null) {
-			configurationEntityStatusService.update(computingStatus.name(), votingCardSetId, votingCardSetRepository);
-		}
+		checkState(computingStatus != null);
+		configurationEntityStatusService.update(computingStatus.name(), votingCardSetId, votingCardSetRepository);
 
 		if (ComputingStatus.COMPUTING_ERROR.equals(computingStatus)) {
 			throw new IllegalStateException(String.format("Computation failed. [electionEventId: %s, verificationCardSetId:%s]", electionEventId,

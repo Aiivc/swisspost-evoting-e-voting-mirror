@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLengt
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
 import static com.google.common.primitives.Bytes.concat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -43,9 +42,9 @@ import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
@@ -165,12 +164,11 @@ class VerifyAuthenticationChallengeServiceTest {
 		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
 		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate(2);
+		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
-
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2);
 
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)

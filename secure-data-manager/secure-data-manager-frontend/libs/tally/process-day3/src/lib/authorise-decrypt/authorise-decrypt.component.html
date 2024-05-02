@@ -10,7 +10,8 @@
 		{{ 'authoriseDecrypt.instruction' | translate }}
 	</p>
 
-	<sdm-page-actions [forceComplete]="areAllPasswordsSet">
+	<sdm-page-actions [forceComplete]="areAllPasswordsSet"
+					  [forceError]="cannotValidatePassword">
 		<i *ngIf="!areAllPasswordsSet" aria-hidden="true" class="bi bi-pen" onReady></i>
 		<p *ngIf="!areAllPasswordsSet" onReady>
 			{{ 'authoriseDecrypt.pageActions.setAllPasswords' | translate }}
@@ -43,6 +44,21 @@
 			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 			{{ 'authoriseDecrypt.pageActions.decrypt' | translate }}
 		</button>
+
+		<i *ngIf="!areAllPasswordsSet" aria-hidden="true" class="bi bi-x-circle fs-2" onError></i>
+		<p onError>
+			{{ 'authoriseDecrypt.error.INVALID_SIGNATURE' | translate }}
+		</p>
+		<button
+				(click)="back()"
+				class="btn btn-primary"
+				type="button"
+				onError
+		>
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			{{ 'authoriseDecrypt.pageActions.back' | translate }}
+		</button>
+
 	</sdm-page-actions>
 
 	<sdm-password-validation
@@ -50,5 +66,6 @@
 			(passwordSet)="validatePassword($event)"
 			[boardMembers]="boardMembers"
 			[isPasswordValid]="isPasswordValid"
+			[enabled]="!cannotValidatePassword"
 	></sdm-password-validation>
 </ng-container>

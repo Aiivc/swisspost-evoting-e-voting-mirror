@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,6 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 
 /**
@@ -47,9 +47,11 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 @DisplayName("GenCredDatAlgorithm")
 class GenCredDatAlgorithmTest extends TestGroupSetup {
 
-	private final static int bound = 12;
-	private final static int maxSize = 4;
+	private static final int bound = 12;
+	private static final int maxSize = 4;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
+	
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int size = srand.nextInt(bound) + 1;
@@ -71,7 +73,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final List<String> actualVotingOptions = Stream.generate(
 					() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
 			.limit(encodedVotingOptions.size()).toList();
-	private final PrimesMappingTable primesMappingTable = genPrimesMappingTable(actualVotingOptions, encodedVotingOptions);
+	private final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(actualVotingOptions, encodedVotingOptions);
 	private final String electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 	private final String verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 	private final Hash hash = HashFactory.createHash();

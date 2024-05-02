@@ -42,10 +42,11 @@ import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableResultsFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
+import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
@@ -55,12 +56,13 @@ class TallyComponentFilesServiceTest {
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final Hash hash = HashFactory.createHash();
 
-	private static final PathResolver pathResolverMock = mock(PathResolver.class);
+	private static final TallyPathResolver pathResolverMock = mock(TallyPathResolver.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreMock = mock(SignatureKeystore.class);
+	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 
 	private static Path testFolderPath;
-	private static CantonConfigService cantonConfigTallyService;
+	private static EvotingConfigService evotingConfigService;
 	private static TallyComponentDecryptService tallyComponentDecryptService;
 	private static TallyComponentEch0110Service tallyComponentEch0110Service;
 	private static TallyComponentEch0222Service tallyComponentEch0222Service;
@@ -93,20 +95,22 @@ class TallyComponentFilesServiceTest {
 				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox.ballotId, ballotBox.ballotBoxId)).thenReturn(
 						testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBox.ballotBoxId)));
 
-		cantonConfigTallyService = new CantonConfigService(new CantonConfigTallyFileRepository(pathResolverMock, signatureKeystoreMock));
+		when(electionEventServiceMock.findElectionEventId()).thenReturn(ELECTION_EVENT_ID);
+		evotingConfigService = new EvotingConfigService(electionEventServiceMock,
+				new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, signatureKeystoreMock));
 
-		tallyComponentDecryptService = new TallyComponentDecryptService(cantonConfigTallyService,
+		tallyComponentDecryptService = new TallyComponentDecryptService(evotingConfigService,
 				new TallyComponentDecryptFileRepository(pathResolverMock, signatureKeystoreMock));
 
 		tallyComponentEch0110Service = new TallyComponentEch0110Service(
 				tallyComponentDecryptService,
-				cantonConfigTallyService,
+				evotingConfigService,
 				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock),
 				XML_NORMALIZER);
 
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
 				tallyComponentDecryptService,
-				cantonConfigTallyService,
+				evotingConfigService,
 				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock),
 				XML_NORMALIZER);
 
@@ -116,7 +120,7 @@ class TallyComponentFilesServiceTest {
 		when(ballotBoxRepositoryMock.listByElectionEvent(ELECTION_EVENT_ID)).thenReturn(Files.readString(testFolderPath.resolve("ballotBoxes.json")));
 
 		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentDecryptService, tallyComponentEch0110Service,
-				tallyComponentEch0222Service, cantonConfigTallyService, ballotBoxRepositoryMock, tallyComponentVotesService);
+				tallyComponentEch0222Service, evotingConfigService, ballotBoxRepositoryMock, tallyComponentVotesService);
 	}
 
 	@Test
@@ -131,7 +135,7 @@ class TallyComponentFilesServiceTest {
 	private boolean sameEvotingDecrypt() {
 
 		final Results evotingDecryptXML = new TallyComponentDecryptService(
-				cantonConfigTallyService,
+				evotingConfigService,
 				new TallyComponentDecryptFileRepository(pathResolverMock, signatureKeystoreMock))
 				.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
 
@@ -147,7 +151,7 @@ class TallyComponentFilesServiceTest {
 
 		final Delivery eCH0110XML = new TallyComponentEch0110Service(
 				tallyComponentDecryptService,
-				cantonConfigTallyService,
+				evotingConfigService,
 				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock),
 				XML_NORMALIZER)
 				.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
@@ -169,7 +173,7 @@ class TallyComponentFilesServiceTest {
 	private boolean sameEch0222() {
 		final ch.ech.xmlns.ech_0222._1.Delivery eCH0222XML = new TallyComponentEch0222Service(
 				tallyComponentDecryptService,
-				cantonConfigTallyService,
+				evotingConfigService,
 				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock),
 				XML_NORMALIZER)
 				.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);

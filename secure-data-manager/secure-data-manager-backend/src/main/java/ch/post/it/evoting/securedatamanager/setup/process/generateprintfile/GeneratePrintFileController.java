@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
@@ -14,35 +14,41 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @RestController
-@RequestMapping("/sdm-setup/generate-print-file")
 @ConditionalOnProperty("role.isSetup")
+@RequestMapping("/sdm-setup/generate-print-file")
 public class GeneratePrintFileController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GeneratePrintFileController.class);
-	private final GeneratePrintFileService generatePrintFileService;
+
 	private final ElectionEventService electionEventService;
+	private final GeneratePrintFileService generatePrintFileService;
 
 	public GeneratePrintFileController(
-			final GeneratePrintFileService generatePrintFileService,
-			final ElectionEventService electionEventService) {
-		this.generatePrintFileService = generatePrintFileService;
+			final ElectionEventService electionEventService,
+			final GeneratePrintFileService generatePrintFileService) {
 		this.electionEventService = electionEventService;
+		this.generatePrintFileService = generatePrintFileService;
 	}
 
-	@PostMapping()
+	@PostMapping
 	public void generatePrintFile() {
-
 		final String electionEventId = electionEventService.findElectionEventId();
 
-		LOGGER.debug("Received request to generate print file. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Received request to generate evoting-print and ballot boxes report files. [electionEventId: {}]", electionEventId);
 
-		generatePrintFileService.generatePrintFile(electionEventId);
+		generatePrintFileService.generate(electionEventId);
 
-		LOGGER.info("The print file generation has been started. [electionEventId: {}]", electionEventId);
+		LOGGER.info("The evoting-print and ballot boxes report files generation has been started. [electionEventId: {}]", electionEventId);
 	}
 
-	@GetMapping()
+	@GetMapping
 	public PrintInfo getPrintInfo() {
-		return generatePrintFileService.getPrintInfo();
+		LOGGER.debug("Received request to retrieve the print information.");
+
+		final PrintInfo printInfo = generatePrintFileService.getPrintInfo();
+		LOGGER.debug("Retrieved print information.");
+
+		return printInfo;
 	}
+
 }

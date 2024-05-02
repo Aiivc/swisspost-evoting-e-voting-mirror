@@ -9,16 +9,17 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentPublicKeysPayloadFileRepository;
 
 /**
  * Allows saving and checking existence of control component public keys.
  */
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class ControlComponentPublicKeysService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentPublicKeysService.class);

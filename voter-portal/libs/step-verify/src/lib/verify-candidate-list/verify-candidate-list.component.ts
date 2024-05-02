@@ -7,7 +7,6 @@ import {ContestVerifyData} from '@vp/util-types';
 @Component({
 	selector: 'vp-verify-candidate-list',
 	templateUrl: './verify-candidate-list.component.html',
-	styleUrls: ['./verify-candidate-list.component.scss'],
 })
 export class VerifyCandidateListComponent {
 	@Input() contestVerifyData: ContestVerifyData | undefined;

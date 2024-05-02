@@ -7,8 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_COMPUTE;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,39 +17,34 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.PreWorkflowTask;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
 public class PreComputeService {
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreComputeService.class);
 
-	private final ExecutorService executorService;
-	private final WorkflowService workflowService;
 	private final BallotRepository ballotRepository;
+	private final WorkflowStepRunner workflowStepRunner;
 	private final BallotConfigService ballotConfigService;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final FixedBaseOptimizationsService fixedBaseOptimizationsService;
 	private final VerificationCardSetPreComputeService verificationCardSetPreComputeService;
 
 	public PreComputeService(
-			final ExecutorService executorService,
-			final WorkflowService workflowService,
 			final BallotRepository ballotRepository,
+			final WorkflowStepRunner workflowStepRunner,
 			final BallotConfigService ballotConfigService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final WorkflowExceptionHandler workflowExceptionHandler,
 			final FixedBaseOptimizationsService fixedBaseOptimizationsService,
 			final VerificationCardSetPreComputeService verificationCardSetPreComputeService) {
-		this.executorService = executorService;
-		this.workflowService = workflowService;
 		this.ballotRepository = ballotRepository;
+		this.workflowStepRunner = workflowStepRunner;
 		this.ballotConfigService = ballotConfigService;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.fixedBaseOptimizationsService = fixedBaseOptimizationsService;
 		this.verificationCardSetPreComputeService = verificationCardSetPreComputeService;
 	}
@@ -68,11 +61,34 @@ public class PreComputeService {
 	 */
 	public void preCompute(final String electionEventId) {
 		validateUUID(electionEventId);
+
 		LOGGER.debug("Pre-computing the election event... [electionEventId:{}]", electionEventId);
 
-		workflowService.notifyInProgress(PRE_COMPUTE);
+		// Preparation work done before the actual pre-computation.
+		final PreWorkflowTask<Void> preWorkflowTask = new PreWorkflowTask<>(() -> {
+			performPreWorkflowTask(electionEventId);
+			return null;
+		});
 
-		// Ballots update
+		// Voting card sets pre-computation.
+		// Retrieve all voting card sets not yet pre-computed.
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
+
+		final List<WorkflowTask> workflowTasks = votingCardSetIds.stream()
+				.map(votingCardSetId ->
+						new WorkflowTask(
+								() -> performPreCompute(electionEventId, votingCardSetId),
+								() -> LOGGER.info("Pre-compute of voting card set successful. [votingCardSetId: {}]", votingCardSetId),
+								throwable -> LOGGER.error("Pre-compute of voting card set failed. [votingCardSetId: {}]", votingCardSetId, throwable)
+						)
+				)
+				.toList();
+
+		workflowStepRunner.run(PRE_COMPUTE, preWorkflowTask, workflowTasks);
+	}
+
+	private void performPreWorkflowTask(final String electionEventId) {
+		// Ballots update.
 		final List<String> ballotIds = ballotRepository.listIds(electionEventId);
 		ballotIds.forEach(ballotId -> {
 			try {
@@ -83,47 +99,23 @@ public class PreComputeService {
 			}
 		});
 
-		// Limit the number of small primes and public keys saved in the cache
+		// Limit the number of small primes and public keys saved in the cache.
 		fixedBaseOptimizationsService.prepareFixedBaseOptimizations(electionEventId);
-
-		// Voting card sets pre-computation
-		// Retrieve all voting card sets not yet pre-computed.
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
-
-		// Run the pre-computations asynchronously.
-		final List<CompletableFuture<Void>> precomputeFutures = votingCardSetIds.stream()
-				// Prepare the pre-computation tasks.
-				.map(votingCardSetId -> (Runnable) () -> {
-					try {
-						// Construct the matching verification card set context.
-						final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
-						final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
-
-						final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, ballotBoxId, votingCardSetId,
-								verificationCardSetId);
-
-						verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext);
-					} catch (final ResourceNotFoundException e) {
-						throw new IllegalStateException(
-								String.format("Failed to pre-compute voting card set. [electionEventId: %s, votingCardSetId: %s]",
-										electionEventId, votingCardSetId), e);
-					}
-				})
-				// Run the pre-computation tasks.
-				.map(preComputeTask -> CompletableFuture.runAsync(preComputeTask, executorService))
-				.toList();
-
-		CompletableFuture.allOf(precomputeFutures.toArray(new CompletableFuture[] {}))
-				.thenRun(() -> {
-					workflowService.notifyComplete(PRE_COMPUTE);
-					LOGGER.info("The election event has been successfully pre-computed. [electionEventId: {}]", electionEventId);
-				})
-				.exceptionally(throwable -> {
-					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(PRE_COMPUTE, throwable);
-					workflowService.notifyError(PRE_COMPUTE, exceptionCode);
-					LOGGER.error("Some of the pre-computations failed. [electionEventId: {}}]", electionEventId, throwable);
-					return null;
-				});
-
 	}
+
+	private void performPreCompute(final String electionEventId, final String votingCardSetId) {
+		// Construct the matching verification card set context.
+		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+		final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
+		final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, ballotBoxId, votingCardSetId, verificationCardSetId);
+
+		try {
+			verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext);
+		} catch (final ResourceNotFoundException e) {
+			throw new IllegalStateException(
+					String.format("Failed to pre-compute voting card set. [electionEventId: %s, votingCardSetId: %s]", electionEventId,
+							votingCardSetId), e);
+		}
+	}
+
 }

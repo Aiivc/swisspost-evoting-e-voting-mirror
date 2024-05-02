@@ -35,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
 @DisplayName("SetupComponentCMTablePayloadFileRepository")
 class SetupComponentCMTablePayloadFileRepositoryTest {
@@ -54,7 +55,7 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				SetupComponentCMTablePayloadFileRepositoryTest.class.getResource("/returnCodesMappingTablePayloadFileRepositoryTest/").toURI());
-		final PathResolver pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final PathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 		setupComponentCMTablePayloadFileRepository = new SetupComponentCMTablePayloadFileRepository(objectMapper, pathResolver);
 	}
 
@@ -72,7 +73,7 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			setupComponentCMTablePayloadFileRepositoryTemp = new SetupComponentCMTablePayloadFileRepository(objectMapper, pathResolver);
 		}
 

@@ -29,17 +29,13 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 @Repository
 public class ElectoralBoardRepository extends AbstractEntityRepository {
 
-	@Autowired
 	BallotBoxRepository ballotBoxRepository;
 
-	/**
-	 * The constructor.
-	 *
-	 * @param databaseManager the injected database manager
-	 */
-	@Autowired
-	public ElectoralBoardRepository(final DatabaseManager databaseManager) {
+	public ElectoralBoardRepository(
+			final DatabaseManager databaseManager,
+			final BallotBoxRepository ballotBoxRepository) {
 		super(databaseManager);
+		this.ballotBoxRepository = ballotBoxRepository;
 	}
 
 	@PostConstruct

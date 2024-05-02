@@ -3,7 +3,8 @@
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {environment} from "@sdm/shared-ui-config";
+import {environment} from '@sdm/shared-ui-config';
+import {Observable} from 'rxjs';
 
 @Injectable({
 	providedIn: 'root',
@@ -14,7 +15,11 @@ export class UploadService {
 	constructor(private httpClient: HttpClient) {
 	}
 
-	upload(day: number): void {
-		this.httpClient.post(this.url, day).subscribe();
+	upload(day: number): Observable<Object> {
+		return this.httpClient.post(this.url, day);
 	}
+
+    getVoterPortalUrl(): Observable<string> {
+      return this.httpClient.get<string>(`${this.url}/voter-portal-url`);
+    }
 }

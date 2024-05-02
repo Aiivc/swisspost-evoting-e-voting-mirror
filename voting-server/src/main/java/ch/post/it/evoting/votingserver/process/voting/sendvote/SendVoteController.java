@@ -7,8 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +22,9 @@ import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
+
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 /**
  * Web service for retrieving the short Choice Return Codes (in collaboration with the control components).
@@ -58,7 +59,7 @@ public class SendVoteController {
 	 * @return the short Choice Return Codes.
 	 */
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
-	public SendVoteResponsePayload retrieveShortChoiceReturnCodes(
+	public Mono<SendVoteResponsePayload> retrieveShortChoiceReturnCodes(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
@@ -101,10 +102,11 @@ public class SendVoteController {
 		// Retrieve Choice Return Codes.
 		final EncryptedVerifiableVote encryptedVerifiableVote = sendVotePayload.encryptedVerifiableVote();
 
-		final String correlationId = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, encryptedVerifiableVote);
-		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.waitForResponse(correlationId);
-
-		return new SendVoteResponsePayload(shortChoiceReturnCodes);
+		return Mono.just(1)
+				.subscribeOn(Schedulers.boundedElastic())
+				.map(integer -> choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, encryptedVerifiableVote)
+						.thenApply(SendVoteResponsePayload::new))
+				.flatMap(Mono::fromFuture);
 	}
 
 }

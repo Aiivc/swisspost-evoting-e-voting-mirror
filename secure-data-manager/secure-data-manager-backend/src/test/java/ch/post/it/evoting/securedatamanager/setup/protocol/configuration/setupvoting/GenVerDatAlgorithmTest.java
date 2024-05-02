@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 
@@ -62,7 +62,9 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		numberOfEligibleVoters = 2;
 		maximumNumberOfVotingOptions = 3;
 		setupPublicKey = elGamalGenerator.genRandomPublicKey(maximumNumberOfVotingOptions);
-		primesMappingTable = genPrimesMappingTable(gqGroup, 2);
+
+		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
+		primesMappingTable = primesMappingTableGenerator.generate(2);
 
 		context = new GenVerDatContext(gqGroup, electionEventId, numberOfEligibleVoters, primesMappingTable, maximumNumberOfVotingOptions);
 		final Base64 base64 = BaseEncodingFactory.createBase64();

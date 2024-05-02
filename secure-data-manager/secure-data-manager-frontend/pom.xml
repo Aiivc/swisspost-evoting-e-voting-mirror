@@ -10,7 +10,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.4.1.1</version>
+		<version>1.4.2.0</version>
 	</parent>
 
 	<artifactId>secure-data-manager-frontend</artifactId>
@@ -62,6 +62,12 @@
 				<artifactId>maven-clean-plugin</artifactId>
 				<configuration>
 					<filesets>
+						<fileset>
+							<directory>.angular</directory>
+						</fileset>
+						<fileset>
+							<directory>.nx</directory>
+						</fileset>
 						<fileset>
 							<directory>dist</directory>
 						</fileset>

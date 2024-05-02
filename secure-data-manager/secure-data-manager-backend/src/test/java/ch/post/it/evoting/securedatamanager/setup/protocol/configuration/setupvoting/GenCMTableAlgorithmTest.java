@@ -65,13 +65,13 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		final int n = secureRandom.nextInt(1, 5);
+		final int n = randomService.genRandomInteger(1, 5);
 
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final List<String> correctnessInformation = IntStream.range(0, n)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
-		final int N_e = secureRandom.nextInt(1, 10);
+		final int N_e = randomService.genRandomInteger(1, 10);
 		final List<String> verificationCardIds = IntStream.range(0, N_e)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();

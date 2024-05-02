@@ -24,7 +24,7 @@ import {HeaderComponent} from './header.component';
 jest.mock('@vp/data-access');
 environment.availableLanguages = RandomArray(
 	(i) => {
-		return { id: `lang-${i}`, label: `Language ${i}` };
+		return {id: `lang-${i}`, label: `Language ${i}`};
 	},
 	6,
 	3
@@ -42,9 +42,14 @@ describe('HeaderComponent', () => {
 			contestsCapabilities: {
 				writeIns: true,
 			},
+			requestTimeout: {
+				authenticateVoter: 30000,
+				sendVote: 120000,
+				confirmVote: 120000
+			},
 			header: {
-				logoPath: { desktop: '', mobile: '' },
-				logoHeight: { desktop: 0, mobile: 0 },
+				logoPath: {desktop: '', mobile: ''},
+				logoHeight: {desktop: 0, mobile: 0},
 			},
 		};
 		await TestBed.configureTestingModule({
@@ -58,7 +63,7 @@ describe('HeaderComponent', () => {
 			],
 			declarations: [HeaderComponent],
 			providers: [
-				provideMockStore({ initialState: {} }),
+				provideMockStore({initialState: {}}),
 				MockProvider(FAQService),
 				MockProvider(Title),
 				MockProvider(ConfigurationService, voterPortalConfig),
@@ -113,7 +118,7 @@ describe('HeaderComponent', () => {
 
 		function setConfigLanguage(language?: Language) {
 			store.setState({
-				[SHARED_FEATURE_KEY]: { config: { lang: language?.id } },
+				[SHARED_FEATURE_KEY]: {config: {lang: language?.id}},
 			});
 		}
 
@@ -176,7 +181,7 @@ describe('HeaderComponent', () => {
 
 				expect(dispatchSpy).toHaveBeenNthCalledWith(
 					1,
-					LanguageSelectorActions.languageClicked({ lang: newLanguage.id })
+					LanguageSelectorActions.languageClicked({lang: newLanguage.id})
 				);
 			});
 
@@ -188,7 +193,7 @@ describe('HeaderComponent', () => {
 				expect(newLanguageButton.classList).toContain('active');
 			});
 
-			it('should update the langage used by the translate service', () => {
+			it('should update the language used by the translate service', () => {
 				const translateUseSpy = jest.spyOn(translate, 'use');
 
 				setConfigLanguage(newLanguage);
@@ -196,7 +201,7 @@ describe('HeaderComponent', () => {
 				expect(translateUseSpy).toHaveBeenNthCalledWith(1, newLanguage.id);
 			});
 
-			it('should update the document langage', () => {
+			it('should update the document language', () => {
 				setConfigLanguage(newLanguage);
 
 				expect(document.documentElement.lang).toBe(newLanguage.id);

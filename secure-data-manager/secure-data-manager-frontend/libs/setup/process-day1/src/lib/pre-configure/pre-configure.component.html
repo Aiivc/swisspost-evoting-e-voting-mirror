@@ -5,29 +5,13 @@
 <h1 class="h2 fw-medium mb-3">
 	{{ 'preConfigure.title' | translate }}
 </h1>
-<p *ngIf="!contestSummary" class="mb-4">
-	{{ 'preConfigure.instruction.upload' | translate }}
-</p>
-<p *ngIf="contestSummary" class="mb-4">
-	{{ 'preConfigure.instruction.validateAndStart' | translate }}
+<p class="mb-4">
+	{{ 'preConfigure.instruction' | translate }}
 </p>
 
-<sdm-page-actions #pageActionsComponent [forceError]="isUploadError" [forceInProgress]="isLoadingConfiguration">
-	<!-- Upload pre-configuration file -->
-	<ng-container *ngIf="!contestSummary" onReady>
-		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-		<p>
-			{{ 'preConfigure.pageActions.uploadFile.instruction' | translate }}
-		</p>
-
-		<label class="btn btn-primary" for="preConfigurationFile">
-			<i aria-hidden="true" class="bi bi-upload"></i>
-			{{ 'preConfigure.pageActions.uploadFile.upload' | translate }}
-		</label>
-		<input (change)="uploadPreConfigurationFile($event)" accept=".xml" class="visually-hidden" id="preConfigurationFile" type="file"/>
-	</ng-container>
-
-	<ng-container *ngIf="!contestSummary" onProgress>
+<sdm-page-actions #pageActionsComponent [forceError]="loadingSummaryError" [forceInProgress]="loadingSummary">
+	<!-- Loading summary in progress -->
+	<ng-container *ngIf="!configurationSummary" onProgress>
 		<div class="spinner">
 			<span aria-hidden="true" class="spinner-border"></span>
 			<span
@@ -36,50 +20,38 @@
 			>{{ 'common.loading' | translate }}</span>
 		</div>
 		<p>
-			{{ 'preConfigure.pageActions.uploadFile.inProgress' | translate }}
+			{{ 'preConfigure.pageActions.loadingSummary' | translate }}
 		</p>
-	</ng-container>
-
-	<ng-container *ngIf="!contestSummary" onError>
-		<i aria-hidden="true" class="bi bi-x-circle"></i>
-		<p>
-			{{ 'preConfigure.pageActions.uploadFile.error' | translate }}
-		</p>
-
-		<label class="btn btn-primary" for="preConfigurationFile2">
-			<i aria-hidden="true" class="bi bi-upload"></i>
-			{{ 'preConfigure.pageActions.uploadFile.upload' | translate }}
-		</label>
-		<input (change)="uploadPreConfigurationFile($event)" accept=".xml" class="visually-hidden" id="preConfigurationFile2" type="file"/>
 	</ng-container>
 
 	<!-- Validate contest summary and start pre-configuration -->
-	<ng-container *ngIf="contestSummary && !isContestConfirmed" onReady>
+	<ng-container *ngIf="configurationSummary" onReady>
 		<i aria-hidden="true" class="bi bi-pen"></i>
 		<p>
-			{{ 'preConfigure.pageActions.validateAndStart.instruction' | translate }}
+			{{ 'preConfigure.pageActions.instruction' | translate }}
 		</p>
 		<button
-				(click)="cancelPreConfiguration()"
-				class="btn btn-link link-primary"
+				(click)="reload()"
+				[disabled]="isContestConfirmed"
+				class="btn btn-link"
 				type="button"
 		>
-			<i aria-hidden="true" class="bi bi-arrow-left-circle"></i>
-			{{ 'preConfigure.pageActions.validateAndStart.cancel' | translate }}
+			<i aria-hidden="true" class="bi bi-arrow-clockwise"></i>
+			{{ 'preConfigure.pageActions.reload' | translate }}
 		</button>
 		<button
 				(click)="preConfigure()"
-				[disabled]="!isSummaryValid"
+				[disabled]="!isContestConfirmed"
 				class="btn btn-primary"
 				type="button"
 		>
 			<i aria-hidden="true" class="bi bi-check-circle"></i>
-			{{ 'preConfigure.pageActions.validateAndStart.start' | translate }}
+			{{ 'preConfigure.pageActions.preConfigure' | translate }}
 		</button>
 	</ng-container>
 
 	<!-- Pre-configuration in progress -->
-	<ng-container *ngIf="contestSummary" onProgress>
+	<ng-container *ngIf="configurationSummary" onProgress>
 		<div class="spinner">
 			<span aria-hidden="true" class="spinner-border"></span>
 			<span
@@ -92,8 +64,23 @@
 		</p>
 	</ng-container>
 
+	<!-- Loading summary error -->
+	<ng-container *ngIf="!configurationSummary" onError>
+		<p>
+			{{ 'preConfigure.pageActions.error.LOADING_SUMMARY_ERROR' | translate }}
+		</p>
+		<button
+				(click)="reload()"
+				class="btn btn-primary"
+				type="button"
+		>
+			<i aria-hidden="true" class="bi bi-arrow-clockwise"></i>
+			{{ 'preConfigure.pageActions.reload' | translate }}
+		</button>
+	</ng-container>
+
 	<!-- Pre-configuration error -->
-	<ng-container *ngIf="contestSummary" onError>
+	<ng-container *ngIf="configurationSummary" onError>
 		<p *ngIf="!pageActionsComponent.hasErrorFeedback">
 			{{ 'preConfigure.pageActions.error.default' | translate }}
 		</p>
@@ -117,310 +104,422 @@
 
 <sdm-progress/>
 
-<ng-container *ngIf="contestSummary">
-	<div class="card">
-		<div class="card-header">
-			{{ 'preConfigure.eventSummary.electionEvent.title' | translate }}
-		</div>
-		<div class="card-body">
-			<dl class="row">
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electionEvent.alias' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ contestSummary.contestId }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electionEvent.name' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ eventName }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electionEvent.seed' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ contestSummary.electionEventSeed }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electionEvent.contestDate' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ contestSummary.contestDate | date: 'dd.MM.yyyy HH:mm' }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electionEvent.electionDate' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ 'preConfigure.eventSummary.dateFrom' | translate }}
-					{{ contestSummary.evotingFromDate | date: 'dd.MM.yyyy HH:mm' }}
-					{{ 'preConfigure.eventSummary.dateTo' | translate }}
-					{{ contestSummary.evotingToDate | date: 'dd.MM.yyyy HH:mm' }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electionEvent.gracePeriod' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ contestSummary.gracePeriod }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electionEvent.totalVoters' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ contestSummary.voterTotal }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electionEvent.extendedFactor.title' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					<span *ngFor="let extendedFactor of contestSummary.extendedAuthenticationType">
-						{{ 'preConfigure.eventSummary.electionEvent.extendedFactor.' + extendedFactor | translate }}
-					</span>
-				</dd>
-			</dl>
-		</div>
-	</div>
-
-	<div class="card">
-		<div class="card-header">
-			{{ 'preConfigure.eventSummary.electoralBoard.title' | translate }}
-		</div>
-		<div class="card-body">
-			<dl class="row">
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electoralBoard.id' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ contestSummary.electoralBoard.electoralBoardId }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electoralBoard.name' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ contestSummary.electoralBoard.electoralBoardName }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.electoralBoard.description' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ contestSummary.electoralBoard.electoralBoardDescription }}
-				</dd>
-
-				<ng-container *ngIf="contestSummary.electoralBoard.members?.length">
-					<dt class="col-sm-4 text-danger">
-						{{ 'preConfigure.eventSummary.electoralBoard.boardMembers' | translate }}
+<sdm-scrollbar>
+	<ng-container *ngIf="configurationSummary">
+		<div class="card">
+			<div class="card-header">
+				{{ 'preConfigure.eventSummary.electionEvent.title' | translate }}
+			</div>
+			<div class="card-body">
+				<dl class="row">
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electionEvent.alias' | translate }}
 					</dt>
 					<dd class="col-sm-8">
-						<ul class="list-unstyled">
-							<li *ngFor="let member of contestSummary.electoralBoard.members">{{ member }}</li>
-						</ul>
+						{{ configurationSummary.contestId }}
 					</dd>
-				</ng-container>
-			</dl>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electionEvent.name' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ eventName }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electionEvent.seed' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ configurationSummary.electionEventSeed }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electionEvent.contestDate' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ configurationSummary.contestDate | date: 'dd.MM.yyyy HH:mm' }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electionEvent.electionDate' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ 'preConfigure.eventSummary.dateFrom' | translate }}
+						{{ configurationSummary.evotingFromDate | date: 'dd.MM.yyyy HH:mm' }}
+						{{ 'preConfigure.eventSummary.dateTo' | translate }}
+						{{ configurationSummary.evotingToDate | date: 'dd.MM.yyyy HH:mm' }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electionEvent.gracePeriod' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ configurationSummary.gracePeriod }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electionEvent.totalVoters' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ configurationSummary.voterTotal }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electionEvent.extendedFactor.title' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+					<span *ngFor="let extendedFactor of configurationSummary.extendedAuthenticationType">
+						{{ 'preConfigure.eventSummary.electionEvent.extendedFactor.' + extendedFactor | translate }}
+					</span>
+					</dd>
+				</dl>
+			</div>
 		</div>
-	</div>
 
-	<div class="card">
-		<div class="card-header">
-			{{ 'preConfigure.eventSummary.authorizations.title' | translate }}
+		<div class="card">
+			<div class="card-header">
+				{{ 'preConfigure.eventSummary.electoralBoard.title' | translate }}
+			</div>
+			<div class="card-body">
+				<dl class="row">
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electoralBoard.id' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ configurationSummary.electoralBoard.electoralBoardId }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electoralBoard.name' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ configurationSummary.electoralBoard.electoralBoardName }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.electoralBoard.description' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ configurationSummary.electoralBoard.electoralBoardDescription }}
+					</dd>
+
+					<ng-container *ngIf="configurationSummary.electoralBoard.members?.length">
+						<dt class="col-sm-4 text-danger">
+							{{ 'preConfigure.eventSummary.electoralBoard.boardMembers' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							<ul class="list-unstyled">
+								<li *ngFor="let member of configurationSummary.electoralBoard.members">{{ member }}</li>
+							</ul>
+						</dd>
+					</ng-container>
+				</dl>
+			</div>
 		</div>
-		<div
-				*ngFor="let authorization of authorizations; last as isLastAuthorization"
-				[class.border-bottom]="!isLastAuthorization"
-				class="card-body"
-		>
-			<dl class="row">
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.authorizations.name' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ authorization.authorizationName | translate }}
-				</dd>
 
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.authorizations.type' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ authorizationType(authorization) }}
-				</dd>
+		<div class="card">
+			<div class="card-header">
+				{{ 'preConfigure.eventSummary.authorizations.titleRegular' | translate }}
+				({{ regularAuthorizations.length }})
+			</div>
 
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.authorizations.date' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ 'preConfigure.eventSummary.dateFrom' | translate }}
-					{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
-					{{ 'preConfigure.eventSummary.dateTo' | translate }}
-					{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
-				</dd>
+			<div *ngIf="regularAuthorizations.length === 0" class="card-body">
+				{{ 'preConfigure.eventSummary.authorizations.emptyRegular' | translate }}
+			</div>
+			<div
+					*ngFor="let authorization of regularAuthorizations; last as isLastAuthorization"
+					[class.border-bottom]="!isLastAuthorization"
+					class="card-body"
+			>
+				<dl class="row">
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.authorizations.name' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ authorization.authorizationName | translate }}
+					</dd>
 
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.authorizations.numberOfVoters' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ authorization.numberOfVoters }}
-				</dd>
-			</dl>
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.authorizations.date' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ 'preConfigure.eventSummary.dateFrom' | translate }}
+						{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
+						{{ 'preConfigure.eventSummary.dateTo' | translate }}
+						{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
+					</dd>
 
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.authorizations.numberOfVoters' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ authorization.numberOfVoters }}
+					</dd>
+				</dl>
+
+			</div>
 		</div>
-	</div>
 
-	<div class="card">
-		<div class="card-header">
-			{{ 'preConfigure.eventSummary.elections.title' | translate }}
+		<div class="card">
+			<div class="card-header">
+				{{ 'preConfigure.eventSummary.authorizations.titleTest' | translate }}
+				({{ testAuthorizations.length }})
+			</div>
+
+			<div *ngIf="testAuthorizations.length === 0" class="card-body">
+				{{ 'preConfigure.eventSummary.authorizations.emptyTest' | translate }}
+			</div>
+			<div
+					*ngFor="let authorization of testAuthorizations; last as isLastAuthorization"
+					[class.border-bottom]="!isLastAuthorization"
+					class="card-body"
+			>
+				<dl class="row">
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.authorizations.name' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ authorization.authorizationName | translate }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.authorizations.date' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ 'preConfigure.eventSummary.dateFrom' | translate }}
+						{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
+						{{ 'preConfigure.eventSummary.dateTo' | translate }}
+						{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
+					</dd>
+
+					<dt class="col-sm-4">
+						{{ 'preConfigure.eventSummary.authorizations.numberOfVoters' | translate }}
+					</dt>
+					<dd class="col-sm-8">
+						{{ authorization.numberOfVoters }}
+					</dd>
+				</dl>
+
+			</div>
 		</div>
-		<div
-				*ngFor="let election of elections; last as isLastElection"
-				[class.border-bottom]="!isLastElection"
-				class="card-body"
-		>
-			<dl class="row mb-3">
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.elections.id' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ election.electionId }}
-				</dd>
 
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.elections.type.title' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ 'preConfigure.eventSummary.elections.type.' + election.electionType | translate }}
-				</dd>
+		<div *ngFor="let contest of contests" class="card">
+			<div *ngIf="contest.election">
+				<div class="card-header">
+					{{ 'preConfigure.eventSummary.elections.title' | translate }}
+				</div>
+				<div class="card-body">
+					<dl class="row mb-3">
+						<div class="list-group">
+							<div class="list-group-item list-group-item-light">
+								<ul class="list-unstyled">
+									<li *ngFor="let description of contest.election.electionDescription">{{ description.longDescription }}</li>
+								</ul>
+							</div>
+						</div>
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.id' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							{{ contest.id }}
+						</dd>
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.position' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							<div *ngIf="contest.election.primarySecondaryType === 0">
+								{{ getElectionGroupPosition(contest.id) }}
+							</div>
+							<div *ngIf="contest.election.primarySecondaryType > 0">
+								{{ getElectionGroupPosition(contest.id) }}.{{ contest.election.electionPosition }}
+							</div>
+						</dd>
 
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.elections.numberOfMandates' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ election.numberOfMandates }}
-				</dd>
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.type.title' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							{{ 'preConfigure.eventSummary.elections.type.' + contest.election.electionType | translate }}
+						</dd>
 
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.elections.candidateAccumulation' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ election.candidateAccumulation }}
-				</dd>
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.primarySecondary.title' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							{{ 'preConfigure.eventSummary.elections.primarySecondary.' + contest.election.primarySecondaryType | translate }}
+						</dd>
 
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.elections.writeInsAllowed' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ (election.writeInsAllowed ? 'common.yes' : 'common.no') | translate }}
-				</dd>
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.numberOfMandates' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							{{ contest.election.numberOfMandates }}
+						</dd>
 
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.elections.authorizations' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					<ul class="list-unstyled">
-						<li *ngFor="let authorization of authorizationsByElectionId.get(election.electionId)">
-							{{ authorization.authorizationName }}
-						</li>
-					</ul>
-				</dd>
-			</dl>
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.candidateAccumulation' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							{{ contest.election.candidateAccumulation }}
+						</dd>
 
-			<div class="list-group">
-				<div class="list-group-item list-group-item-light">
-					<ul class="list-unstyled">
-						<li *ngFor="let description of election.electionDescription">{{ description.shortDescription }}</li>
-					</ul>
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.writeInsAllowed' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							{{ (contest.election.writeInsAllowed ? 'common.yes' : 'common.no') | translate }}
+						</dd>
+
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.regularAuthorizations' | translate }}
+							({{ regularAuthorizationsByElectionId.get(contest.id)?.length }})
+						</dt>
+						<dd class="col-sm-8">
+							<ul class="list-unstyled">
+								<li *ngIf="regularAuthorizationsByElectionId.get(contest.id)?.length === 0">
+									{{ 'preConfigure.eventSummary.elections.emptyRegularAuthorizations' | translate }}
+								</li>
+								<li *ngFor="let authorization of regularAuthorizationsByElectionId.get(contest.id)">
+									{{ authorization.authorizationName }}
+								</li>
+							</ul>
+						</dd>
+
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.elections.testAuthorizations' | translate }}
+							({{ testAuthorizationsByElectionId.get(contest.id)?.length }})
+						</dt>
+						<dd class="col-sm-8">
+							<ul class="list-unstyled">
+								<li *ngIf="testAuthorizationsByElectionId.get(contest.id)?.length === 0">
+									{{ 'preConfigure.eventSummary.elections.emptyTestAuthorizations' | translate }}
+								</li>
+								<li *ngFor="let authorization of testAuthorizationsByElectionId.get(contest.id)">
+									{{ authorization.authorizationName }}
+								</li>
+							</ul>
+						</dd>
+					</dl>
+
+				</div>
+			</div>
+			<div *ngIf="contest.vote">
+				<div class="card-header">
+					{{ 'preConfigure.eventSummary.votes.title' | translate }}
+				</div>
+				<div class="card-body">
+					<dl class="row mb-3">
+
+						<div class="list-group">
+							<div class="list-group-item list-group-item-light">
+								<ul class="list-unstyled">
+									<li *ngFor="let language of ['de', 'fr', 'it', 'rm']">
+										<div class="d-flex gap-2">
+											{{ contest.vote.voteDescription[language] }}
+										</div>
+									</li>
+								</ul>
+							</div>
+						</div>
+
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.votes.id' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							{{ contest.id }}
+						</dd>
+
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.votes.position' | translate }}
+						</dt>
+						<dd class="col-sm-8">
+							{{ contest.vote.votePosition }}
+						</dd>
+
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.votes.regularAuthorizations' | translate }}
+							({{ regularAuthorizationsByVoteId.get(contest.id)?.length }})
+						</dt>
+						<dd class="col-sm-8">
+							<ul class="list-unstyled">
+								<li *ngIf="regularAuthorizationsByVoteId.get(contest.id)?.length === 0">
+									{{ 'preConfigure.eventSummary.votes.emptyRegularAuthorizations' | translate }}
+								</li>
+								<li *ngFor="let authorization of regularAuthorizationsByVoteId.get(contest.id)">
+									{{ authorization.authorizationName }}
+								</li>
+							</ul>
+						</dd>
+
+						<dt class="col-sm-4">
+							{{ 'preConfigure.eventSummary.votes.testAuthorizations' | translate }}
+							({{ testAuthorizationsByVoteId.get(contest.id)?.length }})
+						</dt>
+						<dd class="col-sm-8">
+							<ul class="list-unstyled">
+								<li *ngIf="testAuthorizationsByVoteId.get(contest.id)?.length === 0">
+									{{ 'preConfigure.eventSummary.votes.emptyTestAuthorizations' | translate }}
+								</li>
+								<li *ngFor="let authorization of testAuthorizationsByVoteId.get(contest.id)">
+									{{ authorization.authorizationName }}
+								</li>
+							</ul>
+						</dd>
+					</dl>
+
+					<dl>
+						{{ 'preConfigure.eventSummary.votes.questions' | translate }}
+						<ul class="list-group">
+							<li *ngFor="let question of questionsByVoteId.get(contest.id)" class="list-group-item list-group-item-light">
+								<div class="d-flex gap-2">
+									<p>
+										{{ question.questionNumber }}.
+									</p>
+
+									<div class="flex-fill">
+										<ul class="list-unstyled mb-3">
+											<li
+													*ngFor="let questionInfo of question.questionInfo"
+													class="mb-2"
+													[innerHTML]="questionInfo.longDescription | markdown: { inline: true } | async"
+											></li>
+										</ul>
+
+										<div class="row">
+											<div *ngFor="let answer of question.answers" class="col d-flex gap-2">
+												<p>{{ answer.answerPosition }}.</p>
+
+												<ul class="list-unstyled">
+													<li *ngFor="let language of ['de', 'fr', 'it', 'rm']">
+														{{ answer.answerInfo[language] }}
+													</li>
+												</ul>
+											</div>
+										</div>
+									</div>
+								</div>
+							</li>
+						</ul>
+					</dl>
 				</div>
 			</div>
 		</div>
-	</div>
+	</ng-container>
 
-	<div class="card">
-		<div class="card-header">
-			{{ 'preConfigure.eventSummary.votes.title' | translate }}
-		</div>
-
-		<div
-				*ngFor="let ballot of ballots; last as isLastBallot"
-				[class.border-bottom]=" !isLastBallot"
-				class="card-body"
-		>
-			<dl class="row mb-3">
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.votes.ballotId' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					{{ ballot.ballotId }}
-				</dd>
-
-				<dt class="col-sm-4">
-					{{ 'preConfigure.eventSummary.votes.authorizations' | translate }}
-				</dt>
-				<dd class="col-sm-8">
-					<ul class="list-unstyled">
-						<li *ngFor="let authorization of authorizationsByBallotId.get(ballot.ballotId)">
-							{{ authorization.authorizationName }}
-						</li>
-					</ul>
-				</dd>
-			</dl>
-
-			<ul class="list-group">
-				<li *ngFor="let question of ballot.questions" class="list-group-item list-group-item-light">
-					<div class="d-flex gap-2">
-						<p>
-							{{ question.questionNumber }}.
-						</p>
-
-						<div class="flex-fill">
-							<ul class="list-unstyled mb-3">
-								<li
-										*ngFor="let questionInfo of question.questionInfo"
-										[innerHTML]="questionInfo.longDescription | markdown: { inline: true } | async"
-								></li>
-							</ul>
-
-							<div class="row">
-								<div *ngFor="let answer of question.answers" class="col d-flex gap-2">
-									<p>{{ answer.answerPosition }}.</p>
-
-									<ul class="list-unstyled">
-										<li *ngFor="let language of ['de', 'fr', 'it', 'rm']">
-											{{ answer.answerInfo[language] }}
-										</li>
-									</ul>
-								</div>
-							</div>
-						</div>
-					</div>
-				</li>
-			</ul>
+	<div *ngIf="configurationSummary && workflowStatus !== WorkflowStatus.Complete" class="list-group mt-3">
+		<div class="list-group-item list-group-item-info">
+			<div class="form-check">
+				<input
+						[(ngModel)]="isContestConfirmed"
+						class="form-check-input"
+						id="validateSummary"
+						type="checkbox"
+						value=""
+				/>
+				<label class="form-check-label" for="validateSummary">
+					{{ 'preConfigure.confirmation' | translate }}
+				</label>
+			</div>
 		</div>
 	</div>
-</ng-container>
-
-<div *ngIf="contestSummary && !isContestConfirmed && !wasPreConfigurationStarted" class="list-group mt-3">
-	<div class="list-group-item list-group-item-info">
-		<div class="form-check">
-			<input
-					[(ngModel)]="isSummaryValid"
-					class="form-check-input"
-					id="validateSummary"
-					type="checkbox"
-					value=""
-			/>
-			<label class="form-check-label" for="validateSummary">
-				{{  'preConfigure.confirmation' | translate }}
-			</label>
-		</div>
-	</div>
-</div>
-
-
-
+</sdm-scrollbar>

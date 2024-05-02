@@ -35,7 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 
 @DisplayName("GetVoterAuthenticationDataAlgorithm")
 class GetVoterAuthenticationDataAlgorithmTest {
@@ -59,14 +59,14 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private static final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash,
 			BaseEncodingFactory.createBase16(),
 			argon2);
-	private static CantonConfigService cantonConfigConfigService;
+	private static EvotingConfigService evotingConfigService;
 	private static GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm;
 
 	@BeforeAll
 	static void setUp() {
-		cantonConfigConfigService = mock(CantonConfigService.class);
+		evotingConfigService = mock(EvotingConfigService.class);
 
-		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_YEAR));
+		when(evotingConfigService.load()).thenReturn(getConfiguration(BIRTH_YEAR));
 
 		final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
 				hash, argon2, BaseEncodingFactory.createBase64());
@@ -105,7 +105,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	@Test
 	@DisplayName("calling getVoterAuthenticationData with correct parameters does not throw.")
 	void getVoterAuthenticationData() {
-		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_YEAR));
+		when(evotingConfigService.load()).thenReturn(getConfiguration(BIRTH_YEAR));
 
 		assertDoesNotThrow(() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, input));
 	}

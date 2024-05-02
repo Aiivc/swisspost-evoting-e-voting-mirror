@@ -28,7 +28,6 @@ import { Subscription } from 'rxjs';
 @Component({
 	selector: 'vp-choose-candidate',
 	templateUrl: './choose-candidate.component.html',
-	styleUrls: ['./choose-candidate.component.scss'],
 })
 export class ChooseCandidateComponent implements OnInit, OnChanges, OnDestroy {
 	@ViewChild('mainButton') mainButton:

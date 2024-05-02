@@ -20,6 +20,7 @@
 	"header": {
 		"votingServerConnection": {
 			"title": "Connessione al voting server",
+			"connecting": "Connessione in corso...",
 			"connectedTo": "Connesso a:",
 			"noConnectionTo": "Nessuna connessione a:"
 		},
@@ -88,24 +89,13 @@
 		}
 	},
 	"components": {
-		"dropzone": {
-			"label": "Fare clic o trascinare il file in questa area per importare",
-			"description": "Supporto per un import singolo o multiplo. Dimensione massima del file 2MB.",
-			"ariaLabel": "Seleziona uno o più file da importare. La dimensione massima del file è di 2 mega byte.",
-			"deleteButton": "Elimina file {{name}}",
-			"maxExceeded": "È possibile selezionare al massimo {{max}} file.",
-			"incorrectTypes": "È possibile selezionare solo file con estensione(i): {{extensions}}."
-		},
 		"policy": {
 			"met": "Soddisfatto:"
 		}
 	},
 	"preConfigure": {
 		"title": "Preconfigurazione dell'Evento Elettorale",
-		"instruction": {
-			"upload": "Si prega di caricare il file di preconfigurazione.",
-			"validateAndStart": "Si prega di validare l'evento elettorale e avviare la preconfigurazione."
-		},
+		"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
 		"encryptionGroupSeed": "Seme del parametro di crittografia",
 		"eventSummary": {
 			"electionEvent": {
@@ -131,51 +121,65 @@
 				"boardMembers": "Membri della scheda"
 			},
 			"authorizations": {
-				"title": "Autorizzazioni",
+				"emptyRegular": "Nessuna autorizzazione regolare.",
+				"emptyTest": "Nessuna autorizzazione di test.",
+				"titleRegular": "Autorizzazioni regolare",
+				"titleTest": "Autorizzazioni di Test",
 				"name": "Nome",
 				"type": "Tipo",
 				"date": "Data",
 				"numberOfVoters": "Numero di votanti"
 			},
 			"elections": {
+				"empty": "Nessuna elezione configurata.",
 				"title": "Elezione",
 				"id": "ID",
+				"position": "Posizione",
 				"description": "Descrizione",
 				"type": {
 					"title": "Tipo",
 					"1": "Voto proporzionale",
 					"2": "Voto di maggioranza"
 				},
+				"primarySecondary": {
+					"title": "Elezione principale/secondaria",
+					"0": "No",
+					"1": "Elezione principale",
+					"2": "Elezione secondaria"
+				},
 				"numberOfMandates": "Numero di mandati",
 				"candidateAccumulation": "Accumulo dei candidati",
 				"writeInsAllowed": "Write-ins permesso",
-				"authorizations": "Autorizzazioni"
+				"testAuthorizations": "Autorizzazioni di test",
+				"regularAuthorizations": "Autorizzazioni regolari",
+				"emptyTestAuthorizations": "Aucune urne de test",
+				"emptyRegularAuthorizations": "Aucune urne régulière"
 			},
 			"votes": {
-				"title": "Voti",
-				"ballotId": "ID",
-				"authorizations": "Autorizzazioni"
+				"empty": "Nessun voto configurato.",
+				"title": "Votazione",
+				"id": "ID",
+				"position": "Posizione",
+				"testAuthorizations": "Autorizzazioni di test",
+				"regularAuthorizations": "Autorizzazioni regolari",
+				"emptyTestAuthorizations": "Nessuna urna di test",
+				"emptyRegularAuthorizations": "Nessuna urna regolare",
+				"questions": "Domande di voto"
 			},
 			"dateFrom": "Da",
 			"dateTo": "a"
 		},
 		"confirmation": "Confermo che tutte le informazioni sono corrette.",
 		"pageActions": {
-			"uploadFile": {
-				"instruction": "Si prega di caricare il file di preconfigurazione.",
-				"inProgress": "Caricamento del file di preconfigurazione in corso...",
-				"upload": "Carica il file",
-				"error": "Il file di preconfigurazione caricato non è valido. Seleziona un altro file da caricare."
-			},
-			"validateAndStart": {
-				"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
-				"cancel": "Annulla la preconfigurazione",
-				"start": "Preconfigura"
-			},
+			"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
+			"loadingSummary": "Loading contest summary...",
+			"preConfigure": "Preconfigura",
+			"reload": "Ricarica",
 			"inProgress": "Preconfigurazione in corso...",
 			"complete": "La preconfigurazione è stata elaborata con successo!",
 			"error": {
 				"DEFAULT": "La preconfigurazione non è riuscita. Riprovare.",
+				"LOADING_SUMMARY_ERROR": "Il caricamento del riepilogo dell'evento elettorale è fallito. Riprovare.",
 				"IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare.",
 				"UNCHECKED_IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare."
 			}
@@ -263,7 +267,8 @@
 					"USB_DIRECTORY_NOT_EXIST": "L'importazione non è riuscita. Si prega di verificare che la cartella USB esista e riprovare.",
 					"IMPORT_STEP_NOT_EXIST": "L'importazione non corrisponde a un passo di importazione valido. Si prega di controllare il contenuto dell'importazione e riprovare.",
 					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "L'importazione non corrisponde al passo di importazione corrente. Si prega di controllare il contenuto dell'importazione e riprovare.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "L'importazione non corrisponde all'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare."
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "L'importazione non corrisponde all'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED": "L'importazione non corrisponde al seed dell'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare."
 				}
 			}
 		}
@@ -311,6 +316,12 @@
 			},
 			"processCompleted": "La configurazione è stata caricata.",
 			"error": "Il caricamento della configurazione non è riuscito. Riprovare."
+		},
+		"voterPortalUrlSection": {
+			"title": "URL del portale dei votanti",
+			"ready": "Il portale dei votanti è pronto, si prega di copiare l'URL.",
+			"url": "URL",
+			"copy": "Copia URL"
 		}
 	},
 	"constituteElectoralBoard": {
@@ -400,9 +411,9 @@
 			"error": "La miscelazione e il download non sono riusciti."
 		},
 		"exportSection": {
-			"fullExportNotReady": "Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali regolari rimanenti",
-			"fullExportReady": "Tutte le cabine elettorali regolari sono state miscelate e scaricate, si prega di esportare",
-			"exportTemporary": "Esportazione temporanea",
+			"fullExportNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne mescolate e scaricate. Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali rimanenti",
+			"fullExportReady": "Tutte le cabine elettorali sono state miscelate e scaricate, si prega di esportare",
+			"exportTemporary": "Esportazione parziale",
 			"export": "Esporta",
 			"error": "L'esportazione non è riuscita."
 		},
@@ -417,7 +428,11 @@
 		"pageActions": {
 			"setAllPasswords": "Si prega di inserire tutte le password.",
 			"allPasswordsSet": "È ora possibile decrittare.",
-			"decrypt": "Decrittazione"
+			"decrypt": "Decrittazione",
+			"back": "Indietro"
+		},
+		"error": {
+			"INVALID_SIGNATURE": "Impossibile validare la firma dell'hash della password."
 		}
 	},
 	"decrypt": {
@@ -427,16 +442,27 @@
 			"decryptionReady": "Si prega di selezionare le cabine elettorali da decrittare",
 			"decryption": "Decrittazione Cabine Elettorali",
 			"decryptionInProgress": "Decrittazione in corso...",
-			"decryptionError": "La decrittazione non è riuscita."
+			"error": {
+				"DEFAULT": "La decrittazione non è riuscita.",
+				"INVALID_SIGNATURE": "Impossibile validare la firma dell'hash della password."
+			}
 		},
 		"tallySection": {
-			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
+			"displayTestVotes": "Mostra voti di prova",
+			"fullTallyNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne decrittate. Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
 			"fullTallyReady": "Tutte le cabine elettorali sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
 		},
-		"confirmation": {
-			"title": "Conferma decrittazione Cabine Elettorali",
-			"body": "Per favore conferma la decrittazione della/e Cabina/e Elettorale/i."
+		"testVotesModal": {
+			"title": "Voti di prova"
 		}
+	},
+	"ballotBoxTestVoteList": {
+		"writeIns": "Write-ins",
+		"vote": "Voto",
+		"noWriteIns": "Nessun write-ins selezionato",
+		"emptyBallotBox": "Urna vuota",
+		"emptyCandidatePosition": "Posizione di candidato vuota",
+		"writeInPosition": "Candidato write-in"
 	},
 	"ballotBoxList": {
 		"category": "Categoria",
@@ -518,6 +544,7 @@
 				"workspaceFolder": "Cartella dello Spazio di Lavoro",
 				"workspaceFolderError": "La Cartella dello Spazio di Lavoro non esiste.",
 				"outputFolder": "Cartella di Esportazione",
+				"externalConfigurationFolder": "Posizione della configurazione esterna (configuration-anonymized.xml).",
 				"printFolder": "Cartella dei Dati di Stampa",
 				"verifierFolder": "Cartella dei Dati del Verifier",
 				"disFolder": "Cartella dei Dati del DIS",

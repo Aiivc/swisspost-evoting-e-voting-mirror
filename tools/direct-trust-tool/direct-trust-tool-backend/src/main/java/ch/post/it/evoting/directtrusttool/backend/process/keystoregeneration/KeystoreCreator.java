@@ -48,24 +48,25 @@ public class KeystoreCreator {
 	}
 
 	public Output generateKeyStore(final Alias component) {
-		try (final ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-			final String password = random.genRandomString(PASSWORD_LENGTH, base64Alphabet);
+		final char[] password = random.genRandomString(PASSWORD_LENGTH, base64Alphabet).toCharArray();
+		try (final ByteArrayOutputStream keyStoreStream = new ByteArrayOutputStream()) {
 			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
-			keyStore.load(null, password.toCharArray());
+			keyStore.load(null, password.clone());
 			final Optional<KeysAndCert> keysAndCert = generateKeyAndCert(component);
-			keysAndCert.ifPresent(k -> writeEntryToKeystore(component, k, keyStore, password.toCharArray()));
-			keyStore.store(baos, password.toCharArray());
+			keysAndCert.ifPresent(k -> writeEntryToKeystore(component, k, keyStore, password.clone()));
+			keyStore.store(keyStoreStream, password.clone());
 
 			return new Output(
-					baos.toByteArray(),
-					password,
+					keyStoreStream.toByteArray(),
+					password.clone(),
 					keysAndCert
 							.map(KeysAndCert::certificate)
 							.orElse(null)
 			);
-
 		} catch (final CertificateException | KeyStoreException | IOException | NoSuchAlgorithmException e) {
 			throw new KeystoreCreationException(e);
+		} finally {
+			Arrays.fill(password, '0');
 		}
 	}
 
@@ -98,7 +99,8 @@ public class KeystoreCreator {
 		}
 	}
 
-	public record Output(byte[] keyStore, String password, Certificate publicKey) {
+	public record Output(byte[] keyStore, char[] password, Certificate publicKey) {
+
 		@Override
 		public boolean equals(final Object o) {
 			if (this == o) {
@@ -108,15 +110,15 @@ public class KeystoreCreator {
 				return false;
 			}
 			final Output output = (Output) o;
-			return Arrays.equals(keyStore, output.keyStore) && Objects.equals(password, output.password) && Objects.equals(publicKey,
-					output.publicKey);
+			return Arrays.equals(keyStore, output.keyStore) && Arrays.equals(password, output.password) && Objects.equals(
+					publicKey, output.publicKey);
 		}
 
 		@Override
 		public int hashCode() {
-			int result = Objects.hash(password);
+			int result = Objects.hash(publicKey);
 			result = 31 * result + Arrays.hashCode(keyStore);
-			result = 31 * result + Objects.hash(publicKey);
+			result = 31 * result + Arrays.hashCode(password);
 			return result;
 		}
 
@@ -124,7 +126,7 @@ public class KeystoreCreator {
 		public String toString() {
 			return "Output{" +
 					"keyStore=" + Arrays.toString(keyStore) +
-					", password='" + password + '\'' +
+					", password='" + "*".repeat(password.length) + "'" +
 					", publicKey=" + publicKey +
 					'}';
 		}

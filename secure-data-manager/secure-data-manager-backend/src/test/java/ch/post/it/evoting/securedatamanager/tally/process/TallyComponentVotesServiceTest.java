@@ -63,7 +63,7 @@ class TallyComponentVotesServiceTest {
 		decodedWriteInVotes = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
 
-		final PathResolver pathResolverMock = Mockito.mock(PathResolver.class);
+		final TallyPathResolver pathResolverMock = Mockito.mock(TallyPathResolver.class);
 		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString(), anyString())).thenReturn(tempDir);
 
 		final TallyComponentVotesFileRepository tallyComponentVotesFileRepository = new TallyComponentVotesFileRepository(pathResolverMock,

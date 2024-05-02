@@ -36,7 +36,7 @@ import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigFileRepository;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupEvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
@@ -45,6 +45,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EntityRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
@@ -69,7 +70,7 @@ public class PreConfigureRepository {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ElectoralBoardRepository electoralBoardRepository;
 	private final ObjectReader jsonReader;
-	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
+	private final EvotingConfigFileRepository evotingConfigFileRepository;
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
@@ -81,7 +82,7 @@ public class PreConfigureRepository {
 			final VotingCardSetRepository votingCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
 			final ObjectReader jsonReader,
-			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository,
+			final SetupEvotingConfigFileRepository setupEvotingConfigFileRepository,
 			final ObjectMapper objectMapper,
 			final PathResolver pathResolver) {
 		this.electionEventRepository = electionEventRepository;
@@ -91,7 +92,7 @@ public class PreConfigureRepository {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
 		this.jsonReader = jsonReader;
-		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
+		this.evotingConfigFileRepository = setupEvotingConfigFileRepository;
 		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
@@ -106,9 +107,9 @@ public class PreConfigureRepository {
 		LOGGER.debug("Creating the elections_config...");
 
 		// Get input file (configuration-anonymized.xml)
-		final Configuration configuration = cantonConfigConfigFileRepository.loadPreConfiguration()
+		final Configuration configuration = evotingConfigFileRepository.load()
 				.orElseThrow(() -> new IllegalArgumentException(
-						"A configuration-anonymized.xml file in sdm/input is needed for the election event pre-configuration."));
+						"A configuration-anonymized.xml file is needed for the election event pre-configuration."));
 		checkState(configuration.getHeader().getVoterTotal() == configuration.getRegister().getVoter().size(),
 				"The counted number of voters in the configuration-anonymized does not equal the voter total.");
 

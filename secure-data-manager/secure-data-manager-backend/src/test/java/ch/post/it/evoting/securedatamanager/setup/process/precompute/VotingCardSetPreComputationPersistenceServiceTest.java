@@ -6,9 +6,6 @@ package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContext;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -60,9 +57,8 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
@@ -81,9 +77,9 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataService;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
@@ -95,8 +91,6 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String BALLOT_ALIAS = "9997c020-cc5c-33b4-b7ff-0696c2d36092";
 	private static final List<String> BALLOT_ALIAS_LIST = List.of(BALLOT_ALIAS);
-	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VOTING_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 
@@ -107,13 +101,16 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 	private static final BigInteger G = new BigInteger("2");
 
 	private static GqGroup gqGroup;
+	private static String electionEventId;
+	private static String verificationCardSetId;
+	private static ElectionEventContextPayload electionEventContextPayload;
 
 	private final Hash hash = HashFactory.createHash();
 	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
 			argon2);
-	private final CantonConfigService cantonConfigConfigService = mock(CantonConfigService.class);
+	private final EvotingConfigService evotingConfigService = mock(EvotingConfigService.class);
 	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
 			hash, argon2, BaseEncodingFactory.createBase64());
 	@Spy
@@ -144,7 +141,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 		votingCardSetPrecomputationPersistenceService = new VotingCardSetPreComputationPersistenceService(
 				electionEventService,
 				electionEventContextPayloadService,
-				cantonConfigConfigService,
+				evotingConfigService,
 				setupComponentVerificationDataPayloadFileRepository,
 				signatureKeystoreService,
 				verificationCardSecretKeyPayloadService,
@@ -152,6 +149,14 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 				voterInitialCodesPayloadService,
 				setupComponentVoterAuthenticationPayloadService,
 				getVoterAuthenticationDataService);
+
+		gqGroup = new GqGroup(P, Q, G);
+		electionEventContextPayload = new ElectionEventContextPayloadGenerator(gqGroup).generate(12);
+		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+		verificationCardSetId = electionEventContextPayload.getElectionEventContext()
+				.verificationCardSetContexts()
+				.getFirst()
+				.getVerificationCardSetId();
 	}
 
 	@RepeatedTest(100)
@@ -168,27 +173,17 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 		void setUp() throws NoSuchAlgorithmException, NoSuchProviderException, SignatureException {
 			Security.addProvider(new BouncyCastleProvider());
 
-			gqGroup = new GqGroup(P, Q, G);
-
-			final VerificationCardSetContext verificationCardSetContext = genVerificationCardSetContext(VERIFICATION_CARD_SET_ID,
-					VERIFICATION_CARD_SET_ID + "_alias", BALLOT_BOX_ID, genPrimesMappingTable(gqGroup), 12);
-			final ElectionEventContext electionEventContext = genElectionEventContext(ELECTION_EVENT_ID, List.of(verificationCardSetContext));
-			final String seed = "NE_20231124_TT05";
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimes = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 5000);
-			final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(gqGroup, seed, smallPrimes,
-					electionEventContext);
-
 			// Generate the signing key pair.
 			final KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA", BouncyCastleProvider.PROVIDER_NAME);
 			generator.initialize(SIGNING_KEY_LENGTH);
 
-			when(electionEventService.exists(ELECTION_EVENT_ID)).thenReturn(true);
+			when(electionEventService.exists(electionEventId)).thenReturn(true);
 			when(electionEventContextPayloadService.loadEncryptionGroup(any())).thenReturn(gqGroup);
 			when(electionEventContextPayloadService.load(any())).thenReturn(electionEventContextPayload);
-			when(cantonConfigConfigService.load(ELECTION_EVENT_ID)).thenReturn(getConfiguration());
-			doNothing().when(setupComponentVerificationDataPayloadFileRepository).remove(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
+			when(evotingConfigService.load()).thenReturn(getConfiguration());
+			doNothing().when(setupComponentVerificationDataPayloadFileRepository).remove(electionEventId, verificationCardSetId);
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).store(any());
-			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(ELECTION_EVENT_ID.getBytes(StandardCharsets.UTF_8));
+			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
 			doNothing().when(setupComponentTallyDataPayloadService).save(any());
 			doNothing().when(verificationCardSecretKeyPayloadService).save(any());
 			doNothing().when(voterInitialCodesPayloadService).save(any(), any());
@@ -197,8 +192,8 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 
 		@Test
 		void persistPrecomputationPayloads() {
-			final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
-					VERIFICATION_CARD_SET_ID);
+			final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
+					verificationCardSetId);
 			final List<GenVerDatOutput> genVerDatOutputs = List.of(getGenVerDatOutput(
 							random.genRandomString(ID_LENGTH, base16Alphabet),
 							random.genRandomString(ID_LENGTH, base16Alphabet),

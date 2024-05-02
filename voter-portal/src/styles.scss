@@ -10,10 +10,8 @@
 
 @import 'styles/components';
 
-ngb-datepicker {
-  .ngb-dp-weekday {
-    color: var(--ev-primary);
-  }
+#main:focus-visible {
+  outline: none;
 }
 
 .border-dashed {

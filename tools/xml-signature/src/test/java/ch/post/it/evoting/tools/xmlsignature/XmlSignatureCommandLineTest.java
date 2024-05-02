@@ -10,6 +10,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -25,8 +26,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureGeneration;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
+import ch.post.it.evoting.tools.xmlsignature.keystore.KeystoreRepository;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
@@ -39,13 +41,17 @@ class XmlSignatureCommandLineTest {
 	private static final Logger LOGGER = (Logger) LoggerFactory.getLogger(XmlSignatureCommandLine.class);
 	private static final String SUCCESS_LOG_PREFIX = "The action has finished successfully.";
 	private static final String ERROR_LOG_PREFIX = "Unable to process the requested action.";
-	private final SignatureKeystore<Alias> signatureKeystore = mock(SignatureKeystore.class);
-	private final XmlSignatureCommandLine xmlSignatureCommandLine = spy(new XmlSignatureCommandLine());
+	private final SignatureGeneration signatureGeneration = mock(SignatureGeneration.class);
+
+	private final SignatureVerification signatureVerification = mock(SignatureVerification.class);
+	private final KeystoreRepository keystoreRepository = mock(KeystoreRepository.class);
+	private final XmlSignatureCommandLine xmlSignatureCommandLine = spy(new XmlSignatureCommandLine(keystoreRepository));
 	private ListAppender<ILoggingEvent> logAppender;
 
 	@BeforeEach
 	void setUp() {
-		doReturn(signatureKeystore).when(xmlSignatureCommandLine).getSignatureKeystore();
+		doReturn(signatureGeneration).when(xmlSignatureCommandLine).getSignatureGeneration(any(), any());
+		doReturn(signatureVerification).when(xmlSignatureCommandLine).getSignatureVerification(any());
 
 		logAppender = new ListAppender<>();
 		logAppender.start();
@@ -63,7 +69,7 @@ class XmlSignatureCommandLineTest {
 
 	@Test
 	void runWithUnknownActionLogsError() {
-		xmlSignatureCommandLine.run(Signer.CONFIG.name(), "unknown", "path/to/file");
+		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), "unknown", "path/to/file");
 
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)
@@ -72,7 +78,7 @@ class XmlSignatureCommandLineTest {
 
 	@Test
 	void runWithTooManyArgumentsLogsError() {
-		xmlSignatureCommandLine.run(Signer.CONFIG.name(), Action.VERIFY.name(), "path/to/file", "extra-argument");
+		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.VERIFY.name(), "path/to/file", "extra-argument");
 
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)
@@ -81,7 +87,7 @@ class XmlSignatureCommandLineTest {
 
 	@Test
 	void runWithTwoArgumentsLogsError() {
-		xmlSignatureCommandLine.run(Signer.CONFIG.name(), Action.VERIFY.name());
+		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.VERIFY.name());
 
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)
@@ -90,7 +96,7 @@ class XmlSignatureCommandLineTest {
 
 	@Test
 	void runWithOneArgumentLogsError() {
-		xmlSignatureCommandLine.run(Signer.CONFIG.name());
+		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name());
 
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)
@@ -108,11 +114,11 @@ class XmlSignatureCommandLineTest {
 
 	@Test
 	void signWithSignatureExceptionLogsError() throws SignatureException, URISyntaxException {
-		when(signatureKeystore.generateSignature(any(), any())).thenThrow(SignatureException.class);
+		when(signatureGeneration.genSignature(any(), any())).thenThrow(SignatureException.class);
 
 		final Path filePath = Paths.get(Objects.requireNonNull(this.getClass().getResource(CONFIGURATION_ANONYMIZED_XML_PATH)).toURI());
 
-		xmlSignatureCommandLine.run(Signer.CONFIG.name(), Action.SIGN.name(), filePath.toString());
+		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.SIGN.name(), filePath.toString());
 
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)
@@ -121,18 +127,18 @@ class XmlSignatureCommandLineTest {
 
 	private static Stream<Arguments> signArgumentProvider() {
 		return Stream.of(
-				Arguments.of(Signer.CONFIG, Action.SIGN, CONFIGURATION_ANONYMIZED_XML_PATH, SUCCESS_LOG_PREFIX),
-				Arguments.of(Signer.CONFIG, Action.SIGN, EVOTING_PRINT_XML_PATH, ERROR_LOG_PREFIX),
-				Arguments.of(Signer.PRINT, Action.SIGN, CONFIGURATION_ANONYMIZED_XML_PATH, ERROR_LOG_PREFIX),
-				Arguments.of(Signer.PRINT, Action.SIGN, EVOTING_PRINT_XML_PATH, SUCCESS_LOG_PREFIX)
+				Arguments.of(SupportedFileType.CONFIG, Action.SIGN, CONFIGURATION_ANONYMIZED_XML_PATH, SUCCESS_LOG_PREFIX),
+				Arguments.of(SupportedFileType.CONFIG, Action.SIGN, EVOTING_PRINT_XML_PATH, ERROR_LOG_PREFIX),
+				Arguments.of(SupportedFileType.PRINT, Action.SIGN, CONFIGURATION_ANONYMIZED_XML_PATH, ERROR_LOG_PREFIX),
+				Arguments.of(SupportedFileType.PRINT, Action.SIGN, EVOTING_PRINT_XML_PATH, SUCCESS_LOG_PREFIX)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("signArgumentProvider")
-	void signTest(final Signer signer, final Action action, final String xmlPath, final String expectedLog)
+	void signTest(final SupportedFileType signer, final Action action, final String xmlPath, final String expectedLog)
 			throws SignatureException, URISyntaxException {
-		when(signatureKeystore.generateSignature(any(), any())).thenReturn("signature".getBytes(StandardCharsets.UTF_8));
+		when(signatureGeneration.genSignature(any(), any())).thenReturn("signature".getBytes(StandardCharsets.UTF_8));
 
 		final Path filePath = Paths.get(Objects.requireNonNull(this.getClass().getResource(xmlPath)).toURI());
 
@@ -147,22 +153,23 @@ class XmlSignatureCommandLineTest {
 		final String failLog = "The action failed.";
 
 		return Stream.of(
-				Arguments.of(Signer.CONFIG, Action.VERIFY, CONFIGURATION_ANONYMIZED_XML_PATH, SUCCESS_LOG_PREFIX, true),
-				Arguments.of(Signer.CONFIG, Action.VERIFY, CONFIGURATION_ANONYMIZED_XML_PATH, failLog, false),
-				Arguments.of(Signer.CONFIG, Action.VERIFY, EVOTING_PRINT_XML_PATH, ERROR_LOG_PREFIX, true),
-				Arguments.of(Signer.CONFIG, Action.VERIFY, EVOTING_PRINT_XML_PATH, ERROR_LOG_PREFIX, false),
-				Arguments.of(Signer.PRINT, Action.VERIFY, CONFIGURATION_ANONYMIZED_XML_PATH, ERROR_LOG_PREFIX, true),
-				Arguments.of(Signer.PRINT, Action.VERIFY, CONFIGURATION_ANONYMIZED_XML_PATH, ERROR_LOG_PREFIX, false),
-				Arguments.of(Signer.PRINT, Action.VERIFY, EVOTING_PRINT_XML_PATH, SUCCESS_LOG_PREFIX, true),
-				Arguments.of(Signer.PRINT, Action.VERIFY, EVOTING_PRINT_XML_PATH, failLog, false)
+				Arguments.of(SupportedFileType.CONFIG, Action.VERIFY, CONFIGURATION_ANONYMIZED_XML_PATH, SUCCESS_LOG_PREFIX, true),
+				Arguments.of(SupportedFileType.CONFIG, Action.VERIFY, CONFIGURATION_ANONYMIZED_XML_PATH, failLog, false),
+				Arguments.of(SupportedFileType.CONFIG, Action.VERIFY, EVOTING_PRINT_XML_PATH, ERROR_LOG_PREFIX, true),
+				Arguments.of(SupportedFileType.CONFIG, Action.VERIFY, EVOTING_PRINT_XML_PATH, ERROR_LOG_PREFIX, false),
+				Arguments.of(SupportedFileType.PRINT, Action.VERIFY, CONFIGURATION_ANONYMIZED_XML_PATH, ERROR_LOG_PREFIX, true),
+				Arguments.of(SupportedFileType.PRINT, Action.VERIFY, CONFIGURATION_ANONYMIZED_XML_PATH, ERROR_LOG_PREFIX, false),
+				Arguments.of(SupportedFileType.PRINT, Action.VERIFY, EVOTING_PRINT_XML_PATH, SUCCESS_LOG_PREFIX, true),
+				Arguments.of(SupportedFileType.PRINT, Action.VERIFY, EVOTING_PRINT_XML_PATH, failLog, false)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("verifyArgumentProvider")
-	void verifyTest(final Signer signer, final Action action, final String xmlPath, final String expectedLog, final boolean signatureVerified)
-			throws SignatureException, URISyntaxException {
-		when(signatureKeystore.verifySignature(any(), any(), any(), any())).thenReturn(signatureVerified);
+	void verifyTest(final SupportedFileType signer, final Action action, final String xmlPath, final String expectedLog,
+			final boolean signatureVerified)
+			throws SignatureException, URISyntaxException, IOException {
+		when(signatureVerification.verifySignature(any(), any(), any(), any())).thenReturn(signatureVerified);
 
 		final Path filePath = Paths.get(Objects.requireNonNull(this.getClass().getResource(xmlPath)).toURI());
 

@@ -20,6 +20,8 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
+import reactor.core.publisher.Mono;
+
 @RestController
 @RequestMapping("api/v1/processor/voting/authenticatevoter")
 public class AuthenticateVoterController {
@@ -40,7 +42,7 @@ public class AuthenticateVoterController {
 	}
 
 	@PostMapping("electionevent/{electionEventId}/credentialId/{credentialId}/authenticate")
-	public AuthenticateVoterResponsePayload authenticate(
+	public Mono<AuthenticateVoterResponsePayload> authenticate(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
@@ -66,7 +68,7 @@ public class AuthenticateVoterController {
 		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.AUTHENTICATE_VOTER,
 				authenticationChallenge);
 
-		return authenticateVoterService.retrieveAuthenticateVoterPayload(electionEventId, credentialId);
+		return Mono.fromSupplier(() -> authenticateVoterService.retrieveAuthenticateVoterPayload(electionEventId, credentialId));
 	}
 
 }

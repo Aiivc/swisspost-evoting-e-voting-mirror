@@ -8,13 +8,17 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardMember;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoard;
@@ -57,7 +61,11 @@ public class ValidateElectoralBoardController {
 
 		checkNotNull(electoralBoardPassword);
 
-		return verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex, electoralBoardPassword);
+		try {
+			return verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex, electoralBoardPassword);
+		} catch (final InvalidPayloadSignatureException e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Constants.PAYLOAD_SIGNATURE_IS_INVALID);
+		}
 	}
 
 	@GetMapping()

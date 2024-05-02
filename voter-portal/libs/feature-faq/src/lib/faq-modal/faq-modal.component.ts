@@ -12,7 +12,6 @@ import {filter, map} from 'rxjs/operators';
 @Component({
 	selector: 'vp-faq',
 	templateUrl: './faq-modal.component.html',
-	styleUrls: ['./faq-modal.component.scss'],
 })
 export class FAQModalComponent implements AfterViewInit, OnInit {
 	additionalFAQs$!: Observable<FAQSectionContent[]>;

@@ -3,10 +3,11 @@
  */
 import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {SessionService} from "../session/session.service";
-import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
-import {API_BASE_PATH} from "../app.module";
-import {HttpClient} from "@angular/common/http";
+import {SessionService} from '../session/session.service';
+import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
+import {API_BASE_PATH} from '../app.module';
+import {HttpClient} from '@angular/common/http';
+import {switchMap} from 'rxjs';
 
 @Component({
   selector: 'app-keystore-download',
@@ -18,11 +19,18 @@ import {HttpClient} from "@angular/common/http";
 export class KeystoreDownloadComponent {
 
   downloadForm: FormGroup;
+  private fingerprints!: { [component: string]: string };
 
   constructor(private fb: FormBuilder, private http: HttpClient, public session: SessionService) {
 
     this.downloadForm = this.fb.group({
       customSuffix: ['', [Validators.pattern(/^\w*$/)]],
+    });
+
+    this.session.getSession().pipe(
+      switchMap(sessionId => this.http.get(`${API_BASE_PATH}/key-store-download/fingerprints/${sessionId}`, {responseType: "json"}))
+    ).subscribe(value => {
+      this.fingerprints = <{ [component: string]: string }>value;
     });
   }
 
@@ -47,5 +55,10 @@ export class KeystoreDownloadComponent {
     });
   }
 
-
+  getFingerprint(component: string): string {
+    if(!this.fingerprints) {
+      return '-';
+    }
+    return this.fingerprints[component]?? '-';
+  }
 }

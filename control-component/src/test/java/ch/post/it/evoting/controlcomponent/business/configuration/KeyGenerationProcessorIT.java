@@ -9,8 +9,6 @@ import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,19 +35,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @DisplayName("KeyGenerationProcessor consuming")
 class KeyGenerationProcessorIT extends ArtemisSupport {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationProcessorIT.class);
-
-	private static final Random RANDOM = RandomFactory.createRandom();
 
 	private ElectionEventContextPayload electionEventContextPayload;
 	private byte[] electionContextPayloadBytes;
@@ -64,8 +58,9 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 	@BeforeEach
 	void setUp() throws IOException, SignatureException {
 		// Request payload.
-		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		electionEventContextPayload = genElectionEventContextPayload(electionEventId);
+		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
+		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		final TestSigner sdmSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.SDM_CONFIG);
 		sdmSigner.sign(electionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
@@ -73,7 +68,10 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 		electionContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
 
 		// Modified request payload.
-		final ElectionEventContextPayload modifiedElectionEventContextPayload = genElectionEventContextPayload(electionEventId);
+		final String modifiedSeed = "NE_20271124_TT05";
+		final ElectionEventContextPayload modifiedElectionEventContextPayload = new ElectionEventContextPayload(
+				electionEventContextPayload.getEncryptionGroup(), modifiedSeed, electionEventContextPayload.getSmallPrimes(),
+				electionEventContextPayload.getElectionEventContext());
 		sdmSigner.sign(modifiedElectionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
 		modifiedElectionContextPayloadBytes = objectMapper.writeValueAsBytes(modifiedElectionEventContextPayload);
 	}

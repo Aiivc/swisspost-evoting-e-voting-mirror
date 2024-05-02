@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
@@ -67,7 +67,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		verifyBallotCCRContextBuilder = new VerifyBallotCCRContext.Builder();
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 1);
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(1);
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqElement verificationCardPublicKey = gqGroupGenerator.genMember();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
@@ -143,7 +143,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("context and input with different groups throws IllegalArgumentException")
 	void differentGroupContextInput() {
-		final PrimesMappingTable otherPrimesMappingTable = genPrimesMappingTable(otherGqGroup, 1);
+		final PrimesMappingTable otherPrimesMappingTable = new PrimesMappingTableGenerator(otherGqGroup).generate(1);
 		final GqElement verificationCardPublicKey = otherGqGroupGenerator.genMember();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
 				otherGqGroupGenerator.genRandomGqElementVector(DELTA_MAX));

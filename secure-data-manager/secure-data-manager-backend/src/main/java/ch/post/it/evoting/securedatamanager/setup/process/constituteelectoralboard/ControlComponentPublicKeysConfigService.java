@@ -25,7 +25,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentPublicKeysPayloadFileRepository;
 
 /**
  * Allows retrieving existing control component public keys.

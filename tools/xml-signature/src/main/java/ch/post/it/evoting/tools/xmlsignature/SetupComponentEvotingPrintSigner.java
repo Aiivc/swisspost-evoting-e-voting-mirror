@@ -3,17 +3,18 @@
  */
 package ch.post.it.evoting.tools.xmlsignature;
 
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureGeneration;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.xml.XmlSigner;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableSetupComponentEvotingPrintFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 
 public class SetupComponentEvotingPrintSigner extends XmlSigner<VotingCardList> {
-	public SetupComponentEvotingPrintSigner(final SignatureKeystore<Alias> signatureKeystore) {
-		super(signatureKeystore,
+	public SetupComponentEvotingPrintSigner(final SignatureGeneration signatureGeneration,
+			final SignatureVerification signatureVerification) {
+		super(signatureGeneration, signatureVerification,
 				VotingCardList::setSignature,
 				VotingCardList::getSignature,
 				HashableSetupComponentEvotingPrintFactory::fromVotingCardList,

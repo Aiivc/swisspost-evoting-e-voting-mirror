@@ -22,7 +22,7 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
  * @param authenticationChallenge the authentication challenge. Must be non-null.
  */
 @JsonDeserialize(using = SendVotePayloadDeserializer.class)
-record SendVotePayload(ContextIds contextIds,
+public record SendVotePayload(ContextIds contextIds,
 					   GqGroup encryptionGroup,
 					   EncryptedVerifiableVote encryptedVerifiableVote,
 					   AuthenticationChallenge authenticationChallenge) {
@@ -31,7 +31,7 @@ record SendVotePayload(ContextIds contextIds,
 	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if {@code encryptionGroup} does not match the group of {@code encryptedVerifiableVote}.
 	 */
-	SendVotePayload {
+	public SendVotePayload {
 		checkNotNull(contextIds);
 		checkNotNull(encryptionGroup);
 		checkNotNull(encryptedVerifiableVote);

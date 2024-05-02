@@ -4,36 +4,38 @@
 <nav class="navbar navbar-expand bg-secondary border-bottom" data-bs-theme="dark">
 	<div class="container-fluid">
 		<span class="navbar-brand mb-0 h1 fw-light">{{ applicationName }}</span>
+		<span class="navbar-brand ms-auto mb-0 me-5 h1 fw-light">{{ eventInfo }}</span>
 		<ul class="navbar-nav ms-auto" role="menubar">
 			<li
 				class="nav-item d-flex align-items-center px-2"
 				*ngIf="remoteServerAvailable"
 				[popoverTitle]="'header.votingServerConnection.title' | translate"
 				[ngbPopover]="popoverContent"
-				[disablePopover]="!votingServerName.length"
+				popoverClass="connection-popover"
 				triggers="mouseenter:mouseleave"
 			>
 				<div
-					*ngIf="votingServerConnected === undefined"
+					*ngIf="votingServerConnected === null"
 					class="spinner-grow text-light"
 					style="--bs-spinner-width: 1.6rem; --bs-spinner-height: 1.6rem"
 				></div>
-				<i
-					*ngIf="votingServerConnected !== undefined"
-					class="bi bi-circle-fill fs-4"
-					[class.text-success]="votingServerConnected"
-					[class.text-danger]="!votingServerConnected"
-				></i>
+				<div
+					*ngIf="votingServerConnected !== null"
+					[class.bg-success]="votingServerConnected"
+					[class.bg-danger]="!votingServerConnected"
+					class="connection-indicator"
+				>
+					<i class="bi bi-wifi"></i>
+				</div>
 				<ng-template #popoverContent>
-					<span
-						*ngIf="votingServerConnected"
-						class="text-success"
-					>{{ 'header.votingServerConnection.connectedTo' | translate }}</span>
-					<span
-						*ngIf="!votingServerConnected"
-						class="text-danger"
-					>{{ 'header.votingServerConnection.noConnectionTo' | translate }}</span>
-					{{ votingServerName }}
+					<ng-container *ngIf="votingServerConnected === null">
+						{{ 'header.votingServerConnection.connecting' | translate }}
+					</ng-container>
+
+					<ng-container *ngIf="votingServerConnected !== null">
+						{{ 'header.votingServerConnection.' + (votingServerConnected ? 'connectedTo' : 'noConnectionTo') | translate }}
+						<span class="text-nowrap">{{ votingServerName }}</span>
+					</ng-container>
 				</ng-template>
 			</li>
 			<li class="nav-item" display="dynamic" ngbDropdown role="none">

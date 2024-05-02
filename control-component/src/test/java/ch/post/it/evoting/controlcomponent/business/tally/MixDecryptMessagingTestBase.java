@@ -7,25 +7,20 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 
 import java.io.IOException;
 import java.math.BigInteger;
 import java.security.SignatureException;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestSigner;
@@ -53,15 +48,15 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.domain.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
@@ -156,19 +151,27 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 		final int l = 4;
 
 		// Generate key pairs for each control-component.
-		ccmjElectionKeyPairs = IntStream.rangeClosed(1, 4)
-				.mapToObj(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
+		ccmjElectionKeyPairs = NODE_IDS.stream()
+				.map(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
 				.toList();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = ccmjElectionKeyPairs.stream()
+				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
+				.collect(GroupVector.toGroupVector());
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = NODE_IDS.stream()
+				.map(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
+				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
+				.collect(GroupVector.toGroupVector());
 
-		electionEventContext = genElectionEventContext(gqGroup, 2);
-		setupComponentPublicKeys = genSetupComponentPublicKeys(l);
+		electionEventContext = new ElectionEventContextPayloadGenerator(gqGroup).generate(l, numberOfWriteInsPlusOne, 2).getElectionEventContext();
+		setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(gqGroup).generate(ccrChoiceReturnCodesEncryptionPublicKeys,
+				ccmElectionPublicKeys).getSetupComponentPublicKeys();
 
 		verificationCardIds = IntStream.range(0, NUMBER_OF_VERIFICATION_CARDS)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 
 		final String electionEventId = electionEventContext.electionEventId();
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
 		confirmedVotes = verificationCardIds.stream()
 				.limit(NUMBER_OF_CONFIRMED_VOTES)
 				.map(verificationCardId -> {
@@ -177,50 +180,6 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 				})
 				.toList();
 		LOGGER.info("Election data generated.");
-	}
-
-	private static SetupComponentPublicKeys genSetupComponentPublicKeys(final int l) {
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = IntStream.rangeClosed(1, 4)
-				.mapToObj(nodeId -> generateCombinedControlComponentPublicKeys(nodeId, l))
-				.toList();
-
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
-		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = generateSchnorrProofs(l);
-
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
-				.collect(GroupVector.toGroupVector());
-
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
-
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmEBElectionPublicKeys = Streams.concat(
-						combinedControlComponentPublicKeys.stream().map(ControlComponentPublicKeys::ccmjElectionPublicKey),
-						Stream.of(electoralBoardPublicKey))
-				.collect(GroupVector.toGroupVector());
-
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmEBElectionPublicKeys);
-
-		return new SetupComponentPublicKeys(combinedControlComponentPublicKeys, electoralBoardPublicKey, electoralBoardSchnorrProofs,
-				electionPublicKey, choiceReturnCodesPublicKey);
-	}
-
-	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId, final int l) {
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs(l);
-		final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesPublicKey = elGamalGenerator.genRandomPublicKey(l);
-
-		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesPublicKey, schnorrProofs,
-				ccmjElectionKeyPairs.get(nodeId - 1).getPublicKey(), schnorrProofs);
-	}
-
-	private static GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs(final int l) {
-		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
-		final ZqElement e = ZqElement.create(2, zqGroup);
-		final ZqElement z = ZqElement.create(2, zqGroup);
-		final SchnorrProof schnorrProof = new SchnorrProof(e, z);
-
-		return Collections.nCopies(l, schnorrProof)
-				.stream()
-				.collect(GroupVector.toGroupVector());
 	}
 
 	private static EncryptedVerifiableVote genEncryptedVerifiableVote(final ContextIds contextIds) {

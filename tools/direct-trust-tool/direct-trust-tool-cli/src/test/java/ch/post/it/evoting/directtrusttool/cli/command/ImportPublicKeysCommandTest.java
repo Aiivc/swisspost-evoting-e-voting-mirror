@@ -1,0 +1,95 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.directtrusttool.cli.command;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.NONE;
+
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+
+import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysService;
+import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
+import ch.post.it.evoting.directtrusttool.cli.FileService;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+
+import picocli.CommandLine;
+
+@SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
+class ImportPublicKeysCommandTest {
+
+	@MockBean
+	PublicKeysService publicKeysService;
+	@MockBean
+	FileService fileService;
+
+	@Autowired
+	CommandLine.IFactory factory;
+
+	@Autowired
+	ImportPublicKeysCommand importPublicKeysCommand;
+
+	@AfterEach
+	void tearDown() {
+		Mockito.reset(publicKeysService);
+		Mockito.reset(fileService);
+	}
+
+	@Test
+	void testImportKeysWithDefaultSession() {
+		// given
+		final Map<String, String> expectedMap = Arrays.stream(Alias.values())
+				.map(Alias::name)
+				.collect(Collectors.toMap(a -> a, a -> "content of public key for " + a));
+		final String expectedSessionId = "00000000000000000000000000000000";
+		final Path expectedPath = Path.of("test");
+
+		given(fileService.getAllFilesContentAsString(any(Path.class))).willReturn(expectedMap);
+
+		// when
+		final int exitCode = new CommandLine(importPublicKeysCommand, factory)
+				.execute("--public-key-path", "test");
+
+		// then
+		assertEquals(0, exitCode);
+		then(fileService).should().getAllFilesContentAsString(expectedPath);
+		then(publicKeysService).should().importPublicKeys(expectedSessionId, expectedMap);
+	}
+
+	@Test
+	void testImportKeysWithCustomSession() {
+		// given
+		final Map<String, String> expectedMap = Arrays.stream(Alias.values())
+				.map(Alias::name)
+				.collect(Collectors.toMap(a -> a, a -> "content of public key for " + a));
+		final String expectedSessionId = "11111111111111111111111111111111";
+		final Path expectedPath = Path.of("test");
+
+		given(fileService.getAllFilesContentAsString(any(Path.class))).willReturn(expectedMap);
+
+		// when
+		final int exitCode = new CommandLine(importPublicKeysCommand, factory)
+				.execute(
+						"--public-key-path", "test",
+						"--session-id", expectedSessionId
+				);
+
+		// then
+		assertEquals(0, exitCode);
+		then(fileService).should().getAllFilesContentAsString(expectedPath);
+		then(publicKeysService).should().importPublicKeys(expectedSessionId, expectedMap);
+	}
+}

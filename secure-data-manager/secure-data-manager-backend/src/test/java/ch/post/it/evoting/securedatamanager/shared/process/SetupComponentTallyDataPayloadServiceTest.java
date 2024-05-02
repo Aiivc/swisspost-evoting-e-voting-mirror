@@ -41,6 +41,7 @@ import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTa
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
 @DisplayName("A SetupComponentTallyDataPayloadService")
 class SetupComponentTallyDataPayloadServiceTest {
@@ -64,7 +65,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepository =
 				new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);
@@ -113,7 +114,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepositoryTemp =
 					new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);

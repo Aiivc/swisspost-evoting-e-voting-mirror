@@ -35,14 +35,16 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 @Repository
 public class VotingCardSetRepository extends AbstractEntityRepository {
 
-	@Autowired
 	BallotBoxRepository ballotBoxRepository;
-
-	@Autowired
 	BallotRepository ballotRepository;
 
-	public VotingCardSetRepository(final DatabaseManager databaseManager) {
+	public VotingCardSetRepository(
+			final DatabaseManager databaseManager,
+			final BallotBoxRepository ballotBoxRepository,
+			final BallotRepository ballotRepository) {
 		super(databaseManager);
+		this.ballotBoxRepository = ballotBoxRepository;
+		this.ballotRepository = ballotRepository;
 	}
 
 	@PostConstruct

@@ -48,7 +48,8 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = ControlComponentVotesHashPayloadGenerator.generate(
+		final ControlComponentVotesHashPayloadGenerator controlComponentVotesHashPayloadGenerator = new ControlComponentVotesHashPayloadGenerator();
+		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
 				electionEventId, ballotBoxId);
 		mixDecOnlineInputBuilder = new MixDecOnlineInput.Builder()
 				.setPartiallyDecryptedVotes(partiallyDecryptedVotes)

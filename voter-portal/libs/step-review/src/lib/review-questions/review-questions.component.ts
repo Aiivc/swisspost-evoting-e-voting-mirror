@@ -7,7 +7,6 @@ import {ContestAndContestUserData} from '@vp/util-types';
 @Component({
 	selector: 'vp-review-questions',
 	templateUrl: './review-questions.component.html',
-	styleUrls: ['./review-questions.component.scss'],
 })
 export class ReviewQuestionsComponent {
 	@Input() contestAndValues: ContestAndContestUserData | undefined;

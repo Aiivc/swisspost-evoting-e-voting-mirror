@@ -23,6 +23,7 @@
   ],
   "productName": "DirectTrustTool",
   "win": {
+    "icon": "src/assets/direct-trust-tool-logo.png",
     "target": [
       {
         "target": "dir",

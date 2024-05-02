@@ -4,11 +4,11 @@
 import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
-import {HttpClient} from "@angular/common/http";
-import {SessionService} from "../session/session.service";
-import {API_BASE_PATH, EvotingComponent, EvotingComponents} from "../app.module";
-import {map, switchMap} from "rxjs";
-import {OrganisationValidator} from "./organisation.validator";
+import {HttpClient} from '@angular/common/http';
+import {SessionService} from '../session/session.service';
+import {API_BASE_PATH, EvotingComponent, EvotingComponents} from '../app.module';
+import {map, switchMap} from 'rxjs';
+import {OrganisationValidator} from './organisation.validator';
 
 @Component({
   selector: 'app-keystore-generation-setup',
@@ -21,7 +21,8 @@ export class KeystoreGenerationSetup {
 
   generationForm: FormGroup;
   generationInProgress: boolean = false;
-  organisationPolicies: Map<string, string> = new Map<string, string>(
+  organisationPolicies: string[] = ['prefix', 'contentPrefix', 'date', 'suffix', 'delimiter'];
+  organisationPoliciesText: Map<string, string> = new Map<string, string>(
     [['prefix', 'A fixed prefix DT.'],
     ['contentPrefix', 'CT: cantonal abbreviation, for example SG, TG...'],
     ['date', 'Date in \'YYYYMMDD\' format.'],
@@ -59,6 +60,10 @@ export class KeystoreGenerationSetup {
     return this._availableComponents;
   }
 
+  get organisation() {
+    return this.generationForm.get('organisation');
+  }
+
   generateKeystores() {
     const formComponents: FormGroup = this.generationForm.get('components') as FormGroup;
     const selectedComponents: string[] = Object.entries(formComponents.getRawValue())
@@ -82,8 +87,12 @@ export class KeystoreGenerationSetup {
   }
 
   hasError(policy: string): boolean {
-    const errors = this.generationForm.get('organisation')?.errors;
-    if (!errors) return false;
+    if(this.organisation?.value === '') {
+      return true;
+    }
+
+    const errors = this.organisation?.errors;
+    if (!errors?.['organisation']) return false;
 
     return errors['organisation'][policy];
   }

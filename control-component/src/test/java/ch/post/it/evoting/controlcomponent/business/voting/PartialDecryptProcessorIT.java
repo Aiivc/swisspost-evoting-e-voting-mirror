@@ -10,7 +10,6 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -72,6 +71,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @DisplayName("PartialDecryptProcessor consuming")
@@ -110,9 +110,10 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 	void setUp() throws IOException, SignatureException {
 		reset(signatureKeystoreService, partialDecryptService);
 
-		final ElectionEventContext electionEventContext = genElectionEventContext();
+		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
+		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
-		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
+		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().getFirst();
 		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);

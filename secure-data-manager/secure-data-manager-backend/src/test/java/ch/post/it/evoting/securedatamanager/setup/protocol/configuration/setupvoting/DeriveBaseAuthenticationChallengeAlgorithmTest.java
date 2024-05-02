@@ -35,7 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 
 @DisplayName("Calling deriveExtendedAuthenticationChallenge")
 class DeriveBaseAuthenticationChallengeAlgorithmTest {
@@ -47,14 +47,14 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final int extendedAuthenticationFactorLength = 4;
 	private static DeriveBaseAuthenticationChallengeAlgorithm algorithm;
-	private static CantonConfigService cantonConfigConfigService;
+	private static EvotingConfigService evotingConfigService;
 	private String electionEventId;
 	private String startVotingKey;
 	private String extendedAuthenticationFactor;
 
 	@BeforeAll
 	static void setupAll() {
-		cantonConfigConfigService = mock(CantonConfigService.class);
+		evotingConfigService = mock(EvotingConfigService.class);
 		algorithm = new DeriveBaseAuthenticationChallengeAlgorithm(hash, argon2, base64);
 	}
 
@@ -119,7 +119,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@Test
 	@DisplayName("with extended authentication factor not a digit throws a FailedValidationException")
 	void deriveBaseAuthenticationChallengeWithInvalidExtendedAuthenticationFactorThrows() {
-		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_DATE));
+		when(evotingConfigService.load()).thenReturn(getConfiguration(BIRTH_DATE));
 
 		final String invalidExtendedAuthenticationFactor = "a" + extendedAuthenticationFactor.substring(1);
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
@@ -132,7 +132,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@Test
 	@DisplayName("with extended authentication factor of bad size throws a FailedValidationException")
 	void deriveBaseAuthenticationChallengeWithExtendedAuthenticationFactorBadSizeThrows() {
-		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_DATE));
+		when(evotingConfigService.load()).thenReturn(getConfiguration(BIRTH_DATE));
 
 		final String invalidExtendedAuthenticationFactor = extendedAuthenticationFactor + "1";
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
@@ -146,7 +146,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@DisplayName("with valid arguments does not throw")
 	void deriveBaseAuthenticationChallengeWithValidArgumentsDoesNotThrow() {
 
-		when(cantonConfigConfigService.load(electionEventId))
+		when(evotingConfigService.load())
 				.thenReturn(getConfiguration(BIRTH_DATE))
 				.thenReturn(getConfiguration(BIRTH_YEAR));
 

@@ -27,7 +27,7 @@ import ch.post.it.evoting.votingserver.process.voting.VoterAuthenticationData;
  * @param primesMappingTable       the primes mapping table associated to this verification card
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-record AuthenticateVoterResponsePayload(VerificationCardState verificationCardState,
+public record AuthenticateVoterResponsePayload(VerificationCardState verificationCardState,
 										VoterMaterial voterMaterial,
 										VoterAuthenticationData voterAuthenticationData,
 										VerificationCardKeystore verificationCardKeystore,
@@ -38,7 +38,7 @@ record AuthenticateVoterResponsePayload(VerificationCardState verificationCardSt
 	 * @throws NullPointerException if {@code verificationCardState} or {@code voterMaterial} is null, or if any other is null when the state is
 	 *                              {@link VerificationCardState#INITIAL} or {@link VerificationCardState#SENT}.
 	 */
-	AuthenticateVoterResponsePayload {
+	public AuthenticateVoterResponsePayload {
 		checkNotNull(verificationCardState);
 		checkNotNull(voterMaterial);
 
@@ -53,7 +53,7 @@ record AuthenticateVoterResponsePayload(VerificationCardState verificationCardSt
 	/**
 	 * @throws NullPointerException if any field is null.
 	 */
-	AuthenticateVoterResponsePayload(final VerificationCardState verificationCardState, final VoterMaterial voterMaterial) {
+	public AuthenticateVoterResponsePayload(final VerificationCardState verificationCardState, final VoterMaterial voterMaterial) {
 		this(checkNotNull(verificationCardState), checkNotNull(voterMaterial), null, null, null, null);
 	}
 

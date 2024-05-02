@@ -2,11 +2,15 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import * as AngularCore from '@angular/core';
-import {TestBed} from '@angular/core/testing';
-import {ActivatedRouteSnapshot, convertToParamMap, Router,} from '@angular/router';
-import {MockProvider} from 'ng-mocks';
-import {RandomElectionEventId} from '@vp/util-testing';
-import {isElectionEventIdValid} from './is-election-event-id-valid.guard';
+import { TestBed } from '@angular/core/testing';
+import {
+	ActivatedRouteSnapshot,
+	convertToParamMap,
+	Router,
+} from '@angular/router';
+import { MockProvider } from 'ng-mocks';
+import { RandomElectionEventId } from '@vp/util-testing';
+import { isElectionEventIdValid } from './is-election-event-id-valid.guard';
 
 describe('isElectionEventIdValid', () => {
 	let router: Router;
@@ -23,8 +27,6 @@ describe('isElectionEventIdValid', () => {
 		});
 
 		router = TestBed.inject(Router);
-
-		jest.spyOn(AngularCore, 'inject').mockReturnValue(router);
 	});
 
 	it('should return a UrlTree to "Page not Found" if the election event id is missing', () => {
@@ -32,7 +34,9 @@ describe('isElectionEventIdValid', () => {
 			paramMap: convertToParamMap({}),
 		} as ActivatedRouteSnapshot;
 
-		const result = isElectionEventIdValid(route);
+		const result = TestBed.runInInjectionContext(() =>
+			isElectionEventIdValid(route),
+		);
 
 		expect(result).toBe('page-not-found');
 	});
@@ -42,7 +46,9 @@ describe('isElectionEventIdValid', () => {
 			paramMap: convertToParamMap({ electionEventId: '123' }),
 		} as ActivatedRouteSnapshot;
 
-		const result = isElectionEventIdValid(route);
+		const result = TestBed.runInInjectionContext(() =>
+			isElectionEventIdValid(route),
+		);
 
 		expect(result).toBe('page-not-found');
 	});
@@ -52,7 +58,9 @@ describe('isElectionEventIdValid', () => {
 			paramMap: convertToParamMap({ electionEventId: RandomElectionEventId() }),
 		} as ActivatedRouteSnapshot;
 
-		const result = isElectionEventIdValid(route);
+		const result = TestBed.runInInjectionContext(() =>
+			isElectionEventIdValid(route),
+		);
 
 		expect(result).toBe(true);
 	});

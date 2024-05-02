@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -11,8 +13,11 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
+import java.util.Arrays;
 import java.util.Map;
 
+import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
+import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 public class KeystoreKeyImporter {
@@ -21,13 +26,13 @@ public class KeystoreKeyImporter {
 		// utility class
 	}
 
-	public static byte[] importPublicKeys(final byte[] keystoreBytes, final String password, final Map<Alias, Certificate> componentKeys) {
-
+	public static byte[] importPublicKeys(final byte[] keyStoreBytes, final char[] password, final Alias component,
+			final Map<Alias, Certificate> componentKeys) {
 		try {
 			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 
-			try (final ByteArrayInputStream bais = new ByteArrayInputStream(keystoreBytes)) {
-				keyStore.load(bais, password.toCharArray());
+			try (final ByteArrayInputStream keyStoreStream = new ByteArrayInputStream(keyStoreBytes)) {
+				keyStore.load(keyStoreStream, password.clone());
 			}
 
 			componentKeys.entrySet().stream()
@@ -35,7 +40,7 @@ public class KeystoreKeyImporter {
 						try {
 							return !keyStore.containsAlias(componentAndPublicKey.getKey().get());
 						} catch (final KeyStoreException e) {
-							throw new KeystoreImportationException(e);
+							throw new KeystoreImportException(e);
 						}
 					})
 					.forEach(componentAndPublicKey -> saveCertificateInKeyStore(
@@ -43,12 +48,19 @@ public class KeystoreKeyImporter {
 							componentAndPublicKey.getValue(),
 							keyStore));
 
-			try (final ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-				keyStore.store(baos, password.toCharArray());
-				return baos.toByteArray();
+			final Alias signingAlias = component.hasPrivateKey() ? component : null;
+			final VerificationResult result = KeystoreValidator.validateKeystore(keyStore, signingAlias, password.clone());
+			checkState(result.isVerified(), "Keystore validation failed. [component: %s, errorMessages: %s]", component.get(),
+					result.isVerified() ? "" : result.getErrorMessages());
+
+			try (final ByteArrayOutputStream updatedKeyStoreStream = new ByteArrayOutputStream()) {
+				keyStore.store(updatedKeyStoreStream, password.clone());
+				return updatedKeyStoreStream.toByteArray();
 			}
-		} catch (IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
-			throw new KeystoreImportationException(e);
+		} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
+			throw new KeystoreImportException(e);
+		} finally {
+			Arrays.fill(password, '0');
 		}
 	}
 
@@ -56,12 +68,12 @@ public class KeystoreKeyImporter {
 		try {
 			keyStore.setCertificateEntry(component.get(), key);
 		} catch (final KeyStoreException e) {
-			throw new KeystoreImportationException(e);
+			throw new KeystoreImportException(e);
 		}
 	}
 
-	public static class KeystoreImportationException extends RuntimeException {
-		public KeystoreImportationException(final Throwable cause) {
+	public static class KeystoreImportException extends RuntimeException {
+		public KeystoreImportException(final Throwable cause) {
 			super(cause);
 		}
 	}

@@ -10,7 +10,6 @@ import {Subscription} from 'rxjs';
 @Component({
 	selector: 'vp-list-selection-modal',
 	templateUrl: './list-selection-modal.component.html',
-	styleUrls: ['./list-selection-modal.component.scss'],
 })
 export class ListSelectionModalComponent implements OnInit, OnDestroy {
 	@Input() electionContest!: ElectionContest;

@@ -24,9 +24,14 @@ describe('LegalTermsComponent', () => {
 			contestsCapabilities: {
 				writeIns: true,
 			},
+			requestTimeout: {
+				authenticateVoter: 30000,
+				sendVote: 120000,
+				confirmVote: 120000
+			},
 			header: {
-				logoPath: { desktop: '', mobile: '' },
-				logoHeight: { desktop: 0, mobile: 0 },
+				logoPath: {desktop: '', mobile: ''},
+				logoHeight: {desktop: 0, mobile: 0},
 			},
 		};
 

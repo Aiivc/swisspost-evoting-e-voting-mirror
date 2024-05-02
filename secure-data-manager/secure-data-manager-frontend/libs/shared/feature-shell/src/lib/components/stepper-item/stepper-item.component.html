@@ -13,7 +13,7 @@
 >
   <span
       *ngIf="status === WorkflowStatus.InProgress; else indicator"
-      class="spinner-border spinner-border-sm text-secondary me-2"
+      class="spinner-border spinner-border-sm text-primary me-2"
       role="status"
   >
     <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
@@ -21,9 +21,9 @@
 
     <ng-template #indicator>
     <span
-        [ngClass]="iconClass"
+        [ngClass]="indicatorClass"
         aria-hidden="true"
-        class="bi text-secondary me-2"
+        class="bi me-2"
         data-test="indicator"
     ></span>
     </ng-template>

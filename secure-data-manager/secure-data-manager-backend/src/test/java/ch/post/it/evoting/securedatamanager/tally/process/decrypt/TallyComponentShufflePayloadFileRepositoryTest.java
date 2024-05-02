@@ -27,7 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePa
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 
 @DisplayName("Use TallyComponentShufflePayloadPersistenceService to ")
 class TallyComponentShufflePayloadFileRepositoryTest {
@@ -39,7 +39,7 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 
 	private static TallyComponentShufflePayload expectedTallyComponentShufflePayload;
 	private static TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
-	private static PathResolver payloadResolver;
+	private static TallyPathResolver payloadResolver;
 
 	@TempDir
 	Path tempDir;
@@ -61,7 +61,7 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, verifiableShuffle,
 				verifiablePlaintextDecryption, signature);
 
-		payloadResolver = Mockito.mock(PathResolver.class);
+		payloadResolver = Mockito.mock(TallyPathResolver.class);
 		tallyComponentShufflePayloadFileRepository = new TallyComponentShufflePayloadFileRepository(FILE_NAME, DomainObjectMapper.getNewInstance(),
 				payloadResolver);
 	}

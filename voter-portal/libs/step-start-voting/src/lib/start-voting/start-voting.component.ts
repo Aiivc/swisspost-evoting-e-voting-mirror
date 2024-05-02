@@ -22,7 +22,6 @@ function focusFirstInvalidControl() {
 @Component({
 	selector: 'vp-start-voting',
 	templateUrl: './start-voting.component.html',
-	styleUrls: ['./start-voting.component.scss'],
 })
 export class StartVotingComponent implements OnInit {
 	@ViewChild('startVotingInput')

@@ -34,7 +34,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @DisplayName("A VerificationCardSecretKeyService")
 class VerificationCardSecretKeyPayloadServiceTest {
@@ -49,7 +48,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 	private static final String INVALID_ID = "invalidId";
 
 	private static ObjectMapper objectMapper;
-	private static PathResolver pathResolver;
+	private static SetupPathResolver pathResolver;
 	private static VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService;
 
 	@BeforeAll
@@ -58,7 +57,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepository =
 				new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
@@ -92,7 +91,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			final VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepositoryTemp =
 					new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);

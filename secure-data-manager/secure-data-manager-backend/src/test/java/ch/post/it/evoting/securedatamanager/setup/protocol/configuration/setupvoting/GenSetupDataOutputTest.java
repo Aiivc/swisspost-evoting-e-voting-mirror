@@ -8,7 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 @DisplayName("GenSetupDataOutput constructed with")
 class GenSetupDataOutputTest {
@@ -48,9 +48,10 @@ class GenSetupDataOutputTest {
 				random.genRandomString(ID_LENGTH, base16Alphabet)
 		);
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(group, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(group);
 		final Map<String, PrimesMappingTable> primesMappingTables = Map.of(
-				verificationCardSetIds.get(0), genPrimesMappingTable(group, 4, 1),
-				verificationCardSetIds.get(1), genPrimesMappingTable(group, 2, 2)
+				verificationCardSetIds.get(0), primesMappingTableGenerator.generate(4, 1),
+				verificationCardSetIds.get(1), primesMappingTableGenerator.generate(2, 2)
 		);
 		final int maximumNumberOfVotingOptions = 12;
 		final int maximumNumberOfSelections = 4;

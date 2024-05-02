@@ -9,12 +9,12 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
 import {BallotBoxListComponent} from '@sdm/shared-feature-ballot-box-list';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
-import {BallotBox, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
-import {concat, map, Observable, startWith, tap} from 'rxjs';
-import {filter} from 'rxjs/operators';
+import {BallotBox, BallotBoxTestVote, WorkflowState, WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
+import {map, merge, Observable, startWith, switchMap, tap} from 'rxjs';
 import {DecryptService} from './decrypt.service';
 import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
-import {PageActionsComponent} from '@sdm/shared-ui-components';
+import {BallotBoxTestVoteListComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+
 
 @Component({
 	selector: 'sdm-decrypt',
@@ -25,6 +25,7 @@ import {PageActionsComponent} from '@sdm/shared-ui-components';
 		BallotBoxListComponent,
 		RouterLinkNextDirective,
 		PageActionsComponent,
+		BallotBoxTestVoteListComponent
 	],
 	templateUrl: './decrypt.component.html',
 })
@@ -34,7 +35,9 @@ export class DecryptComponent implements OnInit {
 	exportableBallotBoxes = new Set<BallotBox>();
 	decryptableBallotBoxes = new Set<BallotBox>();
 	selectedBallotBoxes: BallotBox[] = [];
-	private ballotBoxById = new Map<BallotBox['id'], BallotBox>();
+	ballotBoxById = new Map<BallotBox['id'], BallotBox>();
+	ballotBoxTestVotes: BallotBoxTestVote[] = [];
+	loadingBallotBoxTestVotes = false;
 
 	constructor(
 		private readonly workflowStates: WorkflowStateService,
@@ -48,33 +51,19 @@ export class DecryptComponent implements OnInit {
 			startWith(WorkflowStatus.Ready),
 		);
 
-		const fetchBallotBoxes$ = this.decryptService.getBallotBoxes().pipe(
+		this.decryptService.getBallotBoxes().pipe(
 			tap((ballotBoxes) => {
-				ballotBoxes.forEach((ballotBox) => {
-					this.ballotBoxById.set(ballotBox.id, ballotBox);
-				});
+				this.registerBallotBoxes(ballotBoxes);
 			}),
-		);
+			switchMap(ballotBoxes => this.getAllBallotBoxStates(ballotBoxes)),
+			takeUntilDestroyed()
+		).subscribe((state) => {
+			this.moveBallotBoxDependingOnState(state);
+		});
+	}
 
-		const moveDecryptedBallotBoxes$ = this.workflowStates
-			.get(WorkflowStep.DecryptBallotBox)
-			.pipe(
-				tap((state) => {
-					const ballotBox = this.ballotBoxById.get(state.contextId ?? '');
-					if (!ballotBox) return;
-					if (state.status === WorkflowStatus.Ready) {
-						this.decryptableBallotBoxes.add(ballotBox);
-					}
-					if (state.status === WorkflowStatus.Complete) {
-						this.decryptableBallotBoxes.delete(ballotBox);
-						this.exportableBallotBoxes.add(ballotBox);
-					}
-				}),
-			);
-
-		concat(fetchBallotBoxes$, moveDecryptedBallotBoxes$)
-			.pipe(takeUntilDestroyed())
-			.subscribe();
+	get hasSelection(): boolean {
+		return this.selectedBallotBoxes.length > 0;
 	}
 
 	ngOnInit(): void {
@@ -87,23 +76,52 @@ export class DecryptComponent implements OnInit {
 		history.replaceState('ballotBoxesToDecrypt', '');
 	}
 
-	openModal(modalTemplate: TemplateRef<null>) {
+	decrypt() {
 		if (this.selectedBallotBoxes.length === 0) return;
-		this.modalService
-			.open(modalTemplate, {
-				ariaLabelledBy: 'confirmation-modal-title',
-			})
-			.result.then((wasDecryptionConfirmed) => {
-			if (!wasDecryptionConfirmed) return;
-
-			this.router.navigate(['./authorise'], {
-				relativeTo: this.route,
-				state: {ballotBoxesToDecrypt: this.selectedBallotBoxes},
-			});
+		this.router.navigate(['./authorise'], {
+			relativeTo: this.route,
+			state: {ballotBoxesToDecrypt: this.selectedBallotBoxes},
 		});
 	}
 
-	get hasSelection(): boolean {
-		return this.selectedBallotBoxes.length > 0;
+	displayTestVotes(modalTemplate: TemplateRef<null>) {
+		this.loadingBallotBoxTestVotes = true;
+		this.decryptService.getBallotBoxTestVotes().subscribe(ballotBoxTestVotes => {
+			this.ballotBoxTestVotes = ballotBoxTestVotes.sort((a, b) => a.name.localeCompare(b.name));
+			this.loadingBallotBoxTestVotes = false;
+		})
+
+		this.modalService.open(modalTemplate, {
+			ariaLabelledBy: 'testVotes-modal-title',
+			scrollable: true
+		});
+	}
+
+	private registerBallotBoxes(ballotBoxes: BallotBox[]) {
+		ballotBoxes.forEach((ballotBox) => {
+			this.ballotBoxById.set(ballotBox.id, ballotBox);
+		});
+	}
+
+	private getAllBallotBoxStates(ballotBoxes: BallotBox[]): Observable<WorkflowState> {
+		const ballotBoxStates = ballotBoxes.map((ballotBox) =>
+			this.workflowStates.get(WorkflowStep.DecryptBallotBox, ballotBox.id)
+		);
+
+		return merge(...ballotBoxStates);
+	}
+
+	private moveBallotBoxDependingOnState(state: WorkflowState) {
+		const ballotBox = this.ballotBoxById.get(state.contextId ?? '');
+		if (!ballotBox) return;
+
+		if (state.status === WorkflowStatus.Ready) {
+			this.decryptableBallotBoxes.add(ballotBox);
+		}
+
+		if (state.status === WorkflowStatus.Complete) {
+			this.decryptableBallotBoxes.delete(ballotBox);
+			this.exportableBallotBoxes.add(ballotBox);
+		}
 	}
 }

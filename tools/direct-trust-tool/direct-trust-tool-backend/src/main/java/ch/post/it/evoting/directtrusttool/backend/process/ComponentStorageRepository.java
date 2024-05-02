@@ -7,6 +7,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -102,36 +104,27 @@ public class ComponentStorageRepository {
 		return fileRepository.isPresent(getKeyLocation(key));
 	}
 
-	public Optional<String> getString(final Key key) {
-		return getBytes(key).map(bytes -> new String(bytes, StandardCharsets.UTF_8));
+	public Optional<char[]> getCharArray(final Key key) {
+		return getBytes(key).map(ByteBuffer::wrap)
+				.map(StandardCharsets.UTF_8::decode)
+				.map(charBuffer -> Arrays.copyOfRange(charBuffer.array(), charBuffer.arrayOffset(), charBuffer.limit()));
 	}
 
 	public Optional<byte[]> getBytes(final Key key) {
 		return fileRepository.readFile(getKeyLocation(key));
 	}
 
-	public void putString(final Key key, final String value) {
-		putBytes(key, value.getBytes(StandardCharsets.UTF_8));
+	public void putCharArray(final Key key, final char[] value) {
+		final ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(CharBuffer.wrap(value));
+		putBytes(key, Arrays.copyOfRange(byteBuffer.array(), byteBuffer.arrayOffset(), byteBuffer.limit()));
 	}
 
 	public void putBytes(final Key key, final byte[] value) {
 		fileRepository.writeFile(getKeyLocation(key), value);
 	}
 
-	public void remove(final Key key) {
-		fileRepository.removeFile(getKeyLocation(key));
-	}
-
 	private Path getKeyLocation(final Key key) {
 		return Path.of(key.sessionId).resolve(key.component.name()).resolve(key.type.getKeyLabel());
-	}
-
-	public record Key(String sessionId, Alias component, Type type) {
-		public Key {
-			validateUUID(sessionId);
-			checkNotNull(component);
-			checkNotNull(type);
-		}
 	}
 
 	public enum Type {
@@ -147,6 +140,14 @@ public class ComponentStorageRepository {
 
 		public String getKeyLabel() {
 			return keyLabel;
+		}
+	}
+
+	public record Key(String sessionId, Alias component, Type type) {
+		public Key {
+			validateUUID(sessionId);
+			checkNotNull(component);
+			checkNotNull(type);
 		}
 	}
 

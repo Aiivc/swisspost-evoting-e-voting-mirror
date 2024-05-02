@@ -117,13 +117,13 @@
 			},
 			"configurations": {
 				"production": {
-					"browserTarget": "voter-portal:build:production"
+					"buildTarget": "voter-portal:build:production"
 				},
 				"development": {
-					"browserTarget": "voter-portal:build:development"
+					"buildTarget": "voter-portal:build:development"
 				},
 				"development-standalone": {
-					"browserTarget": "voter-portal:build:development-standalone"
+					"buildTarget": "voter-portal:build:development-standalone"
 				}
 			},
 			"defaultConfiguration": "development"

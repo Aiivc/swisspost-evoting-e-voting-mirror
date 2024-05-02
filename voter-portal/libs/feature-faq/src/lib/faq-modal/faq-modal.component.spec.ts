@@ -26,9 +26,14 @@ describe('FAQModalComponent', () => {
 			contestsCapabilities: {
 				writeIns: true,
 			},
+			requestTimeout: {
+				authenticateVoter: 30000,
+				sendVote: 120000,
+				confirmVote: 120000
+			},
 			header: {
-				logoPath: { desktop: '', mobile: '' },
-				logoHeight: { desktop: 0, mobile: 0 },
+				logoPath: {desktop: '', mobile: ''},
+				logoHeight: {desktop: 0, mobile: 0},
 			},
 		};
 
@@ -44,7 +49,7 @@ describe('FAQModalComponent', () => {
 			],
 			providers: [
 				MockProvider(NgbModal),
-				MockProvider(NgbActiveModal, { dismiss }),
+				MockProvider(NgbActiveModal, {dismiss}),
 				MockProvider(ConfigurationService, voterPortalConfig),
 			],
 		}).compileComponents();

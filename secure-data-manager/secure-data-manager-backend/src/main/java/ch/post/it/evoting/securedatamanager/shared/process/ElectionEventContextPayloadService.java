@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -153,7 +154,21 @@ public class ElectionEventContextPayloadService {
 	public Map<String, PrimesMappingTable> loadAllPrimesMappingTables(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return cacheableAllPrimesMappingTableLoader.load(electionEventId);
+		return cacheableAllPrimesMappingTableLoader.loadMappedByVerificationCardSet(electionEventId);
+	}
+
+	/**
+	 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is stored in a synchronized cache.
+	 *
+	 * @param electionEventId the election event id for which to get the primes mapping tables. Must be non-null and a valid UUID.
+	 * @return the map of primes mapping tables with the ballot box id as key.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
+	 */
+	public Map<String, PrimesMappingTable> loadAllPrimesMappingTablesMappedByBallotBox(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return cacheableAllPrimesMappingTableLoader.loadMappedByBallotBox(electionEventId);
 	}
 
 	/**
@@ -178,6 +193,32 @@ public class ElectionEventContextPayloadService {
 		final PrimesMappingTable primesMappingTable = allPrimesMappingTables.get(verificationCardSetId);
 
 		LOGGER.info("Loaded primes mapping table. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
+
+		return primesMappingTable;
+	}
+
+	/**
+	 * Loads the primes mapping table for the given {@code electionEventId} and {@code ballotBoxId}. The result of this method is stored in a
+	 * synchronized cache.
+	 *
+	 * @param electionEventId the election event id for which to get the primes mapping table. Must be non-null and a valid UUID.
+	 * @param ballotBoxId     the ballotBox id for which to get the primes mapping table. Must be non-null and a valid UUID.
+	 * @return the primes mapping table.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} are not valid UUIDs.
+	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
+	 */
+	@Cacheable(value = "primesMappingTablesByBallotBox", sync = true)
+	public PrimesMappingTable loadPrimesMappingTableByBallotBox(final String electionEventId, final String ballotBoxId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
+		final Map<String, PrimesMappingTable> allPrimesMappingTables = loadAllPrimesMappingTablesMappedByBallotBox(electionEventId);
+		checkState(allPrimesMappingTables.containsKey(ballotBoxId),
+				"Primes mapping table not found. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId);
+
+		final PrimesMappingTable primesMappingTable = allPrimesMappingTables.get(ballotBoxId);
+
+		LOGGER.info("Loaded primes mapping table. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		return primesMappingTable;
 	}
@@ -227,17 +268,8 @@ public class ElectionEventContextPayloadService {
 			this.cacheableElectionEventContextPayloadLoader = cacheableElectionEventContextPayloadLoader;
 		}
 
-		/**
-		 * Loads all the primes mapping tables for the given {@code electionEventId}. The result of this method is stored in a synchronized cache.
-		 *
-		 * @param electionEventId the election event id for which to get the primes mapping tables. Must be non-null and a valid UUID.
-		 * @return the map of primes mapping tables with the verification card set id as key.
-		 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
-		 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
-		 */
-		@Cacheable(value = "allPrimesMappingTables", sync = true)
-		public Map<String, PrimesMappingTable> load(final String electionEventId) {
-			validateUUID(electionEventId);
+		private Map<String, PrimesMappingTable> loadPrimesMappingTables(final String electionEventId,
+				final Function<VerificationCardSetContext, String> keyMapper) {
 
 			final Map<String, PrimesMappingTable> allPrimesMappingTables = cacheableElectionEventContextPayloadLoader.load(electionEventId)
 					.getElectionEventContext()
@@ -245,13 +277,37 @@ public class ElectionEventContextPayloadService {
 					.stream()
 					.parallel()
 					.collect(Collectors.toMap(
-							VerificationCardSetContext::getVerificationCardSetId,
+							keyMapper,
 							VerificationCardSetContext::getPrimesMappingTable
 					));
 
 			LOGGER.info("Loaded all primes mapping tables. [electionEventId: {}]", electionEventId);
 
 			return allPrimesMappingTables;
+		}
+
+		/**
+		 * Loads all the primes mapping tables for the given {@code electionEventId} mapped by verification card set id.
+		 *
+		 * @param electionEventId the election event id for which to get the primes mapping table. Must be non-null and a valid UUID.
+		 * @return the map of primes mapping tables with the verification card set id as key.
+		 */
+		@Cacheable(value = "allPrimesMappingTables", sync = true)
+		public Map<String, PrimesMappingTable> loadMappedByVerificationCardSet(final String electionEventId) {
+			validateUUID(electionEventId);
+			return loadPrimesMappingTables(electionEventId, VerificationCardSetContext::getVerificationCardSetId);
+		}
+
+		/**
+		 * Loads all the primes mapping tables for the given {@code electionEventId} mapped by ballot box id.
+		 *
+		 * @param electionEventId the election event id for which to get the primes mapping table. Must be non-null and a valid UUID.
+		 * @return the map of primes mapping tables with the ballot box id as key.
+		 */
+		@Cacheable(value = "allPrimesMappingTablesMappedByBallotBox", sync = true)
+		public Map<String, PrimesMappingTable> loadMappedByBallotBox(final String electionEventId) {
+			validateUUID(electionEventId);
+			return loadPrimesMappingTables(electionEventId, VerificationCardSetContext::getBallotBoxId);
 		}
 	}
 }

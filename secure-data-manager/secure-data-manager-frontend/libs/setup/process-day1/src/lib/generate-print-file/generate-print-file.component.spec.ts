@@ -1,11 +1,10 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormsModule} from '@angular/forms';
-import {Store} from '@ngrx/store';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {GeneratePrintFileService} from './generate-print-file.service';
-import {GeneratePrintFileComponent} from './generate-print-file.component';
-import {DropzoneComponent} from '@sdm/shared-ui-components';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { TranslateModule } from '@ngx-translate/core';
+import { MockProvider } from 'ng-mocks';
+import { GeneratePrintFileService } from './generate-print-file.service';
+import { GeneratePrintFileComponent } from './generate-print-file.component';
 
 describe('GeneratePrintFileComponent', () => {
 	let component: GeneratePrintFileComponent;
@@ -15,7 +14,6 @@ describe('GeneratePrintFileComponent', () => {
 		TestBed.configureTestingModule({
 			declarations: [
 				GeneratePrintFileComponent,
-				MockComponent(DropzoneComponent),
 			],
 			imports: [FormsModule, TranslateModule],
 			providers: [

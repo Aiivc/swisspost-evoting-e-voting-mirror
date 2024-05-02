@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 @use "sass:map";
-@use "styles/bootstrap-overrides" as app;
+@use "../bootstrap-overrides" as app;
 
 $day-view-height: 2.5rem;
 
@@ -15,6 +15,10 @@ ngb-datepicker {
 
   .ngb-dp-day {
     height: $day-view-height;
+  }
+
+  .ngb-dp-weekday {
+    color: var(--ev-primary);
   }
 
   [ngbDatepickerDayView] {

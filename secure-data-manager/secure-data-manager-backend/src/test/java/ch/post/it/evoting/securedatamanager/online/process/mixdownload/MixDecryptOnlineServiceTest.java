@@ -14,11 +14,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
@@ -32,18 +30,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
+import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
+import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
-import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
@@ -195,38 +187,17 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 		private final int N_NODE_IDS = 4;
 
-		private List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
-		private List<ControlComponentShufflePayload> controlComponentShufflePayloads;
 		private MixDecryptOnlinePayload mixDecryptOnlinePayload;
 
 		@BeforeEach
 		void createData() {
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
-			final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
-					zqGroupGenerator.genRandomZqElementVector(l));
-			final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts,
-					GroupVector.of(decryptionProof, decryptionProof));
-			final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
-			final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
-
-			controlComponentBallotBoxPayloads = new ArrayList<>();
-			for (int nodeId = 1; nodeId <= N_NODE_IDS; nodeId++) {
-				final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(gqGroup,
-						electionEventId,
-						ballotBoxId, nodeId, List.of());
-				controlComponentBallotBoxPayload.setSignature(
-						new CryptoPrimitivesSignature("controlComponentBallotBoxPayloads".getBytes(StandardCharsets.UTF_8)));
-				controlComponentBallotBoxPayloads.add(controlComponentBallotBoxPayload);
-			}
-
-			controlComponentShufflePayloads = new ArrayList<>();
-			for (int nodeId = 1; nodeId <= N_NODE_IDS; nodeId++) {
-				final ControlComponentShufflePayload mixnetShufflePayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId,
-						nodeId, verifiableShuffle, verifiableDecryptions);
-				mixnetShufflePayload.setSignature(
-						new CryptoPrimitivesSignature("controlComponentShufflePayload".getBytes(StandardCharsets.UTF_8)));
-				controlComponentShufflePayloads.add(mixnetShufflePayload);
-			}
+			final int numberOfSelections = l + 1;
+			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = new ControlComponentBallotBoxPayloadGenerator(
+					gqGroup).generate(electionEventId, ballotBoxId,
+					numberOfSelections, l);
+			final List<ControlComponentShufflePayload> controlComponentShufflePayloads = new ControlComponentShufflePayloadGenerator(
+					gqGroup).generate(
+					electionEventId, ballotBoxId, N, l);
 
 			mixDecryptOnlinePayload = new MixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloads,
 					controlComponentShufflePayloads);

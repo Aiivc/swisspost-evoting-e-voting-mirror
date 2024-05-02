@@ -26,13 +26,13 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 @RequestMapping("/sdm-shared/data-exchange")
 public class DataExchangeController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DataExchangeController.class);
-	private final DataExchangeService dataExchangeService;
+	private final DataExchange dataExchange;
 	private final ElectionEventService electionEventService;
 
 	public DataExchangeController(
-			final DataExchangeService dataExchangeService,
+			final DataExchange dataExchange,
 			final ElectionEventService electionEventService) {
-		this.dataExchangeService = dataExchangeService;
+		this.dataExchange = dataExchange;
 		this.electionEventService = electionEventService;
 	}
 
@@ -46,7 +46,7 @@ public class DataExchangeController {
 
 		LOGGER.debug("Starting SDM data export... [electionEventId: {}, exchangeIndex: {}]", electionEventId, exchangeIndex);
 
-		dataExchangeService.exportSDMData(electionEventId, exchangeIndex);
+		dataExchange.exportSDMData(electionEventId, exchangeIndex);
 
 		LOGGER.info("SDM data export has been successfully started. [electionEventId: {}, exchangeIndex: {}]", electionEventId, exchangeIndex);
 	}
@@ -58,7 +58,7 @@ public class DataExchangeController {
 			final int exchangeIndex
 	) {
 		final String electionEventId = electionEventService.findElectionEventId();
-		return dataExchangeService.getExportInfo(electionEventId, exchangeIndex);
+		return dataExchange.getExportInfo(electionEventId, exchangeIndex);
 	}
 
 	@PostMapping("/import")
@@ -70,7 +70,7 @@ public class DataExchangeController {
 		checkNotNull(zip);
 		LOGGER.debug("Importing SDM data... [exchangeIndex: {}]", exchangeIndex);
 
-		dataExchangeService.importSDMData(exchangeIndex, zip);
+		dataExchange.importSDMData(exchangeIndex, zip);
 
 		LOGGER.info("SDM data import has been successfully started. [exchangeIndex: {}]", exchangeIndex);
 	}

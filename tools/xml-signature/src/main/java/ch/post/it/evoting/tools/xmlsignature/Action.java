@@ -5,8 +5,6 @@ package ch.post.it.evoting.tools.xmlsignature;
 
 import java.nio.file.Path;
 
-import ch.post.it.evoting.evotinglibraries.xml.XmlSigner;
-
 public enum Action {
 
 	SIGN() {

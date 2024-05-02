@@ -2,8 +2,8 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 @use "sass:map";
-@use "styles/bootstrap-overrides" as app;
-@use "styles/mixins/outline";
+@use "../bootstrap-overrides" as app;
+@use "../mixins/outline";
 
 .form-control {
   &-monospace {

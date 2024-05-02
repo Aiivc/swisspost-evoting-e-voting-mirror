@@ -25,6 +25,7 @@ import {ProgressComponent} from "@sdm/shared-feature-progress";
 })
 export class DataCollectionComponent {
 	mode = '';
+	hideNextButton = false;
 	datasetInfo?: DatasetInfo;
 
 	constructor(
@@ -32,6 +33,7 @@ export class DataCollectionComponent {
 		private readonly route: ActivatedRoute,
 	) {
 		this.mode = this.route.snapshot.data['mode'];
+		this.hideNextButton = this.route.snapshot.data['hideNextButton'];
 
 		this.dataCollectionService
 			.getDatasetFilenameList(this.mode)

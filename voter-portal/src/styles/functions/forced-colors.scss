@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 @use "sass:string";
-@use "styles/bootstrap-overrides" as app;
+@use "../bootstrap-overrides" as app;
 
 @function button-text($bg-url, $bg-color) {
   @return _force-color($bg-url, $bg-color, ButtonText);

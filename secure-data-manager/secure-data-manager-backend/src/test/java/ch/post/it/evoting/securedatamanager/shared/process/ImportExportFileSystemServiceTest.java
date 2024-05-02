@@ -41,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
@@ -65,6 +66,8 @@ class ImportExportFileSystemServiceTest {
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path output;
 	@TempDir(cleanup = CleanupMode.ALWAYS)
+	private Path externalConfiguration;
+	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path verifierOutput;
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path printingOutput;
@@ -76,7 +79,7 @@ class ImportExportFileSystemServiceTest {
 
 	@BeforeEach
 	void setUp() throws IOException {
-		final PathResolver pathResolver = new PathResolver(workspace, output, verifierOutput, printingOutput, true, true);
+		final PathResolver pathResolver = new SetupPathResolver(workspace, output, externalConfiguration, verifierOutput, printingOutput);
 		final WhiteListService whiteListServiceFullExport = new WhiteListService(true);
 		importExportFilesystemServiceFullExport = new ImportExportFileSystemService(pathResolver, whiteListServiceFullExport);
 

@@ -23,7 +23,7 @@ import ch.post.it.evoting.evotinglibraries.xml.mapper.ResultDeliveryMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 
 @Service
 @ConditionalOnProperty("role.isTally")
@@ -31,13 +31,13 @@ public class TallyComponentDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentDecryptService.class);
 
-	private final CantonConfigService cantonConfigTallyService;
+	private final EvotingConfigService evotingConfigService;
 	private final TallyComponentDecryptFileRepository tallyComponentDecryptFileRepository;
 
 	public TallyComponentDecryptService(
-			final CantonConfigService cantonConfigTallyService,
+			final EvotingConfigService evotingConfigService,
 			final TallyComponentDecryptFileRepository tallyComponentDecryptFileRepository) {
-		this.cantonConfigTallyService = cantonConfigTallyService;
+		this.evotingConfigService = evotingConfigService;
 		this.tallyComponentDecryptFileRepository = tallyComponentDecryptFileRepository;
 	}
 
@@ -63,7 +63,7 @@ public class TallyComponentDecryptService {
 
 		LOGGER.debug("Generating tally component decrypt file... [electionEventId: {}]", electionEventId);
 
-		final Configuration configuration = cantonConfigTallyService.load(electionEventId);
+		final Configuration configuration = evotingConfigService.load();
 
 		final Map<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap = authorizationToTallyComponentVotesPayloadMap
 				.entrySet()

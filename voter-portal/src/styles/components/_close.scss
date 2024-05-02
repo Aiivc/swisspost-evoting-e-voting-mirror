@@ -1,9 +1,9 @@
 /*!
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-@use "styles/bootstrap-overrides" as app;
-@use "styles/mixins/outline";
-@use "styles/functions/forced-colors";
+@use "../bootstrap-overrides" as app;
+@use "../mixins/outline";
+@use "../functions/forced-colors";
 
 .btn-close {
   &:focus-visible {

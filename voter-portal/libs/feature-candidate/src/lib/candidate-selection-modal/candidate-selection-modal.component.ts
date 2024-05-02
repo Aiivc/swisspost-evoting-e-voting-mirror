@@ -15,7 +15,6 @@ import { Subscription } from 'rxjs';
 @Component({
 	selector: 'vp-candidate-selection-modal',
 	templateUrl: './candidate-selection-modal.component.html',
-	styleUrls: ['./candidate-selection-modal.component.scss'],
 })
 export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
 	@Input() contest!: ElectionContest;

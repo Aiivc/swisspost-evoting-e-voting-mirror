@@ -23,7 +23,6 @@ interface IListTemplateContext {
 @Component({
 	selector: 'vp-list',
 	templateUrl: './list.component.html',
-	styleUrls: ['./list.component.scss'],
 })
 export class ListComponent implements OnChanges {
 	@Input() electionContest!: ElectionContest;

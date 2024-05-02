@@ -115,17 +115,13 @@ public class ImportExportFileSystemService {
 		checkNotNull(zipDirectory);
 
 		final Path workspacePath = pathResolver.resolveWorkspacePath();
-		final Path outputPath = pathResolver.resolveOutputPath();
 
 		record FileEntry(Path root, Path file, VerifierWhiteList.VerifierEntry verifierEntry) {
 		}
 
 		VerifierWhiteList.getList(verifierExportType, electionEventId, electionEventAlias).stream()
-				.flatMap(verifierEntry -> Stream.concat(
-						getEligibleFiles(workspacePath, verifierEntry.pattern()).stream()
-								.map(file -> new FileEntry(workspacePath, file, verifierEntry)),
-						getEligibleFiles(outputPath, verifierEntry.pattern()).stream()
-								.map(file -> new FileEntry(outputPath, file, verifierEntry))))
+				.flatMap(verifierEntry -> getEligibleFiles(workspacePath, verifierEntry.pattern()).stream()
+						.map(file -> new FileEntry(workspacePath, file, verifierEntry)))
 				.parallel()
 				.forEach(fileEntry -> {
 					final Path file = fileEntry.file();

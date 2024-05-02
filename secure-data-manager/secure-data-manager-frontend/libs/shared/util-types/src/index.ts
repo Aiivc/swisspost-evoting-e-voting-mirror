@@ -3,10 +3,11 @@
  */
 export * from './lib/ballot-box-category';
 export * from './lib/ballot-box';
+export * from './lib/ballot-box-test-vote';
 export * from './lib/app-tokens';
 export * from './lib/board-member';
 export * from './lib/configuration-file';
-export * from './lib/contest-summary';
+export * from './lib/configuration-summary';
 export * from './lib/dataset-info';
 export * from './lib/decrypt-input';
 export * from './lib/election-event';

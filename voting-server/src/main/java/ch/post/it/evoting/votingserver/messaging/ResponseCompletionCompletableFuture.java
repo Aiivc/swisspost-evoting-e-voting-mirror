@@ -11,6 +11,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Function;
 
 public class ResponseCompletionCompletableFuture<T> {
 
@@ -20,6 +21,10 @@ public class ResponseCompletionCompletableFuture<T> {
 	public ResponseCompletionCompletableFuture(final long defaultTimeout) {
 		this.defaultTimeout = defaultTimeout;
 		this.completableFuture = new CompletableFuture<>();
+	}
+
+	public <U> CompletableFuture<U> thenApply(final Function<? super T, ? extends U> fn) {
+		return completableFuture.thenApply(fn);
 	}
 
 	/**

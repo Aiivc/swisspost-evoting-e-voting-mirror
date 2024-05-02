@@ -1,54 +1,8 @@
-# Config Cryptographic Parameters Tool
+# Direct Trust Tool
 
-The Config Cryptographic Parameter Tool helps users with common cryptographic task related to the e-voting process.
+The Direct Trust Tool helps users with common cryptographic task related to the e-voting process.
 
-The commands it provides are:
-
-- `keystore` to generate a keystore and the related files for a voting components.
-
-## Generating Direct Trust Keystore to Implement Channel Security (Command `keystore`)
-
-This command creates three files in the wanted directory (must be empty):
-
-- A keystore.
-    - which is protected by a main password.
-    - which contains one new private key.
-- A password file, which contains the password to unlock the keystore.
-- A certificate related to the private key stored in the keystore.
-
-```shell
-java -jar direct-trust-tool-{VERSION}.jar \
-     -keystore \
-     -valid_from <dd/MM/yyyy> \
-     -valid_until <dd/MM/yyyy> \
-     -certificate_common_name <string> \
-     -certificate_country <string> \
-     -certificate_state <string> \
-     -certificate_organisation <string> \
-     -certificate_locality <string> \
-     -alias <string> \
-     -password_length <int> \
-     -out <path> 
-```
-
-Parameters help:
-
-- `keystore` select the current command.
-- All the parameters below are related to the certificate:
-    - `valid_from` date from which the certificate is valid.
-    - `valid_until` date until which the certificate is valid.
-    - `certificate_common_name` the name of the certificate.
-    - `certificate_country` the country of the certificate.
-    - `certificate_state` the state of the certificate.
-    - `certificate_organisation` the organization of the certificate.
-    - `certificate_locality` the locality of the certificate.
-- `alias` is the alias name of the component we want to generate files for.
-- `password_length` is the optional length of the generated password. Default length is `20`.
-- `out` is the optional path where the tool will create the keystore, the password file and the certificate. Default value is `./output/`.
-
-To see how to use this command for the certificates and keys management in e-voting, please follow the section below.
-
-### Usage
+## 1. Overview
 
 The following e-voting participants require a signing keystore.
 
@@ -67,9 +21,9 @@ Each keystore contains the following :
 - A private key to sign contents.
 - All the trusted certificates of other components to validate the received content.
 
-#### Alias
+### 1.1. Alias
 
-Each e-voting participant involved in signing is assigned an alias.
+Each e-voting participant involved in signing is assigned an alias. This alias is used to identify the participant in the keystore.
 
 | Participant             | Alias               |
 |-------------------------|---------------------|
@@ -83,50 +37,93 @@ Each e-voting participant involved in signing is assigned an alias.
 | Control Component 4     | CONTROL_COMPONENT_4 |
 | Printing Component      | PRINTING_COMPONENT  |
 
-#### Process
+### 1.2. Process
 
-Follow the steps below to set up the e-voting ecosystem:
+The process to generate the keystores is as follows:
 
-##### 1. Generate files
+1. generate the keystore for the components you manage.
+2. download the public keys of the generated keystores.
+3. import the public keys of all the component into your keystores.
+4. download your keystores.
+5. clear the workspace.
 
-As explained in the [README.md](README.md), you can generate the wanted keystore with this command:
+## 2. GUI tool
 
-```shell
-java -jar direct-trust-tool-{VERSION}.jar \
-     -keystore \
-     -alias <Alias of the participant> \
-     -valid_from <dd/MM/yyyy> \
-     -valid_until <dd/MM/yyyy> \
-     -certificate_common_name <string> \
-     -certificate_country <string> \
-     -certificate_state <string> \
-     -certificate_organisation <string> \
-     -certificate_locality <string>
-```
+The GUI tool provides a simple interface to generate the keystores. The wizard will guid you through all the steps of the process easily.
 
-This will generate 3 files in the folder `./output/` named according to the alias you have entered.
+## 3. CLI tool
 
-##### 2. Certificates exchange
+The commands it provides are:
 
-We assume the existence of an out-of-band channel that allows the protocol participants to exchange certificates and check their authenticity.
+| Command              | Description                                          |
+|----------------------|------------------------------------------------------|
+| keystores-generation | Generate the wanted keystores.                       |
+| download-public-keys | Download the public keys of the generated keystores. |
+| import-public-keys   | Add the public keys to the keystores.                |
+| download-keystores   | Download the generated keystores.                    |
+| clear                | Remove a workspace and all its generated keystores.  |
 
-At the end of the process, the `./output/` folder contains all other parties' certificates.
+### 3.1. Generating Direct Trust Keystores
 
-##### 3. Certificates import
-
-Switch to the `./output/` folder and import all the certificates received into the keystore using this command:
+First generate the keystore for the components you own by running a command like this:
 
 ```shell
-keytool -import \
-        -alias <Alias of the participant you are importing> \
-        -file <Alias of the participant you are importing>.crt \
-        -keystore <Alias of the participant you manage>.p12
+java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+     keystores-generation \
+     --components <string> \
+     --valid-until <yyyy-MM-dd> \
+     --country <string> \
+     --state <string> \
+     --locality <string> \
+     --organization <string> 
 ```
 
-Now run `keytool -list -keystore <Alias of the participant you manage>.p12` and check you have all the entries listed.
+This will initialize a keystore for each component you own.
 
-## Development
+## 3.2. Downloading Public Keys
 
-```bash
-mvn clean install
+After generating the keystores, you can download the public keys of the components you own by running a command like this:
+
+```shell
+java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+     download-public-keys \
+     --output <path> 
+```
+
+This will create a zip containing all the public keys of the component you own.
+
+## 3.3. Importing Public Keys
+
+After downloading the public keys, you can import the consolidate key set into the keystores by running a command like this:
+
+```shell
+java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+     import-public-keys \
+     --public-key-path <path> 
+```
+
+The path must be a directory containing all the public keys of all the components.
+
+## 3.4. Downloading Keystores
+
+After importing the public keys, you can download the keystores by running a command like this:
+
+```shell
+java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+     download-keystores \
+     --suffix <string> \
+     --output <path> 
+```
+
+The suffix is a string that will be appended to the name of the keystore, for instance to define it scope, like TEST, PROD, etc.
+
+The output path is the directory where the keystores will be saved as zip.
+
+## 3.5. Clearing Workspace
+
+After finishing the process, you should clear the workspace by running this command:
+
+```shell
+java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+     clear 
 ```

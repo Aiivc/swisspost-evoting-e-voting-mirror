@@ -6,15 +6,10 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import {
-  DropzoneComponent,
-  PageActionsComponent,
-} from '@sdm/shared-ui-components';
+import { PageActionsComponent } from '@sdm/shared-ui-components';
 import { RouterLinkNextDirective } from '@sdm/shared-ui-directives';
 import { DataExchangeService } from '../data-exchange.service';
 import { ProgressComponent } from '@sdm/shared-feature-progress';
-
-type OnChangeFn = (files: File[]) => void;
 
 @Component({
   selector: 'sdm-import',
@@ -22,7 +17,6 @@ type OnChangeFn = (files: File[]) => void;
   imports: [
     CommonModule,
     FormsModule,
-    DropzoneComponent,
     TranslateModule,
     PageActionsComponent,
     RouterLinkNextDirective,
@@ -33,7 +27,6 @@ type OnChangeFn = (files: File[]) => void;
 export class ImportComponent {
   exchangeIndex = '';
   sdmZipToUpload: File[] = [];
-  private onChange?: OnChangeFn;
 
   constructor(
     private readonly dataExchangeService: DataExchangeService,
@@ -47,16 +40,13 @@ export class ImportComponent {
     if (target.files && target.files.length > 0) {
       const file = target.files[0];
       this.sdmZipToUpload = [file];
+      // Reset the value in case of selecting the same file again (so onChange is triggered).
+      target.value = '';
       this.import();
     }
   }
 
   import() {
     this.dataExchangeService.import(this.sdmZipToUpload[0], this.exchangeIndex);
-  }
-
-  removeFileAt(index: number) {
-    this.sdmZipToUpload.splice(index, 1);
-    if (this.onChange) this.onChange(this.sdmZipToUpload);
   }
 }

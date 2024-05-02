@@ -41,9 +41,9 @@
 				 aria-live="polite"
 				 class="px-2 py-2 h-100 d-flex align-items-center mt-1 rounded border"
 				 [class.border-black]="member === activeMember">
-				<i *ngIf="member === activeMember" class="bi text-secondary me-2 bi-circle-fill"></i>
-				<i *ngIf="member !== activeMember && !this.passwords.has(member.id)" class="bi text-secondary me-2 bi-circle"></i>
-				<i *ngIf="member !== activeMember && this.passwords.has(member.id)" class="vi text-success me-2 bi-check-circle "></i>
+				<i *ngIf="member === activeMember" class="bi text-primary me-2 bi-circle-fill"></i>
+				<i *ngIf="member !== activeMember && !this.passwords.has(member.id)" class="bi text-primary me-2 bi-circle"></i>
+				<i *ngIf="member !== activeMember && this.passwords.has(member.id)" class="vi text-primary me-2 bi-check-circle "></i>
 				<p aria-hidden="true">{{ member.name }}</p>
 			</div>
 		</ul>

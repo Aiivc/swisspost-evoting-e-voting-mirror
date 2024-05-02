@@ -7,7 +7,6 @@ import {CandidateList, CandidateListDetails, Nullable} from '@vp/util-types';
 @Component({
 	selector: 'vp-list-details',
 	templateUrl: './list-details.component.html',
-	styleUrls: ['./list-details.component.scss'],
 })
 export class ListDetailsComponent implements OnChanges {
 	@Input() list: Nullable<CandidateList>;

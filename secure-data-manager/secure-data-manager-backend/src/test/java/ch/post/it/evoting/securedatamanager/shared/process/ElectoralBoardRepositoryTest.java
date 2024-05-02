@@ -54,7 +54,7 @@ class ElectoralBoardRepositoryTest {
 		fixture = new DatabaseFixture(getClass());
 		fixture.setUp();
 		ballotBoxRepository = mock(BallotBoxRepository.class);
-		repository = new ElectoralBoardRepository(fixture.databaseManager());
+		repository = new ElectoralBoardRepository(fixture.databaseManager(), ballotBoxRepository);
 		repository.ballotBoxRepository = ballotBoxRepository;
 		repository.initialize();
 		final URL resource = getClass().getResource(getClass().getSimpleName() + ".json");

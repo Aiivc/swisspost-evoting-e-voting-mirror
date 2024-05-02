@@ -22,7 +22,6 @@ function matches(
 @Component({
 	selector: 'vp-backenderror',
 	templateUrl: './backend-error.component.html',
-	styleUrls: ['./backend-error.component.scss'],
 })
 export class BackendErrorComponent implements OnInit, OnDestroy {
 	@Input() exclude: ErrorStatus | ErrorStatus[] = [];

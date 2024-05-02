@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Base64;
+import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,5 +35,14 @@ public class KeystoreDownloadController {
 		validateUUID(sessionId);
 		checkNotNull(suffix);
 		return new String(Base64.getEncoder().encode(keystoreDownloadService.downloadKeyStores(sessionId, suffix)));
+	}
+
+	@GetMapping(value = "fingerprints/{sessionId}", produces = "application/json")
+	public Map<String, String> getFingerprints(
+			@PathVariable
+			final String sessionId
+	) {
+		validateUUID(sessionId);
+		return keystoreDownloadService.extractFingerprints(sessionId);
 	}
 }

@@ -9,9 +9,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.cert.Certificate;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -73,25 +73,23 @@ public class PublicKeysService {
 						e -> pemConverterService.fromPem(e.getValue())));
 
 		componentStorageRepository.selectedComponents(sessionId).forEach(component -> {
-			final Optional<byte[]> keystore = componentStorageRepository.getBytes(
-					new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE));
-			final Optional<String> password = componentStorageRepository.getString(
-					new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD));
+			final byte[] keystore = componentStorageRepository.getBytes(
+							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE))
+					.orElseThrow(() -> new NoSuchElementException("Missing keystore."));
+			final char[] password = componentStorageRepository.getCharArray(
+							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD))
+					.orElseThrow(() -> new NoSuchElementException("Missing password for keystore."));
 
-			final byte[] updatedKeystore = KeystoreKeyImporter.importPublicKeys(
-					keystore.orElseThrow(() -> new NoSuchElementException("Missing keystore " + keystore)),
-					password.orElseThrow(() -> new NoSuchElementException("Missing password for keystore " + keystore)),
-					componentKeys);
+			final byte[] updatedKeystore;
+			try {
+				updatedKeystore = KeystoreKeyImporter.importPublicKeys(keystore, password.clone(), component, componentKeys);
+			} finally {
+				Arrays.fill(password, '0');
+			}
 
 			componentStorageRepository.putBytes(new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE),
 					updatedKeystore);
 		});
-
-		LOGGER.info("Updated keystores successfully. [sessionId: {}]", sessionId);
-
-		componentStorageRepository.selectedComponents(sessionId)
-				.forEach(component -> componentStorageRepository.remove(
-						new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PUBLIC_KEY)));
 
 		LOGGER.info("Imported public keys successfully. [sessionId: {}]", sessionId);
 

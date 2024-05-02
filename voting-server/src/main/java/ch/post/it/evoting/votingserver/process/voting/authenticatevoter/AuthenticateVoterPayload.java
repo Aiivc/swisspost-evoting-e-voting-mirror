@@ -15,13 +15,13 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
  * @param electionEventId         the election event id. Must be a valid uuid.
  * @param authenticationChallenge the authentication challenge. Must be non-null.
  */
-record AuthenticateVoterPayload(String electionEventId, AuthenticationChallenge authenticationChallenge) {
+public record AuthenticateVoterPayload(String electionEventId, AuthenticationChallenge authenticationChallenge) {
 
 	/**
 	 * @throws NullPointerException      if any parameter is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not valid.
 	 */
-	AuthenticateVoterPayload {
+	public AuthenticateVoterPayload {
 		validateUUID(electionEventId);
 		checkNotNull(authenticationChallenge);
 	}

@@ -7,6 +7,7 @@
 		[class.alert-primary]="isInProgress"
 		[class.alert-success]="isComplete"
 		[class.alert-danger]="isError"
+		(cdkObserveContent)="disableButtonsIfNoConnection()"
 >
 	<ng-content *ngIf="isReady" select="[onReady]"></ng-content>
 	<ng-content *ngIf="isInProgress" select="[onProgress]"></ng-content>

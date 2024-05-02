@@ -6,7 +6,6 @@ import {FormsModule} from '@angular/forms';
 import {Store} from '@ngrx/store';
 import {TranslateModule} from '@ngx-translate/core';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
-import {DropzoneComponent} from '@sdm/shared-ui-components';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import {GenerateService} from './generate.service';
 import {GenerateComponent} from './generate.component';
@@ -19,7 +18,6 @@ describe('GenerateComponent', () => {
 		TestBed.configureTestingModule({
 			declarations: [
 				GenerateComponent,
-				MockComponent(DropzoneComponent),
 				MockComponent(ProgressComponent),
 			],
 			imports: [FormsModule, TranslateModule],

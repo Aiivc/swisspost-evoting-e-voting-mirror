@@ -36,6 +36,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -82,7 +83,7 @@ public class ChoiceReturnCodesService {
 	}
 
 	@Transactional
-	public String retrieveShortChoiceReturnCodes(final ContextIds contextIds, final String credentialId,
+	public ResponseCompletionCompletableFuture<List<String>> retrieveShortChoiceReturnCodes(final ContextIds contextIds, final String credentialId,
 			final EncryptedVerifiableVote encryptedVerifiableVote) {
 		checkNotNull(contextIds);
 		validateUUID(credentialId);
@@ -111,7 +112,8 @@ public class ChoiceReturnCodesService {
 
 		messageHandler.sendMessage(votingServerEncryptedVotePayload, correlationId);
 
-		return correlationId;
+		return responseCompletionService.registerForResponseCompletion(correlationId, new TypeReference<>() {
+		});
 	}
 
 	@Transactional
@@ -119,7 +121,8 @@ public class ChoiceReturnCodesService {
 			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentPartialDecryptPayloads);
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadsCopy = controlComponentPartialDecryptPayloads.stream()
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadsCopy =
+				controlComponentPartialDecryptPayloads.stream()
 				.map(Preconditions::checkNotNull).toList();
 		checkArgument(controlComponentPartialDecryptPayloadsCopy.size() == NODE_IDS.size());
 
@@ -182,11 +185,6 @@ public class ChoiceReturnCodesService {
 			throw new IllegalStateException(
 					String.format("Could not generate voting server encrypted vote payload signature. [contextIds: %s]", contextIds));
 		}
-	}
-
-	public List<String> waitForResponse(final String correlationId) {
-		return responseCompletionService.registerForResponseCompletion(correlationId, new TypeReference<List<String>>() {
-		}).get();
 	}
 
 	private void verifyPCCPayloads(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {

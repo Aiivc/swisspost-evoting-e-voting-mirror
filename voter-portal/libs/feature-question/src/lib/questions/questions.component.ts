@@ -13,7 +13,6 @@ interface QuestionTemplateContext {
 @Component({
 	selector: 'vp-questions',
 	templateUrl: './questions.component.html',
-	styleUrls: ['./questions.component.scss'],
 })
 export class QuestionsComponent implements OnChanges {
 	@Input() contest: Contest | undefined;

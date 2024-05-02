@@ -15,9 +15,9 @@
 		"ballot": {
 			"id": "6db73a32b0ec4f72b259ed5b70945267"
 		},
-		"test": "true",
+		"test": true,
 		"status": "LOCKED",
-		"gracePeriod": "600",
+		"gracePeriod": 600,
 		"details": "09/01/2017 15:45:11",
 		"synchronized": "true",
 		"ballotAlias": "351"
@@ -38,9 +38,9 @@
 		"ballot": {
 			"id": "bf411ab6bc76483dbed6dd9684a50592"
 		},
-		"test": "true",
+		"test": true,
 		"status": "LOCKED",
-		"gracePeriod": "600",
+		"gracePeriod": 600,
 		"details": "09/01/2017 15:45:11",
 		"synchronized": "true",
 		"ballotAlias": "352"
@@ -61,9 +61,9 @@
 		"ballot": {
 			"id": "bf411ab6bc76483dbed6dd9684a50592"
 		},
-		"test": "true",
+		"test": true,
 		"status": "LOCKED",
-		"gracePeriod": "600",
+		"gracePeriod": 600,
 		"details": "09/01/2017 15:45:11",
 		"synchronized": "true",
 		"ballotAlias": "352"

@@ -60,7 +60,7 @@ class BallotBoxRepositoryTest {
 		fixture.setUp();
 		manager = fixture.databaseManager();
 		ballotRepository = mock(BallotRepository.class);
-		repository = new BallotBoxRepository(manager);
+		repository = new BallotBoxRepository(manager, ballotRepository);
 		repository.ballotRepository = ballotRepository;
 		repository.initialize();
 		final URL resource = getClass().getResource(getClass().getSimpleName() + ".json");
@@ -79,7 +79,7 @@ class BallotBoxRepositoryTest {
 		assertEquals(2, array.size());
 
 		final Set<String> ids = new HashSet<>();
-		for (JsonValue value : array) {
+		for (final JsonValue value : array) {
 			ids.add(((JsonObject) value).getString(JsonConstants.ID));
 		}
 		assertTrue(ids.containsAll(asList("03bbc588d0b04d9bbfe60df81b94943e", "eb6ed778b44c463f8b54c95e846dfe49")));
@@ -130,7 +130,7 @@ class BallotBoxRepositoryTest {
 		assertEquals(2, array.size());
 
 		final Set<String> ids = new HashSet<>();
-		for (JsonValue value : array) {
+		for (final JsonValue value : array) {
 			ids.add(((JsonObject) value).getString(JsonConstants.ID));
 		}
 		assertTrue(ids.containsAll(asList("03bbc588d0b04d9bbfe60df81b94943e", "eb6ed778b44c463f8b54c95e846dfe49")));
@@ -149,7 +149,7 @@ class BallotBoxRepositoryTest {
 		when(ballotRepository.listAliases("6db73a32b0ec4f72b259ed5b70945267")).thenReturn(asList("alias1", "alias2"));
 		when(ballotRepository.listAliases("bf411ab6bc76483dbed6dd9684a50592")).thenReturn(asList("alias3", "alias4"));
 		repository.updateRelatedBallotAlias(asList("03bbc588d0b04d9bbfe60df81b94943e", "eb6ed778b44c463f8b54c95e846dfe49"));
-		try (ODatabaseDocument database = manager.openDatabase()) {
+		try (final ODatabaseDocument database = manager.openDatabase()) {
 			final ORecordIteratorClass<ODocument> iterator = database.browseClass(repository.entityName());
 			while (iterator.hasNext()) {
 				final ODocument document = iterator.next();

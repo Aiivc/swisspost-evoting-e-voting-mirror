@@ -12,63 +12,67 @@
 
 	<section *ngIf="exportableBallotBoxes.size" class="mb-5">
 		<sdm-page-actions [forceReady]="!!mixableBallotBoxes.size" #pageActionsComponent>
+			<ng-container onReady>
+				<i aria-hidden="true" class="bi bi-info-circle"></i>
+				<p [innerHTML]="'mixAndDownload.exportSection.fullExportNotReady' | translate:{count: exportableBallotBoxes.size, total: (mixableBallotBoxes.size + exportableBallotBoxes.size)}">
+				</p>
+				<ng-container [ngTemplateOutlet]="exportTemporary"></ng-container>
+			</ng-container>
+
+			<ng-container onError>
+				<i aria-hidden="true" class="bi bi-exclamation-circle"></i>
+				<p *ngIf="pageActionsComponent.hasErrorFeedback">
+					{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
+				</p>
+				<p *ngIf="!pageActionsComponent.hasErrorFeedback">
+					{{ 'mixAndDownload.exportSection.error' | translate }}
+				</p>
+				<ng-container [ngTemplateOutlet]="exportTemporary"></ng-container>
+			</ng-container>
+
+			<ng-template #exportTemporary>
+				<button (click)="export()" class="btn btn-link" type="button" [disabled]="mixAndDownloadStatus === WorkflowStatus.InProgress">
+					<i aria-hidden="true" class="bi bi-upload"></i>
+					{{ 'mixAndDownload.exportSection.exportTemporary' | translate }}
+				</button>
+			</ng-template>
+
 			<ng-container onComplete>
 				<i aria-hidden="true" class="bi bi-check-circle"></i>
 				<p id="exportable-ballot-box-list-desc">
 					{{ 'mixAndDownload.exportSection.fullExportReady' | translate }}
 				</p>
-				<button (click)="export()" class="btn btn-primary" type="button">
+				<button (click)="export()" [ngClass]="isFullExportDone ? 'btn-link' : 'btn-primary'" class="btn" type="button">
 					{{ 'mixAndDownload.exportSection.export' | translate }}
 					<i aria-hidden="true" class="bi bi-upload"></i>
 				</button>
 			</ng-container>
+		</sdm-page-actions>
 
-		<ng-container onReady>
-			<i aria-hidden="true" class="bi bi-info-circle"></i>
-			<p>
-				{{ 'mixAndDownload.exportSection.fullExportNotReady' | translate }}
-			</p>
-			<ng-container [ngTemplateOutlet]="exportButton"></ng-container>
-		</ng-container>
 
-		<ng-container onError>
-			<i aria-hidden="true" class="bi bi-exclamation-circle"></i>
-			<p *ngIf="pageActionsComponent.hasErrorFeedback">
-				{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
-			</p>
-			<p *ngIf="!pageActionsComponent.hasErrorFeedback">
-				{{ 'mixAndDownload.exportSection.error' | translate }}
-			</p>
-			<ng-container [ngTemplateOutlet]="exportButton"></ng-container>
-		</ng-container>
 
-		<ng-template #exportButton>
-			<button (click)="export()" class="btn btn-link" type="button" [disabled]="mixAndDownloadStatus === WorkflowStatus.InProgress">
-				<i aria-hidden="true" class="bi bi-upload"></i>
-				{{ 'mixAndDownload.exportSection.exportTemporary' | translate }}
-			</button>
-		</ng-template>
-	</sdm-page-actions>
-
-	<sdm-ballot-box-list
-			[ballotBoxes]="exportableBallotBoxes"
-			[describedById]="'exportable-ballot-box-list-desc'"
-	></sdm-ballot-box-list>
-</section>
+		<sdm-ballot-box-list
+				[ballotBoxes]="exportableBallotBoxes"
+				[describedById]="'exportable-ballot-box-list-desc'"
+		></sdm-ballot-box-list>
+	</section>
 
 	<section *ngIf="mixableBallotBoxes.size">
 		<sdm-page-actions>
+
 			<ng-container onReady>
 				<i aria-hidden="true" class="bi bi-shuffle"></i>
 				<p id="mixable-ballot-box-list-desc">
-					{{
-						'mixAndDownload.uploadedBoxesSection.mixAndDownloadReady' | translate
-					}}
+					{{ 'mixAndDownload.uploadedBoxesSection.mixAndDownloadReady' | translate }}
 				</p>
-				<button (click)="openModal(confirmation)" [disabled]="!hasSelection" class="btn btn-primary" type="button">
-					<i aria-hidden="true" class="bi bi-play-circle"></i>
-					{{ 'mixAndDownload.uploadedBoxesSection.mixAndDownload' | translate }}
-				</button>
+				<ng-container [ngTemplateOutlet]="mixDownloadButton"></ng-container>
+			</ng-container>
+			<ng-container onError>
+				<i aria-hidden="true" class="bi bi-shuffle"></i>
+				<p id="mixable-ballot-box-list-err">
+					{{ 'mixAndDownload.uploadedBoxesSection.error' | translate }}
+				</p>
+				<ng-container [ngTemplateOutlet]="mixDownloadButton"></ng-container>
 			</ng-container>
 			<ng-container onProgress>
 				<div class="spinner">
@@ -77,6 +81,13 @@
 				</div>
 				<p>{{ 'mixAndDownload.uploadedBoxesSection.mixAndDownloadInProgress' | translate }}</p>
 			</ng-container>
+
+			<ng-template #mixDownloadButton>
+				<button (click)="openModal(confirmation)" [disabled]="!hasSelection" class="btn btn-primary" type="button">
+					<i aria-hidden="true" class="bi bi-play-circle"></i>
+					{{ 'mixAndDownload.uploadedBoxesSection.mixAndDownload' | translate }}
+				</button>
+			</ng-template>
 		</sdm-page-actions>
 
 		<sdm-ballot-box-list

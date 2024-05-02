@@ -20,6 +20,7 @@
 	"header": {
 		"votingServerConnection": {
 			"title": "Verbindung zum Voting Server",
+			"connecting": "Verbindung wird hergestellt...",
 			"connectedTo": "Verbunden mit:",
 			"noConnectionTo": "Keine Verbindung zu:"
 		},
@@ -88,24 +89,13 @@
 		}
 	},
 	"components": {
-		"dropzone": {
-			"label": "Klicken Sie hier oder ziehen Sie eine Datei in diesen Bereich, um sie zu importieren",
-			"description": "Unterstützung für einen einzelnen oder Stapelimport. Maximale Dateigrösse 2 MB.",
-			"ariaLabel": "Wählen Sie eine oder mehrere Dateien zum Import aus. Maximale Dateigrösse beträgt 2 Megabyte.",
-			"deleteButton": "Datei {{name}} löschen",
-			"maxExceeded": "Sie können maximal {{max}} Dateien auswählen.",
-			"incorrectTypes": "Sie können nur Dateien mit der Erweiterung(en) {{extensions}} auswählen."
-		},
 		"policy": {
 			"met": "Erfüllt:"
 		}
 	},
 	"preConfigure": {
 		"title": "Vorkonfiguration des Urnengangs",
-		"instruction": {
-			"upload": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
-			"validateAndStart": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration."
-		},
+		"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
 		"encryptionGroupSeed": "Verschlüsselungsparameter-Seed",
 		"eventSummary": {
 			"electionEvent": {
@@ -131,51 +121,65 @@
 				"boardMembers": "Mitglieder der Wahlbehörde"
 			},
 			"authorizations": {
-				"title": "Urnen",
+				"emptyRegular": "Es sind keine regulären Urnen konfiguriert.",
+				"emptyTest": "Es sind keine Test-Urnen konfiguriert.",
+				"titleRegular": "Reguläre Urnen",
+				"titleTest": "Test-Urnen",
 				"name": "Name",
 				"type": "Typ",
 				"date": "Datum",
 				"numberOfVoters": "Anzahl Wähler"
 			},
 			"elections": {
-				"title": "Wahlen",
+				"empty": "Es sind keine Wahlen konfiguriert.",
+				"title": "Wahl",
 				"id": "Id",
+				"position": "Position",
 				"description": "Beschreibung",
 				"type": {
 					"title": "Typ",
 					"1": "Proporzwahl",
 					"2": "Majorzwahl"
 				},
+				"primarySecondary": {
+					"title": "Haupt- / Nebenwahl",
+					"0": "Nein",
+					"1": "Hauptwahl",
+					"2": "Nebenwahl"
+				},
 				"numberOfMandates": "Anzahl der Mandate",
 				"candidateAccumulation": "Akkumulierung",
 				"writeInsAllowed": "WriteIns erlaubt",
-				"authorizations": "Urnen"
+				"testAuthorizations": "Test-Urnen",
+				"regularAuthorizations": "Reguläre Urnen",
+				"emptyTestAuthorizations": "Keine Test-Urnen",
+				"emptyRegularAuthorizations": "Keine regulären Urnen"
 			},
 			"votes": {
-				"title": "Abstimmungen",
-				"ballotId": "Id",
-				"authorizations": "Urnen"
+				"empty": "Es sind keine Abstimmungen konfiguriert.",
+				"title": "Abstimmung",
+				"id": "Id",
+				"position": "Position",
+				"testAuthorizations": "Test-Urnen",
+				"regularAuthorizations": "Reguläre Urnen",
+				"emptyTestAuthorizations": "Keine Test-Urnen",
+				"emptyRegularAuthorizations": "Keine regulären Urnen",
+				"questions": "Abstimmungsfragen"
 			},
 			"dateFrom": "Von",
 			"dateTo": "bis"
 		},
 		"confirmation": "Ich bestätige, dass alle Informationen korrekt sind.",
 		"pageActions": {
-			"uploadFile": {
-				"instruction": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
-				"inProgress": "Vor-Konfigurationsdatei wird hochgeladen...",
-				"upload": "Datei hochladen",
-				"error": "Die hochgeladene Vor-Konfigurationsdatei ist ungültig. Wählen Sie eine andere Vor-Konfigurationsdatei zum Hochladen aus."
-			},
-			"validateAndStart": {
-				"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
-				"cancel": "Vorkonfiguration abbrechen",
-				"start": "Vorkonfigurieren"
-			},
+			"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
+			"loadingSummary": "Informationen werden geladen...",
+			"preConfigure": "Vorkonfigurieren",
+			"reload": "Informationen neu laden",
 			"inProgress": "Vorkonfiguration in Bearbeitung...",
 			"complete": "Vorkonfiguration erfolgreich!",
 			"error": {
 				"DEFAULT": "Die Konfiguration ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+				"LOADING_SUMMARY_ERROR": "Die Informationen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
 				"IO_EXCEPTION": "Die Datei konnte nicht gelesen werden. Bitte überprüfen Sie die Datei und versuchen Sie es erneut.",
 				"UNCHECKED_IO_EXCEPTION": "Die Datei konnte nicht geladen werden. Bitte überprüfen Sie, dass der input-Order existiert und versuchen Sie es erneut."
 			}
@@ -263,7 +267,8 @@
 					"USB_DIRECTORY_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie, dass der USB-Ordner existiert und versuchen Sie es erneut.",
 					"IMPORT_STEP_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie den Urnengang und versuchen Sie es erneut.",
 					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "Der Importinhalt entspricht nicht dem aktuellen Import-Schritt. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "Der Importinhalt entspricht nicht dem aktuellen Urnengang. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut."
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "Der Importinhalt entspricht nicht dem aktuellen Urnengang. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED": "Der Importinhalt entspricht nicht dem aktuellen Seed-Wert des Urnengangs. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut."
 				}
 			}
 		}
@@ -301,7 +306,7 @@
 			"1": "Konfiguration 1 hochladen",
 			"2": "Konfiguration 2 hochladen"
 		},
-		"instruction": "Bitte warten Sie, bis die Hochladen der Konfiguration abgeschlossen ist.",
+		"instruction": "Bitte warten Sie, bis das Hochladen der Konfiguration abgeschlossen ist.",
 		"pageActions": {
 			"upload": "Hochladen",
 			"instruction": "Bitte starten Sie den Upload.",
@@ -311,6 +316,12 @@
 			},
 			"processCompleted": "Die Konfiguration wurde hochgeladen.",
 			"error": "Der Upload ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+		},
+		"voterPortalUrlSection": {
+			"title": "Wahl- und Abstimmungsportal - URL",
+			"ready": "Das Wahl- und Abstimmungsportal ist bereit, bitte kopieren Sie die URL.",
+			"url": "URL",
+			"copy": "URL kopieren"
 		}
 	},
 	"constituteElectoralBoard": {
@@ -344,7 +355,7 @@
 		},
 		"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
 		"pageActions": {
-			"collect": "Sammlung",
+			"collect": "Daten sammeln",
 			"complete": "Dataset(s) wurde(n) erfolgreich erstellt.",
 			"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
 			"inProgress": "Datensammlung läuft...",
@@ -401,9 +412,9 @@
 			"error": "Fehler beim Mischen und Herunterladen"
 		},
 		"exportSection": {
-			"fullExportNotReady": "Zum vollständigen Export mischen und laden Sie bitte die verbleibenden regulären Urnen herunter",
-			"fullExportReady": "Alle regulären Urnen sind gemischt und heruntergeladen, bitte exportieren",
-			"exportTemporary": "Temporärer Export",
+			"fullExportNotReady": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen gemischt und heruntergeladen. Zum vollständigen Export mischen und laden Sie bitte die verbleibenden Urnen herunter",
+			"fullExportReady": "Alle Urnen sind gemischt und heruntergeladen, bitte exportieren",
+			"exportTemporary": "Partieller Export",
 			"export": "Exportieren",
 			"error": "Fehler beim Exportieren"
 		},
@@ -418,7 +429,11 @@
 		"pageActions": {
 			"setAllPasswords": "Bitte geben Sie alle Passwörter ein.",
 			"allPasswordsSet": "Sie können jetzt entschlüsseln.",
-			"decrypt": "Entschlüsseln"
+			"decrypt": "Entschlüsseln",
+			"back": "Zurück"
+		},
+		"error": {
+			"INVALID_SIGNATURE": "Die Signatur des Passworthashes kann nicht validiert werden."
 		}
 	},
 	"decrypt": {
@@ -428,16 +443,27 @@
 			"decryptionReady": "Bitte wählen Sie die Urnen zum Entschlüsseln aus",
 			"decryption": "Urnen entschlüsseln",
 			"decryptionInProgress": "Entschlüsselung läuft...",
-			"decryptionError": "Entschlüsselung fehlgeschlagen."
+			"error": {
+				"DEFAULT": "Entschlüsselung fehlgeschlagen.",
+				"INVALID_SIGNATURE": "Die Signatur des Passworthashes kann nicht validiert werden."
+			}
 		},
 		"tallySection": {
-			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
+			"displayTestVotes": "Teststimmen anzeigen",
+			"fullTallyNotReady": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen entschlüsselt. Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
 			"fullTallyReady": "Alle Urnen sind entschlüsselt, bitte starten Sie die Datensammlung für den Verifier."
 		},
-		"confirmation": {
-			"title": "Bestätigen Sie das Entschlüsseln der Urnen",
-			"body": "Bitte bestätigen Sie das Entschlüsseln der Urnen."
+		"testVotesModal": {
+			"title": "Teststimmen"
 		}
+	},
+	"ballotBoxTestVoteList": {
+		"writeIns": "Nicht genannte Personen",
+		"vote": "Stimme",
+		"noWriteIns": "Keine nicht genannte Person ausgewählt",
+		"emptyBallotBox": "Leere Urne",
+		"emptyCandidatePosition": "Leere Kandidatenposition",
+		"writeInPosition": "Nicht genannte Person"
 	},
 	"ballotBoxList": {
 		"category": "Kategorie",
@@ -519,6 +545,7 @@
 				"workspaceFolder": "Arbeitsbereichsordner",
 				"workspaceFolderError": "Der Arbeitsbereichsordner existiert nicht.",
 				"outputFolder": "Exportordner",
+				"externalConfigurationFolder": "Speicherort der externen Konfigurationsdatei (configuration-anonymized.xml).",
 				"printFolder": "Ordner für die Druckdatei",
 				"verifierFolder": "Ordner für Verifier-Daten",
 				"disFolder": "Ordner der DIS-Daten",

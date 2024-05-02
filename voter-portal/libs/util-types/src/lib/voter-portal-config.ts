@@ -7,16 +7,53 @@ import {ExtendedFactor} from './extended-factor';
 export interface VoterPortalConfig {
 	identification: ExtendedFactor;
 	contestsCapabilities: ContestsCapabilities;
-	translatePlaceholders?: TranslatePlaceholders;
+	requestTimeout: RequestTimeout;
 	header: HeaderConfig;
+	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
 }
 
+// Contests capabilities
 export interface ContestsCapabilities {
 	writeIns: boolean;
 }
 
+// Request timeout
+export interface RequestTimeout {
+	authenticateVoter: number;
+	sendVote: number;
+	confirmVote: number
+}
+
+// Header config
+interface ResponsiveConfig<T = unknown> {
+	desktop: T;
+	mobile: T;
+}
+
+interface HeaderBarConfig {
+	height: ResponsiveConfig<number>;
+	color: string;
+}
+
+export interface HeaderConfig {
+	logoPath: ResponsiveConfig<string>;
+	logoHeight: ResponsiveConfig<number>;
+	reverse?: boolean;
+	background?: string;
+	bars?: HeaderBarConfig[];
+}
+
+// Supported languages
+type ForAllLanguages<T = unknown> = {
+	[lang in 'de' | 'fr' | 'it' | 'rm' | 'en']: T;
+};
+
+// Translate placeholders
+export type TranslatePlaceholders = ForAllLanguages<Record<string, string>>;
+
+// Additional legal terms
 export interface LegalTerms {
 	stepper: string;
 	mainTitle: string;
@@ -27,33 +64,10 @@ export interface LegalTerms {
 
 export type AdditionalLegalTerms = ForAllLanguages<LegalTerms>;
 
+// Additional FAQs
 export interface FAQSectionContent {
 	title: string;
 	content: string[];
 }
 
 export type AdditionalFAQs = ForAllLanguages<FAQSectionContent[]>;
-
-export type TranslatePlaceholders = ForAllLanguages<Record<string, string>>;
-
-export interface HeaderConfig {
-	logoPath: ResponsiveConfig<string>;
-	logoHeight: ResponsiveConfig<number>;
-	reverse?: boolean;
-	background?: string;
-	bars?: HeaderBarConfig[];
-}
-
-interface HeaderBarConfig {
-	height: ResponsiveConfig<number>;
-	color: string;
-}
-
-interface ResponsiveConfig<T = unknown> {
-	desktop: T;
-	mobile: T;
-}
-
-type ForAllLanguages<T = unknown> = {
-	[lang in 'de' | 'fr' | 'it' | 'rm' | 'en']: T;
-};

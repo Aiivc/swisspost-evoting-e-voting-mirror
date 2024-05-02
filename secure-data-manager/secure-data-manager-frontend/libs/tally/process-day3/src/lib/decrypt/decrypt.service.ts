@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
-import {BallotBox, DecryptInput} from '@sdm/shared-util-types';
+import {BallotBox, BallotBoxTestVote, DecryptInput} from '@sdm/shared-util-types';
 import {Observable} from 'rxjs';
 import {HttpClient} from "@angular/common/http";
 import {environment} from "@sdm/shared-ui-config";
@@ -28,5 +28,9 @@ export class DecryptService {
 
 	getBallotBoxes(): Observable<BallotBox[]> {
 		return this.httpClient.get<BallotBox[]>(`${this.url}/ballot-boxes`);
+	}
+
+	getBallotBoxTestVotes(): Observable<BallotBoxTestVote[]> {
+		return this.httpClient.get<BallotBoxTestVote[]>(`${this.url}/test-votes`);
 	}
 }

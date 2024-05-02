@@ -58,9 +58,9 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataService;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
@@ -73,11 +73,12 @@ import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerific
 public class VotingCardSetPreComputationPersistenceService {
 
 	public static final String VOTING_CARD_SUFFIX = "A13ECA37FA";
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPreComputationPersistenceService.class);
 
 	private final ElectionEventService electionEventService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final CantonConfigService cantonConfigConfigService;
+	private final EvotingConfigService evotingConfigService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
@@ -89,7 +90,7 @@ public class VotingCardSetPreComputationPersistenceService {
 	public VotingCardSetPreComputationPersistenceService(
 			final ElectionEventService electionEventService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final CantonConfigService cantonConfigConfigService,
+			final EvotingConfigService evotingConfigService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService,
@@ -100,7 +101,7 @@ public class VotingCardSetPreComputationPersistenceService {
 
 		this.electionEventService = electionEventService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.cantonConfigConfigService = cantonConfigConfigService;
+		this.evotingConfigService = evotingConfigService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.verificationCardSecretKeyPayloadService = verificationCardSecretKeyPayloadService;
@@ -128,7 +129,7 @@ public class VotingCardSetPreComputationPersistenceService {
 
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(precomputeContext.electionEventId());
 		// Load the configuration-anonymized
-		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
+		final Configuration configuration = evotingConfigService.load();
 
 		final List<VoterType> voters = getVotersFromConfigurationAnonymized(electionEventId, verificationCardSetId, ballotId, ballotAlias,
 				configuration);

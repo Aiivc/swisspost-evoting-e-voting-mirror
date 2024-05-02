@@ -78,7 +78,7 @@ with `dob` or `yob`.
 
 ```json5
 {
-  "identification": "dob"
+	"identification": "dob"
 }
 ```
 
@@ -98,6 +98,29 @@ The contests capabilities are configured with the `contestsCapabilities` key.
 }
 ```
 
+### Request timeout
+
+The Voter Portal displays a timeout page if a request exceeds the configured timeout duration. These timeouts are configured with
+the `requestTimeout` key. All durations are in milliseconds, e.g. 30000 for 30 seconds.
+
+Note: The duration should be equal to or smaller than the `responseCompletion.defaultTimeout` value defined in the Voting Server.
+
+| Request timeout node key | Data type | Description                                     |
+|--------------------------|-----------|-------------------------------------------------|
+| authenticateVoter        | `number`  | Timeout duration of the authentication request. |
+| sendVote                 | `number`  | Timeout duration of the send vote request.      |
+| confirmVote              | `number`  | Timeout duration of the confirm vote request.   |
+
+```json5
+{
+	"requestTimeout": {
+		"authenticateVoter": 30000,
+		"sendVote": 120000,
+		"confirmVote": 120000
+	}
+}
+```
+
 ### Translation Placeholders
 
 The translations are customizable with the `translatePlaceholders` key.
@@ -113,21 +136,21 @@ All the values are mandatory, if a value is not defined for an election event pl
 
 ```json5
 {
-  "translatePlaceholders": {
-    "de": {
-      "logo_title": "Die Post",
-      "voting_card_1": "Stimmrechtsausweis",
-      "voting_card_2": "dem Stimmrechtsausweis",
-      "voting_card_3": "Dieser Stimmrechtsausweis",
-      "voting_card_4": "der Stimmrechtsausweis",
-      "voting_card_5": "Ihr Stimmrechtsausweis",
-      "voting_card_6": "Karte 6",
-      "support": "das [Supportteam](mailto:evoting@post.ch)",
-      "voting_card_remark_1": "Dort erhalten Sie auch das Stimmmaterial für die Stimmabgabe per Brief oder an der Urne.",
-      "voting_card_remark_2": "Das Stimmaterial für die Stimmabgabe per Brief oder an der Urne erhalten Sie bei <a href=\"https://www.evoting.ch\" target=\"_blank\">Ihrer Gemeinde</a>.",
-      "voting_card_remark_3": "Solange Sie den Bestätigungscode noch nicht eingegeben haben, können Sie den Prozess der elektronischen Stimmabgabe abbrechen und stattdessen brieflich oder an der Urne abstimmen bzw. wählen. Das Stimmmaterial für die Stimmabgabe per Brief oder an der Urne erhalten Sie bei <a href=\"https://www.evoting.ch\" target=\"_blank\">Ihrer Gemeinde</a>."
-    }
-  }
+	"translatePlaceholders": {
+		"de": {
+			"logo_title": "Die Post",
+			"voting_card_1": "Stimmrechtsausweis",
+			"voting_card_2": "dem Stimmrechtsausweis",
+			"voting_card_3": "Dieser Stimmrechtsausweis",
+			"voting_card_4": "der Stimmrechtsausweis",
+			"voting_card_5": "Ihr Stimmrechtsausweis",
+			"voting_card_6": "Karte 6",
+			"support": "das [Supportteam](mailto:evoting@post.ch)",
+			"voting_card_remark_1": "Dort erhalten Sie auch das Stimmmaterial für die Stimmabgabe per Brief oder an der Urne.",
+			"voting_card_remark_2": "Das Stimmaterial für die Stimmabgabe per Brief oder an der Urne erhalten Sie bei <a href=\"https://www.evoting.ch\" target=\"_blank\">Ihrer Gemeinde</a>.",
+			"voting_card_remark_3": "Solange Sie den Bestätigungscode noch nicht eingegeben haben, können Sie den Prozess der elektronischen Stimmabgabe abbrechen und stattdessen brieflich oder an der Urne abstimmen bzw. wählen. Das Stimmmaterial für die Stimmabgabe per Brief oder an der Urne erhalten Sie bei <a href=\"https://www.evoting.ch\" target=\"_blank\">Ihrer Gemeinde</a>."
+		}
+	}
 }
 ```
 
@@ -151,27 +174,27 @@ the `header` node.
 
 ```json5
 {
-  "header": {
-    "logoPath": {
-      "desktop": "post-logo.svg",
-      "mobile": "post-logo.svg"
-    },
-    "logoHeight": {
-      "desktop": 72,
-      "mobile": 56
-    },
-    "reverse": false,
-    "background": "#fff",
-    "bars": [
-      {
-        "height": {
-          "desktop": 2,
-          "mobile": 2
-        },
-        "color": "#000000"
-      }
-    ]
-  }
+	"header": {
+		"logoPath": {
+			"desktop": "post-logo.svg",
+			"mobile": "post-logo.svg"
+		},
+		"logoHeight": {
+			"desktop": 72,
+			"mobile": 56
+		},
+		"reverse": false,
+		"background": "#fff",
+		"bars": [
+			{
+				"height": {
+					"desktop": 2,
+					"mobile": 2
+				},
+				"color": "#000000"
+			}
+		]
+	}
 }
 ```
 
@@ -194,28 +217,28 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 
 ```json5
 {
-  "additionalLegalTerms": {
-    "de": {
-      "stepper": "Label of the legal terms step",
-      "mainTitle": "Title of the legal terms",
-      "additionalTitle": "Title of the additional legal terms",
-      "terms": [
-        "First legal terms paragraph, you can write **bold** or *italic*.",
-        "Second paragraph with a [link](https://www.your-website.com).",
-        "Third paragraph with bullets \n - Bullet 1 \n - Bullet 2"
-      ],
-      "button": "Legal terms agreement confirmation checkbox label"
-    },
-    "fr": {
-      ...
-    },
-    "it": {
-      ...
-    },
-    "rm": {
-      ...
-    },
-  }
+	"additionalLegalTerms": {
+		"de": {
+			"stepper": "Label of the legal terms step",
+			"mainTitle": "Title of the legal terms",
+			"additionalTitle": "Title of the additional legal terms",
+			"terms": [
+				"First legal terms paragraph, you can write **bold** or *italic*.",
+				"Second paragraph with a [link](https://www.your-website.com).",
+				"Third paragraph with bullets \n - Bullet 1 \n - Bullet 2"
+			],
+			"button": "Legal terms agreement confirmation checkbox label"
+		},
+		"fr": {
+			...
+		},
+		"it": {
+			...
+		},
+		"rm": {
+			...
+		},
+	}
 }
 ```
 
@@ -235,35 +258,35 @@ Here are the customizable keys in the `additionalFAQs` node.
 
 ```json5
 {
-  "additionalFAQs": {
-    "de": [
-      {
-        "title": "FAQ Title 1",
-        "content": [
-          "For example, you can write **bold** or *italic*.",
-          "And add a second paragraph with a [link](https://www.your-website.com)",
-          " - Also use bullet point. \n - With a second bullet point."
-        ]
-      },
-      {
-        "title": "FAQ Title 2",
-        "content": [
-          "For example, you can write **bold** or *italic*.",
-          "And add a second paragraph with a [link](https://www.your-website.com)"
-        ]
-      },
-      ...
-    ],
-    "fr": [
-      ...
-    ],
-    "it": [
-      ...
-    ],
-    "rm": [
-      ...
-    ],
-  }
+	"additionalFAQs": {
+		"de": [
+			{
+				"title": "FAQ Title 1",
+				"content": [
+					"For example, you can write **bold** or *italic*.",
+					"And add a second paragraph with a [link](https://www.your-website.com)",
+					" - Also use bullet point. \n - With a second bullet point."
+				]
+			},
+			{
+				"title": "FAQ Title 2",
+				"content": [
+					"For example, you can write **bold** or *italic*.",
+					"And add a second paragraph with a [link](https://www.your-website.com)"
+				]
+			},
+			...
+		],
+		"fr": [
+			...
+		],
+		"it": [
+			...
+		],
+		"rm": [
+			...
+		],
+	}
 }
 ```
 

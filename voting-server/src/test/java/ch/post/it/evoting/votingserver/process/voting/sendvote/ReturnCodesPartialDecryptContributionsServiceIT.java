@@ -41,6 +41,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -112,13 +113,13 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			final String correlationId = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId,
+			final ResponseCompletionCompletableFuture<List<String>> future = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds,
+					credentialId,
 					requestPayload.getEncryptedVerifiableVote());
-			choiceReturnCodesService.waitForResponse(correlationId);
 			webClientCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		final Resource ccPartialDecryptPayloadsResource = new ClassPathResource(
 				"/process/voting/sendvote/control-component-partial-decrypt-payloads.json");
@@ -128,7 +129,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		broadcastIntegrationTestService.respondWith(nodeId -> ccPartialDecryptPayloads.get(nodeId - 1));
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 120, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(120, SECONDS);
 
 		final Resource ccLCCSharePayloadsResource = new ClassPathResource("/process/voting/sendvote/control-component-LCC-share-payloads.json");
 		final List<ControlComponentLCCSharePayload> ccLCCSharePayloads = objectMapper

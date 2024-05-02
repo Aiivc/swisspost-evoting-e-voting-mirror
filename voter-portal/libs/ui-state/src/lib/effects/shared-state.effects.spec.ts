@@ -6,25 +6,45 @@ import {provideMockActions} from '@ngrx/effects/testing';
 import {Action} from '@ngrx/store';
 import {provideMockStore} from '@ngrx/store/testing';
 import {BackendService} from '@vp/data-access';
-import {AuthenticateVoterResponse, BackendError, Ballot, Voter, VotingCardState,} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendError, Ballot, ExtendedFactor, Voter, VoterPortalConfig, VotingCardState,} from '@vp/util-types';
 import {cold, hot} from 'jasmine-marbles';
 import {Observable} from 'rxjs';
 import {StartVotingActions} from '../actions/shared-state.actions';
 
 import {SharedStateEffects} from './shared-state.effects';
+import {MockProvider} from "ng-mocks";
+import {ConfigurationService} from "@vp/ui-services";
 
 describe('SharedStateEffects', () => {
 	let actions$: Observable<Action>;
 	let effects: SharedStateEffects;
 	let backendService: BackendService;
+	let voterPortalConfig: VoterPortalConfig;
 
 	beforeEach(() => {
+		voterPortalConfig = {
+			identification: ExtendedFactor.YearOfBirth,
+			contestsCapabilities: {
+				writeIns: true,
+			},
+			requestTimeout: {
+				authenticateVoter: 30000,
+				sendVote: 120000,
+				confirmVote: 120000
+			},
+			header: {
+				logoPath: {desktop: '', mobile: ''},
+				logoHeight: {desktop: 0, mobile: 0},
+			},
+		};
+
 		TestBed.configureTestingModule({
 			providers: [
 				SharedStateEffects,
 				provideMockActions(() => actions$),
 				provideMockStore(),
 				BackendService,
+				MockProvider(ConfigurationService, voterPortalConfig),
 			],
 		});
 
@@ -38,32 +58,32 @@ describe('SharedStateEffects', () => {
 		beforeEach(() => {
 			backendService.authenticateVoter = authenticateVoter = jest.fn();
 
-			// stream to simulate user clicking "Start" after entering authentification data
+			// stream to simulate user clicking "Start" after entering authentication data
 			actions$ = hot('-a', {
-				a: StartVotingActions.startClicked({ voter: {} as Voter }),
+				a: StartVotingActions.startClicked({voter: {} as Voter}),
 			});
 		});
 
 		it('should load the ballot when the voting card is in its initial state', () => {
-			const mockBallot = { id: 'mockBallot' } as Ballot;
+			const mockBallot = {id: 'mockBallot'} as Ballot;
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
 				votingCardState: VotingCardState.Initial,
 				ballot: mockBallot,
 			};
 
 			authenticateVoter.mockReturnValueOnce(
-				cold('--a|', { a: mockAuthenticateVoterResponse })
+				cold('--a|', {a: mockAuthenticateVoterResponse})
 			);
 
 			const expected = hot('---a', {
-				a: StartVotingActions.ballotLoaded({ ballot: mockBallot }),
+				a: StartVotingActions.ballotLoaded({ballot: mockBallot}),
 			});
 
 			expect(effects.authenticateVoter$).toBeObservable(expected);
 		});
 
 		it('should load the ballot and the choice return codes when the vote is sent', () => {
-			const mockBallot = { id: 'mockBallot' } as Ballot;
+			const mockBallot = {id: 'mockBallot'} as Ballot;
 			const mockChoiceReturnCodes = ['mockChoiceReturnCode'];
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
 				votingCardState: VotingCardState.Sent,
@@ -72,7 +92,7 @@ describe('SharedStateEffects', () => {
 			};
 
 			authenticateVoter.mockReturnValueOnce(
-				cold('--a|', { a: mockAuthenticateVoterResponse })
+				cold('--a|', {a: mockAuthenticateVoterResponse})
 			);
 
 			const expected = hot('---a', {
@@ -93,7 +113,7 @@ describe('SharedStateEffects', () => {
 			};
 
 			authenticateVoter.mockReturnValueOnce(
-				cold('--a|', { a: mockAuthenticateVoterResponse })
+				cold('--a|', {a: mockAuthenticateVoterResponse})
 			);
 
 			const expected = hot('---a', {
@@ -109,7 +129,7 @@ describe('SharedStateEffects', () => {
 			const mockBackendError = new BackendError();
 
 			authenticateVoter.mockReturnValueOnce(
-				cold('--a|', { a: mockBackendError })
+				cold('--a|', {a: mockBackendError})
 			);
 
 			const expected = hot('---a', {

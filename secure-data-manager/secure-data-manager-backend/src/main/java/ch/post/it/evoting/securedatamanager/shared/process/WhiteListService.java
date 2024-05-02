@@ -20,7 +20,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 /**
  * Define regexp patterns that will match the files needed to import/export the SDM files.
  * </p>
- * The importation whitelist will match all the elections present, while the exportation whitelist will match only the given elections ID.
+ * The import whitelist will match all the elections present, while the export whitelist will match only the given elections ID.
  */
 @Component
 public class WhiteListService {

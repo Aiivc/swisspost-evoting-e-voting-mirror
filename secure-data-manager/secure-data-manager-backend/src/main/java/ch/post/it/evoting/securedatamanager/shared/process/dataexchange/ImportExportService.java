@@ -3,14 +3,17 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_MANIFEST_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_STEP_NOT_EXIST_MESSAGE;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -53,6 +56,7 @@ public class ImportExportService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportService.class);
 	private static final byte[] ASSOCIATED_DATA = new byte[] {};
 
+	private final String electionEventSeed;
 	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
 	private final ElectionEventService electionEventService;
@@ -64,6 +68,8 @@ public class ImportExportService {
 	private final ElectionEventRepository electionEventRepository;
 
 	public ImportExportService(
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed,
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
 			final ElectionEventService electionEventService,
@@ -74,6 +80,7 @@ public class ImportExportService {
 			final char[] importExportZipPassword,
 			final ObjectMapper objectMapper,
 			final ElectionEventRepository electionEventRepository) {
+		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
 		this.electionEventService = electionEventService;
@@ -86,19 +93,18 @@ public class ImportExportService {
 		PasswordValidation.validate(this.importExportZipPassword, "import export zip");
 	}
 
-	public void importElectionEventData(final int exchangeIndex, final InputStream inputStream) {
-		checkNotNull(inputStream);
+	public void importElectionEventData(final int exchangeIndex, final Path importPath) {
+		checkNotNull(importPath);
+		checkArgument(Files.exists(importPath), "The import file does not exist.");
 
-		try (final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword, ASSOCIATED_DATA)) {
+		try (final InputStream inputStream = Files.newInputStream(importPath);
+				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword,
+						ASSOCIATED_DATA)) {
+
 			final Path unzipDirectory = unzip(decryptedStream);
 
-			final ImportExportManifest manifest;
-			try {
-				manifest = objectMapper.readValue(Files.readAllBytes(unzipDirectory.resolve(Constants.IMPORT_EXPORT_MANIFEST)),
-						ImportExportManifest.class);
-			} catch (final IOException e) {
-				throw new UncheckedIOException(CANNOT_READ_MANIFEST_FILE_MESSAGE, e);
-			}
+			final ImportExportManifest manifest = readManifest(unzipDirectory);
+			LOGGER.debug("Manifest read. [electionEventId: {}, exchangeIndex: {}]", manifest.electionEventId(), manifest.exchangeIndex());
 
 			// Check if the import step exists
 			final WorkflowStep importStepFromManifest = WorkflowStep.getImportStep(manifest.exchangeIndex());
@@ -118,6 +124,11 @@ public class ImportExportService {
 						electionEventId, manifest.electionEventId());
 			}
 
+			// Check if the import matches the current seed.
+			checkState(electionEventSeed.equals(manifest.electionEventSeed()),
+					IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE + ". [electionEventSeed: %s, manifestElectionEventSeed: %s]",
+					electionEventSeed, manifest.electionEventSeed());
+
 			importOrientDb(unzipDirectory);
 			importExportFileSystemService.importFileSystem(unzipDirectory);
 
@@ -132,12 +143,8 @@ public class ImportExportService {
 
 		final Path zipDirectory = createTemporaryDirectory();
 
-		final ImportExportManifest manifest = new ImportExportManifest(electionEventId, exchangeIndex);
-		try {
-			Files.write(zipDirectory.resolve(Constants.IMPORT_EXPORT_MANIFEST), objectMapper.writeValueAsBytes(manifest));
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Cannot write the manifest file.", e);
-		}
+		createManifest(electionEventId, exchangeIndex, zipDirectory);
+		LOGGER.debug("Manifest created. [electionEventId: {}, exchangeIndex: {}]", electionEventId, exchangeIndex);
 
 		try {
 			exportOrientDb(zipDirectory, electionEventId);
@@ -179,6 +186,24 @@ public class ImportExportService {
 		}
 
 		return String.format("export-[%s]-%s-%s.sdm", exchangeIndex, electionEventAlias, exportTime);
+	}
+
+	private void createManifest(final String electionEventId, final int exchangeIndex, final Path zipDirectory) {
+		final ImportExportManifest manifest = new ImportExportManifest(electionEventId, electionEventSeed, exchangeIndex);
+		try {
+			Files.write(zipDirectory.resolve(Constants.IMPORT_EXPORT_MANIFEST), objectMapper.writeValueAsBytes(manifest));
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Cannot write the manifest file. [electionEventId: %s, exchangeIndex: %s]", electionEventId, exchangeIndex), e);
+		}
+	}
+
+	private ImportExportManifest readManifest(final Path unzipDirectory) {
+		try {
+			return objectMapper.readValue(Files.readAllBytes(unzipDirectory.resolve(Constants.IMPORT_EXPORT_MANIFEST)), ImportExportManifest.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(CANNOT_READ_MANIFEST_FILE_MESSAGE, e);
+		}
 	}
 
 	private void deleteDirectory(final Path directory) {

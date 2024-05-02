@@ -27,12 +27,12 @@ import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
  * @param shortVoteCastReturnCode the short Vote Cast Return Code. Non-null after vote has been cast.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shortChoiceReturnCodes, String shortVoteCastReturnCode) {
+public record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shortChoiceReturnCodes, String shortVoteCastReturnCode) {
 
 	/**
 	 * @throws IllegalArgumentException if {@code shortChoiceReturnCodes} is non-null but empty.
 	 */
-	VoterMaterial {
+	public VoterMaterial {
 		if (shortChoiceReturnCodes != null) {
 			checkArgument(!shortChoiceReturnCodes.isEmpty(), "The list of short Choice Return Codes can not be empty.");
 			shortChoiceReturnCodes = List.copyOf(shortChoiceReturnCodes);
@@ -44,7 +44,7 @@ record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shortChoice
 	 *
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	VoterMaterial(final Ballot ballot, final String ballotTexts) {
+	public VoterMaterial(final Ballot ballot, final String ballotTexts) {
 		this(checkNotNull(ballot), checkNotNull(ballotTexts), null, null);
 	}
 
@@ -53,7 +53,7 @@ record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shortChoice
 	 *
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	VoterMaterial(final Ballot ballot, final String ballotTexts, final List<String> shortChoiceReturnCodes) {
+	public VoterMaterial(final Ballot ballot, final String ballotTexts, final List<String> shortChoiceReturnCodes) {
 		this(checkNotNull(ballot), checkNotNull(ballotTexts), checkNotNull(shortChoiceReturnCodes), null);
 	}
 
@@ -62,7 +62,7 @@ record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shortChoice
 	 *
 	 * @throws NullPointerException if {@code shortVoteCastReturnCode} is null.
 	 */
-	VoterMaterial(final String shortVoteCastReturnCode) {
+	public VoterMaterial(final String shortVoteCastReturnCode) {
 		this(null, null, null, checkNotNull(shortVoteCastReturnCode));
 	}
 

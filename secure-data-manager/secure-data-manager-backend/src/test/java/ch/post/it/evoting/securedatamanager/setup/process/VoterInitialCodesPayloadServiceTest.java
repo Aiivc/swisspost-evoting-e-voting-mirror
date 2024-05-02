@@ -36,7 +36,6 @@ import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @DisplayName("A VoterInitialCodesPayloadService")
 class VoterInitialCodesPayloadServiceTest {
@@ -50,7 +49,7 @@ class VoterInitialCodesPayloadServiceTest {
 	private static final int NUMBER_OF_VOTER_INITIAL_CODES = 3;
 
 	private static ObjectMapper objectMapper;
-	private static PathResolver pathResolver;
+	private static SetupPathResolver pathResolver;
 	private static VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 
 	@BeforeAll
@@ -59,7 +58,7 @@ class VoterInitialCodesPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final VoterInitialCodesPayloadFileRepository voterInitialCodesPayloadFileRepository =
 				new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
@@ -104,7 +103,7 @@ class VoterInitialCodesPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			final VoterInitialCodesPayloadFileRepository voterInitialCodesPayloadFileRepositoryTemp =
 					new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);

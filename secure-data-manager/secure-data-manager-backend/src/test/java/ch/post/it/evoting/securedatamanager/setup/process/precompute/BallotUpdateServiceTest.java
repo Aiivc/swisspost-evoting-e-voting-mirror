@@ -40,11 +40,10 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 class BallotUpdateServiceTest {
@@ -83,7 +82,8 @@ class BallotUpdateServiceTest {
 			ballotObject3 = ensureNoDuplicatedAttributeIds(jsonReader);
 		}
 
-		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GroupTestData.getLargeGqGroup());
+		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
+		primesMappingTable = primesMappingTableGenerator.generate();
 
 		ballotUpdateService = new BallotUpdateService(objectMapper);
 	}

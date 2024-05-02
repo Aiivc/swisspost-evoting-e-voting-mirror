@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.service;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -66,9 +66,8 @@ class BallotBoxServiceIT {
 
 	@BeforeAll
 	static void setupAll() {
-		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
-
-		primesMappingTable = genPrimesMappingTable(encryptionGroup, 5);
+		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
+		primesMappingTable = primesMappingTableGenerator.generate(5);
 	}
 
 	@BeforeEach

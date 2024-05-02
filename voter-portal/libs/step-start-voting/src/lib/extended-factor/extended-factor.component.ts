@@ -11,7 +11,6 @@ import {NgxMaskPipe} from 'ngx-mask';
 @Component({
 	selector: 'vp-extended-factor',
 	templateUrl: './extended-factor.component.html',
-	styleUrls: ['./extended-factor.component.scss'],
 	providers: [SwpDateAdapter, NgxMaskPipe],
 })
 export class ExtendedFactorComponent implements AfterViewInit {

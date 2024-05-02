@@ -45,18 +45,13 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 
 	private static final String EMPTY_BALLOT_BOX_FOUND = "Found an empty ballot box object. [ballotBoxId: %s]";
 
-	@Autowired
-	@Lazy
 	BallotRepository ballotRepository;
 
-	/**
-	 * Constructor
-	 *
-	 * @param databaseManager the injected database manager
-	 */
-	@Autowired
-	public BallotBoxRepository(final DatabaseManager databaseManager) {
+	public BallotBoxRepository(
+			final DatabaseManager databaseManager,
+			@Lazy final BallotRepository ballotRepository) {
 		super(databaseManager);
+		this.ballotRepository = ballotRepository;
 	}
 
 	@PostConstruct
@@ -138,7 +133,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
-		return Integer.parseInt(ballotBox.getString(JsonConstants.GRACE_PERIOD));
+		return ballotBox.getInt(JsonConstants.GRACE_PERIOD);
 	}
 
 	/**
@@ -157,7 +152,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
-		return Boolean.parseBoolean(ballotBox.getString(JsonConstants.TEST));
+		return ballotBox.getBoolean(JsonConstants.TEST);
 	}
 
 	/**

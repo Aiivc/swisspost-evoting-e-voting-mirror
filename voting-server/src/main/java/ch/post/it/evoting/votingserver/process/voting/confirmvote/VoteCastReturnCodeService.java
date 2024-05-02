@@ -36,6 +36,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -93,7 +94,7 @@ public class VoteCastReturnCodeService {
 	 */
 	@SuppressWarnings("java:S117")
 	@Transactional
-	public String retrieveShortVoteCastCode(final ContextIds contextIds, final GqElement confirmationKey) {
+	public ResponseCompletionCompletableFuture<String> retrieveShortVoteCastCode(final ContextIds contextIds, final GqElement confirmationKey) {
 		checkNotNull(contextIds);
 		checkNotNull(confirmationKey);
 
@@ -123,7 +124,7 @@ public class VoteCastReturnCodeService {
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
 		messageHandler.sendMessage(votingServerConfirmPayload, correlationId);
 
-		return correlationId;
+		return responseCompletionService.registerForResponseCompletion(correlationId, String.class);
 	}
 
 	@Transactional
@@ -197,10 +198,6 @@ public class VoteCastReturnCodeService {
 
 			responseCompletionService.notifyResponseCompleted(rootCorrelationId, shortVoteCastReturnCode);
 		}
-	}
-
-	public String waitForResponse(final String correlationId) {
-		return responseCompletionService.registerForResponseCompletion(correlationId, String.class).get();
 	}
 
 	public ControlComponentlVCCSharePayload deserializeControlComponentLVCCSharePayload(final byte[] bytes) {

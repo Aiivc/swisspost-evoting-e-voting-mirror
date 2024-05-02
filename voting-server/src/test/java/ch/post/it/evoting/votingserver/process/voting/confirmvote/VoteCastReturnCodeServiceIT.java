@@ -140,16 +140,14 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 		// Call the service in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			final String correlationId = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds,
-					votingServerConfirmPayload.getConfirmationKey().element());
-			voteCastReturnCodeService.waitForResponse(correlationId);
+			voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, votingServerConfirmPayload.getConfirmationKey().element()).get();
 			serviceCountDownLatch.countDown();
 		});
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(this::generateControlComponentlVCCSharePayload);
 
@@ -164,25 +162,22 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
 
-		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
-		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
+		final GqElement confirmationKey = votingServerConfirmPayload.getConfirmationKey().element();
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-
-			final String correlationId = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds,
-					votingServerConfirmPayload.getConfirmationKey().element());
-			assertThrows(ConfirmationKeyInvalidException.class, () -> voteCastReturnCodeService.waitForResponse(correlationId));
+			assertThrows(ConfirmationKeyInvalidException.class,
+					() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey).get());
 			serviceCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(this::generateControlComponentlVCCSharePayloadNotVerified);
 

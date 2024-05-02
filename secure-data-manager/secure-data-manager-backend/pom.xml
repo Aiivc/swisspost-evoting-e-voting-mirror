@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.4.1.1</version>
+		<version>1.4.2.0</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
@@ -204,18 +204,8 @@
 	<build>
 		<resources>
 			<resource>
-				<filtering>true</filtering>
-				<directory>src/main/resources</directory>
-				<includes>
-					<include>**/version.txt</include>
-				</includes>
-			</resource>
-			<resource>
 				<filtering>false</filtering>
 				<directory>src/main/resources</directory>
-				<excludes>
-					<exclude>**/version.txt</exclude>
-				</excludes>
 			</resource>
 		</resources>
 		<plugins>

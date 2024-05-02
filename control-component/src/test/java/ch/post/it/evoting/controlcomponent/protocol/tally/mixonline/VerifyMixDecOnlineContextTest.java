@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
+import ch.post.it.evoting.domain.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -39,7 +39,6 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 	private int nodeId;
 	private String electionEventId;
 	private String ballotBoxId;
@@ -58,8 +57,9 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 
-		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(
-				numberOfAllowedWriteInsPlusOne);
+		final int numberOfSelections = numberOfAllowedWriteInsPlusOne + 1;
+		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(gqGroup).generate(numberOfSelections,
+				numberOfAllowedWriteInsPlusOne).getSetupComponentPublicKeys();
 		electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys().stream()
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)

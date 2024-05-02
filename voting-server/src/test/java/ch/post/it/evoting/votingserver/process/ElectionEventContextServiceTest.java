@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -23,8 +22,8 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @Service
 class ElectionEventContextServiceTest {
@@ -34,8 +33,8 @@ class ElectionEventContextServiceTest {
 
 	@BeforeAll
 	static void beforeAll() throws SignatureException {
-		electionEventContextPayload = genElectionEventContextPayload();
-		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(new byte[] { 1, 2, 3 }));
+		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
+		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();

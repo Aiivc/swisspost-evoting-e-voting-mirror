@@ -12,7 +12,6 @@ import {map} from 'rxjs/operators';
 @Component({
 	selector: 'vp-confirm',
 	templateUrl: './confirm.component.html',
-	styleUrls: ['./confirm.component.scss'],
 })
 export class ConfirmComponent {
 	readonly FAQSection = FAQSection;

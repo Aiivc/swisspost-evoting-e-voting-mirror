@@ -44,6 +44,7 @@ export const appRoutes: SdmRoute[] = [
 				data: {
 					workflowStep: WorkflowStep.TallyDataCollection,
 					mode: 'tally',
+					hideNextButton: true,
 				},
 			},
 		],

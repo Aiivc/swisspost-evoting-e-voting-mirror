@@ -8,7 +8,9 @@ import java.util.List;
 public class ElectionSummary {
 
 	private final String electionId;
+	private final int electionPosition;
 	private final int electionType;
+	private final int primarySecondaryType;
 	private final List<Description> electionDescription;
 	private final int numberOfMandates;
 	private final boolean writeInsAllowed;
@@ -16,9 +18,11 @@ public class ElectionSummary {
 	private final List<CandidateSummary> candidates;
 	private final List<ListSummary> lists;
 
-	private ElectionSummary(final String electionId, final int electionType, final List<Description> electionDescription, final int numberOfMandates, final boolean writeInsAllowed, final int candidateAccumulation, final List<CandidateSummary> candidates, final List<ListSummary> lists) {
+	private ElectionSummary(final String electionId, final int electionPosition, final int electionType, final int primarySecondaryType, final List<Description> electionDescription, final int numberOfMandates, final boolean writeInsAllowed, final int candidateAccumulation, final List<CandidateSummary> candidates, final List<ListSummary> lists) {
 		this.electionId = electionId;
+		this.electionPosition = electionPosition;
 		this.electionType = electionType;
+		this.primarySecondaryType = primarySecondaryType;
 		this.electionDescription = electionDescription;
 		this.numberOfMandates = numberOfMandates;
 		this.writeInsAllowed = writeInsAllowed;
@@ -31,8 +35,16 @@ public class ElectionSummary {
 		return electionId;
 	}
 
+	public int getElectionPosition() {
+		return electionPosition;
+	}
+
 	public int getElectionType() {
 		return electionType;
+	}
+
+	public int getPrimarySecondaryType() {
+		return primarySecondaryType;
 	}
 
 	public List<Description> getElectionDescription() {
@@ -62,7 +74,9 @@ public class ElectionSummary {
 	public static class Builder {
 
 		private String electionId;
+		private int electionPosition;
 		private int electionType;
+		private int primarySecondaryType;
 		private List<Description> electionDescription;
 		private int numberOfMandates;
 		private boolean writeInsAllowed;
@@ -75,8 +89,23 @@ public class ElectionSummary {
 			return this;
 		}
 
+		public Builder electionPosition(final int position) {
+			this.electionPosition = position;
+			return this;
+		}
+
 		public Builder electionType(final int electionType) {
 			this.electionType = electionType;
+			return this;
+		}
+
+		/**
+		 * Sets the primary secondary type.
+		 *
+		 * @param primarySecondaryType the primary secondary type. 1 if primary, 2 if secondary, 0 if none.
+		 */
+		public Builder primarySecondaryType(final int primarySecondaryType) {
+			this.primarySecondaryType = primarySecondaryType;
 			return this;
 		}
 
@@ -111,7 +140,7 @@ public class ElectionSummary {
 		}
 
 		public ElectionSummary build() {
-			return new ElectionSummary(electionId, electionType, electionDescription, numberOfMandates, writeInsAllowed, candidateAccumulation, candidates, lists);
+			return new ElectionSummary(electionId, electionPosition, electionType, primarySecondaryType, electionDescription, numberOfMandates, writeInsAllowed, candidateAccumulation, candidates, lists);
 		}
 	}
 }

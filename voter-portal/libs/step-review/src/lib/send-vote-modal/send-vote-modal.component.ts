@@ -11,7 +11,6 @@ import {take} from 'rxjs/operators';
 @Component({
 	selector: 'vp-progress',
 	templateUrl: './send-vote-modal.component.html',
-	styleUrls: ['./send-vote-modal.component.scss'],
 })
 export class SendVoteModalComponent implements OnInit {
 	constructor(

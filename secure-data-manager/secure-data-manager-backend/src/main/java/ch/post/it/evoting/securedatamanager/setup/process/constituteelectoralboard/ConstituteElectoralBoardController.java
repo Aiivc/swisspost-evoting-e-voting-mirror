@@ -18,35 +18,43 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.shared.process.BoardMember;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @RestController
 @RequestMapping("/sdm-setup/constitute-electoral-board")
 @ConditionalOnProperty("role.isSetup")
 public class ConstituteElectoralBoardController {
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConstituteElectoralBoardController.class);
 
+	private final ElectionEventService electionEventService;
 	private final ConstituteElectoralBoardService constituteElectoralBoardService;
 
 	public ConstituteElectoralBoardController(
+			final ElectionEventService electionEventService,
 			final ConstituteElectoralBoardService constituteElectoralBoardService) {
+		this.electionEventService = electionEventService;
 		this.constituteElectoralBoardService = constituteElectoralBoardService;
 	}
 
-	@PostMapping()
+	@PostMapping
 	public void constitute(
 			@RequestBody
 			final List<char[]> electoralBoardPasswords) {
+
 		checkNotNull(electoralBoardPasswords);
 		checkArgument(electoralBoardPasswords.size() >= 2);
 
-		LOGGER.debug("Received request to constitute the electoral boards.");
+		final String electionEventId = electionEventService.findElectionEventId();
 
-		constituteElectoralBoardService.constitute(electoralBoardPasswords);
+		LOGGER.debug("Received request to constitute the electoral boards. [electionEventId: {}]", electionEventId);
 
-		LOGGER.info("The constitution of the electoral board has been started.");
+		constituteElectoralBoardService.constitute(electionEventId, electoralBoardPasswords);
+
+		LOGGER.info("The constitution of the electoral board has been started. [electionEventId: {}]", electionEventId);
 	}
 
-	@GetMapping()
+	@GetMapping
 	public List<BoardMember> getElectoralBoardMembers() {
 		return constituteElectoralBoardService.getElectoralBoardMembers();
 	}

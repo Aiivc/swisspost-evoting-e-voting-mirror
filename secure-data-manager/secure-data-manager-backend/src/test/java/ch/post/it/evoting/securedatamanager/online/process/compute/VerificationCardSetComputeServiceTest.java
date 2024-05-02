@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.compute;
 
-import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -16,10 +15,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -36,22 +32,13 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
+import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
@@ -122,8 +109,9 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 		when(setupComponentVerificationDataPayloadFileRepositoryMock.getCount(eq(electionEventId), anyString())).thenReturn(1);
 		configureWebClientFactoryMock();
 
+		final SetupComponentVerificationDataPayloadGenerator setupComponentVerificationDataPayloadGenerator = new SetupComponentVerificationDataPayloadGenerator();
 		when(setupComponentVerificationDataPayloadFileRepositoryMock.retrieve(eq(electionEventId), anyString(), anyInt()))
-				.then(p -> getSetupComponentVerificationDataPayload(p.getArgument(1)));
+				.then(p -> setupComponentVerificationDataPayloadGenerator.generate(electionEventId, p.getArgument(1), 4));
 
 		assertDoesNotThrow(
 				() -> verificationCardSetComputeService.computeVerificationCardSet(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet),
@@ -132,46 +120,6 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 				anyString(),
 				any());
 		verify(configurationEntityStatusServiceMock, times(1)).update(eq(Status.COMPUTING.name()), anyString(), any());
-	}
-
-	private SetupComponentVerificationDataPayload getSetupComponentVerificationDataPayload(final String verificationCardSetId) {
-		final String ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final Ballot ballot = genBallot(electionEventId, ballotId);
-
-		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
-
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final int totalNumberOfVotingOptions = ballot.getActualVotingOptions().size();
-
-		final int numberOfVotingCards = 2;
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertextsConfirmationKey = elGamalGenerator.genRandomCiphertextVector(
-				numberOfVotingCards, 1);
-
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(
-				numberOfVotingCards, totalNumberOfVotingOptions);
-
-		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = new ElGamalMultiRecipientPublicKey(
-				GroupVector.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup)));
-
-		final List<SetupComponentVerificationData> setupComponentVerificationData = IntStream.range(0, numberOfVotingCards)
-				.mapToObj(i -> {
-					final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-					return new SetupComponentVerificationData(verificationCardId, verificationCardPublicKey, ciphertexts.get(i),
-							ciphertextsConfirmationKey.get(i));
-				})
-				.toList();
-
-		final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0, totalNumberOfVotingOptions * setupComponentVerificationData.size())
-				.mapToObj(Integer::toString)
-				.map(value -> value.getBytes(StandardCharsets.UTF_8))
-				.map(Base64.getEncoder()::encodeToString)
-				.toList();
-
-		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(electionEventId,
-				verificationCardSetId, partialChoiceReturnCodesAllowList, 1, gqGroup, setupComponentVerificationData);
-		payload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
-
-		return payload;
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })

@@ -1,13 +1,37 @@
 # Changelog
 
-## Release 1.4.1
+## Release 1.4.2
 
-Release 1.4.1 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+Release 1.4.2 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
 We want to thank the experts for their high-quality, constructive remarks:
 
 * Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+Release 1.4.2 includes the following functionalities and improvements:
+
+* Improved the voting server's connection and thread management.
+* Strenghtened the Content-Security-Policy of the Voter Portal.
+* Improved the path handling in the Secure Data Manager.
+* Various improvements to the direct trust tool.
+* Fixed various issues related to the integration of the xml-signature tool.
+* Added a constraint to the control component's ballot box database table to allow only one update (feedback from Thomas Haines, Olivier Pereira, and Vanessa Teague).
+* Added the generation of a file in the SDM with metadata for reporting purposes.
+* Added a possibility to display the contents of test ballot boxes to the SDM.
+* Various improvements to the SDM workflow.
+* Refactored the evoting-build docker file and related scripts and moved them outside the code repository.
+* Refactored the usage of synthetic test data.
+* Added configurability to the voter portal's time-out values.
+* Improved error handling in the SDM.
+* Improved election event summary in the SDM.
+* Removed empty CSS files in the voter portal.
+* Various small improvements and bug fixes.
+* Updated dependencies and third-party libraries.
+
+## Release 1.4.1
+
+Release 1.4.1 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
 
 Release 1.4.1 includes the following functionalities and improvements:
 

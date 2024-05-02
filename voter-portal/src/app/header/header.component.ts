@@ -16,7 +16,6 @@ import {map, tap} from 'rxjs/operators';
 @Component({
 	selector: 'vp-header',
 	templateUrl: './header.component.html',
-	styleUrls: ['./header.component.scss'],
 })
 export class HeaderComponent {
 	availableLanguages = environment.availableLanguages;

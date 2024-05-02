@@ -23,7 +23,6 @@ import {Subject} from "rxjs";
 @Component({
 	selector: 'vp-candidate-selector',
 	templateUrl: './candidate-selector.component.html',
-	styleUrls: ['./candidate-selector.component.scss'],
 })
 export class CandidateSelectorComponent implements OnInit, OnChanges, OnDestroy {
 	@Input() electionContest!: ElectionContest;

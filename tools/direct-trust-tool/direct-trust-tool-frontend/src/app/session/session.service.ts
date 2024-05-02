@@ -2,9 +2,9 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
-import {HttpClient} from "@angular/common/http";
-import {API_BASE_PATH, EvotingComponent, EvotingComponents, Phase} from "../app.module";
-import {first, Observable, of, retry, shareReplay, switchMap, tap} from "rxjs";
+import {HttpClient} from '@angular/common/http';
+import {API_BASE_PATH, EvotingComponent, EvotingComponents, Phase} from '../app.module';
+import {first, Observable, of, retry, shareReplay, switchMap, tap} from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -22,36 +22,18 @@ export class SessionService {
     this.update();
   }
 
-  private createSessionObserver() {
-    return of(localStorage.getItem("sessionId") || '').pipe(
-      switchMap(sessionId => {
-        if (sessionId) {
-          return of(sessionId).pipe(first());
-        } else {
-          return this.http.post(`${API_BASE_PATH}/session`, {}, {responseType: 'text'}).pipe(
-            retry({delay: 1000}),
-            tap((sessionId: string) => {
-              localStorage.setItem("sessionId", sessionId);
-            })
-          );
-        }
-      }),
-      shareReplay(1)
-    );
-  }
-
-  public getSession(): Observable<string> {
-    return this._sessionIdObservable.pipe(
-      first()
-    );
-  }
-
   get currentPhase() {
     return this.phase;
   }
 
   get currentComponents() {
     return this.component;
+  }
+
+  public getSession(): Observable<string> {
+    return this._sessionIdObservable.pipe(
+      first()
+    );
   }
 
   public update() {
@@ -98,8 +80,27 @@ export class SessionService {
       switchMap(sessionId => this.http.delete(`${API_BASE_PATH}/session/${sessionId}`))
     ).subscribe(value => {
       localStorage.removeItem("sessionId");
+      this.phase = null;
       this._sessionIdObservable = this.createSessionObserver();
       this.update();
     });
+  }
+
+  private createSessionObserver() {
+    return of(localStorage.getItem("sessionId") || '').pipe(
+      switchMap(sessionId => {
+        if (sessionId) {
+          return of(sessionId).pipe(first());
+        } else {
+          return this.http.post(`${API_BASE_PATH}/session`, {}, {responseType: 'text'}).pipe(
+            retry({delay: 1000}),
+            tap((sessionId: string) => {
+              localStorage.setItem("sessionId", sessionId);
+            })
+          );
+        }
+      }),
+      shareReplay(1)
+    );
   }
 }

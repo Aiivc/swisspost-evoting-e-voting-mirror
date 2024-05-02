@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -21,8 +20,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("GenSetupDataInput constructed with")
@@ -30,7 +29,6 @@ class GenSetupDataContextTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final GqGroup group = GroupTestData.getLargeGqGroup();
 	private Map<String, List<PrimesMappingTableEntrySubset>> optionsInformation;
 	private Map<String, List<PrimesMappingTableEntrySubset>> invalidOptionsInformation;
 
@@ -40,8 +38,9 @@ class GenSetupDataContextTest {
 				random.genRandomString(ID_LENGTH, base16Alphabet),
 				random.genRandomString(ID_LENGTH, base16Alphabet)
 		);
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTableVcs0 = genPrimesMappingTable(group, 4, 1).getPTable();
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTableVcs1 = genPrimesMappingTable(group, 2, 2).getPTable();
+		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTableVcs0 = primesMappingTableGenerator.generate(4, 1).getPTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTableVcs1 = primesMappingTableGenerator.generate(2, 2).getPTable();
 		optionsInformation = Map.of(
 				verificationCardSetIds.get(0), pTableVcs0.stream()
 						.map(entry -> new PrimesMappingTableEntrySubset(entry.actualVotingOption(), entry.semanticInformation(),

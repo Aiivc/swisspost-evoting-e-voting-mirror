@@ -24,7 +24,6 @@ import { Store } from '@ngrx/store';
 @Component({
 	selector: 'vp-choose-candidates',
 	templateUrl: './choose-candidate-list.component.html',
-	styleUrls: ['./choose-candidate-list.component.scss'],
 })
 export class ChooseCandidateListComponent
 	implements OnInit, OnDestroy, AfterViewInit

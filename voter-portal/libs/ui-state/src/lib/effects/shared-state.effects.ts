@@ -28,9 +28,19 @@ import {catchConnectionError} from '../operators/catch-connection-error.operator
 import * as SharedOperators from '../operators/shared-state.operators';
 import * as SharedReducers from '../reducer/shared-state.reducer';
 import * as SharedSelectors from '../selectors/shared-state.selectors';
+import {ConfigurationService} from '@vp/ui-services';
 
 @Injectable()
 export class SharedStateEffects {
+
+	constructor(
+		private readonly actions$: Actions,
+		private readonly store: Store<SharedReducers.SharedState>,
+		private readonly backendService: BackendService,
+		private readonly configuration: ConfigurationService
+	) {
+	}
+
 	clearBackendError$ = createEffect(() =>
 		this.actions$.pipe(
 			ofType(LegalTermsActions.agreeClicked),
@@ -48,10 +58,10 @@ export class SharedStateEffects {
 			exhaustMap(([_action, ballot, config]) =>
 				from(this.backendService.translateBallot(ballot, config.lang)).pipe(
 					map((ballot: Ballot) =>
-						LanguageSelectorActions.ballotTranslated({ ballot })
+						LanguageSelectorActions.ballotTranslated({ballot})
 					),
 					catchError((error) =>
-						of(LanguageSelectorActions.ballotTranslationFailed({ error }))
+						of(LanguageSelectorActions.ballotTranslationFailed({error}))
 					)
 				)
 			)
@@ -64,7 +74,7 @@ export class SharedStateEffects {
 			concatLatestFrom(() => this.store.select(SharedSelectors.getConfig)),
 			exhaustMap(([action, config]) =>
 				from(this.backendService.authenticateVoter(action.voter, config)).pipe(
-					catchConnectionError(30000),
+					catchConnectionError(this.configuration.requestTimeout.authenticateVoter),
 					catchError((error) => of(error))
 				)
 			),
@@ -73,21 +83,21 @@ export class SharedStateEffects {
 
 		const authenticationFailed$ = authenticateVoter$.pipe(
 			filter((response) => response instanceof BackendError),
-			map((error) => StartVotingActions.authenticationFailed({ error }))
+			map((error) => StartVotingActions.authenticationFailed({error}))
 		);
 
 		const ballotLoaded$ = authenticateVoter$.pipe(
 			filter((response): response is AuthenticateVoterResponseForUnsentVote => {
 				return response.votingCardState === VotingCardState.Initial;
 			}),
-			map(({ ballot }) => StartVotingActions.ballotLoaded({ ballot }))
+			map(({ballot}) => StartVotingActions.ballotLoaded({ballot}))
 		);
 
 		const choiceReturnCodesLoaded$ = authenticateVoter$.pipe(
 			filter((response): response is AuthenticateVoterResponseForSentVote => {
 				return response.votingCardState === VotingCardState.Sent;
 			}),
-			map(({ choiceReturnCodes, ballot }) => {
+			map(({choiceReturnCodes, ballot}) => {
 				return StartVotingActions.choiceReturnCodesLoaded({
 					choiceReturnCodes,
 					ballot,
@@ -99,7 +109,7 @@ export class SharedStateEffects {
 			filter((response): response is AuthenticateVoterResponseForCastVote => {
 				return response.votingCardState === VotingCardState.Confirmed;
 			}),
-			map(({ voteCastReturnCode }) => {
+			map(({voteCastReturnCode}) => {
 				return StartVotingActions.voteCastReturnCodeLoaded({
 					voteCastReturnCode,
 				});
@@ -124,11 +134,11 @@ export class SharedStateEffects {
 			exhaustMap(([_action, ballot, ballotUserData]) =>
 				from(this.backendService.sendVote(ballot, ballotUserData)).pipe(
 					map((choiceReturnCodes) =>
-						ReviewActions.sealedVoteLoaded({ choiceReturnCodes })
+						ReviewActions.sealedVoteLoaded({choiceReturnCodes})
 					),
-					catchConnectionError(30000),
+					catchConnectionError(this.configuration.requestTimeout.sendVote),
 					catchError((error) =>
-						of(ReviewActions.sealedVoteLoadFailed({ error }))
+						of(ReviewActions.sealedVoteLoadFailed({error}))
 					)
 				)
 			)
@@ -141,18 +151,12 @@ export class SharedStateEffects {
 			exhaustMap((action) =>
 				from(this.backendService.confirmVote(action.confirmationKey)).pipe(
 					map((voteCastReturnCode) =>
-						VerifyActions.castVoteLoaded({ voteCastReturnCode })
+						VerifyActions.castVoteLoaded({voteCastReturnCode})
 					),
-					catchConnectionError(15000),
-					catchError((error) => of(VerifyActions.castVoteLoadFailed({ error })))
+					catchConnectionError(this.configuration.requestTimeout.confirmVote),
+					catchError((error) => of(VerifyActions.castVoteLoadFailed({error})))
 				)
 			)
 		)
 	);
-
-	constructor(
-		private readonly actions$: Actions,
-		private readonly store: Store<SharedReducers.SharedState>,
-		private readonly backendService: BackendService
-	) {}
 }

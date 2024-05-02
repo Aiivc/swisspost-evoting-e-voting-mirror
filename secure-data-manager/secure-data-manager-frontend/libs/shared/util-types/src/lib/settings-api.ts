@@ -23,6 +23,7 @@ export interface Settings {
   twoWaySSLPwdLocation: string;
   workspaceFolder: string;
   outputFolder: string;
+  externalConfigurationFolder: string;
   printFolder: string;
   verifierFolder: string;
   exportPwd: string;

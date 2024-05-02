@@ -10,6 +10,7 @@ import {
 	ContestsCapabilities,
 	ExtendedFactor,
 	HeaderConfig,
+	RequestTimeout,
 	TranslatePlaceholders,
 	VoterPortalConfig,
 } from '@vp/util-types';
@@ -20,14 +21,16 @@ import {tap} from 'rxjs/operators';
 	providedIn: 'root',
 })
 export class ConfigurationService implements VoterPortalConfig {
-	contestsCapabilities!: ContestsCapabilities;
-	header!: HeaderConfig;
 	identification!: ExtendedFactor;
+	contestsCapabilities!: ContestsCapabilities;
+	requestTimeout!: RequestTimeout;
+	header!: HeaderConfig;
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
 
-	constructor(private readonly http: HttpClient) {}
+	constructor(private readonly http: HttpClient) {
+	}
 
 	fetchPortalConfiguration(): Promise<VoterPortalConfig> {
 		const voterPortalConfig$ = this.http

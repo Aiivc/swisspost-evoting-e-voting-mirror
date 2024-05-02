@@ -126,7 +126,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 		controlComponentBallotBoxPayloadRepository.deleteAll();
 	}
 
-	@Test()
+	@Test
 	@Order(1)
 	@DisplayName("mix happy path")
 	void happyPath() throws Exception {

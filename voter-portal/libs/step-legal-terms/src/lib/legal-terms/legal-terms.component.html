@@ -9,7 +9,7 @@
 		<p *ngFor="let term of additionalLegalTerms.terms" [innerHTML]="term | markdown: { allowLinks: true, allowBlock : true }"></p>
 
 
-		<div class="form-check checkbox-lg mt-4">
+		<div class="form-check form-check-lg mt-4">
 			<input class="form-check-input"
 				   formControlName="additionalAgreement"
 				   id="additional-agreement"
@@ -38,7 +38,7 @@
 		<li [innerHTML]="'legalterms.law.bullet5' | translate"></li>
 	</ul>
 
-	<div class="form-check checkbox-lg mt-4">
+	<div class="form-check form-check-lg mt-4">
 		<input class="form-check-input"
 			   formControlName="defaultAgreement"
 			   id="default-agreement"

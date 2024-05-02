@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +17,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
  */
 @RestController
 @RequestMapping("/sdm-online/request-cc-keys")
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class RequestCcKeysController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(RequestCcKeysController.class);

@@ -14,7 +14,6 @@ import {ConfigurationService} from '@vp/ui-services';
 @Component({
 	selector: 'vp-stepper',
 	templateUrl: './stepper.component.html',
-	styleUrls: ['./stepper.component.scss'],
 })
 export class StepperComponent implements OnInit, OnDestroy {
 	steps = Object.values(VotingStep);

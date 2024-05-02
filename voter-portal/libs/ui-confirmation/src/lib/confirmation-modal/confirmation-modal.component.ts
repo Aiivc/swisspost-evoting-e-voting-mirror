@@ -13,7 +13,6 @@ function checkContents(contents: string | string[]) {
 @Component({
 	selector: 'vp-confirmation-modal',
 	templateUrl: './confirmation-modal.component.html',
-	styleUrls: ['./confirmation-modal.component.scss'],
 })
 export class ConfirmationModalComponent implements OnInit {
 	@Input() title!: string;

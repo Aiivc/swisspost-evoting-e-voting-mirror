@@ -60,7 +60,7 @@ class VotingCardSetRepositoryTest {
 		final DatabaseManager manager = fixture.databaseManager();
 		ballotBoxRepository = mock(BallotBoxRepository.class);
 		ballotRepository = mock(BallotRepository.class);
-		repository = new VotingCardSetRepository(manager);
+		repository = new VotingCardSetRepository(manager, ballotBoxRepository, ballotRepository);
 		repository.ballotBoxRepository = ballotBoxRepository;
 		repository.ballotRepository = ballotRepository;
 		repository.initialize();

@@ -45,6 +45,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
@@ -97,7 +98,6 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 200 with correct response body")
 	void happyPath() throws Exception {
-		final String correlationId = "1234567890";
 		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
 
 		doNothing()
@@ -105,9 +105,11 @@ class SendVoteControllerIT extends TestGroupSetup {
 				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, sendVotePayload.authenticationChallenge());
 
 		final List<String> shortChoiceReturnCodes = List.of("1111", "2222", "3333", "4444");
+		final ResponseCompletionCompletableFuture<List<String>> future = new ResponseCompletionCompletableFuture<>(120);
+		future.complete(shortChoiceReturnCodes);
+
 		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, sendVotePayload.encryptedVerifiableVote()))
-				.thenReturn(correlationId);
-		when(choiceReturnCodesService.waitForResponse(correlationId)).thenReturn(shortChoiceReturnCodes);
+				.thenReturn(future);
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/sendvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",

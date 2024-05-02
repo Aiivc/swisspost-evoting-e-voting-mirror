@@ -41,24 +41,21 @@ const getModeConfig = (mode) => {
 const convertRawSettingsToUISettings = (rawSettings) => {
   let directTrustLocation = '';
   let directTrustPwdLocation = '';
-  if (rawSettings.mode === 'SETUP') {
+  if (rawSettings.mode === 'SETUP' || rawSettings.mode === 'TALLY') {
     directTrustLocation = getValueFromKey(
       rawSettings.properties,
-      'direct.trust.keystore.location.config',
+      'direct.trust.keystore.location',
     );
     directTrustPwdLocation = getValueFromKey(
       rawSettings.properties,
-      'direct.trust.keystore.password.location.config',
+      'direct.trust.keystore.password.location',
     );
   }
-  if (rawSettings.mode === 'TALLY') {
-    directTrustLocation = getValueFromKey(
-      rawSettings.properties,
-      'direct.trust.keystore.location.tally',
-    );
-    directTrustPwdLocation = getValueFromKey(
-      rawSettings.properties,
-      'direct.trust.keystore.password.location.tally',
+  let outputFolder = '';
+  if (rawSettings.mode === 'SETUP' || rawSettings.mode === 'ONLINE') {
+    outputFolder = getValueFromKey(
+        rawSettings.properties,
+        'sdm.output.folder.path',
     );
   }
 
@@ -78,9 +75,10 @@ const convertRawSettingsToUISettings = (rawSettings) => {
       rawSettings.properties,
       'voting-server.connection.client-keystore-password-location',
     ),
-    outputFolder: getValueFromKey(
+    outputFolder: outputFolder,
+    externalConfigurationFolder: getValueFromKey(
       rawSettings.properties,
-      'sdm.output.folder.path',
+      'sdm.external.configuration.folder.path',
     ),
     printFolder: getValueFromKey(
       rawSettings.properties,
@@ -200,16 +198,20 @@ const convertUISettingsToRawSettings = (UISettings) => {
       rawSettings.properties.push({ key: 'role.isSetup', value: 'true' });
       rawSettings.properties.push({ key: 'role.isTally', value: 'false' });
       rawSettings.properties.push({
-        key: 'direct.trust.keystore.location.config',
+        key: 'direct.trust.keystore.location',
         value: UISettings.directTrustLocation,
       });
       rawSettings.properties.push({
-        key: 'direct.trust.keystore.password.location.config',
+        key: 'direct.trust.keystore.password.location',
         value: UISettings.directTrustPwdLocation,
       });
       rawSettings.properties.push({
         key: 'choiceCodeGenerationChunkSize',
         value: UISettings.choiceCodeGenerationChunkSize,
+      });
+      rawSettings.properties.push({
+        key: 'sdm.external.configuration.folder.path',
+        value: UISettings.externalConfigurationFolder,
       });
       rawSettings.properties.push({
         key: 'sdm.output.print.folder.path',
@@ -221,11 +223,11 @@ const convertUISettingsToRawSettings = (UISettings) => {
       rawSettings.properties.push({ key: 'role.isSetup', value: 'false' });
       rawSettings.properties.push({ key: 'role.isTally', value: 'true' });
       rawSettings.properties.push({
-        key: 'direct.trust.keystore.location.tally',
+        key: 'direct.trust.keystore.location',
         value: UISettings.directTrustLocation,
       });
       rawSettings.properties.push({
-        key: 'direct.trust.keystore.password.location.tally',
+        key: 'direct.trust.keystore.password.location',
         value: UISettings.directTrustPwdLocation,
       });
     }

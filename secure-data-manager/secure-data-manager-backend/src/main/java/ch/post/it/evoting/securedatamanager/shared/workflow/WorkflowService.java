@@ -27,43 +27,30 @@ import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
-@Service
 public class WorkflowService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowService.class);
 	private SseEmitter emitter;
 
-	private final boolean isVoterPortalEnabled;
-	private final boolean isTally;
-	private final boolean isSetup;
 	private final BallotBoxService ballotBoxService;
 	private final WorkflowLogService workflowLogService;
 	private final ElectionEventService electionEventService;
+	private final ServerMode serverMode;
 
 	public WorkflowService(
 			final BallotBoxService ballotBoxService,
 			final WorkflowLogService workflowLogService,
 			final ElectionEventService electionEventService,
-			@Value("${voter.portal.enabled}")
-			final boolean isVoterPortalEnabled,
-			@Value("${role.isTally}")
-			final boolean isTally,
-			@Value("${role.isSetup}")
-			final boolean isSetup) {
+			final ServerMode serverMode) {
 		this.ballotBoxService = ballotBoxService;
 		this.workflowLogService = workflowLogService;
 		this.electionEventService = electionEventService;
-		this.isVoterPortalEnabled = isVoterPortalEnabled;
-		this.isTally = isTally;
-		this.isSetup = isSetup;
+		this.serverMode = serverMode;
 	}
 
 	public SseEmitter getEmitter() {
@@ -88,7 +75,7 @@ public class WorkflowService {
 	 * @return workflow state list.
 	 */
 	public List<WorkflowState> getWorkflowStateList() {
-		final ServerMode serverMode = this.getServerMode();
+		final ServerMode serverMode = this.serverMode;
 		final List<WorkflowLog> workflowLogs = workflowLogService.findLogs();
 
 		// To get first step at READY state, initial value is true.
@@ -193,41 +180,10 @@ public class WorkflowService {
 		final WorkflowState workflowState = this.getState(step, contextId);
 		checkState(Objects.nonNull(workflowState), "Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId);
 		this.sendMessage(workflowState);
+	}
 
-		// Verify children states to determine parent state.
-		if (COMPLETE.equals(status) && (DOWNLOAD_BALLOT_BOX.equals(step) || DECRYPT_BALLOT_BOX.equals(step))) {
-			final String electionEventId = electionEventService.findElectionEventId();
-			final List<BallotBox> ballotBoxes = ballotBoxService.getBallotBoxes(electionEventId);
-			final List<WorkflowState> ballotBoxStateList = ballotBoxes.stream().map(ballotBox -> getState(step, ballotBox.id())).toList();
-
-			// Check if all children to completed to set parent to COMPLETE.
-			final boolean allComplete = ballotBoxStateList.stream()
-					.allMatch(ballotBoxState -> {
-						if (ballotBoxState != null) {
-							return COMPLETE.equals(ballotBoxState.status());
-						}
-						return false;
-					});
-			if (allComplete) {
-				// Notify parent step as COMPLETE.
-				notify(step.getParent(), COMPLETE, "", NONE);
-				return;
-			}
-
-			// Check if one child is still in progress.
-			final boolean inProgress = ballotBoxStateList.stream()
-					.anyMatch(ballotBoxState -> {
-						if (ballotBoxState != null) {
-							return IN_PROGRESS.equals(ballotBoxState.status());
-						}
-						return false;
-					});
-
-			// If no child is in progress, parent is not in progress anymore and must be forced to return to READY state by sending a notification.
-			if (!inProgress) {
-				notify(step.getParent(), READY, "", NONE);
-			}
-		}
+	public void notifyReady(final WorkflowStep step) {
+		notify(step, READY, "", NONE);
 	}
 
 	public void notifyInProgress(final WorkflowStep step, final String contextId) {
@@ -253,22 +209,6 @@ public class WorkflowService {
 
 	public void notifyError(final WorkflowStep step, final WorkflowExceptionCode exceptionCode) {
 		notifyError(step, "", exceptionCode);
-	}
-
-	public ServerMode getServerMode() {
-		if (!isTally && !isSetup && isVoterPortalEnabled) {
-			return ServerMode.SERVER_MODE_ONLINE;
-		}
-		if (isSetup && !isVoterPortalEnabled) {
-			return ServerMode.SERVER_MODE_SETUP;
-		}
-		if (isTally && !isVoterPortalEnabled) {
-			return ServerMode.SERVER_MODE_TALLY;
-		}
-
-		throw new IllegalStateException(String.format(
-				"Application has an unexpected configuration for the workflow management. [isVoterPortalEnabled: %s, isTally: %s, isSetup: %s]",
-				isVoterPortalEnabled, isTally, isSetup));
 	}
 
 	public boolean isStepComplete(final WorkflowStep step) {

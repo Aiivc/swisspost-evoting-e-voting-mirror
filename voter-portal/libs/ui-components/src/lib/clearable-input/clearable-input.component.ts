@@ -6,7 +6,6 @@ import {AfterViewInit, Component, ElementRef, Input, OnDestroy,} from '@angular/
 @Component({
 	selector: 'vp-clearable-input',
 	templateUrl: './clearable-input.component.html',
-	styleUrls: ['./clearable-input.component.scss'],
 })
 export class ClearableInputComponent implements AfterViewInit, OnDestroy {
 	@Input() buttonLabel = 'common.clear';

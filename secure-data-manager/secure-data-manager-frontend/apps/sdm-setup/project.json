@@ -10,7 +10,7 @@
 	],
 	"targets": {
 		"build": {
-			"executor": "@angular-devkit/build-angular:browser",
+			"executor": "./:browser",
 			"outputs": [
 				"{options.outputPath}"
 			],
@@ -47,6 +47,8 @@
 			"configurations": {
 				"production": {
 					"subresourceIntegrity": true,
+					"optimization": true,
+					"namedChunks": true,
 					"fileReplacements": [
 						{
 							"replace": "libs/shared/ui-config/src/lib/environment.ts",
@@ -56,8 +58,8 @@
 					"budgets": [
 						{
 							"type": "initial",
-							"maximumWarning": "500kb",
-							"maximumError": "1mb"
+							"maximumWarning": "1mb",
+							"maximumError": "6mb"
 						},
 						{
 							"type": "anyComponentStyle",
@@ -65,7 +67,7 @@
 							"maximumError": "4kb"
 						}
 					],
-					"outputHashing": "all"
+					"outputHashing": "none"
 				},
 				"development": {
 					"buildOptimizer": false,

@@ -77,10 +77,10 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.4.2.0, the verifier 1.5.2.0 and the data-integration-service 2.8.2.0 you need to run:
+For example, if you want to build the e-voting system 1.4.2.1, the verifier 1.5.2.0 and the data-integration-service 2.8.2.0 you need to run:
 
 ```sh
-./build.sh -ev 1.4.2.0 -vv 1.5.2.0 -dv 2.8.2.0
+./build.sh -ev 1.4.2.1 -vv 1.5.2.0 -dv 2.8.2.0
 ```
 
 If you do not provide the versions of the e-voting system, the verifier and/or the data-integration-service, the build script will use the latest

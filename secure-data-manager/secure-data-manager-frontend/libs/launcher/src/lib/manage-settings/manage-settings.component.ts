@@ -96,9 +96,9 @@ export class ManageSettingsComponent implements OnInit {
 		);
 	}
 
-  get mode(): FormControl<string> {
-    return this.settingsForm.controls.mode;
-  }
+	get mode(): FormControl<string> {
+		return this.settingsForm.controls.mode;
+	}
 
 	get password(): FormControl<string> {
 		return this.settingsForm.controls.password;
@@ -223,18 +223,12 @@ export class ManageSettingsComponent implements OnInit {
 
 	save() {
 		this.saveSettings(false);
-		(async () => {
-			await this.delay(100);
-			this.router.navigate(['select-settings']);
-		})();
+		this.delay(100).then(() => this.router.navigate(['select-settings']));
 	}
 
 	delete() {
 		window.SettingsApi?.deleteSettings(this.settings?.id ?? -1);
-		(async () => {
-			await this.delay(100);
-			this.router.navigate(['select-settings']);
-		})();
+		this.delay(100).then(() => this.router.navigate(['select-settings']));
 	}
 
 	inputTransformFn = (value: unknown): string => {

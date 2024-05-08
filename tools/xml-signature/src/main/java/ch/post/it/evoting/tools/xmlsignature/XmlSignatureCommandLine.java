@@ -57,7 +57,8 @@ public class XmlSignatureCommandLine {
 			final Action action = Action.valueOf(args[1]);
 			final Path filePath = Path.of(args[2]);
 
-			final SignatureGeneration signatureGeneration = getSignatureGeneration(keystoreRepository, fileType.getSigningAlias());
+			final SignatureGeneration signatureGeneration = getSignatureGeneration(keystoreRepository,
+					Action.VERIFY.equals(action) ? null : fileType.getSigningAlias());
 			final SignatureVerification signatureVerification = getSignatureVerification(keystoreRepository);
 
 			final XmlSigner<?> xmlSigner = fileType.getSignerClass()

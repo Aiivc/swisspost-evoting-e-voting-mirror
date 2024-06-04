@@ -450,7 +450,7 @@
 		},
 		"tallySection": {
 			"displayTestVotes": "Teststimmen anzeigen",
-			"fullTallyNotReady": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen entschlüsselt. Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
+			"fullTallyNotReady": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen entschlüsselt. Um mit der Auszählung fortzufahren, entschlüsseln Sie bitte die verbleibenden Urnen.",
 			"fullTallyReady": "Alle Urnen sind entschlüsselt, bitte starten Sie die Datensammlung für den Verifier."
 		},
 		"testVotesModal": {

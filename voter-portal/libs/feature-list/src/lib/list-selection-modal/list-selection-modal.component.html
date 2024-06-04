@@ -12,7 +12,7 @@
 </div>
 
 <div class="modal-body">
-	<form (submit)="searchTerm.setValue(searchTermInput.value)" aria-controls="resultCount" class="mb-3">
+	<form (submit)="searchTerm.setValue(searchTermInput.value)" aria-controls="resultCount" class="mb-3" spellcheck="false">
 		<h2 class="no-styling">
 			<label class="form-label" for="list-search--term">
 				{{ 'listselection.namefilter.label' | translate }}

@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-import {validateEA} from "../../../src/domain/validations/extended-authentication-factory-validation";
+import {validateEA} from "../../../src/domain/validations/extended-authentication-factor-validation";
 import {NullPointerError} from "crypto-primitives-ts/lib/cjs/error/null_pointer_error";
 
 describe('Extended authentication factory validation methods', function (): void {

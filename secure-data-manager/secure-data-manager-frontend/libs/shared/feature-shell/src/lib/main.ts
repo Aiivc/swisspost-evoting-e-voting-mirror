@@ -65,13 +65,6 @@ export const bootstrapSdmApplication = (appRoutes: SdmRoute[]) => {
 			provideMarkdown(),
 
 			provideEnvironmentNgxMask(),
-			// provideStore({}, storeConfig),
-			// provideDummyState(),
-			// provideStoreDevtools({
-			//   maxAge: 25,
-			//   logOnly: !environment.production,
-			//   autoPause: true,
-			// }),
 
 			{
 				provide: LOCALE_ID,

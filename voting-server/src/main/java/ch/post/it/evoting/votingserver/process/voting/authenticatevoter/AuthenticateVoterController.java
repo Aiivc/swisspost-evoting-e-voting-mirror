@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,8 +53,9 @@ public class AuthenticateVoterController {
 
 		validateUUID(electionEventId);
 		validateUUID(credentialId);
+		checkNotNull(authenticateVoterPayload);
 
-		LOGGER.info("Received request to authenticate voter. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
+		LOGGER.debug("Received request to authenticate voter. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 
 		checkArgument(electionEventId.equals(authenticateVoterPayload.electionEventId()));
 
@@ -63,12 +65,21 @@ public class AuthenticateVoterController {
 
 		// Validate contexts ids coherence.
 		identifierValidationService.validateCredentialId(electionEventId, credentialId);
+		LOGGER.debug("Validated credential id. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 
 		// Verify authentication challenge.
 		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.AUTHENTICATE_VOTER,
 				authenticationChallenge);
 
-		return Mono.fromSupplier(() -> authenticateVoterService.retrieveAuthenticateVoterPayload(electionEventId, credentialId));
+		return Mono.fromSupplier(() -> {
+			final AuthenticateVoterResponsePayload authenticateVoterResponsePayload = authenticateVoterService.retrieveAuthenticateVoterPayload(
+					electionEventId, credentialId);
+
+			LOGGER.info("Voter authenticated successfully. [electionEventId: {}, credentialId: {}, currentState: {}]", electionEventId, credentialId,
+					authenticateVoterResponsePayload.verificationCardState());
+
+			return authenticateVoterResponsePayload;
+		});
 	}
 
 }

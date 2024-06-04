@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.4.2.1</version>
+		<version>1.4.3.0-RC1</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -89,6 +89,14 @@
 
 		<!-- DEV DEPENDENCIES -->
 
+		<!-- ch.post.evoting -->
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-direct-trust</artifactId>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- org.junit.jupiter -->
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
@@ -106,10 +114,30 @@
 			<artifactId>mockito-core</artifactId>
 			<scope>test</scope>
 		</dependency>
+
+		<!-- org.springframework -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<testBuildDirectory>${project.build.testOutputDirectory}</testBuildDirectory>
+						<testResourcesDirectory>${project.basedir}/src/test/resources</testResourcesDirectory>
+					</systemPropertyVariables>
+					<!-- Spring-boot tests need to use the compiled classes rather instead of the repackaged jar -->
+					<classesDirectory>${project.build.outputDirectory}</classesDirectory>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

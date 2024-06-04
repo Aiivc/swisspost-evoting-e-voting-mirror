@@ -79,8 +79,8 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 	@BeforeEach
 	void beforeEach() {
 		electionEventServiceMock = mock(ElectionEventService.class);
-		choiceReturnCodesService = new ChoiceReturnCodesService(extractCRCService, electionEventServiceMock, verificationCardService,
-				signatureKeystoreService, responseCompletionService, messageHandler, serializer, workflowShelfService);
+		choiceReturnCodesService = new ChoiceReturnCodesService(serializer, messageHandler, extractCRCService, electionEventServiceMock,
+				workflowShelfService, verificationCardService, signatureKeystoreService, responseCompletionService);
 	}
 
 	@Test

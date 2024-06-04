@@ -9,7 +9,7 @@ import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
 import {cutToBitLength} from "crypto-primitives-ts/lib/esm/arrays";
 import {stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
-import {validateEA} from "../../domain/validations/extended-authentication-factory-validation";
+import {validateEA} from "../../domain/validations/extended-authentication-factor-validation";
 import {validateSVK} from "../../domain/validations/start-voting-key-validation";
 import {validateUUID} from "../../domain/validations/validations";
 

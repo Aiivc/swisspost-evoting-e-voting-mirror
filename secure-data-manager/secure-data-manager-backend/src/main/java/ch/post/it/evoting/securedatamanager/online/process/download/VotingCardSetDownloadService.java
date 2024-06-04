@@ -29,6 +29,8 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
+import reactor.core.scheduler.Schedulers;
+
 /**
  * This is an application service that manages voting card sets.
  */
@@ -82,19 +84,21 @@ public class VotingCardSetDownloadService {
 				verificationCardSetId);
 
 		encryptedLongReturnCodeSharesDownloadService.downloadGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkCount)
-				.stream()
-				.parallel()
-				.forEach(contributions -> {
+				.publishOn(Schedulers.boundedElastic())
+				.doOnNext(contributions -> {
 					final int chunkId = contributions.getFirst().getChunkId();
-					try {
-						writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
-					} catch (final IOException e) {
-						throw new UncheckedIOException(e);
-					}
-				});
+					writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
+					LOGGER.debug("Node contributions saved. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
+							verificationCardSetId, chunkId);
+				})
+				.doOnComplete(() -> {
+					LOGGER.debug("Download of all chunks completed. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+							verificationCardSetId);
 
-		configurationEntityStatusService.update(VCS_DOWNLOADED.name(), votingCardSetId, votingCardSetRepository);
-
+					configurationEntityStatusService.update(VCS_DOWNLOADED.name(), votingCardSetId, votingCardSetRepository);
+					LOGGER.debug("Voting card set updated. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
+				})
+				.blockLast();
 	}
 
 	private static boolean isNodeContributions(final Path file) {
@@ -113,13 +117,18 @@ public class VotingCardSetDownloadService {
 	}
 
 	private void writeNodeContributions(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final List<ControlComponentCodeSharesPayload> contributions)
-			throws IOException {
+			final List<ControlComponentCodeSharesPayload> contributions) {
 
 		final String fileName = Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + "." + chunkId + Constants.JSON;
 		final Path path = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId).resolve(fileName);
 
-		final byte[] bytes = DomainObjectMapper.getNewInstance().writeValueAsBytes(contributions);
-		Files.write(path, bytes);
+		try {
+			final byte[] bytes = DomainObjectMapper.getNewInstance().writeValueAsBytes(contributions);
+			Files.write(path, bytes);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to write node contributions. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+							electionEventId, verificationCardSetId, chunkId), e);
+		}
 	}
 }

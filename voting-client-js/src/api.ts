@@ -22,11 +22,12 @@ export class OnlineVotingApi {
 	 * @param {string} extendedAuthenticationFactor - the extended authentication factor, such as a year of birth OR date of birth.
 	 * @param {string} electionEventId - the related election event identifier.
 	 * @param {string} lang - the supported language code.
+	 * @param {string} identification - the identification type received from the Voter-Portal.
 	 * @returns {Promise<AuthenticateVoterResponse>} the authenticateVoter response.
 	 */
-	static authenticateVoter(startVotingKey: string, extendedAuthenticationFactor: string, electionEventId: string, lang: string): Promise<AuthenticateVoterResponse> {
+	static authenticateVoter(startVotingKey: string, extendedAuthenticationFactor: string, electionEventId: string, lang: string, identification: string): Promise<AuthenticateVoterResponse> {
 		// @ts-ignore
-		return this.workerWrapper.invoke("authenticateVoter", startVotingKey, extendedAuthenticationFactor, electionEventId, lang);
+		return this.workerWrapper.invoke("authenticateVoter", startVotingKey, extendedAuthenticationFactor, electionEventId, lang, identification);
 	}
 
 	/**

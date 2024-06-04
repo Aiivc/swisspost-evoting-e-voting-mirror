@@ -54,37 +54,38 @@ public class ChoiceReturnCodesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesService.class);
 
+	private final Serializer serializer;
+	private final MessageHandler messageHandler;
 	private final ExtractCRCService extractCRCService;
 	private final ElectionEventService electionEventService;
+	private final WorkflowShelfService workflowShelfService;
 	private final VerificationCardService verificationCardService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ResponseCompletionService responseCompletionService;
-	private final MessageHandler messageHandler;
-	private final Serializer serializer;
-	private final WorkflowShelfService workflowShelfService;
 
 	ChoiceReturnCodesService(
+			final Serializer serializer,
+			final MessageHandler messageHandler,
 			final ExtractCRCService extractCRCService,
 			final ElectionEventService electionEventService,
+			final WorkflowShelfService workflowShelfService,
 			final VerificationCardService verificationCardService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ResponseCompletionService responseCompletionService,
-			final MessageHandler messageHandler,
-			final Serializer serializer,
-			final WorkflowShelfService workflowShelfService) {
+			final ResponseCompletionService responseCompletionService) {
+		this.serializer = serializer;
+		this.messageHandler = messageHandler;
 		this.extractCRCService = extractCRCService;
 		this.electionEventService = electionEventService;
+		this.workflowShelfService = workflowShelfService;
 		this.verificationCardService = verificationCardService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.responseCompletionService = responseCompletionService;
-		this.messageHandler = messageHandler;
-		this.serializer = serializer;
-		this.workflowShelfService = workflowShelfService;
 	}
 
 	@Transactional
 	public ResponseCompletionCompletableFuture<List<String>> retrieveShortChoiceReturnCodes(final ContextIds contextIds, final String credentialId,
 			final EncryptedVerifiableVote encryptedVerifiableVote) {
+
 		checkNotNull(contextIds);
 		validateUUID(credentialId);
 		checkNotNull(encryptedVerifiableVote);
@@ -112,18 +113,18 @@ public class ChoiceReturnCodesService {
 
 		messageHandler.sendMessage(votingServerEncryptedVotePayload, correlationId);
 
-		return responseCompletionService.registerForResponseCompletion(correlationId, new TypeReference<>() {
-		});
+		return responseCompletionService.registerForResponseCompletion(correlationId, new TypeReference<>() {});
 	}
 
 	@Transactional
 	public void onPartiallyDecryptPccResponse(final String correlationId,
 			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentPartialDecryptPayloads);
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadsCopy =
 				controlComponentPartialDecryptPayloads.stream()
-				.map(Preconditions::checkNotNull).toList();
+						.map(Preconditions::checkNotNull).toList();
 		checkArgument(controlComponentPartialDecryptPayloadsCopy.size() == NODE_IDS.size());
 
 		final ContextShelf contextShelf = workflowShelfService.pullFromShelf(correlationId, ContextShelf.class);
@@ -147,6 +148,7 @@ public class ChoiceReturnCodesService {
 	@Transactional
 	public void onLongChoiceReturnCodesSharesResponse(final String correlationId,
 			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentLCCSharePayloads);
 		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloadsCopy = controlComponentLCCSharePayloads.stream()
@@ -165,7 +167,7 @@ public class ChoiceReturnCodesService {
 		verifySharePayloads(encryptionGroup, contextIds, controlComponentLCCSharePayloadsCopy);
 
 		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCService.extractCRC(contextIds, controlComponentLCCSharePayloadsCopy);
-		LOGGER.info("Successfully retrieved short Choice Return Codes. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully extracted short Choice Return Codes. [contextIds: {}]", contextIds);
 
 		// Save the short Choice Return Codes for later use in case of a re-login and transition to SENT.
 		final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesOutput.getShortChoiceReturnCodes();
@@ -173,6 +175,33 @@ public class ChoiceReturnCodesService {
 		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.SENT);
 
 		responseCompletionService.notifyResponseCompleted(rootCorrelationId, shortChoiceReturnCodes);
+	}
+
+	public int extractNodeId(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
+		checkNotNull(controlComponentPartialDecryptPayload);
+
+		return controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId();
+	}
+
+	public ControlComponentPartialDecryptPayload deserializePartialDecryptPayload(final byte[] bytes) {
+		checkNotNull(bytes);
+
+		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
+
+		return serializer.deserialize(bytesCopy, ControlComponentPartialDecryptPayload.class);
+	}
+
+	public int extractNodeId(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
+		checkNotNull(controlComponentLCCSharePayload);
+
+		return controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().nodeId();
+	}
+
+	public ControlComponentLCCSharePayload deserializeLCCSharePayload(final byte[] bytes) {
+		checkNotNull(bytes);
+		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
+
+		return serializer.deserialize(bytesCopy, ControlComponentLCCSharePayload.class);
 	}
 
 	private CryptoPrimitivesSignature getPayloadSignature(final ContextIds contextIds, final VotingServerEncryptedVotePayload payload) {
@@ -213,6 +242,7 @@ public class ChoiceReturnCodesService {
 	 */
 	private void verifySharePayloads(final GqGroup encryptionGroup, final ContextIds contextIds,
 			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+
 		for (final ControlComponentLCCSharePayload payload : controlComponentLCCSharePayloads) {
 			// Verify encryption group.
 			checkArgument(payload.getEncryptionGroup().equals(encryptionGroup),
@@ -245,35 +275,8 @@ public class ChoiceReturnCodesService {
 		}
 	}
 
-	public int extractNodeId(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
-		checkNotNull(controlComponentPartialDecryptPayload);
-
-		return controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId();
-	}
-
-	public ControlComponentPartialDecryptPayload deserializePartialDecryptPayload(final byte[] bytes) {
-		checkNotNull(bytes);
-
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
-
-		return serializer.deserialize(bytesCopy, ControlComponentPartialDecryptPayload.class);
-	}
-
-	public int extractNodeId(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
-		checkNotNull(controlComponentLCCSharePayload);
-
-		return controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().nodeId();
-	}
-
-	public ControlComponentLCCSharePayload deserializeLCCSharePayload(final byte[] bytes) {
-		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
-
-		return serializer.deserialize(bytesCopy, ControlComponentLCCSharePayload.class);
-	}
-
 	private record ContextShelf(String rootCorrelationId, ContextIds contextIds, GqGroup encryptionGroup) {
-		public ContextShelf {
+		private ContextShelf {
 			checkNotNull(rootCorrelationId);
 			checkNotNull(contextIds);
 			checkNotNull(encryptionGroup);

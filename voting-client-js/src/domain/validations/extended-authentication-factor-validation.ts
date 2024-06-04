@@ -4,18 +4,15 @@
 
 import {FailedValidationError} from "./failed-validation-error";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {ExtendedAuthenticationFactor} from "../extended-authentication-factore.types";
 
-const BIRTH_YEAR: string = "birthYear";
-const BIRTH_DATE: string = "birthDate";
+const BIRTH_YEAR: string = "yob";
+const BIRTH_DATE: string = "dob";
 const BIRTH_YEAR_LENGTH: number = 4;
-const BIRTH_YEAR_REGEX: string = "^\\d{4}$";
 const BIRTH_DATE_LENGTH: number = 8;
-const BIRTH_DATE_REGEX: string = "^\\d{4}-\\d{2}-\\d{2}$";
 
-const EXTENDED_AUTHENTICATION_FACTORS: Record<string, ExtendedAuthenticationFactor> = {
-	[BIRTH_YEAR]: new ExtendedAuthenticationFactor(BIRTH_YEAR, BIRTH_YEAR_LENGTH, BIRTH_YEAR_REGEX),
-	[BIRTH_DATE]: new ExtendedAuthenticationFactor(BIRTH_DATE, BIRTH_DATE_LENGTH, BIRTH_DATE_REGEX)
+const EXTENDED_AUTHENTICATION_FACTORS: Record<string, number> = {
+	[BIRTH_YEAR]: BIRTH_YEAR_LENGTH,
+	[BIRTH_DATE]: BIRTH_DATE_LENGTH
 };
 
 /**
@@ -31,10 +28,7 @@ const EXTENDED_AUTHENTICATION_FACTORS: Record<string, ExtendedAuthenticationFact
 export function validateEA(extendedAuthenticationFactor: string, extendedAuthenticationFactorLength: number): string {
 	checkNotNull(extendedAuthenticationFactor);
 
-	checkArgument(
-		Object.values(EXTENDED_AUTHENTICATION_FACTORS)
-			.map(factor => factor.length)
-			.includes(extendedAuthenticationFactorLength),
+	checkArgument(Object.values(EXTENDED_AUTHENTICATION_FACTORS).includes(extendedAuthenticationFactorLength),
 		`Unsupported extended authentication factor length provided. [length: ${extendedAuthenticationFactorLength}]`
 	);
 
@@ -44,4 +38,18 @@ export function validateEA(extendedAuthenticationFactor: string, extendedAuthent
 	}
 
 	return extendedAuthenticationFactor;
+}
+
+/**
+ * Validates that the identification type is part of the allowed identifications and converts it to the corresponding extended authentication factor length.
+ *
+ * @param {string} identification - the identification to validate. Must be non-null.
+ *
+ * @returns {number} - the extended authentication factor length corresponding to this identification.
+ */
+export function validateIdentificationAndConvert(identification: string): number {
+	checkNotNull(identification);
+	checkArgument(Object.keys(EXTENDED_AUTHENTICATION_FACTORS).includes(identification), `Unsupported identification provided. [provided: ${identification}]`);
+
+	return EXTENDED_AUTHENTICATION_FACTORS[identification];
 }

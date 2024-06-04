@@ -1,11 +1,11 @@
 {
-	"name": "shared-data-dummy",
+	"name": "shared-feature-summary",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
-	"sourceRoot": "libs/shared/data-dummy/src",
+	"sourceRoot": "libs/shared/feature-summary/src",
 	"prefix": "sdm",
 	"tags": [
 		"scope:shared",
-		"type:data"
+		"type:feature"
 	],
 	"projectType": "library",
 	"targets": {
@@ -15,7 +15,7 @@
 				"{workspaceRoot}/coverage/{projectRoot}"
 			],
 			"options": {
-				"jestConfig": "libs/shared/data-dummy/jest.config.ts"
+				"jestConfig": "libs/shared/feature-summary/jest.config.ts"
 			}
 		},
 		"lint": {

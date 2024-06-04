@@ -29,7 +29,6 @@ public class AuthenticateVoterService {
 
 	private final BallotDataService ballotDataService;
 	private final VerificationCardService verificationCardService;
-
 	private final VerificationCardSetService verificationCardSetService;
 	private final VoterAuthenticationDataService voterAuthenticationDataService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;

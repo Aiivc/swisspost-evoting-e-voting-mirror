@@ -17,7 +17,7 @@ export class SummaryService {
 				private readonly workflowStates: WorkflowStateService) {
 	}
 
-	getSummary(): Observable<ConfigurationSummary> {
+	getConfigurationSummary(): Observable<ConfigurationSummary> {
 		return this.httpClient.get<ConfigurationSummary>(
 			`${environment.backendPath}/sdm-shared/summary`,
 		);
@@ -29,7 +29,7 @@ export class SummaryService {
 			.getAllMerged([WorkflowStep.PreConfigure, WorkflowStep.ImportFromSetup1, WorkflowStep.ImportFromOnline5])
 			.pipe(
 				filter((state) => state.status === WorkflowStatus.Complete),
-				mergeMap(() => this.getSummary())
+				mergeMap(() => this.getConfigurationSummary())
 			);
 	}
 }

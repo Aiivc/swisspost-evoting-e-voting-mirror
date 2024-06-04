@@ -43,15 +43,14 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	/**
 	 * Download the control components' encrypted long Choice Return codes and the encrypted long Vote Cast Return code shares.
 	 */
-	public List<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
+	public Flux<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
 			final String verificationCardSetId, final int chunkCount) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkCount > 0);
 
-		return retryableRemoteCall.downloadGenEncLongCodeShares(
-						electionEventId, verificationCardSetId, chunkCount).stream()
+		return retryableRemoteCall.downloadGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkCount)
 				.map(chunkList -> {
 					final List<ControlComponentCodeSharesPayload> result = chunkList.stream()
 							.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
@@ -75,8 +74,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 									.collect(Collectors.toSet())),
 							"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
 					return result;
-				})
-				.toList();
+				});
 	}
 
 	@Service
@@ -90,7 +88,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 
 		@Retryable(retryFor = { UncheckedIOException.class,
 				IOException.class }, maxAttemptsExpression = "${download-genenclongcodeshares.retryable-calls.max-attempts}")
-		List<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
+		Flux<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
 				final int chunkCount) {
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
@@ -120,9 +118,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 					.retrieve()
 					.bodyToFlux(new ParameterizedTypeReference<Box<List<ControlComponentCodeSharesPayload>>>() {
 					})
-					.map(Box::boxed)
-					.collectList()
-					.block();
+					.map(Box::boxed);
 		}
 	}
 }

@@ -30,6 +30,8 @@ export function writeInToInteger(
 
 	// Input.
 	const s: string = checkNotNull(characterString);
+	checkArgument(s.split('').every(char => LATIN_ALPHABET.includes(char)),
+		"All characters in write-in must be in A_latin alphabet.");
 
 	// Require.
 	const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(LATIN_ALPHABET.length);

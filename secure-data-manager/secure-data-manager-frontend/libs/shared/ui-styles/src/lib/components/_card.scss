@@ -4,6 +4,6 @@
 
 @use '../base';
 
-.card + .card {
+.card {
   margin-top: base.$spacer;
 }

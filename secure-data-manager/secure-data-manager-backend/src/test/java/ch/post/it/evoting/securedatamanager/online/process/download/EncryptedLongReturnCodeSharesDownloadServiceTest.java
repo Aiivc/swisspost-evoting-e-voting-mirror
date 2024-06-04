@@ -43,6 +43,8 @@ import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 
+import reactor.core.publisher.Flux;
+
 @ExtendWith(MockitoExtension.class)
 @SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)
 class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServiceTestBase {
@@ -92,7 +94,7 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 		when(setupComponentVerificationDataPayloadFileRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
 		when(encryptedLongReturnCodeSharesDownloadServiceMock.downloadGenEncLongCodeShares(anyString(), anyString(), anyInt()))
-				.thenReturn(payloads);
+				.thenReturn(Flux.fromIterable(payloads));
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).thenReturn(VERIFICATION_CARD_SET_ID);
 
 		assertAll(() -> assertDoesNotThrow(() -> votingCardSetDownloadService.download(VOTING_CARD_SET_ID, ELECTION_EVENT_ID)),

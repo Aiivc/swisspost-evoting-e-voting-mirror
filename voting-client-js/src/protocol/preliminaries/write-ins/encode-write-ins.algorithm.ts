@@ -10,6 +10,7 @@ import {EncodeWriteInsContext} from "./write-ins.types";
 import {writeInToQuadraticResidue} from "./write-in-to-quadratic-residue.algorithm";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS} from "../../../domain/voting-options-constants";
+import {LATIN_ALPHABET} from "../../../domain/latin-alphabet";
 
 /**
  * Implements the EncodeWriteIns algorithm described in the cryptographic protocol.
@@ -31,6 +32,8 @@ export function EncodeWriteIns(
 
 	// Input.
 	const s_hat: string[] = checkNotNull(selectedWriteIns);
+	checkArgument(s_hat.every(s_i_hat => s_i_hat.split('').every(char => LATIN_ALPHABET.includes(char))),
+		"All characters in each selected write-in must be in A_latin alphabet.");
 
 	// Require.
 	const k: number = s_hat.length;

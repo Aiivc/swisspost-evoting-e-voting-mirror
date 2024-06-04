@@ -120,8 +120,8 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		doReturn(5).when(verificationCardService).incrementConfirmationAttempts(any());
 		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
 
-		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCService, electionEventService, verificationCardService,
-				signatureKeystore, messageHandler, serializer, workflowShelfService, responseCompletionService);
+		voteCastReturnCodeService = new VoteCastReturnCodeService(serializer, messageHandler, extractVCCService, electionEventService,
+				workflowShelfService, verificationCardService, signatureKeystore, responseCompletionService);
 	}
 
 	@Test

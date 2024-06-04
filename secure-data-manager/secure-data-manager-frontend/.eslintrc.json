@@ -60,7 +60,6 @@
                 "sourceTag": "type:process",
                 "onlyDependOnLibsWithTags": [
                   "type:feature",
-                  "type:data",
                   "type:ui",
                   "type:util"
                 ]
@@ -68,15 +67,6 @@
               {
                 "sourceTag": "type:feature",
                 "onlyDependOnLibsWithTags": [
-                  "type:data",
-                  "type:ui",
-                  "type:util"
-                ]
-              },
-              {
-                "sourceTag": "type:data",
-                "onlyDependOnLibsWithTags": [
-                  "type:data",
                   "type:ui",
                   "type:util"
                 ]

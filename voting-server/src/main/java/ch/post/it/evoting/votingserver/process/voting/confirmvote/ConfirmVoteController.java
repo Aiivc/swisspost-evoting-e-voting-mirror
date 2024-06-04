@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,9 +74,10 @@ public class ConfirmVoteController {
 		validateUUID(verificationCardSetId);
 		validateUUID(credentialId);
 		validateUUID(verificationCardId);
+		checkNotNull(confirmVotePayload);
 
 		final ContextIds contextIds = confirmVotePayload.contextIds();
-		LOGGER.info("Received request to retrieve short Vote Cast Return Code. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
+		LOGGER.debug("Received request to retrieve short Vote Cast Return Code. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
 
 		// Cross validate ids.
 		checkArgument(electionEventId.equals(contextIds.electionEventId()),
@@ -96,11 +98,17 @@ public class ConfirmVoteController {
 		// Verify authentication challenge.
 		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, authenticationChallenge);
 
-		// Retrieve Vote Cast Code.
+		// Retrieve short Vote Cast Return Code.
 		return Mono.just(1)
 				.subscribeOn(Schedulers.boundedElastic())
-				.map(integer -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey())
-						.thenApply(ConfirmVoteResponsePayload::new))
+				.map(integer ->
+						voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey())
+								.thenApply(shortVoteCastReturnCode -> {
+									LOGGER.info(
+											"Short Vote Cast Return Code retrieved successfully. [contextIds: {}, credentialId: {}]", contextIds,
+											credentialId);
+									return new ConfirmVoteResponsePayload(shortVoteCastReturnCode);
+								}))
 				.flatMap(Mono::fromFuture);
 	}
 

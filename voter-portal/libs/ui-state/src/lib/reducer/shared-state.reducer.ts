@@ -36,9 +36,9 @@ export const initialState: SharedState = {
 	loading: false,
 	error: null,
 	config: {
-		lib: '',
 		lang: '',
 		electionEventId: '',
+		identification: ''
 	},
 	sentButNotCast: false,
 	cast: false,

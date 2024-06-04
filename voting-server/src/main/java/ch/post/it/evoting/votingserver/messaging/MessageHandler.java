@@ -10,6 +10,7 @@ import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+import static org.apache.activemq.artemis.api.core.Message.HDR_DUPLICATE_DETECTION_ID;
 
 import java.util.Comparator;
 import java.util.List;
@@ -33,6 +34,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+
 @Component
 public class MessageHandler {
 
@@ -40,6 +44,7 @@ public class MessageHandler {
 
 	private final List<Configuration<?, ?>> configurations;
 	private final InProgressMessageService inProgressMessageService;
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
 	private final boolean enableAggregationCheck;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
@@ -51,12 +56,14 @@ public class MessageHandler {
 			@Lazy
 			final List<Configuration<?, ?>> configurations,
 			final InProgressMessageService inProgressMessageService,
+			final IdempotenceService<IdempotenceContext> idempotenceService,
 			@Value("${message-handler.enable-aggregation-check}")
 			final boolean enableAggregationCheck) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
+		this.idempotenceService = idempotenceService;
 		this.enableAggregationCheck = enableAggregationCheck;
 	}
 
@@ -124,6 +131,7 @@ public class MessageHandler {
 		mutlicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, payload, jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
+			jmsMessage.setStringProperty(HDR_DUPLICATE_DETECTION_ID.toString(), UUID.randomUUID().toString());
 			// Mixing case.
 			if (!configuration.broadcastRequest()) {
 				jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, String.valueOf(nodes.iterator().next()));
@@ -153,21 +161,24 @@ public class MessageHandler {
 		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
 		final boolean aggregateResults = configuration.aggregateResponseResults();
 
-		if (aggregateResults) {
-			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
-			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-			if (enableAggregationCheck && count == NODE_IDS.size()) {
-				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
-				inProgressMessageService.setDetectedForAggregation(correlationId);
-				handleResponseForAggregatedMessages(correlationId, messageType);
+		idempotenceService.execute(IdempotenceContext.RECEIVE_RESPONSE_FROM_CONTROL_COMPONENT, String.format("%s-%s", correlationId, nodeId), () ->
+		{
+			if (aggregateResults) {
+				inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
+				final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
+				if (enableAggregationCheck && count == NODE_IDS.size()) {
+					LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
+					inProgressMessageService.setDetectedForAggregation(correlationId);
+					handleResponseForAggregatedMessages(correlationId, messageType);
+				} else {
+					LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
+				}
 			} else {
-				LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
-			}
-		} else {
-			LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
+				LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
 
-			responseHandler.accept(correlationId, List.of(payload));
-		}
+				responseHandler.accept(correlationId, List.of(payload));
+			}
+		});
 	}
 
 	public <T, U> void handleResponseForAggregatedMessages(final String correlationId, final String messageType) {
@@ -180,7 +191,8 @@ public class MessageHandler {
 
 		final List<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
 
-		checkState(allNodesResponses.stream().allMatch(InProgressMessage::isDetectedForAggregation), "Not all nodes have completed their aggregation");
+		checkState(allNodesResponses.stream().allMatch(InProgressMessage::isDetectedForAggregation),
+				"Not all nodes have completed their aggregation");
 
 		final List<U> payloads = allNodesResponses.stream()
 				.map(InProgressMessage::getResponsePayload)

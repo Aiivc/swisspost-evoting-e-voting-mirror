@@ -19,6 +19,7 @@ import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-pa
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
+import {LATIN_ALPHABET} from "../../../../src/domain/latin-alphabet";
 
 describe("Create vote algorithm", function (): void {
 	"use strict";
@@ -135,6 +136,27 @@ describe("Create vote algorithm", function (): void {
 
 		test("more write-ins than election public key elements", function () {
 			expect(() => runCreateVote({selectedWriteIns: ["Eins Hans", "Zwei Jörg"]})).toThrow();
+		});
+
+		test("All selected write-in options must not contain the rank 0 character.", function () {
+			const s_id_hat_with_rank_zero_char = [LATIN_ALPHABET[0], LATIN_ALPHABET[1], LATIN_ALPHABET[0], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5]];
+			expect(() => runCreateVote({selectedWriteIns: s_id_hat_with_rank_zero_char}))
+				.toThrow(new Error(`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`));
+		});
+
+		test("selected write-in options contain characters not in A_latin alphabet", function () {
+			const hebrew_char: string = 'ה';
+			const greek_char: string = 'Δ';
+			const s_id_hat_with_hebrew_char = [LATIN_ALPHABET[1], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5], hebrew_char];
+			const s_id_hat_with_greek_char = [LATIN_ALPHABET[1], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5], greek_char];
+
+			// Test with ה (Hebrew letter), which is not a latin alphabet character.
+			expect(() => runCreateVote({selectedWriteIns: s_id_hat_with_hebrew_char}))
+				.toThrow(new Error("All characters in each selected write-in option must be in A_latin alphabet."));
+
+			// Test with Δ (greek letter), which is not a latin alphabet character.
+			expect(() => runCreateVote({selectedWriteIns: s_id_hat_with_greek_char}))
+				.toThrow(new Error("All characters in each selected write-in option must be in A_latin alphabet."));
 		});
 
 	});

@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -38,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -131,8 +131,8 @@ class VoteCastReturnCodeServiceTest {
 		workflowShelfService = mock(WorkflowShelfService.class);
 		responseCompletionService = mock(ResponseCompletionService.class);
 
-		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCService, electionEventService, verificationCardService,
-				signatureKeystoreService, messageHandler, serializer, workflowShelfService, responseCompletionService);
+		voteCastReturnCodeService = new VoteCastReturnCodeService(serializer, messageHandler, extractVCCService, electionEventService,
+				workflowShelfService, verificationCardService, signatureKeystoreService, responseCompletionService);
 	}
 
 	@BeforeEach

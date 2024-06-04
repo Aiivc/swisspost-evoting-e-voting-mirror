@@ -4,8 +4,6 @@
 
 export class ExtendedAuthenticationFactor {
 	constructor(
-		public name: string,
 		public length: number,
-		public regex: string
 	) {}
 }

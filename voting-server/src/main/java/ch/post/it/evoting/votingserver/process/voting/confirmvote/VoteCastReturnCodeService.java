@@ -55,31 +55,31 @@ public class VoteCastReturnCodeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastReturnCodeService.class);
 
+	private final Serializer serializer;
+	private final MessageHandler messageHandler;
 	private final ExtractVCCService extractVCCService;
 	private final ElectionEventService electionEventService;
+	private final WorkflowShelfService workflowShelfService;
 	private final VerificationCardService verificationCardService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final MessageHandler messageHandler;
-	private final Serializer serializer;
-	private final WorkflowShelfService workflowShelfService;
 	private final ResponseCompletionService responseCompletionService;
 
 	public VoteCastReturnCodeService(
+			final Serializer serializer,
+			final MessageHandler messageHandler,
 			final ExtractVCCService extractVCCService,
 			final ElectionEventService electionEventService,
+			final WorkflowShelfService workflowShelfService,
 			final VerificationCardService verificationCardService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final MessageHandler messageHandler,
-			final Serializer serializer,
-			final WorkflowShelfService workflowShelfService,
 			final ResponseCompletionService responseCompletionService) {
+		this.serializer = serializer;
+		this.messageHandler = messageHandler;
 		this.extractVCCService = extractVCCService;
 		this.electionEventService = electionEventService;
+		this.workflowShelfService = workflowShelfService;
 		this.verificationCardService = verificationCardService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.messageHandler = messageHandler;
-		this.serializer = serializer;
-		this.workflowShelfService = workflowShelfService;
 		this.responseCompletionService = responseCompletionService;
 	}
 
@@ -157,6 +157,7 @@ public class VoteCastReturnCodeService {
 	@Transactional
 	public void onControlComponentlVCCSharePayloadResponse(final String correlationId,
 			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
+
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentlVCCSharePayloads);
 		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadsCopy = controlComponentlVCCSharePayloads.stream()
@@ -212,8 +213,19 @@ public class VoteCastReturnCodeService {
 		return serializer.deserialize(bytesCopy, ControlComponenthlVCCPayload.class);
 	}
 
+	public int extractNodeId(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
+		checkNotNull(controlComponenthlVCCPayload);
+		return controlComponenthlVCCPayload.getNodeId();
+	}
+
+	public int extractNodeId(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
+		checkNotNull(controlComponentlVCCSharePayload);
+		return controlComponentlVCCSharePayload.getNodeId();
+	}
+
 	private VotingServerConfirmPayload createVotingServerConfirmPayload(final ContextIds contextIds, final GqElement confirmationKeyElement,
 			final int unsuccessfulConfirmationAttemptCount) {
+
 		final GqGroup encryptionGroup = confirmationKeyElement.getGroup();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, confirmationKeyElement);
 
@@ -291,20 +303,9 @@ public class VoteCastReturnCodeService {
 		}
 	}
 
-	public int extractNodeId(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
-		checkNotNull(controlComponenthlVCCPayload);
-		return controlComponenthlVCCPayload.getNodeId();
-	}
-
-	public int extractNodeId(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
-		checkNotNull(controlComponentlVCCSharePayload);
-
-		return controlComponentlVCCSharePayload.getNodeId();
-	}
-
 	@VisibleForTesting
 	record ShelfElement(String rootCorrelationId, ContextIds contextIds, GqGroup encryptionGroup) {
-		public ShelfElement {
+		ShelfElement {
 			checkNotNull(rootCorrelationId);
 			checkNotNull(contextIds);
 			checkNotNull(encryptionGroup);

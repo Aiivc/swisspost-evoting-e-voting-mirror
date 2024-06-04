@@ -10,6 +10,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
@@ -22,14 +23,18 @@ public class DownloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DownloadService.class);
 
+	private final boolean sequential;
 	private final WorkflowStepRunner workflowStepRunner;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final VotingCardSetDownloadService votingCardSetDownloadService;
 
 	public DownloadService(
+			@Value("${download-genenclongcodeshares.sequential}")
+			final boolean sequential,
 			final WorkflowStepRunner workflowStepRunner,
 			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetDownloadService votingCardSetDownloadService) {
+		this.sequential = sequential;
 		this.workflowStepRunner = workflowStepRunner;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetDownloadService = votingCardSetDownloadService;
@@ -54,7 +59,11 @@ public class DownloadService {
 				)
 				.toList();
 
-		workflowStepRunner.runSequential(DOWNLOAD, workflowTasks);
+		if (sequential) {
+			workflowStepRunner.runSequential(DOWNLOAD, workflowTasks);
+		} else {
+			workflowStepRunner.run(DOWNLOAD, workflowTasks);
+		}
 	}
 
 }

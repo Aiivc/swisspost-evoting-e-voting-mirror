@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.online.votingserverhealth;
 
-import java.io.IOException;
 import java.util.function.Consumer;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +18,7 @@ public class VotingServerHealthController {
 	private final Consumer<VotingServerHealth> listener = votingServerHealth -> {
 		try {
 			sseEmitter.send(votingServerHealth);
-		} catch (final IOException e) {
+		} catch (final Exception e) {
 			sseEmitter = null;
 			removeListener();
 		}

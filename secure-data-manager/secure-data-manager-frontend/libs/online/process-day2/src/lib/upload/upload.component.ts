@@ -9,10 +9,10 @@ import {PageActionsComponent} from '@sdm/shared-ui-components';
 import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {UploadService} from './upload.service';
-import {filter, mergeMap, take} from 'rxjs';
 import {ClipboardModule} from 'ngx-clipboard';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
+import {filter, mergeMap, take} from "rxjs";
 
 @Component({
   selector: 'sdm-upload',
@@ -39,13 +39,13 @@ export class UploadComponent {
   ) {
     this.day = this.route.snapshot.data['day'];
 
-    // if the upload configuration 2 is complete when the component loads, then retrieve the voter portal URL.
+    // if the upload configuration 2 is complete then retrieve the voter portal URL.
     this.workflowStates
         .get(WorkflowStep.UploadConfiguration2)
         .pipe(
-            take(1),
             filter((state) => state.status === WorkflowStatus.Complete),
-            mergeMap(() => this.uploadService.getVoterPortalUrl()),
+            take(1),
+            mergeMap(() => this.uploadService.getVoterPortalUrl())
         )
         .subscribe((voterPortalUrl) => {
           this.voterPortalUrl = voterPortalUrl;
@@ -57,13 +57,7 @@ export class UploadComponent {
   }
 
   upload(): void {
-    if(this.day === 1) {
-      this.uploadService.upload(this.day).subscribe();
-    } else if(this.day === 2) {
-      this.uploadService.upload(this.day)
-          .pipe(mergeMap(() => this.uploadService.getVoterPortalUrl()))
-          .subscribe((voterPortalUrl) => this.voterPortalUrl = voterPortalUrl);
-    }
+    this.uploadService.upload(this.day).subscribe();
   }
 
   setCopied(): void {

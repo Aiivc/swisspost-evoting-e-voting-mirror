@@ -49,8 +49,8 @@ export class MixAndDownloadComponent {
 		this.workflowStates
 			.get(WorkflowStep.ExportToTally5)
 			.pipe(
-				take(1),
-				filter((state) => state.status === WorkflowStatus.Complete)
+				filter((state) => state.status === WorkflowStatus.Complete),
+				take(1)
 			).subscribe(() => this.isFullExportDone = true);
 
 		this.mixAndDownloadStatus$ = this.workflowStates

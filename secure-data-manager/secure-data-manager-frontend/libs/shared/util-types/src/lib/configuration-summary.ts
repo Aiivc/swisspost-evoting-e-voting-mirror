@@ -142,6 +142,6 @@ export interface Description {
 export interface ContestSummary {
   id: string;
   position: number;
-  election?: ElectionSummary;
+  electionGroup?: ElectionGroupSummary;
   vote?: VoteSummary;
 }

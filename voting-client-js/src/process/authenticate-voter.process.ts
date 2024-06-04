@@ -11,10 +11,11 @@ import {VotingServerService} from "../voting-server.service";
 import {parsePrimitivesParams} from "../domain/primitives-params-parser";
 import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
-import {validateUUID} from "../domain/validations/validations";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 import {AuthenticateVoterRequestPayload, AuthenticateVoterResponse, AuthenticateVoterResponsePayload} from "../domain/authenticate-voter.types";
 import {validateSVK} from "../domain/validations/start-voting-key-validation";
+import {validateIdentificationAndConvert} from "../domain/validations/extended-authentication-factor-validation";
+import {validateUUID} from "../domain/validations/validations";
 
 export class AuthenticateVoterProcess {
 
@@ -41,22 +42,25 @@ export class AuthenticateVoterProcess {
 	 * @param {string} extendedAuthenticationFactor - the voter extended authentication factor (i.e. birthdate).
 	 * @param {string} electionEventId - the election event id.
 	 * @param {string} lang - the supported language code.
+	 * @param {string} identification - the identification type received from the Voter-Portal.
 	 * @returns {Promise<AuthenticateVoterResponse>}, the authenticateVoter response expected by the Voter-Portal.
 	 */
 	public async authenticateVoter(
 		startVotingKey: string,
 		extendedAuthenticationFactor: string,
 		electionEventId: string,
-		lang: string
+		lang: string,
+		identification: string
 	): Promise<AuthenticateVoterResponse> {
 
 		this.validateStartVotingKeyInput(startVotingKey);
+		const extendedAuthenticationFactorLength = validateIdentificationAndConvert(identification);
 
 		// Call GetAuthenticationChallenge algorithm.
 		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 			{
 				electionEventId: electionEventId,
-				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+				extendedAuthenticationFactorLength: extendedAuthenticationFactorLength
 			},
 			"authenticateVoter",
 			startVotingKey,

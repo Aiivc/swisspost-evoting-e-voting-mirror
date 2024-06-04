@@ -8,7 +8,7 @@ import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {ConfigurationService} from '@vp/ui-services';
 import {LegalTermsActions} from '@vp/ui-state';
-import {AdditionalLegalTerms, BackendConfig, LegalTerms,} from '@vp/util-types';
+import {AdditionalLegalTerms, BackendConfig, ExtendedFactor, LegalTerms,} from '@vp/util-types';
 import {map, startWith, Subscription} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 
@@ -21,7 +21,6 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
 	additionalLegalTerms?: LegalTerms;
 	additionalLegalTermsSubscription!: Subscription;
 	agreementForm: FormGroup;
-	private readonly libPath = 'crypto.ov-api.min.js';
 
 	constructor(
 		private readonly route: ActivatedRoute,
@@ -70,9 +69,9 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
 
 	agree(): void {
 		const config: BackendConfig = {
-			lib: this.libPath,
 			lang: this.translate.currentLang,
 			electionEventId: this.electionEventId,
+			identification: this.configuration.identification
 		};
 
 		this.store.dispatch(LegalTermsActions.agreeClicked({ config }));

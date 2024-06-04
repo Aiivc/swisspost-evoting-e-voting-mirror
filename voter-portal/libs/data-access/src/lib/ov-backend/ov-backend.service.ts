@@ -40,7 +40,8 @@ export class OvBackendService implements BackendService {
 				voter.startVotingKey.toLowerCase(),
 				voter.extendedFactor,
 				config.electionEventId,
-				`${config.lang}-CH`
+				`${config.lang}-CH`,
+				config.identification
 			);
 		} catch (error) {
 			throw new BackendError(error);

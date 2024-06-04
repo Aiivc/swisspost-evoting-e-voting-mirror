@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.votingserver.process.Constants;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
@@ -78,7 +77,7 @@ public class SendVoteController {
 		checkNotNull(sendVotePayload);
 
 		final ContextIds contextIds = sendVotePayload.contextIds();
-		LOGGER.info("Received request to retrieve short Choice Return Codes. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
+		LOGGER.debug("Received request to retrieve short Choice Return Codes. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
 
 		// Cross validate ids.
 		checkArgument(electionEventId.equals(contextIds.electionEventId()),
@@ -99,13 +98,16 @@ public class SendVoteController {
 		// Verify authentication challenge.
 		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, authenticationChallenge);
 
-		// Retrieve Choice Return Codes.
-		final EncryptedVerifiableVote encryptedVerifiableVote = sendVotePayload.encryptedVerifiableVote();
-
+		// Retrieve short Choice Return Codes.
 		return Mono.just(1)
 				.subscribeOn(Schedulers.boundedElastic())
-				.map(integer -> choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, encryptedVerifiableVote)
-						.thenApply(SendVoteResponsePayload::new))
+				.map(integer ->
+						choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, sendVotePayload.encryptedVerifiableVote())
+								.thenApply(shortChoiceReturnCodes -> {
+									LOGGER.info("Short Choice Return Codes retrieved successfully. [contextIds: {}, credentialId: {}]", contextIds,
+											credentialId);
+									return new SendVoteResponsePayload(shortChoiceReturnCodes);
+								}))
 				.flatMap(Mono::fromFuture);
 	}
 

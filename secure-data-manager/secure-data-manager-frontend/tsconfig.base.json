@@ -27,7 +27,6 @@
       "@sdm/online-process-day3": ["libs/online/process-day3/src/index.ts"],
       "@sdm/setup-process-day1": ["libs/setup/process-day1/src/index.ts"],
       "@sdm/setup-process-day2": ["libs/setup/process-day2/src/index.ts"],
-      "@sdm/shared-data-dummy": ["libs/shared/data-dummy/src/index.ts"],
       "@sdm/shared-feature-ballot-box-list": [
         "libs/shared/feature-ballot-box-list/src/index.ts"
       ],
@@ -47,6 +46,9 @@
         "libs/shared/feature-scrollbar/src/index.ts"
       ],
       "@sdm/shared-feature-shell": ["libs/shared/feature-shell/src/index.ts"],
+      "@sdm/shared-feature-summary": [
+        "libs/shared/feature-summary/src/index.ts"
+      ],
       "@sdm/shared-ui-assets": ["libs/shared/ui-assets/src/index.ts"],
       "@sdm/shared-ui-components": ["libs/shared/ui-components/src/index.ts"],
       "@sdm/shared-ui-config": ["libs/shared/ui-config/src/index.ts"],

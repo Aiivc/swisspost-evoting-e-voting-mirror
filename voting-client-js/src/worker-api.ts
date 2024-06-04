@@ -14,9 +14,9 @@ import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
  * Provides an api for the worker calls.
  */
 class WorkerApi {
-	public static authenticateVoter(startVotingKey: string, extendedAuthenticationFactor: string, electionEventId: string, lang: string): Promise<AuthenticateVoterResponse> {
+	public static authenticateVoter(startVotingKey: string, extendedAuthenticationFactor: string, electionEventId: string, lang: string, identification: string): Promise<AuthenticateVoterResponse> {
 		const authenticateVoterProcess: AuthenticateVoterProcess = new AuthenticateVoterProcess();
-		return authenticateVoterProcess.authenticateVoter(startVotingKey, extendedAuthenticationFactor, electionEventId, lang);
+		return authenticateVoterProcess.authenticateVoter(startVotingKey, extendedAuthenticationFactor, electionEventId, lang, identification);
 	}
 
 	public static sendVote(selectedEncodedVotingOptions: string[], voterWriteIns: string[]): Promise<SendVoteResponse> {

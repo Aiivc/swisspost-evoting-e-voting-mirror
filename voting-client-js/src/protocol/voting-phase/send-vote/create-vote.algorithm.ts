@@ -64,8 +64,11 @@ export function createVote(
 	// Input.
 	const v_id_hat = validateActualVotingOptions(selectedActualVotingOptions);
 	const s_id_hat = checkNotNull(selectedWriteIns);
-	checkArgument(s_id_hat.every(s_id_hat_k => !s_id_hat_k.includes(LATIN_ALPHABET[0])),
-		"All selected write-in options must not contain the rank 0 character.");
+	checkArgument(s_id_hat.every(s_i_hat => !s_i_hat.includes(LATIN_ALPHABET[0])),
+		`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`);
+	checkArgument(s_id_hat.every(s_i_hat => s_i_hat.split('').every(char => LATIN_ALPHABET.includes(char))),
+		"All characters in each selected write-in option must be in A_latin alphabet.");
+
 	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
 	const randomService: RandomService = new RandomService();
@@ -89,7 +92,7 @@ export function createVote(
 		"A decrypted vote contains an invalid combination of voting options.");
 	const k: number = s_id_hat.length;
 	checkArgument(k <= delta - 1, `There must be at most delta - 1 selected write-ins. [k: ${k}, delta: ${delta}]`);
-	checkArgument(s_id_hat.every(s_id_hat_k => s_id_hat_k.length < l_w), "All selected write-in options must be strictly smaller than l_w.")
+	checkArgument(s_id_hat.every(s_i_hat => s_i_hat.length < l_w), "All selected write-in options must be strictly smaller than l_w.")
 
 	// Operation.
 	const p_id_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);

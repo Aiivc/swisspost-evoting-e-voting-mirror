@@ -22,6 +22,8 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 
@@ -31,16 +33,19 @@ public class EncryptedLongReturnCodeSharesService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesService.class);
 
 	private final MessageHandler messageHandler;
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
 	private final EncLongCodeShareRepository encLongCodeShareRepository;
 	private final QueuedComputeChunkIdsService queuedComputeChunkIdsService;
 	private final Serializer serializer;
 
 	public EncryptedLongReturnCodeSharesService(
 			final MessageHandler messageHandler,
+			final IdempotenceService<IdempotenceContext> idempotenceService,
 			final EncLongCodeShareRepository encLongCodeShareRepository,
 			final QueuedComputeChunkIdsService queuedComputeChunkIdsService,
 			final Serializer serializer) {
 		this.messageHandler = messageHandler;
+		this.idempotenceService = idempotenceService;
 		this.encLongCodeShareRepository = encLongCodeShareRepository;
 		this.queuedComputeChunkIdsService = queuedComputeChunkIdsService;
 		this.serializer = serializer;
@@ -122,8 +127,11 @@ public class EncryptedLongReturnCodeSharesService {
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
 		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
 
-		queuedComputeChunkIdsService.saveQueuedComputeChunkId(electionEventId, verificationCardSetId, chunkId);
-		messageHandler.sendMessage(setupComponentVerificationDataPayload);
+		idempotenceService.execute(IdempotenceContext.COMPUTE_CHUNK, String.format("%s-%s-%s", electionEventId, verificationCardSetId, chunkId),
+				() -> {
+					queuedComputeChunkIdsService.saveQueuedComputeChunkId(electionEventId, verificationCardSetId, chunkId);
+					messageHandler.sendMessage(setupComponentVerificationDataPayload);
+				});
 	}
 
 	@Transactional

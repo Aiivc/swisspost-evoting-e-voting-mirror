@@ -48,7 +48,8 @@ public class VotingServerHealthService {
 		this.readTimeout = readTimeout;
 
 		checkArgument(readTimeout > 0, "The read timeout must be greater than 0. [readTimeout: %s]", readTimeout);
-		checkArgument(readTimeout < fixedRate, "The read timeout must be less than the fixed rate. [readTimeout: %s, fixedRate: %s]", readTimeout, fixedRate);
+		checkArgument(readTimeout < fixedRate, "The read timeout must be less than the fixed rate. [readTimeout: %s, fixedRate: %s]", readTimeout,
+				fixedRate);
 
 		final URI votingServerURI = new URI(voterPortalHost);
 		checkNotNull(votingServerURI.getScheme());
@@ -88,7 +89,7 @@ public class VotingServerHealthService {
 					.map(up -> new VotingServerHealth(up, voterPortalHost))
 					.block(Duration.ofMillis(readTimeout));
 		} catch (final Exception e) {
-			LOGGER.warn(String.format("Unable to get the voting server healthiness. Assuming it's not healthy. [readTimeout: %s]", readTimeout), e);
+			LOGGER.warn("Unable to get the voting server healthiness. Assuming it's not healthy.", e);
 		}
 		return new VotingServerHealth(false, voterPortalHost);
 	}

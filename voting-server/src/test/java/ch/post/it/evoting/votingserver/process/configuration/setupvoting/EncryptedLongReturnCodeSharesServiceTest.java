@@ -50,6 +50,9 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.idempotence.IdempotentExecutionRepository;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 
@@ -59,6 +62,8 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
+	private static final IdempotentExecutionRepository IDEMPOTENT_EXECUTION_REPOSITORY = mock(IdempotentExecutionRepository.class);
+	private static final IdempotenceService<IdempotenceContext> IDEMPOTENCE_SERVICE = new IdempotenceService<>(IDEMPOTENT_EXECUTION_REPOSITORY);
 
 	private static MessageHandler messageHandler;
 	private static ObjectMapper objectMapper;
@@ -79,8 +84,8 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		encLongCodeShareRepository = mock(EncLongCodeShareRepository.class);
 		queuedComputeChunkIdsService = mock(QueuedComputeChunkIdsService.class);
-		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageHandler, encLongCodeShareRepository,
-				queuedComputeChunkIdsService, new Serializer(objectMapper));
+		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageHandler, IDEMPOTENCE_SERVICE,
+				encLongCodeShareRepository, queuedComputeChunkIdsService, new Serializer(objectMapper));
 	}
 
 	@BeforeEach

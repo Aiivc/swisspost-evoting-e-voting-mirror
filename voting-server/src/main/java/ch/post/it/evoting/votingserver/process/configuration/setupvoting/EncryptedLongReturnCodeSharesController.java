@@ -68,6 +68,7 @@ public class EncryptedLongReturnCodeSharesController {
 					LOGGER.debug("Received request to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);
 
+					// Idempotence implemented in the onRequest method.
 					encryptedLongReturnCodeSharesService.onRequest(setupComponentVerificationDataPayload);
 
 					LOGGER.info("Broadcasted requests to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",

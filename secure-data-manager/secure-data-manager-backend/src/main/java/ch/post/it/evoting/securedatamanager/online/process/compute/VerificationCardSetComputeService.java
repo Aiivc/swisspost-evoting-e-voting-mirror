@@ -18,13 +18,14 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
 
 /**
  * This is an application service that deals with the computation of voting card data.
@@ -83,18 +84,17 @@ public class VerificationCardSetComputeService {
 		// Send for processing.
 		Flux.range(0, chunkCount)
 				.filter(chunkId -> !queuedChunkIds.contains(chunkId))
-				.parallel()
+				.publishOn(Schedulers.boundedElastic())
 				.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId, chunkId))
-				.sequential()
 				.transform(flux -> splitFluxBySize(flux, consumedBytes, maxRequestBodySize))
 				.doOnNext(
 						list -> encryptedLongReturnCodeSharesComputeService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list))
-				.then()
-				.block();
-
-		// All chunks have been sent, update status.
-		configurationEntityStatusService.update(Status.COMPUTING.name(), votingCardSetId, votingCardSetRepository);
-		LOGGER.info("Computation of voting card set {} started", votingCardSetId);
+				.doOnComplete(() -> {
+					// All chunks have been sent, update status.
+					configurationEntityStatusService.update(Status.COMPUTING.name(), votingCardSetId, votingCardSetRepository);
+					LOGGER.info("Computation of voting card set {} started", votingCardSetId);
+				})
+				.blockLast();
 	}
 
 	private List<Integer> getQueuedComputeChunkIds(final String electionEventId, final String verificationCardSetId) {
@@ -124,13 +124,13 @@ public class VerificationCardSetComputeService {
 					payload.getVerificationCardSetId());
 			final long actualConsumption = consumedBytes.addAndGet(payloadSize);
 			if (actualConsumption > maxSize) {
-				LOGGER.debug("size limit reached, cutting the flux before this element [actualConsumption: {}, limit: {}]", actualConsumption,
+				LOGGER.debug("size limit reached, cutting the flux after this element [actualConsumption: {}, limit: {}]", actualConsumption,
 						maxSize);
-				consumedBytes.set(payloadSize);
+				consumedBytes.set(0);
 				return true;
 			}
 			return false;
-		}, true);
+		}, false);
 	}
 
 }

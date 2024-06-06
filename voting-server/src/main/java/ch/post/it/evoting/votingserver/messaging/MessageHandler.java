@@ -158,27 +158,28 @@ public class MessageHandler {
 
 		final U payload = configuration.responseDeserializer().apply(messageBody);
 		final int nodeId = configuration.nodeIdExtractor().apply(payload);
+		final String contextId = configuration.contextIdExtractor().apply(payload);
 		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
 		final boolean aggregateResults = configuration.aggregateResponseResults();
 
-		idempotenceService.execute(IdempotenceContext.RECEIVE_RESPONSE_FROM_CONTROL_COMPONENT, String.format("%s-%s", correlationId, nodeId), () ->
-		{
-			if (aggregateResults) {
-				inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
-				final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-				if (enableAggregationCheck && count == NODE_IDS.size()) {
-					LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
-					inProgressMessageService.setDetectedForAggregation(correlationId);
-					handleResponseForAggregatedMessages(correlationId, messageType);
-				} else {
-					LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
-				}
-			} else {
-				LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
+		idempotenceService.execute(IdempotenceContext.RECEIVE_RESPONSE_FROM_CONTROL_COMPONENT,
+				String.join("-", messageType, contextId, String.valueOf(nodeId)), () -> {
+					if (aggregateResults) {
+						inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
+						final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
+						if (enableAggregationCheck && count == NODE_IDS.size()) {
+							LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
+							inProgressMessageService.setDetectedForAggregation(correlationId);
+							handleResponseForAggregatedMessages(correlationId, messageType);
+						} else {
+							LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
+						}
+					} else {
+						LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
 
-				responseHandler.accept(correlationId, List.of(payload));
-			}
-		});
+						responseHandler.accept(correlationId, List.of(payload));
+					}
+				});
 	}
 
 	public <T, U> void handleResponseForAggregatedMessages(final String correlationId, final String messageType) {
@@ -228,6 +229,7 @@ public class MessageHandler {
 			boolean broadcastRequest,
 			Class<U> responseMessageType,
 			Function<U, Integer> nodeIdExtractor,
+			Function<U, String> contextIdExtractor,
 			Function<byte[], U> responseDeserializer, BiConsumer<String, List<U>> ResponseHandler,
 			boolean aggregateResponseResults) {
 	}

@@ -13,24 +13,16 @@ import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCod
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
-import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 
 /**
  * Utility class that constructs context ids for each different payload used in messages exchanged between the voting-server and the
@@ -108,17 +100,6 @@ public class ContextIdExtractor {
 		return String.join("-", electionEventId, verificationCardSetId, verificationCardId);
 	}
 
-	public static String extract(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
-		checkNotNull(controlComponentPartialDecryptPayload);
-
-		final String electionEventId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds().electionEventId();
-		final String verificationCardSetId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds()
-				.verificationCardSetId();
-		final String verificationCardId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds().verificationCardId();
-
-		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-	}
-
 	public static String extract(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 		checkNotNull(combinedControlComponentPartialDecryptPayload);
 		checkState(!combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().isEmpty(),
@@ -132,16 +113,6 @@ public class ContextIdExtractor {
 		final String verificationCardId = contextIds.verificationCardId();
 
 		return String.join("-", electionEventId, verificationCardSetId, verificationCardId);
-	}
-
-	public static String extract(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
-		checkNotNull(controlComponentLCCSharePayload);
-
-		final String electionEventId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().electionEventId();
-		final String verificationCardSetId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().verificationCardSetId();
-		final String verificationCardId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().verificationCardId();
-
-		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 	}
 
 	public static String extract(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
@@ -159,15 +130,6 @@ public class ContextIdExtractor {
 
 		final String electionEventId = getMixnetInitialCiphertextsRequestPayload.electionEventId();
 		final String ballotBoxId = getMixnetInitialCiphertextsRequestPayload.ballotBoxId();
-
-		return String.join("-", electionEventId, ballotBoxId);
-	}
-
-	public static String extract(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
-		checkNotNull(controlComponentVotesHashPayload);
-
-		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
-		final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
 
 		return String.join("-", electionEventId, ballotBoxId);
 	}
@@ -212,57 +174,6 @@ public class ContextIdExtractor {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, unsuccessfulConfirmationAttemptCount);
-	}
-
-	public static String extract(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
-		checkNotNull(controlComponentlVCCSharePayload);
-
-		final String electionEventId = controlComponentlVCCSharePayload.getElectionEventId();
-		final String verificationCardSetId = controlComponentlVCCSharePayload.getVerificationCardSetId();
-		final String verificationCardId = controlComponentlVCCSharePayload.getVerificationCardId();
-
-		return String.join("-", electionEventId, verificationCardSetId, verificationCardId);
-	}
-
-	public static String extract(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
-		checkNotNull(controlComponentPublicKeysPayload);
-
-		return controlComponentPublicKeysPayload.getElectionEventId();
-	}
-
-	public static String extract(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
-		checkNotNull(controlComponentCodeSharesPayload);
-
-		final String electionEventId = controlComponentCodeSharesPayload.getElectionEventId();
-		final String verificationCardSetId = controlComponentCodeSharesPayload.getVerificationCardSetId();
-		final int chunkId = controlComponentCodeSharesPayload.getChunkId();
-
-		return String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
-	}
-
-	public static String extract(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
-		checkNotNull(mixDecryptOnlineResponsePayload);
-
-		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload();
-		final String electionEventId = controlComponentBallotBoxPayload.getElectionEventId();
-		final String ballotBoxId = controlComponentBallotBoxPayload.getBallotBoxId();
-
-		return String.join("-", electionEventId, ballotBoxId);
-	}
-
-	public static String extract(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
-		checkNotNull(controlComponenthlVCCPayload);
-
-		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
-
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
-		final String verificationCardId = contextIds.verificationCardId();
-		final String hashLongVoteCastCodeShare = controlComponenthlVCCPayload.getHashLongVoteCastCodeShare();
-		final String unsuccessfulConfirmationAttemptCount = String.valueOf(controlComponenthlVCCPayload.getUnsuccessfulConfirmationAttemptCount());
-
-		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, hashLongVoteCastCodeShare,
-				unsuccessfulConfirmationAttemptCount);
 	}
 }
 

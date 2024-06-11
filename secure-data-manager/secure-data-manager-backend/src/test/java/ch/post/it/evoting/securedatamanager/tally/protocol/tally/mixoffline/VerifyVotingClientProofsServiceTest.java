@@ -31,13 +31,14 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
-import ch.post.it.evoting.domain.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
@@ -45,6 +46,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicK
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -73,8 +75,10 @@ class VerifyVotingClientProofsServiceTest {
 	static void setUpAll() {
 		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
+		final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm(BaseEncodingFactory.createBase64(),
+				HashFactory.createHash(), primesMappingTableAlgorithms);
 		final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(createZeroKnowledgeProof(),
-				new GetHashContextAlgorithm(), primesMappingTableAlgorithms);
+				getHashContextAlgorithm, primesMappingTableAlgorithms);
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		verifyVotingClientProofsService = new VerifyVotingClientProofsService(signatureKeystoreService, identifierValidationService,
 				verifyVotingClientProofsAlgorithm, electionEventContextPayloadService, setupComponentTallyDataPayloadService);

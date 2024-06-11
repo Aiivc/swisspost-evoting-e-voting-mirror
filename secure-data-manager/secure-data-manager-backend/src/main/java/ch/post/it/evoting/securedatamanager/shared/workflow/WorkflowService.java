@@ -162,6 +162,7 @@ public class WorkflowService {
 					startLog.contextId(), NONE);
 		} else {
 			// End log not exists, returns IN_PROGRESS state
+			readiness.set(false);
 			return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId(), NONE);
 		}
 	}
@@ -187,6 +188,10 @@ public class WorkflowService {
 	}
 
 	public void notifyInProgress(final WorkflowStep step, final String contextId) {
+		if (isStepInProgress(step)) {
+			LOGGER.debug("Step is already in progress. [step: {}, contextId: {}]", step, contextId);
+			return;
+		}
 		notify(step, IN_PROGRESS, contextId, NONE);
 	}
 

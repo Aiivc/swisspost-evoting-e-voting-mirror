@@ -353,11 +353,11 @@
 			"setup": "Collecting Setup Data for the Verifier",
 			"tally": "Collecting Tally Data for the Verifier"
 		},
-		"instruction": "Please verify the output folder.",
+		"instruction": "Please start the collection of the Verifier dataset.",
 		"pageActions": {
 			"collect": "Collect",
 			"complete": "Dataset(s) has been successfully created.",
-			"instruction": "Please verify the output folder.",
+			"instruction": "Please start the collection of the Verifier dataset.",
 			"inProgress": "Data collection in progress...",
 			"error": {
 				"DEFAULT": "The data collection has failed.",
@@ -420,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Confirm mixing and downloading Ballot Boxes",
-			"body": "Please confirm mixing and downloading of Ballot Box(es)."
+			"body": "Please confirm mixing and downloading of Ballot Box(es):"
 		}
 	},
 	"authoriseDecrypt": {
@@ -460,7 +460,6 @@
 	"ballotBoxTestVoteList": {
 		"writeIns": "Write-ins",
 		"vote": "Vote",
-		"noWriteIns": "No write-ins selected",
 		"emptyBallotBox": "Empty ballot box",
 		"emptyCandidatePosition": "Empty candidate position",
 		"writeInPosition": "Write-in candidate"

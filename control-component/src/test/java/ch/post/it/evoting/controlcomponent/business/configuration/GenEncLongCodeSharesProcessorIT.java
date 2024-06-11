@@ -20,6 +20,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -121,13 +122,19 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 
 		// Save verification card set.
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
+				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setElectionEventEntity(electionEventEntity)
+				.build();
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(25);
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, primesMappingTable);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(3), true, 32, 900,
+				primesMappingTable);
 
 		// Save ccrjReturnCodesKeys.
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
@@ -190,14 +197,20 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 
 		// Save verification card set.
 		final String verificationCardSetId = payload0.getVerificationCardSetId();
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
+				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setElectionEventEntity(electionEventEntity)
+				.build();
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 		final GqGroup encryptionGroup = electionEventEntity.getEncryptionGroup();
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(25);
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, primesMappingTable);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(3), true, 32, 900,
+				primesMappingTable);
 
 		// Send two messages roughly at the same time to test that when two chunks are processed at the same time, one will success and one fail
 		// to create the verification card set. The failing one will retry once and will be able to process the message. Depending on the thread

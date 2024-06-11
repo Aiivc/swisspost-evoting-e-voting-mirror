@@ -23,9 +23,9 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsInput;
 
 @Service
@@ -100,13 +100,10 @@ public class VerifySetupComponentPublicKeysService {
 				electionEventId, nodeId);
 
 		// Verify public keys Schnorr proofs.
-		final int maxNumberOfSelections = electionContextService.getMaxNumberOfSelections(electionEventId);
-		final int maxNumberOfWriteInsPlusOne = electionContextService.getMaxNumberOfWriteInsPlusOne(electionEventId);
-		final VerifyKeyGenerationSchnorrProofsContext verifyKeyGenerationSchnorrProofsContext = new VerifyKeyGenerationSchnorrProofsContext(
-				encryptionGroup, electionEventId, maxNumberOfSelections, maxNumberOfWriteInsPlusOne);
+		final ElectionEventContext electionEventContext = electionContextService.getElectionEventContext(electionEventId);
 		final VerifyKeyGenerationSchnorrProofsInput verifyKeyGenerationSchnorrProofsInput = new VerifyKeyGenerationSchnorrProofsInput(
 				setupComponentPublicKeys);
-		checkState(verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(verifyKeyGenerationSchnorrProofsContext,
+		checkState(verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(electionEventContext,
 				verifyKeyGenerationSchnorrProofsInput), "The Schnorr proofs are invalid. [electionEventId: %s]");
 	}
 }

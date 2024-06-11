@@ -3,10 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222;
+import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -23,6 +24,7 @@ import javax.xml.namespace.QName;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.w3c.dom.Element;
@@ -51,12 +53,16 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final String filename;
 
 	public TallyComponentEch0222FileRepository(
 			final PathResolver pathResolver,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.filename = String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, validateSeed(electionEventSeed));
 	}
 
 	/**
@@ -85,18 +91,14 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 			throw new UncheckedIOException("Could not serialize signature.", e);
 		}
 
-		LOGGER.debug("Tally component eCH-0222 successfully signed. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Tally component eCH-0222 successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
+				electionEventId);
 
-		final String contestIdentification = delivery.getRawDataDelivery().getRawData().getContestIdentification();
-		final String extendedFilename = getExtendedFilename(contestIdentification);
-
-		LOGGER.debug("Saving file... [extendedFilename: {}, electionEventId: {}]", extendedFilename, electionEventId);
-
-		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
 
 		write(delivery, TALLY_COMPONENT_ECH_0222, xmlFilePath);
 
-		LOGGER.debug("File successfully saved. [extendedFilename: {}, electionEventId: {}]", extendedFilename, electionEventId);
+		LOGGER.debug("File successfully saved. [filename: {}, electionEventId: {}]", filename, electionEventId);
 	}
 
 	private byte[] getSignature(final Delivery delivery, final String electionEventId) {
@@ -119,25 +121,19 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 	 * <p>
 	 * This method also validates the signature of the loaded file.
 	 *
-	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
-	 * @param contestIdentification the contest identification. Must be non-null and non-blank.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the tally component eCH-0222 as an {@link Optional}.
-	 * @throws NullPointerException      if the election event id of the contest identification is null.
+	 * @throws NullPointerException      if the election event id is null.
 	 * @throws IllegalArgumentException  if the contest identification is blank.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws IllegalStateException     if the signature is invalid, or it could not be verified.
 	 */
-	public Optional<Delivery> load(final String electionEventId, final String contestIdentification) {
-
+	public Optional<Delivery> load(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkNotNull(contestIdentification);
-		checkArgument(!contestIdentification.isBlank(), "The contest identification cannot be blank.");
 
-		final String extendedFilename = getExtendedFilename(contestIdentification);
+		LOGGER.debug("Loading file... [filename: {}, electionEventId: {}]", filename, electionEventId);
 
-		LOGGER.debug("Loading file... [extendedFilename: {}, electionEventId: {}]", extendedFilename, electionEventId);
-
-		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [path: {}, electionEventId: {}]", xmlFilePath, electionEventId);
@@ -148,13 +144,9 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 
 		checkState(isSignatureValid(delivery, electionEventId));
 
-		LOGGER.debug("File successfully loaded [path: {}, electionEventId: {}].", extendedFilename, electionEventId);
+		LOGGER.debug("File successfully loaded [path: {}, electionEventId: {}].", filename, electionEventId);
 
 		return Optional.of(delivery);
-	}
-
-	private String getExtendedFilename(final String contestIdentification) {
-		return String.format(TALLY_COMPONENT_ECH_0222_XML, contestIdentification);
 	}
 
 	private boolean isSignatureValid(final Delivery delivery, final String electionEventId) {

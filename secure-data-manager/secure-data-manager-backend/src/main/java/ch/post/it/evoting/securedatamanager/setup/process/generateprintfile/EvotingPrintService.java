@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.SETUP_COMPONENT_EVOTING_PRINT_XML;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.file.Path;
@@ -98,7 +97,7 @@ public class EvotingPrintService {
 	 * @return the print information.
 	 */
 	public PrintInfo getPrintInfo() {
-		final String filename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, electionEventService.getElectionEventAlias());
+		final String filename = evotingPrintFileRepository.getFilename();
 		final Path filepath = pathResolver.resolvePrintingOutputPath();
 
 		return new PrintInfo(filepath, filename);

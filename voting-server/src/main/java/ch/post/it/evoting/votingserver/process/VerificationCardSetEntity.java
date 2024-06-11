@@ -21,6 +21,7 @@ import jakarta.persistence.Version;
 import ch.post.it.evoting.domain.converters.BooleanConverter;
 import ch.post.it.evoting.domain.converters.PrimesMappingTableConverter;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_SET")
@@ -61,14 +62,12 @@ public class VerificationCardSetEntity {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.ballotBoxId = validateUUID(ballotBoxId);
-
-		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
-		this.gracePeriod = gracePeriod;
+		this.gracePeriod = GracePeriodValidation.validate(gracePeriod);
+		this.ballotBoxStartTime = checkNotNull(ballotBoxStartTime);
+		this.ballotBoxFinishTime = checkNotNull(ballotBoxFinishTime);
 
 		checkArgument(ballotBoxStartTime.isBefore(ballotBoxFinishTime) || ballotBoxStartTime.equals(ballotBoxFinishTime),
 				"The ballot box start time must not be after the ballot box finish time.");
-		this.ballotBoxStartTime = ballotBoxStartTime;
-		this.ballotBoxFinishTime = ballotBoxFinishTime;
 
 		this.primesMappingTable = checkNotNull(primesMappingTable);
 		this.testBallotBox = testBallotBox;

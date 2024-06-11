@@ -1,15 +1,25 @@
 # Building guide
 
 To easily build the e-voting system, we provide a Docker image available
-on [GitLab](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/container_registry/3223064). This is the recommended way to build the
-e-voting system
-since it requires no installation nor configuration on the user machine, except having to install Docker.
+on [GitLab](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/container_registry/6352791). This is the recommended way to build the
+e-voting system since it requires no installation nor configuration on the user machine, except having to install Docker.
 
-## Prerequesites
+## Prerequisites
 
-- **Install Docker**
+- **Windows OS**
 
-  Please refer to the official [Get Docker](https://docs.docker.com/get-docker/) guide.
+  The build process has been specifically tested and approved on the Windows operating system (Windows 10 and Windows 11) running the provided Docker
+  image. We therefore support only Windows.
+
+- **x86 Architecture**
+
+  The build process is specifically tailored for an x86 architecture. This is due to unique aspects of the Frontend modules loaded from Node, which
+  may not function correctly under other architectures such as ARM.
+
+- **Install Docker Desktop on Windows**
+
+  Please refer to the official [Get Docker](https://docs.docker.com/desktop/install/windows-install/) guide. Make sure to download the latest
+  available version.
 
 - **GitLab connectivity**
 
@@ -19,11 +29,6 @@ since it requires no installation nor configuration on the user machine, except 
 
   The result of the build process is a tarball containing the full e-voting system which requires a significant amount of memory. Please ensure the
   shared folder (`C:/tmp`) has at least 6GB of free space.
-
-- **Architecture Compatibility**
-
-  The build process is specifically tailored for an x86 architecture. This is due to unique aspects of the Frontend modules loaded from Node, which
-  may not function correctly under other architectures such as ARM.
 
 - **Optional: Availability of a published compatible end-to-end**
 
@@ -52,13 +57,13 @@ the [build Docker file](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-
 Run the command
 
 ```sh
-docker run -v <SHARED_VOLUME>:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
+docker run -v <SHARED_VOLUME>:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
 ```
 
 For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.4.2 on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.4.2
+winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.4.2
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -87,7 +92,7 @@ If you do not provide the versions of the e-voting system, the verifier and/or t
 master version of each missing repository version.
 
 The build script ensures that the correct build dependencies are provided using
-the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/blob/master/scripts/environment-checker.sh).
+the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/resources/environment-checker.sh).
 
 The build process will take some time, depending on the versions you want to build and the performance of your machine, but you can expect around 25
 minutes.

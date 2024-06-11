@@ -7,6 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 @Service
 public class BallotBoxService {
@@ -31,18 +33,25 @@ public class BallotBoxService {
 	}
 
 	@Transactional
-	public BallotBoxEntity save(final String ballotBoxId, final String verificationCardSetId, final boolean testBallotBox,
-			final int numberOfVotingCards, final int gracePeriod, final PrimesMappingTable primesMappingTable) {
+	public BallotBoxEntity save(final String ballotBoxId, final String verificationCardSetId, final LocalDateTime ballotBoxStartTime,
+			final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox, final int numberOfVotingCards, final int gracePeriod,
+			final PrimesMappingTable primesMappingTable) {
 		validateUUID(ballotBoxId);
 		validateUUID(verificationCardSetId);
+		checkNotNull(ballotBoxStartTime);
+		checkNotNull(ballotBoxFinishTime);
+		checkArgument(ballotBoxStartTime.isBefore(ballotBoxFinishTime) || ballotBoxStartTime.equals(ballotBoxFinishTime),
+				"Start time must be before finish time.");
 		checkArgument(numberOfVotingCards > 0);
-		checkArgument(gracePeriod > 0);
+		GracePeriodValidation.validate(gracePeriod);
 		checkNotNull(primesMappingTable);
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity.Builder()
 				.setBallotBoxId(ballotBoxId)
 				.setVerificationCardSetEntity(verificationCardSetEntity)
+				.setBallotBoxStartTime(ballotBoxStartTime)
+				.setBallotBoxFinishTime(ballotBoxFinishTime)
 				.setTestBallotBox(testBallotBox)
 				.setNumberOfVotingCards(numberOfVotingCards)
 				.setGracePeriod(gracePeriod)
@@ -65,6 +74,8 @@ public class BallotBoxService {
 					return new BallotBoxEntity.Builder()
 							.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
 							.setVerificationCardSetEntity(verificationCardSetEntity)
+							.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
+							.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 							.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
 							.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
 							.setGracePeriod(verificationCardSetContext.getGracePeriod())

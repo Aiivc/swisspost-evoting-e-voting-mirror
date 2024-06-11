@@ -4,6 +4,8 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
@@ -48,7 +50,9 @@ public class ElectionEventContextEntity {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.startTime = checkNotNull(startTime);
 		this.finishTime = checkNotNull(finishTime);
-		this.electionEventAlias = validateNonBlankUCS(electionEventAlias);
+		checkArgument(startTime.isBefore(finishTime) || startTime.equals(finishTime), "The start time must not be after the finish time.");
+
+		this.electionEventAlias = validateXsToken(electionEventAlias);
 		this.electionEventDescription = validateNonBlankUCS(electionEventDescription);
 	}
 

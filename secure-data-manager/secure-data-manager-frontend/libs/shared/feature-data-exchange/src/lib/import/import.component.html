@@ -9,7 +9,7 @@
 	{{ 'dataExchange.import.instruction' | translate }}
 </p>
 
-<sdm-page-actions #pageActionsComponent>
+<sdm-page-actions #pageActionsComponent [forceInProgress]="forceProgress">
 	<i aria-hidden="true" class="bi bi-upload" onReady></i>
 	<p onError>
 		{{ 'dataExchange.import.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}

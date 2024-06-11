@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @DisplayName("NodeContributionsResponsesFileRepository")
@@ -51,7 +52,7 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@Test
 	@DisplayName("Find all")
 	void findAll() {
-		final List<Path> nodeContributionsPath = nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(
+		final List<Path> nodeContributionsPath = nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(
 				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
 		assertEquals(1, nodeContributionsPath.size());
@@ -62,9 +63,9 @@ class NodeContributionsResponsesFileRepositoryTest {
 	void findAllWithInvalidIds() {
 		assertAll(
 				() -> assertThrows(FailedValidationException.class,
-						() -> nodeContributionsResponsesRepository.findAllPathsOrderByChunkId("invalidId", VERIFICATION_CARD_SET_ID)),
+						() -> nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId("invalidId", VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(ELECTION_EVENT_ID, "invalidId"))
+						() -> nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(ELECTION_EVENT_ID, "invalidId"))
 		);
 	}
 
@@ -73,9 +74,9 @@ class NodeContributionsResponsesFileRepositoryTest {
 	void findAllWithWrongPath() {
 		assertAll(
 				() -> assertEquals(Collections.emptyList(),
-						nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(WRONG_ID, VERIFICATION_CARD_SET_ID)),
+						nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(WRONG_ID, VERIFICATION_CARD_SET_ID)),
 				() -> assertEquals(Collections.emptyList(),
-						nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(ELECTION_EVENT_ID, WRONG_ID))
+						nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(ELECTION_EVENT_ID, WRONG_ID))
 		);
 	}
 

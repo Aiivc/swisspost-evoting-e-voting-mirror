@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,6 +64,9 @@ class BallotBoxServiceIT {
 	private String verificationCardSetId;
 	private GqGroup encryptionGroup;
 	private boolean testBallotBox;
+	private LocalDateTime ballotBoxStartTime;
+	private LocalDateTime ballotBoxFinishTime;
+	private int gracePeriod;
 
 	@BeforeAll
 	static void setupAll() {
@@ -77,24 +81,38 @@ class BallotBoxServiceIT {
 		verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptionGroup = GroupTestData.getGqGroup();
 		testBallotBox = RANDOM.nextBoolean();
+		ballotBoxStartTime = LocalDateTime.now().minusDays(1);
+		ballotBoxFinishTime = LocalDateTime.now().plusDays(5);
+		gracePeriod = 900;
 	}
 
 	@Test
 	void testSaveWithBadArgumentThrows() {
 		assertThrows(NullPointerException.class,
-				() -> ballotBoxService.save(null, verificationCardSetId, testBallotBox, 10, 900, primesMappingTable
-				));
+				() -> ballotBoxService.save(null, verificationCardSetId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, 10,
+						gracePeriod, primesMappingTable));
 		assertThrows(NullPointerException.class,
-				() -> ballotBoxService.save(ballotBoxId, null, testBallotBox, 10, 900, primesMappingTable
-				));
+				() -> ballotBoxService.save(ballotBoxId, null, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, 10,
+						gracePeriod, primesMappingTable));
 		assertThrows(NullPointerException.class,
-				() -> ballotBoxService.save(ballotBoxId, null, testBallotBox, 10, 900, null));
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, null, ballotBoxFinishTime, testBallotBox, 10,
+						gracePeriod, primesMappingTable));
+		assertThrows(NullPointerException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, null, testBallotBox, 10,
+						gracePeriod, primesMappingTable));
+		assertThrows(NullPointerException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, 10,
+						gracePeriod, null));
 		assertThrows(IllegalArgumentException.class,
-				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, -1, 900, primesMappingTable
-				));
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, -1,
+						gracePeriod, primesMappingTable));
 		assertThrows(IllegalArgumentException.class,
-				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 10, -1, primesMappingTable
-				));
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, 10,
+						-1, primesMappingTable));
+		assertThrows(IllegalArgumentException.class,
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxStartTime.minusDays(1), testBallotBox,
+						10,
+						gracePeriod, primesMappingTable));
 	}
 
 	@Test
@@ -157,10 +175,15 @@ class BallotBoxServiceIT {
 		// Save election event.
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 		// Save verification card set.
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
+				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setElectionEventEntity(savedElectionEventEntity)
+				.build();
 		verificationCardSetService.save(verificationCardSetEntity);
 
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 10, 900, primesMappingTable);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(5), testBallotBox,
+				10, gracePeriod, primesMappingTable);
 	}
 }

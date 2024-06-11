@@ -22,6 +22,7 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 
 /**
  * Service loading the chunk-wise contributions of all control component nodes. For performance reasons, the GenVerDat algorithm splits the entire
@@ -59,7 +60,7 @@ public class NodeContributionsResponsesService {
 		LOGGER.debug("Loading all node contributions response chunk paths. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 
-		return nodeContributionsResponsesFileRepository.findAllPathsOrderByChunkId(electionEventId, verificationCardSetId);
+		return nodeContributionsResponsesFileRepository.findAllPathsOrderedByChunkId(electionEventId, verificationCardSetId);
 	}
 
 	public int getChunkId(final Path path) {

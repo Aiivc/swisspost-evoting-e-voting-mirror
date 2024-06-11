@@ -11,9 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyList;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
 
 import java.util.stream.Stream;
 
@@ -27,8 +25,12 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -57,7 +59,10 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ZeroKnowledgeProof zeroKnowledgeProofMock = spy(ZeroKnowledgeProof.class);
-	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
+	private static final Hash hash = HashFactory.createHash();
+	private static final Base64 base64 = BaseEncodingFactory.createBase64();
+	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = spy(new PrimesMappingTableAlgorithms());
+	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
 
 	private static DecryptPCCAlgorithm decryptPCCAlgorithm;
 
@@ -66,11 +71,10 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void init() {
-		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
 		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, primesMappingTableAlgorithms, getHashContextAlgorithm);
 
-		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
-		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(1);
+		doReturn(PSI).when(primesMappingTableAlgorithms).getPsi(any());
+		doReturn(1).when(primesMappingTableAlgorithms).getDelta(any());
 	}
 
 	private GroupVector<ExponentiationProof, ZqGroup> genRandomExponentiationProofVector() {

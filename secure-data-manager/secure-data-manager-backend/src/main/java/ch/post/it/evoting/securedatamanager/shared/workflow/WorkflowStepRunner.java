@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.COMPUTE;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -201,6 +202,8 @@ public class WorkflowStepRunner {
 			final Runnable successAction, final Runnable failureAction, final Runnable completeAction, final ExecutorService executorService) {
 
 		LOGGER.debug("Starting the workflow step [{}]...", workflowStep.name());
+
+		// Notify the workflow that the step is in progress.
 		workflowService.notifyInProgress(workflowStep);
 
 		// Prepare the pre-workflow future to be executed in the initiating thread. May do nothing if no task is provided.

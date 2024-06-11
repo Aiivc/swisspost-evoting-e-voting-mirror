@@ -353,11 +353,11 @@
 			"setup": "Datensammlung für den Verifier (Setup)",
 			"tally": "Datensammlung für den Verifier (Tally)"
 		},
-		"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
+		"instruction": "Bitte starten Sie die Datensammlung für den Verifier.",
 		"pageActions": {
 			"collect": "Daten sammeln",
 			"complete": "Dataset(s) wurde(n) erfolgreich erstellt.",
-			"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
+			"instruction": "Bitte starten Sie die Datensammlung für den Verifier.",
 			"inProgress": "Datensammlung läuft...",
 			"error": {
 				"DEFAULT": "Die Datensammlung ist fehlgeschlagen.",
@@ -420,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Bestätigen Sie das Mischen und Herunterladen von Urnen",
-			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von Urnen."
+			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von Urnen:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -460,7 +460,6 @@
 	"ballotBoxTestVoteList": {
 		"writeIns": "Nicht genannte Personen",
 		"vote": "Stimme",
-		"noWriteIns": "Keine nicht genannte Person ausgewählt",
 		"emptyBallotBox": "Leere Urne",
 		"emptyCandidatePosition": "Leere Kandidatenposition",
 		"writeInPosition": "Nicht genannte Person"

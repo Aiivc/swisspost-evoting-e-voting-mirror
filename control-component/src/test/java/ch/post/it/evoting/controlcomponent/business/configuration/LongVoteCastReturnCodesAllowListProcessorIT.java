@@ -45,7 +45,6 @@ import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCod
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -81,9 +80,8 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
+		final GqGroup gqGroup = electionEventContext.encryptionGroup();
 		final String electionEventId = electionEventContext.electionEventId();
-		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
-		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 
 		// Save election event.
 		electionEventService.save(electionEventId, gqGroup);
@@ -92,7 +90,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 		electionContextService.save(electionEventContext);
 
 		// Request payload.
-		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
 		signedSetupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
 		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(),

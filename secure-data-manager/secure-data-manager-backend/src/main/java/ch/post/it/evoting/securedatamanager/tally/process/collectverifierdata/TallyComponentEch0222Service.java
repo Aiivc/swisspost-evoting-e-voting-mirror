@@ -4,8 +4,6 @@
 package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,8 +52,8 @@ public class TallyComponentEch0222Service {
 
 		LOGGER.debug("Generating tally component eCH-0222 file... [electionEventId: {}]", electionEventId);
 
+		final Results results = tallyComponentDecryptService.load(electionEventId);
 		final Configuration configuration = evotingConfigService.load();
-		final Results results = tallyComponentDecryptService.load(electionEventId, configuration.getContest().getContestIdentification());
 
 		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, results);
 		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0220(delivery);
@@ -71,20 +69,16 @@ public class TallyComponentEch0222Service {
 	 * The result of this method is cached.
 	 *
 	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
-	 * @param contestIdentification the contest identification. Must be non-null and non-blank.
 	 * @return the tally component eCH-0222 as {@link Delivery}.
-	 * @throws NullPointerException      if the election event id or the contest identification is null.
+	 * @throws NullPointerException      if the election event id is null.
 	 * @throws IllegalArgumentException  if the contest identification is blank.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public Delivery load(final String electionEventId, final String contestIdentification) {
+	public Delivery load(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkNotNull(contestIdentification);
-		checkArgument(!contestIdentification.isBlank(), "The contest identification cannot be blank.");
 
-		return tallyComponentEch0222FileRepository.load(electionEventId, contestIdentification)
+		return tallyComponentEch0222FileRepository.load(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Could not find the requested tally component eCH-0222 file. [electionEventId: %s, contestIdentification: %s]",
-								electionEventId, contestIdentification)));
+						String.format("Could not find the requested tally component eCH-0222 file. [electionEventId: %s]", electionEventId)));
 	}
 }

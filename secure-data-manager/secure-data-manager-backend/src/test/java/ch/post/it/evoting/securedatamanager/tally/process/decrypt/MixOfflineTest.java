@@ -259,8 +259,9 @@ class MixOfflineTest {
 						.thenReturn(controlComponentShufflePayloads.get(nodeId - 1)));
 
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
-		final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
+		final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm(BaseEncodingFactory.createBase64(),
+				HashFactory.createHash(), primesMappingTableAlgorithms);
 		final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof,
 				getHashContextAlgorithm, primesMappingTableAlgorithms);
 

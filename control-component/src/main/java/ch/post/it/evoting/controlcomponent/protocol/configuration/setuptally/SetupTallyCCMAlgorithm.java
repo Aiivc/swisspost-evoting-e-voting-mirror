@@ -24,6 +24,8 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 
 /**
  * Implements the SetupTallyCCM algorithm.
@@ -33,10 +35,14 @@ public class SetupTallyCCMAlgorithm {
 
 	private final Random random;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
+	private final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm;
 
-	public SetupTallyCCMAlgorithm(final Random random, final ZeroKnowledgeProof zeroKnowledgeProof) {
+	public SetupTallyCCMAlgorithm(final Random random,
+			final ZeroKnowledgeProof zeroKnowledgeProof,
+			final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm) {
 		this.random = random;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
+		this.getHashElectionEventContextAlgorithm = getHashElectionEventContextAlgorithm;
 	}
 
 	/**
@@ -52,15 +58,17 @@ public class SetupTallyCCMAlgorithm {
 		checkNotNull(context);
 
 		// Context
-		final GqGroup p_q_g = context.getEncryptionGroup();
-		final int j = context.getNodeId();
-		final String ee = context.getElectionEventId();
-		final int delta_max = context.getMaximumNumberOfWriteInsPlusOne();
+		final int j = context.nodeId();
+		final ElectionEventContext electionEventContext = context.electionEventContext();
+		final GqGroup p_q_g = electionEventContext.encryptionGroup();
+		final int delta_max = electionEventContext.maximumNumberOfWriteInsPlusOne();
 
 		// Operation.
+		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
+
 		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = genKeyPair(p_q_g, delta_max, random);
 
-		final List<String> i_aux = List.of(ee, "SetupTallyCCM", integerToString(j));
+		final List<String> i_aux = List.of(hContext, "SetupTallyCCM", integerToString(j));
 
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = EL_pk_j_EL_sk_j.getPrivateKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_j_EL_sk_j.getPublicKey();

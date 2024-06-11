@@ -4,16 +4,17 @@
 import {Component, Input} from '@angular/core';
 import {CommonModule} from "@angular/common";
 import {TranslateModule, TranslateService} from "@ngx-translate/core";
+import {MarkdownPipe} from "ngx-markdown";
 
 @Component({
 	selector: 'sdm-semantic-information',
 	standalone: true,
 	template: `
 		<ng-container *ngFor="let segment of segments">
-			<p [class.fst-italic]="isSpecialCase">{{ segment }}</p>
+			<p [class.fst-italic]="isSpecialCase" [innerHTML]="segment | markdown: { inline: true } | async"></p>
 		</ng-container>
 	`,
-	imports: [CommonModule, TranslateModule],
+	imports: [CommonModule, TranslateModule, MarkdownPipe],
 })
 export class SemanticInformationComponent {
 	@Input() text?: string;
@@ -26,6 +27,7 @@ export class SemanticInformationComponent {
 
 	get segments(): string[] {
 		if (this.text) {
+			// Split the text by the pipe character, and remove the type element
 			const parsedValues = this.text.split('|').slice(1);
 			const firstSegment = parsedValues[0];
 
@@ -45,8 +47,13 @@ export class SemanticInformationComponent {
 				}
 			}
 
+			// Remove the second element to prevent duplicate candidate names.
+			// This removes the French translation if it's not a candidate,
+			// providing a compromise to avoid modifying the current voting option representation.
+			parsedValues.splice(1, 1);
+
 			return parsedValues;
-			
+
 		} else {
 			return [];
 		}

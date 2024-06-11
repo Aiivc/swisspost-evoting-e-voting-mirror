@@ -7,6 +7,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -20,6 +22,7 @@ import jakarta.persistence.Version;
 import ch.post.it.evoting.domain.converters.BooleanConverter;
 import ch.post.it.evoting.domain.converters.PrimesMappingTableConverter;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 @Entity
 @Table(name = "BALLOT_BOX")
@@ -34,6 +37,9 @@ public class BallotBoxEntity {
 	@MapsId
 	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID")
 	private VerificationCardSetEntity verificationCardSetEntity;
+
+	private LocalDateTime ballotBoxStartTime;
+	private LocalDateTime ballotBoxFinishTime;
 
 	@Convert(converter = BooleanConverter.class)
 	private boolean mixed = false;
@@ -55,15 +61,24 @@ public class BallotBoxEntity {
 	public BallotBoxEntity() {
 	}
 
-	private BallotBoxEntity(final String ballotBoxId, final VerificationCardSetEntity verificationCardSetEntity, final boolean testBallotBox,
+	private BallotBoxEntity(final String ballotBoxId, final VerificationCardSetEntity verificationCardSetEntity,
+			final LocalDateTime ballotBoxStartTime, final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox,
 			final int numberOfVotingCards, final int gracePeriod, final PrimesMappingTable primesMappingTable) {
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.verificationCardSetEntity = checkNotNull(verificationCardSetEntity);
+
+		this.ballotBoxStartTime = checkNotNull(ballotBoxStartTime);
+		this.ballotBoxFinishTime = checkNotNull(ballotBoxFinishTime);
+		checkArgument(ballotBoxStartTime.isBefore(ballotBoxFinishTime) || ballotBoxStartTime.equals(ballotBoxFinishTime),
+				"The ballot box start time must not be after the ballot box finish time.");
+
 		this.testBallotBox = testBallotBox;
-		checkArgument(numberOfVotingCards >= 0);
+
+		checkArgument(numberOfVotingCards > 0);
 		this.numberOfVotingCards = numberOfVotingCards;
-		checkArgument(gracePeriod >= 0);
-		this.gracePeriod = gracePeriod;
+
+		this.gracePeriod = GracePeriodValidation.validate(gracePeriod);
+
 		this.primesMappingTable = checkNotNull(primesMappingTable);
 	}
 
@@ -81,6 +96,14 @@ public class BallotBoxEntity {
 
 	public Integer getChangeControlId() {
 		return changeControlId;
+	}
+
+	public LocalDateTime getBallotBoxStartTime() {
+		return ballotBoxStartTime;
+	}
+
+	public LocalDateTime getBallotBoxFinishTime() {
+		return ballotBoxFinishTime;
 	}
 
 	public boolean isMixed() {
@@ -111,6 +134,8 @@ public class BallotBoxEntity {
 
 		private String ballotBoxId;
 		private VerificationCardSetEntity verificationCardSetEntity;
+		private LocalDateTime ballotBoxStartTime;
+		private LocalDateTime ballotBoxFinishTime;
 		private boolean testBallotBox;
 		private int numberOfVotingCards;
 		private int gracePeriod;
@@ -123,6 +148,16 @@ public class BallotBoxEntity {
 
 		public Builder setVerificationCardSetEntity(final VerificationCardSetEntity verificationCardSetEntity) {
 			this.verificationCardSetEntity = verificationCardSetEntity;
+			return this;
+		}
+
+		public Builder setBallotBoxStartTime(final LocalDateTime ballotBoxStartTime) {
+			this.ballotBoxStartTime = ballotBoxStartTime;
+			return this;
+		}
+
+		public Builder setBallotBoxFinishTime(final LocalDateTime ballotBoxFinishTime) {
+			this.ballotBoxFinishTime = ballotBoxFinishTime;
 			return this;
 		}
 
@@ -147,7 +182,8 @@ public class BallotBoxEntity {
 		}
 
 		public BallotBoxEntity build() {
-			return new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable);
+			return new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox,
+					numberOfVotingCards, gracePeriod, primesMappingTable);
 		}
 
 	}

@@ -127,7 +127,12 @@ class IdentifierValidationServiceTest {
 	@DisplayName("validateIds with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateIdsWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, GroupTestData.getGqGroup());
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
+				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setElectionEventEntity(electionEventEntity)
+				.build();
 		when(verificationCardSetService.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 		final String differentElectionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
@@ -142,7 +147,12 @@ class IdentifierValidationServiceTest {
 	private VerificationCardEntity generateVerificationCardEntity(final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, GroupTestData.getGqGroup());
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
+				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setElectionEventEntity(electionEventEntity)
+				.build();
 		return new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
 				new byte[] { 0b0000001 });
 	}

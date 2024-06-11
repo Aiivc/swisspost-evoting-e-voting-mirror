@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -39,6 +41,8 @@ class BallotBoxEntityTest {
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity.Builder()
 				.setBallotBoxId(ballotBoxId)
 				.setVerificationCardSetEntity(verificationCardSetEntity)
+				.setBallotBoxStartTime(LocalDateTime.now().minusDays(1))
+				.setBallotBoxFinishTime(LocalDateTime.now().plusDays(5))
 				.setTestBallotBox(true)
 				.setNumberOfVotingCards(10).setGracePeriod(900)
 				.setPrimesMappingTable(primesMappingTable)

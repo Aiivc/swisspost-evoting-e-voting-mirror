@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -34,29 +34,31 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
 public class VerifierCollectorService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifierCollectorService.class);
 	private static final byte[] ASSOCIATED_DATA = new byte[] {};
+	private static final String FILE_NAME_PATTERN = "Dataset-%s-%s-%s.zip"; // Dataset-{$Type}-{Seed}-{timestamp}.zip ($Type is context, setup, or tally)
 
 	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
-	private final ElectionEventService electionEventService;
 	private final ImportExportFileSystemService importExportFileSystemService;
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
 
 	private final char[] verifierExportZipPassword;
+	private final String electionEventSeed;
 
 	public VerifierCollectorService(
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
-			final ElectionEventService electionEventService,
 			final ImportExportFileSystemService importExportFileSystemService,
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
 			@Value("${verifier.export.zip.password}")
-			final char[] verifierExportZipPassword) {
+			final char[] verifierExportZipPassword,
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
-		this.electionEventService = electionEventService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
 		this.verifierExportZipPassword = verifierExportZipPassword;
+		this.electionEventSeed = validateSeed(electionEventSeed);
 		PasswordValidation.validate(this.verifierExportZipPassword, "verifier export zip");
 	}
 
@@ -67,10 +69,9 @@ public class VerifierCollectorService {
 		final Path zipDirectory = createTemporaryDirectory();
 
 		try {
-			final String electionEventAlias = validateNonBlankUCS(electionEventService.getElectionEventAlias(electionEventId));
-			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, electionEventAlias, zipDirectory);
+			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, zipDirectory);
 
-			final String datasetFilename = getExportFilename(verifierExportType, electionEventId);
+			final String datasetFilename = getExportFilename(verifierExportType, true);
 			final Path filePath = pathResolver.resolveVerifierOutputPath().resolve(datasetFilename);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
@@ -94,14 +95,20 @@ public class VerifierCollectorService {
 		deleteDirectory(zipDirectory);
 	}
 
-	public String getExportFilename(final VerifierExportType verifierExportType, final String electionEventAlias) {
+	public String getExportFilename(final VerifierExportType verifierExportType, final boolean withExportTime) {
 		final String verifierExportTypeName = verifierExportType.toString().toLowerCase(Locale.ENGLISH);
 
-		final LocalDateTime timestamp = LocalDateTime.now();
-		final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
-		final String exportTime = timestamp.format(timeFormatter);
+		final String exportTime;
+		if (withExportTime) {
+			final LocalDateTime timestamp = LocalDateTime.now();
+			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
+			exportTime = timestamp.format(timeFormatter);
+		} else {
+			exportTime = "*";
+		}
 
-		return String.format("dataset-%s-%s-%s.zip", verifierExportTypeName, electionEventAlias, exportTime);
+
+		return String.format(FILE_NAME_PATTERN, verifierExportTypeName, electionEventSeed, exportTime);
 	}
 
 	private Path createTemporaryDirectory() {

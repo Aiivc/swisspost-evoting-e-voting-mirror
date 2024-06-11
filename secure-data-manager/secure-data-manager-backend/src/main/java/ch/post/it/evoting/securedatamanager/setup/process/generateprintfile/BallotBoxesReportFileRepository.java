@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOXES_REPORT_FILE_NAME;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -14,6 +15,7 @@ import java.nio.file.Path;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -30,12 +32,16 @@ public class BallotBoxesReportFileRepository {
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
+	private final String filename;
 
 	public BallotBoxesReportFileRepository(
 			final ObjectMapper objectMapper,
-			final PathResolver pathResolver) {
+			final PathResolver pathResolver,
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed) {
 		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
+		this.filename = String.format(BALLOT_BOXES_REPORT_FILE_NAME, validateSeed(electionEventSeed));
 	}
 
 	/**
@@ -51,7 +57,7 @@ public class BallotBoxesReportFileRepository {
 
 		final Path printingOutputPath = pathResolver.resolvePrintingOutputPath();
 		try {
-			Files.write(printingOutputPath.resolve(BALLOT_BOXES_REPORT_FILE_NAME), objectMapper.writeValueAsBytes(ballotBoxesReport));
+			Files.write(printingOutputPath.resolve(filename), objectMapper.writeValueAsBytes(ballotBoxesReport));
 			LOGGER.debug("Successfully wrote ballot boxes report file. [electionEventId: {}]", electionEventId);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to write ballot boxes report file. [electionEventId: %s]", electionEventId), e);

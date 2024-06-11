@@ -40,6 +40,7 @@ import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of GenCredDatAlgorithm.
@@ -51,7 +52,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private static final int maxSize = 4;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
-	
+
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int size = srand.nextInt(bound) + 1;
@@ -80,7 +81,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
 	private final Base64 base64 = BaseEncodingFactory.createBase64();
 	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
-	private final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
+	private final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm(base64, hash, new PrimesMappingTableAlgorithms());
 
 	private GenCredDatContext context;
 	private GenCredDatInput input;

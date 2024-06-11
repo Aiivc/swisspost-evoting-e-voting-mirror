@@ -42,12 +42,7 @@ public class SetupTallyCCMService {
 
 		final String electionEventId = electionEventContext.electionEventId();
 
-		final SetupTallyCCMContext context = new SetupTallyCCMContext.Builder()
-				.setEncryptionGroup(encryptionGroup)
-				.setNodeId(nodeId)
-				.setElectionEventId(electionEventId)
-				.setMaximumNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
-				.build();
+		final SetupTallyCCMContext context = new SetupTallyCCMContext(nodeId, electionEventContext);
 
 		LOGGER.debug("Performing Setup Tally CCM algorithm... [electionEventId: {}]", electionEventId);
 

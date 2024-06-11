@@ -83,21 +83,17 @@ public class TallyComponentDecryptService {
 	 * The result of this method is cached.
 	 *
 	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
-	 * @param contestIdentification the contest identification. Must be non-null and non-blank.
 	 * @return the tally component decrypt as {@link Results}.
-	 * @throws NullPointerException      if the election event id or the contest identification is null.
+	 * @throws NullPointerException      if the election event id is null.
 	 * @throws IllegalArgumentException  if the contest identification is blank.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public Results load(final String electionEventId, final String contestIdentification) {
+	public Results load(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkNotNull(contestIdentification);
-		checkArgument(!contestIdentification.isBlank(), "The contest identification cannot be blank.");
 
-		return tallyComponentDecryptFileRepository.load(electionEventId, contestIdentification)
+		return tallyComponentDecryptFileRepository.load(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Could not find the requested tally component decrypt file. [electionEventId: %s, contestIdentification: %s]",
-								electionEventId, contestIdentification)));
+						String.format("Could not find the requested tally component decrypt file. [electionEventId: %s]", electionEventId)));
 	}
 
 }

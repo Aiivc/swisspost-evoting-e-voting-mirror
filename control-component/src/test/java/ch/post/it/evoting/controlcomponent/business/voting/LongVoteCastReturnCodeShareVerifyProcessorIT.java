@@ -64,7 +64,6 @@ import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -102,8 +101,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
-		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().getFirst();
-		gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
+		gqGroup = electionEventContext.encryptionGroup();
 
 		// Save election event. The election must be in the CONFIGURED state for this processor.
 		electionEventService.save(electionEventId, gqGroup);
@@ -113,7 +111,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		electionContextService.save(electionEventContext);
 
 		// Create verification card.
-		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);

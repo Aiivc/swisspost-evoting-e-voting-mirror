@@ -70,7 +70,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -113,8 +112,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
-		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().getFirst();
-		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
+		final GqGroup gqGroup = electionEventContext.encryptionGroup();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
@@ -129,7 +127,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 		// Create verification card.
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 

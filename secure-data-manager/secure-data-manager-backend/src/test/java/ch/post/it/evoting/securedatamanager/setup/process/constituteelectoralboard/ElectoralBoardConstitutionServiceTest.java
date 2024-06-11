@@ -36,9 +36,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -56,6 +58,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBAlgorithm;
@@ -91,20 +94,6 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final List<char[]> PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 	private static final List<byte[]> HASHES = PASSWORDS.stream().map(pw -> CharBuffer.wrap(pw).toString().getBytes(StandardCharsets.UTF_8)).toList();
 
-	private static final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigServiceMock = mock(
-			ControlComponentPublicKeysConfigService.class);
-	private static final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
-	private static final GenVerCardSetKeysAlgorithm GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM =
-			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(), new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock));
-	private static final SetupTallyEBAlgorithm SETUP_TALLY_EB_ALGORITHM = new SetupTallyEBAlgorithm(HashFactory.createHash(),
-			ElGamalFactory.createElGamal(), zeroKnowledgeProofServiceMock, new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock));
-
-	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
-	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
-
-	private static final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
-			mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
-
 	private static PathResolver pathResolver;
 	private static ElectoralBoardConstitutionService electoralBoardConstitutionService;
 
@@ -112,7 +101,6 @@ class ElectoralBoardConstitutionServiceTest {
 	static void setUp(
 			@TempDir
 			final Path tempDir) throws IOException, URISyntaxException, SignatureException {
-
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 		final Path controlComponentPublicKeysPayload1 =
@@ -138,11 +126,16 @@ class ElectoralBoardConstitutionServiceTest {
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.toList();
 
+		final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigServiceMock = mock(
+				ControlComponentPublicKeysConfigService.class);
 		when(controlComponentPublicKeysConfigServiceMock.loadOrderByNodeId(ELECTION_EVENT_ID)).thenReturn(controlComponentPublicKeysList);
+
+		final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.exists(ELECTION_EVENT_ID)).thenReturn(true);
 
+		final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
 		final ZqGroup zqGroup = controlComponentPublicKeysList.getFirst().ccmjSchnorrProofs().getGroup();
 		when(zeroKnowledgeProofServiceMock.genSchnorrProof(any(), any(), anyList())).thenReturn(
 				new SchnorrProof(ZqElement.create(3, zqGroup), ZqElement.create(2, zqGroup)));
@@ -173,20 +166,29 @@ class ElectoralBoardConstitutionServiceTest {
 		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(1);
 		when(electionEventContextPayloadService.loadPrimesMappingTable(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
 
+		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(
 				setupComponentPublicKeysPayloadService, signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
 		when(electionEventContextPayloadService.load(ELECTION_EVENT_ID)).thenReturn(electionEventContextPayload);
 
-		final GenVerCardSetKeysService genVerCardSetKeysService = new GenVerCardSetKeysService(GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM,
-				electionEventServiceMock, electionEventContextPayloadService);
-		final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(electionEventServiceMock, SETUP_TALLY_EB_ALGORITHM,
+		final Hash hash = HashFactory.createHash();
+		final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm = new GetHashElectionEventContextAlgorithm(
+				BaseEncodingFactory.createBase64(), hash);
+		final SetupTallyEBAlgorithm setupTallyEBAlgorithm = new SetupTallyEBAlgorithm(hash, ElGamalFactory.createElGamal(),
+				zeroKnowledgeProofServiceMock,
+				new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock), getHashElectionEventContextAlgorithm);
+		final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(electionEventServiceMock, setupTallyEBAlgorithm,
 				electionEventContextPayloadService);
 
+		final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm = new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(),
+				new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock));
+		final GenVerCardSetKeysService genVerCardSetKeysService = new GenVerCardSetKeysService(genVerCardSetKeysAlgorithm,
+				electionEventServiceMock, electionEventContextPayloadService);
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				genVerCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
-				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, electionEventServiceMock);
+				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class), electionEventServiceMock);
 	}
 
 	@Test

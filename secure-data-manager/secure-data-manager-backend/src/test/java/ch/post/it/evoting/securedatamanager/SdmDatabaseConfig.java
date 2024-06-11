@@ -21,7 +21,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNode
 import ch.post.it.evoting.securedatamanager.setup.process.generate.VotingCardSetGenerateBallotService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
@@ -44,13 +44,14 @@ public class SdmDatabaseConfig {
 
 	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
-			final PathResolver pathResolver,
 			final VotingCardSetRepository votingCardSetRepository,
-			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
+			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VotingCardSetDownloadService(pathResolver, votingCardSetRepository, encryptedLongReturnCodeSharesDownloadService,
-				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository);
+		return new VotingCardSetDownloadService(false, votingCardSetRepository, configurationEntityStatusService,
+				nodeContributionsResponsesFileRepository, encryptedLongReturnCodeSharesDownloadService,
+				setupComponentVerificationDataPayloadFileRepository);
 	}
 
 	@Bean
@@ -76,5 +77,10 @@ public class SdmDatabaseConfig {
 	@Bean
 	EncryptedNodeLongReturnCodeSharesService encryptedNodeLongCodeSharesService() {
 		return mock(EncryptedNodeLongReturnCodeSharesService.class);
+	}
+
+	@Bean
+	EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService() {
+		return mock(EncryptedLongReturnCodeSharesDownloadService.class);
 	}
 }

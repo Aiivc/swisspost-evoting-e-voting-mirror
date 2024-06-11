@@ -33,11 +33,11 @@ import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
-import ch.post.it.evoting.domain.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
@@ -73,6 +73,8 @@ class GetMixnetInitialCiphertextsServiceTest {
 		ballotBoxEntityBuilder = new BallotBoxEntity.Builder()
 				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
 				.setVerificationCardSetEntity(new VerificationCardSetEntity())
+				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
+				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
 				.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())

@@ -83,7 +83,6 @@ public class SetupTallyEBService {
 				"Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS, controlComponentPublicKeysCopy.size());
 
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeysCopy.stream()
@@ -92,13 +91,11 @@ public class SetupTallyEBService {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmSchnorrProofs = controlComponentPublicKeysCopy.stream()
 				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
-		final int maximumNumberOfWriteInsPlusOne = electionEventContext.maximumNumberOfWriteInsPlusOne();
 
-		final SetupTallyEBContext setupTallyEBContext = new SetupTallyEBContext(encryptionGroup, electionEventId, maximumNumberOfWriteInsPlusOne);
 		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmElectionPublicKeys, ccmSchnorrProofs, passwords);
 
 		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);
 
-		return setupTallyEBAlgorithm.setupTallyEB(setupTallyEBContext, setupTallyEBInput);
+		return setupTallyEBAlgorithm.setupTallyEB(electionEventContext, setupTallyEBInput);
 	}
 }

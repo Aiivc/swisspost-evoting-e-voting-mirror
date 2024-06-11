@@ -3,10 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0110_VERSION;
+import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
-import static com.google.common.base.Preconditions.checkNotNull;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_DECRYPT_XML;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0110_XML;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -31,10 +35,9 @@ public final class VerifierWhiteList {
 	 */
 	@SuppressWarnings("java:S1192") // Suppress duplication warning for patterns.
 	public static List<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId,
-			final String electionEventAlias) {
-		checkNotNull(verifierExportType);
+			final String electionEventSeed) {
 		validateUUID(electionEventId);
-		validateNonBlankUCS(electionEventAlias);
+		validateSeed(electionEventSeed);
 
 		final String folderRegex = "[a-zA-Z0-9]{32}";
 
@@ -48,7 +51,6 @@ public final class VerifierWhiteList {
 
 		final Path tallyPath = Path.of(TALLY);
 		final Path ballotBoxesPath = tallyPath.resolve(Constants.BALLOT_BOXES);
-		final UnaryOperator<String> tallyFilesFormat = prefix -> String.format("%s_%s\\.xml", prefix, electionEventAlias);
 
 		switch (verifierExportType) {
 		case CONTEXT -> {
@@ -73,9 +75,9 @@ public final class VerifierWhiteList {
 		}
 		case TALLY -> {
 			return List.of(
-					createEntry(join(electionEventId, tallyFilesFormat.apply("evoting-decrypt")), tallyPath, false),
-					createEntry(join(electionEventId, tallyFilesFormat.apply("eCH-0110")), tallyPath, false),
-					createEntry(join(electionEventId, tallyFilesFormat.apply("eCH-0222")), tallyPath, false),
+					createEntry(join(electionEventId, String.format(TALLY_COMPONENT_DECRYPT_XML, electionEventSeed)), tallyPath, false),
+					createEntry(join(electionEventId, String.format(TALLY_COMPONENT_ECH_0110_XML, TALLY_COMPONENT_ECH_0110_VERSION, electionEventSeed)), tallyPath, false),
+					createEntry(join(electionEventId, String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, electionEventSeed)), tallyPath, false),
 
 					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
 					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),

@@ -22,7 +22,7 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final String BALLOT_BOXES_REPORT_FILE_NAME = "ballotBoxesReport" + JSON;
+	public static final String BALLOT_BOXES_REPORT_FILE_NAME = "ballotBoxesReport_%s" + JSON; // ballotBoxesReport_{seed}.json
 	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
 	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot" + JSON;
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized" + XML;
@@ -40,11 +40,11 @@ public final class Constants {
 	public static final String DBDUMP_FILE_NAME = "db_dump" + JSON;
 	public static final String IMPORT_EXPORT_MANIFEST = "manifest" + JSON;
 	public static final String SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG = "elections_config" + JSON;
-	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s" + XML;
+	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s" + XML; // evoting-print_{seed}.xml
 	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair" + JSON;
-	public static final String TALLY_COMPONENT_DECRYPT_XML = "evoting-decrypt_%s" + XML;
-	public static final String TALLY_COMPONENT_ECH_0110_XML = "eCH-0110_%s" + XML;
-	public static final String TALLY_COMPONENT_ECH_0222_XML = "eCH-0222_%s" + XML;
+	public static final String TALLY_COMPONENT_DECRYPT_XML = "evoting-decrypt_%s" + XML; // evoting-decrypt_{seed}.xml
+	public static final String TALLY_COMPONENT_ECH_0110_XML = "eCH-0110_v%s_%s" + XML; // eCH-0110_v[MajorVersion]-[MinorVersion]_[seed].xml
+	public static final String TALLY_COMPONENT_ECH_0222_XML = "eCH-0222_v%s_%s" + XML; // eCH-0222_v[MajorVersion]-[MinorVersion]_[seed].xml
 
 	// ////////////////////////////////////
 	//

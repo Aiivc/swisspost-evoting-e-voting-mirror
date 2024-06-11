@@ -45,7 +45,7 @@ class GenKeysCCRServiceTest {
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
-		encryptionGroup = electionEventContext.verificationCardSetContexts().getFirst().getPrimesMappingTable().getEncryptionGroup();
+		encryptionGroup = electionEventContext.encryptionGroup();
 		electionEventId = electionEventContext.electionEventId();
 	}
 

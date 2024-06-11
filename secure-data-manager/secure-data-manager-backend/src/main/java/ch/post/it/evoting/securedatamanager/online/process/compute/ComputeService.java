@@ -77,6 +77,7 @@ public class ComputeService {
 		final List<String> precomputedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
 		final List<String> computingVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTING);
 
+		// Notify the workflow that the computation is in progress.
 		workflowService.notifyInProgress(COMPUTE);
 
 		// Run the computations asynchronously.
@@ -86,12 +87,13 @@ public class ComputeService {
 
 					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 					if (precomputedVotingCardSetIds.contains(votingCardSetId)) {
-						// Start computing
+						// Start computation.
 						verificationCardSetComputeService.computeVerificationCardSet(electionEventId, votingCardSetId, verificationCardSetId);
 
-						// Polling status
+						// Polling status.
 						pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
 					}
+					// If the voting card set is already computing, poll the status.
 					if (computingVotingCardSetIds.contains(votingCardSetId)) {
 						pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
 					}
@@ -110,13 +112,13 @@ public class ComputeService {
 						LOGGER.info("The voting card sets has been successfully computed. [electionEventId: {}]", electionEventId);
 					} else {
 						workflowService.notifyError(COMPUTE, WorkflowExceptionCode.DEFAULT);
-						LOGGER.error("Not all voting card sets were computed. [electionEventId: {}}]", electionEventId);
+						LOGGER.error("Not all voting card sets were computed. [electionEventId: {}]", electionEventId);
 					}
 				})
 				.exceptionally(throwable -> {
 					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(COMPUTE, throwable);
 					workflowService.notifyError(COMPUTE, exceptionCode);
-					LOGGER.error("Some of the computations failed. [electionEventId: {}}]", electionEventId, throwable);
+					LOGGER.error("Some of the computations failed. [electionEventId: {}]", electionEventId, throwable);
 					return null;
 				});
 	}

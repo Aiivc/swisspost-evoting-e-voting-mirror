@@ -87,7 +87,7 @@ public abstract class DataExchange {
 
 	public ExportInfo getExportInfo(final String electionEventId, final int exchangeIndex) {
 		return new ExportInfo(pathResolver.resolveOutputPath().toString(),
-				importExportService.getExportFilename(electionEventId, exchangeIndex, DATE_TIME_FORMAT_PATTERN));
+				importExportService.getExportFilename(exchangeIndex, false));
 	}
 
 	private Path createTemporaryImport(final MultipartFile zip) {

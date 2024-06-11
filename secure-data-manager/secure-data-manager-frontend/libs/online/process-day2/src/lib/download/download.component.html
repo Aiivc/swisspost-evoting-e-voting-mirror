@@ -21,7 +21,7 @@
 		{{ 'download.pageActions.instruction' | translate }}
 	</p>
 	<ng-container onReady [ngTemplateOutlet]="downloadButton"></ng-container>
-	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="downloadButton"></ng-container>
+	<ng-container onError [ngTemplateOutlet]="downloadButton"></ng-container>
 	<ng-template #downloadButton>
 		<button
 				(click)="download()"

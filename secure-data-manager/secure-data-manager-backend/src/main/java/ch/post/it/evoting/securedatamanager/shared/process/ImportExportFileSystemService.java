@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.process.WhiteListService.MAX_DEPTH;
@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -43,12 +44,16 @@ public class ImportExportFileSystemService {
 
 	private final PathResolver pathResolver;
 	private final WhiteListService whiteListService;
+	private final String electionEventSeed;
 
 	public ImportExportFileSystemService(
 			final PathResolver pathResolver,
-			final WhiteListService whiteListService) {
+			final WhiteListService whiteListService,
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
 		this.whiteListService = whiteListService;
+		this.electionEventSeed = validateSeed(electionEventSeed);
 	}
 
 	/**
@@ -107,11 +112,9 @@ public class ImportExportFileSystemService {
 				.forEach(file -> copyFile().accept(workspace.resolve(file), usbDirectory.resolve(file)));
 	}
 
-	public void collectForVerifier(final VerifierExportType verifierExportType, final String electionEventId, final String electionEventAlias,
-			final Path zipDirectory) {
+	public void collectForVerifier(final VerifierExportType verifierExportType, final String electionEventId, final Path zipDirectory) {
 		checkNotNull(verifierExportType);
 		validateUUID(electionEventId);
-		validateNonBlankUCS(electionEventAlias);
 		checkNotNull(zipDirectory);
 
 		final Path workspacePath = pathResolver.resolveWorkspacePath();
@@ -119,7 +122,7 @@ public class ImportExportFileSystemService {
 		record FileEntry(Path root, Path file, VerifierWhiteList.VerifierEntry verifierEntry) {
 		}
 
-		VerifierWhiteList.getList(verifierExportType, electionEventId, electionEventAlias).stream()
+		VerifierWhiteList.getList(verifierExportType, electionEventId, electionEventSeed).stream()
 				.flatMap(verifierEntry -> getEligibleFiles(workspacePath, verifierEntry.pattern()).stream()
 						.map(file -> new FileEntry(workspacePath, file, verifierEntry)))
 				.parallel()

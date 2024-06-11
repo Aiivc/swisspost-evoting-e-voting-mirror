@@ -14,7 +14,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierCollectorService;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
@@ -29,17 +28,14 @@ public class CollectVerifierDataService {
 
 	private final PathResolver pathResolver;
 	private final WorkflowStepRunner workflowStepRunner;
-	private final ElectionEventService electionEventService;
 	private final VerifierCollectorService verifierCollectorService;
 
 	public CollectVerifierDataService(
 			final PathResolver pathResolver,
 			final WorkflowStepRunner workflowStepRunner,
-			final ElectionEventService electionEventService,
 			final VerifierCollectorService verifierCollectorService) {
 		this.pathResolver = pathResolver;
 		this.workflowStepRunner = workflowStepRunner;
-		this.electionEventService = electionEventService;
 		this.verifierCollectorService = verifierCollectorService;
 	}
 
@@ -58,11 +54,10 @@ public class CollectVerifierDataService {
 	}
 
 	public DatasetInfo getDatasetFilenameList() {
-		final String electionEventId = electionEventService.findElectionEventId();
 		final String verifierOutputFolderPath = pathResolver.resolveVerifierOutputPath().toString();
 		return new DatasetInfo(verifierOutputFolderPath,
-				List.of(verifierCollectorService.getExportFilename(VerifierExportType.CONTEXT, electionEventId),
-						verifierCollectorService.getExportFilename(VerifierExportType.SETUP, electionEventId)));
+				List.of(verifierCollectorService.getExportFilename(VerifierExportType.CONTEXT, false),
+						verifierCollectorService.getExportFilename(VerifierExportType.SETUP, false)));
 	}
 
 	private void performCollect(final String electionEventId) {

@@ -109,6 +109,11 @@
 		<p>
 			{{ 'mixAndDownload.confirmation.body' | translate }}
 		</p>
+		<ul class="mt-2">
+			<li *ngFor="let bbox of selectedBallotBoxes">
+				{{bbox.defaultTitle}}
+			</li>
+		</ul>
 	</div>
 	<div class="modal-footer">
 		<button

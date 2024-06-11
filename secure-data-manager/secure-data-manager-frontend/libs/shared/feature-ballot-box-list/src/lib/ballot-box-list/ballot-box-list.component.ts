@@ -1,14 +1,5 @@
 import {FormsModule} from '@angular/forms';
-import {
-	Component,
-	ElementRef,
-	EventEmitter,
-	Input,
-	OnChanges,
-	Output,
-	SimpleChanges,
-	ViewChild,
-} from '@angular/core';
+import {Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild,} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {BallotBox} from '@sdm/shared-util-types';
 import {TranslateModule} from '@ngx-translate/core';
@@ -51,17 +42,9 @@ export class BallotBoxListComponent implements OnChanges {
 		// clear all ballot boxes and add them back in the correct order
 		this.ballotBoxes.clear();
 
-		ballotBoxes
-			.sort((a, b) => {
-				// first sort by category: test ballot boxes before regular ballot boxes
-				if (a.test !== b.test) return a.test ? -1 : 1;
-
-				// then sort by title: alphabetical order
-				return a.defaultTitle.localeCompare(b.defaultTitle);
-			})
-			.forEach((ballotBox) => {
+		this.sortBallotBoxes(ballotBoxes).forEach((ballotBox) => {
 				this.ballotBoxes.add(ballotBox);
-			});
+		});
 	}
 
 	toggleFromSelectableList(ballotBox: BallotBox, isSelectable: boolean) {
@@ -82,7 +65,7 @@ export class BallotBoxListComponent implements OnChanges {
 			this.selectedBallotBoxes.clear();
 		}
 		this.ballotBoxesSelected.emit(
-			Array.from(this.selectedBallotBoxes.values()),
+			this.sortBallotBoxes(Array.from(this.selectedBallotBoxes.values()))
 		);
 	}
 
@@ -94,12 +77,21 @@ export class BallotBoxListComponent implements OnChanges {
 		}
 
 		this.ballotBoxesSelected.emit(
-			Array.from(this.selectedBallotBoxes.values()),
+			this.sortBallotBoxes(Array.from(this.selectedBallotBoxes.values()))
 		);
 
 		if (!this.mainCheckbox) return;
 
-		this.mainCheckbox.nativeElement.indeterminate =
-			this.someSelected && !this.allSelected;
+		this.mainCheckbox.nativeElement.indeterminate = this.someSelected && !this.allSelected;
+	}
+
+	sortBallotBoxes(ballotBoxes: BallotBox[]): BallotBox[] {
+		return [...ballotBoxes].sort((a, b) => {
+			// first sort by category: test ballot boxes before regular ballot boxes
+			if (a.test !== b.test) return a.test ? -1 : 1;
+
+			// then sort by title: alphabetical order
+			return a.defaultTitle.localeCompare(b.defaultTitle);
+		});
 	}
 }

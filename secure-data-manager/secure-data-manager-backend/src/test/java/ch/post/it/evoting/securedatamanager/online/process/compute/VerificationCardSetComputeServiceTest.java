@@ -15,18 +15,15 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.security.SecureRandom;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -55,10 +52,6 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final SecureRandom secureRandom = new SecureRandom();
-
-	@InjectMocks
-	private VerificationCardSetComputeService verificationCardSetComputeService;
 
 	@Spy
 	// Injected in the service.
@@ -81,19 +74,17 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 
 	@Mock
 	private WebClientFactory webClientFactoryMock;
-
+	
+	private VerificationCardSetComputeService verificationCardSetComputeService;
 	private String electionEventId;
-	private int numberOfVotingCardSets;
-	private List<String> votingCardSetIds;
 
 	@BeforeEach
 	void beforeEach() {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		numberOfVotingCardSets = secureRandom.nextInt(1, 10);
-		votingCardSetIds = IntStream.range(0, numberOfVotingCardSets)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.toList();
+		verificationCardSetComputeService = new VerificationCardSetComputeService(26214400, webClientFactoryMock, votingCardSetRepositoryMock,
+				configurationEntityStatusServiceMock, encryptedLongReturnCodeSharesComputeServiceMock,
+				setupComponentVerificationDataPayloadFileRepositoryMock);
 	}
 
 	@Test

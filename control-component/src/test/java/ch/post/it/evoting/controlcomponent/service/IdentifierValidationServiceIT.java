@@ -80,7 +80,12 @@ class IdentifierValidationServiceIT {
 		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		// Save verification card set.
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
+				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setElectionEventEntity(electionEventEntity)
+				.build();
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save verification card.

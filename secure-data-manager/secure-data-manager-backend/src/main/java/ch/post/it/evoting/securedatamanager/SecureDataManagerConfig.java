@@ -48,6 +48,7 @@ import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
@@ -152,8 +153,14 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	GetHashContextAlgorithm getHashContextAlgorithm() {
-		return new GetHashContextAlgorithm();
+	GetHashContextAlgorithm getHashContextAlgorithm(final Base64 base64, final Hash hash,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+		return new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
+	}
+
+	@Bean
+	GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm(final Base64 base64, final Hash hash) {
+		return new GetHashElectionEventContextAlgorithm(base64, hash);
 	}
 
 	@Bean
@@ -220,8 +227,9 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm(
-			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm) {
-		return new VerifyKeyGenerationSchnorrProofsAlgorithm(verifyCCSchnorrProofsAlgorithm);
+			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm,
+			final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm) {
+		return new VerifyKeyGenerationSchnorrProofsAlgorithm(verifyCCSchnorrProofsAlgorithm, getHashElectionEventContextAlgorithm);
 	}
 
 	@Bean

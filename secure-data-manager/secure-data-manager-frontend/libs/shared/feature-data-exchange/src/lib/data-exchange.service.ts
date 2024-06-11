@@ -29,10 +29,10 @@ export class DataExchangeService {
     return this.httpClient.post(this.exportUrl, parseInt(exchangeIndex, 10));
   }
 
-  import(sdmZipFile: File, exchangeIndex: string): void {
+  import(sdmZipFile: File, exchangeIndex: string): Observable<any> {
     const formData = new FormData();
     formData.append('file', sdmZipFile);
     formData.append('exchangeIndex', exchangeIndex);
-    this.httpClient.post(this.importUrl, formData).subscribe();
+    return this.httpClient.post(this.importUrl, formData);
   }
 }

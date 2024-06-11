@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkState;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -17,7 +18,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
@@ -35,21 +35,22 @@ public class VerificationCardSetComputeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetComputeService.class);
 
+	private final long maxRequestBodySize;
 	private final WebClientFactory webClientFactory;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptedLongReturnCodeSharesComputeService encryptedLongReturnCodeSharesComputeService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
-	@Value("${compute.max-request-size}")
-	private long maxRequestBodySize;
-
 	public VerificationCardSetComputeService(
+			@Value("${compute.max-request-size}")
+			final long maxRequestBodySize,
 			final WebClientFactory webClientFactory,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final EncryptedLongReturnCodeSharesComputeService encryptedLongReturnCodeSharesComputeService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
+		this.maxRequestBodySize = maxRequestBodySize;
 		this.webClientFactory = webClientFactory;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
@@ -84,15 +85,23 @@ public class VerificationCardSetComputeService {
 		// Send for processing.
 		Flux.range(0, chunkCount)
 				.filter(chunkId -> !queuedChunkIds.contains(chunkId))
+				.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
 				.publishOn(Schedulers.boundedElastic())
-				.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId, chunkId))
-				.transform(flux -> splitFluxBySize(flux, consumedBytes, maxRequestBodySize))
+				.map(chunkIdList ->
+						Flux.fromIterable(chunkIdList)
+								.publishOn(Schedulers.boundedElastic())
+								.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId,
+										chunkId))
+								.collectList()
+				)
+				.flatMap(Function.identity())
 				.doOnNext(
 						list -> encryptedLongReturnCodeSharesComputeService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list))
 				.doOnComplete(() -> {
 					// All chunks have been sent, update status.
 					configurationEntityStatusService.update(Status.COMPUTING.name(), votingCardSetId, votingCardSetRepository);
-					LOGGER.info("Computation of voting card set {} started", votingCardSetId);
+					LOGGER.info("Computation of voting card set started. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
+							electionEventId, votingCardSetId, verificationCardSetId);
 				})
 				.blockLast();
 	}
@@ -117,11 +126,11 @@ public class VerificationCardSetComputeService {
 		return queuedComputeChunkIds;
 	}
 
-	private Flux<List<SetupComponentVerificationDataPayload>> splitFluxBySize(final Flux<SetupComponentVerificationDataPayload> flux,
-			final AtomicLong consumedBytes, final long maxSize) {
+	private Flux<List<Integer>> splitFluxBySize(final Flux<Integer> flux,
+			final String electionEventId, final String verificationCardSetId, final AtomicLong consumedBytes, final long maxSize) {
 		return flux.bufferUntil(payload -> {
-			final long payloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(payload.getElectionEventId(),
-					payload.getVerificationCardSetId());
+			final long payloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
+					verificationCardSetId);
 			final long actualConsumption = consumedBytes.addAndGet(payloadSize);
 			if (actualConsumption > maxSize) {
 				LOGGER.debug("size limit reached, cutting the flux after this element [actualConsumption: {}, limit: {}]", actualConsumption,

@@ -79,8 +79,12 @@ public class VerificationCardSetService {
 		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventContext.electionEventId());
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
-				.map(VerificationCardSetContext::getVerificationCardSetId)
-				.map(verificationCardSetId -> new VerificationCardSetEntity(verificationCardSetId, electionEventEntity))
+				.map(verificationCardSetContext -> new VerificationCardSetEntity.Builder()
+						.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
+						.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
+						.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
+						.setElectionEventEntity(electionEventEntity)
+						.build())
 				.toList();
 
 		verificationCardSetRepository.saveAll(verificationCardSetEntities);

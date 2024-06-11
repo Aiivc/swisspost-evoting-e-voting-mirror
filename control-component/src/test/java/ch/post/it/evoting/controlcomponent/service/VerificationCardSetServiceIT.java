@@ -63,10 +63,19 @@ class VerificationCardSetServiceIT {
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
 
 		// Create and save verification card sets
-		final VerificationCardSetEntity verificationCardSet1 = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity);
+		final VerificationCardSetEntity verificationCardSet1 = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+				.setVerificationCardSetAlias("alias-" + VERIFICATION_CARD_SET_ID)
+				.setVerificationCardSetDescription("Description " + VERIFICATION_CARD_SET_ID)
+				.setElectionEventEntity(savedElectionEventEntity)
+				.build();
 
-		final VerificationCardSetEntity verificationCardSet2 = new VerificationCardSetEntity(ALREADY_SET_VERIFICATION_CARD_SET_ID,
-				savedElectionEventEntity);
+		final VerificationCardSetEntity verificationCardSet2 = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(ALREADY_SET_VERIFICATION_CARD_SET_ID)
+				.setVerificationCardSetAlias("alias-" + ALREADY_SET_VERIFICATION_CARD_SET_ID)
+				.setVerificationCardSetDescription("Description " + ALREADY_SET_VERIFICATION_CARD_SET_ID)
+				.setElectionEventEntity(savedElectionEventEntity)
+				.build();
 
 		verificationCardSetRepository.saveAll(Arrays.asList(verificationCardSet1, verificationCardSet2));
 	}

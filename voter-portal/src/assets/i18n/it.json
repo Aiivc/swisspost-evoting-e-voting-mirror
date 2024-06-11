@@ -220,7 +220,7 @@
 	"candidateselection.candidateresult.alreadyselectedonposition": "Questo candidato è già stato selezionato nella posizione corrente",
 	"candidateselection.candidateresult.maximumcumulreached": "È stato raggiunto il cumulo massimo ammesso",
 	"candidateselection.candidateresult.notinprimary": "Non selezionato nella selezione principale",
-	"candidateselection.candidateresult.noteligible": "Non posso Scegliere",
+	"candidateselection.candidateresult.noteligible": "Non selezionabile",
 	"listselection.title": "Cercare e scegliere una lista",
 	"listselection.namefilter.label": "Cercare il nome di una lista",
 	"listselection.namefilter.clear": "Cancella lista",

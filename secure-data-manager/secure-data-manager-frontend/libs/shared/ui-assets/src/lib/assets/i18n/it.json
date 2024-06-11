@@ -353,11 +353,11 @@
 			"setup": "Raccolta dati di installazione per il Verificatore",
 			"tally": "Raccolta dati di conteggio per il Verificatore"
 		},
-		"instruction": "Si prega di verificare la cartella di output.",
+		"instruction": "Si prega di avviare la raccolta del dataset del Verificatore.",
 		"pageActions": {
 			"collect": "Raccogli",
 			"complete": "Il/i dataset è/sono stato/i creato/i con successo.",
-			"instruction": "Si prega di verificare la cartella di output.",
+			"instruction": "Si prega di avviare la raccolta del dataset del Verificatore.",
 			"inProgress": "Raccolta dati in corso...",
 			"error": {
 				"DEFAULT": "La raccolta dati non è riuscita.",
@@ -419,7 +419,7 @@
 		},
 		"confirmation": {
 			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
-			"body": "Per favore conferma la miscelazione e il download della/e Cabina/e Elettorale/i."
+			"body": "Per favore conferma la miscelazione e il download della/e Cabina/e Elettorale/i:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -459,7 +459,6 @@
 	"ballotBoxTestVoteList": {
 		"writeIns": "Write-ins",
 		"vote": "Voto",
-		"noWriteIns": "Nessun write-ins selezionato",
 		"emptyBallotBox": "Urna vuota",
 		"emptyCandidatePosition": "Posizione di candidato vuota",
 		"writeInPosition": "Candidato write-in"

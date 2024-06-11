@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -35,6 +36,8 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsInput;
@@ -49,24 +52,29 @@ public class SetupTallyEBAlgorithm {
 	private final ElGamal elGamal;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm;
+	private final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm;
 
-	public SetupTallyEBAlgorithm(final Hash hash, final ElGamal elGamal, final ZeroKnowledgeProof zeroKnowledgeProof,
-			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm) {
+	public SetupTallyEBAlgorithm(final Hash hash,
+			final ElGamal elGamal,
+			final ZeroKnowledgeProof zeroKnowledgeProof,
+			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm,
+			final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm) {
 		this.hash = hash;
 		this.elGamal = elGamal;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verifyCCSchnorrProofsAlgorithm = verifyCCSchnorrProofsAlgorithm;
+		this.getHashElectionEventContextAlgorithm = getHashElectionEventContextAlgorithm;
 	}
 
 	/**
 	 * Generates the last key pair (electoral board key pair (EB<sub>pk</sub>, EB<sub>sk</sub>)) and combines the CCMs' election public keys to yield
 	 * the election public key (EL<sub>pk</sub>).
 	 *
-	 * @param context the {@link SetupTallyEBContext} containing all needed context. Non-null.
-	 * @param input   the {@link SetupTallyEBInput} containing all needed inputs. Non-null.
+	 * @param electionEventContext election event context, the {@link ElectionEventContext}. Non-null.
+	 * @param input                the {@link SetupTallyEBInput} containing all needed inputs. Non-null.
 	 * @return the election public key and the electoral board public key encapsulated in a {@link SetupTallyEBOutput}.
 	 * @throws NullPointerException     if any parameter is null.
-     * @throws IllegalStateException    if a CCM Schnorr proof is invalid
+	 * @throws IllegalStateException    if a CCM Schnorr proof is invalid
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the context and input do not have the same encryption group.</li>
@@ -75,19 +83,19 @@ public class SetupTallyEBAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public SetupTallyEBOutput setupTallyEB(final SetupTallyEBContext context, final SetupTallyEBInput input) {
-		checkNotNull(context);
+	public SetupTallyEBOutput setupTallyEB(final ElectionEventContext electionEventContext, final SetupTallyEBInput input) {
+		checkNotNull(electionEventContext);
 		checkNotNull(input);
 
 		// Cross-group check.
-		checkArgument(context.encryptionGroup().equals(input.ccmElectionPublicKeys().getGroup()),
+		checkArgument(electionEventContext.encryptionGroup().equals(input.ccmElectionPublicKeys().getGroup()),
 				"The context and input must have the same encryption group.");
 
 		// Context.
-		final GqGroup p_q_g = context.encryptionGroup();
+		final GqGroup p_q_g = electionEventContext.encryptionGroup();
 		final BigInteger q = p_q_g.getQ();
-		final String ee = context.electionEventId();
-		final int delta_max = context.maximumNumberOfWriteInsPlusOne();
+		final String ee = electionEventContext.electionEventId();
+		final int delta_max = electionEventContext.maximumNumberOfWriteInsPlusOne();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = input.ccmElectionPublicKeys();
@@ -105,14 +113,17 @@ public class SetupTallyEBAlgorithm {
 		checkArgument(k >= 2, "There must be at least 2 electoral board members.");
 
 		// Operation.
-		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ee, NODE_IDS.size(),
-				delta_max);
-		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk_vector, pi_ELpk_vector, "SetupTallyCCM");
+		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
+
+		final List<String> i_aux_CCM = List.of(hContext, "SetupTallyCCM");
+
+		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), delta_max);
+		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk_vector, pi_ELpk_vector, i_aux_CCM);
 		final boolean VerifSch = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCCSchnorrProofsContext, verifyCCSchnorrProofsInput);
 
 		checkState(VerifSch, "The CCM Schnorr proofs are invalid.");
 
-		final List<String> i_aux_EB = Arrays.asList(ee, "SetupTallyEB");
+		final List<String> i_aux_EB = List.of(hContext, "SetupTallyEB", integerToString(1));
 
 		final List<GqElement> EB_pk_elements = new ArrayList<>();
 		final List<SchnorrProof> pi_EB_elements = new ArrayList<>();

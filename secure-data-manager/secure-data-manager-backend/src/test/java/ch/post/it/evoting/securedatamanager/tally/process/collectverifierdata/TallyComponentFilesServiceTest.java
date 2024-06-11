@@ -52,7 +52,7 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 class TallyComponentFilesServiceTest {
 
 	private static final String ELECTION_EVENT_ID = "BB4E536C3C02A992FD337BDD1F40FCBE";
-	private static final String CONTEST_IDENTIFICATION = "Post_E2E_DEV";
+	private static final String SEED = "NE_20231124_TT05";
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final Hash hash = HashFactory.createHash();
 
@@ -100,18 +100,18 @@ class TallyComponentFilesServiceTest {
 				new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, signatureKeystoreMock));
 
 		tallyComponentDecryptService = new TallyComponentDecryptService(evotingConfigService,
-				new TallyComponentDecryptFileRepository(pathResolverMock, signatureKeystoreMock));
+				new TallyComponentDecryptFileRepository(pathResolverMock, signatureKeystoreMock, SEED));
 
 		tallyComponentEch0110Service = new TallyComponentEch0110Service(
 				tallyComponentDecryptService,
 				evotingConfigService,
-				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock),
+				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock, SEED),
 				XML_NORMALIZER);
 
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
 				tallyComponentDecryptService,
 				evotingConfigService,
-				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock),
+				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock, SEED),
 				XML_NORMALIZER);
 
 		final TallyComponentVotesService tallyComponentVotesService = new TallyComponentVotesService(
@@ -136,10 +136,10 @@ class TallyComponentFilesServiceTest {
 
 		final Results evotingDecryptXML = new TallyComponentDecryptService(
 				evotingConfigService,
-				new TallyComponentDecryptFileRepository(pathResolverMock, signatureKeystoreMock))
-				.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
+				new TallyComponentDecryptFileRepository(pathResolverMock, signatureKeystoreMock, SEED))
+				.load(ELECTION_EVENT_ID);
 
-		final Results evotingDecryptXMLRegenerated = tallyComponentDecryptService.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
+		final Results evotingDecryptXMLRegenerated = tallyComponentDecryptService.load(ELECTION_EVENT_ID);
 
 		final Hashable hashableEvotingDecryptXML = HashableResultsFactory.fromResults(evotingDecryptXML);
 		final Hashable hashableEvotingDecryptXMLRegenerated = HashableResultsFactory.fromResults(evotingDecryptXMLRegenerated);
@@ -152,11 +152,11 @@ class TallyComponentFilesServiceTest {
 		final Delivery eCH0110XML = new TallyComponentEch0110Service(
 				tallyComponentDecryptService,
 				evotingConfigService,
-				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock),
+				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock, SEED),
 				XML_NORMALIZER)
-				.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
+				.load(ELECTION_EVENT_ID);
 
-		final Delivery regenerated = tallyComponentEch0110Service.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
+		final Delivery regenerated = tallyComponentEch0110Service.load(ELECTION_EVENT_ID);
 
 		// Ignore timestamp fields (use original timestamps in re-generated file).
 		final XMLGregorianCalendar eCH0110OriginalMessageDate = eCH0110XML.getDeliveryHeader().getMessageDate();
@@ -174,11 +174,11 @@ class TallyComponentFilesServiceTest {
 		final ch.ech.xmlns.ech_0222._1.Delivery eCH0222XML = new TallyComponentEch0222Service(
 				tallyComponentDecryptService,
 				evotingConfigService,
-				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock),
+				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock, SEED),
 				XML_NORMALIZER)
-				.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
+				.load(ELECTION_EVENT_ID);
 
-		final ch.ech.xmlns.ech_0222._1.Delivery regenerated = tallyComponentEch0222Service.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
+		final ch.ech.xmlns.ech_0222._1.Delivery regenerated = tallyComponentEch0222Service.load(ELECTION_EVENT_ID);
 
 		// Ignore timestamp fields (use original timestamps in re-generated file).
 		final XMLGregorianCalendar eCH0222OriginalMessageDate = eCH0222XML.getDeliveryHeader().getMessageDate();

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDateTime;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -205,13 +206,18 @@ class ConcurrentDatabaseAccessIT {
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		// Save verification card set.
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
+				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setElectionEventEntity(savedElectionEventEntity)
+				.build();
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(2);
 
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 900, primesMappingTable
-		);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(3), true, 1,
+				900, primesMappingTable);
 	}
 
 	private Throwable getCause(final CompletableFuture<?> future) throws InterruptedException {

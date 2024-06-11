@@ -36,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
@@ -101,8 +102,14 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
-	GetHashContextAlgorithm getHashContextAlgorithm() {
-		return new GetHashContextAlgorithm();
+	GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm(final Base64 base64, final Hash hash) {
+		return new GetHashElectionEventContextAlgorithm(base64, hash);
+	}
+
+	@Bean
+	GetHashContextAlgorithm getHashContextAlgorithm(final Base64 base64, final Hash hash,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+		return new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
 	}
 
 	@Bean
@@ -112,8 +119,9 @@ public class ControlComponentsConfig {
 
 	@Bean
 	VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm(
-			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm) {
-		return new VerifyKeyGenerationSchnorrProofsAlgorithm(verifyCCSchnorrProofsAlgorithm);
+			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm,
+			final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm) {
+		return new VerifyKeyGenerationSchnorrProofsAlgorithm(verifyCCSchnorrProofsAlgorithm, getHashElectionEventContextAlgorithm);
 	}
 
 	@Bean

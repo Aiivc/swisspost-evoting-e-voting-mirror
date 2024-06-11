@@ -164,7 +164,13 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 			final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, gqGroup);
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardSetAlias("alias-" + verificationCardSetId)
+					.setVerificationCardSetDescription("Description " + verificationCardSetId)
+					.setElectionEventEntity(electionEventEntity)
+					.build();
+
 			final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
 					new byte[] {});
 			final PartiallyDecryptedPCCEntity partiallyDecryptedPCCEntity = new PartiallyDecryptedPCCEntity(verificationCardEntity, new byte[] {});

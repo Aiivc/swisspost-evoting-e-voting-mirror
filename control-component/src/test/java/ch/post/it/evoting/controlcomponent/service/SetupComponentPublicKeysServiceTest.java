@@ -79,7 +79,7 @@ class SetupComponentPublicKeysServiceTest {
 
 	@Test
 	@DisplayName("saving with failed serialization of SetupComponentPublicKeys throws UncheckedIOException")
-	void failedToSerializeElectionEventContextThrows() throws JsonProcessingException {
+	void failedToSerializeSetupComponentPublicKeysThrows() throws JsonProcessingException {
 		when(objectMapper.writeValueAsBytes(any())).thenThrow(JsonProcessingException.class);
 		setupComponentPublicKeysService = new SetupComponentPublicKeysService(objectMapper, electionEventService,
 				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY);
@@ -90,7 +90,7 @@ class SetupComponentPublicKeysServiceTest {
 
 	@Test
 	@DisplayName("saving with valid SetupComponentPublicKeys does not throw")
-	void savingValidElectionEventContextDoesNotThrow() {
+	void savingValidSetupComponentPublicKeysDoesNotThrow() {
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 		verify(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, times(1)).save(any());
 	}

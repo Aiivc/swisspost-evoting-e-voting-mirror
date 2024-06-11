@@ -12,13 +12,12 @@ import {
   WorkflowStatus,
 } from '@sdm/shared-util-types';
 import { TranslateModule } from '@ngx-translate/core';
-import { CdkObserveContent } from '@angular/cdk/observers';
 import { environment } from '@sdm/shared-ui-config';
 
 @Component({
   selector: 'sdm-page-actions',
   standalone: true,
-  imports: [CommonModule, TranslateModule, CdkObserveContent],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './page-actions.component.html',
 })
 export class PageActionsComponent implements OnChanges {
@@ -59,7 +58,6 @@ export class PageActionsComponent implements OnChanges {
       .pipe(takeUntilDestroyed())
       .subscribe((votingServerHealth: VotingServerHealth) => {
         this.isConnectedToServer = votingServerHealth.status;
-        this.disableButtonsIfNoConnection();
       });
   }
 
@@ -95,21 +93,6 @@ export class PageActionsComponent implements OnChanges {
       this.forceInProgress ||
       this.forceComplete ||
       this.forceError;
-  }
-
-  disableButtonsIfNoConnection() {
-    if (!environment.remoteServerAvailable) return;
-
-    if (typeof this.isConnectedToServer === undefined) return;
-
-    const actionButtons = this.el.nativeElement.querySelectorAll('button');
-    actionButtons.forEach((button) => {
-      if (!this.isConnectedToServer && !button.disabled)
-        button.setAttribute('disabled', '');
-
-      if (this.isConnectedToServer && button.disabled)
-        button.removeAttribute('disabled');
-    });
   }
 
   private isCurrentStatus(status: WorkflowStatus): boolean {

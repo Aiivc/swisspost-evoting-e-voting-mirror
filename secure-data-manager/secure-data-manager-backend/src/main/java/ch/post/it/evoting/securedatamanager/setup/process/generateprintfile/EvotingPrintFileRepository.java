@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.SETUP_COMPONENT_EVOTING_PRINT_XML;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -12,6 +13,7 @@ import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -34,12 +36,16 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final String filename;
 
 	public EvotingPrintFileRepository(
 			final PathResolver pathResolver,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.filename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, validateSeed(electionEventSeed));
 	}
 
 	/**
@@ -57,22 +63,18 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 
 		LOGGER.debug("Signing setup component evoting print... [electionEventId: {}]", electionEventId);
 
-		final byte[] signature = getSignature(votingCardList, electionEventId);
+		final byte[] signature = getSignature(electionEventId, votingCardList);
 		votingCardList.setSignature(signature);
 
-		LOGGER.debug("Setup component evoting print successfully signed. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Setup component evoting print successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename, electionEventId);
 
-		final String extendedFilename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, votingCardList.getContest().getContestIdentification());
-
-		LOGGER.debug("Saving file {}... [electionEventId: {}]", extendedFilename, electionEventId);
-
-		final Path xmlFilePath = pathResolver.resolvePrintingOutputPath().resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolvePrintingOutputPath().resolve(filename);
 		final Path writePath = write(votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD, xmlFilePath);
 
 		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);
 	}
 
-	private byte[] getSignature(final VotingCardList votingCardList, final String electionEventId) {
+	private byte[] getSignature(final String electionEventId, final VotingCardList votingCardList) {
 		final Hashable hashable = HashableSetupComponentEvotingPrintFactory.fromVotingCardList(votingCardList);
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentEvotingPrint();
 
@@ -83,4 +85,7 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 		}
 	}
 
+	public String getFilename() {
+		return filename;
+	}
 }

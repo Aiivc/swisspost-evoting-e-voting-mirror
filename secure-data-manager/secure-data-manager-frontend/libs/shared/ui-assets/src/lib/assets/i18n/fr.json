@@ -353,11 +353,11 @@
 			"setup": "Collecte de données de configuration pour le verifier",
 			"tally": "Collecte de données de décompte pour le verifier"
 		},
-		"instruction": "Veuillez vérifier le dossier de sortie.",
+		"instruction": "Veuillez commencer la collecte de données pour le Verifier.",
 		"pageActions": {
 			"collect": "Collecter",
 			"complete": "Le(s) jeu(x) de données a/ont été créé(s) avec succès.",
-			"instruction": "Veuillez vérifier le dossier de sortie.",
+			"instruction": "Veuillez commencer la collecte de données pour le Verifier.",
 			"inProgress": "Collecte de données en cours...",
 			"error": {
 				"DEFAULT": "La collecte de données a échoué.",
@@ -420,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Confirmation du mélange et du téléchargement des urnes",
-			"body": "Veuiller s'il vou plaît confirmer le mélange et le téléchargement des urnes."
+			"body": "Veuiller s'il vous plaît confirmer le mélange et le téléchargement des urnes:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -460,7 +460,6 @@
 	"ballotBoxTestVoteList": {
 		"writeIns": "Votes manuscrits",
 		"vote": "Vote",
-		"noWriteIns": "Aucun vote manuscrit sélectionné",
 		"emptyBallotBox": "Urne vide",
 		"emptyCandidatePosition": "Position de candidat vide",
 		"writeInPosition": "Vote manuscrit"

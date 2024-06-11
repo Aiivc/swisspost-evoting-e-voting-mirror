@@ -34,8 +34,12 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -57,6 +61,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 @DisplayName("PartialDecryptPCCAlgorithm")
 public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Base64 base64 = BaseEncodingFactory.createBase64();
+	private static final Hash hash = HashFactory.createHash();
 
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
@@ -64,8 +70,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final int DELTA = 1;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
-	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
-	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
+	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = spy(new PrimesMappingTableAlgorithms());
+	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
 
 	private static PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 
@@ -121,8 +127,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
-			when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
-			when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(DELTA);
+			doReturn(PSI).when(primesMappingTableAlgorithms).getPsi(any());
+			doReturn(DELTA).when(primesMappingTableAlgorithms).getDelta(any());
 		}
 
 		@Test
@@ -184,7 +190,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
-			when(primesMappingTableAlgorithms.getPsi(primesMappingTable)).thenReturn(PSI + 1);
+			doReturn(PSI + 1).when(primesMappingTableAlgorithms).getPsi(primesMappingTable);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));
@@ -208,7 +214,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
-			when(primesMappingTableAlgorithms.getDelta(primesMappingTable)).thenReturn(DELTA + 1);
+			doReturn(DELTA + 1).when(primesMappingTableAlgorithms).getDelta(primesMappingTable);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));

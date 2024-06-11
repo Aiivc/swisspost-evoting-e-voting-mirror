@@ -291,22 +291,26 @@ public class VotingCardListMapper {
 			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		final String electionIdentification = configurationElectionInformationType.getElection().getElectionIdentification();
 		return configurationElectionInformationType.getCandidate().stream()
-				.flatMap(configurationCandidateType ->
-						IntStream.range(0, configurationElectionInformationType.getElection().getCandidateAccumulation().intValue())
-								.mapToObj(String::valueOf)
-								.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
-										configurationCandidateType.getCandidateIdentification(), acc))
-								.map(actualVotingOption -> {
-									final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
-											actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+				.map(configurationCandidateType -> {
+					final List<String> choiceCodes = IntStream.range(0,
+									configurationElectionInformationType.getElection().getCandidateAccumulation().intValue())
+							.mapToObj(String::valueOf)
+							.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
+									configurationCandidateType.getCandidateIdentification(), acc))
+							.map(actualVotingOption -> {
+								final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
+										actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
 
-									checkState(!choiceCodeList.isEmpty(), "Candidate choice code list must not be empty");
+								checkState(!choiceCodeList.isEmpty(), "Candidate choice code list must not be empty");
 
-									return new CandidateType()
-											.withCandidateIdentification(configurationCandidateType.getCandidateIdentification())
-											.withChoiceReturnCode(choiceCodeList);
-								})
-				)
+								return choiceCodeList;
+							})
+							.flatMap(List::stream).toList();
+
+					return new CandidateType()
+							.withCandidateIdentification(configurationCandidateType.getCandidateIdentification())
+							.withChoiceReturnCode(choiceCodes);
+				})
 				.filter(candidateType -> !candidateType.getChoiceReturnCode().isEmpty())
 				.toList();
 	}
@@ -380,22 +384,26 @@ public class VotingCardListMapper {
 			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
 			final String electionIdentification, final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType electionType) {
 		return candidatePositionTypeList.stream()
-				.flatMap(candidatePositionType ->
-						IntStream.range(0, electionType.getCandidateAccumulation().intValue())
-								.mapToObj(String::valueOf)
-								.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
-										candidatePositionType.getCandidateIdentification(), acc))
-								.map(actualVotingOption -> {
-									final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
-											actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+				.map(candidatePositionType ->
+				{
+					final List<String> choiceCodes = IntStream.range(0, electionType.getCandidateAccumulation().intValue())
+							.mapToObj(String::valueOf)
+							.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
+									candidatePositionType.getCandidateIdentification(), acc))
+							.map(actualVotingOption -> {
+								final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
+										actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
 
-									checkState(!choiceCodeList.isEmpty(), "CandidateList choice code list must not be empty");
+								checkState(!choiceCodeList.isEmpty(), "CandidateList choice code list must not be empty");
 
-									return new CandidateListType()
-											.withCandidateListIdentification(candidatePositionType.getCandidateListIdentification())
-											.withChoiceReturnCode(choiceCodeList);
-								})
-				)
+								return choiceCodeList;
+							})
+							.flatMap(List::stream)
+							.toList();
+					return new CandidateListType()
+							.withCandidateListIdentification(candidatePositionType.getCandidateListIdentification())
+							.withChoiceReturnCode(choiceCodes);
+				})
 				.toList();
 	}
 

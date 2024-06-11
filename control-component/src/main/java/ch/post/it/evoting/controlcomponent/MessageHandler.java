@@ -39,6 +39,9 @@ public class MessageHandler {
 	@Value("${nodeID}")
 	private int nodeId;
 
+	@Value("${jms.listener.concurrency}")
+	private int jmsListenerConcurrency;
+
 	MessageHandler(
 			final List<Configuration<?, ?>> configurations,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
@@ -49,7 +52,11 @@ public class MessageHandler {
 	}
 
 	@Transactional
-	@JmsListener(destination = CONTROL_COMPONENT_QUEUE + "${nodeID}", concurrency = "4", containerFactory = "customFactory")
+	@JmsListener(
+			destination = CONTROL_COMPONENT_QUEUE + "${nodeID}",
+			concurrency = "${jms.listener.concurrency}",
+			containerFactory = "customFactory"
+	)
 	public <T, U> void onMessage(final Message message) throws JMSException {
 		checkNotNull(message);
 		final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));

@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_MANIFEST_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
@@ -44,7 +43,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
@@ -55,11 +53,11 @@ public class ImportExportService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportService.class);
 	private static final byte[] ASSOCIATED_DATA = new byte[] {};
+	private static final String FILE_NAME_PATTERN = "export-[%s]-%s-%s.sdm"; // export-[StepNumber]-{Seed}-{timestamp].sdm
 
 	private final String electionEventSeed;
 	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
-	private final ElectionEventService electionEventService;
 	private final ImportExportOrientDbService importExportOrientDbService;
 	private final ImportExportFileSystemService importExportFileSystemService;
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
@@ -72,7 +70,6 @@ public class ImportExportService {
 			final String electionEventSeed,
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
-			final ElectionEventService electionEventService,
 			final ImportExportOrientDbService importExportOrientDbService,
 			final ImportExportFileSystemService importExportFileSystemService,
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
@@ -83,7 +80,6 @@ public class ImportExportService {
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
-		this.electionEventService = electionEventService;
 		this.importExportOrientDbService = importExportOrientDbService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
@@ -118,7 +114,7 @@ public class ImportExportService {
 			// Check if the election event matches the current election event
 			final List<String> electionEventIds = this.electionEventRepository.listIds();
 			if (!electionEventIds.isEmpty()) {
-				final String electionEventId = electionEventIds.get(0);
+				final String electionEventId = electionEventIds.getFirst();
 				checkState(electionEventId.equals(manifest.electionEventId()),
 						IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE + ". [electionEventId: %s, manifestElectionEventId: %s]",
 						electionEventId, manifest.electionEventId());
@@ -150,7 +146,7 @@ public class ImportExportService {
 			exportOrientDb(zipDirectory, electionEventId);
 			importExportFileSystemService.exportFileSystem(electionEventId, zipDirectory, exchangeIndex);
 
-			final String electionEventExportFilename = getExportFilename(electionEventId, exchangeIndex, null);
+			final String electionEventExportFilename = getExportFilename(exchangeIndex, true);
 			final Path filePath = pathResolver.resolveOutputPath().resolve(electionEventExportFilename);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
@@ -173,19 +169,17 @@ public class ImportExportService {
 		deleteDirectory(zipDirectory);
 	}
 
-	public String getExportFilename(final String electionEventId, final int exchangeIndex, final String exportDate) {
-		final String electionEventAlias = validateNonBlankUCS(electionEventService.getElectionEventAlias(electionEventId));
-
+	public String getExportFilename(final int exchangeIndex, final boolean withExportTime) {
 		final String exportTime;
-		if (exportDate == null) {
+		if (withExportTime) {
 			final LocalDateTime timestamp = LocalDateTime.now();
 			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
 			exportTime = timestamp.format(timeFormatter);
 		} else {
-			exportTime = exportDate;
+			exportTime = "*";
 		}
 
-		return String.format("export-[%s]-%s-%s.sdm", exchangeIndex, electionEventAlias, exportTime);
+		return String.format(FILE_NAME_PATTERN, exchangeIndex, electionEventSeed, exportTime);
 	}
 
 	private void createManifest(final String electionEventId, final int exchangeIndex, final Path zipDirectory) {

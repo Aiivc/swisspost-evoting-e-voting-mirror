@@ -9,7 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -21,8 +23,12 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -47,9 +53,11 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private static final int DELTA_MAX = 1;
 	private static final int DELTA = DELTA_MAX;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
-	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
+	private static final Base64 base64 = BaseEncodingFactory.createBase64();
+	private static final Hash hash = HashFactory.createHash();
+	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = spy(new PrimesMappingTableAlgorithms());
+	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
 	private static VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final Random random = RandomFactory.createRandom();
 	private VerifyBallotCCRContext context;
@@ -104,8 +112,8 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 				.setPlaintextEqualityProof(plaintextEqualityProof)
 				.build();
 
-		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
-		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(DELTA);
+		doReturn(PSI).when(primesMappingTableAlgorithms).getPsi(any());
+		doReturn(DELTA).when(primesMappingTableAlgorithms).getDelta(any());
 	}
 
 	@Test
@@ -165,7 +173,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("wrong size encrypted partial Choice Return Codes")
 	void wrongSizeEncryptedPartialChoiceReturnCodes() {
-		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI - 1);
+		doReturn(PSI - 1).when(primesMappingTableAlgorithms).getPsi(any());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));
@@ -178,7 +186,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("numberOfAllowedWriteInsPlusOne bigger than delta_max throws IllegalArgumentException")
 	void wrongSizeDelta() {
-		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(DELTA + 1);
+		doReturn(DELTA + 1).when(primesMappingTableAlgorithms).getDelta(any());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));

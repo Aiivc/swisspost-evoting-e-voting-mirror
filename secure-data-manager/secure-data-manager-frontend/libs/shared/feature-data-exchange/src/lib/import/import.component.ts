@@ -27,6 +27,7 @@ import { ProgressComponent } from '@sdm/shared-feature-progress';
 export class ImportComponent {
   exchangeIndex = '';
   sdmZipToUpload: File[] = [];
+  forceProgress = false;
 
   constructor(
     private readonly dataExchangeService: DataExchangeService,
@@ -47,6 +48,9 @@ export class ImportComponent {
   }
 
   import() {
-    this.dataExchangeService.import(this.sdmZipToUpload[0], this.exchangeIndex);
+    this.forceProgress = true;
+    this.dataExchangeService
+        .import(this.sdmZipToUpload[0], this.exchangeIndex)
+        .subscribe(_ => this.forceProgress = false);
   }
 }

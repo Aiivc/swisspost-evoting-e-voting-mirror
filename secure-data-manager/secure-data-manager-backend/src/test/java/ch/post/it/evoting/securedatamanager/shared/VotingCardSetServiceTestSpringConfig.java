@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Configuration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.online.process.download.EncryptedLongReturnCodeSharesDownloadService;
 import ch.post.it.evoting.securedatamanager.online.process.download.VotingCardSetDownloadService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.BallotDataGeneratorService;
@@ -22,6 +23,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentCMTablePayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
@@ -52,7 +54,7 @@ public class VotingCardSetServiceTestSpringConfig {
 
 	@Bean
 	public ObjectMapper objectMapper() {
-		return mock(ObjectMapper.class);
+		return DomainObjectMapper.getNewInstance();
 	}
 
 	@Bean
@@ -91,14 +93,21 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
+	public NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository(final ObjectMapper objectMapper,
+			final PathResolver pathResolver) {
+		return new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
+	}
+
+	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
-			final PathResolver pathResolver,
 			final VotingCardSetRepository votingCardSetRepository,
-			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
+			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VotingCardSetDownloadService(pathResolver, votingCardSetRepository, encryptedLongReturnCodeSharesDownloadService,
-				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository);
+		return new VotingCardSetDownloadService(true, votingCardSetRepository, configurationEntityStatusService,
+				nodeContributionsResponsesFileRepository, encryptedLongReturnCodeSharesDownloadService,
+				setupComponentVerificationDataPayloadFileRepository);
 	}
 
 	@Bean

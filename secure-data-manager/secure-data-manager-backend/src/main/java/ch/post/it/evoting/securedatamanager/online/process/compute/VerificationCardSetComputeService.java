@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -87,16 +86,20 @@ public class VerificationCardSetComputeService {
 				.filter(chunkId -> !queuedChunkIds.contains(chunkId))
 				.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
 				.publishOn(Schedulers.boundedElastic())
-				.map(chunkIdList ->
+				.flatMap(chunkIdList ->
 						Flux.fromIterable(chunkIdList)
 								.publishOn(Schedulers.boundedElastic())
 								.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId,
 										chunkId))
 								.collectList()
 				)
-				.flatMap(Function.identity())
 				.doOnNext(
-						list -> encryptedLongReturnCodeSharesComputeService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list))
+						list -> {
+							encryptedLongReturnCodeSharesComputeService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list);
+							LOGGER.info(
+									"Computation of batch started. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, batchSize: {}]",
+									electionEventId, votingCardSetId, verificationCardSetId, list.size());
+						})
 				.doOnComplete(() -> {
 					// All chunks have been sent, update status.
 					configurationEntityStatusService.update(Status.COMPUTING.name(), votingCardSetId, votingCardSetRepository);

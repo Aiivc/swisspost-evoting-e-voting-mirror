@@ -118,6 +118,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 	void validParamDoesNotThrow() {
 		assertDoesNotThrow(() -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input));
 
+		verify(verificationCardService, times(3)).exists(any());
 		verify(verificationCardService, times(1)).saveAll(any());
 	}
 
@@ -127,6 +128,16 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(null, null));
 		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, null));
 		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(null, input));
+	}
+
+	@Test
+	@DisplayName("parameters already been generated voting cards IllegalArgumentException")
+	void alreadyGeneratedVotingCardThrow() {
+		when(verificationCardService.exists(any())).thenReturn(false, true, false);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input));
+		assertEquals("Voting cards have already been generated.", Throwables.getRootCause(exception).getMessage());
+
 	}
 
 	@Nested

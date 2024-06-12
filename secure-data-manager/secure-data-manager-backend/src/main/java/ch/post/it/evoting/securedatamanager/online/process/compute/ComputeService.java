@@ -83,24 +83,29 @@ public class ComputeService {
 		// Run the computations asynchronously.
 		final List<CompletableFuture<Void>> computationFutures = votingCardSetIds.stream()
 				// Prepare the pre-computation tasks.
-				.map(votingCardSetId -> (Runnable) () -> {
+				.map(votingCardSetId -> {
+					final Runnable computationTask = () -> {
+						final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+						if (precomputedVotingCardSetIds.contains(votingCardSetId)) {
+							// Start computation.
+							verificationCardSetComputeService.computeVerificationCardSet(electionEventId, votingCardSetId, verificationCardSetId);
 
-					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
-					if (precomputedVotingCardSetIds.contains(votingCardSetId)) {
-						// Start computation.
-						verificationCardSetComputeService.computeVerificationCardSet(electionEventId, votingCardSetId, verificationCardSetId);
+							// Polling status.
+							pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
+						}
+						// If the voting card set is already computing, poll the status.
+						if (computingVotingCardSetIds.contains(votingCardSetId)) {
+							pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
+						}
+					};
 
-						// Polling status.
-						pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
-					}
-					// If the voting card set is already computing, poll the status.
-					if (computingVotingCardSetIds.contains(votingCardSetId)) {
-						pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
-					}
-
+					return CompletableFuture.runAsync(computationTask, executorService)
+							.exceptionally(throwable -> {
+								LOGGER.error("Computation of voting card set failed. [electionEvenId: {}, votingCardSetId: {}]", electionEventId,
+										votingCardSetId, throwable);
+								return null;
+							});
 				})
-				// Run the computation tasks.
-				.map(computationTask -> CompletableFuture.runAsync(computationTask, executorService))
 				.toList();
 
 		CompletableFuture.allOf(computationFutures.toArray(new CompletableFuture[] {}))
@@ -118,7 +123,7 @@ public class ComputeService {
 				.exceptionally(throwable -> {
 					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(COMPUTE, throwable);
 					workflowService.notifyError(COMPUTE, exceptionCode);
-					LOGGER.error("Some of the computations failed. [electionEventId: {}]", electionEventId, throwable);
+					LOGGER.error("Some of the computations failed. [electionEventId: {}]", electionEventId);
 					return null;
 				});
 	}
@@ -137,7 +142,7 @@ public class ComputeService {
 
 			while (ComputingStatus.COMPUTING.equals(computingStatus)) {
 				try {
-					LOGGER.info("Wait before polling compute status, [verificationCardSetId: {}]", verificationCardSetId);
+					LOGGER.info("Wait before polling compute status. [verificationCardSetId: {}]", verificationCardSetId);
 					final ScheduledFuture<?> sleep = scheduler.schedule(() -> {
 					}, 10, TimeUnit.SECONDS);
 					sleep.get();
@@ -149,7 +154,7 @@ public class ComputeService {
 					throw new IllegalStateException(errorMessage, e);
 				}
 
-				LOGGER.info("Poll compute status, [verificationCardSetId: {}]", verificationCardSetId);
+				LOGGER.info("Poll compute status. [verificationCardSetId: {}]", verificationCardSetId);
 				computingStatus = webClientFactory.getWebClient(
 								String.format(GET_STATUS_UNSUCCESSFUL_MESSAGE + "[electionEventId: %s, verificationCardSetId: %s, chunkCount: %s]",
 										electionEventId,
@@ -162,7 +167,7 @@ public class ComputeService {
 						.retrieve()
 						.bodyToMono(ComputingStatus.class)
 						.block();
-				LOGGER.info("Compute status, [verificationCardSetId: {}, status: {}]", verificationCardSetId, computingStatus);
+				LOGGER.info("Compute status. [verificationCardSetId: {}, status: {}]", verificationCardSetId, computingStatus);
 			}
 		}
 

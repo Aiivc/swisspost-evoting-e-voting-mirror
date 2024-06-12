@@ -10,8 +10,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -23,7 +21,7 @@ import reactor.core.publisher.Flux;
 
 @Service
 public class EncryptedLongReturnCodeSharesComputeService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesComputeService.class);
+
 	private final WebClientFactory webClientFactory;
 
 	public EncryptedLongReturnCodeSharesComputeService(final WebClientFactory webClientFactory) {

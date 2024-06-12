@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.4.3.0-RC4</version>
+		<version>1.4.3.0-RC5</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -34,7 +34,7 @@
 		<xml-signature.version>${project.version}</xml-signature.version>
 
 		<!-- PROD properties -->
-		<artemis-jakarta-client.version>2.33.0</artemis-jakarta-client.version> <!-- version used to patch artemis brought in spring-boot-starter-artemis -->
+		<artemis-jakarta-client.version>2.34.0</artemis-jakarta-client.version> <!-- version used to patch artemis brought in spring-boot-starter-artemis -->
 		<bouncycastle.version>1.78</bouncycastle.version>
 		<guava.version>33.1.0-jre</guava.version>
 		<jackson.version>2.17.0</jackson.version>

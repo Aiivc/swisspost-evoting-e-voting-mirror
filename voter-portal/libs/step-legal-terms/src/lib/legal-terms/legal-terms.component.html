@@ -5,20 +5,22 @@
 
 	<ng-container *ngIf="additionalLegalTerms; else defaultLegalTermsTitle">
 		<h1 class="mt-5">{{ additionalLegalTerms.mainTitle }}</h1>
-		<h2 class="mt-5 mb-4">{{ additionalLegalTerms.additionalTitle }}</h2>
-		<p *ngFor="let term of additionalLegalTerms.terms" [innerHTML]="term | markdown: { allowLinks: true, allowBlock : true }"></p>
+		<ng-container *ngFor="let legalTermSection of additionalLegalTerms.sections; let i = index">
 
+			<h2 class="mt-5 mb-4">{{ legalTermSection.sectionTitle }}</h2>
+			<p *ngFor="let term of legalTermSection.terms" [innerHTML]="term | markdown: { allowLinks: true, allowBlock : true }"></p>
 
-		<div class="form-check form-check-lg mt-4">
-			<input class="form-check-input"
-				   formControlName="additionalAgreement"
-				   id="additional-agreement"
-				   role="switch"
-				   type="checkbox">
-			<label class="form-check-label" for="additional-agreement">
-				{{ additionalLegalTerms.confirm | translate }}
-			</label>
-		</div>
+			<div class="form-check form-check-lg mt-4">
+				<input class="form-check-input"
+					   [formControlName]="'additionalAgreement-' + i"
+					   [id]="'additional-agreement-'+ i"
+					   role="switch"
+					   type="checkbox">
+				<label class="form-check-label" [for]="'additional-agreement-' + i">
+					{{ legalTermSection.confirm | translate }}
+				</label>
+			</div>
+		</ng-container>
 
 		<h2 class="mt-5">{{ 'legalterms.title' | translate }}</h2>
 	</ng-container>

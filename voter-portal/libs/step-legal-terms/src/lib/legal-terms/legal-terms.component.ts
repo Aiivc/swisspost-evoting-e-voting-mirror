@@ -3,12 +3,11 @@
  */
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {ConfigurationService} from '@vp/ui-services';
 import {LegalTermsActions} from '@vp/ui-state';
-import {AdditionalLegalTerms, BackendConfig, ExtendedFactor, LegalTerms,} from '@vp/util-types';
+import {AdditionalLegalTerms, BackendConfig, LegalTerms} from '@vp/util-types';
 import {map, startWith, Subscription} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 
@@ -41,9 +40,9 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
 
 		this.additionalLegalTermsSubscription = this.translate.onLangChange
 			.pipe(
-				startWith({ lang: this.translate.currentLang }),
-				map(({ lang }) => {
-					const { additionalLegalTerms } = this.configuration;
+				startWith({lang: this.translate.currentLang}),
+				map(({lang}) => {
+					const {additionalLegalTerms} = this.configuration;
 					return (
 						additionalLegalTerms &&
 						additionalLegalTerms[lang as keyof AdditionalLegalTerms]
@@ -51,14 +50,21 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
 				})
 			)
 			.subscribe((additionalLegalTerms: LegalTerms | undefined) => {
+				// Remove all existing additionalAgreement controls
+				Object.keys(this.agreementForm.controls).forEach((controlName) => {
+					if (controlName.startsWith('additionalAgreement-')) {
+						this.agreementForm.removeControl(controlName);
+					}
+				});
+
 				this.additionalLegalTerms = additionalLegalTerms;
 				if (additionalLegalTerms) {
-					this.agreementForm.addControl(
-						'additionalAgreement',
-						this.fb.control(false, Validators.requiredTrue)
-					);
-				} else {
-					this.agreementForm.removeControl('additionalAgreement');
+					for (let i = 0; i < additionalLegalTerms.sections.length; i++) {
+						this.agreementForm.addControl(
+							`additionalAgreement-${i}`,
+							this.fb.control(false, Validators.requiredTrue)
+						);
+					}
 				}
 			});
 	}
@@ -74,6 +80,6 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
 			identification: this.configuration.identification
 		};
 
-		this.store.dispatch(LegalTermsActions.agreeClicked({ config }));
+		this.store.dispatch(LegalTermsActions.agreeClicked({config}));
 	}
 }

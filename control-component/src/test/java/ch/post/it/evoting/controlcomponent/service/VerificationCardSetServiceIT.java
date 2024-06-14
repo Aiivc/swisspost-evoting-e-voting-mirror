@@ -13,13 +13,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import jakarta.persistence.PersistenceException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
@@ -129,7 +128,7 @@ class VerificationCardSetServiceIT {
 		final List<String> longVoteCastReturnCodesAllowList = List.of(longVoteCastReturnCode);
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList);
 
-		assertThrows(PersistenceException.class,
+		assertThrows(DataIntegrityViolationException.class,
 				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID,
 						longVoteCastReturnCodesAllowList));
 	}

@@ -14,6 +14,7 @@ import java.io.OutputStream;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -57,9 +58,8 @@ public class VerifierCollectorService {
 		this.compressionService = compressionService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
-		this.verifierExportZipPassword = verifierExportZipPassword;
+		this.verifierExportZipPassword = PasswordValidation.validate(verifierExportZipPassword, "verifier export zip", StandardCharsets.ISO_8859_1);
 		this.electionEventSeed = validateSeed(electionEventSeed);
-		PasswordValidation.validate(this.verifierExportZipPassword, "verifier export zip");
 	}
 
 	public void collectDataset(final VerifierExportType verifierExportType, final String electionEventId) {
@@ -106,7 +106,6 @@ public class VerifierCollectorService {
 		} else {
 			exportTime = "*";
 		}
-
 
 		return String.format(FILE_NAME_PATTERN, verifierExportTypeName, electionEventSeed, exportTime);
 	}

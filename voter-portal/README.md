@@ -201,19 +201,19 @@ the `header` node.
 ### Additional Legal Terms
 
 By configuring an `additionalLegalTerms` node, you add additional legal terms to the Legal Terms page. These additional
-legal terms are added on a
-new section after the default legal terms.
+legal terms are added before the default legal terms.
 
 Here are the customizable keys in the `additionalLegalTerms` node.
 
-| Legal terms node key      | Data type   | Description                                                                                                                                                           |
-|---------------------------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| \<lang\>                  | `LegalTerm` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a `LegalTerm`.                                                                                         |
-| LegalTerm.stepper         | `string`    | Label of the legal terms step.                                                                                                                                        |
-| LegalTerm.mainTitle       | `string`    | Title of the legal terms.                                                                                                                                             |
-| LegalTerm.additionalTitle | `string`    | Title of additional the legal terms.                                                                                                                                  |
-| LegalTerm.terms           | `string[]`  | Array of additional legal terms. Each term is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
-| LegalTerm.confirm         | `string`    | Label of the additional legal terms confirmation checkbox.                                                                                                            |
+| Legal terms node key          | Data type            | Description                                                                                                                                                                |
+|-------------------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| \<lang\>                      | `LegalTerm`          | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a `LegalTerm`.                                                                                              |
+| LegalTerm.stepper             | `string`             | Label of the legal terms step.                                                                                                                                             |
+| LegalTerm.mainTitle           | `string`             | Title of the legal terms.                                                                                                                                                  |
+| LegalTerm.sections            | `LegalTermSection[]` | An array of LegalTermSection.                                                                                                                                              |
+| LegalTermSection.sectionTitle | `string`             | Title of the legal terms section.                                                                                                                                          |
+| LegalTermSection.terms        | `string[]`           | Array of legal terms for the section. Each term is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
+| LegalTermSection.confirm      | `string`             | Label of the legal terms confirmation checkbox for the section.                                                                                                                           |
 
 ```json5
 {
@@ -221,13 +221,20 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 		"de": {
 			"stepper": "Label of the legal terms step",
 			"mainTitle": "Title of the legal terms",
-			"additionalTitle": "Title of the additional legal terms",
-			"terms": [
-				"First legal terms paragraph, you can write **bold** or *italic*.",
-				"Second paragraph with a [link](https://www.your-website.com).",
-				"Third paragraph with bullets \n - Bullet 1 \n - Bullet 2"
-			],
-			"button": "Legal terms agreement confirmation checkbox label"
+			"sections": [
+				{
+					"sectionTitle": "Title of the additional legal terms",
+					"terms": [
+						"First legal terms paragraph, you can write **bold** or *italic*.",
+						"Second paragraph with a [link](https://www.your-website.com).",
+						"Third paragraph with bullets \n - Bullet 1 \n - Bullet 2"
+					],
+					"confirm": "Legal terms agreement confirmation checkbox label"
+				},
+				{
+					...
+				}
+			]
 		},
 		"fr": {
 			...

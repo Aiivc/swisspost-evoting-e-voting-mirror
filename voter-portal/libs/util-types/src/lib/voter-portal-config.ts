@@ -57,7 +57,11 @@ export type TranslatePlaceholders = ForAllLanguages<Record<string, string>>;
 export interface LegalTerms {
 	stepper: string;
 	mainTitle: string;
-	additionalTitle: string;
+	sections: LegalTermSection[];
+}
+
+export interface LegalTermSection {
+	sectionTitle: string;
 	terms: string[];
 	confirm: string;
 }

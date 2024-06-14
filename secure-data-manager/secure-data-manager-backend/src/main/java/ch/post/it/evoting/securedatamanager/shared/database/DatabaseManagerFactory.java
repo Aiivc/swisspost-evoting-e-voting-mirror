@@ -7,6 +7,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -60,11 +61,10 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 		checkNotNull(databaseType);
 		checkNotNull(databasePath);
 		checkNotNull(password);
-		PasswordValidation.validate(password.toCharArray(), "database");
 		checkArgument(Files.isDirectory(databasePath.toRealPath(LinkOption.NOFOLLOW_LINKS)),
 				"The given database path is not a directory. [path: %s]", databasePath);
 
-		this.password = password;
+		this.password = new String(PasswordValidation.validate(password.toCharArray(), "database", StandardCharsets.ISO_8859_1));
 		this.databaseType = ODatabaseType.valueOf(databaseType.toUpperCase(Locale.ENGLISH));
 		this.orientDB = new OrientDB(databaseType + ":" + databasePath, OrientDBConfig.builder()
 				.addGlobalUser(DEFAULT_USERNAME, this.password, OSecurityResourceAll.INSTANCE.getResourceString())

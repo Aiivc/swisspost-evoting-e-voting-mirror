@@ -23,6 +23,7 @@ import java.io.OutputStream;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -83,10 +84,9 @@ public class ImportExportService {
 		this.importExportOrientDbService = importExportOrientDbService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
-		this.importExportZipPassword = importExportZipPassword;
+		this.importExportZipPassword = PasswordValidation.validate(importExportZipPassword, "import export zip", StandardCharsets.ISO_8859_1);
 		this.objectMapper = objectMapper;
 		this.electionEventRepository = electionEventRepository;
-		PasswordValidation.validate(this.importExportZipPassword, "import export zip");
 	}
 
 	public void importElectionEventData(final int exchangeIndex, final Path importPath) {

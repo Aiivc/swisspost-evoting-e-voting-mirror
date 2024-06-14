@@ -90,22 +90,37 @@
 		"de": {
 			"stepper": "Erläuterungen und gesetzliche Bestimmungen",
 			"mainTitle": "Erläuterungen und gesetzliche Bestimmungen",
-			"additionalTitle": "Abstimmungsvorlagen und Erläuterungen des Bundesrates",
-			"terms": [
-				"Die Erläuterungen des Bundesrates zu den eidgenössischen Abstimmungsvorlagen ([Art. 11 Abs. 2 des Bundesgesetztes über die politischen Rechte, BPR: SR 161.1](https://www.your-website.com)) sowie zu den kantonalen, regionalen und kommunalen Vorlagen werden elektronisch bereitgestellt.",
-				"**[Zu den Abstimmungsvorlagen und Erläuterungen](https://www.your-website.com)**."
-			],
-			"confirm": "Ja, ich habe die Strafbestimmungen und die Erläuterungen zur Kenntnis genommen."
+			"sections": [
+				{
+					"sectionTitle": "Teilnahme an der elektronischen Stimmabgabe",
+					"terms": [
+						"Mit der elektronischen Abgabe Ihrer Stimme nehmen Sie am Urnengang teil, wie wenn Sie Ihre Stimme brieflich oder persönlich abgeben."
+					],
+					"confirm": "Ich gebe meine Stimme elektronisch ab."
+				},
+				{
+					"sectionTitle": "Abstimmungsvorlagen und Erläuterungen des Bundesrates",
+					"terms": [
+						"Die Erläuterungen des Bundesrates zu den eidgenössischen Abstimmungsvorlagen ([Art. 11 Abs. 2 des Bundesgesetztes über die politischen Rechte, BPR: SR 161.1](https://www.your-website.com)) sowie zu den kantonalen, regionalen und kommunalen Vorlagen werden elektronisch bereitgestellt.",
+						"**[Zu den Abstimmungsvorlagen und Erläuterungen](https://www.your-website.com)**."
+					],
+					"confirm": "Ja, ich habe die Strafbestimmungen und die Erläuterungen zur Kenntnis genommen."
+				}
+			]
 		},
 		"fr": {
 			"stepper": "Explications et réglementations légales",
 			"mainTitle": "Explications et réglementations légales",
-			"additionalTitle": "Explications du Conseil fédéral",
-			"terms": [
-				"Les explications du Conseil fédéral sur les propositions de vote fédérales ([art. 11, alinéa 2, de la loi fédérale sur les droits politiques, RPB : RS 161.1](https://www.your-website.com)) ainsi que sur les propositions cantonales, les modèles régionaux et municipaux sont fournis par voie électronique.",
-				"**[Vers les modèles de vote et explications](https://www.your-website.com)**."
-			],
-			"confirm": "Oui, j'ai pris connaissance des dispositions pénales et des explications."
+			"sections": [
+				{
+					"sectionTitle": "Explications du Conseil fédéral",
+					"terms": [
+						"Les explications du Conseil fédéral sur les propositions de vote fédérales ([art. 11, alinéa 2, de la loi fédérale sur les droits politiques, RPB : RS 161.1](https://www.your-website.com)) ainsi que sur les propositions cantonales, les modèles régionaux et municipaux sont fournis par voie électronique.",
+						"**[Vers les modèles de vote et explications](https://www.your-website.com)**."
+					],
+					"confirm": "Oui, j'ai pris connaissance des dispositions pénales et des explications."
+				}
+			]
 		}
 	},
 	"additionalFAQs": {

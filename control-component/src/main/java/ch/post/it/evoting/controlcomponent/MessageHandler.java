@@ -21,7 +21,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
 
@@ -39,9 +38,6 @@ public class MessageHandler {
 	@Value("${nodeID}")
 	private int nodeId;
 
-	@Value("${jms.listener.concurrency}")
-	private int jmsListenerConcurrency;
-
 	MessageHandler(
 			final List<Configuration<?, ?>> configurations,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
@@ -51,7 +47,6 @@ public class MessageHandler {
 		this.jmsTemplate = jmsTemplate;
 	}
 
-	@Transactional
 	@JmsListener(
 			destination = CONTROL_COMPONENT_QUEUE + "${nodeID}",
 			concurrency = "${jms.listener.concurrency}",

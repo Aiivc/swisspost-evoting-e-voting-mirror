@@ -56,25 +56,6 @@ export class SessionService {
     });
   }
 
-  public importKey(formData: FormData) {
-    this._sessionIdObservable.pipe(
-      switchMap(sessionId => this.http.post(`${API_BASE_PATH}/public-keys/${sessionId}`, formData))
-    ).subscribe(value => this.update());
-  }
-
-  downloadPublicKeys() {
-    this._sessionIdObservable.pipe(
-      switchMap(sessionId => this.http.get(`${API_BASE_PATH}/public-keys/${sessionId}`, {responseType: "text"}))
-    ).subscribe(value => {
-      const src = `data:text/csv;base64,${value}`;
-      const link = document.createElement("a")
-      link.href = src
-      link.download = "components_public_key.zip"
-      link.click()
-      link.remove()
-    });
-  }
-
   reset() {
     this._sessionIdObservable.pipe(
       switchMap(sessionId => this.http.delete(`${API_BASE_PATH}/session/${sessionId}`))

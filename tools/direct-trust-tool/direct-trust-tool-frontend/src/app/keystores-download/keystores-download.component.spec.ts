@@ -3,19 +3,19 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {KeystoreDownloadComponent} from './keystore-download.component';
+import {KeystoresDownloadComponent} from './keystores-download.component';
 
 describe('KeystoreDownloadComponent', () => {
-  let component: KeystoreDownloadComponent;
-  let fixture: ComponentFixture<KeystoreDownloadComponent>;
+  let component: KeystoresDownloadComponent;
+  let fixture: ComponentFixture<KeystoresDownloadComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [KeystoreDownloadComponent]
+      imports: [KeystoresDownloadComponent]
     })
       .compileComponents();
 
-    fixture = TestBed.createComponent(KeystoreDownloadComponent);
+    fixture = TestBed.createComponent(KeystoresDownloadComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

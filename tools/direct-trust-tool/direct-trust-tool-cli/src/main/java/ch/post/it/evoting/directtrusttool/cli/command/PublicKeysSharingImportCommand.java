@@ -7,17 +7,17 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysService;
+import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;
 
 @Component
 @CommandLine.Command(
-		name = "import-public-keys",
+		name = "public-keys-sharing-import",
 		description = "Add the public keys to the keystores.",
 		mixinStandardHelpOptions = true)
-public class ImportPublicKeysCommand implements Runnable {
+public class PublicKeysSharingImportCommand implements Runnable {
 
 	@CommandLine.Option(
 			names = { "--session-id" },
@@ -33,17 +33,17 @@ public class ImportPublicKeysCommand implements Runnable {
 	)
 	private Path publicKeysPaths;
 
-	private final PublicKeysService publicKeysService;
+	private final PublicKeysSharingService publicKeysSharingService;
 	private final FileService fileService;
 
-	public ImportPublicKeysCommand(final PublicKeysService publicKeysService, final FileService fileService) {
-		this.publicKeysService = publicKeysService;
+	public PublicKeysSharingImportCommand(final PublicKeysSharingService publicKeysSharingService, final FileService fileService) {
+		this.publicKeysSharingService = publicKeysSharingService;
 		this.fileService = fileService;
 	}
 
 	@Override
 	public void run() {
-		publicKeysService.importPublicKeys(sessionId, fileService.getAllFilesContentAsString(publicKeysPaths));
+		publicKeysSharingService.importPublicKeys(sessionId, fileService.getAllFilesContentAsString(publicKeysPaths));
 	}
 }
 

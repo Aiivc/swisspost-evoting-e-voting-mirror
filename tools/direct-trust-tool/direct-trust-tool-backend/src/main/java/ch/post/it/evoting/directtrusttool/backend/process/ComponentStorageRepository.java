@@ -6,6 +6,7 @@ package ch.post.it.evoting.directtrusttool.backend.process;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
@@ -43,7 +44,8 @@ public class ComponentStorageRepository {
 		checkArgument(!wantedComponents.isEmpty());
 
 		final Path sessionDirectory = Path.of(sessionId);
-		wantedComponents.forEach(component -> fileRepository.createDirectory(sessionDirectory.resolve(component.name())));
+		Arrays.stream(Alias.values()).forEach(component -> fileRepository.createDirectory(sessionDirectory.resolve(component.name())));
+		putGlobalStorageKey(sessionId, "selected_component", wantedComponents.stream().map(Alias::get).collect(Collectors.joining(",")));
 	}
 
 	public void deleteStorage(final String sessionId) {
@@ -65,10 +67,18 @@ public class ComponentStorageRepository {
 	public String getGlobalStorageKey(final String sessionId, final String key) {
 		validateUUID(sessionId);
 		checkNotNull(key);
+		checkState(key.matches("^\\w+$"), "The key must only contain letters, numbers and underscore.");
 		return readGlobalMap(sessionId).get(key);
 	}
 
-	public Map<String, String> readGlobalMap(final String sessionId) {
+	public String getGlobalStorageKey(final String sessionId, final String key, final String defaultValue) {
+		checkNotNull(defaultValue);
+
+		return Optional.ofNullable(readGlobalMap(sessionId).get(key))
+				.orElse(defaultValue);
+	}
+
+	private Map<String, String> readGlobalMap(final String sessionId) {
 		final Path propertyFile = Path.of(sessionId).resolve(PROPERTY_FILE);
 
 		return fileRepository.readFile(propertyFile)
@@ -95,13 +105,10 @@ public class ComponentStorageRepository {
 
 	public Set<Alias> selectedComponents(final String sessionId) {
 		validateUUID(sessionId);
-		return Arrays.stream(Alias.values())
-				.filter(component -> fileRepository.isPresent(Path.of(sessionId).resolve(component.name())))
+		return Arrays.stream(getGlobalStorageKey(sessionId, "selected_component", "").split(","))
+				.filter(s -> !s.isBlank())
+				.map(Alias::getByComponentName)
 				.collect(Collectors.toSet());
-	}
-
-	public boolean isPresent(final Key key) {
-		return fileRepository.isPresent(getKeyLocation(key));
 	}
 
 	public Optional<char[]> getCharArray(final Key key) {
@@ -128,18 +135,30 @@ public class ComponentStorageRepository {
 	}
 
 	public enum Type {
-		KEYSTORE("keystore"),
-		PUBLIC_KEY("public-key"),
-		PASSWORD("password.txt");
+		KEYSTORE("keystore", "keystore", "p12"),
+		PUBLIC_KEY("public-key", "certificate", "pem"),
+		PASSWORD("password", "pw", "txt");
 
 		private final String keyLabel;
+		private final String fileNameId;
+		private final String extension;
 
-		Type(final String keyLabel) {
+		Type(final String keyLabel, final String fileNameId, final String extension) {
 			this.keyLabel = keyLabel;
+			this.fileNameId = fileNameId;
+			this.extension = extension;
 		}
 
 		public String getKeyLabel() {
 			return keyLabel;
+		}
+
+		public String getFileNameId() {
+			return fileNameId;
+		}
+
+		public String getExtension() {
+			return extension;
 		}
 	}
 

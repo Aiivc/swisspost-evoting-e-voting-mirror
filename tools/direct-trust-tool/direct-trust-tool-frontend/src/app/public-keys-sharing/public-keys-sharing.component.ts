@@ -5,7 +5,9 @@ import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {SessionService} from "../session/session.service";
-import {EvotingComponents} from "../app.module";
+import {API_BASE_PATH, EvotingComponents} from "../app.module";
+import {switchMap} from "rxjs";
+import {HttpClient} from "@angular/common/http";
 
 @Component({
   selector: 'app-public-key-sharing',
@@ -22,7 +24,7 @@ export class PublicKeysSharingComponent {
   selectedFiles: FileList | undefined;
   wantedNumberOfKey: number | undefined;
 
-  constructor(private fb: FormBuilder, public phase: SessionService) {
+  constructor(private fb: FormBuilder, public phase: SessionService, private http: HttpClient) {
     this.importForm = this.fb.group({
       // eslint-disable-next-line @typescript-eslint/unbound-method
       publicKeyLocation: ['', [Validators.required]]
@@ -42,11 +44,28 @@ export class PublicKeysSharingComponent {
         const file: File = this.selectedFiles[i];
         formData.append(file.name, file);
       }
-      this.phase.importKey(formData);
+      this.phase.getSession().pipe(
+        switchMap(sessionId => this.http.post(`${API_BASE_PATH}/public-keys/${sessionId}`, formData))
+      ).subscribe(() => this.phase.update());
     }
   }
 
+
   downloadPublicKeys() {
-    this.phase.downloadPublicKeys()
+    this.phase.getSession().pipe(
+      switchMap(sessionId => this.http.get<CertificatesDownloadDto>(`${API_BASE_PATH}/public-keys/${sessionId}`, {responseType: "json"}))
+    ).subscribe(archive => {
+      const src = `data:text/csv;base64,${archive.content}`;
+      const link = document.createElement("a");
+      link.href = src;
+      link.download = archive.filename;
+      link.click();
+      link.remove();
+    });
   }
+}
+
+interface CertificatesDownloadDto {
+  filename: string;
+  content: string;
 }

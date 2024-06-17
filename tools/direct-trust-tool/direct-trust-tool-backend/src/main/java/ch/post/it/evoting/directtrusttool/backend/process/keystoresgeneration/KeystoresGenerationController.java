@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration;
+package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -20,25 +20,25 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @RestController
 @RequestMapping(BASE_PATH + "/key-store-generation")
-public class KeystoreGenerationController {
+public class KeystoresGenerationController {
 
-	private final KeystoreGenerationService keystoreGenerationService;
+	private final KeystoresGenerationService keystoresGenerationService;
 	private final PropertiesService propertiesService;
 
-	public KeystoreGenerationController(final KeystoreGenerationService keystoreGenerationService, final PropertiesService propertiesService) {
-		this.keystoreGenerationService = keystoreGenerationService;
+	public KeystoresGenerationController(final KeystoresGenerationService keystoresGenerationService, final PropertiesService propertiesService) {
+		this.keystoresGenerationService = keystoresGenerationService;
 		this.propertiesService = propertiesService;
 	}
 
 	@PostMapping(value = "{sessionId}", consumes = "application/json")
-	public void generateKeyStores(
+	public void generateKeystores(
 			@PathVariable
 			final String sessionId,
 			@RequestBody
-			final KeyStorePropertiesDto properties) {
+			final KeystorePropertiesDto properties) {
 		validateUUID(sessionId);
 		checkNotNull(properties);
-		keystoreGenerationService.generateKeyStores(sessionId, properties);
+		keystoresGenerationService.generateKeystores(sessionId, properties);
 	}
 
 	@GetMapping(value = "available/components", produces = "application/json")

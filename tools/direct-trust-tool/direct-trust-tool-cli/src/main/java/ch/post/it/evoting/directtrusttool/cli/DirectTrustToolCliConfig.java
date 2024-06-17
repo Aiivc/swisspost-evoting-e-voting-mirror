@@ -11,10 +11,11 @@ import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.directtrusttool.backend.process.FileRepository;
+import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoredownload.KeystoreDownloadService;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration.KeystoreGenerationService;
-import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysService;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
+import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService;
 
 @Configuration
@@ -43,26 +44,33 @@ public class DirectTrustToolCliConfig {
 	}
 
 	@Bean
-	public KeystoreDownloadService keystoreDownloadService(
-			final ComponentStorageRepository componentStorageRepository,
-			final PemConverterService pemConverterService,
-			final SessionService sessionService) {
-		return new KeystoreDownloadService(componentStorageRepository, pemConverterService, sessionService);
+	public NameService nameService(ComponentStorageRepository componentStorageRepository, SessionService sessionService) {
+		return new NameService(componentStorageRepository, sessionService);
 	}
 
 	@Bean
-	public PublicKeysService publicKeysService(
+	public KeystoresDownloadService keystoreDownloadService(
 			final ComponentStorageRepository componentStorageRepository,
 			final PemConverterService pemConverterService,
-			final SessionService sessionService) {
-		return new PublicKeysService(componentStorageRepository, sessionService, pemConverterService);
+			final SessionService sessionService,
+			final NameService nameService) {
+		return new KeystoresDownloadService(componentStorageRepository, pemConverterService, sessionService, nameService);
 	}
 
 	@Bean
-	public KeystoreGenerationService keystoreGenerationService(
+	public PublicKeysSharingService publicKeysService(
+			final ComponentStorageRepository componentStorageRepository,
+			final PemConverterService pemConverterService,
+			final SessionService sessionService,
+			final NameService nameService) {
+		return new PublicKeysSharingService(componentStorageRepository, sessionService, pemConverterService, nameService);
+	}
+
+	@Bean
+	public KeystoresGenerationService keystoreGenerationService(
 			final ComponentStorageRepository componentStorageRepository,
 			final PemConverterService pemConverterService,
 			final SessionService sessionService) {
-		return new KeystoreGenerationService(componentStorageRepository, sessionService, pemConverterService);
+		return new KeystoresGenerationService(componentStorageRepository, sessionService, pemConverterService);
 	}
 }

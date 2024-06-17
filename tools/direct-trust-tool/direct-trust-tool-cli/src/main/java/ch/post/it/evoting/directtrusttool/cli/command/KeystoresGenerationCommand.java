@@ -8,8 +8,8 @@ import java.util.Set;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration.KeyStorePropertiesDto;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration.KeystoreGenerationService;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystorePropertiesDto;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
 import ch.post.it.evoting.directtrusttool.cli.command.converter.ComponentConverter;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -20,7 +20,7 @@ import picocli.CommandLine;
 		name = "keystores-generation",
 		description = "Generate the wanted keystores.",
 		mixinStandardHelpOptions = true)
-public class KeyStoreGenerationCommand implements Runnable {
+public class KeystoresGenerationCommand implements Runnable {
 
 	@CommandLine.Option(
 			names = { "--session-id" },
@@ -73,23 +73,30 @@ public class KeyStoreGenerationCommand implements Runnable {
 	)
 	private String organization;
 
-	private final KeystoreGenerationService keystoreGenerationService;
+	@CommandLine.Option(
+			names = { "--platform" },
+			description = "The name of the platform to tag the downloaded files."
+	)
+	private String platform;
 
-	public KeyStoreGenerationCommand(final KeystoreGenerationService keystoreGenerationService) {
-		this.keystoreGenerationService = keystoreGenerationService;
+	private final KeystoresGenerationService keystoresGenerationService;
+
+	public KeystoresGenerationCommand(final KeystoresGenerationService keystoresGenerationService) {
+		this.keystoresGenerationService = keystoresGenerationService;
 	}
 
 	@Override
 	public void run() {
-		keystoreGenerationService.generateKeyStores(
+		keystoresGenerationService.generateKeystores(
 				sessionId,
-				new KeyStorePropertiesDto(
+				new KeystorePropertiesDto(
 						validUntil,
 						country,
 						state,
 						locality,
 						organization,
-						components
+						components,
+						platform
 				)
 		);
 	}

@@ -4,7 +4,7 @@
 package ch.post.it.evoting.directtrusttool.backend.process.session;
 
 public enum Phase {
-	GENERATE_KEYSTORE,
-	SHARING_PUBLIC_KEYS,
-	DOWNLOAD_KEYSTORE
+	KEYSTORES_GENERATION,
+	PUBLIC_KEYS_SHARING,
+	KEYSTORES_DOWNLOAD
 }

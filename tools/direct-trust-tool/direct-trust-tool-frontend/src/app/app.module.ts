@@ -8,8 +8,8 @@ import {AppComponent} from './app.component';
 import {HttpClientModule} from "@angular/common/http";
 import {FormsModule} from "@angular/forms";
 import {PublicKeysSharingComponent} from "./public-keys-sharing/public-keys-sharing.component";
-import {KeystoreDownloadComponent} from "./keystore-download/keystore-download.component";
-import {KeystoreGenerationSetup} from "./keystore-generation/keystore-generation.component";
+import {KeystoresDownloadComponent} from "./keystores-download/keystores-download.component";
+import {KeystoresGeneration} from "./keystores-generation/keystores-generation.component";
 
 @NgModule({
   declarations: [
@@ -19,9 +19,9 @@ import {KeystoreGenerationSetup} from "./keystore-generation/keystore-generation
     BrowserModule,
     HttpClientModule,
     FormsModule,
-    KeystoreGenerationSetup,
+    KeystoresGeneration,
     PublicKeysSharingComponent,
-    KeystoreDownloadComponent
+    KeystoresDownloadComponent
   ],
   providers: [],
   bootstrap: [AppComponent]
@@ -51,7 +51,7 @@ export const EvotingComponents: { [char: string]: EvotingComponent } = {
 }
 
 export enum Phase {
-  GENERATE_KEYSTORE,
-  SHARING_PUBLIC_KEYS,
-  DOWNLOAD_KEYSTORE
+  KEYSTORES_GENERATION,
+  PUBLIC_KEYS_SHARING,
+  KEYSTORES_DOWNLOAD
 }

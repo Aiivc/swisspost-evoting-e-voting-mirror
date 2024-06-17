@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration;
+package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -21,14 +21,14 @@ import ch.post.it.evoting.directtrusttool.backend.process.session.Phase;
 import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService;
 
 @Service
-public class KeystoreGenerationService {
+public class KeystoresGenerationService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(KeystoreGenerationService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(KeystoresGenerationService.class);
 	private final ComponentStorageRepository componentStorageRepository;
 	private final SessionService sessionService;
 	private final PemConverterService pemConverterService;
 
-	public KeystoreGenerationService(
+	public KeystoresGenerationService(
 			final ComponentStorageRepository componentStorageRepository,
 			final SessionService sessionService,
 			final PemConverterService pemConverterService) {
@@ -37,10 +37,10 @@ public class KeystoreGenerationService {
 		this.pemConverterService = pemConverterService;
 	}
 
-	public void generateKeyStores(final String sessionId, final KeyStorePropertiesDto properties) {
+	public void generateKeystores(final String sessionId, final KeystorePropertiesDto properties) {
 		validateUUID(sessionId);
 		checkNotNull(properties);
-		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.GENERATE_KEYSTORE));
+		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_GENERATION));
 
 		componentStorageRepository.createNewStorage(sessionId, properties.wantedComponents());
 
@@ -55,20 +55,26 @@ public class KeystoreGenerationService {
 						.setOrganisation(properties.organisation())
 						.build());
 
-		componentStorageRepository.selectedComponents(sessionId).forEach(component -> {
-			final KeystoreCreator.Output output = keystoreCreator.generateKeyStore(component);
-			componentStorageRepository.putCharArray(
-					new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD), output.password());
-			componentStorageRepository.putBytes(new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE),
-					output.keyStore());
-			Optional.ofNullable(output.publicKey())
-					.ifPresent(bytes -> componentStorageRepository.putBytes(
-							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PUBLIC_KEY),
-							pemConverterService.toPem(bytes).getBytes(StandardCharsets.UTF_8)));
-		});
+		componentStorageRepository.putGlobalStorageKey(sessionId, "platform", properties.platform());
+		componentStorageRepository.putGlobalStorageKey(sessionId, "seed", properties.organisation());
+
+		componentStorageRepository.selectedComponents(sessionId).parallelStream()
+				.forEach(component -> {
+					final KeystoreCreator.Output output = keystoreCreator.generateKeystore(component);
+					componentStorageRepository.putCharArray(
+							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD), output.password());
+					componentStorageRepository.putBytes(
+							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE),
+							output.keyStore());
+					Optional.ofNullable(output.publicKey())
+							.ifPresent(bytes -> componentStorageRepository.putBytes(
+									new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PUBLIC_KEY),
+									pemConverterService.toPem(bytes).getBytes(StandardCharsets.UTF_8)));
+					LOGGER.info("component {} end saving", component);
+				});
 
 		LOGGER.info("Generated keystore successfully. [sessionId: {}]", sessionId);
 
-		sessionService.setPhase(sessionId, Phase.SHARING_PUBLIC_KEYS);
+		sessionService.setPhase(sessionId, Phase.PUBLIC_KEYS_SHARING);
 	}
 }

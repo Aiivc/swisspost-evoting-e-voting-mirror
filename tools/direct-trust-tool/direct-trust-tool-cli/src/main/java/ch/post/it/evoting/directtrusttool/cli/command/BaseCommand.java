@@ -9,10 +9,10 @@ import picocli.CommandLine;
 
 @Component
 @CommandLine.Command(subcommands = {
-		KeyStoreGenerationCommand.class,
-		DownloadPublicKeysCommand.class,
-		ImportPublicKeysCommand.class,
-		DownloadKeystoresCommand.class,
+		KeystoresGenerationCommand.class,
+		PublicKeysSharingDownloadCommand.class,
+		PublicKeysSharingImportCommand.class,
+		KeystoresDownloadCommand.class,
 		ClearCommand.class
 })
 public class BaseCommand {

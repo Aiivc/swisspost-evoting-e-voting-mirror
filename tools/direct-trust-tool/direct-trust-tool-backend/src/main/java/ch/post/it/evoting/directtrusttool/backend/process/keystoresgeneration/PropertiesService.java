@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration;
+package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
 import java.util.List;
 import java.util.Set;

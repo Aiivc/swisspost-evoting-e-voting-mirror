@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration;
+package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -47,14 +47,14 @@ public class KeystoreCreator {
 		this.base64Alphabet = Base64Alphabet.getInstance();
 	}
 
-	public Output generateKeyStore(final Alias component) {
+	public Output generateKeystore(final Alias component) {
 		final char[] password = random.genRandomString(PASSWORD_LENGTH, base64Alphabet).toCharArray();
 		try (final ByteArrayOutputStream keyStoreStream = new ByteArrayOutputStream()) {
-			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
-			keyStore.load(null, password.clone());
+			final KeyStore keystore = KeyStore.getInstance("PKCS12");
+			keystore.load(null, password.clone());
 			final Optional<KeysAndCert> keysAndCert = generateKeyAndCert(component);
-			keysAndCert.ifPresent(k -> writeEntryToKeystore(component, k, keyStore, password.clone()));
-			keyStore.store(keyStoreStream, password.clone());
+			keysAndCert.ifPresent(k -> writeEntryToKeystore(component, k, keystore, password.clone()));
+			keystore.store(keyStoreStream, password.clone());
 
 			return new Output(
 					keyStoreStream.toByteArray(),
@@ -89,9 +89,9 @@ public class KeystoreCreator {
 				.build();
 	}
 
-	private static void writeEntryToKeystore(final Alias component, final KeysAndCert k, final KeyStore keyStore, final char[] password) {
+	private static void writeEntryToKeystore(final Alias component, final KeysAndCert k, final KeyStore keystore, final char[] password) {
 		try {
-			keyStore.setKeyEntry(component.get(), k.privateKey(), password.clone(), new Certificate[] { k.certificate() });
+			keystore.setKeyEntry(component.get(), k.privateKey(), password.clone(), new Certificate[] { k.certificate() });
 		} catch (final KeyStoreException e) {
 			throw new KeystoreCreationException(e);
 		} finally {

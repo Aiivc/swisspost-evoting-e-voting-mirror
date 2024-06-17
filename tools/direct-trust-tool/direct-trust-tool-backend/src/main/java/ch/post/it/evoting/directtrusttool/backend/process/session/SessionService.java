@@ -35,7 +35,7 @@ public class SessionService {
 
 		return Optional.ofNullable(componentStorageRepository.getGlobalStorageKey(sessionId, SESSION_PHASE_KEY))
 				.map(Phase::valueOf)
-				.orElse(Phase.GENERATE_KEYSTORE);
+				.orElse(Phase.KEYSTORES_GENERATION);
 	}
 
 	public void setPhase(final String sessionId, final Phase phase) {

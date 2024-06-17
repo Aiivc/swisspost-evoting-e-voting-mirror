@@ -10,13 +10,13 @@ import {HttpClient} from '@angular/common/http';
 import {switchMap} from 'rxjs';
 
 @Component({
-  selector: 'app-keystore-download',
+  selector: 'app-keystores-download',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './keystore-download.component.html',
-  styleUrl: './keystore-download.component.css'
+  templateUrl: './keystores-download.component.html',
+  styleUrl: './keystores-download.component.css'
 })
-export class KeystoreDownloadComponent {
+export class KeystoresDownloadComponent {
 
   downloadForm: FormGroup;
   private fingerprints!: { [component: string]: string };
@@ -34,31 +34,29 @@ export class KeystoreDownloadComponent {
     });
   }
 
-  downloadKeyStores() {
-    this.session.getSession().subscribe(sessionId => {
-
-      const suffix: string = this.downloadForm.get('customSuffix')?.value;
-      let url = `${API_BASE_PATH}/key-store-download/${sessionId}`;
-      if (suffix.trim().length > 0) {
-        url += `?suffix=${suffix}`;
-      }
-
-      this.http.get(url, {responseType: "text"})
-        .subscribe(value => {
-          const src = `data:text/csv;base64,${value}`;
-          const link = document.createElement("a")
-          link.href = src;
-          link.download = suffix ? `key_stores_${suffix}.zip` : 'key_stores.zip';
-          link.click();
-          link.remove();
-        });
+  downloadKeystores() {
+    this.session.getSession().pipe(
+      switchMap(sessionId => this.http.get<KeystoresDownloadDto>(`${API_BASE_PATH}/key-store-download/${sessionId}`, {responseType: "json"})
+      )
+    ).subscribe(archive => {
+      const src = `data:text/csv;base64,${archive.content}`;
+      const link = document.createElement("a");
+      link.href = src;
+      link.download = archive.filename;
+      link.click();
+      link.remove();
     });
   }
 
-  getFingerprint(component: string): string {
-    if(!this.fingerprints) {
-      return '-';
+  getFingerprints(): string[][] {
+    if (!this.fingerprints) {
+      return [['-', '']];
     }
-    return this.fingerprints[component]?? '-';
+    return Object.entries(this.fingerprints).sort();
   }
+}
+
+interface KeystoresDownloadDto {
+  filename: string;
+  content: string;
 }

@@ -41,23 +41,6 @@ public class FileRepository {
 		}
 	}
 
-	/**
-	 * Write file only if it is not present
-	 *
-	 * @return true if the file has been written, false if the file was already existing.
-	 */
-	public boolean writeFileIfNotExist(final Path fileName, final byte[] content) {
-		checkNotNull(fileName);
-		checkNotNull(content);
-
-		final Path path = outputDirectory.resolve(fileName);
-		if (Files.exists(path)) {
-			return false;
-		}
-		writeFile(fileName, content);
-		return true;
-	}
-
 	public void writeFile(final Path fileName, final byte[] content) {
 		checkNotNull(fileName);
 		checkNotNull(content);

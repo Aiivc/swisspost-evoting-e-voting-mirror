@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
-import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysService;
+import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -29,10 +29,10 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import picocli.CommandLine;
 
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
-class ImportPublicKeysCommandTest {
+class PublicKeysSharingImportCommandTest {
 
 	@MockBean
-	PublicKeysService publicKeysService;
+	PublicKeysSharingService publicKeysSharingService;
 	@MockBean
 	FileService fileService;
 
@@ -40,11 +40,11 @@ class ImportPublicKeysCommandTest {
 	CommandLine.IFactory factory;
 
 	@Autowired
-	ImportPublicKeysCommand importPublicKeysCommand;
+	PublicKeysSharingImportCommand publicKeysSharingImportCommand;
 
 	@AfterEach
 	void tearDown() {
-		Mockito.reset(publicKeysService);
+		Mockito.reset(publicKeysSharingService);
 		Mockito.reset(fileService);
 	}
 
@@ -60,13 +60,13 @@ class ImportPublicKeysCommandTest {
 		given(fileService.getAllFilesContentAsString(any(Path.class))).willReturn(expectedMap);
 
 		// when
-		final int exitCode = new CommandLine(importPublicKeysCommand, factory)
+		final int exitCode = new CommandLine(publicKeysSharingImportCommand, factory)
 				.execute("--public-key-path", "test");
 
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().getAllFilesContentAsString(expectedPath);
-		then(publicKeysService).should().importPublicKeys(expectedSessionId, expectedMap);
+		then(publicKeysSharingService).should().importPublicKeys(expectedSessionId, expectedMap);
 	}
 
 	@Test
@@ -81,7 +81,7 @@ class ImportPublicKeysCommandTest {
 		given(fileService.getAllFilesContentAsString(any(Path.class))).willReturn(expectedMap);
 
 		// when
-		final int exitCode = new CommandLine(importPublicKeysCommand, factory)
+		final int exitCode = new CommandLine(publicKeysSharingImportCommand, factory)
 				.execute(
 						"--public-key-path", "test",
 						"--session-id", expectedSessionId
@@ -90,6 +90,6 @@ class ImportPublicKeysCommandTest {
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().getAllFilesContentAsString(expectedPath);
-		then(publicKeysService).should().importPublicKeys(expectedSessionId, expectedMap);
+		then(publicKeysSharingService).should().importPublicKeys(expectedSessionId, expectedMap);
 	}
 }

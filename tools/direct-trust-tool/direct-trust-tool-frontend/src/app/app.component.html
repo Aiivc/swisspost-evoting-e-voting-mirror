@@ -19,9 +19,9 @@
           <p>Backend is starting, please wait...</p>
           <div class="spinner-border" role="status"></div>
         </div>
-        <app-keystore-generation-setup *ngIf="session.currentPhase === Phase.GENERATE_KEYSTORE"></app-keystore-generation-setup>
-        <app-public-key-sharing *ngIf="session.currentPhase === Phase.SHARING_PUBLIC_KEYS"></app-public-key-sharing>
-        <app-keystore-download *ngIf="session.currentPhase === Phase.DOWNLOAD_KEYSTORE"></app-keystore-download>
+        <app-keystores-generation *ngIf="session.currentPhase === Phase.KEYSTORES_GENERATION"></app-keystores-generation>
+        <app-public-key-sharing *ngIf="session.currentPhase === Phase.PUBLIC_KEYS_SHARING"></app-public-key-sharing>
+        <app-keystores-download *ngIf="session.currentPhase === Phase.KEYSTORES_DOWNLOAD"></app-keystores-download>
       </div>
     </div>
   </div>

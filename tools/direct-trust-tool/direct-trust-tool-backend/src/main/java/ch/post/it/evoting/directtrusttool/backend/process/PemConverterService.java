@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +30,7 @@ public class PemConverterService {
 	}
 
 	public X509Certificate fromPem(final String certificateAsPem) {
+		checkNotNull(certificateAsPem);
 		return Optional.of(certificateAsPem)
 				.map(s -> s.replace(CERTIFICATE_HEADER, ""))
 				.map(s -> s.replace(CERTIFICATE_FOOTER, ""))
@@ -43,6 +46,7 @@ public class PemConverterService {
 	}
 
 	public String toPem(final Certificate certificate) {
+		checkNotNull(certificate);
 
 		try {
 			final Base64.Encoder encoder = Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.UTF_8));

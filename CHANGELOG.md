@@ -1,13 +1,38 @@
 # Changelog
 
-## Release 1.4.2
+## Release 1.4.3
 
-Release 1.4.2 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+Release 1.4.3 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
 We want to thank the experts for their high-quality, constructive remarks:
 
 * Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+Release 1.4.3 includes the following functionalities and improvements:
+
+* Added the GetHashElectionEventContext algorithm to the SetupTallyCCM and SetupTallyEB algorithms (feedback from Thomas Haines, Olivier Pereira, and Vanessa Teague).
+* Extended the service to store the entire election event context in the control component's database.
+* Improved input validation in the CreateVote, EncodeWriteIns, WriteInToInteger, and WriteInToQuadraticResidue algorithms (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
+* Removed the letter U+00A0 (Non-Breaking Space) from the latin alphabet (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
+* Improved the handling of context variables in the GetAuthenticationChallenge algorithm (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
+* Added an additional checkbox in the legal terms of the voter portal to confirm that the voter votes electronically (feedback from Thomas Haines, Olivier Pereira, and Vanessa Teague).
+* Simplified the context and input to the VerifyCCSchnorrProofs algorithm (feedback from Rolf Haenni, Reto Koenig and Philipp Locher).
+* Improved the voting server's input validation, idempotency, and logging.
+* Improved the Secure Data Manager's handling of frontend states.
+* Aligned file names across different components.
+* Improved the control components' parametrization of concurrency and database time-outs.
+* Various improvements to the Secure Data Manager's frontend and connection handling.
+* Fixed an inconsistency in the evoting-print's handling of cumulated candidates.
+* Removed the spell check of the start voting key in the voter portal.
+* Added various improvements to the direct trust tool.
+* Clarified the build instructions.
+* Various small improvements and bug fixes.
+* Updated dependencies and third-party libraries.
+
+## Release 1.4.2
+
+Release 1.4.2 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
 
 Release 1.4.2 includes the following functionalities and improvements:
 

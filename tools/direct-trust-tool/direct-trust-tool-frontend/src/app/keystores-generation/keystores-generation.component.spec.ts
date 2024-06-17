@@ -3,19 +3,19 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {KeystoreGenerationSetup} from './keystore-generation.component';
+import {KeystoresGeneration} from './keystores-generation.component';
 
 describe('ComponentSelectionComponent', () => {
-  let component: KeystoreGenerationSetup;
-  let fixture: ComponentFixture<KeystoreGenerationSetup>;
+  let component: KeystoresGeneration;
+  let fixture: ComponentFixture<KeystoresGeneration>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [KeystoreGenerationSetup]
+      imports: [KeystoresGeneration]
     })
       .compileComponents();
 
-    fixture = TestBed.createComponent(KeystoreGenerationSetup);
+    fixture = TestBed.createComponent(KeystoresGeneration);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

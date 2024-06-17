@@ -7,17 +7,17 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysService;
+import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;
 
 @Component
 @CommandLine.Command(
-		name = "download-public-keys",
+		name = "public-keys-sharing-download",
 		description = "Download the public keys of the generated keystores.",
 		mixinStandardHelpOptions = true)
-public class DownloadPublicKeysCommand implements Runnable {
+public class PublicKeysSharingDownloadCommand implements Runnable {
 
 	@CommandLine.Option(
 			names = { "--session-id" },
@@ -33,17 +33,17 @@ public class DownloadPublicKeysCommand implements Runnable {
 	)
 	private Path output;
 
-	private final PublicKeysService publicKeysService;
+	private final PublicKeysSharingService publicKeysSharingService;
 	private final FileService fileService;
 
-	public DownloadPublicKeysCommand(final PublicKeysService publicKeysService, final FileService fileService) {
-		this.publicKeysService = publicKeysService;
+	public PublicKeysSharingDownloadCommand(final PublicKeysSharingService publicKeysSharingService, final FileService fileService) {
+		this.publicKeysSharingService = publicKeysSharingService;
 		this.fileService = fileService;
 	}
 
 	@Override
 	public void run() {
-		final byte[] downloadedPublicKeysAsZip = publicKeysService.downloadPublicKeys(sessionId);
+		final byte[] downloadedPublicKeysAsZip = publicKeysSharingService.downloadPublicKeys(sessionId);
 		fileService.saveByteArrayAsZip(downloadedPublicKeysAsZip, output);
 	}
 }

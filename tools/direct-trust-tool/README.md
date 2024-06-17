@@ -55,13 +55,13 @@ The GUI tool provides a simple interface to generate the keystores. The wizard w
 
 The commands it provides are:
 
-| Command              | Description                                          |
-|----------------------|------------------------------------------------------|
-| keystores-generation | Generate the wanted keystores.                       |
-| download-public-keys | Download the public keys of the generated keystores. |
-| import-public-keys   | Add the public keys to the keystores.                |
-| download-keystores   | Download the generated keystores.                    |
-| clear                | Remove a workspace and all its generated keystores.  |
+| Command                      | Description                                          |
+|------------------------------|------------------------------------------------------|
+| keystores-generation         | Generate the wanted keystores.                       |
+| public-keys-sharing-download | Download the public keys of the generated keystores. |
+| public-keys-sharing-import   | Add the public keys to the keystores.                |
+| keystores-download           | Download the generated keystores.                    |
+| clear                        | Remove a workspace and all its generated keystores.  |
 
 ### 3.1. Generating Direct Trust Keystores
 
@@ -86,7 +86,7 @@ After generating the keystores, you can download the public keys of the componen
 
 ```shell
 java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
-     download-public-keys \
+     public-keys-sharing-download \
      --output <path> 
 ```
 
@@ -98,7 +98,7 @@ After downloading the public keys, you can import the consolidate key set into t
 
 ```shell
 java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
-     import-public-keys \
+     public-keys-sharing-import \
      --public-key-path <path> 
 ```
 
@@ -110,7 +110,7 @@ After importing the public keys, you can download the keystores by running a com
 
 ```shell
 java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
-     download-keystores \
+     keystores-download \
      --suffix <string> \
      --output <path> 
 ```

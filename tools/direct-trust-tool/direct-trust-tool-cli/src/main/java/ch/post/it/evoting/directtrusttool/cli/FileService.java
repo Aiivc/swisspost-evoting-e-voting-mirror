@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class FileService {
-
+	//Keystore
 	public Map<String, String> getAllFilesContentAsString(final Path directoryPath) {
 		checkNotNull(directoryPath);
 		checkArgument(Files.isDirectory(directoryPath), "The given path is not a directory. [path: %s]", directoryPath);

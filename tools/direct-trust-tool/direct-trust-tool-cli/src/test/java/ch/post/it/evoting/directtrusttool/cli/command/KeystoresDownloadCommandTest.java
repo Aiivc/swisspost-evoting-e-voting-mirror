@@ -17,17 +17,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
-import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysService;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;
 
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
-class DownloadPublicKeysCommandTest {
+class KeystoresDownloadCommandTest {
 
 	@MockBean
-	PublicKeysService publicKeysService;
+	KeystoresDownloadService keystoresDownloadService;
 	@MockBean
 	FileService fileService;
 
@@ -35,44 +35,44 @@ class DownloadPublicKeysCommandTest {
 	CommandLine.IFactory factory;
 
 	@Autowired
-	DownloadPublicKeysCommand downloadPublicKeysCommand;
+	KeystoresDownloadCommand keystoresDownloadCommand;
 
 	@AfterEach
 	void tearDown() {
-		Mockito.reset(publicKeysService);
+		Mockito.reset(keystoresDownloadService);
 		Mockito.reset(fileService);
 	}
 
 	@Test
-	void testDownloadPublicKeysWithDefaultSession() {
+	void testDownloadKeystoresWithDefaults() {
 		// given
 		final byte[] expectedZip = new byte[0];
 		final String expectedSessionId = "00000000000000000000000000000000";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(publicKeysService.downloadPublicKeys(expectedSessionId)).willReturn(expectedZip);
+		given(keystoresDownloadService.downloadKeystores(expectedSessionId)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadPublicKeysCommand, factory)
+		final int exitCode = new CommandLine(keystoresDownloadCommand, factory)
 				.execute("--output", "test.zip");
 
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(publicKeysService).should().downloadPublicKeys(expectedSessionId);
+		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId);
 	}
 
 	@Test
-	void testDownloadPublicKeysWithCustomSession() {
+	void testDownloadKeystoresWithCustomSession() {
 		// given
 		final byte[] expectedZip = new byte[0];
 		final String expectedSessionId = "11111111111111111111111111111111";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(publicKeysService.downloadPublicKeys(expectedSessionId)).willReturn(expectedZip);
+		given(keystoresDownloadService.downloadKeystores(expectedSessionId)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadPublicKeysCommand, factory)
+		final int exitCode = new CommandLine(keystoresDownloadCommand, factory)
 				.execute(
 						"--output", "test.zip",
 						"--session-id", expectedSessionId
@@ -81,6 +81,7 @@ class DownloadPublicKeysCommandTest {
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(publicKeysService).should().downloadPublicKeys(expectedSessionId);
+		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId);
 	}
+
 }

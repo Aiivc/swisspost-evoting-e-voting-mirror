@@ -17,17 +17,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
-import ch.post.it.evoting.directtrusttool.backend.process.keystoredownload.KeystoreDownloadService;
+import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;
 
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
-class DownloadKeystoresCommandTest {
+class PublicKeysSharingDownloadCommandTest {
 
 	@MockBean
-	KeystoreDownloadService keystoreDownloadService;
+	PublicKeysSharingService publicKeysSharingService;
 	@MockBean
 	FileService fileService;
 
@@ -35,46 +35,44 @@ class DownloadKeystoresCommandTest {
 	CommandLine.IFactory factory;
 
 	@Autowired
-	DownloadKeystoresCommand downloadKeystoresCommand;
+	PublicKeysSharingDownloadCommand publicKeysSharingDownloadCommand;
 
 	@AfterEach
 	void tearDown() {
-		Mockito.reset(keystoreDownloadService);
+		Mockito.reset(publicKeysSharingService);
 		Mockito.reset(fileService);
 	}
 
 	@Test
-	void testDownloadKeystoresWithDefaults() {
+	void testDownloadPublicKeysWithDefaultSession() {
 		// given
 		final byte[] expectedZip = new byte[0];
 		final String expectedSessionId = "00000000000000000000000000000000";
-		final String expectedSuffix = "";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(keystoreDownloadService.downloadKeyStores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
+		given(publicKeysSharingService.downloadPublicKeys(expectedSessionId)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadKeystoresCommand, factory)
+		final int exitCode = new CommandLine(publicKeysSharingDownloadCommand, factory)
 				.execute("--output", "test.zip");
 
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoreDownloadService).should().downloadKeyStores(expectedSessionId, expectedSuffix);
+		then(publicKeysSharingService).should().downloadPublicKeys(expectedSessionId);
 	}
 
 	@Test
-	void testDownloadKeystoresWithCustomSession() {
+	void testDownloadPublicKeysWithCustomSession() {
 		// given
 		final byte[] expectedZip = new byte[0];
 		final String expectedSessionId = "11111111111111111111111111111111";
-		final String expectedSuffix = "";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(keystoreDownloadService.downloadKeyStores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
+		given(publicKeysSharingService.downloadPublicKeys(expectedSessionId)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadKeystoresCommand, factory)
+		final int exitCode = new CommandLine(publicKeysSharingDownloadCommand, factory)
 				.execute(
 						"--output", "test.zip",
 						"--session-id", expectedSessionId
@@ -83,29 +81,6 @@ class DownloadKeystoresCommandTest {
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoreDownloadService).should().downloadKeyStores(expectedSessionId, expectedSuffix);
-	}
-
-	@Test
-	void testDownloadKeystoresWithCustomSuffix() {
-		// given
-		final byte[] expectedZip = new byte[0];
-		final String expectedSessionId = "00000000000000000000000000000000";
-		final String expectedSuffix = "Test";
-		final Path expectedPath = Path.of("test.zip");
-
-		given(keystoreDownloadService.downloadKeyStores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
-
-		// when
-		final int exitCode = new CommandLine(downloadKeystoresCommand, factory)
-				.execute(
-						"--output", "test.zip",
-						"--suffix", expectedSuffix
-				);
-
-		// then
-		assertEquals(0, exitCode);
-		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoreDownloadService).should().downloadKeyStores(expectedSessionId, expectedSuffix);
+		then(publicKeysSharingService).should().downloadPublicKeys(expectedSessionId);
 	}
 }

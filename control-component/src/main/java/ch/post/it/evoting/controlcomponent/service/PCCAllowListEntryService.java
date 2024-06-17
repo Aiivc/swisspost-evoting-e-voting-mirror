@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,6 +32,9 @@ public class PCCAllowListEntryService {
 	private final PCCAllowListEntryRepository pccAllowListEntryRepository;
 	private final int batchSize;
 
+	@PersistenceContext
+	private EntityManager entityManager;
+
 	public PCCAllowListEntryService(
 			final PCCAllowListEntryRepository pccAllowListEntryRepository,
 			@Value("${spring.jpa.properties.hibernate.jdbc.batch_size}")
@@ -44,13 +50,15 @@ public class PCCAllowListEntryService {
 
 		final Iterator<PCCAllowListEntryEntity> iterator = pccAllowListEntryEntities.iterator();
 
-		// Save the list of partial choice return codes in batches.
+		// Save the list of cast return codes in batches
 		List<PCCAllowListEntryEntity> entities = new ArrayList<>(batchSize);
 		while (iterator.hasNext()) {
 			final PCCAllowListEntryEntity partialChoiceReturnCode = iterator.next();
 			entities.add(partialChoiceReturnCode);
 			if (entities.size() == batchSize || !iterator.hasNext()) {
 				pccAllowListEntryRepository.saveAll(entities);
+				entityManager.flush();
+				entityManager.clear();
 				entities = new ArrayList<>(batchSize);
 			}
 		}

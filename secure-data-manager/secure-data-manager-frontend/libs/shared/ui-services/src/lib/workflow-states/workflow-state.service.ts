@@ -15,13 +15,15 @@ function getKey<T extends { step: WorkflowStep, contextId?: WorkflowState['conte
 	providedIn: 'root',
 })
 export class WorkflowStateService {
-	private readonly workflowStates: Observable<Map<string, WorkflowState>>;
+	private readonly workflowStates!: Observable<Map<string, WorkflowState>>;
 	private workflowStateListSource = new ReplaySubject<WorkflowState[]>();
 
 	constructor(
 		private readonly ngZone: NgZone,
 		private readonly http: HttpClient,
 	) {
+		if (!environment.workflowEnabled) return;
+
 		// Start by getting the status of all steps
 		const initialStates$ = this.getSnapshot()
 			.pipe(switchMap((stateList) => from(stateList)));

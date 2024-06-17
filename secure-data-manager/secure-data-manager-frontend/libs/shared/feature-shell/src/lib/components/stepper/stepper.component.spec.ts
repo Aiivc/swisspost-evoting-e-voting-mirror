@@ -4,9 +4,9 @@
 
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponents} from 'ng-mocks';
-import {APP_ROUTES} from '../../app-tokens';
 import {StepperItemComponent} from '../stepper-item/stepper-item.component';
 import {StepperComponent} from './stepper.component';
+import {APP_ROUTES} from "@sdm/shared-util-types";
 
 describe('StepperComponent', () => {
   let component: StepperComponent;

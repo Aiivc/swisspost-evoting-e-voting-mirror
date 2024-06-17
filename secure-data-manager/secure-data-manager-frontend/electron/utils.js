@@ -1,6 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
+
 const getModeConfig = (mode) => {
   switch (mode) {
     case 'LAUNCHER':
@@ -63,44 +64,44 @@ const convertRawSettingsToUISettings = (rawSettings) => {
     id: rawSettings.id,
     mode: rawSettings.mode,
     electionEventSeed: getValueFromKey(
-      rawSettings.properties,
-      'sdm.election.event.seed',
+        rawSettings.properties,
+        'sdm.election.event.seed',
     ),
     onlineHost: getValueFromKey(rawSettings.properties, 'voter.portal.host'),
     twoWaySSLLocation: getValueFromKey(
-      rawSettings.properties,
-      'voting-server.connection.client-keystore-location',
+        rawSettings.properties,
+        'voting-server.connection.client-keystore-location',
     ),
     twoWaySSLPwdLocation: getValueFromKey(
-      rawSettings.properties,
-      'voting-server.connection.client-keystore-password-location',
+        rawSettings.properties,
+        'voting-server.connection.client-keystore-password-location',
     ),
     outputFolder: outputFolder,
     externalConfigurationFolder: getValueFromKey(
-      rawSettings.properties,
-      'sdm.external.configuration.folder.path',
+        rawSettings.properties,
+        'sdm.external.configuration.folder.path',
     ),
     printFolder: getValueFromKey(
-      rawSettings.properties,
-      'sdm.output.print.folder.path',
+        rawSettings.properties,
+        'sdm.output.print.folder.path',
     ),
     verifierFolder: getValueFromKey(
-      rawSettings.properties,
-      'sdm.output.verifier.folder.path',
+        rawSettings.properties,
+        'sdm.output.verifier.folder.path',
     ),
     workspaceFolder: getValueFromKey(rawSettings.properties, 'sdm.workspace'),
     exportPwd: getValueFromKey(
-      rawSettings.properties,
-      'import.export.zip.password',
+        rawSettings.properties,
+        'import.export.zip.password',
     ),
     verifierDatasetPwd: getValueFromKey(
-      rawSettings.properties,
-      'verifier.export.zip.password',
+        rawSettings.properties,
+        'verifier.export.zip.password',
     ),
     databasePwd: getValueFromKey(rawSettings.properties, 'database.password'),
     choiceCodeGenerationChunkSize: getValueFromKey(
-      rawSettings.properties,
-      'choiceCodeGenerationChunkSize',
+        rawSettings.properties,
+        'choiceCodeGenerationChunkSize',
     ),
     directTrustLocation: directTrustLocation,
     directTrustPwdLocation: directTrustPwdLocation,

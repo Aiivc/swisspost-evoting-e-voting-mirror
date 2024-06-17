@@ -28,6 +28,8 @@ export class SelectSettingsComponent implements OnInit {
 	settingsList: Settings[] = [];
 	selectedSettings: Settings | null = null;
 
+	protected readonly WorkflowStatus = WorkflowStatus;
+
 	constructor(private readonly router: Router) {
 	}
 
@@ -65,6 +67,4 @@ export class SelectSettingsComponent implements OnInit {
 	ngOnInit(): void {
 		this.settingsList = window.SettingsApi?.getSettingsList();
 	}
-
-	protected readonly WorkflowStatus = WorkflowStatus;
 }

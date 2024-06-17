@@ -38,8 +38,10 @@
 				   class="form-check-input"
 				   id="settings--{{settings.id}}"
 				   type="radio">
-			<label class="form-check-label fw-light fs-5" for="settings--{{settings.id}}">
+			<label class="form-check-label fw-light fs-5" [for]="'settings--' + settings.id">
 				{{ settings.electionEventSeed }} [{{ settings.mode }}]
+				<span class="small text-muted" *ngIf="settings.electionEventDescription">{{ settings.electionEventDescription }}</span>
+				<span class="small text-muted" *ngIf="settings.electionEventId"> / {{ settings.electionEventId }}</span>
 			</label>
 		</li>
 	</ul>

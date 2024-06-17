@@ -8,9 +8,8 @@ import {RouterStateSnapshot} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
 import {MockProvider} from 'ng-mocks';
 import {EMPTY, of, Subscription} from 'rxjs';
-import {APP_NAME} from '../../app-tokens';
-
 import {TranslatedTitleStrategy} from '../translated-title-strategy';
+import {APP_NAME} from "@sdm/shared-util-types";
 
 describe('TranslatedTitleStrategy', () => {
   const snapshot = { url: '/some/url' } as RouterStateSnapshot;

@@ -47,6 +47,7 @@ if (!gotTheLock) {
 				preload: join(__dirname, 'preload.js'),
 				enableRemoteModule: true,
 			},
+			autoHideMenuBar: true,
 		});
 
 		// Menu configuration

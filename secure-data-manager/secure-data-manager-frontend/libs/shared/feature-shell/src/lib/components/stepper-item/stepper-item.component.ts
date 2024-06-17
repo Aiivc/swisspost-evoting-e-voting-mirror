@@ -8,6 +8,7 @@ import {ActivatedRouteSnapshot, RouterLink} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {SdmRoute, WorkflowStatus} from '@sdm/shared-util-types';
+import {environment} from "@sdm/shared-ui-config";
 
 @Component({
 	selector: 'sdm-stepper-item',
@@ -34,7 +35,7 @@ export class StepperItemComponent implements OnInit, OnChanges {
 
 	ngOnInit(): void {
 		const step = this.route.data?.workflowStep;
-		if (step) {
+		if (step && environment.workflowEnabled) {
 			this.workflowStates
 				.get(step)
 				.pipe(takeUntilDestroyed(this.destroyRef))

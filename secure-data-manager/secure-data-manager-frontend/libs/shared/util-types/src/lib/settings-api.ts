@@ -32,4 +32,6 @@ export interface Settings {
   choiceCodeGenerationChunkSize: number;
   directTrustLocation: string;
   directTrustPwdLocation: string;
+  electionEventDescription?: string;
+  electionEventId?: string;
 }

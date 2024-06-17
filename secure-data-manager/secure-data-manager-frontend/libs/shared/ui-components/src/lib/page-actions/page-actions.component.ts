@@ -41,6 +41,8 @@ export class PageActionsComponent implements OnChanges {
     const step = this.route.snapshot.data['workflowStep'];
     if (!step) return;
 
+    if (!environment.workflowEnabled) return;
+
     this.workflowStates
       .get(step)
       .pipe(takeUntilDestroyed())

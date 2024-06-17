@@ -9,14 +9,14 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.4.3.0-RC7</version>
+		<version>1.4.3.0-RC8</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
 	<name>Secure Data Manager - Backend</name>
 
 	<properties>
-		<orientdb.version>3.2.29</orientdb.version>
+		<orientdb.version>3.2.30</orientdb.version>
 		<zip4j.version>2.11.5</zip4j.version>
 	</properties>
 

@@ -3,27 +3,29 @@
   -->
 <nav class="navbar navbar-expand bg-secondary border-bottom" data-bs-theme="dark">
 	<div class="container-fluid">
-		<span class="navbar-brand mb-0 h1 fw-light">{{ applicationName }}</span>
-		<span class="navbar-brand ms-auto mb-0 me-5 h1 fw-light">{{ eventInfo }}</span>
-		<ul class="navbar-nav ms-auto" role="menubar">
+		<span class="navbar-brand fw-light text-uppercase">{{ applicationName }}</span>
+		<span *ngIf="configurationSummary" class="navbar-text ms-auto fs-5 fw-light">
+			{{ configurationSummary.electionEventSeed }} {{ getTranslatedDescription(configurationSummary) }}
+		</span>
+		<ul class="navbar-nav ms-auto gap-3" role="menubar">
 			<li
-				class="nav-item d-flex align-items-center px-2"
-				*ngIf="remoteServerAvailable"
-				[popoverTitle]="'header.votingServerConnection.title' | translate"
-				[ngbPopover]="popoverContent"
-				popoverClass="connection-popover"
-				triggers="mouseenter:mouseleave"
+					class="nav-item d-flex align-items-center"
+					*ngIf="remoteServerAvailable"
+					[popoverTitle]="'header.votingServerConnection.title' | translate"
+					[ngbPopover]="popoverContent"
+					popoverClass="connection-popover"
+					triggers="mouseenter:mouseleave"
 			>
 				<div
-					*ngIf="votingServerConnected === null"
-					class="spinner-grow text-light"
-					style="--bs-spinner-width: 1.6rem; --bs-spinner-height: 1.6rem"
+						*ngIf="votingServerConnected === null"
+						class="spinner-grow text-light"
+						style="--bs-spinner-width: 1.6rem; --bs-spinner-height: 1.6rem"
 				></div>
 				<div
-					*ngIf="votingServerConnected !== null"
-					[class.bg-success]="votingServerConnected"
-					[class.bg-danger]="!votingServerConnected"
-					class="connection-indicator"
+						*ngIf="votingServerConnected !== null"
+						[class.bg-success]="votingServerConnected"
+						[class.bg-danger]="!votingServerConnected"
+						class="connection-indicator"
 				>
 					<i class="bi bi-wifi"></i>
 				</div>
@@ -63,7 +65,7 @@
 				</div>
 			</li>
 		</ul>
-		<span class="navbar-text" style="text-align: right; font-size: 0.7em">
+		<span class="navbar-text text-end ms-3" style="font-size: 0.7em">
 			<span>{{ description }}</span>
 			<br/>
 			<span>V{{ version }}</span>

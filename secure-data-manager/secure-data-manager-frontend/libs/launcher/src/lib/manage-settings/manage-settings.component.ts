@@ -259,22 +259,17 @@ export class ManageSettingsComponent implements OnInit {
 			mode: this.settingsForm.controls['mode'].value,
 			onlineHost: this.settingsForm.controls['onlineHost'].value,
 			twoWaySSLLocation: this.settingsForm.controls['twoWaySSLLocation'].value,
-			twoWaySSLPwdLocation:
-			this.settingsForm.controls['twoWaySSLPwdLocation'].value,
+			twoWaySSLPwdLocation: this.settingsForm.controls['twoWaySSLPwdLocation'].value,
 			outputFolder: this.settingsForm.controls['outputFolder'].value,
-			externalConfigurationFolder:
-			this.settingsForm.controls['externalConfigurationFolder'].value,
+			externalConfigurationFolder: this.settingsForm.controls['externalConfigurationFolder'].value,
 			printFolder: this.settingsForm.controls['printFolder'].value,
 			verifierFolder: this.settingsForm.controls['verifierFolder'].value,
 			exportPwd: this.settingsForm.controls['password'].value,
 			verifierDatasetPwd: this.settingsForm.controls['password'].value,
 			databasePwd: this.settingsForm.controls['password'].value,
-			choiceCodeGenerationChunkSize:
-			this.settingsForm.controls['choiceCodeGenerationChunkSize'].value,
-			directTrustLocation:
-			this.settingsForm.controls['directTrustLocation'].value,
-			directTrustPwdLocation:
-			this.settingsForm.controls['directTrustPwdLocation'].value,
+			choiceCodeGenerationChunkSize: this.settingsForm.controls['choiceCodeGenerationChunkSize'].value,
+			directTrustLocation: this.settingsForm.controls['directTrustLocation'].value,
+			directTrustPwdLocation: this.settingsForm.controls['directTrustPwdLocation'].value,
 		};
 		window.SettingsApi?.saveSettings(settings, startSDM);
 	}

@@ -70,7 +70,7 @@ public class BroadcastIntegrationTestService {
 			invocation.callRealMethod();
 			notifyRequestEvent(correlationId, nodeId);
 			return null;
-		}).when(inProgressMessageService).storeRequest(Mockito.anyString(), Mockito.anyInt());
+		}).when(inProgressMessageService).storeRequest(Mockito.anyString(), Mockito.anyInt(), Mockito.anyString(), Mockito.anyString());
 	}
 
 	private void notifyRequestEvent(final String correlationId, final int nodeId) {

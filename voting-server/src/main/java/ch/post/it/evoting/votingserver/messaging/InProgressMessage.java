@@ -26,6 +26,10 @@ public class InProgressMessage {
 	@Id
 	private int nodeId;
 
+	private String requestMessageType;
+
+	private String contextId;
+
 	private byte[] responsePayload;
 
 	@Convert(converter = BooleanConverter.class)
@@ -37,12 +41,16 @@ public class InProgressMessage {
 		//intentionally left blank
 	}
 
-	public InProgressMessage(final String correlationId, final int nodeId) {
+	public InProgressMessage(final String correlationId, final int nodeId, final String requestMessageType, final String contextId) {
 		checkNotNull(correlationId);
 		checkArgument(NODE_IDS.contains(nodeId));
+		checkNotNull(requestMessageType);
+		checkNotNull(contextId);
 
 		this.correlationId = correlationId;
 		this.nodeId = nodeId;
+		this.requestMessageType = requestMessageType;
+		this.contextId = contextId;
 		this.detectedForAggregation = false;
 	}
 
@@ -89,5 +97,13 @@ public class InProgressMessage {
 
 	public void setResponseMessageType(final String messageType) {
 		this.responseMessageType = messageType;
+	}
+
+	public String getRequestMessageType() {
+		return requestMessageType;
+	}
+
+	public String getContextId() {
+		return contextId;
 	}
 }

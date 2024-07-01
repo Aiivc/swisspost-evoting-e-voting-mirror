@@ -40,7 +40,7 @@ class KeystoreRepositoryTest {
 			throw new RuntimeException(e);
 		}
 
-		keystoreRepository = new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG);
+		keystoreRepository = new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG, "signing_keystore_sdm_", "signing_pw_sdm_");
 	}
 
 	@Test

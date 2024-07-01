@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
@@ -88,6 +89,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				ControlComponenthlVCCRequestPayload.class,
 				true,
+				ContextIdExtractor::extract,
 				ControlComponentlVCCSharePayload.class,
 				voteCastReturnCodeService::extractNodeId,
 				voteCastReturnCodeService::deserializeControlComponentLVCCSharePayload,
@@ -99,6 +101,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				VotingServerConfirmPayload.class,
 				true,
+				ContextIdExtractor::extract,
 				ControlComponenthlVCCPayload.class,
 				voteCastReturnCodeService::extractNodeId,
 				voteCastReturnCodeService::deserializeControlComponenthlVCCPayload,
@@ -110,6 +113,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				SetupComponentPublicKeysPayload.class,
 				true,
+				ContextIdExtractor::extract,
 				SetupComponentPublicKeysResponsePayload.class,
 				setupComponentPublicKeysService::extractNodeId,
 				setupComponentPublicKeysService::deserialize,
@@ -121,6 +125,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				CombinedControlComponentPartialDecryptPayload.class,
 				true,
+				ContextIdExtractor::extract,
 				ControlComponentLCCSharePayload.class,
 				choiceReturnCodesService::extractNodeId,
 				choiceReturnCodesService::deserializeLCCSharePayload,
@@ -132,6 +137,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				VotingServerEncryptedVotePayload.class,
 				true,
+				ContextIdExtractor::extract,
 				ControlComponentPartialDecryptPayload.class,
 				choiceReturnCodesService::extractNodeId,
 				choiceReturnCodesService::deserializePartialDecryptPayload,
@@ -143,6 +149,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				ElectionEventContextPayload.class,
 				true,
+				ContextIdExtractor::extract,
 				ControlComponentPublicKeysPayload.class,
 				keyGenerationService::extractNodeId,
 				keyGenerationService::deserialize,
@@ -154,6 +161,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				MixDecryptOnlineRequestPayload.class,
 				false,
+				ContextIdExtractor::extract,
 				MixDecryptOnlineResponsePayload.class,
 				mixDecryptOnlineService::extractNodeId,
 				mixDecryptOnlineService::deserialize,
@@ -165,6 +173,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				SetupComponentVerificationDataPayload.class,
 				true,
+				ContextIdExtractor::extract,
 				ControlComponentCodeSharesPayload.class,
 				encryptedLongReturnCodeSharesService::extractNodeId,
 				encryptedLongReturnCodeSharesService::deserialize,
@@ -176,6 +185,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				SetupComponentLVCCAllowListPayload.class,
 				true,
+				ContextIdExtractor::extract,
 				LongVoteCastReturnCodesAllowListResponsePayload.class,
 				longVoteCastReturnCodesAllowListService::extractNodeId,
 				longVoteCastReturnCodesAllowListService::deserializePayload,
@@ -187,6 +197,7 @@ public class MessageHandlerConfiguration {
 		return new MessageHandler.Configuration<>(
 				GetMixnetInitialCiphertextsRequestPayload.class,
 				true,
+				ContextIdExtractor::extract,
 				ControlComponentVotesHashPayload.class,
 				getMixnetInitialCiphertextsService::extractNodeId,
 				getMixnetInitialCiphertextsService::deserialize,

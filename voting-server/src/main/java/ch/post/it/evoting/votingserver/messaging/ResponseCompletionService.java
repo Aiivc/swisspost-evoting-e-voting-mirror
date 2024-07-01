@@ -10,6 +10,7 @@ import java.util.concurrent.TimeUnit;
 
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
+import jakarta.persistence.EntityManager;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,7 @@ public class ResponseCompletionService {
 	private static final String BROADCAST_TOPIC_EXCHANGE = "broadcast-topic-exchange";
 	private static final String HEADER_MESSAGE_TYPE = "message_type";
 
+	private final EntityManager entityManager;
 	private final Serializer serializer;
 	private final Cache<String, CachedElement<?>> cache;
 	private final JmsTemplate multicastJmsTemplate;
@@ -38,11 +40,13 @@ public class ResponseCompletionService {
 	private long defaultCompletionTimout;
 
 	public ResponseCompletionService(
+			final EntityManager entityManager,
 			final Serializer serializer,
 			@Qualifier("multicastJmsTemplate")
 			final JmsTemplate multicastJmsTemplate,
 			@Value("${responseCompletionService.cache-timeout:10}")
 			final long cacheTimeout) {
+		this.entityManager = entityManager;
 		this.serializer = serializer;
 		this.multicastJmsTemplate = multicastJmsTemplate;
 		this.cache = Caffeine.newBuilder()
@@ -144,6 +148,10 @@ public class ResponseCompletionService {
 
 		final byte[] payload = serializer.serialize(message);
 
+		// Ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
+		entityManager.flush();
+
+		// As this call is not transactional, it must be the last operation done in the current transaction.
 		multicastJmsTemplate.convertAndSend(BROADCAST_TOPIC_EXCHANGE, payload, jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(HEADER_MESSAGE_TYPE, message.getClass().getName());

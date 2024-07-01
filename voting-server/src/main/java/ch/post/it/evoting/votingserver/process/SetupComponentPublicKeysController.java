@@ -66,7 +66,12 @@ public class SetupComponentPublicKeysController {
 		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_PUBLIC_KEYS, electionEventId,
 				() -> setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload));
 
-		LOGGER.info("Successfully uploaded and saved the setup component public keys. [electionEventId: {}]", electionEventId);
+		final String correlationId = setupComponentPublicKeysService.onRequest(setupComponentPublicKeysPayload);
+		LOGGER.info("Sent the setup component public keys to the Control Components. [electionEventId: {}, correlationId: {}]", electionEventId,
+				correlationId);
+
+		setupComponentPublicKeysService.waitForResponse(correlationId);
+		LOGGER.info("Successfully saved and uploaded the setup component public keys. [electionEventId: {}]", electionEventId);
 	}
 
 	@GetMapping("setupkeys/tenant/{tenantId}/electionevent/{electionEventId}")

@@ -249,8 +249,13 @@ public class SecureDataManagerConfig {
 			@Value("${direct.trust.keystore.location:}")
 			final Path keystoreLocation,
 			@Value("${direct.trust.keystore.password.location:}")
-			final Path keystorePasswordLocation) throws IOException {
-		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG);
+			final Path keystorePasswordLocation,
+			@Value("${direct.trust.keystore.filename-pattern}")
+			final String directTrustKeystoreFilenamePattern,
+			@Value("${direct.trust.keystore.password.filename-pattern}")
+			final String directTrustPasswordFilenamePattern) throws IOException {
+		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG, directTrustKeystoreFilenamePattern,
+				directTrustPasswordFilenamePattern);
 	}
 
 	@Bean
@@ -259,8 +264,13 @@ public class SecureDataManagerConfig {
 			@Value("${direct.trust.keystore.location:}")
 			final Path keystoreLocation,
 			@Value("${direct.trust.keystore.password.location:}")
-			final Path keystorePasswordLocation) throws IOException {
-		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY);
+			final Path keystorePasswordLocation,
+			@Value("${direct.trust.keystore.filename-pattern}")
+			final String directTrustKeystoreFilenamePattern,
+			@Value("${direct.trust.keystore.password.filename-pattern}")
+			final String directTrustPasswordFilenamePattern) throws IOException {
+		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY, directTrustKeystoreFilenamePattern,
+				directTrustPasswordFilenamePattern);
 	}
 
 	@Bean

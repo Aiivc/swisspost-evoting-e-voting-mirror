@@ -29,6 +29,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
@@ -336,6 +337,28 @@ public class BallotBoxService {
 		final JsonArray ballotBoxResultList = JsonUtils.getJsonObject(getBallotBoxesAsString(electionEventId)).getJsonArray(JsonConstants.RESULT);
 
 		return ballotBoxResultList.stream().map(jsonValue -> jsonValue.asJsonObject().getString(JsonConstants.ID)).toList();
+	}
+
+	/**
+	 * Retrieves all ballot boxes ids associated to the election event with {@code electionEventId} and with a status in {@code ballotBoxStatuses}.
+	 *
+	 * @param electionEventId   the election event id for which to retrieve the ballot boxes. Must be a valid UUID.
+	 * @param ballotBoxStatuses the statuses of the ballot boxes to retrieve.
+	 * @return the ballot box ids.
+	 */
+	public List<String> getBallotBoxesIdByStatus(final String electionEventId, final List<BallotBoxStatus> ballotBoxStatuses) {
+		validateUUID(electionEventId);
+		final List<String> ballotBoxStatusesNames = checkNotNull(ballotBoxStatuses).stream()
+				.map(Preconditions::checkNotNull)
+				.map(BallotBoxStatus::name)
+				.toList();
+
+		final List<BallotBox> ballotBoxes = getBallotBoxes(electionEventId);
+
+		return ballotBoxes.stream()
+				.filter(ballotBox -> ballotBoxStatusesNames.contains(ballotBox.status()))
+				.map(BallotBox::id)
+				.toList();
 	}
 
 	/**

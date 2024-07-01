@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Preconditions;
 
@@ -30,6 +31,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicK
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 
 @Service
@@ -43,18 +46,21 @@ public class SetupComponentPublicKeysService {
 	private final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository;
 	private final MessageHandler messageHandler;
 	private final Serializer serializer;
+	private final ResponseCompletionService responseCompletionService;
 
 	public SetupComponentPublicKeysService(
 			final ObjectMapper objectMapper,
 			final ElectionEventService electionEventService,
 			final SetupComponentPublicKeysRepository setupComponentPublicKeysRepository,
 			final MessageHandler messageHandler,
-			final Serializer serializer) {
+			final Serializer serializer,
+			final ResponseCompletionService responseCompletionService) {
 		this.objectMapper = objectMapper;
 		this.electionEventService = electionEventService;
 		this.setupComponentPublicKeysRepository = setupComponentPublicKeysRepository;
 		this.messageHandler = messageHandler;
 		this.serializer = serializer;
+		this.responseCompletionService = responseCompletionService;
 	}
 
 	/**
@@ -70,7 +76,6 @@ public class SetupComponentPublicKeysService {
 	public void saveSetupComponentPublicKeys(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);
 
-		final String correlationId = messageHandler.generateCorrelationId();
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 
 		// save setup component public keys in vote verification
@@ -78,9 +83,39 @@ public class SetupComponentPublicKeysService {
 				buildSetupComponentPublicKeysEntity(electionEventId, setupComponentPublicKeysPayload.getSetupComponentPublicKeys()));
 
 		LOGGER.info("Setup component public keys successfully saved. [electionEventId: {}]", electionEventId);
+	}
 
-		// Upload setup component public keys to control components.
-		messageHandler.sendMessage(setupComponentPublicKeysPayload, correlationId);
+	/**
+	 * Sends the setup component public keys to the Control Components.
+	 *
+	 * @param setupComponentPublicKeysPayload the request payload. Must be non null.
+	 * @return the correlation id of the request.
+	 * @throws NullPointerException if {@code setupComponentPublicKeysPayload} is null.
+	 */
+	public String onRequest(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+		checkNotNull(setupComponentPublicKeysPayload);
+
+		final String correlationId = messageHandler.sendMessage(setupComponentPublicKeysPayload);
+
+		LOGGER.info("Setup component public keys sent to the control components. [electionEventId: {}, correlationId: {}]",
+				setupComponentPublicKeysPayload.getElectionEventId(), correlationId);
+
+		return correlationId;
+	}
+
+	/**
+	 * Waits for the response from the Control Components to ensure the setup component public keys have been successfully processed.
+	 *
+	 * @param correlationId the correlation id on which to wait. Must be non-null.
+	 * @throws NullPointerException if {@code correlationId} is null.
+	 */
+	public void waitForResponse(final String correlationId) {
+		checkNotNull(correlationId);
+
+		final ResponseCompletionCompletableFuture<List<SetupComponentPublicKeysResponsePayload>> completableFuture = responseCompletionService.registerForResponseCompletion(
+				correlationId, new TypeReference<>() {});
+
+		completableFuture.get();
 	}
 
 	public void onResponse(final String correlationId, final List<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloads) {
@@ -89,6 +124,8 @@ public class SetupComponentPublicKeysService {
 		final List<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloadsCopy = setupComponentPublicKeysResponsePayloads.stream()
 				.map(Preconditions::checkNotNull).toList();
 		checkArgument(setupComponentPublicKeysResponsePayloadsCopy.size() == NODE_IDS.size());
+
+		responseCompletionService.notifyResponseCompleted(correlationId, setupComponentPublicKeysResponsePayloadsCopy);
 
 		final String electionEventId = setupComponentPublicKeysResponsePayloadsCopy.get(0).electionEventId();
 		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]", electionEventId);

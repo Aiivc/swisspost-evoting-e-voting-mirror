@@ -19,17 +19,24 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 public class KeystoreRepository {
 
-	private static final String SIGNING_KEYSTORE_FILENAME = "signing_keystore_sdm_";
-	private static final String SIGNING_PW_FILENAME = "signing_pw_sdm_";
+	private final String signingKeystoreFilename;
+	private final String signingPwFilename;
 
 	private final Path keystoreLocation;
 	private final Path keystorePasswordLocation;
 	private final Alias alias;
 
-	public KeystoreRepository(final Path keystoreLocation, final Path keystorePasswordLocation, final Alias alias) throws IOException {
+	public KeystoreRepository(
+			final Path keystoreLocation,
+			final Path keystorePasswordLocation,
+			final Alias alias,
+			final String directTrustKeystoreFilenamePattern,
+			final String directTrustPasswordFilenamePattern) throws IOException {
 		this.keystoreLocation = checkNotNull(keystoreLocation);
 		this.keystorePasswordLocation = checkNotNull(keystorePasswordLocation);
 		this.alias = checkNotNull(alias);
+		this.signingKeystoreFilename = checkNotNull(directTrustKeystoreFilenamePattern);
+		this.signingPwFilename = checkNotNull(directTrustPasswordFilenamePattern);
 
 		checkArgument(Alias.SDM_CONFIG.equals(alias) || Alias.SDM_TALLY.equals(alias), "The given alias is not supported. [alias: %s]", alias);
 
@@ -67,18 +74,18 @@ public class KeystoreRepository {
 		final Path keystoreLocationPath = keystoreLocation.toRealPath(LinkOption.NOFOLLOW_LINKS);
 		checkArgument(Files.isRegularFile(keystoreLocationPath), "The given keystore location is not a file. [path: %s]", keystoreLocationPath);
 
-		final Pattern signingKeystoreFilenamePattern = getSigningFilenamePattern(SIGNING_KEYSTORE_FILENAME, Constants.P12);
+		final Pattern signingKeystoreFilenamePattern = getSigningFilenamePattern(signingKeystoreFilename, Constants.P12);
 		checkArgument(signingKeystoreFilenamePattern.matcher(keystoreLocation.toString()).matches(),
 				"The given keystore location does not have the correct filename or extension. [pattern: <prefix>%s<suffix>%s, path: %s]",
-				SIGNING_KEYSTORE_FILENAME, Constants.P12, keystoreLocationPath);
+				signingKeystoreFilename, Constants.P12, keystoreLocationPath);
 		final Path keystorePasswordLocationPath = keystorePasswordLocation.toRealPath(LinkOption.NOFOLLOW_LINKS);
 		checkArgument(Files.isRegularFile(keystorePasswordLocationPath), "The given keystore password location is not a file. [path: %s]",
 				keystorePasswordLocationPath);
 
-		final Pattern signingPwFilenamePattern = getSigningFilenamePattern(SIGNING_PW_FILENAME, Constants.TXT);
+		final Pattern signingPwFilenamePattern = getSigningFilenamePattern(signingPwFilename, Constants.TXT);
 		checkArgument(signingPwFilenamePattern.matcher(keystorePasswordLocation.toString()).matches(),
 				"The given keystore password location does not have the correct filename or extension. [pattern: <prefix>%s<suffix>%s, path: %s]",
-				SIGNING_PW_FILENAME, Constants.TXT, keystorePasswordLocation);
+				signingPwFilename, Constants.TXT, keystorePasswordLocation);
 	}
 
 	private Pattern getSigningFilenamePattern(final String filename, final String extension) {

@@ -22,11 +22,13 @@ public class InProgressMessageService {
 	}
 
 	@Transactional
-	public void storeRequest(final String correlationId, final int nodeId) {
+	public void storeRequest(final String correlationId, final int nodeId, final String requestMessageType, final String contextId) {
 		checkNotNull(correlationId);
 		checkArgument(NODE_IDS.contains(nodeId));
+		checkNotNull(requestMessageType);
+		checkNotNull(contextId);
 
-		final InProgressMessage inProgressMessage = new InProgressMessage(correlationId, nodeId);
+		final InProgressMessage inProgressMessage = new InProgressMessage(correlationId, nodeId, requestMessageType, contextId);
 		inProgressMessageRepository.save(inProgressMessage);
 	}
 
@@ -35,6 +37,7 @@ public class InProgressMessageService {
 		checkNotNull(correlationId);
 		checkArgument(NODE_IDS.contains(nodeId));
 		checkNotNull(payload);
+		checkNotNull(responseMessageType);
 
 		final byte[] payloadCopy = Arrays.copyOf(payload, payload.length);
 

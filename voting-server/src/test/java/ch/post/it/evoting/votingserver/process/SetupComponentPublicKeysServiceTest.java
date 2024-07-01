@@ -27,6 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 
 @DisplayName("ElectionEventContextServiceTest")
@@ -36,6 +37,7 @@ class SetupComponentPublicKeysServiceTest {
 	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
 	private static final MessageHandler MESSAGE_HANDLER = mock(MessageHandler.class);
 	private static final Serializer SERIALIZER = mock(Serializer.class);
+	private static final ResponseCompletionService responseCompletionService = mock(ResponseCompletionService.class);
 	private static SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
@@ -50,7 +52,7 @@ class SetupComponentPublicKeysServiceTest {
 		setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, ELECTION_EVENT_SERVICE,
-				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, MESSAGE_HANDLER, SERIALIZER);
+				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, MESSAGE_HANDLER, SERIALIZER, responseCompletionService);
 
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId,
 				setupComponentPublicKeysPayload.getEncryptionGroup());

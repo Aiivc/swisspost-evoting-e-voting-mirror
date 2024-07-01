@@ -1,5 +1,13 @@
 # Changelog
 
+## Release 1.4.3.1
+
+Release 1.4.3.1 incorporates a minor finding from the public intrusion test and a small fix:
+
+* Prevent an inconsistent state in the untrustworthy voting server's view when receiving two concurrent sendVote requests (issue reported in the 2024 public intrusion test). A similar correction was made to the setup component public keys' upload in the voting server.
+* Aligned the naming convention of the direct trust keystores and fixed a small bug in the SDM UI.
+* Increased the transaction time-out and made the polling of the ballot box status more robust in the SDM.
+
 ## Release 1.4.3
 
 Release 1.4.3 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.

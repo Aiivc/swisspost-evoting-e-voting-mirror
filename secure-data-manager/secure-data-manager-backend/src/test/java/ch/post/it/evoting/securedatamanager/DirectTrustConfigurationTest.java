@@ -105,6 +105,8 @@ class DirectTrustConfigurationTest {
 			final Map<String, String> properties = new HashMap<>();
 			properties.put("direct.trust.keystore.location." + directoryName, keystoreLocation);
 			properties.put("direct.trust.keystore.password.location." + directoryName, keystorePasswordLocation);
+			properties.put("direct.trust.keystore.filename-pattern", "signing_keystore_sdm_");
+			properties.put("direct.trust.keystore.password.filename-pattern", "signing_pw_sdm_");
 			TestPropertyValues.of(properties).applyTo(applicationContext);
 
 			KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
@@ -125,8 +127,13 @@ class DirectTrustConfigurationTest {
 				@Value("${direct.trust.keystore.location.config:}")
 				final Path keystoreLocation,
 				@Value("${direct.trust.keystore.password.location.config:}")
-				final Path keystorePasswordLocation) throws IOException {
-			return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG);
+				final Path keystorePasswordLocation,
+				@Value("${direct.trust.keystore.filename-pattern}")
+				final String directTrustKeystoreFilenamePattern,
+				@Value("${direct.trust.keystore.password.filename-pattern}")
+				final String directTrustPasswordFilenamePattern) throws IOException {
+			return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG, directTrustKeystoreFilenamePattern,
+					directTrustPasswordFilenamePattern);
 		}
 
 		@Bean
@@ -135,8 +142,13 @@ class DirectTrustConfigurationTest {
 				@Value("${direct.trust.keystore.location.tally:}")
 				final Path keystoreLocation,
 				@Value("${direct.trust.keystore.password.location.tally:}")
-				final Path keystorePasswordLocation) throws IOException {
-			return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY);
+				final Path keystorePasswordLocation,
+				@Value("${direct.trust.keystore.filename-pattern}")
+				final String directTrustKeystoreFilenamePattern,
+				@Value("${direct.trust.keystore.password.filename-pattern}")
+				final String directTrustPasswordFilenamePattern) throws IOException {
+			return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY, directTrustKeystoreFilenamePattern,
+					directTrustPasswordFilenamePattern);
 		}
 
 		@Bean

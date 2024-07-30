@@ -1,5 +1,12 @@
 # Changelog
 
+## Release 1.4.3.2
+
+Release 1.4.3.2 incorporates the following improvements:
+
+* Increase the maximum supported number of write-ins from 15 to 30.
+* Update e-voting-libraries dependency to 1.4.3.2.
+
 ## Release 1.4.3.1
 
 Release 1.4.3.1 incorporates a minor finding from the public intrusion test and a small fix:

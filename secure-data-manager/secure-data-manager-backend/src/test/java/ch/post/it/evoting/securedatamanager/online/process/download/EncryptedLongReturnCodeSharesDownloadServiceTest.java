@@ -94,7 +94,7 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 		when(setupComponentVerificationDataPayloadFileRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
 		when(encryptedLongReturnCodeSharesDownloadServiceMock.downloadGenEncLongCodeShares(anyString(), anyString(), anyInt()))
-				.thenReturn(Flux.fromIterable(payloads));
+				.thenReturn(Flux.fromIterable(payloads).parallel());
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).thenReturn(VERIFICATION_CARD_SET_ID);
 
 		assertAll(() -> assertDoesNotThrow(() -> votingCardSetDownloadService.download(VOTING_CARD_SET_ID, ELECTION_EVENT_ID)),

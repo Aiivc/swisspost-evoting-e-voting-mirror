@@ -118,7 +118,6 @@ public class MixnetPayloadService {
 		return shufflePayloadRepository.maxNodeId(electionEventId, ballotBoxId);
 	}
 
-	@Transactional
 	public Optional<MixDecryptOnlinePayload> getMixnetPayloads(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
@@ -202,7 +201,7 @@ public class MixnetPayloadService {
 					try {
 						return objectMapper.readValue(shufflePayloadEntity.getShufflePayload(), ControlComponentShufflePayload.class);
 					} catch (final IOException e) {
-						throw new UncheckedIOException("Error deserialiazing ControlComponentShufflePayload", e);
+						throw new UncheckedIOException("Error deserializing ControlComponentShufflePayload", e);
 					}
 				})
 				.toList();

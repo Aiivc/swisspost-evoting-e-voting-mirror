@@ -138,11 +138,18 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 				.accept(MediaType.APPLICATION_NDJSON)
 				.exchange()
 				.expectStatus().isOk()
-				.returnResult(new ParameterizedTypeReference<Box<List<ControlComponentCodeSharesPayload>>>() {
+				.returnResult(new ParameterizedTypeReference<Box<List<byte[]>>>() {
 				})
 				.getResponseBody()
 				.next()
 				.map(Box::boxed)
+				.map(controlComponentCodeSharesPayloadBytes -> controlComponentCodeSharesPayloadBytes.stream().map(bytes -> {
+					try {
+						return objectMapper.readValue(bytes, ControlComponentCodeSharesPayload.class);
+					} catch (final IOException e) {
+						throw new UncheckedIOException(e);
+					}
+				}).toList())
 				.block();
 
 		assertEquals(controlComponentCodeSharesPayloads, downloadedControlComponentCodeSharesPayloads);

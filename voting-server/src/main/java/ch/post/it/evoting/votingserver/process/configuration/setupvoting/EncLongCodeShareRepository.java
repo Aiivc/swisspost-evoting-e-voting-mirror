@@ -16,6 +16,7 @@ public interface EncLongCodeShareRepository extends CrudRepository<EncLongCodeSh
 
 	long countByElectionEventIdAndVerificationCardSetId(final String electionEventId, final String verificationCardSetId);
 
+	@Transactional
 	List<EncLongCodeShareEntity> findByElectionEventIdAndVerificationCardSetIdAndChunkId(final String electionEventId,
 			final String verificationCardSetId, int chunkId);
 

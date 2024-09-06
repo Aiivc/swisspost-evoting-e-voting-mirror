@@ -80,13 +80,13 @@ public class MixDownloadService {
 							.whenComplete((unused, throwable) -> {
 								if (throwable != null) {
 									final BallotBoxStatus ballotBoxStatus = ballotBoxService.getBallotBoxStatus(ballotBoxId);
-									// If the ballot box is in MIXING or MIXING_ERROR status, then the mix step has failed.
-									if (BallotBoxStatus.MIXING.equals(ballotBoxStatus) || BallotBoxStatus.MIXING_ERROR.equals(ballotBoxStatus)) {
-										workflowService.notifyError(MIX_BALLOT_BOX, ballotBoxId, DEFAULT);
-									}
 									// If the ballot box is in MIXED status, then the download step has failed.
 									if (BallotBoxStatus.MIXED.equals(ballotBoxStatus)) {
 										workflowService.notifyError(DOWNLOAD_BALLOT_BOX, ballotBoxId, DEFAULT);
+									}
+									// Else, the mix step has failed.
+									else {
+										workflowService.notifyError(MIX_BALLOT_BOX, ballotBoxId, DEFAULT);
 									}
 								}
 							});

@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
@@ -85,7 +86,14 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	public ObjectMapper objectMapper() {
-		return DomainObjectMapper.getNewInstance();
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+
+		objectMapper.tokenStreamFactory().setStreamReadConstraints(StreamReadConstraints
+				.builder()
+				.maxStringLength(Integer.MAX_VALUE)
+				.build());
+
+		return objectMapper;
 	}
 
 	@Bean

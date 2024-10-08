@@ -40,7 +40,7 @@
 		</file>
 		<!-- Properties file -->
 		<file>
-			<source>${project.basedir}/resources/application.properties</source>
+			<source>${project.basedir}/resources/application.yaml</source>
 			<outputDirectory/>
 			<fileMode>0644</fileMode>
 		</file>

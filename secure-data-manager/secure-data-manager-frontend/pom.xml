@@ -10,7 +10,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.4.4.0-RC2</version>
+		<version>1.5.0.0-RC1</version>
 	</parent>
 
 	<artifactId>secure-data-manager-frontend</artifactId>
@@ -24,6 +24,14 @@
 		<sonar.tests>apps,libs</sonar.tests>
 		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
 	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-ui</artifactId>
+			<type>zip</type>
+		</dependency>
+	</dependencies>
 
 	<build>
 		<plugins>
@@ -71,8 +79,33 @@
 						<fileset>
 							<directory>dist</directory>
 						</fileset>
+						<fileset>
+							<directory>vendor</directory>
+						</fileset>
 					</filesets>
 				</configuration>
+			</plugin>
+
+			<plugin>
+				<!-- Unzip shared resources -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>unpack-e-voting-libraries-ui-kit</id>
+						<goals>
+							<goal>unpack-dependencies</goal>
+						</goals>
+						<phase>generate-sources</phase>
+						<configuration>
+							<outputDirectory>${project.basedir}/vendor/e-voting-libraries-ui-kit</outputDirectory>
+							<includeGroupIds>ch.post.it.evoting.evotinglibraries</includeGroupIds>
+							<includeArtifactIds>e-voting-libraries-ui</includeArtifactIds>
+							<excludeTransitive>true</excludeTransitive>
+							<excludeTypes>pom</excludeTypes>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 
 			<plugin>
@@ -90,6 +123,7 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>ci</argument>
+								<argument>--fund=false</argument>
 							</arguments>
 						</configuration>
 					</execution>

@@ -6,20 +6,21 @@ package ch.post.it.evoting.domain.voting.sendvote;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
 
 @JsonDeserialize(using = ControlComponentLCCSharePayloadDeserializer.class)
 @JsonPropertyOrder({ "encryptionGroup", "longChoiceReturnCodesShare", "signature" })
-public class ControlComponentLCCSharePayload implements SignedPayload {
+public class ControlComponentLCCSharePayload implements SignedControlComponentPayload {
 
 	private final GqGroup encryptionGroup;
 
@@ -43,8 +44,15 @@ public class ControlComponentLCCSharePayload implements SignedPayload {
 				"The groups of the longChoiceReturnCodesShare and the control component LCC share must be equal.");
 	}
 
+	@Override
 	public GqGroup getEncryptionGroup() {
 		return encryptionGroup;
+	}
+
+	@Override
+	@JsonIgnore
+	public int getNodeId() {
+		return longChoiceReturnCodesShare.nodeId();
 	}
 
 	public LongChoiceReturnCodesShare getLongChoiceReturnCodesShare() {
@@ -62,8 +70,10 @@ public class ControlComponentLCCSharePayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, longChoiceReturnCodesShare);
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				encryptionGroup,
+				longChoiceReturnCodesShare);
 	}
 
 	@Override

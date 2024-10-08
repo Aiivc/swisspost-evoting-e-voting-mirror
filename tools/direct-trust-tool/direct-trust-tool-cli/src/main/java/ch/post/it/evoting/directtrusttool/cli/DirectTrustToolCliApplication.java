@@ -25,7 +25,6 @@ public class DirectTrustToolCliApplication implements CommandLineRunner, ExitCod
 			final BaseCommand command) {
 		this.factory = factory;
 		this.command = command;
-		;
 	}
 
 	public static void main(final String[] args) {

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Pipe, PipeTransform, SecurityContext} from '@angular/core';
+import {Pipe, PipeTransform, SecurityContext, inject} from '@angular/core';
 import {DomSanitizer} from '@angular/platform-browser';
 import {marked, Renderer} from 'marked';
 
@@ -14,17 +14,18 @@ interface MarkdownOption {
 	name: 'markdown',
 })
 export class MarkdownPipe implements PipeTransform {
-	constructor(private readonly sanitizer: DomSanitizer) {}
+	private readonly sanitizer = inject(DomSanitizer);
+
 
 	transform(
 		value: string | undefined,
-		markdownOption: MarkdownOption = { allowLinks: true, allowBlock: false }
+		markdownOption: MarkdownOption = {allowLinks: true, allowBlock: false}
 	): string {
 		if (!value || !window) {
 			return '';
 		}
 
-		marked.setOptions({ renderer: new RestrictedRenderer(markdownOption) });
+		marked.setOptions({renderer: new RestrictedRenderer(markdownOption)});
 
 		const parsedValue = markdownOption.allowBlock
 			? marked.parse(value)

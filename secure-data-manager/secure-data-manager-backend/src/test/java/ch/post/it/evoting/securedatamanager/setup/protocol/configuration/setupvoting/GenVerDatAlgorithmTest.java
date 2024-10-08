@@ -4,11 +4,8 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -33,14 +30,13 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 
 /**
  * Tests of GenVerDatAlgorithm.
  */
 @DisplayName("GenVerDatAlgorithm")
 @ExtendWith(MockitoExtension.class)
-class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
+class GenVerDatAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -49,7 +45,6 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 	private static GenVerDatContext context;
 	private static GqGroup gqGroup;
 	private static String electionEventId;
-	private static int numberOfEligibleVoters;
 	private static int maximumNumberOfVotingOptions;
 	private static ElGamalMultiRecipientPublicKey setupPublicKey;
 	private static PrimesMappingTable primesMappingTable;
@@ -59,7 +54,7 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		gqGroup = GroupTestData.getGroupP59();
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
-		numberOfEligibleVoters = 2;
+		final int numberOfEligibleVoters = 2;
 		maximumNumberOfVotingOptions = 3;
 		setupPublicKey = elGamalGenerator.genRandomPublicKey(maximumNumberOfVotingOptions);
 
@@ -70,17 +65,6 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		genVerDatAlgorithm = new GenVerDatAlgorithm(ElGamalFactory.createElGamal(), HashFactory.createHash(), random, base64,
 				new PrimesMappingTableAlgorithms());
-	}
-
-	@Test
-	@DisplayName("correctly orders allow list")
-	void orderAllowList() {
-		final List<String> allowList = asList("fm9i32f", "9sdfjl==", "as2sdf", "77sdfk");
-
-		genVerDatAlgorithm.order(allowList);
-
-		final List<String> expectedOrder = asList("77sdfk", "9sdfjl==", "as2sdf", "fm9i32f");
-		assertEquals(expectedOrder, allowList);
 	}
 
 	@Test

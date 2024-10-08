@@ -3,19 +3,23 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.annotations.VisibleForTesting;
+
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
@@ -26,13 +30,15 @@ public class BallotBoxService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final VerificationCardSetService verificationCardSetService;
 
-	public BallotBoxService(final BallotBoxRepository ballotBoxRepository,
+	public BallotBoxService(
+			final BallotBoxRepository ballotBoxRepository,
 			final VerificationCardSetService verificationCardSetService) {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
-	@Transactional
+	@VisibleForTesting
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public BallotBoxEntity save(final String ballotBoxId, final String verificationCardSetId, final LocalDateTime ballotBoxStartTime,
 			final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox, final int numberOfVotingCards, final int gracePeriod,
 			final PrimesMappingTable primesMappingTable) {
@@ -61,11 +67,11 @@ public class BallotBoxService {
 		return ballotBoxRepository.save(ballotBoxEntity);
 	}
 
-	@Transactional
-	public void saveFromContexts(final List<VerificationCardSetContext> verificationCardSetContexts) {
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
+	public void saveFromContexts(final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
 		checkNotNull(verificationCardSetContexts);
 
-		final List<BallotBoxEntity> ballotBoxEntities = verificationCardSetContexts.stream()
+		final ImmutableList<BallotBoxEntity> ballotBoxEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
 					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 					final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(
@@ -81,12 +87,12 @@ public class BallotBoxService {
 							.setGracePeriod(verificationCardSetContext.getGracePeriod())
 							.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
 							.build();
-				}).toList();
+				}).collect(toImmutableList());
 
 		ballotBoxRepository.saveAll(ballotBoxEntities);
 	}
 
-	@Transactional
+	@Transactional // Required due to the lazy loading of entities.
 	public boolean existsForElectionEventId(final String ballotBoxId, final String electionEventId) {
 		validateUUID(ballotBoxId);
 		validateUUID(electionEventId);
@@ -99,7 +105,6 @@ public class BallotBoxService {
 		return electionEventId.equals(ballotBoxElectionEventId);
 	}
 
-	@Transactional
 	public BallotBoxEntity getBallotBox(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 
@@ -107,7 +112,6 @@ public class BallotBoxService {
 				.orElseThrow(() -> new IllegalStateException(String.format("Ballot box not found. [ballotBoxId: %s]", ballotBoxId)));
 	}
 
-	@Transactional
 	public BallotBoxEntity getBallotBox(final VerificationCardSetEntity verificationCardSetEntity) {
 		checkNotNull(verificationCardSetEntity);
 
@@ -116,7 +120,6 @@ public class BallotBoxService {
 						String.format("Ballot box not found. [verificationCardSetId: %s]", verificationCardSetEntity.getVerificationCardSetId())));
 	}
 
-	@Transactional
 	public boolean isMixed(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 
@@ -124,17 +127,18 @@ public class BallotBoxService {
 		return ballotBoxEntity.isMixed();
 	}
 
-	@Transactional
 	public BallotBoxEntity setMixed(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 
 		final BallotBoxEntity ballotBoxEntity = getBallotBox(ballotBoxId);
-		ballotBoxEntity.setMixed(true);
+
+		checkState(!ballotBoxEntity.isMixed(), "The ballot box cannot be set to mixed because it is already mixed. [ballotBoxId: %s]", ballotBoxId);
+
+		ballotBoxEntity.setMixed();
 
 		return ballotBoxRepository.save(ballotBoxEntity);
 	}
 
-	@Transactional
 	public PrimesMappingTable getBallotBoxPrimesMappingTable(final VerificationCardSetEntity verificationCardSetEntity) {
 		checkNotNull(verificationCardSetEntity);
 		final BallotBoxEntity ballotBoxEntity = getBallotBox(verificationCardSetEntity);

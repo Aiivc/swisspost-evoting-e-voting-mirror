@@ -39,7 +39,6 @@ class ReturnCodesMappingTableControllerTest {
 	private static SetupComponentCMTablePayload setupComponentCMTablePayload;
 	private static String electionEventId;
 	private static String verificationCardSetId;
-	private static int chunkId;
 	private static SignatureKeystore<Alias> signatureKeystoreService;
 	private static IdempotentExecutionRepository idempotentExecutionRepository;
 	private static ReturnCodesMappingTableService returnCodesMappingTableService;
@@ -60,7 +59,6 @@ class ReturnCodesMappingTableControllerTest {
 		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTablePayloadUrl, SetupComponentCMTablePayload.class);
 		electionEventId = setupComponentCMTablePayload.getElectionEventId();
 		verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
-		chunkId = setupComponentCMTablePayload.getChunkId();
 	}
 
 	@Test

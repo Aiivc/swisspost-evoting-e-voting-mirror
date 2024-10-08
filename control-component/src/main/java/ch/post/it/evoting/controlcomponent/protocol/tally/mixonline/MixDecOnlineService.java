@@ -3,18 +3,16 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -53,24 +51,22 @@ public class MixDecOnlineService {
 	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if the control component votes hash payloads are not valid.
 	 */
-	public MixDecOnlineOutput mixDecOnline(final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads,
+	public MixDecOnlineOutput mixDecOnline(final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads,
 			final GqGroup encryptionGroup,
 			final int numberOfWriteInsPlusOne,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
 			final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput,
-			final List<VerifiableDecryptions> precedingVerifiableDecryptions) {
+			final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptions) {
+		checkNotNull(controlComponentVotesHashPayloads);
 		checkNotNull(encryptionGroup);
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
 		checkNotNull(getMixnetInitialCiphertextsOutput);
 		checkNotNull(precedingVerifiableDecryptions);
 
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsCopy = checkNotNull(controlComponentVotesHashPayloads).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		final String electionEventId = controlComponentVotesHashPayloadsCopy.get(0).getElectionEventId();
-		final String ballotBoxId = controlComponentVotesHashPayloadsCopy.get(0).getBallotBoxId();
+		final String electionEventId = controlComponentVotesHashPayloads.get(0).getElectionEventId();
+		final String ballotBoxId = controlComponentVotesHashPayloads.get(0).getBallotBoxId();
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes = nodeId == 1
 				? getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts()
@@ -81,9 +77,9 @@ public class MixDecOnlineService {
 
 		final String encryptedConfirmedVotesHash = getMixnetInitialCiphertextsOutput.encryptedConfirmedVotesHash();
 
-		final List<String> encryptedConfirmedVotesHashes = controlComponentVotesHashPayloadsCopy.stream()
+		final ImmutableList<String> encryptedConfirmedVotesHashes = controlComponentVotesHashPayloads.stream()
 				.map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash)
-				.toList();
+				.collect(toImmutableList());
 
 		final MixDecOnlineContext mixDecOnlineContext = new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(encryptionGroup)

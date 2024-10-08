@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -13,15 +13,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -32,6 +29,8 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -81,10 +80,11 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 	}
 
+	@Transactional
 	public ControlComponentlVCCSharePayload onRequest(final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload) {
 		checkNotNull(controlComponenthlVCCRequestPayload);
 
-		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads();
+		final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads();
 
 		verifyPayloadsConsistency(controlComponenthlVCCPayloads);
 
@@ -136,22 +136,11 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		return true;
 	}
 
-	private void verifyPayloadsConsistency(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-		checkArgument(controlComponenthlVCCPayloads.size() == NODE_IDS.size(),
-				"There are not exactly the expected number of Control Component hlVCC Payloads. [expected: %s, received: %s]",
-				NODE_IDS.size(), controlComponenthlVCCPayloads.size());
+	private void verifyPayloadsConsistency(final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+		validate(controlComponenthlVCCPayloads);
 
 		final ConfirmationKey confirmationKey = controlComponenthlVCCPayloads.get(0).getConfirmationKey();
 		final ContextIds contextIds = confirmationKey.contextIds();
-
-		final List<Integer> payloadNodeIds = controlComponenthlVCCPayloads.stream()
-				.map(ControlComponenthlVCCPayload::getNodeId)
-				.toList();
-
-		final Set<Integer> payloadsNodeIdsSet = new HashSet<>(payloadNodeIds);
-		checkArgument(payloadsNodeIdsSet.equals(NODE_IDS),
-				"The Control Component hlVCC Payloads node ids do not match the expected node ids. [received: %s, expected: %s, contextIds: %s]",
-				payloadsNodeIdsSet, NODE_IDS, contextIds);
 
 		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), ControlComponenthlVCCPayload::getConfirmationKey),
 				"The Long Vote Cast Return Codes Share hash payloads do not contain all the same confirmation key.[contextIds: %s]", contextIds);
@@ -165,7 +154,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(
-			final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+			final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloads.get(0);
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
 		final String electionEventId = contextIds.electionEventId();
@@ -210,7 +199,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, verificationCardSetId,
 				verificationCardId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentlVCCSharePayload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(controlComponentlVCCSharePayload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
@@ -220,20 +209,19 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 	}
 
-	public ControlComponenthlVCCRequestPayload deserializeRequest(final byte[] bytes) {
+	public ControlComponenthlVCCRequestPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 		try {
-			return objectMapper.readValue(bytesCopy, ControlComponenthlVCCRequestPayload.class);
+			return objectMapper.readValue(bytes.elements(), ControlComponenthlVCCRequestPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public byte[] serializeResponse(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
 		checkNotNull(controlComponentlVCCSharePayload);
 		try {
-			return objectMapper.writeValueAsBytes(controlComponentlVCCSharePayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentlVCCSharePayload));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

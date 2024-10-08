@@ -3,18 +3,15 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static com.google.common.base.Preconditions.checkArgument;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -68,13 +65,9 @@ public class ExtractCRCService {
 	 *                                   <li>the context ids are invalid.</li>
 	 *                                  </ul>
 	 */
-	public ExtractCRCOutput extractCRC(final ContextIds contextIds, final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+	public ExtractCRCOutput extractCRC(final ContextIds contextIds, final ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 		checkNotNull(contextIds);
-		final List<ControlComponentLCCSharePayload> controlComponentlVCCSharePayloadsCopy = checkNotNull(controlComponentLCCSharePayloads).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		checkArgument(controlComponentlVCCSharePayloadsCopy.size() == NODE_IDS.size(),
-				"There is the wrong number of Control Component LCC Share payloads.");
+		validate(controlComponentLCCSharePayloads);
 
 		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
@@ -85,12 +78,12 @@ public class ExtractCRCService {
 
 		// Retrieve short Choice Return Codes by combining CCR shares and looking up the Return Codes Mapping Table.
 		final PrimesMappingTable primesMappingTable = verificationCardService.getPrimesMappingTable(verificationCardId);
-		final List<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(primesMappingTable);
+		final ImmutableList<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(primesMappingTable);
 
-		final List<GroupVector<GqElement, GqGroup>> lCCShares = controlComponentLCCSharePayloads.stream()
+		final ImmutableList<GroupVector<GqElement, GqGroup>> lCCShares = controlComponentLCCSharePayloads.stream()
 				.map(ControlComponentLCCSharePayload::getLongChoiceReturnCodesShare)
 				.map(LongChoiceReturnCodesShare::longChoiceReturnCodeShare)
-				.toList();
+				.collect(toImmutableList());
 
 		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
 

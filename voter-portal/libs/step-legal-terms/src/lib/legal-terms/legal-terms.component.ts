@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit, inject} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
@@ -16,18 +16,18 @@ import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 	templateUrl: './legal-terms.component.html',
 })
 export class LegalTermsComponent implements OnInit, OnDestroy {
+	private readonly route = inject(ActivatedRoute);
+	private readonly store = inject(Store);
+	private readonly configuration = inject(ConfigurationService);
+	private readonly translate = inject(TranslateService);
+	private readonly fb = inject(FormBuilder);
+
 	electionEventId!: string;
 	additionalLegalTerms?: LegalTerms;
 	additionalLegalTermsSubscription!: Subscription;
 	agreementForm: FormGroup;
 
-	constructor(
-		private readonly route: ActivatedRoute,
-		private readonly store: Store,
-		private readonly configuration: ConfigurationService,
-		private readonly translate: TranslateService,
-		private readonly fb: FormBuilder
-	) {
+	constructor() {
 		this.agreementForm = this.fb.group({
 			defaultAgreement: [false, Validators.requiredTrue],
 		});

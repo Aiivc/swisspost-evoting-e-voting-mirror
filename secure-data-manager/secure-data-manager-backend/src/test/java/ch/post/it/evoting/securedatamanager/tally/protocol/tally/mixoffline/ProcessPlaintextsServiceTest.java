@@ -6,8 +6,6 @@ package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.util.stream.Stream;
 
@@ -42,7 +40,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 @DisplayName("processPlaintexts called with")
 class ProcessPlaintextsServiceTest {
@@ -52,7 +49,6 @@ class ProcessPlaintextsServiceTest {
 
 	private static ProcessPlaintextsService processPlaintextsService;
 	private static String electionEventId;
-	private static String ballotId;
 	private static String ballotBoxId;
 	private static TallyComponentShufflePayload tallyComponentShufflePayload;
 	private static PrimesMappingTable primesMappingTable;
@@ -66,18 +62,16 @@ class ProcessPlaintextsServiceTest {
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(createElGamal(), new FactorizeAlgorithm(),
 				decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
-		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm, electionEventContextPayloadService);
+		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm);
 
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 		primesMappingTable = primesMappingTableGenerator.generate();
 
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayloadGenerator(encryptionGroup).generate()
-				.getFirst();
+				.get(0);
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = controlComponentShufflePayload.getVerifiableDecryptions()
 				.getDecryptionProofs();
@@ -87,43 +81,31 @@ class ProcessPlaintextsServiceTest {
 		);
 		tallyComponentShufflePayload = new TallyComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId,
 				controlComponentShufflePayload.getVerifiableShuffle(), verifiablePlaintextDecryption);
-
-		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(encryptionGroup);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
 		return Stream.of(
-				Arguments.of(null, ballotId, ballotBoxId, tallyComponentShufflePayload, primesMappingTable),
-				Arguments.of(electionEventId, null, ballotBoxId, tallyComponentShufflePayload, primesMappingTable),
-				Arguments.of(electionEventId, ballotId, null, tallyComponentShufflePayload, primesMappingTable),
-				Arguments.of(electionEventId, ballotId, ballotBoxId, null, primesMappingTable),
-				Arguments.of(electionEventId, ballotId, ballotBoxId, tallyComponentShufflePayload, null)
+				Arguments.of(null, ballotBoxId, tallyComponentShufflePayload, primesMappingTable),
+				Arguments.of(electionEventId, null, tallyComponentShufflePayload, primesMappingTable),
+				Arguments.of(electionEventId, ballotBoxId, null, primesMappingTable),
+				Arguments.of(electionEventId, ballotBoxId, tallyComponentShufflePayload, null)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
-	void processPlaintextsWithNullParametersThrows(final String electionEventId, final String ballotId, final String ballotBoxId,
+	void processPlaintextsWithNullParametersThrows(final String electionEventId, final String ballotBoxId,
 			final TallyComponentShufflePayload tallyComponentShufflePayload, final PrimesMappingTable primesMappingTable) {
 		assertThrows(NullPointerException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId, tallyComponentShufflePayload,
-						primesMappingTable));
+				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, tallyComponentShufflePayload, primesMappingTable));
 	}
 
 	@Test
 	@DisplayName("invalid election event id throws FailedValidationException")
 	void processPlaintextsWithInvalidElectionEventIdThrows() {
 		assertThrows(FailedValidationException.class,
-				() -> processPlaintextsService.processPlaintexts("InvalidElectionEventId", ballotId, ballotBoxId, tallyComponentShufflePayload,
-						primesMappingTable));
-	}
-
-	@Test
-	@DisplayName("invalid ballot id throws FailedValidationException")
-	void processPlaintextsWithInvalidBallotIdThrows() {
-		assertThrows(FailedValidationException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, "InvalidBallotId", ballotBoxId, tallyComponentShufflePayload,
+				() -> processPlaintextsService.processPlaintexts("InvalidElectionEventId", ballotBoxId, tallyComponentShufflePayload,
 						primesMappingTable));
 	}
 
@@ -131,7 +113,7 @@ class ProcessPlaintextsServiceTest {
 	@DisplayName("invalid ballot box id throws FailedValidationException")
 	void processPlaintextsWithInvalidBallotBoxIdThrows() {
 		assertThrows(FailedValidationException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotId, "InvalidBallotBoxId", tallyComponentShufflePayload,
+				() -> processPlaintextsService.processPlaintexts(electionEventId, "InvalidBallotBoxId", tallyComponentShufflePayload,
 						primesMappingTable));
 	}
 
@@ -143,8 +125,7 @@ class ProcessPlaintextsServiceTest {
 				tallyComponentShufflePayload.getVerifiableShuffle(), tallyComponentShufflePayload.getVerifiablePlaintextDecryption());
 
 		assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId, differentElectionPayload,
-						primesMappingTable));
+				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, differentElectionPayload, primesMappingTable));
 	}
 
 	@Test
@@ -155,8 +136,7 @@ class ProcessPlaintextsServiceTest {
 				tallyComponentShufflePayload.getVerifiableShuffle(), tallyComponentShufflePayload.getVerifiablePlaintextDecryption());
 
 		assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId, differentBallotBoxPayload,
-						primesMappingTable));
+				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, differentBallotBoxPayload, primesMappingTable));
 	}
 
 	@Test
@@ -166,7 +146,7 @@ class ProcessPlaintextsServiceTest {
 		final PrimesMappingTable differentGroupPrimesMappingTable = new PrimesMappingTableGenerator(differentGroup).generate(1);
 
 		assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId, tallyComponentShufflePayload,
+				() -> processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId, tallyComponentShufflePayload,
 						differentGroupPrimesMappingTable));
 	}
 

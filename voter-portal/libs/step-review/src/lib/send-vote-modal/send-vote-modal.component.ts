@@ -1,10 +1,10 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, OnInit} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {Store} from '@ngrx/store';
-import {getDefinedBackendError, getDefinedChoiceReturnCodes,} from '@vp/ui-state';
+import {getDefinedBackendError, getDefinedShortChoiceReturnCodes,} from '@vp/ui-state';
 import {merge} from 'rxjs';
 import {take} from 'rxjs/operators';
 
@@ -13,16 +13,16 @@ import {take} from 'rxjs/operators';
 	templateUrl: './send-vote-modal.component.html',
 })
 export class SendVoteModalComponent implements OnInit {
-	constructor(
-		public readonly store: Store,
-		public readonly activeModal: NgbActiveModal
-	) {}
+	private readonly store = inject(Store);
+	private readonly activeModal = inject(NgbActiveModal);
 
 	ngOnInit() {
-		const choiceReturnCodes$ = this.store.pipe(getDefinedChoiceReturnCodes);
+		const shortChoiceReturnCodes$ = this.store.pipe(
+			getDefinedShortChoiceReturnCodes,
+		);
 		const backendError$ = this.store.pipe(getDefinedBackendError);
 
-		merge(choiceReturnCodes$, backendError$)
+		merge(shortChoiceReturnCodes$, backendError$)
 			.pipe(take(1))
 			.subscribe(() => {
 				this.activeModal.close();

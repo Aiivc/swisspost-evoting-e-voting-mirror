@@ -11,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -42,7 +42,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 	private String electionEventId;
 	private String verificationCardSetId;
-	private List<String> verificationCardIds;
+	private ImmutableList<String> verificationCardIds;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private PrimesMappingTable primesMappingTable;
@@ -51,7 +51,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 	void setup() {
 		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardIds = List.of(
+		verificationCardIds = ImmutableList.of(
 				rand.genRandomString(ID_LENGTH, base16Alphabet),
 				rand.genRandomString(ID_LENGTH, base16Alphabet),
 				rand.genRandomString(ID_LENGTH, base16Alphabet)

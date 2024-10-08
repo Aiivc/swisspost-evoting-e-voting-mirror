@@ -10,7 +10,6 @@ import java.util.Optional;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -33,7 +32,6 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if any input parameter is null.
 	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
 	 */
-	@Transactional
 	public ElectionEventEntity save(final String electionEventId, final GqGroup encryptionGroup) {
 		validateUUID(electionEventId);
 		checkNotNull(encryptionGroup);
@@ -51,7 +49,6 @@ public class ElectionEventService {
 	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
 	 * @throws IllegalStateException     if no election event is found for the given election event id.
 	 */
-	@Transactional
 	public ElectionEventEntity retrieveElectionEventEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -68,7 +65,6 @@ public class ElectionEventService {
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws IllegalStateException     if the encryption group is not found for this {@code electionEventId}.
 	 */
-	@Transactional
 	@Cacheable("gqGroups")
 	public GqGroup getEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);

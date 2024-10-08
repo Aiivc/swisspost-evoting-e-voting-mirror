@@ -6,6 +6,7 @@
 		"loading": "Chargement",
 		"previous": "Précédent",
 		"next": "Suivant",
+		"finish": "Terminer",
 		"cancel": "Annuler",
 		"confirm": "Confirmer",
 		"save": "Enregistrer",
@@ -277,11 +278,6 @@
 		"title": "Génération de cartes de vote",
 		"instruction": "Veuillez patienter pendant que la génération se termine.",
 		"description": "Veuillez patienter jusqu'à ce que la génération soit terminée.",
-		"ballotBoxes": {
-			"title": "Urnes et nombre de cartes de vote",
-			"ballotBoxesTitle": "Urnes",
-			"votingCardsTitle": "Cartes de vote"
-		},
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez démarrer la génération.",
@@ -420,7 +416,7 @@
 		},
 		"confirmation": {
 			"title": "Confirmation du mélange et du téléchargement des urnes",
-			"body": "Veuiller s'il vous plaît confirmer le mélange et le téléchargement des urnes:"
+			"body": "Veuillez s'il vous plaît confirmer le mélange et le téléchargement de(s) {{productiveBallotBoxCount}} urne(s) productive(s) et de(s) {{testBallotBoxCount}} urne(s) de test:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -534,8 +530,8 @@
 					}
 				},
 				"mode": "Mode du Secure Data Manager",
-				"onlineHost": "Hôte du portail de vote (mode ONLINE uniquement)",
-				"votingServerUrl": "URL du voting server (mode ONLINE uniquement)",
+				"voterPortalHost": "URL du portail de vote",
+				"votingServerHost": "URL du voting server",
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
 				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
 			},
@@ -562,5 +558,11 @@
 				"bigElectionEvent": "20 (Scrutin important)"
 			}
 		}
+	},
+	"goodbye": {
+		"completed": "Terminé",
+		"title": "{{appName}}-PC terminé",
+		"instruction": "Les opérations sur le {{appName}}-PC sont terminées.",
+		"message": "Les étapes sur le {{appName}}-PC sont terminées et le {{appName}}-SDM peut maintenant être fermé."
 	}
 }

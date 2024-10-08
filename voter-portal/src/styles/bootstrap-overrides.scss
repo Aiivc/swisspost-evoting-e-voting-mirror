@@ -2,9 +2,11 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 @use "sass:map";
+@use "sass:list";
 @import "bootstrap/scss/functions";
 
 $prefix: 'ev-';
+$enable-cssgrid: true;
 
 // Color system variables
 $blue: #256188;
@@ -99,7 +101,16 @@ $custom-utilities: (
                         75: .75,
                         100: 1
                 )
-        )
+        ),
+        "display": map.merge(
+                        map.get($utilities, "display"),
+                        (
+                                values: list.join(
+                                                map.get(map.get($utilities, "display"), "values"),
+                                                contents,
+                                ),
+                        ),
+        ),
 );
 
 $utilities: map.merge($utilities, $custom-utilities);

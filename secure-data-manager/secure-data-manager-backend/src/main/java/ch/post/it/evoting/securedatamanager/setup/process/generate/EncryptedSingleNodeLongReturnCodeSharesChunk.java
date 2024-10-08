@@ -3,15 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 import static java.util.stream.Stream.of;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -25,14 +24,14 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 
 	private final int nodeId;
 	private final int chunkId;
-	private final List<String> verificationCardIds;
-	private final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes;
-	private final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys;
+	private final ImmutableList<String> verificationCardIds;
+	private final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes;
+	private final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys;
 
 	private EncryptedSingleNodeLongReturnCodeSharesChunk(final int nodeId, final int chunkId,
-			final List<String> verificationCardIds,
-			final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes,
-			final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys) {
+			final ImmutableList<String> verificationCardIds,
+			final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes,
+			final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys) {
 		this.nodeId = nodeId;
 		this.chunkId = chunkId;
 		this.verificationCardIds = verificationCardIds;
@@ -48,24 +47,24 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 		return chunkId;
 	}
 
-	public List<String> getVerificationCardIds() {
+	public ImmutableList<String> getVerificationCardIds() {
 		return verificationCardIds;
 	}
 
-	public List<ElGamalMultiRecipientCiphertext> getExponentiatedEncryptedPartialChoiceReturnCodes() {
+	public ImmutableList<ElGamalMultiRecipientCiphertext> getExponentiatedEncryptedPartialChoiceReturnCodes() {
 		return exponentiatedEncryptedPartialChoiceReturnCodes;
 	}
 
-	public List<ElGamalMultiRecipientCiphertext> getExponentiatedEncryptedConfirmationKeys() {
+	public ImmutableList<ElGamalMultiRecipientCiphertext> getExponentiatedEncryptedConfirmationKeys() {
 		return exponentiatedEncryptedConfirmationKeys;
 	}
 
 	public static class Builder {
 		private int nodeId;
 		private int chunkId;
-		private List<String> verificationCardIds;
-		private List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes;
-		private List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys;
+		private ImmutableList<String> verificationCardIds;
+		private ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes;
+		private ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys;
 
 		public Builder setNodeId(final int nodeId) {
 			this.nodeId = nodeId;
@@ -77,19 +76,19 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 			return this;
 		}
 
-		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
+		public Builder setVerificationCardIds(final ImmutableList<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
 
 		public Builder setExponentiatedEncryptedPartialChoiceReturnCodes(
-				final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes) {
+				final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes) {
 			this.exponentiatedEncryptedPartialChoiceReturnCodes = exponentiatedEncryptedPartialChoiceReturnCodes;
 			return this;
 		}
 
 		public Builder setExponentiatedEncryptedConfirmationKeys(
-				final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys) {
+				final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys) {
 			this.exponentiatedEncryptedConfirmationKeys = exponentiatedEncryptedConfirmationKeys;
 			return this;
 		}
@@ -114,7 +113,7 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 		 *                                   </ul>
 		 */
 		public EncryptedSingleNodeLongReturnCodeSharesChunk build() {
-			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+			checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			checkArgument(chunkId >= 0, String.format("Control component chunk id must be positive. [chunkId: %s]", chunkId));
 			checkNotNull(verificationCardIds);
 			verificationCardIds.forEach(Validations::validateUUID);
@@ -122,8 +121,8 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 			checkNotNull(exponentiatedEncryptedConfirmationKeys);
 
 			checkArgument(of(verificationCardIds, exponentiatedEncryptedPartialChoiceReturnCodes, exponentiatedEncryptedConfirmationKeys)
-					.map(List::size)
-					.collect(toSet())
+					.map(ImmutableList::size)
+					.collect(toUnmodifiableSet())
 					.size() == 1, "The flattened contributions of a single control component node must the same size.");
 
 			checkArgument(this.verificationCardIds.stream().distinct().count() == this.verificationCardIds.size(),

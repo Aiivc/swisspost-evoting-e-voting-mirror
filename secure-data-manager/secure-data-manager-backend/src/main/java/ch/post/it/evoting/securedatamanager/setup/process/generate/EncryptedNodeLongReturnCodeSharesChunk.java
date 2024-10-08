@@ -3,16 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.HashSet;
-import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -26,15 +26,15 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 
 	private final String electionEventId;
 	private final String verificationCardSetId;
-	private final List<String> verificationCardIds;
+	private final ImmutableList<String> verificationCardIds;
 
 	private final int chunkId;
 
-	private final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues;
+	private final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues;
 
 	private EncryptedNodeLongReturnCodeSharesChunk(final String electionEventId, final String verificationCardSetId,
-			final List<String> verificationCardIds, final int chunkId,
-			final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues) {
+			final ImmutableList<String> verificationCardIds, final int chunkId,
+			final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues) {
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
 		this.verificationCardIds = verificationCardIds;
@@ -50,7 +50,7 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 		return verificationCardSetId;
 	}
 
-	public List<String> getVerificationCardIds() {
+	public ImmutableList<String> getVerificationCardIds() {
 		return verificationCardIds;
 	}
 
@@ -58,7 +58,7 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 		return chunkId;
 	}
 
-	public List<EncryptedSingleNodeLongReturnCodeSharesChunk> getNodeReturnCodesValues() {
+	public ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> getNodeReturnCodesValues() {
 		return nodeReturnCodesValues;
 	}
 
@@ -66,10 +66,10 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 
 		private String electionEventId;
 		private String verificationCardSetId;
-		private List<String> verificationCardIds;
+		private ImmutableList<String> verificationCardIds;
 
 		private int chunkId;
-		private List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues;
+		private ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues;
 
 		public Builder setElectionEventId(final String electionEventId) {
 			this.electionEventId = electionEventId;
@@ -81,12 +81,12 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 			return this;
 		}
 
-		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
+		public Builder setVerificationCardIds(final ImmutableList<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
 
-		public Builder setNodeReturnCodesValues(final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues) {
+		public Builder setNodeReturnCodesValues(final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues) {
 			this.nodeReturnCodesValues = nodeReturnCodesValues;
 			return this;
 		}
@@ -121,11 +121,13 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 			verificationCardIds.forEach(Validations::validateUUID);
 			checkNotNull(nodeReturnCodesValues);
 
-			final List<Integer> nodeReturnCodesValuesNodeIds = nodeReturnCodesValues.stream()
-					.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getNodeId).toList();
-			checkArgument(NODE_IDS.size() == nodeReturnCodesValuesNodeIds.size() && new HashSet<>(nodeReturnCodesValuesNodeIds).containsAll(NODE_IDS),
+			final ImmutableList<Integer> nodeReturnCodesValuesNodeIds = nodeReturnCodesValues.stream()
+					.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getNodeId)
+					.collect(toImmutableList());
+			checkArgument(ControlComponentNode.ids().size() == nodeReturnCodesValuesNodeIds.size() && nodeReturnCodesValuesNodeIds.containsAll(
+							ControlComponentNode.ids()),
 					"Wrong number or invalid values of return codes contributions node ids. [required node ids: %s, found: %s]",
-					NODE_IDS, nodeReturnCodesValuesNodeIds);
+					ControlComponentNode.ids(), nodeReturnCodesValuesNodeIds);
 
 			checkArgument(nodeReturnCodesValues.stream().map(nrc -> nrc.getVerificationCardIds().size()).distinct().count() == 1,
 					"All nodes must return the same number of verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
@@ -133,13 +135,12 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 
 			checkArgument(nodeReturnCodesValues.stream().map(EncryptedSingleNodeLongReturnCodeSharesChunk::getVerificationCardIds)
 							.collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).values().stream()
-							.allMatch(i -> i == NODE_IDS.size()),
+							.allMatch(i -> i == ControlComponentNode.ids().size()),
 					"All nodes must return the same verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 					verificationCardSetId);
 
-			final List<String> nodeVerificationCardIds = nodeReturnCodesValues.get(0).getVerificationCardIds();
-			checkArgument(verificationCardIds.size() == nodeVerificationCardIds.size() && new HashSet<>(verificationCardIds).containsAll(
-							nodeVerificationCardIds),
+			final ImmutableList<String> nodeVerificationCardIds = nodeReturnCodesValues.get(0).getVerificationCardIds();
+			checkArgument(verificationCardIds.size() == nodeVerificationCardIds.size() && verificationCardIds.containsAll(nodeVerificationCardIds),
 					"The verificationCardIds must match the verificationCardIds in the nodeReturnCodesValues. [electionEventId: %s, verificationCardSetId: %s]",
 					electionEventId, verificationCardSetId);
 

@@ -21,7 +21,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsOutput;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 /**
  * Handles the processing plaintexts step of the offline mixing.
@@ -33,28 +32,24 @@ public class ProcessPlaintextsService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ProcessPlaintextsService.class);
 
 	private final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
-	public ProcessPlaintextsService(final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
+	public ProcessPlaintextsService(final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm) {
 		this.processPlaintextsAlgorithm = processPlaintextsAlgorithm;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
 	 * Invokes the ProcessPlaintexts algorithm.
 	 *
 	 * @param electionEventId              the identifier of the election. Must be non-null and a valid UUID.
-	 * @param ballotId                     the identifier of the ballot. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                  the identifier of the ballot box. Must be non-null and a valid UUID.
 	 * @param tallyComponentShufflePayload the tally component shuffle payload. Must be non-null.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 */
-	public ProcessPlaintextsOutput processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
+	public ProcessPlaintextsOutput processPlaintexts(final String electionEventId, final String ballotBoxId,
 			final TallyComponentShufflePayload tallyComponentShufflePayload, final PrimesMappingTable primesMappingTable) {
+
 		validateUUID(electionEventId);
-		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		checkNotNull(tallyComponentShufflePayload);
 		checkNotNull(primesMappingTable);
@@ -66,7 +61,7 @@ public class ProcessPlaintextsService {
 		checkArgument(tallyComponentShufflePayload.getEncryptionGroup().equals(primesMappingTable.getEncryptionGroup()),
 				"The tally component shuffle payload and primes mapping table must have the same group.");
 
-		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 
 		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(encryptionGroup, primesMappingTable);
 

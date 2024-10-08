@@ -34,14 +34,14 @@ describe('TranslateCompilerService', () => {
 			configurationService = TestBed.inject(ConfigurationService);
 
 			lang = RandomItem(['de', 'fr', 'it', 'en']);
-			mockPlaceholder = RandomString(10);
+			mockPlaceholder = RandomString();
 			configurationService.translatePlaceholders = {
-				[lang]: { placeholder: mockPlaceholder },
+				[lang]: {placeholder: mockPlaceholder},
 			} as any;
 		});
 
 		it('should return the translations as-is if no placeholder is found for current language', () => {
-			const translations = { mockTranslation: 'mockTranslation' };
+			const translations = {mockTranslation: 'mockTranslation'};
 
 			configurationService.translatePlaceholders = undefined;
 

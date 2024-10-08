@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AfterViewInit, Component, Input, OnInit} from '@angular/core';
+import {AfterViewInit, Component, Input, OnInit, inject} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateService} from '@ngx-translate/core';
 import {ConfigurationService} from '@vp/ui-services';
@@ -14,6 +14,10 @@ import {filter, map} from 'rxjs/operators';
 	templateUrl: './faq-modal.component.html',
 })
 export class FAQModalComponent implements AfterViewInit, OnInit {
+	readonly configuration = inject(ConfigurationService);
+	readonly activeModal = inject(NgbActiveModal);
+	private readonly translate = inject(TranslateService);
+
 	additionalFAQs$!: Observable<FAQSectionContent[]>;
 	@Input() activeFAQSection: FAQSection | undefined;
 
@@ -22,17 +26,11 @@ export class FAQModalComponent implements AfterViewInit, OnInit {
 	readonly allowedCharacters =
 		"ÀÁÂÃÄÅ àáâãäå ÈÉÊË èéêë ÌÍÎÏ ìíîï ÒÓÔÕÖ òóôõö ÙÚÛÜ ùúûü Ææ Çç Œœ Þþ Ññ Øø Šš Ýý Ÿÿ Žž ¢ () ð Ð ß ' , - . /";
 
-	public constructor(
-		public readonly configuration: ConfigurationService,
-		public readonly activeModal: NgbActiveModal,
-		private readonly translate: TranslateService
-	) {}
-
 	ngOnInit(): void {
 		this.additionalFAQs$ = this.translate.onLangChange.pipe(
-			startWith({ lang: this.translate.currentLang }),
-			map(({ lang }) => {
-				const { additionalFAQs } = this.configuration;
+			startWith({lang: this.translate.currentLang}),
+			map(({lang}) => {
+				const {additionalFAQs} = this.configuration;
 				return additionalFAQs && additionalFAQs[lang as keyof AdditionalFAQs];
 			}),
 			filter((faqs): faqs is FAQSectionContent[] => !!faqs)

@@ -3,14 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.REQUEST_CC_KEYS;
 import static com.google.common.base.Preconditions.checkState;
-
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,17 +16,20 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -37,16 +38,19 @@ public class RequestCcKeysService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RequestCcKeysService.class);
 
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 	private final WorkflowStepRunner workflowStepRunner;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public RequestCcKeysService(
 			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec,
 			final WorkflowStepRunner workflowStepRunner,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 		this.workflowStepRunner = workflowStepRunner;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -70,9 +74,9 @@ public class RequestCcKeysService {
 	}
 
 	void performRequestCCKeys(final String electionEventId) {
-		// Upload the Election Event Context
+		// Upload the Election Event Context and get the Control Component Public Keys
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
 						String.format(UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE + "[electionEventId: %s]",
 								electionEventId))
 				.post()
@@ -82,7 +86,8 @@ public class RequestCcKeysService {
 				.body(Mono.just(electionEventContextPayload), ElectionEventContextPayload.class)
 				.retrieve()
 				.bodyToFlux(ControlComponentPublicKeysPayload.class)
-				.collectList()
+				.retryWhen(retryBackoffSpec)
+				.collect(toImmutableList())
 				.block();
 
 		checkState(controlComponentPublicKeysPayloads != null,
@@ -93,18 +98,18 @@ public class RequestCcKeysService {
 				electionEventId);
 
 		// Check the consistency of the Control component public keys
-		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentConstants.NODE_IDS.size(),
+		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentNode.ids().size(),
 				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
-				controlComponentPublicKeysPayloads.size(), ControlComponentConstants.NODE_IDS.size(), electionEventId);
+				controlComponentPublicKeysPayloads.size(), ControlComponentNode.ids().size(), electionEventId);
 
-		final Set<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
+		final ImmutableSet<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.map(ControlComponentPublicKeys::nodeId)
-				.collect(Collectors.toSet());
+				.collect(toImmutableSet());
 
-		checkState(payloadNodeIds.equals(ControlComponentConstants.NODE_IDS),
+		checkState(payloadNodeIds.equals(ControlComponentNode.ids()),
 				"The control component public keys payloads node ids do not match the expected node ids. [received: %s, expected: %s, electionEventId: %s]",
-				payloadNodeIds, ControlComponentConstants.NODE_IDS, electionEventId);
+				payloadNodeIds, ControlComponentNode.ids(), electionEventId);
 
 		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getElectionEventId().equals(electionEventId),
 				"The controlComponentPublicKeysPayload's election event id must correspond to the election event id of the request"));

@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -14,8 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -24,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -40,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 
@@ -49,7 +49,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
 @DisplayName("A GenVerCardSetKeysAlgorithm calling genVerCardSetKeys with")
 class GenVerCardSetKeysAlgorithmTest {
 
-	private static final int NODES_NUMBER = NODE_IDS.size();
+	private static final int NODES_NUMBER = ControlComponentNode.ids().size();
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI_INF = 2;
 	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PSI_SUP - 1) + PSI_INF;
@@ -59,7 +59,7 @@ class GenVerCardSetKeysAlgorithmTest {
 	private static ElGamalGenerator elGamalGenerator;
 	private static ZeroKnowledgeProof zeroKnowledgeProof;
 	private static GqGroup gqGroup;
-	private static List<ElGamalMultiRecipientKeyPair> ccrKeyPairs;
+	private static ImmutableList<ElGamalMultiRecipientKeyPair> ccrKeyPairs;
 	private static GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrPublicKeys;
 	private static GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccrSchnorrProofs;
@@ -81,7 +81,7 @@ class GenVerCardSetKeysAlgorithmTest {
 		ccrSchnorrProofs = IntStream.range(0, ccrKeyPairs.size())
 				.mapToObj(j -> {
 					final ElGamalMultiRecipientKeyPair CCRKeyPair = ccrKeyPairs.get(j);
-					final List<String> i_aux = Arrays.asList(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j + 1));
+					final ImmutableList<String> i_aux = ImmutableList.of(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j + 1));
 					return IntStream.range(0, CCRKeyPair.size())
 							.parallel()
 							.mapToObj(i -> {
@@ -220,7 +220,7 @@ class GenVerCardSetKeysAlgorithmTest {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> tooFewElementsProofs = IntStream.range(0, ccrKeyPairs.size())
 				.mapToObj(j -> {
 					final ElGamalMultiRecipientKeyPair CCRKeyPair = ccrKeyPairs.get(j);
-					final List<String> i_aux = Arrays.asList(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j));
+					final ImmutableList<String> i_aux = ImmutableList.of(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j));
 					return IntStream.range(0, PSI_INF - 1)
 							.parallel()
 							.mapToObj(i -> {
@@ -251,10 +251,10 @@ class GenVerCardSetKeysAlgorithmTest {
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
 	}
 
-	private static List<ElGamalMultiRecipientKeyPair> genKeyPairs(final int keyElementsSize) {
+	private static ImmutableList<ElGamalMultiRecipientKeyPair> genKeyPairs(final int keyElementsSize) {
 		return IntStream.range(0, NODES_NUMBER)
 				.mapToObj(i -> elGamalGenerator.genRandomKeyPair(keyElementsSize))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 }

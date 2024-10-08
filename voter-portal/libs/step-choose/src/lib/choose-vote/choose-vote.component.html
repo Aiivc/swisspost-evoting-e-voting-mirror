@@ -1,0 +1,51 @@
+<!--
+~ (c) Copyright 2024 Swiss Post Ltd.
+-->
+<vp-contest-accordion [title]="voteTexts.voteDescription | translateText">
+  <div
+    class="vote-wrapper"
+    id="vote-wrapper-{{ voteTexts.voteIdentification }}"
+    >
+    <div [formGroup]="voteAnswer" class="vote">
+      <ul class="list-group list-group-flush">
+        @for (ballot of voteTexts.ballots | sortBy: 'ballotPosition'; track ballot) {
+          <ng-container
+            formArrayName="chosenAnswers"
+            >
+            @if (isVariantBallot(ballot)) {
+              <li class="question--variant-ballot list-group-item px-0">
+                <ul class="list-group list-group-flush rounded bg-light border">
+                  @for (
+                    question of ballot.standardQuestions
+                    | concat: ballot.tieBreakQuestions
+                    | sortBy: 'questionPosition';
+                    track $index
+                    ) {
+                    <li
+                      class="question--container list-group-item bg-light py-4 px-0 mx-3"
+                      >
+                      <vp-choose-vote-question
+                        [voteIdentification]="voteTexts.voteIdentification"
+                        [ballotIdentification]="ballot.ballotIdentification"
+                        [questionPosition]="question.questionPosition"
+                        [question]="question"
+                        />
+                    </li>
+                  }
+                </ul>
+              </li>
+            } @else {
+              <li class="question--container list-group-item py-4">
+                <vp-choose-vote-question
+                  [voteIdentification]="voteTexts.voteIdentification"
+                  [ballotIdentification]="ballot.ballotIdentification"
+                  [question]="ballot"
+                  />
+              </li>
+            }
+          </ng-container>
+        }
+      </ul>
+    </div>
+  </div>
+</vp-contest-accordion>

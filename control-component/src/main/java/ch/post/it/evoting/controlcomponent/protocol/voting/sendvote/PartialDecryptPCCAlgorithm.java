@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -116,18 +117,18 @@ public class PartialDecryptPCCAlgorithm {
 				"The partial Choice Return Codes have already been partially decrypted.");
 
 		// Operation.
-		final List<String> i_aux = Streams.concat(
+		final ImmutableList<String> i_aux = Streams.concat(
 				Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 				Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
 				Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 				Stream.of(integerToString(BigInteger.valueOf(j)))
-		).toList();
+		).collect(toImmutableList());
 
 		record VerifiablePartialDecryptPCC(GqElement d_i_j, ExponentiationProof pi) {
 		}
 
-		final List<VerifiablePartialDecryptPCC> verifiablePartialDecryptPCCS = IntStream.range(0, psi).parallel()
+		final ImmutableList<VerifiablePartialDecryptPCC> verifiablePartialDecryptPCCS = IntStream.range(0, psi).parallel()
 				.mapToObj(i -> {
 					final GqElement d_j_i = gamma_2.exponentiate(sk_CCR_j.get(i));
 
@@ -138,7 +139,7 @@ public class PartialDecryptPCCAlgorithm {
 
 					return new VerifiablePartialDecryptPCC(d_j_i, pi_decPCC_j_i);
 				})
-				.toList();
+				.collect(toImmutableList());
 		// Corresponds to L_decPCC,j = L_decPCC,j ∪ vc_id.
 		verificationCardStateService.setPartiallyDecrypted(vc_id);
 

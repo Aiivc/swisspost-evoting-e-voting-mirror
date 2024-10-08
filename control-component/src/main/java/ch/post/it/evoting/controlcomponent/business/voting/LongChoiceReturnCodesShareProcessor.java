@@ -9,19 +9,20 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.Arrays;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -116,9 +117,10 @@ public class LongChoiceReturnCodesShareProcessor {
 		}
 	}
 
+	@Transactional
 	public ControlComponentLCCSharePayload generateControlComponentLCCSharePayload(
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
+		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 
 		// Validate election event state.
@@ -154,7 +156,7 @@ public class LongChoiceReturnCodesShareProcessor {
 				verificationCardId);
 
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
@@ -164,20 +166,19 @@ public class LongChoiceReturnCodesShareProcessor {
 		}
 	}
 
-	public CombinedControlComponentPartialDecryptPayload deserializeRequest(final byte[] bytes) {
+	public CombinedControlComponentPartialDecryptPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 		try {
-			return objectMapper.readValue(bytesCopy, CombinedControlComponentPartialDecryptPayload.class);
+			return objectMapper.readValue(bytes.elements(), CombinedControlComponentPartialDecryptPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public byte[] serializeResponse(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
 		checkNotNull(controlComponentLCCSharePayload);
 		try {
-			return objectMapper.writeValueAsBytes(controlComponentLCCSharePayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentLCCSharePayload));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

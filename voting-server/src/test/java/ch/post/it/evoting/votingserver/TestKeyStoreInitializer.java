@@ -42,7 +42,7 @@ public class TestKeyStoreInitializer implements ApplicationContextInitializer<Co
 			properties.put("direct.trust.keystore.password.location", keystorePasswordLocation);
 			TestPropertyValues.of(properties).applyTo(applicationContext);
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}

@@ -3,8 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -72,6 +75,9 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
+
+import reactor.util.retry.Retry;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -241,9 +247,20 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	ExecutorService fixedThreadExecutorService() {
-		final int numberOfThreads = 20;
-		return Executors.newFixedThreadPool(numberOfThreads);
+	ExecutorService fixedThreadExecutorService(
+			@Value("${fixed-thread-pool.available-processors-usage-rate}")
+			final double availableProcessorsUsageRate) {
+		checkArgument(0 < availableProcessorsUsageRate && availableProcessorsUsageRate <= 1,
+				"Property 'fixed-thread-pool.available-processors-usage-rate' must be in the range (0, 1]. [Current: %s]",
+				availableProcessorsUsageRate);
+
+		final int availableProcessors = Runtime.getRuntime().availableProcessors();
+		final int numberOfThreads = Integer.max(1, (int) (availableProcessors * availableProcessorsUsageRate));
+
+		final ExecutorService executorService = Executors.newFixedThreadPool(numberOfThreads);
+
+		LOGGER.debug("Created fixed thread pool executor with {} threads.", numberOfThreads);
+		return executorService;
 	}
 
 	@Bean
@@ -325,6 +342,16 @@ public class SecureDataManagerConfig {
 			final WorkflowLogService workflowLogService,
 			final ElectionEventService electionEventService) {
 		return new WorkflowService(ballotBoxService, workflowLogService, electionEventService, ServerMode.SERVER_MODE_ONLINE);
+	}
+
+	@Bean
+	@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
+	public RetryBackoffSpec retryBackoffSpec(
+			@Value("${spring.webflux.retry.backoff.max-attempts}")
+			final int maxAttempts,
+			@Value("${spring.webflux.retry.backoff.min-backoff}")
+			final int minBackoff) {
+		return Retry.backoff(maxAttempts, Duration.ofMillis(minBackoff));
 	}
 
 	@Bean

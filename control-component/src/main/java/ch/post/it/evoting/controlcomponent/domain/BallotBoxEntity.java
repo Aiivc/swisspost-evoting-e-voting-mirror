@@ -110,8 +110,8 @@ public class BallotBoxEntity {
 		return mixed;
 	}
 
-	public void setMixed(final boolean mixed) {
-		this.mixed = mixed;
+	public void setMixed() {
+		this.mixed = true;
 	}
 
 	public boolean isTestBallotBox() {

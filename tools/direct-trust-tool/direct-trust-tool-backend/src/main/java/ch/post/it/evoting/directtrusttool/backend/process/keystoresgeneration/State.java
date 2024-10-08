@@ -3,13 +3,14 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 
 public enum State {
 
@@ -40,8 +41,8 @@ public enum State {
 	ZUG("Zug"),
 	ZURICH("Zürich");
 
-	private static final Map<String, State> STATE_MAP = Stream.of(State.values())
-			.collect(Collectors.toMap(state -> state.label, state -> state));
+	private static final ImmutableMap<String, State> STATE_MAP = Stream.of(State.values())
+			.collect(toImmutableMap(state -> state.label, state -> state));
 
 	private final String label;
 
@@ -49,7 +50,7 @@ public enum State {
 		this.label = label;
 	}
 
-	public static Set<String> getLabels() {
+	public static ImmutableSet<String> getLabels() {
 		return STATE_MAP.keySet();
 	}
 

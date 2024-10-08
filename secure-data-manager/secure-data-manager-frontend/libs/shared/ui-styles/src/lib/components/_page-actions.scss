@@ -8,25 +8,19 @@
 .page-actions {
   display: flex;
   align-items: center;
+  gap: map.get(base.$spacers, 2);
 
   > .bi:first-of-type {
     font-size: map.get(base.$font-sizes, 2);
-    margin-inline-end: base.$spacer;
+    margin-inline-end: map.get(base.$spacers, 2);
   }
 
   > .spinner {
-    margin-inline-end: base.$spacer;
+    margin-inline-end: map.get(base.$spacers, 2);
   }
 
-  > .btn-link {
-    margin-inline-start: map.get(base.$spacers, 1);
-  }
-
-  > .btn-primary {
-    margin-inline-start: base.$spacer;
-  }
-
-  > .btn:first-of-type {
+  > .btn:first-of-type,
+  > sdm-next-button:not(.btn ~ sdm-next-button) {
     margin-inline-start: auto;
   }
 }

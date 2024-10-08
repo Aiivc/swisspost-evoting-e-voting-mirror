@@ -6,6 +6,7 @@
 		"loading": "Caricamento",
 		"previous": "Precedente",
 		"next": "Avanti",
+		"finish": "Terminare",
 		"cancel": "Annulla",
 		"confirm": "Conferma",
 		"save": "Salvare",
@@ -277,11 +278,6 @@
 		"title": "Generazione delle Schede Elettorali",
 		"instruction": "Si prega di attendere il completamento della generazione.",
 		"description": "Si prega di attendere fino al termine della generazione.",
-		"ballotBoxes": {
-			"title": "Cabine elettorali e numero di schede elettorali",
-			"ballotBoxesTitle": "Cabine elettorali",
-			"votingCardsTitle": "Schede elettorali"
-		},
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione.",
@@ -419,7 +415,7 @@
 		},
 		"confirmation": {
 			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
-			"body": "Per favore conferma la miscelazione e il download della/e Cabina/e Elettorale/i:"
+			"body": "Per favore conferma la miscelazione e il download della/e {{productiveBallotBoxCount}} Cabina/e Elettorale/i produttiva/e e della/e {{testBallotBoxCount}} Cabina/e Elettorale/i di prova:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -533,8 +529,8 @@
 					}
 				},
 				"mode": "Modalità del SDM",
-				"onlineHost": "URL del portale dei votanti (solo modalità ONLINE)",
-				"votingServerUrl": "URL del Server di Voto (solo modalità ONLINE)",
+				"voterPortalHost": "URL del portale dei votanti",
+				"votingServerHost": "URL del Server di Voto",
 				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
 				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)"
 			},
@@ -561,5 +557,11 @@
 				"bigElectionEvent": "20 (Dimensione evento grande)"
 			}
 		}
+	},
+	"goodbye": {
+		"completed": "Completato",
+		"title": "{{appName}}-PC completato",
+		"instruction": "Le operazioni sul {{appName}}-PC sono completate.",
+		"message": "I passaggi sul {{appName}}-PC sono completati e il {{appName}}-SDM può ora essere chiuso."
 	}
 }

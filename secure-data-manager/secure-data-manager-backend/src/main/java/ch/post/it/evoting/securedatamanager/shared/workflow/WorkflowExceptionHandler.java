@@ -20,7 +20,6 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.BAD_SDM_OUTPUT_FOLDER_PATH;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.BALLOT_BOX_NOT_CLOSED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CHECK_ZIP_PASSWORD;
@@ -36,7 +35,6 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExcep
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.OUTPUT_FOLDER_MISSING;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.TIME_OUT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.USB_DIRECTORY_NOT_EXIST;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.VOTER_PORTAL_NOT_ENABLED;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -134,9 +132,6 @@ public class WorkflowExceptionHandler {
 	}
 
 	private WorkflowExceptionCode handleMixDownloadException(final Throwable toCheck) {
-		if (toCheck instanceof IllegalStateException && toCheck.getMessage().equals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE)) {
-			return VOTER_PORTAL_NOT_ENABLED;
-		}
 		return handleConnectionException(toCheck, START_ONLINE_MIXING_FAILED_MESSAGE);
 	}
 

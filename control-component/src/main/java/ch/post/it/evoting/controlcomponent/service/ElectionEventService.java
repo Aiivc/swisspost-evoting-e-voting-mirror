@@ -71,7 +71,6 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@Transactional
 	public boolean exists(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -89,7 +88,6 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@Transactional
 	public ElectionEventEntity getElectionEventEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -108,7 +106,6 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@Transactional
 	@Cacheable("gqGroups")
 	public GqGroup getEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);

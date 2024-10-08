@@ -3,12 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -19,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -67,10 +67,9 @@ class VerifySetupComponentPublicKeysServiceTest extends TestGroupSetup {
 	}
 
 	private SetupComponentPublicKeys createSetupComponentPublicKeys(final int l) {
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
-
-		IntStream.rangeClosed(1, 4)
-				.forEach(nodeId -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId, l)));
+		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = IntStream.rangeClosed(1, 4)
+				.mapToObj(nodeId -> generateCombinedControlComponentPublicKeys(nodeId, l))
+				.collect(toImmutableList());
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
 

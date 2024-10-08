@@ -7,14 +7,13 @@ import java.util.Optional;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 
 @Repository
-@Transactional(propagation = Propagation.MANDATORY)
+@Transactional(readOnly = true)
 public interface BallotBoxRepository extends CrudRepository<BallotBoxEntity, Long> {
 
 	Optional<BallotBoxEntity> findByBallotBoxId(final String ballotBoxId);

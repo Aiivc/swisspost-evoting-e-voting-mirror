@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
 
@@ -57,7 +57,7 @@ class ElectionEventRepositoryTest {
 
 	@Test
 	void testListIds() {
-		final List<String> ids = repository.listIds();
+		final ImmutableList<String> ids = repository.listIds();
 		assertEquals(2, ids.size());
 		assertTrue(ids.contains("101549c5a4a04c7b88a0cb9be8ab3df6"));
 		assertTrue(ids.contains("101549c5a4a04c7b88a0cb9be8ab3df7"));

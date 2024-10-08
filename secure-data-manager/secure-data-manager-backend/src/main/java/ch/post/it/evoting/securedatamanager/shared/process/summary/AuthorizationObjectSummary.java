@@ -11,8 +11,8 @@ public class AuthorizationObjectSummary {
 	private final String countingCircleId;
 	private final String countingCircleName;
 
-	private AuthorizationObjectSummary(String domainOfInfluenceId, String domainOfInfluenceType, String domainOfInfluenceName,
-			String countingCircleId, String countingCircleName) {
+	private AuthorizationObjectSummary(final String domainOfInfluenceId, final String domainOfInfluenceType, final String domainOfInfluenceName,
+			final String countingCircleId, final String countingCircleName) {
 		this.domainOfInfluenceId = domainOfInfluenceId;
 		this.domainOfInfluenceType = domainOfInfluenceType;
 		this.domainOfInfluenceName = domainOfInfluenceName;
@@ -48,27 +48,27 @@ public class AuthorizationObjectSummary {
 		private String countingCircleId;
 		private String countingCircleName;
 
-		public Builder domainOfInfluenceId(String domainOfInfluenceId) {
+		public Builder domainOfInfluenceId(final String domainOfInfluenceId) {
 			this.domainOfInfluenceId = domainOfInfluenceId;
 			return this;
 		}
 
-		public Builder domainOfInfluenceType(String domainOfInfluenceType) {
+		public Builder domainOfInfluenceType(final String domainOfInfluenceType) {
 			this.domainOfInfluenceType = domainOfInfluenceType;
 			return this;
 		}
 
-		public Builder domainOfInfluenceName(String domainOfInfluenceName) {
+		public Builder domainOfInfluenceName(final String domainOfInfluenceName) {
 			this.domainOfInfluenceName = domainOfInfluenceName;
 			return this;
 		}
 
-		public Builder countingCircleId(String countingCircleId) {
+		public Builder countingCircleId(final String countingCircleId) {
 			this.countingCircleId = countingCircleId;
 			return this;
 		}
 
-		public Builder countingCircleName(String countingCircleName) {
+		public Builder countingCircleName(final String countingCircleName) {
 			this.countingCircleName = countingCircleName;
 			return this;
 		}

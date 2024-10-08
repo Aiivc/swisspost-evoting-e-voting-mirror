@@ -3,8 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import java.util.List;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
+import java.util.Comparator;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 
@@ -21,7 +24,7 @@ public final class StandardAnswerTypeAdapter implements AnswerType {
 
 	@Override
 	public boolean isBlankAnswer() {
-		return Boolean.TRUE.equals(standardAnswerType.isHiddenAnswer());
+		return ch.post.it.evoting.evotinglibraries.domain.electoralmodel.AnswerType.EMPTY.name().equals(standardAnswerType.getStandardAnswerType());
 	}
 
 	@Override
@@ -30,7 +33,9 @@ public final class StandardAnswerTypeAdapter implements AnswerType {
 	}
 
 	@Override
-	public List<AnswerInformationType> getAnswerInfo() {
-		return standardAnswerType.getAnswerInfo();
+	public ImmutableList<AnswerInformationType> getAnswerInfo() {
+		return standardAnswerType.getAnswerInfo().stream()
+				.sorted(Comparator.comparing(AnswerInformationType::getLanguage))
+				.collect(toImmutableList());
 	}
 }

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -12,10 +14,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -28,6 +28,7 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -60,22 +61,27 @@ class ElectionContextServiceTest {
 				.setMaxNumberOfVotingOptions(electionEventContext.maximumNumberOfVotingOptions())
 				.setMaxNumberOfSelections(electionEventContext.maximumNumberOfSelections())
 				.setMaxNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
+				.setVotesTexts(electionEventContext.votesTexts())
+				.setElectionsTexts(electionEventContext.electionsTexts())
 				.build();
 
-		final Map<VerificationCardSetContext, VerificationCardSetEntity> verificationCardSets = electionEventContext.verificationCardSetContexts()
+		final ImmutableMap<VerificationCardSetContext, VerificationCardSetEntity> verificationCardSets = electionEventContext.verificationCardSetContexts()
 				.stream()
-				.collect(Collectors.toMap(
+				.collect(toImmutableMap(
 						Function.identity(),
 						verificationCardSetContext -> new VerificationCardSetEntity.Builder()
 								.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
 								.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
 								.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
+								.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 								.setElectionEventEntity(electionEventEntity)
 								.build())
 				);
 		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
 		doNothing().when(verificationCardSetService).saveFromContext(any());
-		when(verificationCardSetService.findAllByElectionEventId(electionEventId)).thenReturn(verificationCardSets.values().stream().toList());
+		when(verificationCardSetService.findAllByElectionEventId(electionEventId)).thenReturn(verificationCardSets.values()
+				.stream()
+				.collect(toImmutableList()));
 
 		final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 		doNothing().when(ballotBoxService).saveFromContexts(any());

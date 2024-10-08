@@ -39,6 +39,7 @@ import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -175,7 +176,7 @@ class ConcurrentDatabaseAccessIT {
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 
-				ballotBox.setMixed(true);
+				ballotBox.setMixed();
 				ballotBoxRepository.save(ballotBox);
 				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {
@@ -192,7 +193,7 @@ class ConcurrentDatabaseAccessIT {
 				awaitOneSecondWithRuntimeException(checkLatch);
 				awaitOneSecondWithRuntimeException(saveLatch);
 
-				ballotBox.setMixed(false);
+				ballotBox.setMixed();
 				ballotBoxRepository.save(ballotBox);
 				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {
@@ -210,6 +211,7 @@ class ConcurrentDatabaseAccessIT {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 		verificationCardSetService.save(verificationCardSetEntity);

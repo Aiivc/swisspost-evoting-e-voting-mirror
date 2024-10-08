@@ -13,8 +13,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -30,6 +28,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
@@ -53,7 +52,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	private static BallotBoxEntity.Builder ballotBoxEntityBuilder;
 	private static BallotBoxEntity ballotBoxEntity;
 	private static ElGamalMultiRecipientPublicKey electionPublicKey;
-	private static List<EncryptedVerifiableVote> confirmedVotes;
+	private static ImmutableList<EncryptedVerifiableVote> confirmedVotes;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -69,7 +68,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts()
-				.getFirst();
+				.get(0);
 		ballotBoxEntityBuilder = new BallotBoxEntity.Builder()
 				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
 				.setVerificationCardSetEntity(new VerificationCardSetEntity())
@@ -88,7 +87,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 				.electionPublicKey();
 		confirmedVotes = new ControlComponentBallotBoxPayloadGenerator(encryptionGroup).generate(electionEventId,
 						verificationCardSetContext.getBallotBoxId(), psi, delta)
-				.getFirst()
+				.get(0)
 				.getConfirmedEncryptedVotes();
 	}
 
@@ -99,15 +98,10 @@ class GetMixnetInitialCiphertextsServiceTest {
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final List<EncryptedVerifiableVote> confirmedVotesWithNull = new ArrayList<>(confirmedVotes);
-		confirmedVotesWithNull.add(null);
-
 		return Stream.of(
 				Arguments.of(null, electionEventId, ballotBoxEntity, electionPublicKey, confirmedVotes),
 				Arguments.of(encryptionGroup, electionEventId, null, electionPublicKey, confirmedVotes),
 				Arguments.of(encryptionGroup, electionEventId, ballotBoxEntity, null, confirmedVotes),
-				Arguments.of(encryptionGroup, electionEventId, ballotBoxEntity, electionPublicKey, null),
-				Arguments.of(encryptionGroup, electionEventId, ballotBoxEntity, electionPublicKey, confirmedVotesWithNull),
 				Arguments.of(encryptionGroup, electionEventId, ballotBoxEntity, electionPublicKey, null)
 		);
 	}
@@ -117,7 +111,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@DisplayName("null parameters throws NullPointerException")
 	void getMixnetInitialCiphertextsWithNullParametersThrows(final GqGroup encryptionGroup, final String electionEventId,
 			final BallotBoxEntity ballotBoxEntity, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final List<EncryptedVerifiableVote> confirmedVotes) {
+			final ImmutableList<EncryptedVerifiableVote> confirmedVotes) {
 		assertThrows(NullPointerException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(encryptionGroup, electionEventId, ballotBoxEntity,
 						electionPublicKey, confirmedVotes));

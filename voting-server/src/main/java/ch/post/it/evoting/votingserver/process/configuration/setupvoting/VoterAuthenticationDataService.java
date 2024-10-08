@@ -3,17 +3,17 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
@@ -38,7 +38,7 @@ public class VoterAuthenticationDataService {
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void saveVoterAuthenticationData(final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload) {
 		checkNotNull(setupComponentVoterAuthenticationDataPayload);
 
@@ -46,7 +46,7 @@ public class VoterAuthenticationDataService {
 		final String verificationCardSetId = setupComponentVoterAuthenticationDataPayload.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
 
-		final List<VerificationCardEntity> verificationCardEntities = setupComponentVoterAuthenticationDataPayload.getSetupComponentVoterAuthenticationData()
+		final ImmutableList<VerificationCardEntity> verificationCardEntities = setupComponentVoterAuthenticationDataPayload.getSetupComponentVoterAuthenticationData()
 				.stream()
 				.map(setupComponentVoterAuthenticationData -> {
 					final String verificationCardId = setupComponentVoterAuthenticationData.verificationCardId();
@@ -57,7 +57,7 @@ public class VoterAuthenticationDataService {
 					return new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId, votingCardId,
 							setupComponentVoterAuthenticationData, verificationCardStateEntity);
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		verificationCardService.saveVerificationCards(verificationCardEntities);
 		LOGGER.info("Successfully saved all verification cards. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,

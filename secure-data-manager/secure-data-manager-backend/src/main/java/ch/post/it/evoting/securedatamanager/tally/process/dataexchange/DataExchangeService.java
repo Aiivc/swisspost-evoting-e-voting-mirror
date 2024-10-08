@@ -31,9 +31,7 @@ public class DataExchangeService extends DataExchange {
 	}
 
 	@Override
-	public ExportInfo getExportInfo(final String electionEventId, final int exchangeIndex) {
-		throw new UnsupportedOperationException(
-				"The tally component does not support SDM data export. [electionEventId: %s, exchangeIndex: %s]".formatted(electionEventId,
-						exchangeIndex));
+	public ExportInfo getExportInfo(final int exchangeIndex) {
+		throw new UnsupportedOperationException("The tally component does not support SDM data export. [exchangeIndex: %s]".formatted(exchangeIndex));
 	}
 }

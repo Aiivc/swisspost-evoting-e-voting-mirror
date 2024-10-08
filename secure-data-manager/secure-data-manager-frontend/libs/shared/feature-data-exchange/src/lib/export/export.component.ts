@@ -6,10 +6,9 @@ import {Component} from '@angular/core';
 import {ReactiveFormsModule} from '@angular/forms';
 import {ActivatedRoute} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {WorkflowStatus} from '@sdm/shared-util-types';
 import {DataExchangeService} from '../data-exchange.service';
-import {PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
@@ -23,15 +22,14 @@ import {ExportInformationComponent} from '../export-information/export-informati
 		ReactiveFormsModule,
 		TranslateModule,
 		PageActionsComponent,
-		RouterLinkNextDirective,
 		ProgressComponent,
 		ExportInformationComponent,
+		NextButtonComponent,
 	],
 	templateUrl: './export.component.html',
 })
 export class ExportComponent {
 	exchangeIndex = '';
-	hideNextButton = false;
 	private workflowStatus!: WorkflowStatus;
 
 	constructor(
@@ -40,7 +38,6 @@ export class ExportComponent {
 		readonly workflowStates: WorkflowStateService,
 	) {
 		this.exchangeIndex = this.activatedRoute.snapshot.data['exchangeIndex'];
-		this.hideNextButton = this.activatedRoute.snapshot.data['hideNextButton'];
 
 		const step = this.activatedRoute.snapshot.data['workflowStep'];
 		if (!step) return;

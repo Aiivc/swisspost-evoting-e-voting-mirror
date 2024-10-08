@@ -29,6 +29,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -44,14 +45,13 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 	private SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository;
 	private ElectionEventContextService electionEventContextService;
 	private SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
-	private VerificationCardService verificationCardSetService;
 
 	@BeforeEach
 	void setUp() {
 		setupComponentVerificationCardKeystoreRepository = Mockito.mock(SetupComponentVerificationCardKeystoreRepository.class);
 		electionEventContextService = Mockito.mock(ElectionEventContextService.class);
 		final ElectionEventService electionEventService = Mockito.mock(ElectionEventService.class);
-		verificationCardSetService = mock(VerificationCardService.class);
+		final VerificationCardService verificationCardSetService = mock(VerificationCardService.class);
 		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
 
 		doNothing().when(identifierValidationService).validateContextIds(any());
@@ -68,7 +68,8 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 		setupCommonMocks(start, finish);
 
 		final var setupComponentVerificationCardKeystoreEntity = new SetupComponentVerificationCardKeystoreEntity(
-				new VerificationCardEntity(), objectMapper.writeValueAsBytes(new VerificationCardKeystore(DUMMY_UUID, DUMMY_UUID)));
+				new VerificationCardEntity(),
+				new ImmutableByteArray(objectMapper.writeValueAsBytes(new VerificationCardKeystore(DUMMY_UUID, DUMMY_UUID))));
 		when(setupComponentVerificationCardKeystoreRepository.findById(any())).thenReturn(Optional.of(setupComponentVerificationCardKeystoreEntity));
 
 		assertDoesNotThrow(

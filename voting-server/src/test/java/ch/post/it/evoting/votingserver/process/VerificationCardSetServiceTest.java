@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -18,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -33,7 +33,7 @@ class VerificationCardSetServiceTest {
 
 	private String electionEventId;
 	private GqGroup encryptionGroup;
-	private List<VerificationCardSetContext> verificationCardSetContexts;
+	private ImmutableList<VerificationCardSetContext> verificationCardSetContexts;
 
 	@BeforeAll
 	static void setupAll() {
@@ -84,7 +84,7 @@ class VerificationCardSetServiceTest {
 
 	@Test
 	void getVerificationCardSetEntityWhenEntityPresentReturns() {
-		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.getFirst();
+		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
@@ -95,6 +95,7 @@ class VerificationCardSetServiceTest {
 				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
+				.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 				.build();
 
 		doReturn(Optional.of(verificationCardSetEntity)).when(verificationCardSetRepository).findById(verificationCardSetId);
@@ -105,7 +106,7 @@ class VerificationCardSetServiceTest {
 
 	@Test
 	void getVerificationCardSetEntityWhenEntityNotPresentThrows() {
-		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.getFirst();
+		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		doReturn(Optional.empty()).when(verificationCardSetRepository).findById(verificationCardSetId);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,

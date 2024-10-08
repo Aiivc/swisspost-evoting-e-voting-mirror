@@ -127,7 +127,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 		// Create verification card.
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 

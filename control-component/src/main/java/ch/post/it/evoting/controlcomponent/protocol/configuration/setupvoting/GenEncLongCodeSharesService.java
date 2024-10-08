@@ -3,11 +3,10 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -57,10 +57,10 @@ public class GenEncLongCodeSharesService {
 		final GqGroup encryptionGroup = setupComponentVerificationDataPayload.getEncryptionGroup();
 		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
-		final List<SetupComponentVerificationData> setupComponentVerificationData = setupComponentVerificationDataPayload.getSetupComponentVerificationData();
-		final List<String> verificationCardIds = setupComponentVerificationData.stream()
+		final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData = setupComponentVerificationDataPayload.getSetupComponentVerificationData();
+		final ImmutableList<String> verificationCardIds = setupComponentVerificationData.stream()
 				.map(SetupComponentVerificationData::verificationCardId)
-				.toList();
+				.collect(toImmutableList());
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes = setupComponentVerificationData.stream()
 				.map(SetupComponentVerificationData::encryptedHashedSquaredPartialChoiceReturnCodes)

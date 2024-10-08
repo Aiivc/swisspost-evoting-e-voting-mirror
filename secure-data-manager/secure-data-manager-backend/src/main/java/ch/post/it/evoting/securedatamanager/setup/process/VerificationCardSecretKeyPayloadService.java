@@ -10,6 +10,7 @@ import java.io.UncheckedIOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -18,6 +19,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Allows saving and retrieving verification card secret key payloads.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class VerificationCardSecretKeyPayloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSecretKeyPayloadService.class);

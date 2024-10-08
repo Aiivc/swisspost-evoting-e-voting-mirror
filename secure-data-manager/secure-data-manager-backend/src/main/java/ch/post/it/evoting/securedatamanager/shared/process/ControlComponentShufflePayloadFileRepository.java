@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -17,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
@@ -34,50 +34,45 @@ public class ControlComponentShufflePayloadFileRepository {
 	}
 
 	/**
-	 * Gets the control component shuffle payload stored on the filesystem for the given election event, ballot, ballot box, control component
-	 * combination.
+	 * Gets the control component shuffle payload stored on the filesystem for the given election event, ballot box, control component combination.
 	 *
 	 * @return the ControlComponentShufflePayload object read from the stored file.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if any of the inputs is not valid.
 	 * @see PathResolver to get the resolved file Path.
 	 */
-	public ControlComponentShufflePayload getPayload(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int nodeId) {
+	public ControlComponentShufflePayload getPayload(final String electionEventId, final String ballotBoxId, final int nodeId) {
 		validateUUID(electionEventId);
-		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
-		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, nodeId);
+		final Path payloadPath = payloadPath(electionEventId, ballotBoxId, nodeId);
 
 		try {
 			return objectMapper.readValue(payloadPath.toFile(), ControlComponentShufflePayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
-					String.format(
-							"Unable to read the control component shuffle payload file. [electionEventId: %s, ballotId: %s, ballotBoxId: %s, nodeId: %d]",
-							electionEventId, ballotId, ballotBoxId, nodeId), e);
+					String.format("Unable to read the control component shuffle payload file. [electionEventId: %s, ballotBoxId: %s, nodeId: %d]",
+							electionEventId, ballotBoxId, nodeId), e);
 		}
 	}
 
 	/**
-	 * Saves the control component shuffle payload to the filesystem for the given election event, ballot, ballot box, control component combination.
+	 * Saves the control component shuffle payload to the filesystem for the given election event, ballot box, control component combination.
 	 *
 	 * @return the path of the saved file.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if any of the inputs is not valid.
 	 * @see PathResolver to get the resolved file Path.
 	 */
-	public Path savePayload(final String ballotId, final ControlComponentShufflePayload payload) {
-		validateUUID(ballotId);
+	public Path savePayload(final ControlComponentShufflePayload payload) {
 		checkNotNull(payload);
 
 		final String electionEventId = payload.getElectionEventId();
 		final String ballotBoxId = payload.getBallotBoxId();
 		final int nodeId = payload.getNodeId();
 
-		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, nodeId);
+		final Path payloadPath = payloadPath(electionEventId, ballotBoxId, nodeId);
 
 		try {
 			final Path filePath = Files.createFile(payloadPath);
@@ -88,8 +83,8 @@ public class ControlComponentShufflePayloadFileRepository {
 		}
 	}
 
-	private Path payloadPath(final String electionEventId, final String ballotId, final String ballotBoxId, final int nodeId) {
-		final Path ballotBoxPath = payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
+	private Path payloadPath(final String electionEventId, final String ballotBoxId, final int nodeId) {
+		final Path ballotBoxPath = payloadResolver.resolveBallotBoxPath(electionEventId, ballotBoxId);
 		return ballotBoxPath.resolve(FILE_PREFIX + nodeId + Constants.JSON);
 	}
 }

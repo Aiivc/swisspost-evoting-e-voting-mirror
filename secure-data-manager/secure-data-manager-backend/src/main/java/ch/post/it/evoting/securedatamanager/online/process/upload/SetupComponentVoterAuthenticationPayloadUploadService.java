@@ -9,28 +9,34 @@ import static com.google.common.base.Preconditions.checkState;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVoterAuthenticationPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class SetupComponentVoterAuthenticationPayloadUploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVoterAuthenticationPayloadUploadService.class);
 
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 	private final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository;
 
 	public SetupComponentVoterAuthenticationPayloadUploadService(
 			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec,
 			final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository) {
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 		this.setupComponentVoterAuthenticationPayloadFileRepository = setupComponentVoterAuthenticationPayloadFileRepository;
 	}
 
@@ -61,6 +67,7 @@ public class SetupComponentVoterAuthenticationPayloadUploadService {
 				.body(Mono.just(setupComponentVoterAuthenticationDataPayload), setupComponentVoterAuthenticationDataPayload.getClass())
 				.retrieve()
 				.toBodilessEntity()
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());

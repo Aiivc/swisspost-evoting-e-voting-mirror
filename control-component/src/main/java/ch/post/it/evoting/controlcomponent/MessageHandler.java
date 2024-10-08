@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
 @Component
 public class MessageHandler {
@@ -53,13 +54,11 @@ public class MessageHandler {
 			containerFactory = "customFactory"
 	)
 	public <T, U> void onMessage(final Message message) throws JMSException {
-		checkNotNull(message);
+		final ImmutableByteArray messageBody = new ImmutableByteArray(checkNotNull(message).getBody(byte[].class));
 		final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
 		final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
 		LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
-
-		final byte[] messageBody = message.getBody(byte[].class);
 
 		@SuppressWarnings("unchecked")
 		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
@@ -72,7 +71,7 @@ public class MessageHandler {
 		final String contextId = configuration.contextIdExtractor().apply(payload);
 		final Context context = configuration.context();
 		final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
-		final Function<U, byte[]> responseSerializer = configuration.responseSerializer();
+		final Function<U, ImmutableByteArray> responseSerializer = configuration.responseSerializer();
 
 		// Exactly once process the payload.
 		final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
@@ -84,10 +83,10 @@ public class MessageHandler {
 				.setRequestContent(messageBody)
 				.build();
 
-		final byte[] responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+		final ImmutableByteArray responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 		final String responseMessageTypeName = configuration.responseType.getName();
 
-		jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responseAsBytes, jmsMessage -> {
+		jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responseAsBytes.elements(), jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, responseMessageTypeName);
 			return jmsMessage;
@@ -117,9 +116,9 @@ public class MessageHandler {
 			Context context,
 			Function<T, U> exactlyOnceTask,
 			Function<T, String> contextIdExtractor,
-			Function<byte[], T> requestDeserializer,
+			Function<ImmutableByteArray, T> requestDeserializer,
 			Class<U> responseType,
-			Function<U, byte[]> responseSerializer) {
+			Function<U, ImmutableByteArray> responseSerializer) {
 	}
 
 }

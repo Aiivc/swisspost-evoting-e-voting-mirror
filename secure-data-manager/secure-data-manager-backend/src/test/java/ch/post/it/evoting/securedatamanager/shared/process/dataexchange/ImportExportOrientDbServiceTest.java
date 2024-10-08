@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,13 +24,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,15 +37,11 @@ class ImportExportOrientDbServiceTest {
 	private static final String EE_ID = "eeid";
 
 	@Mock
-	private VotingCardSetRepository votingCardSetRepository;
-	@Mock
-	private BallotRepository ballotRepository;
+	private VerificationCardSetRepository verificationCardSetRepository;
 	@Mock
 	private ElectionEventContextRepository electionEventContextRepository;
 	@Mock
 	private ElectionEventRepository electionEventRepository;
-	@Mock
-	private BallotTextRepository ballotTextRepository;
 	@Mock
 	private BallotBoxRepository ballotBoxRepository;
 	@Mock
@@ -58,23 +51,19 @@ class ImportExportOrientDbServiceTest {
 	@TempDir
 	private Path workingDirectory;
 
-	private String votingCardSetJson;
+	private String verificationCardSet;
 	private String electionEventJson;
-	private String ballotJson;
-	private String ballotTextJson;
 	private String ballotBoxJson;
 	private String electoralBoardJson;
 	private String workflowLogJson;
 	private ImportExportOrientDbService importExportOrientDbService;
 
 	@BeforeEach
-	public void setUp() throws URISyntaxException {
+	public void setUp() {
 		importExportOrientDbService = spy(new ImportExportOrientDbService(
 				electionEventRepository,
 				ballotBoxRepository,
-				ballotRepository,
-				ballotTextRepository,
-				votingCardSetRepository,
+				verificationCardSetRepository,
 				electoralBoardRepository,
 				electionEventContextRepository,
 				workflowLogRepository));
@@ -85,11 +74,9 @@ class ImportExportOrientDbServiceTest {
 
 		// given
 		when(electionEventRepository.find(anyString())).thenReturn(getElectionEventJson());
-		when(ballotRepository.listByElectionEvent(anyString())).thenReturn(getBallotJson());
-		when(ballotTextRepository.list(any())).thenReturn(getBallotTextJson());
 		when(ballotBoxRepository.listByElectionEvent(any())).thenReturn(getBallotBoxJson());
 		when(electoralBoardRepository.listByElectionEvent(anyString())).thenReturn(getElectoralBoardJson());
-		when(votingCardSetRepository.listByElectionEvent(anyString())).thenReturn(getVotingCardSetJson());
+		when(verificationCardSetRepository.listByElectionEvent(anyString())).thenReturn(getVerificationCardSetJson());
 		when(workflowLogRepository.list()).thenReturn(getWorkflowLogJson());
 
 		// when
@@ -100,14 +87,14 @@ class ImportExportOrientDbServiceTest {
 	}
 
 	/**
-	 * Returns a sample voting card set JSON string.
+	 * Returns a sample verification card set JSON string.
 	 */
-	private String getVotingCardSetJson() throws IOException {
-		if (null == votingCardSetJson) {
-			votingCardSetJson = readJson("votingCardSet.json");
+	private String getVerificationCardSetJson() throws IOException {
+		if (null == verificationCardSet) {
+			verificationCardSet = readJson("verificationCardSet.json");
 		}
 
-		return votingCardSetJson;
+		return verificationCardSet;
 	}
 
 	private String getElectionEventJson() throws IOException {
@@ -116,22 +103,6 @@ class ImportExportOrientDbServiceTest {
 		}
 
 		return electionEventJson;
-	}
-
-	private String getBallotJson() throws IOException {
-		if (null == ballotJson) {
-			ballotJson = readJson("ballot_result_with_representations.json");
-		}
-
-		return ballotJson;
-	}
-
-	private String getBallotTextJson() throws IOException {
-		if (null == ballotTextJson) {
-			ballotTextJson = readJson("ballotText_result.json");
-		}
-
-		return ballotTextJson;
 	}
 
 	private String getBallotBoxJson() throws IOException {
@@ -159,7 +130,9 @@ class ImportExportOrientDbServiceTest {
 	}
 
 	private String readJson(final String fileName) throws IOException {
-		try (final InputStream is = getClass().getResourceAsStream("/" + fileName); final Scanner scanner = new Scanner(is, StandardCharsets.UTF_8)) {
+		try (final InputStream is = getClass().getResourceAsStream("/" + ImportExportOrientDbServiceTest.class.getSimpleName() + "/" + fileName
+		);
+				final Scanner scanner = new Scanner(is, StandardCharsets.UTF_8)) {
 			return scanner.useDelimiter("\\A").next();
 		}
 	}

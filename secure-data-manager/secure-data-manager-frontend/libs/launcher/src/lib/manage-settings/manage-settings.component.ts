@@ -33,7 +33,6 @@ export class ManageSettingsComponent implements OnInit {
 	startingSDM = false;
 	workspaceValid = true;
 	hidePassword = true;
-	sdmModes: string[] = ['SETUP', 'ONLINE', 'TALLY'];
 
 	chunkSizes = [
 		{value: '100', label: 'normalElectionEvent'},
@@ -51,7 +50,8 @@ export class ManageSettingsComponent implements OnInit {
 	settingsForm: FormGroup<{
 		electionEventSeed: FormControl<string>;
 		mode: FormControl<string>;
-		onlineHost: FormControl<string>;
+		voterPortalHost: FormControl<string>;
+		votingServerHost: FormControl<string>;
 		twoWaySSLLocation: FormControl<string>;
 		twoWaySSLPwdLocation: FormControl<string>;
 		outputFolder: FormControl<string>;
@@ -76,7 +76,8 @@ export class ManageSettingsComponent implements OnInit {
 					{validators: [Validators.required, SeedValidator.validate()]},
 				],
 				mode: ['', {validators: [Validators.required]}],
-				onlineHost: [''],
+				voterPortalHost: [''],
+				votingServerHost: [''],
 				twoWaySSLLocation: [''],
 				twoWaySSLPwdLocation: [''],
 				workspaceFolder: ['', {validators: [Validators.required]}],
@@ -106,7 +107,8 @@ export class ManageSettingsComponent implements OnInit {
 
 	modeValidator(form: FormGroup) {
 		const mode = form.controls['mode'].value;
-		const onlineHost = form.controls['onlineHost'].value;
+		const voterPortalHost = form.controls['voterPortalHost'].value;
+		const votingServerHost = form.controls['votingServerHost'].value;
 		const directTrustLocation = form.controls['directTrustLocation'].value;
 		const directTrustPwdLocation =
 			form.controls['directTrustPwdLocation'].value;
@@ -149,8 +151,11 @@ export class ManageSettingsComponent implements OnInit {
 		}
 
 		if (mode === 'ONLINE') {
-			if (!onlineHost || onlineHost.trim() === '') {
-				return {onlineHostRequired: true};
+			if (!voterPortalHost || voterPortalHost.trim() === '') {
+				return {voterPortalHost: true};
+			}
+			if (!votingServerHost || votingServerHost.trim() === '') {
+				return {votingServerHost: true};
 			}
 			if (!outputFolder || outputFolder.trim() === '') {
 				return {outputFolderRequired: true};
@@ -197,7 +202,8 @@ export class ManageSettingsComponent implements OnInit {
 		this.settingsForm.patchValue({
 			electionEventSeed: this.settings?.electionEventSeed,
 			mode: this.settings?.mode,
-			onlineHost: this.settings?.onlineHost,
+			voterPortalHost: this.settings?.voterPortalHost,
+			votingServerHost: this.settings?.votingServerHost,
 			workspaceFolder: this.settings?.workspaceFolder,
 			externalConfigurationFolder: this.settings?.externalConfigurationFolder,
 			outputFolder: this.settings?.outputFolder,
@@ -257,7 +263,8 @@ export class ManageSettingsComponent implements OnInit {
 			electionEventSeed: this.settingsForm.controls['electionEventSeed'].value,
 			workspaceFolder: this.settingsForm.controls['workspaceFolder'].value,
 			mode: this.settingsForm.controls['mode'].value,
-			onlineHost: this.settingsForm.controls['onlineHost'].value,
+			voterPortalHost: this.settingsForm.controls['voterPortalHost'].value,
+			votingServerHost: this.settingsForm.controls['votingServerHost'].value,
 			twoWaySSLLocation: this.settingsForm.controls['twoWaySSLLocation'].value,
 			twoWaySSLPwdLocation: this.settingsForm.controls['twoWaySSLPwdLocation'].value,
 			outputFolder: this.settingsForm.controls['outputFolder'].value,

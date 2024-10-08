@@ -1,1 +1,0 @@
-Method <ch.post.it.evoting.securedatamanager.setup.service.PreconfigurationRepository.download(java.lang.String)> calls method <retrofit2.Call.execute()> in (PreconfigurationRepository.java:139)

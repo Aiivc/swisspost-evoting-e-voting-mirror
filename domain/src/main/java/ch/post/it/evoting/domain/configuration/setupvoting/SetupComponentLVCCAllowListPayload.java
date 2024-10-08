@@ -3,19 +3,20 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Base64;
-import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -32,7 +33,7 @@ public final class SetupComponentLVCCAllowListPayload implements SignedPayload {
 	private final String verificationCardSetId;
 
 	@JsonProperty
-	private final List<String> longVoteCastReturnCodesAllowList;
+	private final ImmutableList<String> longVoteCastReturnCodesAllowList;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -46,7 +47,7 @@ public final class SetupComponentLVCCAllowListPayload implements SignedPayload {
 			final String verificationCardSetId,
 
 			@JsonProperty("longVoteCastReturnCodesAllowList")
-			final List<String> longVoteCastReturnCodesAllowList,
+			final ImmutableList<String> longVoteCastReturnCodesAllowList,
 
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
@@ -56,13 +57,13 @@ public final class SetupComponentLVCCAllowListPayload implements SignedPayload {
 	}
 
 	public SetupComponentLVCCAllowListPayload(final String electionEventId, final String verificationCardSetId,
-			final List<String> longVoteCastReturnCodesAllowList) {
+			final ImmutableList<String> longVoteCastReturnCodesAllowList) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.longVoteCastReturnCodesAllowList = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
+		this.longVoteCastReturnCodesAllowList = checkNotNull(longVoteCastReturnCodesAllowList);
 
 		checkArgument(!this.longVoteCastReturnCodesAllowList.isEmpty(), "The long Vote Cast Return Codes Allow List must not be empty.");
-		checkArgument(this.longVoteCastReturnCodesAllowList.stream().map(String::length).collect(Collectors.toSet()).size() == 1,
+		checkArgument(allEqual(this.longVoteCastReturnCodesAllowList.stream(), String::length),
 				"The length of all long Vote Cast Return Codes allow list entries must be equal.");
 		checkArgument(this.longVoteCastReturnCodesAllowList.stream().allMatch(Objects::nonNull),
 				"The long Vote Cast Return Codes Allow List must not contain null elements.");
@@ -80,8 +81,8 @@ public final class SetupComponentLVCCAllowListPayload implements SignedPayload {
 		return verificationCardSetId;
 	}
 
-	public List<String> getLongVoteCastReturnCodesAllowList() {
-		return List.copyOf(longVoteCastReturnCodesAllowList);
+	public ImmutableList<String> getLongVoteCastReturnCodesAllowList() {
+		return longVoteCastReturnCodesAllowList;
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -93,12 +94,12 @@ public final class SetupComponentLVCCAllowListPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		final List<HashableString> hashableLongVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList.stream()
+	public ImmutableList<Hashable> toHashableForm() {
+		final ImmutableList<HashableString> hashableLongVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList.stream()
 				.map(HashableString::from)
-				.toList();
+				.collect(toImmutableList());
 
-		return List.of(
+		return ImmutableList.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableList.from(hashableLongVoteCastReturnCodesAllowList));

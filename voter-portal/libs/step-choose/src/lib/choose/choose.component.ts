@@ -1,135 +1,63 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, OnDestroy, OnInit} from '@angular/core';
-import {FormArray, FormBuilder, FormGroup} from '@angular/forms';
+import {AfterViewInit, Component, computed, inject, Signal,} from '@angular/core';
 import {Store} from '@ngrx/store';
+import {ElectionTexts, FormGroupFrom, VoterAnswers, VoteTexts,} from '@vp/util-types';
+import {ChooseActions, getAnswers, getElectionsTexts, getVotesTexts,} from '@vp/ui-state';
 import {ProcessCancellationService} from '@vp/ui-services';
-import {ChooseActions, getContests, getContestsAndContestsUserData,} from '@vp/ui-state';
-import {CandidatesQuestion, Contest, Question, TemplateType,} from '@vp/util-types';
-import {debounceTime, take} from 'rxjs/operators';
-import {Subscription, switchMap} from 'rxjs';
+import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
+import {take} from 'rxjs/operators';
+import {ChooseFormService} from '../choose-form.service';
 
 @Component({
 	selector: 'vp-choose',
 	templateUrl: './choose.component.html',
+	providers: [ChooseFormService],
 })
-export class ChooseComponent implements OnInit, OnDestroy {
-	ballotFormGroup!: FormGroup;
-	contests$ = this.store.select(getContests);
-	private subscription!: Subscription;
+export class ChooseComponent implements AfterViewInit {
+	private readonly store = inject(Store);
+	private readonly chooseFormService = inject(ChooseFormService);
+	private readonly cancelProcessService = inject(ProcessCancellationService);
 
-	constructor(
-		private readonly store: Store,
-		private readonly cancelProcessService: ProcessCancellationService,
-		private readonly fb: FormBuilder
-	) {}
+	protected readonly isVoteTexts = isVoteTexts;
+	protected readonly isElectionTexts = isElectionTexts;
 
-	ngOnInit() {
-		this.subscription = this.store
-			.select(getContestsAndContestsUserData)
-			.pipe(
-				take(1),
-				switchMap(({ contests, contestsUserData }) => {
-					this.ballotFormGroup = this.fb.group({
-						contests: this.getContestsFormArray(contests),
-					});
+	votesTexts: Signal<VoteTexts[]> = this.store.selectSignal(getVotesTexts);
+	electionsTexts: Signal<ElectionTexts[]> =
+		this.store.selectSignal(getElectionsTexts);
+	voterAnswersFormGroup: Signal<FormGroupFrom<VoterAnswers>> = computed(() => {
+		return this.chooseFormService.createVoterAnswersFormGroup(
+			this.votesTexts(),
+			this.electionsTexts(),
+		);
+	});
 
-					if (contestsUserData) {
-						this.ballotFormGroup.patchValue({ contests: contestsUserData });
-					}
-
-					this.store.dispatch(
-						ChooseActions.userDataChanges({
-							ballotUserData: this.ballotFormGroup.value,
-						})
-					);
-
-					return this.ballotFormGroup.valueChanges;
-				}),
-				debounceTime(400)
-			)
-			.subscribe((ballotUserData) => {
-				this.store.dispatch(
-					ChooseActions.userDataChanges({
-						ballotUserData,
-					})
-				);
+	ngAfterViewInit(): void {
+		this.store
+			.select(getAnswers)
+			.pipe(take(1))
+			.subscribe((voterAnswers) => {
+				if (voterAnswers) this.voterAnswersFormGroup().patchValue(voterAnswers);
 			});
 	}
 
-	ngOnDestroy() {
-		this.subscription.unsubscribe();
-	}
-
-	confirmCancel() {
-		this.cancelProcessService.cancelVote();
-	}
-
-	review() {
-		if (this.ballotFormGroup.invalid) {
+	review(): void {
+		if (this.voterAnswersFormGroup().invalid) {
 			const firstInvalid =
 				document.querySelector<HTMLInputElement>('input.ng-invalid');
-			if (firstInvalid) {
-				firstInvalid.focus();
-			}
+			if (firstInvalid) firstInvalid.focus();
 			return;
 		}
 
-		this.store.dispatch(ChooseActions.reviewClicked());
-	}
-
-	getContestFormGroup(index: number): FormGroup {
-		const contestFromArray = this.ballotFormGroup.get('contests') as FormArray;
-		return contestFromArray.controls[index] as FormGroup;
-	}
-
-	private getContestsFormArray(contests: Contest[] | undefined): FormArray {
-		const contestsFormGroups = contests?.map((contest) => {
-			if (contest.template === TemplateType.Options) {
-				return this.fb.group({
-					questions: this.getOptionsFormArray(contest.questions),
-				});
-			}
-
-			const listAndCandidatesFormGroup: FormGroup = this.fb.group({
-				candidates: this.getCandidatesFormArray(contest.candidatesQuestion),
-			});
-
-			if (contest.listQuestion && contest.listQuestion.maxChoices > 0) {
-				listAndCandidatesFormGroup.setControl('listId', this.fb.control(null));
-			}
-
-			return listAndCandidatesFormGroup;
-		});
-
-		return this.fb.array(contestsFormGroups || []);
-	}
-
-	private getCandidatesFormArray(
-		candidateQuestions: CandidatesQuestion | undefined
-	): FormArray {
-		const candidateFormGroups = Array.from(
-			{ length: candidateQuestions?.maxChoices || 0 },
-			() => {
-				return this.fb.group({
-					candidateId: this.fb.control(null),
-					writeIn: this.fb.control(null),
-				});
-			}
+		this.store.dispatch(
+			ChooseActions.reviewClicked({
+				voterAnswers: this.voterAnswersFormGroup().value as VoterAnswers,
+			}),
 		);
-
-		return this.fb.array(candidateFormGroups);
 	}
 
-	private getOptionsFormArray(questions: Question[] | undefined): FormArray {
-		const questionFormGroups = questions?.map((question) => {
-			return this.fb.group({
-				id: this.fb.control(question.id),
-				chosenOption: this.fb.control(null),
-			});
-		});
-
-		return this.fb.array(questionFormGroups ?? []);
+	confirmCancel(): void {
+		this.cancelProcessService.cancelVote();
 	}
 }

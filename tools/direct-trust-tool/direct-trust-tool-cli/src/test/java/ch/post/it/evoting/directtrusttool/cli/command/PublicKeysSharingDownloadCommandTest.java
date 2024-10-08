@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
@@ -46,7 +47,7 @@ class PublicKeysSharingDownloadCommandTest {
 	@Test
 	void testDownloadPublicKeysWithDefaultSession() {
 		// given
-		final byte[] expectedZip = new byte[0];
+		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
 		final String expectedSessionId = "00000000000000000000000000000000";
 		final Path expectedPath = Path.of("test.zip");
 
@@ -65,7 +66,7 @@ class PublicKeysSharingDownloadCommandTest {
 	@Test
 	void testDownloadPublicKeysWithCustomSession() {
 		// given
-		final byte[] expectedZip = new byte[0];
+		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
 		final String expectedSessionId = "11111111111111111111111111111111";
 		final Path expectedPath = Path.of("test.zip");
 

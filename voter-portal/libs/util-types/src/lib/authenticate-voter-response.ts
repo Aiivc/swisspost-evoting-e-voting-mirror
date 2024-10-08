@@ -1,7 +1,8 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Ballot} from './ballot';
+import {ElectionTexts, VoteTexts} from "./texts";
+import {ShortChoiceReturnCode} from "./short-choice-return-code";
 
 export type AuthenticateVoterResponse =
 	| AuthenticateVoterResponseForUnsentVote
@@ -10,13 +11,17 @@ export type AuthenticateVoterResponse =
 
 export interface AuthenticateVoterResponseForUnsentVote
 	extends AuthenticateVoterResponseBase {
-	ballot: Ballot;
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
+	writeInAlphabet: string;
 }
 
 export interface AuthenticateVoterResponseForSentVote
 	extends AuthenticateVoterResponseBase {
-	ballot: Ballot;
-	choiceReturnCodes: string[];
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
+	writeInAlphabet: string;
+	shortChoiceReturnCodes: ShortChoiceReturnCode[];
 }
 
 export interface AuthenticateVoterResponseForCastVote

@@ -1,0 +1,33 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+
+import {Candidate} from "@vp/util-types";
+import {getAccumulation} from "@vp/util-helpers";
+
+const candidate = {candidateIdentification: 'test-candidate-identification'} as Candidate;
+
+describe('getAccumulation', () => {
+	it('should return 0 when no candidates match', () => {
+		const chosenCandidates = [
+			{candidateIdentification: 'test-other-candidate-identification'},
+			{candidateIdentification: null}
+		];
+
+		const result = getAccumulation(candidate, chosenCandidates);
+		expect(result).toBe(0);
+	});
+
+	it('should return the number of candidates that match', () => {
+		const chosenCandidates = [
+			{candidateIdentification: 'test-other-candidate-identification'},
+			{candidateIdentification: null},
+			{candidateIdentification: candidate.candidateIdentification},
+			{candidateIdentification: candidate.candidateIdentification},
+			{candidateIdentification: candidate.candidateIdentification}
+		];
+
+		const result = getAccumulation(candidate, chosenCandidates);
+		expect(result).toBe(3);
+	});
+});

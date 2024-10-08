@@ -9,13 +9,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.Arrays;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -26,6 +25,8 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.MixnetInitialCiphertextsService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -73,6 +74,7 @@ public class GetMixnetInitialCiphertextsProcessor {
 		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
 	}
 
+	@Transactional
 	public ControlComponentVotesHashPayload onRequest(final GetMixnetInitialCiphertextsRequestPayload getMixnetInitialCiphertextsRequestPayload) {
 		checkNotNull(getMixnetInitialCiphertextsRequestPayload);
 
@@ -85,7 +87,7 @@ public class GetMixnetInitialCiphertextsProcessor {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 		final String verificationCardSetId = ballotBoxEntity.getVerificationCardSetEntity().getVerificationCardSetId();
-		final List<EncryptedVerifiableVote> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
+		final ImmutableList<EncryptedVerifiableVote> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 
 		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(
@@ -106,23 +108,20 @@ public class GetMixnetInitialCiphertextsProcessor {
 		return controlComponentVotesHashPayload;
 	}
 
-	public GetMixnetInitialCiphertextsRequestPayload deserializeRequest(final byte[] messageBytes) {
+	public GetMixnetInitialCiphertextsRequestPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
 		try {
-			return objectMapper.readValue(messageBytesCopy, GetMixnetInitialCiphertextsRequestPayload.class);
+			return objectMapper.readValue(messageBytes.elements(), GetMixnetInitialCiphertextsRequestPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to deserialize GetMixnetInitialCiphertexts Request Payload", e);
 		}
 	}
 
-	public byte[] serializeResponse(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
 		checkNotNull(controlComponentVotesHashPayload);
 
 		try {
-			return objectMapper.writeValueAsBytes(controlComponentVotesHashPayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentVotesHashPayload));
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to serialize Control Component Votes Hash Payload", e);
 		}
@@ -143,7 +142,7 @@ public class GetMixnetInitialCiphertextsProcessor {
 
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, ballotBoxId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentVotesHashPayload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(controlComponentVotesHashPayload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Failed to generate Control Component Votes Hash Payload signature [%s, %s]",

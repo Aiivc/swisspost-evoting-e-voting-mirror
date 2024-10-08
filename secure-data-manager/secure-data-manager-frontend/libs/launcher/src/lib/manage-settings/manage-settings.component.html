@@ -52,24 +52,8 @@
 			<div class="card-body">
 				<div class="mb-3">
 					<p id="existingModes">{{ 'manageSettings.properties.overallSection.mode' | translate }}</p>
-					<ng-container *ngIf="settings?.id !== -1; else selectMode">
-						<p class="fs-5 mt-2 ms-3">{{mode.value}}</p>
-						<input type="hidden" formControlName="mode" id="modeInput"/>
-					</ng-container>
-					<ng-template #selectMode>
-						<ul aria-labelledby="existingModes" class="list-unstyled ps-3">
-							<li *ngFor="let sdmMode of sdmModes" class="form-check d-flex align-items-center gap-2 my-3" data-test="mode">
-								<input [value]="sdmMode"
-									   class="form-check-input"
-									   formControlName="mode"
-									   id="mode--{{sdmMode}}"
-									   type="radio">
-								<label class="form-check-label fw-light fs-5" for="mode--{{sdmMode}}">
-									{{ sdmMode }}
-								</label>
-							</li>
-						</ul>
-					</ng-template>
+					<p class="fs-5 mt-2 ms-3">{{ mode.value }}</p>
+					<input type="hidden" formControlName="mode" id="modeInput"/>
 				</div>
 				<div class="mb-3">
 					<label class="form-label" for="electionEventSeedInput">
@@ -99,8 +83,13 @@
 				<ng-container *ngIf="mode.value === 'ONLINE'">
 					<div class="mb-3">
 						<label class="form-label"
-							   for="onlineHostInput">{{ 'manageSettings.properties.overallSection.onlineHost' | translate }}</label>
-						<input class="form-control form-control" formControlName="onlineHost" id="onlineHostInput" type="text"/>
+							   for="voterPortalHostInput">{{ 'manageSettings.properties.overallSection.voterPortalHost' | translate }}</label>
+						<input class="form-control form-control" formControlName="voterPortalHost" id="voterPortalHostInput" type="text"/>
+					</div>
+					<div class="mb-3">
+						<label class="form-label"
+							   for="votingServerHostInput">{{ 'manageSettings.properties.overallSection.votingServerHost' | translate }}</label>
+						<input class="form-control form-control" formControlName="votingServerHost" id="votingServerHostInput" type="text"/>
 					</div>
 					<div class="mb-3">
 						<label class="form-label"
@@ -145,7 +134,8 @@
 						   type="text"/>
 				</div>
 				<div *ngIf="mode.value === 'SETUP'" class="mb-3">
-					<label class="form-label" for="printFolderInput">{{ 'manageSettings.properties.dataSection.printFolder' | translate }}</label>
+					<label class="form-label"
+						   for="printFolderInput">{{ 'manageSettings.properties.dataSection.printFolder' | translate }}</label>
 					<input class="form-control form-control" formControlName="printFolder" id="printFolderInput" type="text"/>
 				</div>
 				<div *ngIf="mode.value !== 'ONLINE'" class="mb-3">

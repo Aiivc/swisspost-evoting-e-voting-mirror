@@ -15,7 +15,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +26,7 @@ import org.junit.jupiter.api.TestInstance;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -55,7 +55,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final List<String> VERIFICATION_CARD_IDS = List.of(
+	private static final ImmutableList<String> VERIFICATION_CARD_IDS = ImmutableList.of(
 			random.genRandomString(ID_LENGTH, base16Alphabet),
 			random.genRandomString(ID_LENGTH, base16Alphabet),
 			random.genRandomString(ID_LENGTH, base16Alphabet));
@@ -107,7 +107,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 				.setEncryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys)
 				.build();
 
-		when(verificationCardService.exists(any())).thenReturn(false);
+		when(verificationCardService.existsNone(any())).thenReturn(true);
 		when(keyDerivation.KDFToZq(any(), any(), any())).thenReturn(zqGroupGenerator.genRandomZqElementMember());
 		when(zeroKnowledgeProof.genExponentiationProof(any(), any(), any(), any()))
 				.thenReturn(new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()));
@@ -118,7 +118,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 	void validParamDoesNotThrow() {
 		assertDoesNotThrow(() -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input));
 
-		verify(verificationCardService, times(3)).exists(any());
+		verify(verificationCardService, times(1)).existsNone(any());
 		verify(verificationCardService, times(1)).saveAll(any());
 	}
 
@@ -133,10 +133,10 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("parameters already been generated voting cards IllegalArgumentException")
 	void alreadyGeneratedVotingCardThrow() {
-		when(verificationCardService.exists(any())).thenReturn(false, true, false);
+		when(verificationCardService.existsNone(any())).thenReturn(false);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input));
-		assertEquals("Voting cards have already been generated.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("At least one of the voting cards has already been generated.", Throwables.getRootCause(exception).getMessage());
 
 	}
 

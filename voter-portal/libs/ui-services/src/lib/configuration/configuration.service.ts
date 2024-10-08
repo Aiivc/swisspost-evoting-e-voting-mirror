@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
+import {Injectable, inject} from '@angular/core';
 import {environment} from '@vp/data-access';
 import {
 	AdditionalFAQs,
@@ -21,6 +21,8 @@ import {tap} from 'rxjs/operators';
 	providedIn: 'root',
 })
 export class ConfigurationService implements VoterPortalConfig {
+	private readonly http = inject(HttpClient);
+
 	identification!: ExtendedFactor;
 	contestsCapabilities!: ContestsCapabilities;
 	requestTimeout!: RequestTimeout;
@@ -28,9 +30,6 @@ export class ConfigurationService implements VoterPortalConfig {
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
-
-	constructor(private readonly http: HttpClient) {
-	}
 
 	fetchPortalConfiguration(): Promise<VoterPortalConfig> {
 		const voterPortalConfig$ = this.http

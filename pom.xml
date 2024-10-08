@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.4.4.0-RC2</version>
+	<version>1.5.0.0-RC1</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -18,12 +18,13 @@
 		<module>voting-server</module>
 		<module>control-component</module>
 		<module>secure-data-manager</module>
-		<module>voting-client-js</module>
+		<module>voting-client</module>
 		<module>voter-portal</module>
 		<module>tools/direct-trust-tool</module>
 		<module>tools/xml-signature</module>
 		<module>tools/protocol-simulator</module>
 		<module>tools/file-cryptor</module>
+		<module>tools/dispute-resolver</module>
 		<module>database</module>
 		<module>vmgj</module>
 		<module>end-to-end</module>
@@ -38,20 +39,20 @@
 		<maven.compiler.target>21</maven.compiler.target>
 		<maven.compiler.release>21</maven.compiler.release>
 
-		<maven-dependency-check.version>9.2.0</maven-dependency-check.version>
-		<maven-deploy-plugin.version>3.1.1</maven-deploy-plugin.version>
+		<maven-dependency-check.version>10.0.4</maven-dependency-check.version>
+		<maven-deploy-plugin.version>3.1.3</maven-deploy-plugin.version>
 
 		<maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
-		<maven-enforcer-plugin.requiredJavaVersion>[21.0.3]</maven-enforcer-plugin.requiredJavaVersion>
-		<maven-enforcer-plugin.requiredMavenVersion>[3.9.7]</maven-enforcer-plugin.requiredMavenVersion>
-		<maven-failsafe-plugin.version>3.2.5</maven-failsafe-plugin.version>
-		<maven-javadoc-plugin.version>3.6.3</maven-javadoc-plugin.version>
-		<maven-release-plugin.version>3.0.1</maven-release-plugin.version>
-		<versions-maven-plugin.version>2.16.2</versions-maven-plugin.version>
-		<spring-boot-maven-plugin.version>3.2.3</spring-boot-maven-plugin.version>
+		<maven-enforcer-plugin.requiredJavaVersion>[21.0.4]</maven-enforcer-plugin.requiredJavaVersion>
+		<maven-enforcer-plugin.requiredMavenVersion>[3.9.9]</maven-enforcer-plugin.requiredMavenVersion>
+		<maven-failsafe-plugin.version>3.5.0</maven-failsafe-plugin.version>
+		<maven-javadoc-plugin.version>3.10.0</maven-javadoc-plugin.version>
+		<maven-release-plugin.version>3.1.1</maven-release-plugin.version>
+		<versions-maven-plugin.version>2.17.1</versions-maven-plugin.version>
+		<spring-boot-maven-plugin.version>3.3.3</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-09-13T09:22:42+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-10-08T09:32:36+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

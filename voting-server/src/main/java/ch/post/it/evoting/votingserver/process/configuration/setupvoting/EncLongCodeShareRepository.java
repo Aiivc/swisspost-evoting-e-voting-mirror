@@ -7,16 +7,14 @@ import java.util.List;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
-@Transactional(propagation = Propagation.MANDATORY)
+@Transactional(readOnly = true)
 public interface EncLongCodeShareRepository extends CrudRepository<EncLongCodeShareEntity, Long> {
 
 	long countByElectionEventIdAndVerificationCardSetId(final String electionEventId, final String verificationCardSetId);
 
-	@Transactional
 	List<EncLongCodeShareEntity> findByElectionEventIdAndVerificationCardSetIdAndChunkId(final String electionEventId,
 			final String verificationCardSetId, int chunkId);
 

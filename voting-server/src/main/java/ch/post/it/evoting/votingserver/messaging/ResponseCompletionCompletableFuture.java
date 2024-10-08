@@ -55,7 +55,7 @@ public class ResponseCompletionCompletableFuture<T> {
 		try {
 			return completableFuture.get(timeout, unit);
 		} catch (final ExecutionException e) {
-			if (e.getCause() instanceof RuntimeException runtimeException) {
+			if (e.getCause() instanceof final RuntimeException runtimeException) {
 				throw runtimeException;
 			} else {
 				throw new IllegalStateException("This should not happen as the CompletableFuture does not execute any computation.");

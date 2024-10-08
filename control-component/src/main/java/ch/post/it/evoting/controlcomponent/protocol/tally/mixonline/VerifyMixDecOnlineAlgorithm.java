@@ -3,12 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -16,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -80,13 +80,13 @@ public class VerifyMixDecOnlineAlgorithm {
 		final String bb = context.ballotBoxId();
 		final int delta = context.numberOfWriteInsPlusOne();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
-		final List<ElGamalMultiRecipientPublicKey> EL_pk_vector = context.ccmElectionPublicKeys();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = context.ccmElectionPublicKeys();
 		final ElGamalMultiRecipientPublicKey EB_pk = context.electoralBoardPublicKey();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_j = input.initialCiphertexts();
-		final List<VerifiableShuffle> c_mix_pi_mix_vector = input.precedingVerifiableShuffledVotes();
-		final List<VerifiableDecryptions> c_dec_pi_dec_vector = input.precedingVerifiableDecryptedVotes();
+		final ImmutableList<VerifiableShuffle> c_mix_pi_mix_vector = input.precedingVerifiableShuffledVotes();
+		final ImmutableList<VerifiableDecryptions> c_dec_pi_dec_vector = input.precedingVerifiableDecryptedVotes();
 		final int N_c_hat = c_init_j.size();
 
 		// Cross-checks.
@@ -108,7 +108,7 @@ public class VerifyMixDecOnlineAlgorithm {
 		final ShuffleArgument pi_mix_1 = c_mix_pi_mix_vector.get(0).shuffleArgument();
 		final boolean shuffleVerif_1 = mixnet.verifyShuffle(c_init_j, c_mix_1, pi_mix_1, EL_pk).isVerified();
 
-		final List<String> i_aux_1 = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(1));
+		final ImmutableList<String> i_aux_1 = ImmutableList.of(ee, bb, MIX_DEC_ONLINE, integerToString(1));
 
 		final ElGamalMultiRecipientPublicKey EL_pk_1 = EL_pk_vector.get(0);
 		final VerifiableDecryptions c_dec_1_pi_dec_1 = c_dec_pi_dec_vector.get(0);
@@ -117,7 +117,7 @@ public class VerifyMixDecOnlineAlgorithm {
 		record Verifs(boolean shuffleVerif_k, boolean decryptVerif_k) {
 		}
 		// Due to 0-indexing in java, indexes [2, j), become indexes [1, j - 1)
-		final List<Verifs> verifs = IntStream.range(1, j - 1).parallel()
+		final ImmutableList<Verifs> verifs = IntStream.range(1, j - 1).parallel()
 				.mapToObj(k -> {
 					final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector_EB_pk = Streams.concat(
 									EL_pk_vector.subList(k, EL_pk_vector.size()).stream(),
@@ -130,7 +130,7 @@ public class VerifyMixDecOnlineAlgorithm {
 					final ShuffleArgument pi_mix_k = c_mix_pi_mix_vector.get(k).shuffleArgument();
 					final boolean shuffleVerif_k = mixnet.verifyShuffle(c_dec_k_minus_one, c_mix_k, pi_mix_k, EL_pk_bar).isVerified();
 
-					final List<String> i_aux_k = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(k + 1));
+					final ImmutableList<String> i_aux_k = ImmutableList.of(ee, bb, MIX_DEC_ONLINE, integerToString(k + 1));
 
 					final ElGamalMultiRecipientPublicKey EL_pk_k = EL_pk_vector.get(k);
 					final VerifiableDecryptions c_dec_k_pi_dec_k = c_dec_pi_dec_vector.get(k);
@@ -138,7 +138,7 @@ public class VerifyMixDecOnlineAlgorithm {
 
 					return new Verifs(shuffleVerif_k, decryptVerif_k);
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		return Streams.concat(
 						Stream.of(decryptVerif_1 && shuffleVerif_1),

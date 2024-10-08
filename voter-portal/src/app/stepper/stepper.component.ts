@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit, inject} from '@angular/core';
 import {Title} from '@angular/platform-browser';
 import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
 import {concatLatestFrom} from '@ngrx/effects';
@@ -16,26 +16,24 @@ import {ConfigurationService} from '@vp/ui-services';
 	templateUrl: './stepper.component.html',
 })
 export class StepperComponent implements OnInit, OnDestroy {
+	private readonly router = inject(Router);
+	private readonly activatedRoute = inject(ActivatedRoute);
+	private readonly translate = inject(TranslateService);
+	private readonly titleService = inject(Title);
+	private readonly configuration = inject(ConfigurationService);
+
 	steps = Object.values(VotingStep);
 	currentStep: VotingStep | undefined;
 	currentStepIndex: number | undefined;
 	additionalFirstStep?: string;
 	destroy$ = new Subject<void>();
 
-	constructor(
-		private readonly router: Router,
-		private readonly activatedRoute: ActivatedRoute,
-		private readonly translate: TranslateService,
-		private readonly titleService: Title,
-		private readonly configuration: ConfigurationService
-	) {}
-
 	ngOnInit() {
 		this.translate.onLangChange
 			.pipe(
-				startWith({ lang: this.translate.currentLang }),
-				map(({ lang }) => {
-					const { additionalLegalTerms } = this.configuration;
+				startWith({lang: this.translate.currentLang}),
+				map(({lang}) => {
+					const {additionalLegalTerms} = this.configuration;
 					return (
 						additionalLegalTerms &&
 						additionalLegalTerms[lang as keyof AdditionalLegalTerms]

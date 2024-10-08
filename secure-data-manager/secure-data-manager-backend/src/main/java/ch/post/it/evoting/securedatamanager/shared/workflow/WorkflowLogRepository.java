@@ -8,8 +8,8 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.securedatamanager.shared.process.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
+import ch.post.it.evoting.securedatamanager.shared.process.AbstractEntityRepository;
 
 /**
  * Implementation of the Ballot Repository

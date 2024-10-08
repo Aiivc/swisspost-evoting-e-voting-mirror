@@ -3,10 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import java.util.List;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
+import java.util.Comparator;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 
 /**
  * Adapter for {@link TieBreakQuestionType}.
@@ -25,8 +29,10 @@ public final class TieBreakQuestionTypeAdapter implements QuestionType {
 	}
 
 	@Override
-	public BallotQuestionType getBallotQuestion() {
-		return tieBreakQuestionType.getBallotQuestion();
+	public ImmutableList<BallotQuestionInfo> getBallotQuestionInfo() {
+		return tieBreakQuestionType.getBallotQuestion().getBallotQuestionInfo().stream()
+				.sorted(Comparator.comparing(BallotQuestionInfo::getLanguage))
+				.collect(toImmutableList());
 	}
 
 	@Override
@@ -35,10 +41,15 @@ public final class TieBreakQuestionTypeAdapter implements QuestionType {
 	}
 
 	@Override
-	public List<AnswerType> getAnswer() {
+	public int getQuestionPosition() {
+		return tieBreakQuestionType.getQuestionPosition();
+	}
+
+	@Override
+	public ImmutableList<AnswerType> getAnswer() {
 		return tieBreakQuestionType.getAnswer().stream()
-				.parallel()
+				.sorted(Comparator.comparing(TiebreakAnswerType::getAnswerPosition))
 				.<AnswerType>map(TiebreakAnswerTypeAdapter::new)
-				.toList();
+				.collect(toImmutableList());
 	}
 }

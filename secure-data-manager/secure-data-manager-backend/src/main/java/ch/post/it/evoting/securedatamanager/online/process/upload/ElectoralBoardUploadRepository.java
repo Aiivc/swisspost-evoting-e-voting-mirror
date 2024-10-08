@@ -3,36 +3,35 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
-import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 /**
  * Implements the repository for electoral board uploadDataInContext.
  */
 @Repository
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class ElectoralBoardUploadRepository {
 
-	private final boolean isVoterPortalEnabled;
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 
 	public ElectoralBoardUploadRepository(
 			final WebClientFactory webClientFactory,
-			@Value("${voter.portal.enabled}")
-			final boolean isVoterPortalEnabled) {
-
-		this.isVoterPortalEnabled = isVoterPortalEnabled;
+			final RetryBackoffSpec retryBackoffSpec) {
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 	}
 
 	/**
@@ -45,8 +44,6 @@ public class ElectoralBoardUploadRepository {
 	public void uploadSetupComponentPublicKeysData(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);
 
-		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
-
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		final ResponseEntity<Void> response = webClientFactory.getWebClient(
 						String.format("Request for uploading setup component public keys failed. [electionEventId: %s]", electionEventId))
@@ -56,6 +53,7 @@ public class ElectoralBoardUploadRepository {
 				.body(Mono.just(setupComponentPublicKeysPayload), SetupComponentPublicKeysPayload.class)
 				.retrieve()
 				.toBodilessEntity()
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());

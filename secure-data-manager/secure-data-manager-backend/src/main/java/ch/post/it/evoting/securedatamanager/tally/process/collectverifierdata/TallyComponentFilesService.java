@@ -3,14 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
-import java.util.Map;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
@@ -22,6 +18,8 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -39,22 +37,16 @@ public class TallyComponentFilesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentFilesService.class);
 
-	private final TallyComponentDecryptService tallyComponentDecryptService;
-	private final TallyComponentEch0110Service tallyComponentEch0110Service;
 	private final TallyComponentEch0222Service tallyComponentEch0222Service;
 	private final EvotingConfigService evotingConfigService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final TallyComponentVotesService tallyComponentVotesService;
 
 	public TallyComponentFilesService(
-			final TallyComponentDecryptService tallyComponentDecryptService,
-			final TallyComponentEch0110Service tallyComponentEch0110Service,
 			final TallyComponentEch0222Service tallyComponentEch0222Service,
 			final EvotingConfigService evotingConfigService,
 			final BallotBoxRepository ballotBoxRepository,
 			final TallyComponentVotesService tallyComponentVotesService) {
-		this.tallyComponentDecryptService = tallyComponentDecryptService;
-		this.tallyComponentEch0110Service = tallyComponentEch0110Service;
 		this.tallyComponentEch0222Service = tallyComponentEch0222Service;
 		this.evotingConfigService = evotingConfigService;
 		this.ballotBoxRepository = ballotBoxRepository;
@@ -73,12 +65,10 @@ public class TallyComponentFilesService {
 
 		LOGGER.debug("Generating tally files... [electionEventId: {}]", electionEventId);
 
-		final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap =
-				getAuthorizationToTallyComponentVotesPayloadMap(electionEventId);
+		final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap =
+				getAuthorizationNameToTallyComponentVotesPayloadMap(electionEventId);
 
-		tallyComponentDecryptService.generate(electionEventId, authorizationToTallyComponentVotesPayloadMap);
-		tallyComponentEch0110Service.generate(electionEventId, authorizationToTallyComponentVotesPayloadMap.keySet());
-		tallyComponentEch0222Service.generate(electionEventId);
+		tallyComponentEch0222Service.generate(electionEventId, authorizationNameToTallyComponentVotesPayloadMap);
 
 		LOGGER.info("Tally files successfully generated. [electionEventId: {}]", electionEventId);
 	}
@@ -87,45 +77,39 @@ public class TallyComponentFilesService {
 	 * @return the map of configuration authorizations to corresponding tally component votes payload for all ballot boxes that are decrypted and
 	 * synchronized. The mapping is done through the field {@link AuthorizationType#getAuthorizationName()}.
 	 */
-	private Map<AuthorizationType, TallyComponentVotesPayload> getAuthorizationToTallyComponentVotesPayloadMap(final String electionEventId) {
+	private ImmutableMap<String, TallyComponentVotesPayload> getAuthorizationNameToTallyComponentVotesPayloadMap(final String electionEventId) {
 
 		final Configuration configuration = evotingConfigService.load();
-		final List<AuthorizationType> allAuthorizations = configuration.getAuthorizations().getAuthorization();
+		final ImmutableList<AuthorizationType> allAuthorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
 
 		final JsonArray ballotBoxesJsonArray = JsonUtils.getJsonObject(ballotBoxRepository.listByElectionEvent(electionEventId))
 				.getJsonArray(JsonConstants.RESULT);
 
 		final Predicate<JsonObject> isDecrypted = bb -> BallotBoxStatus.DECRYPTED.name().equals(bb.getString(JsonConstants.STATUS));
 
-		record TallyComponentVotesTuple(AuthorizationType authorization, TallyComponentVotesPayload tallyComponentVotesPayload) {
+		record TallyComponentVotesTuple(String authorizationName, TallyComponentVotesPayload tallyComponentVotesPayload) {
 		}
 
-		final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap = ballotBoxesJsonArray.stream()
+		// Ballot box default title corresponds to the authorization name.
+
+		return ballotBoxesJsonArray.stream()
 				.parallel()
 				.map(JsonObject.class::cast)
 				.filter(isDecrypted)
 				.map(ballotBoxJsonObject -> {
-
-					final String ballotId = ballotBoxJsonObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
 					final String ballotBoxId = ballotBoxJsonObject.getString(JsonConstants.ID);
 
 					// Ballot box default title corresponds to the authorization name.
 					final String ballotBoxDefaultTitle = ballotBoxJsonObject.getString(JsonConstants.DEFAULT_TITLE);
 
-					final AuthorizationType authorization = allAuthorizations.stream().parallel()
-							.filter(authorizationType -> authorizationType.getAuthorizationName().equals(ballotBoxDefaultTitle))
+					final String authorizationName = allAuthorizations.stream().parallel()
+							.map(AuthorizationType::getAuthorizationName)
+							.filter(name -> name.equals(ballotBoxDefaultTitle))
 							.collect(MoreCollectors.onlyElement());
 
-					return new TallyComponentVotesTuple(authorization, tallyComponentVotesService.load(electionEventId, ballotId, ballotBoxId));
+					return new TallyComponentVotesTuple(authorizationName, tallyComponentVotesService.load(electionEventId, ballotBoxId));
 				})
-				.collect(Collectors.toMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::tallyComponentVotesPayload));
-
-		// Ensure that the authorization names are unique since this is the field we use for matching.
-		checkState(hasNoDuplicates(authorizationToTallyComponentVotesPayloadMap.keySet().stream().parallel()
-				.map(AuthorizationType::getAuthorizationName)
-				.toList()), "There cannot be duplicated authorization names. [electionEventId: %s]", electionEventId);
-
-		return authorizationToTallyComponentVotesPayloadMap;
+				.collect(toImmutableMap(TallyComponentVotesTuple::authorizationName, TallyComponentVotesTuple::tallyComponentVotesPayload));
 	}
 
 }

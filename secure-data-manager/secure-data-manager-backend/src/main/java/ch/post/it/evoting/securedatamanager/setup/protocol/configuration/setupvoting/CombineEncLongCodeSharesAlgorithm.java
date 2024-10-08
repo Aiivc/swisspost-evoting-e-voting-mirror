@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -14,6 +15,7 @@ import java.util.stream.IntStream;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -69,7 +71,7 @@ public class CombineEncLongCodeSharesAlgorithm {
 		final GqGroup group = context.getEncryptionGroup();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
-		final List<String> vc = context.getVerificationCardIds();
+		final ImmutableList<String> vc = context.getVerificationCardIds();
 		final int n = context.getNumberOfVotingOptions();
 		final int n_max = context.getMaximumNumberOfVotingOptions();
 		final int N_E = vc.size();
@@ -87,15 +89,15 @@ public class CombineEncLongCodeSharesAlgorithm {
 				"The number of rows of the matrices C_expPCC and C_expCK must be equal to the number of eligible voters.");
 
 		// Operation.
-		record VoterCombinedCodes(ElGamalMultiRecipientCiphertext c_pC_id, GqElement pVCC_id, String hlVCC_id) {
-		}
+		record VoterCombinedCodes(ElGamalMultiRecipientCiphertext c_pC_id, GqElement pVCC_id, String hlVCC_id) {}
+		final ElGamalMultiRecipientCiphertext neutralElement = elGamal.neutralElement(n, group);
 
-		final List<VoterCombinedCodes> voterCombinedCodes = IntStream.range(0, N_E)
+		final ImmutableList<VoterCombinedCodes> voterCombinedCodes = IntStream.range(0, N_E)
 				.parallel()
 				.mapToObj(id -> {
-					ElGamalMultiRecipientCiphertext c_pC_id = elGamal.neutralElement(n, group);
 					final String vc_id = vc.get(id);
 
+					ElGamalMultiRecipientCiphertext c_pC_id = neutralElement;
 					final List<GqElement> lVCC_id = new ArrayList<>();
 					final List<HashableString> hlVCC_id = new ArrayList<>();
 
@@ -133,7 +135,7 @@ public class CombineEncLongCodeSharesAlgorithm {
 					// L_lVCC ← L_lVCC ∪ (hhlVCC_id)
 					return new VoterCombinedCodes(c_pC_id, pVCC_id, hhlVCC_id);
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		return new CombineEncLongCodeSharesOutput.Builder()
 				.setEncryptedPreChoiceReturnCodesVector(voterCombinedCodes.stream()
@@ -147,7 +149,7 @@ public class CombineEncLongCodeSharesAlgorithm {
 				.setLongVoteCastReturnCodesAllowList(voterCombinedCodes.stream()
 						.parallel()
 						.map(VoterCombinedCodes::hlVCC_id)
-						.toList())
+						.collect(toImmutableList()))
 				.build();
 	}
 

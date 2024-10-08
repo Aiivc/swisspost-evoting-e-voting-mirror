@@ -5,18 +5,15 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0110_VERSION;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_DECRYPT_XML;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0110_XML;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 
 import java.nio.file.Path;
-import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
 public final class VerifierWhiteList {
@@ -34,7 +31,7 @@ public final class VerifierWhiteList {
 	 * @return the list of entries needed to be exported for the Verifier.
 	 */
 	@SuppressWarnings("java:S1192") // Suppress duplication warning for patterns.
-	public static List<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId,
+	public static ImmutableList<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId,
 			final String electionEventSeed) {
 		validateUUID(electionEventId);
 		validateSeed(electionEventSeed);
@@ -42,7 +39,7 @@ public final class VerifierWhiteList {
 		final String folderRegex = "[a-zA-Z0-9]{32}";
 
 		final String verificationCardSetsDirectory = join(electionEventId, Constants.VERIFICATION_CARD_SETS, folderRegex);
-		final String ballotBoxesDirectory = join(electionEventId, Constants.BALLOTS, folderRegex, Constants.BALLOT_BOXES);
+		final String ballotBoxesDirectory = join(electionEventId, Constants.BALLOT_BOXES, folderRegex);
 
 		final Path contextPath = Path.of(CONTEXT);
 
@@ -54,7 +51,7 @@ public final class VerifierWhiteList {
 
 		switch (verifierExportType) {
 		case CONTEXT -> {
-			return List.of(
+			return ImmutableList.of(
 					createEntry(join(electionEventId, "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"), contextPath, false),
 					createEntry(join(electionEventId, "electionEventContextPayload\\.json"), contextPath, false),
 					createEntry(join(electionEventId, "setupComponentPublicKeysPayload\\.json"), contextPath, false),
@@ -66,7 +63,7 @@ public final class VerifierWhiteList {
 			);
 		}
 		case SETUP -> {
-			return List.of(
+			return ImmutableList.of(
 					createEntry(join(verificationCardSetsDirectory, "controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
 							verificationCardSetsPath.apply(setupPath), true),
 					createEntry(join(verificationCardSetsDirectory, "setupComponentVerificationDataPayload\\.[0-9]+\\.json"),
@@ -74,14 +71,14 @@ public final class VerifierWhiteList {
 			);
 		}
 		case TALLY -> {
-			return List.of(
-					createEntry(join(electionEventId, String.format(TALLY_COMPONENT_DECRYPT_XML, electionEventSeed)), tallyPath, false),
-					createEntry(join(electionEventId, String.format(TALLY_COMPONENT_ECH_0110_XML, TALLY_COMPONENT_ECH_0110_VERSION, electionEventSeed)), tallyPath, false),
-					createEntry(join(electionEventId, String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, electionEventSeed)), tallyPath, false),
+			return ImmutableList.of(
+					createEntry(
+							join(electionEventId, String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, electionEventSeed)),
+							tallyPath, false),
 
-					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
-					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
-					createEntry(join(ballotBoxesDirectory, folderRegex, "tallyComponent(Shuffle|Votes)Payload\\.json"), ballotBoxesPath, true)
+					createEntry(join(ballotBoxesDirectory, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
+					createEntry(join(ballotBoxesDirectory, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
+					createEntry(join(ballotBoxesDirectory, "tallyComponent(Shuffle|Votes)Payload\\.json"), ballotBoxesPath, true)
 			);
 		}
 		default -> throw new IllegalArgumentException("The verifier export type does not exist.");

@@ -5,26 +5,28 @@ package ch.post.it.evoting.votingserver.cardmanagementapi;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-
-import java.util.List;
+import static ch.post.it.evoting.votingserver.process.Constants.PARAMETER_VALUE_ELECTION_EVENT_ID;
+import static ch.post.it.evoting.votingserver.process.Constants.VOTING_CARD_ID;
+import static ch.post.it.evoting.votingserver.process.VerificationCardService.MIN_PARTIAL_UUID_LENGTH;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
-import ch.post.it.evoting.votingserver.process.Constants;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VotingCardDto;
 
 @RestController
-@RequestMapping("api/v1/voting-card-manager/")
+@RequestMapping("api/v1/votingcardmanager")
 public class VotingCardManagerController {
-
-	private static final int MIN_PARTIAL_UUID_LENGTH = 3;
 
 	private final VerificationCardService verificationCardService;
 
@@ -33,19 +35,51 @@ public class VotingCardManagerController {
 	}
 
 	/**
+	 * @param votingCardId voting card id. Must be non-null and a valid UUID.
+	 * @return a VotingCardDto corresponding to the id searched.
+	 */
+	@GetMapping("votingcards/{" + VOTING_CARD_ID + "}")
+	@ResponseStatus(HttpStatus.OK)
+	public VotingCardDto getVotingCard(
+			@PathVariable(VOTING_CARD_ID)
+			final String votingCardId) {
+
+		try {
+			validateUUID(votingCardId);
+
+		} catch (final NullPointerException | FailedValidationException exception) {
+			throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED,
+					"The voting card UUID is invalid.");
+		}
+
+		return verificationCardService.getVotingCard(votingCardId);
+	}
+
+	/**
 	 * @param partialVotingCardId partial voting card id. Must be non-null and a valid partial UUID with minimal length of
-	 *                            {@value MIN_PARTIAL_UUID_LENGTH}.
+	 *                            {@value VerificationCardService#MIN_PARTIAL_UUID_LENGTH}.
 	 * @return a list of VotingCardDto corresponding to the partial voting id searched.
 	 */
-	@GetMapping("voting-cards/{partialVotingCardId}")
+	@PostMapping("votingcards/query")
 	@ResponseStatus(HttpStatus.OK)
-	public List<VotingCardDto> searchVotingCards(
-			@PathVariable(Constants.PARTIAL_VOTING_CARD_ID)
+	public ImmutableList<VotingCardDto> searchVotingCards(
+			@RequestBody
 			final String partialVotingCardId) {
 
-		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
+		try {
+			validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
 
-		return verificationCardService.searchVotingCards(partialVotingCardId);
+		} catch (final IllegalStateException | NullPointerException | FailedValidationException exception) {
+			throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED,
+					"The partial UUID is invalid, length < 3 or not contains only hexadecimal characters");
+		}
+
+		try {
+			return verificationCardService.searchVotingCards(partialVotingCardId);
+
+		} catch (final TooManyVerificationCardsException exception) {
+			throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED, exception.getMessage());
+		}
 	}
 
 	/**
@@ -54,13 +88,19 @@ public class VotingCardManagerController {
 	 * @param votingCardId the voting card id. Must be non-null and a valid UUID.
 	 * @return the blocked VotingCardDto.
 	 */
-	@PutMapping("voting-card/block/{votingCardId}")
+	@PostMapping("votingcards/{" + VOTING_CARD_ID + "}/block")
 	@ResponseStatus(HttpStatus.OK)
 	public VotingCardDto blockVotingCard(
-			@PathVariable(Constants.VOTING_CARD_ID)
+			@PathVariable(VOTING_CARD_ID)
 			final String votingCardId) {
 
-		validateUUID(votingCardId);
+		try {
+			validateUUID(votingCardId);
+
+		} catch (final NullPointerException | FailedValidationException exception) {
+			throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED,
+					"The voting card UUID is invalid.");
+		}
 
 		return verificationCardService.blockVotingCard(votingCardId);
 	}
@@ -71,15 +111,20 @@ public class VotingCardManagerController {
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return The list of used voting cards for a given election event id.
 	 */
-	@GetMapping(value = "used-voting-cards/election-event/{electionEventId}", produces = "application/json")
+	@GetMapping(value = "electionevents/{" + PARAMETER_VALUE_ELECTION_EVENT_ID + "}/votingcards/used", produces = "application/json")
 	@ResponseStatus(HttpStatus.OK)
-	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
-			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
+			@PathVariable(PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId) {
 
-		validateUUID(electionEventId);
+		try {
+			validateUUID(electionEventId);
+
+		} catch (final NullPointerException | FailedValidationException exception) {
+			throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED,
+					"The election event UUID is invalid.");
+		}
 
 		return verificationCardService.getUsedVotingCardsByElectionEventId(electionEventId);
 	}
-
 }

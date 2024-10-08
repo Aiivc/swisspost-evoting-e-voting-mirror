@@ -29,7 +29,7 @@ public class ComputeController {
 	}
 
 	@PostMapping()
-	public void computeVotingCardSets() {
+	public void computeVerificationCardSets() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		LOGGER.debug("Received request to start computation. [electionEventId: {}]", electionEventId);

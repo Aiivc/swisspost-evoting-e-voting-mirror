@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -63,10 +64,11 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 
 		LOGGER.debug("Signing setup component evoting print... [electionEventId: {}]", electionEventId);
 
-		final byte[] signature = getSignature(electionEventId, votingCardList);
-		votingCardList.setSignature(signature);
+		final ImmutableByteArray signature = getSignature(electionEventId, votingCardList);
+		votingCardList.setSignature(signature.elements());
 
-		LOGGER.debug("Setup component evoting print successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename, electionEventId);
+		LOGGER.debug("Setup component evoting print successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
+				electionEventId);
 
 		final Path xmlFilePath = pathResolver.resolvePrintingOutputPath().resolve(filename);
 		final Path writePath = write(votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD, xmlFilePath);
@@ -74,7 +76,7 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);
 	}
 
-	private byte[] getSignature(final String electionEventId, final VotingCardList votingCardList) {
+	private ImmutableByteArray getSignature(final String electionEventId, final VotingCardList votingCardList) {
 		final Hashable hashable = HashableSetupComponentEvotingPrintFactory.fromVotingCardList(votingCardList);
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentEvotingPrint();
 

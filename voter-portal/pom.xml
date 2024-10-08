@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.4.4.0-RC2</version>
+		<version>1.5.0.0-RC1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -28,7 +28,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>ch.post.it.evoting</groupId>
-			<artifactId>voting-client-js</artifactId>
+			<artifactId>voting-client</artifactId>
 			<type>zip</type>
 		</dependency>
 	</dependencies>
@@ -82,20 +82,20 @@
 			</plugin>
 
 			<plugin>
-				<!-- Unzip voting-client-js -->
+				<!-- Unzip voting-client -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
 					<execution>
-						<id>unpack-voting-client-js</id>
+						<id>unpack-voting-client</id>
 						<goals>
 							<goal>unpack-dependencies</goal>
 						</goals>
 						<phase>generate-sources</phase>
 						<configuration>
-							<outputDirectory>${project.basedir}/vendor/voting-client-js</outputDirectory>
+							<outputDirectory>${project.basedir}/vendor/voting-client</outputDirectory>
 							<includeGroupIds>ch.post.it.evoting</includeGroupIds>
-							<includeArtifactIds>voting-client-js</includeArtifactIds>
+							<includeArtifactIds>voting-client</includeArtifactIds>
 							<excludeTransitive>true</excludeTransitive>
 							<excludeTypes>pom</excludeTypes>
 						</configuration>

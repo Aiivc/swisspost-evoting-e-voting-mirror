@@ -1,0 +1,10 @@
+<!--
+~ (c) Copyright 2024 Swiss Post Ltd.
+-->
+<div class="container">
+  @if (!(isBrowserCompatible$ | async)) {
+    <div class="alert alert-warning mt-3">
+      <p [innerHTML]="'compatibilityCheck.browserNotCompatible' | translate | markdown: { allowLinks: true, allowBlock : true }"></p>
+    </div>
+  }
+</div>

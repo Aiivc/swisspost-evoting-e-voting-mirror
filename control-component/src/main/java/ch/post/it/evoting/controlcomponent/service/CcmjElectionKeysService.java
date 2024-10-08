@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.domain.CcmjElectionKeysEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.repository.CcmjElectionKeysRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
@@ -38,14 +39,14 @@ public class CcmjElectionKeysService {
 		this.ccmjElectionKeysRepository = ccmjElectionKeysRepository;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public CcmjElectionKeysEntity save(final String electionEventId, final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair) {
 		validateUUID(electionEventId);
 		checkNotNull(ccmjElectionKeyPair);
 
-		final byte[] ccmjElectionKeyPairBytes;
+		final ImmutableByteArray ccmjElectionKeyPairBytes;
 		try {
-			ccmjElectionKeyPairBytes = objectMapper.writeValueAsBytes(ccmjElectionKeyPair);
+			ccmjElectionKeyPairBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(ccmjElectionKeyPair));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Failed to serialize ccmj election key pair. [electionEventId: %s]", electionEventId), e);
 		}
@@ -56,7 +57,6 @@ public class CcmjElectionKeysService {
 		return ccmjElectionKeysRepository.save(entityToSave);
 	}
 
-	@Transactional
 	@Cacheable("ccmjElectionKeyPairs")
 	public ElGamalMultiRecipientKeyPair getCcmjElectionKeyPair(final String electionEventId) {
 		validateUUID(electionEventId);
@@ -71,7 +71,7 @@ public class CcmjElectionKeysService {
 		try {
 			ccmjElectionKeyPair = objectMapper.reader()
 					.withAttribute("group", encryptionGroup)
-					.readValue(ccmjElectionKeysEntity.getCcmjElectionKeyPair(), ElGamalMultiRecipientKeyPair.class);
+					.readValue(ccmjElectionKeysEntity.getCcmjElectionKeyPair().elements(), ElGamalMultiRecipientKeyPair.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize ccmj election key pair. [electionEventId: %s]", electionEventId), e);
 		}

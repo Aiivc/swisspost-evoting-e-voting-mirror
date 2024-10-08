@@ -14,6 +14,7 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,6 +30,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
  * Allows performing operations with the setup key pair of an election. The key pair are retrieved from the file system of the SDM, in its workspace.
  */
 @Repository
+@ConditionalOnProperty("role.isSetup")
 public class SetupKeyPairFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupKeyPairFileRepository.class);

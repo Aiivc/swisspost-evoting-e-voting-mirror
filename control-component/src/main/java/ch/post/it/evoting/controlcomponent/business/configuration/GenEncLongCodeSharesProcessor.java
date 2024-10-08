@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -12,16 +13,13 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -40,6 +38,8 @@ import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.PCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -102,6 +102,7 @@ public class GenEncLongCodeSharesProcessor {
 		this.genEncLongCodeSharesService = genEncLongCodeSharesService;
 	}
 
+	@Transactional
 	public ControlComponentCodeSharesPayload onRequest(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 		checkNotNull(setupComponentVerificationDataPayload);
 
@@ -123,12 +124,13 @@ public class GenEncLongCodeSharesProcessor {
 				nodeId, expectedState, electionEventState);
 
 		// Sanity check the partial Choice Return Codes allow list before saving.
-		final List<String> payloadValidatedAllowList = validateAllowList(setupComponentVerificationDataPayload);
+		final ImmutableList<String> payloadValidatedAllowList = validateAllowList(setupComponentVerificationDataPayload);
 
 		// Save allow list chunk.
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final List<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = payloadValidatedAllowList.stream()
-				.map(partialChoiceCode -> new PCCAllowListEntryEntity(verificationCardSetEntity, partialChoiceCode, chunkId)).toList();
+		final ImmutableList<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = payloadValidatedAllowList.stream()
+				.map(partialChoiceCode -> new PCCAllowListEntryEntity(verificationCardSetEntity, partialChoiceCode, chunkId))
+				.collect(toImmutableList());
 		pccAllowListEntryService.saveAll(partialChoiceReturnCodeAllowList);
 		LOGGER.info("AllowList saved chunk. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]", electionEventId,
 				verificationCardSetId, nodeId, chunkId);
@@ -137,7 +139,7 @@ public class GenEncLongCodeSharesProcessor {
 		final int numberOfVerificationCards = ballotBoxEntity.getNumberOfVotingCards();
 
 		final int savedNumberOfVerificationCards = verificationCardService.countNumberOfVotingCards(electionEventId, verificationCardSetId);
-		final List<String> verificationCardIdsToSave = getVerificationCardIds(setupComponentVerificationDataPayload);
+		final ImmutableList<String> verificationCardIdsToSave = getVerificationCardIds(setupComponentVerificationDataPayload);
 		checkArgument(numberOfVerificationCards >= savedNumberOfVerificationCards + verificationCardIdsToSave.size(),
 				"The number of verification cards saved + the number of verification cards to save must not exceed the number of verification cards for the given election event and verification card set id. "
 						+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfVerificationCards: %s, savedNumberOfVerificationCards: %s, numberOfVerificationCardIdsToSave: %s]",
@@ -188,22 +190,20 @@ public class GenEncLongCodeSharesProcessor {
 		return isSignatureValid;
 	}
 
-	public SetupComponentVerificationDataPayload deserializeRequest(final byte[] messageBytes) {
+	public SetupComponentVerificationDataPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
 		try {
-			return objectMapper.readValue(messageBytesCopy, SetupComponentVerificationDataPayload.class);
+			return objectMapper.readValue(messageBytes.elements(), SetupComponentVerificationDataPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to deserialize Setup Component Verification Data Payload", e);
 		}
 	}
 
-	public byte[] serializeResponse(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
 		checkNotNull(controlComponentCodeSharesPayload);
 
 		try {
-			return objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload));
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to serialize Control Component Code Shares Payload", e);
 		}
@@ -212,12 +212,12 @@ public class GenEncLongCodeSharesProcessor {
 	private ControlComponentCodeSharesPayload toControlComponentCodeSharesPayload(final String electionEventId, final String verificationCardSetId,
 			final GqGroup gqGroup, final SetupComponentVerificationDataPayload payload, final GenEncLongCodeSharesOutput output) {
 
-		final List<String> verificationCardIds = getVerificationCardIds(payload);
+		final ImmutableList<String> verificationCardIds = getVerificationCardIds(payload);
 
 		final int numberOfEligibleVoters = output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size();
 		checkArgument(verificationCardIds.size() == numberOfEligibleVoters);
 
-		final List<ControlComponentCodeShare> returnCodeGenerationOutputs = IntStream.range(0, numberOfEligibleVoters)
+		final ImmutableList<ControlComponentCodeShare> returnCodeGenerationOutputs = IntStream.range(0, numberOfEligibleVoters)
 				.parallel()
 				.mapToObj(i -> {
 					final String verificationCardId = verificationCardIds.get(i);
@@ -237,7 +237,7 @@ public class GenEncLongCodeSharesProcessor {
 							new ElGamalMultiRecipientPublicKey(GroupVector.of(voterVoteCastReturnCodeGenerationPublicKeys)),
 							exponentiatedEncryptedHashedPartialChoiceReturnCodes, exponentiatedEncryptedHashedConfirmationKeys,
 							proofsCorrectExponentiationPartialChoiceReturnCodes, proofsCorrectExponentiationConfirmationKeys);
-				}).toList();
+				}).collect(toImmutableList());
 
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
 				verificationCardSetId, payload.getChunkId(), gqGroup, returnCodeGenerationOutputs, nodeId);
@@ -251,23 +251,22 @@ public class GenEncLongCodeSharesProcessor {
 		return controlComponentCodeSharesPayload;
 	}
 
-	private List<String> getVerificationCardIds(final SetupComponentVerificationDataPayload payload) {
-		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
+	private ImmutableList<String> getVerificationCardIds(final SetupComponentVerificationDataPayload payload) {
+		final ImmutableList<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().parallel()
+		return returnCodeGenerationInputs.stream()
 				.map(SetupComponentVerificationData::verificationCardId)
-				.toList();
+				.collect(toImmutableList());
 	}
 
-	private List<String> validateAllowList(final SetupComponentVerificationDataPayload payload) {
-		final List<String> payloadAllowList = payload.getPartialChoiceReturnCodesAllowList();
+	private ImmutableList<String> validateAllowList(final SetupComponentVerificationDataPayload payload) {
+		final ImmutableList<String> payloadAllowList = payload.getPartialChoiceReturnCodesAllowList();
 		payloadAllowList.stream().parallel()
 				.forEach(element -> checkArgument(validateBase64Encoded(element).length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH, String.format(
 						"At least one element in the partial Choice Return Codes allow list has incorrect length. [element: %s, allowed length: %s]",
 						element, BASE64_ENCODED_HASH_OUTPUT_LENGTH)));
-		final ArrayList<String> payloadAllowListCopy = new ArrayList<>(payloadAllowList);
-		Collections.sort(payloadAllowListCopy);
-		checkArgument(payloadAllowList.equals(payloadAllowListCopy), "The allow list is not lexicographically sorted.");
+		final ImmutableList<String> payloadAllowListSorted = payloadAllowList.stream().sorted().collect(toImmutableList());
+		checkArgument(payloadAllowList.equals(payloadAllowListSorted), "The allow list is not lexicographically sorted.");
 
 		return payloadAllowList;
 	}
@@ -279,7 +278,7 @@ public class GenEncLongCodeSharesProcessor {
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId);
 
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException se) {

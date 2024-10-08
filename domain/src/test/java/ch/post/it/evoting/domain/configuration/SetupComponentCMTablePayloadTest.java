@@ -9,8 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +19,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -39,23 +39,25 @@ class SetupComponentCMTablePayloadTest {
 	private String electionEventId;
 	private String verificationCardSetId;
 	private int chunkId;
-	private SortedMap<String, String> returnCodesMappingTable;
+	private ImmutableMap<String, String> returnCodesMappingTable;
 
 	@BeforeEach
 	void setup() {
 		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		chunkId = SECURE_RANDOM.nextInt(100);
-		returnCodesMappingTable = new TreeMap<>();
-		signature = new CryptoPrimitivesSignature(RANDOM.genRandomString(100, base64Alphabet).getBytes(StandardCharsets.UTF_8));
+		returnCodesMappingTable = ImmutableMap.emptyMap();
+		signature = new CryptoPrimitivesSignature(
+				new ImmutableByteArray(RANDOM.genRandomString(100, base64Alphabet).getBytes(StandardCharsets.UTF_8)));
 	}
 
 	private static Stream<Arguments> nullArgumentProvider() {
 		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final int chunkId = SECURE_RANDOM.nextInt(100);
-		final SortedMap<String, String> returnCodesMappingTable = new TreeMap<>();
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(RANDOM.genRandomString(100, base64Alphabet).getBytes(StandardCharsets.UTF_8));
+		final ImmutableMap<String, String> returnCodesMappingTable = ImmutableMap.emptyMap();
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
+				new ImmutableByteArray(RANDOM.genRandomString(100, base64Alphabet).getBytes(StandardCharsets.UTF_8)));
 
 		return Stream.of(
 				Arguments.of(null, verificationCardSetId, chunkId, returnCodesMappingTable, signature),
@@ -67,7 +69,7 @@ class SetupComponentCMTablePayloadTest {
 	@ParameterizedTest
 	@MethodSource("nullArgumentProvider")
 	void buildWithNullArgumentsThrows(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final SortedMap<String, String> returnCodesMappingTable, final CryptoPrimitivesSignature signature) {
+			final ImmutableMap<String, String> returnCodesMappingTable, final CryptoPrimitivesSignature signature) {
 		final SetupComponentCMTablePayload.Builder builder = new SetupComponentCMTablePayload.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)

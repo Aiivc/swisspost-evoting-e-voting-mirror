@@ -8,9 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -20,6 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -44,20 +42,20 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 		encryptedSingleNodeLongReturnCodeSharesChunk = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(1)
 				.setChunkId(VALID_CHUNK_ID)
-				.setVerificationCardIds(Collections.singletonList(VALID_ID))
-				.setExponentiatedEncryptedPartialChoiceReturnCodes(Collections.singletonList(ciphertext))
-				.setExponentiatedEncryptedConfirmationKeys(Collections.singletonList(ciphertext))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(ImmutableList.of(ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(ImmutableList.of(ciphertext))
 				.build();
 	}
 
 	private static Stream<Arguments> provideNullInputsForEncryptedSingleNodeLongReturnCodeSharesChunk() {
 		return Stream.of(
-				Arguments.of(null, VALID_ID, VALID_CHUNK_ID, Collections.singletonList(VALID_ID), Collections.singletonList(
-						encryptedSingleNodeLongReturnCodeSharesChunk)),
-				Arguments.of(VALID_ID, null, VALID_CHUNK_ID, Collections.singletonList(VALID_ID), Collections.singletonList(
-						encryptedSingleNodeLongReturnCodeSharesChunk)),
-				Arguments.of(VALID_ID, VALID_ID, VALID_CHUNK_ID, null, Collections.singletonList(encryptedSingleNodeLongReturnCodeSharesChunk)),
-				Arguments.of(VALID_ID, VALID_ID, VALID_CHUNK_ID, Collections.singletonList(VALID_ID), null)
+				Arguments.of(null, VALID_ID, VALID_CHUNK_ID, ImmutableList.of(VALID_ID),
+						ImmutableList.of(encryptedSingleNodeLongReturnCodeSharesChunk)),
+				Arguments.of(VALID_ID, null, VALID_CHUNK_ID, ImmutableList.of(VALID_ID),
+						ImmutableList.of(encryptedSingleNodeLongReturnCodeSharesChunk)),
+				Arguments.of(VALID_ID, VALID_ID, VALID_CHUNK_ID, null, ImmutableList.of(encryptedSingleNodeLongReturnCodeSharesChunk)),
+				Arguments.of(VALID_ID, VALID_ID, VALID_CHUNK_ID, ImmutableList.of(VALID_ID), null)
 		);
 	}
 
@@ -65,8 +63,8 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	@MethodSource("provideNullInputsForEncryptedSingleNodeLongReturnCodeSharesChunk")
 	@DisplayName("calling builder with null values throws NullPointerException")
 	void buildWithInvalidValuesThrows(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final List<String> verificationCardIds,
-			final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues) {
+			final ImmutableList<String> verificationCardIds,
+			final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues) {
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
@@ -78,9 +76,9 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 
 	private static Stream<Arguments> provideInvalidUUIDInputsForEncryptedSingleNodeLongReturnCodeSharesChunk() {
 		return Stream.of(
-				Arguments.of(INVALID_ID, VALID_ID, VALID_CHUNK_ID, Collections.singletonList(VALID_ID)),
-				Arguments.of(VALID_ID, INVALID_ID, VALID_CHUNK_ID, Collections.singletonList(VALID_ID)),
-				Arguments.of(VALID_ID, VALID_ID, VALID_CHUNK_ID, Collections.singletonList(INVALID_ID))
+				Arguments.of(INVALID_ID, VALID_ID, VALID_CHUNK_ID, ImmutableList.of(VALID_ID)),
+				Arguments.of(VALID_ID, INVALID_ID, VALID_CHUNK_ID, ImmutableList.of(VALID_ID)),
+				Arguments.of(VALID_ID, VALID_ID, VALID_CHUNK_ID, ImmutableList.of(INVALID_ID))
 		);
 	}
 
@@ -88,7 +86,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	@MethodSource("provideInvalidUUIDInputsForEncryptedSingleNodeLongReturnCodeSharesChunk")
 	@DisplayName("calling builder with null values throws FailedValidationException")
 	void buildWithInvalidUUIDValuesThrows(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final List<String> verificationCardIds) {
+			final ImmutableList<String> verificationCardIds) {
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
@@ -102,12 +100,12 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	void buildWithInvalidNodeIdValues() {
 		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setChunkId(VALID_CHUNK_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
-				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
-				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(ImmutableList.of(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(ImmutableList.of(ciphertext, ciphertext));
 
 		// Wrong size node return codes values
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> wrongSizeNodeReturnCodesValues = Arrays.asList(
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> wrongSizeNodeReturnCodesValues = ImmutableList.of(
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build()
@@ -115,11 +113,11 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder wrongSizeBuilder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, VALID_ID))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, VALID_ID))
 				.setNodeReturnCodesValues(wrongSizeNodeReturnCodesValues);
 
 		// Missing node id return codes values
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> missingNodeIdReturnCodesValues = Arrays.asList(
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> missingNodeIdReturnCodesValues = ImmutableList.of(
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
@@ -128,11 +126,11 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder missingNodeIdBuilder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, VALID_ID))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, VALID_ID))
 				.setNodeReturnCodesValues(missingNodeIdReturnCodesValues);
 
 		// Wrong node id return codes values
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> wrongNodeIdReturnCodesValues = Arrays.asList(
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> wrongNodeIdReturnCodesValues = ImmutableList.of(
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
@@ -141,7 +139,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder wrongNodeIdBuilder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, VALID_ID))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, VALID_ID))
 				.setNodeReturnCodesValues(wrongNodeIdReturnCodesValues);
 
 		assertAll(
@@ -157,12 +155,12 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	void buildWithNegativeChunkIdValues() {
 		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setChunkId(VALID_CHUNK_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
-				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
-				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(ImmutableList.of(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(ImmutableList.of(ciphertext, ciphertext));
 
 		// Missing node id return codes values
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeIdReturnCodesValues = Arrays.asList(
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeIdReturnCodesValues = ImmutableList.of(
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
@@ -172,7 +170,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 				.setChunkId(-1)
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, VALID_ID))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, VALID_ID))
 				.setNodeReturnCodesValues(nodeIdReturnCodesValues);
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, negativeChunkIdBuilder::build);
@@ -185,24 +183,24 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	void buildWithDifferentCount() {
 		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setChunkId(VALID_CHUNK_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
-				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
-				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = Arrays.asList(
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(ImmutableList.of(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(ImmutableList.of(ciphertext, ciphertext));
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = ImmutableList.of(
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder
-						.setVerificationCardIds(Arrays.asList(VALID_ID))
-						.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext))
-						.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext))
+						.setVerificationCardIds(ImmutableList.of(VALID_ID))
+						.setExponentiatedEncryptedPartialChoiceReturnCodes(ImmutableList.of(ciphertext))
+						.setExponentiatedEncryptedConfirmationKeys(ImmutableList.of(ciphertext))
 						.setNodeId(4).build()
 		);
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setChunkId(VALID_CHUNK_ID)
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
 				.setNodeReturnCodesValues(nodeReturnCodesValues);
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 		assertTrue(ex.getMessage().startsWith("All nodes must return the same number of verificationCardIds."));
@@ -213,22 +211,22 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	void buildWithDifferentValuesWithinNodes() {
 		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setChunkId(VALID_CHUNK_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
-				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
-				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = Arrays.asList(
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(ImmutableList.of(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(ImmutableList.of(ciphertext, ciphertext));
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = ImmutableList.of(
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder
-						.setVerificationCardIds(Arrays.asList(VALID_ID, "3de81acb944d4161a7148a2240edea47"))
+						.setVerificationCardIds(ImmutableList.of(VALID_ID, "3de81acb944d4161a7148a2240edea47"))
 						.setNodeId(4).build()
 		);
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setChunkId(VALID_CHUNK_ID)
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
 				.setNodeReturnCodesValues(nodeReturnCodesValues);
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 		assertTrue(ex.getMessage().startsWith("All nodes must return the same verificationCardIds."));
@@ -239,10 +237,10 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	void buildWithDifferentValues() {
 		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setChunkId(VALID_CHUNK_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
-				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
-				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = Arrays.asList(
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(ImmutableList.of(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(ImmutableList.of(ciphertext, ciphertext));
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = ImmutableList.of(
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
@@ -252,7 +250,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 				.setChunkId(VALID_CHUNK_ID)
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID))
 				.setNodeReturnCodesValues(nodeReturnCodesValues);
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 		assertTrue(ex.getMessage().startsWith("The verificationCardIds must match the verificationCardIds in the nodeReturnCodesValues."));
@@ -263,10 +261,10 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 	void buildWithValidValues() {
 		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setChunkId(VALID_CHUNK_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
-				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
-				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = Arrays.asList(
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(ImmutableList.of(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(ImmutableList.of(ciphertext, ciphertext));
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = ImmutableList.of(
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
@@ -276,7 +274,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 				.setChunkId(VALID_CHUNK_ID)
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
+				.setVerificationCardIds(ImmutableList.of(VALID_ID, ANOTHER_VALID_ID))
 				.setNodeReturnCodesValues(nodeReturnCodesValues);
 		assertDoesNotThrow(builder::build);
 	}

@@ -51,7 +51,7 @@
 		<spring-boot-maven-plugin.version>3.3.4</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-10-15T16:09:36+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-10-15T16:39:30+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

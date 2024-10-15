@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'new-step-choose',
+	displayName: 'step-choose',
 	preset: '../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../coverage/libs/step-choose',

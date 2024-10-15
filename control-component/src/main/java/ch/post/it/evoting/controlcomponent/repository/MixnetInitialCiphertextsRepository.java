@@ -7,12 +7,13 @@ import java.util.Optional;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.MixnetInitialCiphertextsEntity;
 
 @Repository
-@Transactional(readOnly = true)
+@Transactional(propagation = Propagation.MANDATORY)
 public interface MixnetInitialCiphertextsRepository extends CrudRepository<MixnetInitialCiphertextsEntity, Long> {
 
 	Optional<MixnetInitialCiphertextsEntity> findByElectionEventIdAndBallotBoxId(final String electionEventId, final String ballotBoxId);

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver;
 
+import static ch.post.it.evoting.votingserver.messaging.AggregatorJob.AGGREGATOR_JOB_NAME;
+
 import java.io.IOException;
 import java.time.Duration;
 
@@ -18,34 +20,21 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jms.DefaultJmsListenerContainerFactoryConfigurer;
 import org.springframework.boot.autoconfigure.jms.JmsProperties;
-import org.springframework.boot.autoconfigure.transaction.TransactionManagerCustomizer;
 import org.springframework.boot.context.properties.PropertyMapper;
-import org.springframework.boot.rsocket.messaging.RSocketStrategiesCustomizer;
-import org.springframework.boot.rsocket.server.RSocketServerCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.http.MediaType;
-import org.springframework.http.codec.cbor.Jackson2CborDecoder;
-import org.springframework.http.codec.cbor.Jackson2CborEncoder;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
 import org.springframework.jms.config.JmsListenerContainerFactory;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.jms.listener.DefaultMessageListenerContainer;
 import org.springframework.jms.support.converter.MessageConverter;
 import org.springframework.jms.support.destination.DestinationResolver;
-import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.dataformat.cbor.databind.CBORMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -60,17 +49,11 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArrayDeserializer;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArrayMixIn;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArraySerializer;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableListMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.votingserver.messaging.AggregatorJob;
 import ch.post.it.evoting.votingserver.messaging.MessageErrorHandler;
 import ch.post.it.evoting.votingserver.process.KeystoreRepository;
-
-import io.rsocket.frame.decoder.PayloadDecoder;
 
 @Configuration
 @EnableJpaRepositories
@@ -191,14 +174,9 @@ public class VotingServerConfig {
 	}
 
 	@Bean
-	public TransactionManagerCustomizer<AbstractPlatformTransactionManager> transactionManagerCustomizer() {
-		return transactionManager -> transactionManager.setValidateExistingTransaction(true);
-	}
-
-	@Bean
 	JobDetail aggregatorJob() {
 		return JobBuilder.newJob(AggregatorJob.class)
-				.withIdentity("aggregator-job")
+				.withIdentity(AGGREGATOR_JOB_NAME)
 				.storeDurably()
 				.build();
 	}
@@ -214,32 +192,4 @@ public class VotingServerConfig {
 				.withSchedule(SimpleScheduleBuilder.simpleSchedule().withIntervalInMilliseconds(interval).repeatForever())
 				.build();
 	}
-
-	@Bean
-	@Order(Ordered.HIGHEST_PRECEDENCE)
-	public RSocketStrategiesCustomizer rSocketStrategiesCustomizer() {
-		final SimpleModule module = new SimpleModule();
-		module.addSerializer(ImmutableByteArray.class, new ImmutableByteArraySerializer());
-		module.addDeserializer(ImmutableByteArray.class, new ImmutableByteArrayDeserializer());
-
-		final CBORMapper cborMapper = CBORMapper.builder()
-				.addMixIn(ImmutableList.class, ImmutableListMixIn.class)
-				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
-				.addModule(module)
-				.build();
-
-		final MediaType supportedMediaType = MediaType.APPLICATION_CBOR;
-
-		return strategies -> strategies
-				.encoder(new Jackson2CborEncoder(cborMapper, supportedMediaType))
-				.decoder(new Jackson2CborDecoder(cborMapper, supportedMediaType));
-	}
-
-	@Bean
-	public RSocketServerCustomizer rSocketServerCustomizer() {
-		return rSocketServer -> rSocketServer
-				.fragment(10485760)
-				.payloadDecoder(PayloadDecoder.ZERO_COPY);
-	}
-
 }

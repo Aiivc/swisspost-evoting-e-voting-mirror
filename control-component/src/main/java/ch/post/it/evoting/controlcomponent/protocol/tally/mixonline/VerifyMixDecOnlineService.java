@@ -3,16 +3,18 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -51,31 +53,34 @@ public class VerifyMixDecOnlineService {
 	 * @param getMixnetInitialCiphertextsOutput the output of the algorithm GetMixnetInitialCiphertexts. Must be non-null.
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	public boolean verifyMixDecOnline(final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads,
+	public boolean verifyMixDecOnline(final List<ControlComponentShufflePayload> controlComponentShufflePayloads,
 			final GqGroup encryptionGroup,
 			final int numberOfWriteInsPlusOne,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
 			final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput) {
-		checkNotNull(controlComponentShufflePayloads);
 		checkNotNull(encryptionGroup);
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
 		checkNotNull(getMixnetInitialCiphertextsOutput);
+		checkNotNull(controlComponentShufflePayloads);
 
-		final String electionEventId = controlComponentShufflePayloads.get(0).getElectionEventId();
-		final String ballotBoxId = controlComponentShufflePayloads.get(0).getBallotBoxId();
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloadsCopy = checkNotNull(controlComponentShufflePayloads).stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
+		final String electionEventId = controlComponentShufflePayloadsCopy.get(0).getElectionEventId();
+		final String ballotBoxId = controlComponentShufflePayloadsCopy.get(0).getBallotBoxId();
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts();
 
-		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloads.stream()
+		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloadsCopy.stream()
 				.map(ControlComponentShufflePayload::getVerifiableShuffle)
-				.collect(toImmutableList());
-		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptions = controlComponentShufflePayloads.stream()
+				.toList();
+		final List<VerifiableDecryptions> precedingVerifiableDecryptions = controlComponentShufflePayloadsCopy.stream()
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
-				.collect(toImmutableList());
+				.toList();
 
 		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(encryptionGroup, nodeId, electionEventId,
 				ballotBoxId, numberOfWriteInsPlusOne, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);

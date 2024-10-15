@@ -30,7 +30,6 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {environment} from '@sdm/shared-ui-config';
 import {workflowGuard} from '@sdm/shared-ui-services';
 import {APP_NAME, APP_ROUTES, SdmRoute} from '@sdm/shared-util-types';
-import {provideMarkdown} from 'ngx-markdown';
 import {provideEnvironmentNgxMask} from 'ngx-mask';
 import {ToastrModule} from 'ngx-toastr';
 import {AppComponent} from './components/app/app.component';
@@ -41,17 +40,14 @@ import {toastModuleConfig} from './providers/toast-module-config';
 import {translateModuleConfig} from './providers/translate-module-config';
 import {TranslatedTitleStrategy} from './providers/translated-title-strategy';
 import {waitForTranslations} from './providers/wait-for-translations';
-import {GoodbyeComponent} from './components/goodbye/goodbye.component';
+import {provideMarkdown} from 'ngx-markdown';
 
 export const bootstrapSdmApplication = (appRoutes: SdmRoute[]) => {
-	const workflowRoutes: SdmRoute[] = [
+	const routesWithGuard = [
 		{
 			path: '',
 			canActivateChild: [workflowGuard],
-			children: [
-				...appRoutes,
-				{ path: '', pathMatch: 'full', component: GoodbyeComponent, title: 'goodbye.completed' },
-			],
+			children: appRoutes,
 		},
 	];
 
@@ -59,7 +55,7 @@ export const bootstrapSdmApplication = (appRoutes: SdmRoute[]) => {
 		providers: [
 			provideHttpClient(withInterceptorsFromDi()),
 			provideRouter(
-				environment.workflowEnabled ? workflowRoutes : appRoutes,
+				environment.workflowEnabled ? routesWithGuard : appRoutes,
 				withEnabledBlockingInitialNavigation(),
 				withHashLocation()
 			),

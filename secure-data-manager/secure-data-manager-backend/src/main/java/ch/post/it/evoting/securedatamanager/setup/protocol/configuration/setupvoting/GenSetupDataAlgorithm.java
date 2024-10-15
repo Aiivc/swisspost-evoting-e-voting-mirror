@@ -15,8 +15,6 @@ import java.util.Map;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -58,9 +56,9 @@ public class GenSetupDataAlgorithm {
 		checkNotNull(context);
 
 		// Context.
-		final ImmutableList<String> vcs_vector = context.getVerificationsCardSetIds();
+		final List<String> vcs_vector = context.getVerificationsCardSetIds();
 		// vcs_to_v_tilde_sigma_tau_vector contains the actual voting options, the semantic information and the correctness information for each vcs.
-		final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> vcs_to_v_tilde_sigma_tau_vector = context.getpTableEntrySubsetPerVerificationCardSetId();
+		final Map<String, List<PrimesMappingTableEntrySubset>> vcs_to_v_tilde_sigma_tau_vector = context.getpTableEntrySubsetPerVerificationCardSetId();
 		final int n_sup = context.getMaximumSupportedNumberOfVotingOptions();
 		final int psi_sup = context.getMaximumSupportedNumberOfSelections();
 		final int delta_sup = context.getMaximumSupportedNumberOfWriteInsPlusOne();
@@ -71,7 +69,7 @@ public class GenSetupDataAlgorithm {
 		// Require.
 		vcs_to_v_tilde_sigma_tau_vector.values().stream()
 				.parallel()
-				.map(ImmutableList::size)
+				.map(List::size)
 				.forEach(n -> checkState(1 <= n && n <= n_sup,
 						"The size of the actual voting options, semantic information and correctness information must be in range [1, %s]. [n: %s]",
 						n_sup, n));
@@ -144,7 +142,7 @@ public class GenSetupDataAlgorithm {
 				.setMaximumNumberOfVotingOptions(n_max)
 				.setMaximumNumberOfSelections(psi_max)
 				.setMaximumNumberOfWriteInsPlusOne(delta_max)
-				.setPrimesMappingTables(ImmutableMap.from(pTable))
+				.setPrimesMappingTables(pTable)
 				.setSetupKeyPair(pk_setup_sk_setup)
 				.build();
 	}

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,6 +14,8 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Base64;
+import java.util.Collections;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,12 +30,18 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
-import ch.post.it.evoting.domain.generators.SetupComponentLVCCAllowListPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.online.process.OnlinePathResolver;
+import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadService;
 
@@ -43,8 +52,12 @@ import reactor.util.retry.RetryBackoffSpec;
 @ExtendWith(MockitoExtension.class)
 class LongVoteCastReturnCodesAllowListUploadServiceTest {
 
-	private static String electionEventId;
-	private static String verificationCardSetId;
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final Hash hash = HashFactory.createHash();
 	private static SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);
 	private final RetryBackoffSpec retryBackoffSpecMock = mock(RetryBackoffSpec.class);
@@ -54,19 +67,14 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 			@TempDir
 			final Path tempDir) throws IOException {
 		final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""));
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+
 		final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(
 				objectMapper, pathResolver);
 
 		setupComponentLVCCAllowListPayloadService =
 				new SetupComponentLVCCAllowListPayloadService(setupComponentLVCCAllowListPayloadFileRepository);
 
-		final SetupComponentLVCCAllowListPayloadGenerator setupComponentLVCCAllowListPayloadGenerator = new SetupComponentLVCCAllowListPayloadGenerator();
-		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload = setupComponentLVCCAllowListPayloadGenerator.generate();
-		electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();
-		verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
-
-		setupComponentLVCCAllowListPayloadService.save(setupComponentLVCCAllowListPayload);
+		setupComponentLVCCAllowListPayloadService.save(validLongVoteCastReturnCodesAllowListPayload());
 	}
 
 	@DisplayName("uploads successfully and does not throw.")
@@ -90,9 +98,9 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(mono.block()).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, webClientFactory, retryBackoffSpecMock);
+				setupComponentLVCCAllowListPayloadService, webClientFactory, retryBackoffSpecMock, true);
 
-		assertDoesNotThrow(() -> longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, verificationCardSetId));
+		assertDoesNotThrow(() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
 
 	@DisplayName("uploading throws upon unsuccessful response.")
@@ -116,10 +124,10 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(mono.block()).thenThrow(IllegalStateException.class);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, webClientFactory, retryBackoffSpecMock);
+				setupComponentLVCCAllowListPayloadService, webClientFactory, retryBackoffSpecMock, true);
 
 		assertThrows(IllegalStateException.class,
-				() -> longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, verificationCardSetId));
+				() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
 
 	@DisplayName("provided with different inputs behaves as expected.")
@@ -127,16 +135,28 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	void differentInputsThrowing() {
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				mock(SetupComponentLVCCAllowListPayloadService.class), webClientFactory, retryBackoffSpecMock);
+				mock(SetupComponentLVCCAllowListPayloadService.class), webClientFactory, retryBackoffSpecMock, true);
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> longVoteCastReturnCodesAllowListUploadService.upload(null, verificationCardSetId)),
+						() -> longVoteCastReturnCodesAllowListUploadService.upload(null, VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> longVoteCastReturnCodesAllowListUploadService.upload("invalidElectionEventId", verificationCardSetId)),
+						() -> longVoteCastReturnCodesAllowListUploadService.upload("invalidElectionEventId", VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(NullPointerException.class,
-						() -> longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, null)),
+						() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, null)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, "invalidVerificationCardSetId")));
+						() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, "invalidVerificationCardSetId")));
+	}
+
+	private static SetupComponentLVCCAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
+		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
+				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
+						Collections.singletonList(Base64.getEncoder().encodeToString(new byte[] { 1 })));
+
+		final byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+
+		setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
+
+		return setupComponentLVCCAllowListPayload;
 	}
 }

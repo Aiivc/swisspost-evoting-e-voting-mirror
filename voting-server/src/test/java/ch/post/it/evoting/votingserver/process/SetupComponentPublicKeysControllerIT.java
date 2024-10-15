@@ -3,13 +3,16 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
+import java.security.SignatureException;
+import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -21,14 +24,13 @@ import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -44,7 +46,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -105,13 +106,51 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 				.expectStatus().isOk();
 	}
 
+	@Test
+	@DisplayName("save returns 412 when invalid signature")
+	void saveWithInvalidSignature() throws Exception {
+		doNothing().when(idempotenceService).execute(any(), any(), any());
+
+		doNothing().when(setupComponentPublicKeysService).saveSetupComponentPublicKeys(any());
+
+		doThrow(new SignatureException()).when(signatureKeystore).verifySignature(any(), any(), any(), any());
+
+		final String targetUrl = String.format("/api/v1/processor/configuration/setupkeys/electionevent/%s", electionEventId);
+
+		// Request payload.
+		final byte[] setupComponentPublicKeysPayloadBytes = objectMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
+
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(setupComponentPublicKeysPayloadBytes)
+				.exchange()
+				.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED.value());
+	}
+
+	@Test
+	@DisplayName("save returns 200 with correct response body")
+	void happyPathGet() throws Exception {
+		final String targetUrl = String.format("/api/v1/processor/configuration/setupkeys/tenant/%s/electionevent/%s", "tenantId", electionEventId);
+
+		// Response payload.
+		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(gqGroup,
+				setupComponentPublicKeysPayload.getSetupComponentPublicKeys()
+						.electionPublicKey(), setupComponentPublicKeysPayload.getSetupComponentPublicKeys().choiceReturnCodesEncryptionPublicKey());
+		when(setupComponentPublicKeysService.getVotingClientPublicKeys(any())).thenReturn(votingClientPublicKeys);
+
+		webTestClient.get().uri(targetUrl)
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody().json(objectMapper.writeValueAsString(votingClientPublicKeys));
+	}
+
 	private SetupComponentPublicKeysPayload createSetupComponentPublicKeysPayload() {
 		final int keySize = 3;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = ControlComponentNode.ids().stream()
+		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = NODE_IDS.stream()
 				.map(nodeId -> new ControlComponentPublicKeys(nodeId, elGamalGenerator.genRandomPublicKey(keySize), getSchnorrProofs(),
 						elGamalGenerator.genRandomPublicKey(keySize), getSchnorrProofs()))
-				.collect(toImmutableList());
+				.toList();
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
@@ -130,7 +169,7 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 				elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys));
 
 		return new SetupComponentPublicKeysPayload(gqGroup, electionEventId, setupComponentPublicKeys,
-				new CryptoPrimitivesSignature(ImmutableByteArray.of((byte) 0, (byte) 1, (byte) 2)));
+				new CryptoPrimitivesSignature(new byte[] { 0, 1, 2 }));
 	}
 
 	private GroupVector<SchnorrProof, ZqGroup> getSchnorrProofs() {

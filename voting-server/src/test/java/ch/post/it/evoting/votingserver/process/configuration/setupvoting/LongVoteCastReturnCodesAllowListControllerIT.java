@@ -3,9 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -18,14 +22,19 @@ import org.springframework.http.MediaType;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
-import ch.post.it.evoting.domain.generators.SetupComponentLVCCAllowListPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 
 @DisplayName("A LongVoteCastReturnCodesAllowListController")
 class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
+
+	private static final Random RANDOM = RandomFactory.createRandom();
 
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
@@ -35,21 +44,18 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 
 	private String electionEventId;
 	private String verificationCardSetId;
-	private SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
 
 	@BeforeEach
 	void setUp() {
-		final SetupComponentLVCCAllowListPayloadGenerator setupComponentLVCCAllowListPayloadGenerator = new SetupComponentLVCCAllowListPayloadGenerator();
-		setupComponentLVCCAllowListPayload = setupComponentLVCCAllowListPayloadGenerator.generate();
-		electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();
-		verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 	}
 
 	@Test
 	@DisplayName("processing a request behaves as expected.")
 	void process() throws InterruptedException {
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
-
+		final SetupComponentLVCCAllowListPayload payload = getLongVoteCastReturnCodesAllowListPayload();
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
 		//send request to controller
@@ -61,7 +67,7 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 							.pathSegment(electionEventId, "verificationcardset", verificationCardSetId)
 							.build(1L))
 					.accept(MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML)
-					.bodyValue(setupComponentLVCCAllowListPayload)
+					.bodyValue(payload)
 					.exchange()
 					.expectStatus().isOk();
 			webClientCountDownLatch.countDown();
@@ -73,5 +79,15 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 				nodeId -> new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId));
 
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));
+	}
+
+	private SetupComponentLVCCAllowListPayload getLongVoteCastReturnCodesAllowListPayload() {
+		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 35 });
+		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 45 });
+		return new SetupComponentLVCCAllowListPayload(
+				electionEventId,
+				verificationCardSetId,
+				Arrays.asList(lVCC1, lVCC2),
+				new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
 	}
 }

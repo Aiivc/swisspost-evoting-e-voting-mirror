@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 import static java.nio.file.Files.delete;
@@ -15,6 +14,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
@@ -26,7 +26,6 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -66,7 +65,7 @@ public class NodeContributionsResponsesFileRepository {
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 * @throws UncheckedIOException      if the deserialization of the payload fails.
 	 */
-	public ImmutableList<Path> findAllPathsOrderedByChunkId(final String electionEventId, final String verificationCardSetId) {
+	public List<Path> findAllPathsOrderedByChunkId(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
@@ -76,7 +75,7 @@ public class NodeContributionsResponsesFileRepository {
 		try (final Stream<Path> paths = Files.walk(verificationCardSetPath, 1)) {
 			return paths.filter(path -> patternPredicate.test(path.getFileName().toString()))
 					.sorted(Comparator.comparingInt(EXTRACT_CHUNK_ID_FROM_PATH))
-					.collect(toImmutableList());
+					.toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to walk verification card set directory. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
@@ -92,15 +91,16 @@ public class NodeContributionsResponsesFileRepository {
 		return EXTRACT_CHUNK_ID_FROM_PATH.applyAsInt(path);
 	}
 
-	public ImmutableList<ControlComponentCodeSharesPayload> getControlComponentCodeSharesPayloads(final Path path) {
+	public List<ControlComponentCodeSharesPayload> getControlComponentCodeSharesPayloads(final Path path) {
 		try {
-			final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = objectMapper.readValue(
-					path.toFile(), new TypeReference<>() {
+			final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = objectMapper.readValue(
+					path.toFile(),
+					new TypeReference<>() {
 					});
-			checkState(getChunkId(path) == controlComponentCodeSharesPayloads.get(0).getChunkId());
+			checkState(getChunkId(path) == controlComponentCodeSharesPayloads.getFirst().getChunkId());
 			return controlComponentCodeSharesPayloads.stream()
 					.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
-					.collect(toImmutableList());
+					.toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize the ControlComponentCodeSharesPayloads. [path: %s]", path), e);
 		}
@@ -124,7 +124,7 @@ public class NodeContributionsResponsesFileRepository {
 	}
 
 	public void writeNodeContributions(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final ImmutableList<ControlComponentCodeSharesPayload> contributions) {
+			final List<ControlComponentCodeSharesPayload> contributions) {
 
 		final String fileName = Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + "." + chunkId + Constants.JSON;
 		final Path path = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId).resolve(fileName);

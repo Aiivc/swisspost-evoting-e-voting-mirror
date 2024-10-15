@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -12,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -44,12 +43,12 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final int numberOfEligibleVoters = random.genRandomInteger(2) + 1;
-	private static final ImmutableList<String> startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
+	private static final List<String> startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(ignored -> ElectionSetupUtils.genStartVotingKey())
-			.collect(toImmutableList());
-	private static final ImmutableList<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibleVoters)
+			.toList();
+	private static final List<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(i -> "1944")
-			.collect(toImmutableList());
+			.toList();
 	private static final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors);
 	private static final int extendedAuthenticationFactorLength = 4;
 	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -93,12 +92,12 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	@DisplayName("invalid extended authentication factors throws a FailedValidationException.")
 	void invalidExtendedAuthenticationFactorsThrowsFailedValidation() {
 		final GetVoterAuthenticationDataInput notDigitExtendedAuthenticationFactors = new GetVoterAuthenticationDataInput(startVotingKeys,
-				extendedAuthenticationFactors.stream().map(ignored -> "notdigit").collect(toImmutableList()));
+				extendedAuthenticationFactors.stream().map(ignored -> "notdigit").toList());
 		assertThrows(FailedValidationException.class,
 				() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, notDigitExtendedAuthenticationFactors));
 
 		final GetVoterAuthenticationDataInput wrongSizeExtendedAuthenticationFactors = new GetVoterAuthenticationDataInput(startVotingKeys,
-				extendedAuthenticationFactors.stream().map(ignored -> "123").collect(toImmutableList()));
+				extendedAuthenticationFactors.stream().map(ignored -> "123").toList());
 		assertThrows(FailedValidationException.class,
 				() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, wrongSizeExtendedAuthenticationFactors));
 	}
@@ -133,7 +132,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("empty start voting keys throws an IllegalArgumentException.")
 		void emptyStartVotingKeysThrowsIllegalArgument() {
-			final ImmutableList<String> emptyStartVotingKeys = ImmutableList.emptyList();
+			final List<String> emptyStartVotingKeys = List.of();
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new GetVoterAuthenticationDataInput(emptyStartVotingKeys, extendedAuthenticationFactors));
@@ -142,7 +141,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("empty extended authentication factors throws an IllegalArgumentException.")
 		void emptyExtendedAuthenticationFactorsThrowsIllegalArgument() {
-			final ImmutableList<String> emptyExtendedAuthenticationFactors = ImmutableList.emptyList();
+			final List<String> emptyExtendedAuthenticationFactors = List.of();
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new GetVoterAuthenticationDataInput(startVotingKeys, emptyExtendedAuthenticationFactors));
@@ -151,7 +150,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("invalid start voting keys throws a FailedValidationException.")
 		void invalidStartVotingKeysThrowsFailedValidation() {
-			final ImmutableList<String> invalidStartVotingKeys = startVotingKeys.stream().map(ignored -> "not base 32").collect(toImmutableList());
+			final List<String> invalidStartVotingKeys = startVotingKeys.stream().map(ignored -> "not base 32").toList();
 
 			assertThrows(FailedValidationException.class,
 					() -> new GetVoterAuthenticationDataInput(invalidStartVotingKeys, extendedAuthenticationFactors));
@@ -160,7 +159,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("start voting keys and extended authentication factors of different size throws an IllegalArgumentException.")
 		void differentSizeStartVotingKeysThrowsIllegalArgument() {
-			final ImmutableList<String> differentSizeStartVotingKeys = startVotingKeys.subList(1, startVotingKeys.size());
+			final List<String> differentSizeStartVotingKeys = startVotingKeys.subList(1, startVotingKeys.size());
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new GetVoterAuthenticationDataInput(differentSizeStartVotingKeys, extendedAuthenticationFactors));
@@ -173,8 +172,8 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	class GetVoterAuthenticationDataOutputTest {
 
 		private final GetVoterAuthenticationDataOutput output = getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, input);
-		private final ImmutableList<String> derivedVoterIdentifiers = output.derivedVoterIdentifiers();
-		private final ImmutableList<String> baseAuthenticationChallenges = output.baseAuthenticationChallenges();
+		private final List<String> derivedVoterIdentifiers = output.derivedVoterIdentifiers();
+		private final List<String> baseAuthenticationChallenges = output.baseAuthenticationChallenges();
 
 		@Test
 		@DisplayName("null parameters throws a NullPointerException.")
@@ -188,7 +187,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("empty derived voter identifiers throws an IllegalArgumentException.")
 		void emptyDerivedVoterIdentifiersThrowsIllegalArgument() {
-			final ImmutableList<String> emptyDerivedVoterIdentifiers = ImmutableList.emptyList();
+			final List<String> emptyDerivedVoterIdentifiers = List.of();
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new GetVoterAuthenticationDataOutput(emptyDerivedVoterIdentifiers, baseAuthenticationChallenges));
@@ -197,7 +196,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("empty base authentication challenges throws an IllegalArgumentException.")
 		void emptyBaseAuthenticationChallengesThrowsIllegalArgument() {
-			final ImmutableList<String> emptyBaseAuthenticationChallenges = ImmutableList.emptyList();
+			final List<String> emptyBaseAuthenticationChallenges = List.of();
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new GetVoterAuthenticationDataOutput(derivedVoterIdentifiers, emptyBaseAuthenticationChallenges));
@@ -206,9 +205,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("invalid derived voter identifiers throws a FailedValidationException.")
 		void invalidDerivedVoterIdentifiersThrowsIllegalArgument() {
-			final ImmutableList<String> invalidDerivedVoterIdentifiers = derivedVoterIdentifiers.stream()
-					.map(ignored -> "not valid UUID")
-					.collect(toImmutableList());
+			final List<String> invalidDerivedVoterIdentifiers = derivedVoterIdentifiers.stream().map(ignored -> "not valid UUID").toList();
 
 			assertThrows(FailedValidationException.class,
 					() -> new GetVoterAuthenticationDataOutput(invalidDerivedVoterIdentifiers, baseAuthenticationChallenges));
@@ -217,9 +214,8 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("invalid base authentication challenges throws an FailedValidationException.")
 		void invalidBaseAuthenticationChallengesThrowsIllegalArgument() {
-			final ImmutableList<String> invalidBaseAuthenticationChallenges = baseAuthenticationChallenges.stream()
-					.map(ignored -> "not valid Base64")
-					.collect(toImmutableList());
+			final List<String> invalidBaseAuthenticationChallenges = baseAuthenticationChallenges.stream().map(ignored -> "not valid Base64")
+					.toList();
 
 			assertThrows(FailedValidationException.class,
 					() -> new GetVoterAuthenticationDataOutput(derivedVoterIdentifiers, invalidBaseAuthenticationChallenges));
@@ -228,7 +224,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("derived voter identifiers and base authentication challenges of different size throws an IllegalArgumentException.")
 		void differentSizeBaseAuthenticationChallengesThrowsIllegalArgument() {
-			final ImmutableList<String> differentSizeBaseAuthenticationChallenges = baseAuthenticationChallenges.subList(1,
+			final List<String> differentSizeBaseAuthenticationChallenges = baseAuthenticationChallenges.subList(1,
 					baseAuthenticationChallenges.size());
 
 			assertThrows(IllegalArgumentException.class,

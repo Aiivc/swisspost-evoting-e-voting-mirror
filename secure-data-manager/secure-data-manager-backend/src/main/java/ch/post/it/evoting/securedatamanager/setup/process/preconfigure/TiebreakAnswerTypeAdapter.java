@@ -3,11 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import java.util.List;
 
-import java.util.Comparator;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 
@@ -18,7 +15,7 @@ public final class TiebreakAnswerTypeAdapter implements AnswerType {
 
 	final TiebreakAnswerType tiebreakAnswerType;
 
-	public TiebreakAnswerTypeAdapter(final TiebreakAnswerType tiebreakAnswerType) {
+	public TiebreakAnswerTypeAdapter(TiebreakAnswerType tiebreakAnswerType) {
 		this.tiebreakAnswerType = tiebreakAnswerType;
 	}
 
@@ -33,9 +30,7 @@ public final class TiebreakAnswerTypeAdapter implements AnswerType {
 	}
 
 	@Override
-	public ImmutableList<AnswerInformationType> getAnswerInfo() {
-		return tiebreakAnswerType.getAnswerInfo().stream()
-				.sorted(Comparator.comparing(AnswerInformationType::getLanguage))
-				.collect(toImmutableList());
+	public List<AnswerInformationType> getAnswerInfo() {
+		return tiebreakAnswerType.getAnswerInfo();
 	}
 }

@@ -14,8 +14,10 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
+import java.util.Base64;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,7 +31,8 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.annotation.DirtiesContext;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -49,7 +52,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
-import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -90,6 +92,8 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	private WorkflowShelfService workflowShelfService;
 	@Autowired
 	private ResponseCompletionService responseCompletionService;
+	@Autowired
+	private Hash hash;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -109,7 +113,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		when(electionEventService.getEncryptionGroup(electionEventId)).thenReturn(encryptionGroup);
 
 		doReturn(true).when(signatureKeystore).verifySignature(any(), any(), any(), any());
-		doReturn(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3)).when(signatureKeystore).generateSignature(any(), any());
+		doReturn(new byte[] { 1, 2, 3 }).when(signatureKeystore).generateSignature(any(), any());
 		doReturn(new ExtractVCCOutput("12345678")).when(extractVCCService).extractVCC(any(), any());
 		doNothing().when(verificationCardService).saveConfirmingState(any());
 		doNothing().when(verificationCardService).saveConfirmedState(any(), any());
@@ -128,6 +132,9 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		final CountDownLatch serviceCountDownLatch = new CountDownLatch(1);
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
+
+		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
+		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("service-pool-"));
 
@@ -155,15 +162,14 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
 
-		final GqElement confirmationKeyElement = votingServerConfirmPayload.getConfirmationKey().element();
+		final GqElement confirmationKey = votingServerConfirmPayload.getConfirmationKey().element();
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			final ResponseCompletionCompletableFuture<String> retrieveShortVoteCastCodeFuture = voteCastReturnCodeService.retrieveShortVoteCastCode(
-					contextIds, confirmationKeyElement);
-			assertThrows(ConfirmationKeyInvalidException.class, retrieveShortVoteCastCodeFuture::get);
+			assertThrows(ConfirmationKeyInvalidException.class,
+					() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey).get());
 			serviceCountDownLatch.countDown();
 		});
 
@@ -180,8 +186,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 	private ControlComponenthlVCCPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
 		final int unsuccessfulConfirmationAttemptCount = 0;
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
-				new ImmutableByteArray("randomSignatureContents".getBytes(StandardCharsets.UTF_8)));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
 		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey,
 				unsuccessfulConfirmationAttemptCount,
 				signature);
@@ -189,7 +194,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 	private VotingServerConfirmPayload genRequestPayload() {
 		final int unsuccessfulConfirmationAttemptCount = 0;
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8)));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
 		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
 	}
 
@@ -199,7 +204,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 				verificationCardSetId, verificationCardId, nodeId, randomGqElement);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, true, confirmationKey);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}
@@ -207,7 +212,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayloadNotVerified(final Integer nodeId) {
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId,
 				verificationCardSetId, verificationCardId, nodeId, confirmationKey, false);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}

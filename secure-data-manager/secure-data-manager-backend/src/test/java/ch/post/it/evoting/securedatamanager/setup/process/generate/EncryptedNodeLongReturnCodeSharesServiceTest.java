@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -31,9 +32,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -51,7 +50,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 	private Path testPath;
 	private ObjectMapper objectMapper;
 	private NodeContributionsChunk nodeContributionsChunk;
-	private ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloadList;
+	private List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloadList;
 	private EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
@@ -146,7 +145,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@Test
 		@DisplayName("Convert a NodeContributionsChunk with empty nodeContributions throws")
 		void convertNodeContributionsChunkWithEmptyNodeContributions() {
-			final NodeContributionsChunk nodeContributionsChunkWithEmptyNodeContributions = new NodeContributionsChunk(ImmutableList.emptyList(), 0);
+			final NodeContributionsChunk nodeContributionsChunkWithEmptyNodeContributions = new NodeContributionsChunk(List.of(), 0);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
@@ -159,7 +158,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@DisplayName("Convert a NodeContributionsChunk with missing node throws")
 		void convertNodeContributionsChunkWithMissingNode() {
 			final NodeContributionsChunk nodeContributionsChunkWithEmptyNodeContributions = new NodeContributionsChunk(
-					ImmutableList.of(controlComponentCodeSharesPayloadList.get(0),
+					List.of(controlComponentCodeSharesPayloadList.get(0),
 							controlComponentCodeSharesPayloadList.get(1),
 							controlComponentCodeSharesPayloadList.get(3)), 0);
 
@@ -174,7 +173,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@DisplayName("Convert a NodeContributionsChunk with node in wrong order throws")
 		void convertNodeContributionsChunkWithWrongNodeOrder() {
 			final NodeContributionsChunk nodeContributionsChunkWithWrongNodeOrder = new NodeContributionsChunk(
-					ImmutableList.of(controlComponentCodeSharesPayloadList.get(0),
+					List.of(controlComponentCodeSharesPayloadList.get(0),
 							controlComponentCodeSharesPayloadList.get(1),
 							controlComponentCodeSharesPayloadList.get(3),
 							controlComponentCodeSharesPayloadList.get(2)), 0);
@@ -190,7 +189,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@DisplayName("Convert a NodeContributionsChunk with duplicated node throws")
 		void convertNodeContributionsChunkWithDuplicateNode() {
 			final NodeContributionsChunk nodeContributionsChunkWithDuplicateNode = new NodeContributionsChunk(
-					ImmutableList.of(controlComponentCodeSharesPayloadList.get(0),
+					List.of(controlComponentCodeSharesPayloadList.get(0),
 							controlComponentCodeSharesPayloadList.get(1),
 							controlComponentCodeSharesPayloadList.get(3),
 							controlComponentCodeSharesPayloadList.get(3)), 0);
@@ -220,15 +219,15 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		void convertNodeContributionsChunkWithDifferentVcListLength() {
 
 			final GqGroup encryptionGroup = controlComponentCodeSharesPayloadList.get(0).getEncryptionGroup();
-			final ImmutableList<ControlComponentCodeShare> differentChunkCountControlComponentCodeShareList = ImmutableList.of(
+			final List<ControlComponentCodeShare> differentChunkCountControlComponentCodeShareList = List.of(
 					controlComponentCodeSharesPayloadList.get(0).getControlComponentCodeShares().get(0),
 					controlComponentCodeSharesPayloadList.get(0).getControlComponentCodeShares().get(1)
 			);
 
-			final ImmutableList<ControlComponentCodeSharesPayload> differentVcListLengthPayloads = ControlComponentNode.ids().stream()
+			final List<ControlComponentCodeSharesPayload> differentVcListLengthPayloads = NODE_IDS.stream()
 					.map(nodeId -> new ControlComponentCodeSharesPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0, encryptionGroup,
 							differentChunkCountControlComponentCodeShareList, nodeId))
-					.collect(toImmutableList());
+					.toList();
 
 			final NodeContributionsChunk nodeContributionsChunkWithDifferentChunkCount = new NodeContributionsChunk(differentVcListLengthPayloads, 0);
 

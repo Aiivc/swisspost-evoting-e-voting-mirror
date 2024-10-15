@@ -3,32 +3,29 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardRepository;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 @Service
 public class VerificationCardService {
@@ -49,8 +46,7 @@ public class VerificationCardService {
 		this.verificationCardRepository = verificationCardRepository;
 	}
 
-	@VisibleForTesting
-	@Transactional // Required otherwise foreign entity is detached during the save operation.
+	@Transactional
 	public VerificationCardEntity save(final VerificationCard verificationCard) {
 		checkNotNull(verificationCard);
 
@@ -59,25 +55,26 @@ public class VerificationCardService {
 		return verificationCardRepository.save(verificationCardEntity);
 	}
 
-	@Transactional // Required otherwise foreign entity is detached during the save operation.
-	public void saveAll(final ImmutableList<VerificationCard> verificationCards) {
+	@Transactional
+	public void saveAll(final List<VerificationCard> verificationCards) {
 		checkNotNull(verificationCards);
+		checkArgument(verificationCards.stream().allMatch(Objects::nonNull));
 
-		final ImmutableList<VerificationCardEntity> verificationCardEntities = verificationCards.stream()
+		final List<VerificationCardEntity> verificationCardEntities = verificationCards.stream()
 				.map(this::verificationCardToEntity)
-				.collect(toImmutableList());
+				.toList();
 
 		verificationCardRepository.saveAll(verificationCardEntities);
 	}
 
-	public boolean existsNone(final ImmutableList<String> verificationCardIds) {
-		final ImmutableSet<String> ids = checkNotNull(verificationCardIds).stream()
-				.map(Validations::validateUUID)
-				.collect(toImmutableSet());
+	@Transactional(isolation = Isolation.SERIALIZABLE)
+	public boolean exists(final String verificationCardId) {
+		validateUUID(verificationCardId);
 
-		return !verificationCardRepository.existsByVerificationCardIdIn(ids.asSet());
+		return verificationCardRepository.existsByVerificationCardId(verificationCardId);
 	}
 
+	@Transactional
 	public int countNumberOfVotingCards(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 		validateUUID(electionEventId);
@@ -86,7 +83,7 @@ public class VerificationCardService {
 				verificationCardSetId, electionEventId);
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public VerificationCard getVerificationCard(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -101,7 +98,7 @@ public class VerificationCardService {
 		try {
 			verificationCardPublicKey = objectMapper.reader()
 					.withAttribute("group", encryptionGroup)
-					.readValue(verificationCardEntity.getVerificationCardPublicKey().elements(), ElGamalMultiRecipientPublicKey.class);
+					.readValue(verificationCardEntity.getVerificationCardPublicKey(), ElGamalMultiRecipientPublicKey.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize verification card. [verificationCardId: %s]", verificationCardId), e);
 		}
@@ -111,6 +108,7 @@ public class VerificationCardService {
 		return new VerificationCard(verificationCardEntity.getVerificationCardId(), verificationCardSetId, verificationCardPublicKey);
 	}
 
+	@Transactional
 	public VerificationCardEntity getVerificationCardEntity(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -122,9 +120,9 @@ public class VerificationCardService {
 		final String verificationCardId = verificationCard.verificationCardId();
 		final String verificationCardSetId = verificationCard.verificationCardSetId();
 
-		final ImmutableByteArray publicKeyBytes;
+		final byte[] publicKeyBytes;
 		try {
-			publicKeyBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCard.verificationCardPublicKey()));
+			publicKeyBytes = objectMapper.writeValueAsBytes(verificationCard.verificationCardPublicKey());
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to serialize verification card public key. [verificationCardId: %s]", verificationCardId), e);

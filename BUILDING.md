@@ -43,10 +43,10 @@ Run the command
 docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
 ```
 
-For example, if you want to build e-voting 1.4.3.x, you need to run
+For example, if you want to build e-voting 1.4.4.x, you need to run
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.4.3
+docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.4.4
 ```
 
 Moreover, you can also build the Docker image yourself using
@@ -60,10 +60,10 @@ Run the command
 docker run -v <SHARED_VOLUME>:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
 ```
 
-For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.4.3 on a Windows machine, you need to run
+For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.4.4 on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.4.3
+winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.4.4
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -82,10 +82,10 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.4.3.1, the verifier 1.5.3.1 and the data-integration-service 2.8.3.1 you need to run:
+For example, if you want to build the e-voting system 1.4.4.0, the verifier 1.5.4.0 and the data-integration-service 2.8.4.0 you need to run:
 
 ```sh
-./build.sh -ev 1.4.3.1 -vv 1.5.3.1 -dv 2.8.3.1
+./build.sh -ev 1.4.4.0 -vv 1.5.4.0 -dv 2.8.4.0
 ```
 
 If you do not provide the versions of the e-voting system, the verifier and/or the data-integration-service, the build script will use the latest

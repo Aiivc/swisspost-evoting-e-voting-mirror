@@ -6,7 +6,6 @@
 		"loading": "Wird geladen",
 		"previous": "Zurück",
 		"next": "Weiter",
-		"finish": "Beenden",
 		"cancel": "Abbrechen",
 		"confirm": "Bestätigen",
 		"save": "Speichern",
@@ -149,7 +148,7 @@
 					"2": "Nebenwahl"
 				},
 				"numberOfMandates": "Anzahl der Mandate",
-				"candidateAccumulation": "Akkumulierung",
+				"candidateAccumulation": "Kumulieren",
 				"writeInsAllowed": "WriteIns erlaubt",
 				"testAuthorizations": "Test-Urnen",
 				"regularAuthorizations": "Reguläre Urnen",
@@ -278,6 +277,11 @@
 		"title": "Generierung der Stimmrechtsausweise",
 		"instruction": "Bitte warten Sie, bis die Generierung abgeschlossen ist.",
 		"description": "Bitte warten Sie, bis die Generierung abgeschlossen ist.",
+		"ballotBoxes": {
+			"title": "Urnen und Anzahl der Stimmrechtsausweise",
+			"ballotBoxesTitle": "Urnen",
+			"votingCardsTitle": "Stimmrechtsausweise"
+		},
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung.",
@@ -416,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Bestätigen Sie das Mischen und Herunterladen von Urnen",
-			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von {{productiveBallotBoxCount}} produktiven Urnen und {{testBallotBoxCount}} Test-Urnen:"
+			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von Urnen:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -530,8 +534,8 @@
 					}
 				},
 				"mode": "Modus des Secure Data Managers",
-				"voterPortalHost": "URL des Wahl- und Abstimmungsportals",
-				"votingServerHost": "URL des Voting Servers",
+				"onlineHost": "URL des Wahl- und Abstimmungsportals (nur ONLINE-Modus)",
+				"votingServerUrl": "URL des Voting Servers (NUR ONLINE-Modus)",
 				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)"
 			},
@@ -558,11 +562,5 @@
 				"bigElectionEvent": "20 (Grosser Urnengang)"
 			}
 		}
-	},
-	"goodbye": {
-		"completed": "Abgeschlossen",
-		"title": "{{appName}}-PC abgeschlossen",
-		"instruction": "Die Vorgänge auf dem {{appName}}-PC sind abgeschlossen.",
-		"message": "Die Schritte auf dem {{appName}}-PC sind abgeschlossen und der {{appName}}-SDM kann nun geschlossen werden."
 	}
 }

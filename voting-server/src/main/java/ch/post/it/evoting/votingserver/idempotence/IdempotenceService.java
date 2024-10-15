@@ -21,7 +21,20 @@ public class IdempotenceService<T extends Supplier<String>> {
 		this.idempotentExecutionRepository = idempotentExecutionRepository;
 	}
 
-	@Transactional(propagation = Propagation.REQUIRES_NEW) // Ensure all processing is atomically executed in its own transaction.
+	@Transactional(propagation = Propagation.REQUIRED)
+	public <U> U execute(final T context, final String executionKey, final Supplier<U> execution, final Supplier<U> getter) {
+		final IdempotentExecutionId idempotentExecutionId = new IdempotentExecutionId(context.get(), executionKey);
+		if (!exists(idempotentExecutionId)) {
+			final U result = execution.get();
+			save(idempotentExecutionId);
+			return result;
+		} else {
+			LOGGER.warn("Execution bypassed. [context: {}, executionKey: {}]", context.get(), executionKey);
+			return getter.get();
+		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void execute(final T context, final String executionKey, final Runnable execution) {
 		final IdempotentExecutionId idempotentExecutionId = new IdempotentExecutionId(context.get(), executionKey);
 		if (!exists(idempotentExecutionId)) {

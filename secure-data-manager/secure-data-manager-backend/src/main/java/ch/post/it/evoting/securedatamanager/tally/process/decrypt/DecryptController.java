@@ -3,10 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,8 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
@@ -50,12 +47,7 @@ public class DecryptController {
 
 		LOGGER.debug("Received request to decrypt ballot boxes. [electionEventId: {}]", electionEventId);
 
-		final ImmutableList<SafePasswordHolder> electoralBoardPasswords = checkNotNull(decryptInput.electoralBoardPasswords()).stream()
-				.map(SafePasswordHolder::new)
-				.collect(toImmutableList());
-		decryptInput.electoralBoardPasswords().forEach(pw -> Arrays.fill(pw, '0'));
-
-		decryptService.decrypt(electionEventId, decryptInput.ballotBoxIds(), electoralBoardPasswords);
+		decryptService.decrypt(electionEventId, decryptInput.ballotBoxIds(), decryptInput.electoralBoardPasswords());
 
 		LOGGER.info("Decryption process has been started. [electionEventId: {}]", electionEventId);
 	}
@@ -64,7 +56,7 @@ public class DecryptController {
 	 * Returns the list of all ballot downloaded boxes.
 	 */
 	@GetMapping(value = "ballot-boxes", produces = "application/json")
-	public ImmutableList<BallotBox> getBallotBoxes() {
+	public List<BallotBox> getBallotBoxes() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		return decryptService.getBallotBoxes(electionEventId);
@@ -74,7 +66,7 @@ public class DecryptController {
 	 * Returns the list of all decrypted test ballot boxes votes.
 	 */
 	@GetMapping(value = "test-votes", produces = "application/json")
-	public ImmutableList<BallotBoxTestVote> getBallotBoxTestVotes() {
+	public List<BallotBoxTestVote> getBallotBoxTestVotes() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		return decryptService.getBallotBoxTestVotes(electionEventId);

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.io.IOException;
@@ -11,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -22,7 +22,6 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -57,7 +56,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws UncheckedIOException      if the deserialization of the payload fails.
 	 */
-	public ImmutableList<ControlComponentPublicKeysPayload> findAllOrderByNodeId(final String electionEventId) {
+	public List<ControlComponentPublicKeysPayload> findAllOrderByNodeId(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
@@ -81,7 +80,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 						}
 					})
 					.sorted(Comparator.comparingInt(e -> e.getControlComponentPublicKeys().nodeId()))
-					.collect(toImmutableList());
+					.toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to walk election event directory. [electionEventId: %s, path: %s]", electionEventId, electionEventPath), e);

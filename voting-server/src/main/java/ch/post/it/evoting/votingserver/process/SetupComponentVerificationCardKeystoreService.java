@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -11,6 +10,7 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -22,8 +22,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -66,22 +64,22 @@ public class SetupComponentVerificationCardKeystoreService {
 	 * @throws NullPointerException if the setup component verification card keystores is null.
 	 * @throws UncheckedIOException if an error occurs while serializing the setup component verification card keystores.
 	 */
-	@Transactional // Required otherwise foreign entity is detached during the save operation.
+	@Transactional
 	public void save(final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload) {
 		checkNotNull(setupComponentVerificationCardKeystoresPayload);
 
 		final String electionEventId = setupComponentVerificationCardKeystoresPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationCardKeystoresPayload.getVerificationCardSetId();
-		final ImmutableList<VerificationCardKeystore> verificationCardKeystores = setupComponentVerificationCardKeystoresPayload.getVerificationCardKeystores();
+		final List<VerificationCardKeystore> verificationCardKeystores = setupComponentVerificationCardKeystoresPayload.getVerificationCardKeystores();
 
-		final ImmutableList<SetupComponentVerificationCardKeystoreEntity> setupComponentVerificationCardKeystoreEntities = verificationCardKeystores.stream()
+		final List<SetupComponentVerificationCardKeystoreEntity> setupComponentVerificationCardKeystoreEntities = verificationCardKeystores.stream()
 				.map(verificationCardKeystore -> {
 					final String verificationCardId = verificationCardKeystore.verificationCardId();
 					final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
 
-					final ImmutableByteArray serializedVerificationCardKeystore;
+					final byte[] serializedVerificationCardKeystore;
 					try {
-						serializedVerificationCardKeystore = new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCardKeystore));
+						serializedVerificationCardKeystore = objectMapper.writeValueAsBytes(verificationCardKeystore);
 					} catch (final JsonProcessingException e) {
 						throw new UncheckedIOException(String.format(
 								"Failed to serialize the setup component verification card keystore. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]",
@@ -90,7 +88,7 @@ public class SetupComponentVerificationCardKeystoreService {
 
 					return new SetupComponentVerificationCardKeystoreEntity(verificationCardEntity, serializedVerificationCardKeystore);
 				})
-				.collect(toImmutableList());
+				.toList();
 
 		setupComponentVerificationCardKeystoreRepository.saveAll(setupComponentVerificationCardKeystoreEntities);
 		LOGGER.info(
@@ -109,6 +107,7 @@ public class SetupComponentVerificationCardKeystoreService {
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 * @throws IllegalStateException     if the related election event is closed.
 	 */
+	@Transactional
 	public VerificationCardKeystore loadVerificationCardKeystore(final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
@@ -140,7 +139,7 @@ public class SetupComponentVerificationCardKeystoreService {
 		final SetupComponentVerificationCardKeystoreEntity entity = load(electionEventId, verificationCardId);
 
 		try {
-			return objectMapper.readValue(entity.getVerificationCardKeystore().elements(), VerificationCardKeystore.class);
+			return objectMapper.readValue(entity.getVerificationCardKeystore(), VerificationCardKeystore.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format(
 					"Failed to deserialize the setup component verification card keystore. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]",

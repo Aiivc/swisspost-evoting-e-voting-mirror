@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -19,7 +19,6 @@ import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
@@ -60,8 +59,6 @@ public class ElectionContextService {
 				.setMaxNumberOfVotingOptions(electionEventContext.maximumNumberOfVotingOptions())
 				.setMaxNumberOfSelections(electionEventContext.maximumNumberOfSelections())
 				.setMaxNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
-				.setVotesTexts(electionEventContext.votesTexts())
-				.setElectionsTexts(electionEventContext.electionsTexts())
 				.build();
 		electionContextRepository.save(electionContextEntity);
 		LOGGER.info("Saved election context entity. [electionEventId: {}]", electionEventId);
@@ -74,13 +71,14 @@ public class ElectionContextService {
 		LOGGER.info("Saved ballot box entities. [electionEventId: {}]", electionEventId);
 	}
 
+	@Transactional
 	public ElectionEventContext getElectionEventContext(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final ElectionContextEntity electionContextEntity = getElectionContextEntity(electionEventId);
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = verificationCardSetService.findAllByElectionEventId(
-						electionEventId)
-				.stream().parallel()
+		final List<VerificationCardSetContext> verificationCardSetContexts = verificationCardSetService.findAllByElectionEventId(electionEventId)
+				.stream()
+				.parallel()
 				.map(verificationCardSetEntity -> {
 					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
 					return new VerificationCardSetContext.Builder()
@@ -94,24 +92,24 @@ public class ElectionContextService {
 							.setNumberOfVotingCards(ballotBoxEntity.getNumberOfVotingCards())
 							.setGracePeriod(ballotBoxEntity.getGracePeriod())
 							.setPrimesMappingTable(ballotBoxEntity.getPrimesMappingTable())
-							.setDomainsOfInfluence(verificationCardSetEntity.getDomainsOfInfluence())
 							.build();
 				})
-				.collect(toImmutableList());
+				.toList();
 
 		return new ElectionEventContext(electionEventId, electionContextEntity.getElectionEventAlias(),
 				electionContextEntity.getElectionEventDescription(), verificationCardSetContexts, electionContextEntity.getStartTime(),
 				electionContextEntity.getFinishTime(), electionContextEntity.getMaxNumberOfVotingOptions(),
-				electionContextEntity.getMaxNumberOfSelections(), electionContextEntity.getMaxNumberOfWriteInsPlusOne(),
-				electionContextEntity.getVotesTexts(), electionContextEntity.getElectionsTexts());
+				electionContextEntity.getMaxNumberOfSelections(), electionContextEntity.getMaxNumberOfWriteInsPlusOne());
 	}
 
+	@Transactional
 	public LocalDateTime getElectionEventStartTime(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		return getElectionContextEntity(electionEventId).getStartTime();
 	}
 
+	@Transactional
 	public LocalDateTime getElectionEventFinishTime(final String electionEventId) {
 		validateUUID(electionEventId);
 

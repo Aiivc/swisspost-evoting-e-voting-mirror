@@ -3,20 +3,19 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Optional;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -39,7 +38,7 @@ public class DecryptPCCContext {
 
 	private final GqGroup encryptionGroup;
 	private final int nodeId;
-	private final ImmutableList<Integer> otherNodeIds;
+	private final List<Integer> otherNodeIds;
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final String verificationCardId;
@@ -48,8 +47,7 @@ public class DecryptPCCContext {
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys;
 
-	private DecryptPCCContext(final GqGroup encryptionGroup, final int nodeId, final ImmutableList<Integer> otherNodeIds,
-			final String electionEventId,
+	private DecryptPCCContext(final GqGroup encryptionGroup, final int nodeId, final List<Integer> otherNodeIds, final String electionEventId,
 			final String verificationCardSetId, final String verificationCardId, final PrimesMappingTable primesMappingTable,
 			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys) {
@@ -73,8 +71,8 @@ public class DecryptPCCContext {
 		return nodeId;
 	}
 
-	public ImmutableList<Integer> getOtherNodeIds() {
-		return otherNodeIds;
+	public List<Integer> getOtherNodeIds() {
+		return List.copyOf(otherNodeIds);
 	}
 
 	public String getElectionEventId() {
@@ -168,7 +166,7 @@ public class DecryptPCCContext {
 
 		public DecryptPCCContext build() {
 			checkNotNull(encryptionGroup);
-			checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
 			validateUUID(verificationCardId);
@@ -187,8 +185,8 @@ public class DecryptPCCContext {
 					"The choice return codes encryption public key size must be smaller than or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
 					choiceReturnCodesEncryptionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
-			final ImmutableList<Integer> otherNodeIds = ControlComponentNode.ids().stream().filter(j -> !j.equals(nodeId)).collect(toImmutableList());
-			checkArgument(otherNodeIds.size() == ControlComponentNode.ids().size() - 1,
+			final List<Integer> otherNodeIds = NODE_IDS.stream().filter(j -> !j.equals(nodeId)).toList();
+			checkArgument(otherNodeIds.size() == NODE_IDS.size() - 1,
 					"The size of the other node ids must be equal to the number of known node ids - 1.");
 
 			checkArgument(otherCcrChoiceReturnCodesEncryptionKeys == null || otherCcrChoiceReturnCodesEncryptionKeys.size() == 3,

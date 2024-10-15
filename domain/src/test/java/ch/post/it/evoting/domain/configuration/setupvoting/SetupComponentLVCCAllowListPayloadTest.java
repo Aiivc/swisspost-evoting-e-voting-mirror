@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.util.Base64;
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -20,8 +22,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -38,7 +38,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-	private static final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.of(
+	private static final List<String> longVoteCastReturnCodesAllowList = Collections.singletonList(
 			Base64.getEncoder().encodeToString(new byte[] { 1, 2 }));
 	private static SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
 	private static CryptoPrimitivesSignature signature;
@@ -51,7 +51,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 		setupComponentLVCCAllowListPayload = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
 				longVoteCastReturnCodesAllowList);
 
-		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
 		signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentLVCCAllowListPayload.setSignature(signature);
@@ -94,10 +94,10 @@ class SetupComponentLVCCAllowListPayloadTest {
 	@Test
 	@DisplayName("constructed with invalid fields throws an exception")
 	void testInvalidSetupComponentLVCCAllowList() {
-		final ImmutableList<String> emptyAllowList = ImmutableList.emptyList();
-		final ImmutableList<String> emptyStringInAllowList = ImmutableList.of("");
-		final ImmutableList<String> whitespaceOnlyStringInAllowList = ImmutableList.of("    ");
-		final ImmutableList<String> notBase64InAllowList = ImmutableList.of("not base64");
+		final List<String> emptyAllowList = List.of();
+		final List<String> emptyStringInAllowList = List.of("");
+		final List<String> whitespaceOnlyStringInAllowList = List.of("    ");
+		final List<String> notBase64InAllowList = List.of("not base64");
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,

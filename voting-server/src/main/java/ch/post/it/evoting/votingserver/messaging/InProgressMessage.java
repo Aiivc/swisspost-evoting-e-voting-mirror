@@ -3,18 +3,18 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.Arrays;
 
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.converters.BooleanConverter;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Entity
 @IdClass(InProgressMessageId.class)
@@ -30,8 +30,7 @@ public class InProgressMessage {
 
 	private String contextId;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray responsePayload;
+	private byte[] responsePayload;
 
 	@Convert(converter = BooleanConverter.class)
 	private boolean detectedForAggregation;
@@ -44,7 +43,7 @@ public class InProgressMessage {
 
 	public InProgressMessage(final String correlationId, final int nodeId, final String requestMessageType, final String contextId) {
 		checkNotNull(correlationId);
-		checkArgument(ControlComponentNode.ids().contains(nodeId));
+		checkArgument(NODE_IDS.contains(nodeId));
 		checkNotNull(requestMessageType);
 		checkNotNull(contextId);
 
@@ -55,21 +54,25 @@ public class InProgressMessage {
 		this.detectedForAggregation = false;
 	}
 
-	public InProgressMessage(final String correlationId, final int nodeId, final ImmutableByteArray responsePayload) {
-		this.correlationId = checkNotNull(correlationId);
+	public InProgressMessage(final String correlationId, final int nodeId, final byte[] responsePayload) {
+		checkNotNull(correlationId);
+		checkArgument(NODE_IDS.contains(nodeId));
+		checkNotNull(responsePayload);
+
+		this.correlationId = correlationId;
 		this.nodeId = nodeId;
-		this.responsePayload = checkNotNull(responsePayload);
+		this.responsePayload = Arrays.copyOf(responsePayload, responsePayload.length);
 		this.detectedForAggregation = false;
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId));
 	}
 
-	public ImmutableByteArray getResponsePayload() {
-		return responsePayload;
+	public byte[] getResponsePayload() {
+		return Arrays.copyOf(responsePayload, responsePayload.length);
 	}
 
-	public void setResponsePayload(final ImmutableByteArray responsePayload) {
-		this.responsePayload = checkNotNull(responsePayload);
+	public void setResponsePayload(final byte[] responsePayload) {
+		checkNotNull(responsePayload);
+		final byte[] responsePayloadCopy = Arrays.copyOf(responsePayload, responsePayload.length);
+		this.responsePayload = responsePayloadCopy;
 	}
 
 	public String getCorrelationId() {
@@ -84,8 +87,8 @@ public class InProgressMessage {
 		return detectedForAggregation;
 	}
 
-	public void setDetectedForAggregation() {
-		this.detectedForAggregation = true;
+	public void setDetectedForAggregation(final boolean b) {
+		this.detectedForAggregation = b;
 	}
 
 	public String getResponseMessageType() {

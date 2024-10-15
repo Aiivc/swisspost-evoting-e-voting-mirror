@@ -4,12 +4,13 @@
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
@@ -17,22 +18,25 @@ import org.springframework.stereotype.Repository;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 
 import reactor.core.publisher.Flux;
 import reactor.util.retry.RetryBackoffSpec;
 
 @Repository
-@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class SetupComponentCMTablePayloadUploadRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadUploadRepository.class);
 
+	private final boolean isVoterPortalEnabled;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
 
 	public SetupComponentCMTablePayloadUploadRepository(
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec) {
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 		this.webClientFactory = webClientFactory;
 		this.retryBackoffSpec = retryBackoffSpec;
 	}
@@ -51,6 +55,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentCMTablePayloadChunks);
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
@@ -74,5 +79,4 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		LOGGER.debug("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
 				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
 	}
-
 }

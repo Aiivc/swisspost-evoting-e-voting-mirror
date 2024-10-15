@@ -10,36 +10,81 @@
 		"importHelpers": true,
 		"target": "es2022",
 		"module": "esnext",
-		"lib": ["es2020", "dom"],
+		"lib": [
+			"es2020",
+			"dom"
+		],
 		"skipLibCheck": true,
 		"skipDefaultLibCheck": true,
 		"baseUrl": ".",
 		"resolveJsonModule": true,
 		"paths": {
-			"@vp/data-access": ["libs/data-access/src/index.ts"],
-			"@vp/feature-candidate": ["libs/feature-candidate/src/index.ts"],
-			"@vp/feature-faq": ["libs/feature-faq/src/index.ts"],
-			"@vp/feature-list": ["libs/feature-list/src/index.ts"],
-			"@vp/feature-question": ["libs/feature-question/src/index.ts"],
-			"@vp/new-step-choose": ["libs/step-choose/src/index.ts"],
-			"@vp/new-step-review": ["libs/step-review/src/index.ts"],
-			"@vp/new-step-verify": ["libs/step-verify/src/index.ts"],
-			"@vp/step-confirm": ["libs/step-confirm/src/index.ts"],
-			"@vp/step-legal-terms": ["libs/step-legal-terms/src/index.ts"],
-			"@vp/step-start-voting": ["libs/step-start-voting/src/index.ts"],
-			"@vp/ui-components": ["libs/ui-components/src/index.ts"],
-			"@vp/ui-confirmation": ["libs/ui-confirmation/src/index.ts"],
-			"@vp/ui-directives": ["libs/ui-directives/src/index.ts"],
-			"@vp/ui-guards": ["libs/ui-guards/src/index.ts"],
-			"@vp/ui-pipes": ["libs/ui-pipes/src/index.ts"],
-			"@vp/ui-services": ["libs/ui-services/src/index.ts"],
-			"@vp/ui-state": ["libs/ui-state/src/index.ts"],
-			"@vp/util-helpers": ["libs/util-helpers/src/index.ts"],
-			"@vp/util-testing": ["libs/util-testing/src/index.ts"],
-			"@vp/util-types": ["libs/util-types/src/index.ts"]
+			"@vp/data-access": [
+				"libs/data-access/src/index.ts"
+			],
+			"@vp/feature-candidate": [
+				"libs/feature-candidate/src/index.ts"
+			],
+			"@vp/feature-faq": [
+				"libs/feature-faq/src/index.ts"
+			],
+			"@vp/feature-list": [
+				"libs/feature-list/src/index.ts"
+			],
+			"@vp/feature-question": [
+				"libs/feature-question/src/index.ts"
+			],
+			"@vp/step-choose": [
+				"libs/step-choose/src/index.ts"
+			],
+			"@vp/step-confirm": [
+				"libs/step-confirm/src/index.ts"
+			],
+			"@vp/step-legal-terms": [
+				"libs/step-legal-terms/src/index.ts"
+			],
+			"@vp/step-review": [
+				"libs/step-review/src/index.ts"
+			],
+			"@vp/step-start-voting": [
+				"libs/step-start-voting/src/index.ts"
+			],
+			"@vp/step-verify": [
+				"libs/step-verify/src/index.ts"
+			],
+			"@vp/ui-components": [
+				"libs/ui-components/src/index.ts"
+			],
+			"@vp/ui-confirmation": [
+				"libs/ui-confirmation/src/index.ts"
+			],
+			"@vp/ui-directives": [
+				"libs/ui-directives/src/index.ts"
+			],
+			"@vp/ui-guards": [
+				"libs/ui-guards/src/index.ts"
+			],
+			"@vp/ui-pipes": [
+				"libs/ui-pipes/src/index.ts"
+			],
+			"@vp/ui-services": [
+				"libs/ui-services/src/index.ts"
+			],
+			"@vp/ui-state": [
+				"libs/ui-state/src/index.ts"
+			],
+			"@vp/util-testing": [
+				"libs/util-testing/src/index.ts"
+			],
+			"@vp/util-types": [
+				"libs/util-types/src/index.ts"
+			]
 		}
 	},
-	"exclude": ["node_modules", "tmp"],
+	"exclude": [
+		"node_modules",
+		"tmp"
+	],
 	"angularCompilerOptions": {
 		"extendedDiagnostics": {
 			"checks": {

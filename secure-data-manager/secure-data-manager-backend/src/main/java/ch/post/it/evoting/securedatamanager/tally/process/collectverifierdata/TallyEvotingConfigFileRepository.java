@@ -16,7 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -90,7 +89,7 @@ public class TallyEvotingConfigFileRepository extends EvotingConfigFileRepositor
 	}
 
 	private boolean isSignatureValid(final Configuration configuration, final String electionEventId) {
-		final ImmutableByteArray signature = new ImmutableByteArray(configuration.getSignature());
+		final byte[] signature = configuration.getSignature();
 		final Hashable hashable = HashableCantonConfigFactory.fromConfiguration(configuration);
 		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
 		try {

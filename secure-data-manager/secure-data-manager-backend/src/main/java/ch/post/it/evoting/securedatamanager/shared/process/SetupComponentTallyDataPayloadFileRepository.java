@@ -122,8 +122,8 @@ public class SetupComponentTallyDataPayloadFileRepository {
 	}
 
 	private Path getPayloadPath(final String electionEventId, final String verificationCardSetId) {
-		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
-		return verificationCardSetPath.resolve(CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD);
+		final Path voteVerificationPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
+		return voteVerificationPath.resolve(CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD);
 	}
 
 }

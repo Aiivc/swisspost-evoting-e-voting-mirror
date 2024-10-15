@@ -26,7 +26,7 @@ public class ContainersConfiguration {
 	@Bean
 	@ServiceConnection
 	public PostgreSQLContainer<?> postgreSQLContainer() {
-		try (final PostgreSQLContainer<?> postgreSQLContainer = new PostgreSQLContainer<>("postgres:16.4")) {
+		try (final PostgreSQLContainer<?> postgreSQLContainer = new PostgreSQLContainer<>("postgres:15.4")) {
 			return postgreSQLContainer;
 		}
 	}

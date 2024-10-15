@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Directive, ElementRef, HostListener, Input, OnInit, inject} from '@angular/core';
+import {Directive, ElementRef, HostListener, Input, OnInit,} from '@angular/core';
 import {NgxMaskService} from 'ngx-mask';
 
 @Directive({
@@ -10,10 +10,12 @@ import {NgxMaskService} from 'ngx-mask';
 	selector: '.form-control[mask]',
 })
 export class MaskDirective implements OnInit {
-	private readonly el = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);
-	private readonly maskService = inject(NgxMaskService);
-
 	@Input() mask = '';
+
+	constructor(
+		private readonly el: ElementRef<HTMLInputElement | HTMLTextAreaElement>,
+		private readonly maskService: NgxMaskService
+	) {}
 
 	private get placeholder(): string {
 		return this.el.nativeElement.getAttribute('placeholder') ?? '';

@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {LocationStrategy} from '@angular/common';
-import {Component, HostListener, OnInit, inject} from '@angular/core';
+import {Component, HostListener, OnInit} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {ProcessCancellationService} from '@vp/ui-services';
@@ -22,11 +22,12 @@ declare global {
 	templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit {
-	private readonly store = inject(Store);
-	private readonly translate = inject(TranslateService);
-	private readonly cancellationService = inject(ProcessCancellationService);
-	private readonly location = inject(LocationStrategy);
-
+	constructor(
+		private readonly store: Store,
+		private readonly translate: TranslateService,
+		private readonly cancellationService: ProcessCancellationService,
+		private readonly location: LocationStrategy
+	) {}
 
 	get isCurrentlyAuthenticated$(): Observable<boolean> {
 		return this.store.select(getIsAuthenticated).pipe(take(1));

@@ -6,14 +6,14 @@ package ch.post.it.evoting.controlcomponent.commandmessaging;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class CommandService {
 
 	private final CommandRepository commandRepository;
@@ -22,8 +22,9 @@ public class CommandService {
 		this.commandRepository = commandRepository;
 	}
 
-	public CommandEntity save(final CommandId commandId, final ImmutableByteArray requestPayload, final LocalDateTime requestDateTime,
-			final ImmutableByteArray responsePayload, final LocalDateTime responseDateTime) {
+	public CommandEntity save(final CommandId commandId, final byte[] requestPayload, final LocalDateTime requestDateTime,
+			final byte[] responsePayload,
+			final LocalDateTime responseDateTime) {
 		checkNotNull(commandId);
 		checkNotNull(requestPayload);
 		checkNotNull(responsePayload);
@@ -38,10 +39,10 @@ public class CommandService {
 		return commandRepository.save(commandEntity);
 	}
 
-	public ImmutableList<CommandEntity> findAllCommandsWithCorrelationId(final String correlationId) {
+	public List<CommandEntity> findAllCommandsWithCorrelationId(final String correlationId) {
 		checkNotNull(correlationId);
 
-		return ImmutableList.from(commandRepository.findAllByCorrelationId(correlationId));
+		return commandRepository.findAllByCorrelationId(correlationId);
 	}
 
 	public Optional<CommandEntity> findIdenticalCommand(final CommandId commandId) {
@@ -50,13 +51,13 @@ public class CommandService {
 		return commandRepository.findById(commandId);
 	}
 
-	public ImmutableList<CommandEntity> findSemanticallyIdenticalCommand(final CommandId commandId) {
+	public List<CommandEntity> findSemanticallyIdenticalCommand(final CommandId commandId) {
 		checkNotNull(commandId);
 
 		final String contextId = commandId.getContextId();
 		final String context = commandId.getContext();
 		final Integer nodeId = commandId.getNodeId();
 
-		return ImmutableList.from(commandRepository.findAllByContextIdAndContextAndNodeId(contextId, context, nodeId));
+		return commandRepository.findAllByContextIdAndContextAndNodeId(contextId, context, nodeId);
 	}
 }

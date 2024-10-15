@@ -8,19 +8,17 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.concurrent.Callable;
 import java.util.function.Function;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-
 public class ExactlyOnceCommand<U> {
 
 	private final String correlationId;
 	private final String contextId;
 	private final String context;
 	private final Callable<U> task;
-	private final Function<U, ImmutableByteArray> serializer;
-	private final ImmutableByteArray requestContent;
+	private final Function<U, byte[]> serializer;
+	private final byte[] requestContent;
 
 	private ExactlyOnceCommand(final String correlationId, final String contextId, final String context, final Callable<U> task,
-			final Function<U, ImmutableByteArray> serializer, final ImmutableByteArray requestContent) {
+			final Function<U, byte[]> serializer, final byte[] requestContent) {
 		this.correlationId = correlationId;
 		this.contextId = contextId;
 		this.context = context;
@@ -45,11 +43,11 @@ public class ExactlyOnceCommand<U> {
 		return task;
 	}
 
-	public ImmutableByteArray getRequestContent() {
+	public byte[] getRequestContent() {
 		return requestContent;
 	}
 
-	public Function<U, ImmutableByteArray> getSerializer() {
+	public Function<U, byte[]> getSerializer() {
 		return serializer;
 	}
 
@@ -59,8 +57,8 @@ public class ExactlyOnceCommand<U> {
 		private String context;
 		private Callable<U> task;
 
-		private Function<U, ImmutableByteArray> serializer;
-		private ImmutableByteArray requestContent;
+		private Function<U, byte[]> serializer;
+		private byte[] requestContent;
 
 		/**
 		 * Sets the correlation id which is identical for all subtask of a business operation execution.
@@ -121,12 +119,12 @@ public class ExactlyOnceCommand<U> {
 		 * @param requestContent The message to be processed in the ExactlyOnceCommand.
 		 * @return the Builder with the message set.
 		 */
-		public Builder<U> setRequestContent(final ImmutableByteArray requestContent) {
+		public Builder<U> setRequestContent(final byte[] requestContent) {
 			this.requestContent = requestContent;
 			return this;
 		}
 
-		public Builder<U> setSerializer(final Function<U, ImmutableByteArray> serializer) {
+		public Builder<U> setSerializer(final Function<U, byte[]> serializer) {
 			this.serializer = serializer;
 			return this;
 		}

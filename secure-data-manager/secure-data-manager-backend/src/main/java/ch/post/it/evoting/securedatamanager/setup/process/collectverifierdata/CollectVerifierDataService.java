@@ -6,12 +6,13 @@ package ch.post.it.evoting.securedatamanager.setup.process.collectverifierdata;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.SETUP_DATA_COLLECTION;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierCollectorService;
@@ -55,12 +56,12 @@ public class CollectVerifierDataService {
 	public DatasetInfo getDatasetFilenameList() {
 		final String verifierOutputFolderPath = pathResolver.resolveVerifierOutputPath().toString();
 		return new DatasetInfo(verifierOutputFolderPath,
-				ImmutableList.of(verifierCollectorService.getExportFilename(VerifierExportType.CONTEXT, false),
+				List.of(verifierCollectorService.getExportFilename(VerifierExportType.CONTEXT, false),
 						verifierCollectorService.getExportFilename(VerifierExportType.SETUP, false)));
 	}
 
 	private void performCollect(final String electionEventId) {
-		final ImmutableList<VerifierExportType> datasetExportTypes = ImmutableList.of(VerifierExportType.CONTEXT, VerifierExportType.SETUP);
+		final List<VerifierExportType> datasetExportTypes = List.of(VerifierExportType.CONTEXT, VerifierExportType.SETUP);
 		datasetExportTypes.forEach(verifierExportType -> verifierCollectorService.collectDataset(verifierExportType, electionEventId));
 	}
 

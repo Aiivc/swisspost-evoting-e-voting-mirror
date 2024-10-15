@@ -7,11 +7,11 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToStr
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -63,7 +63,7 @@ public class GenKeysCCRAlgorithm {
 		final ElGamalMultiRecipientPublicKey pk_CCR_j = keyPair.getPublicKey();
 		final ElGamalMultiRecipientPrivateKey sk_CCR_j = keyPair.getPrivateKey();
 
-		final ImmutableList<String> i_aux = ImmutableList.of(ee, "GenKeysCCR", integerToString(j));
+		final List<String> i_aux = List.of(ee, "GenKeysCCR", integerToString(j));
 		final GroupVector<SchnorrProof, ZqGroup> pi_pkCCR_j = IntStream.range(0, psi_max)
 				.parallel()
 				.mapToObj(i -> zeroKnowledgeProof.genSchnorrProof(sk_CCR_j.get(i), pk_CCR_j.get(i), i_aux))

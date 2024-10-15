@@ -2,8 +2,9 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Action} from '@ngrx/store';
-import {initialState, reducer, StartVotingActions} from '@vp/ui-state';
-import {SharedState} from "@vp/util-types";
+import {StartVotingActions} from '../actions/shared-state.actions';
+
+import {initialState, reducer, SharedState} from './shared-state.reducer';
 
 describe('SharedState Reducer', () => {
 	describe('valid SharedState actions', () => {

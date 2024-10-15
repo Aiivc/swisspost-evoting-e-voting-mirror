@@ -8,10 +8,10 @@ import {RouterModule} from '@angular/router';
 import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
 import {UiComponentsModule} from '@vp/ui-components';
-import {UiPipesModule} from '@vp/ui-pipes';
-import {ListContainerComponent} from './list-container/list-container.component';
-import {ListTitleComponent} from './list-title/list-title.component';
-import {ListChoiceComponent} from './list-choice/list-choice.component';
+import {ListDetailsComponent} from './list-details/list-details.component';
+import {ListSelectionModalComponent} from './list-selection-modal/list-selection-modal.component';
+import {ListSelectorComponent} from './list-selector/list-selector.component';
+import {ListComponent} from './list/list.component';
 
 @NgModule({
 	imports: [
@@ -22,18 +22,13 @@ import {ListChoiceComponent} from './list-choice/list-choice.component';
 		NgbCollapseModule,
 		TranslateModule,
 		UiComponentsModule,
-		UiPipesModule,
 	],
 	declarations: [
-		ListContainerComponent,
-		ListTitleComponent,
-		ListChoiceComponent,
+		ListSelectionModalComponent,
+		ListSelectorComponent,
+		ListComponent,
+		ListDetailsComponent,
 	],
-	exports: [
-		ListChoiceComponent,
-		ListContainerComponent,
-		ListTitleComponent
-	],
+	exports: [ListSelectionModalComponent, ListComponent],
 })
-export class ListModule {
-}
+export class ListModule {}

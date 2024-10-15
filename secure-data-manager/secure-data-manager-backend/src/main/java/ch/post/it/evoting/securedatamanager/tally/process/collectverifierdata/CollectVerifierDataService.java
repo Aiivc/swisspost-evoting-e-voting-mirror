@@ -6,12 +6,13 @@ package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.TALLY_DATA_COLLECTION;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierCollectorService;
@@ -59,13 +60,12 @@ public class CollectVerifierDataService {
 		final String verifierOutputFolderPath = pathResolver.resolveVerifierOutputPath().toString();
 
 		return new DatasetInfo(verifierOutputFolderPath,
-				ImmutableList.of(verifierCollectorService.getExportFilename(VerifierExportType.TALLY, false)));
+				List.of(verifierCollectorService.getExportFilename(VerifierExportType.TALLY, false)));
 	}
 
 	private void performCollect(final String electionEventId) {
 		tallyComponentFilesService.generate(electionEventId);
-		ImmutableList.of(VerifierExportType.TALLY)
-				.forEach(verifierExportType -> verifierCollectorService.collectDataset(verifierExportType, electionEventId));
+		List.of(VerifierExportType.TALLY).forEach(verifierExportType -> verifierCollectorService.collectDataset(verifierExportType, electionEventId));
 	}
 
 }

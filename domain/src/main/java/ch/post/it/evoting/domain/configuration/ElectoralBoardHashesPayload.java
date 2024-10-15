@@ -3,22 +3,20 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Base64;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
@@ -29,7 +27,7 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 
 	private final String electionEventId;
 
-	private final ImmutableList<String> electoralBoardHashes;
+	private final List<String> electoralBoardHashes;
 
 	private CryptoPrimitivesSignature signature;
 
@@ -38,36 +36,35 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 			@JsonProperty("electionEventId")
 			final String electionEventId,
 			@JsonProperty("electoralBoardHashes")
-			final ImmutableList<String> electoralBoardHashes,
+			final List<String> electoralBoardHashes,
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature
 	) {
 		this.electionEventId = validateUUID(electionEventId);
-		this.electoralBoardHashes = checkNotNull(electoralBoardHashes);
+		this.electoralBoardHashes = List.copyOf(checkNotNull(electoralBoardHashes));
 		checkArgument(this.electoralBoardHashes.size() >= 2);
 		this.electoralBoardHashes.forEach(Validations::validateBase64Encoded);
 		this.signature = checkNotNull(signature);
 	}
 
-	public ElectoralBoardHashesPayload(final String electionEventId, final ImmutableList<ImmutableByteArray> electoralBoardHashes) {
+	public ElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> electoralBoardHashes) {
 		this.electionEventId = validateUUID(electionEventId);
-		checkNotNull(electoralBoardHashes);
-		checkArgument(electoralBoardHashes.size() >= 2);
-		this.electoralBoardHashes = electoralBoardHashes.stream().parallel()
-				.map(ImmutableByteArray::elements)
+		final List<byte[]> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
+		checkArgument(electoralBoardHashesCopy.size() >= 2);
+		this.electoralBoardHashes = electoralBoardHashesCopy.stream().parallel()
+				.map(byte[]::clone)
 				.map(hash -> Base64.getEncoder().encodeToString(hash))
-				.collect(toImmutableList());
+				.toList();
 	}
 
 	public String getElectionEventId() {
 		return electionEventId;
 	}
 
-	public ImmutableList<ImmutableByteArray> getElectoralBoardHashes() {
-		return electoralBoardHashes.stream()
+	public List<byte[]> getElectoralBoardHashes() {
+		return List.copyOf(electoralBoardHashes.stream()
 				.map(hash -> Base64.getDecoder().decode(hash))
-				.map(ImmutableByteArray::new)
-				.collect(toImmutableList());
+				.toList());
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -79,10 +76,10 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<Hashable> toHashableForm() {
+		return List.of(
 				HashableString.from(electionEventId),
-				electoralBoardHashes.stream().map(HashableString::from).collect(toHashableList()));
+				HashableList.from(electoralBoardHashes.stream().map(HashableString::from).toList()));
 	}
 
 	@Override

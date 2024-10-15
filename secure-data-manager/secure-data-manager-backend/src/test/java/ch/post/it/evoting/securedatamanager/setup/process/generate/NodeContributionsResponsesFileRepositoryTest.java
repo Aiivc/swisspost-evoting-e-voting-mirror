@@ -13,6 +13,8 @@ import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -20,7 +22,6 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
@@ -51,7 +52,7 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@Test
 	@DisplayName("Find all")
 	void findAll() {
-		final ImmutableList<Path> nodeContributionsPath = nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(
+		final List<Path> nodeContributionsPath = nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(
 				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
 		assertEquals(1, nodeContributionsPath.size());
@@ -72,9 +73,9 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@DisplayName("Find all with wrong path return empty list")
 	void findAllWithWrongPath() {
 		assertAll(
-				() -> assertEquals(ImmutableList.emptyList(),
+				() -> assertEquals(Collections.emptyList(),
 						nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(WRONG_ID, VERIFICATION_CARD_SET_ID)),
-				() -> assertEquals(ImmutableList.emptyList(),
+				() -> assertEquals(Collections.emptyList(),
 						nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(ELECTION_EVENT_ID, WRONG_ID))
 		);
 	}

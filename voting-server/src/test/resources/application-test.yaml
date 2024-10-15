@@ -1,6 +1,3 @@
-#
-# (c) Copyright 2024 Swiss Post Ltd.
-#
 spring:
   datasource:
     hikari:

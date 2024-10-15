@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
@@ -11,18 +10,17 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.Arrays;
+import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -60,7 +58,6 @@ public class GenEncLongCodeSharesAlgorithm {
 	 * @throws IllegalArgumentException if any of the voting cards has already been generated.
 	 */
 	@SuppressWarnings("java:S117")
-	@Transactional
 	public GenEncLongCodeSharesOutput genEncLongCodeShares(final GenEncLongCodeSharesContext context, final GenEncLongCodeSharesInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
@@ -76,7 +73,7 @@ public class GenEncLongCodeSharesAlgorithm {
 		final int j = context.getNodeId();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
-		final ImmutableList<String> vc = context.getVerificationCardIds();
+		final List<String> vc = context.getVerificationCardIds();
 		final int n = context.getNumberOfVotingOptions();
 
 		// Input.
@@ -100,23 +97,25 @@ public class GenEncLongCodeSharesAlgorithm {
 		}
 
 		// Require.
-		checkArgument(verificationCardService.existsNone(vc), "At least one of the voting cards has already been generated.");
+		vc.stream()
+				.parallel()
+				.forEach(vc_id -> checkArgument(!verificationCardService.exists(vc_id), "Voting cards have already been generated."));
 
 		// Operation.
-		final ImmutableByteArray PRK = integerToByteArray(k_j_prime.getValue());
+		final byte[] PRK = integerToByteArray(k_j_prime.getValue());
 
-		final ImmutableList<EncLongCodeShare> encLongCodeShares = IntStream.range(0, N_E)
+		final List<EncLongCodeShare> encLongCodeShares = IntStream.range(0, N_E)
 				.parallel()
 				.mapToObj(id -> {
 					final String vc_id = vc.get(id);
 
-					final ImmutableList<String> info = ImmutableList.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
+					final List<String> info = List.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
 
 					final ZqElement k_j_id = keyDerivation.KDFToZq(PRK, info, q);
 
 					final GqElement K_j_id = g.exponentiate(k_j_id);
 
-					final ImmutableList<String> info_CK = ImmutableList.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
+					final List<String> info_CK = List.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
 
 					final ZqElement kc_j_id = keyDerivation.KDFToZq(PRK, info_CK, q);
 
@@ -125,7 +124,7 @@ public class GenEncLongCodeSharesAlgorithm {
 					final ElGamalMultiRecipientCiphertext c_pCC_id = c_pCC.get(id);
 					final ElGamalMultiRecipientCiphertext c_expPCC_j_id = c_pCC_id.getCiphertextExponentiation(k_j_id);
 
-					final ImmutableList<String> i_aux = ImmutableList.of(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
+					final List<String> i_aux = Arrays.asList(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
 
 					final GroupVector<GqElement, GqGroup> g_c_pCC_id = Streams.concat(Stream.of(g), c_pCC_id.stream()).collect(toGroupVector());
 					final GroupVector<GqElement, GqGroup> k_j_id_c_expPCC_j_id = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream())
@@ -148,12 +147,13 @@ public class GenEncLongCodeSharesAlgorithm {
 
 					return new EncLongCodeShare(K_j_id, Kc_j_id, c_expPCC_j_id, pi_expPCC_j_id, c_expCK_j_id, pi_expCK_j_id, verificationCard);
 				})
-				.collect(toImmutableList());
+				.toList();
 
 		// Save all verification cards. Equivalent to performing L_genVC,j ← L_genVC,j ∪ vc_id for all id.
 		verificationCardService.saveAll(encLongCodeShares.stream()
+				.parallel()
 				.map(EncLongCodeShare::l_genVC_j_id)
-				.collect(toImmutableList()));
+				.toList());
 
 		return new GenEncLongCodeSharesOutput.Builder()
 				.setVoterChoiceReturnCodeGenerationPublicKeys(encLongCodeShares.stream()

@@ -5,7 +5,6 @@ package ch.post.it.evoting.controlcomponent.domain;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -14,9 +13,6 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @Table(name = "CCM_ELECTION_KEY")
@@ -33,19 +29,18 @@ public class CcmjElectionKeysEntity {
 	@Version
 	private Integer changeControlId;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray ccmjElectionKeyPair;
+	private byte[] ccmjElectionKeyPair;
 
 	public CcmjElectionKeysEntity() {
 		// Needed by the repository.
 	}
 
-	public CcmjElectionKeysEntity(final ImmutableByteArray ccmjElectionKeyPair, final ElectionEventEntity electionEventEntity) {
+	public CcmjElectionKeysEntity(final byte[] ccmjElectionKeyPair, final ElectionEventEntity electionEventEntity) {
 		this.ccmjElectionKeyPair = checkNotNull(ccmjElectionKeyPair);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 	}
 
-	public ImmutableByteArray getCcmjElectionKeyPair() {
+	public byte[] getCcmjElectionKeyPair() {
 		return ccmjElectionKeyPair;
 	}
 }

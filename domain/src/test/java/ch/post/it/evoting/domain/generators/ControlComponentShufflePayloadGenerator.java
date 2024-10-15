@@ -4,30 +4,29 @@
 
 package ch.post.it.evoting.domain.generators;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptionGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 public class ControlComponentShufflePayloadGenerator {
 
 	private static final Hash hash = createHash();
-	private static final Random random = createRandom();
+	private static final Random random = RandomFactory.createRandom();
 	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private final GqGroup encryptionGroup;
@@ -40,7 +39,7 @@ public class ControlComponentShufflePayloadGenerator {
 		this(GroupTestData.getLargeGqGroup());
 	}
 
-	public ImmutableList<ControlComponentShufflePayload> generate() {
+	public List<ControlComponentShufflePayload> generate() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final int numberOfMixedVotes = 10;
@@ -49,12 +48,11 @@ public class ControlComponentShufflePayloadGenerator {
 		return generate(electionEventId, ballotBoxId, numberOfMixedVotes, numberOfWriteInsPlusOne);
 	}
 
-	public ImmutableList<ControlComponentShufflePayload> generate(final String electionEventId, final String ballotBoxId,
-			final int numberOfMixedVotes,
+	public List<ControlComponentShufflePayload> generate(final String electionEventId, final String ballotBoxId, final int numberOfMixedVotes,
 			final int numberOfWriteInsPlusOne) {
-		return ControlComponentNode.ids().stream()
+		return NODE_IDS.stream()
 				.map(nodeId -> generate(electionEventId, ballotBoxId, nodeId, numberOfMixedVotes, numberOfWriteInsPlusOne))
-				.collect(toImmutableList());
+				.toList();
 	}
 
 	public ControlComponentShufflePayload generate(final int nodeId, final int numberOfMixedVotes, final int numberOfWriteInsPlusOne) {
@@ -75,7 +73,7 @@ public class ControlComponentShufflePayloadGenerator {
 		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayload(encryptionGroup, electionEventId,
 				ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions);
 
-		final ImmutableByteArray payloadHash = hash.recursiveHash(controlComponentShufflePayload);
+		final byte[] payloadHash = hash.recursiveHash(controlComponentShufflePayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		controlComponentShufflePayload.setSignature(signature);
 

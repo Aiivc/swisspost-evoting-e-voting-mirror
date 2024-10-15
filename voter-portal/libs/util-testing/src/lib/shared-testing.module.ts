@@ -3,12 +3,12 @@
  */
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {QuestionsTestingComponent} from './components/questions-testing.component';
 import {TranslationListTestingDirective} from './directives/translation-list-testing.directive';
 
 @NgModule({
-	declarations: [TranslationListTestingDirective],
+	declarations: [QuestionsTestingComponent, TranslationListTestingDirective],
 	imports: [CommonModule],
-	exports: [TranslationListTestingDirective],
+	exports: [QuestionsTestingComponent, TranslationListTestingDirective],
 })
-export class SharedTestingModule {
-}
+export class SharedTestingModule {}

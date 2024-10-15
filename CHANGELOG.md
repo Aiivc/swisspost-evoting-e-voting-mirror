@@ -1,5 +1,23 @@
 # Changelog
 
+## Release 1.4.4
+
+Release 1.4.4 incorporates the following improvements:
+
+* Improved the reliability of the communication from the Secure Data Manager with the voting server.
+* Added a retry mechanism in the Secure Data Manager to recover from connection failures.
+* Slightly improved transaction handling in the voting server for better reliability.
+* Improved the fixed thread executor to better use the available CPU in the Secure Data Manager.
+* Added a log message for the opening and closing dates of the ballot boxes.
+* Added a no-store option and an idempotency key in requests to prevent double requests from certain browsers.
+* Added the notranslate directive in the voter portal HTML.
+* Removed search engine indexation from the voter portal.
+* Minor text improvements in the voter portal.
+* Fixed the documentation of the HTTP response headers in the voter portal.
+* Improved the parametrization of the log file in the xml-signature tool.
+* Various small improvements and bug fixes.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.4.3.2
 
 Release 1.4.3.2 incorporates the following improvements:

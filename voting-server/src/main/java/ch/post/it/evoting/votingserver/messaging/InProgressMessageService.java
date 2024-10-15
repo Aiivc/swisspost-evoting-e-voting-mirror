@@ -3,19 +3,17 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import com.google.common.collect.MoreCollectors;
 
 @Service
 public class InProgressMessageService {
@@ -25,71 +23,79 @@ public class InProgressMessageService {
 		this.inProgressMessageRepository = inProgressMessageRepository;
 	}
 
-	public void storeRequests(final String correlationId, final ImmutableSet<Integer> nodes, final String requestMessageType,
-			final String contextId) {
+	@Transactional
+	public void storeRequest(final String correlationId, final int nodeId, final String requestMessageType, final String contextId) {
 		checkNotNull(correlationId);
-		checkArgument(ControlComponentNode.ids().containsAll(nodes));
+		checkArgument(NODE_IDS.contains(nodeId));
 		checkNotNull(requestMessageType);
 		checkNotNull(contextId);
 
-		final ImmutableList<InProgressMessage> inProgressMessages = nodes.stream()
-				.map(nodeId -> new InProgressMessage(correlationId, nodeId, requestMessageType, contextId))
-				.collect(toImmutableList());
-
-		inProgressMessageRepository.saveAll(inProgressMessages);
+		final InProgressMessage inProgressMessage = new InProgressMessage(correlationId, nodeId, requestMessageType, contextId);
+		inProgressMessageRepository.save(inProgressMessage);
 	}
 
-	public void storeResponse(final String correlationId, final int nodeId, final ImmutableByteArray payload, final String responseMessageType) {
+	@Transactional
+	public void storeResponse(final String correlationId, final int nodeId, final byte[] payload, final String responseMessageType) {
 		checkNotNull(correlationId);
-		checkArgument(ControlComponentNode.ids().contains(nodeId));
+		checkArgument(NODE_IDS.contains(nodeId));
 		checkNotNull(payload);
 		checkNotNull(responseMessageType);
 
-		final InProgressMessage inProgressMessage = inProgressMessageRepository.findById(new InProgressMessageId(correlationId, nodeId))
-				.orElseThrow(() -> new IllegalArgumentException(
-						String.format("Unable to find the InProgressMessage. [correlationId: %s, nodeId: %s]", correlationId, nodeId)));
+		final byte[] payloadCopy = Arrays.copyOf(payload, payload.length);
 
-		inProgressMessage.setResponsePayload(payload);
+		//Lock all for lines with the same correlationId to avoid concurrent modifications within the same correlationId
+		final List<InProgressMessage> inProgressMessages = inProgressMessageRepository.findAllByCorrelationIdOrderByNodeId(correlationId);
+
+		final InProgressMessage inProgressMessage = inProgressMessages.stream().filter(ipm -> ipm.getNodeId() == nodeId)
+				.collect(MoreCollectors.onlyElement());
+
+		inProgressMessage.setResponsePayload(payloadCopy);
 		inProgressMessage.setResponseMessageType(responseMessageType);
 		inProgressMessageRepository.save(inProgressMessage);
 	}
 
+	@Transactional
 	public int countAllInProgressMessagesWithResponsePayload(final String correlationId) {
 		checkNotNull(correlationId);
 		return inProgressMessageRepository.countByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
 	}
 
-	public ImmutableList<InProgressMessage> getAllNodesResponses(final String correlationId) {
+	@Transactional
+	public List<InProgressMessage> getAllNodesResponses(final String correlationId) {
 		checkNotNull(correlationId);
-		return ImmutableList.from(inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId));
+		return inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
 	}
 
+	@Transactional
 	public void removeInProgressMessage(final String correlationId, final int nodeId) {
 		checkNotNull(correlationId);
-		checkArgument(ControlComponentNode.ids().contains(nodeId));
+		checkArgument(NODE_IDS.contains(nodeId));
 
 		final InProgressMessageId inProgressMessageId = new InProgressMessageId(correlationId, nodeId);
 		inProgressMessageRepository.deleteById(inProgressMessageId);
 	}
 
+	@Transactional
 	public void removeInProgressMessages(final String correlationId) {
 		checkNotNull(correlationId);
 		inProgressMessageRepository.deleteAllByCorrelationId(correlationId);
 	}
 
-	@Transactional // Required otherwise foreign entity is detached during the save operation.
+	@Transactional
 	public void setDetectedForAggregation(final String correlationId) {
 		checkNotNull(correlationId);
 
-		final List<InProgressMessage> inProgressMessages = inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(
+		//lock all for lines with the same correlationId to avoid the message's receiver being able to read the rows before this transaction commit
+		final List<InProgressMessage> inProgressMessages = inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNullOrderByNodeId(
 				correlationId);
 
-		inProgressMessages.forEach(InProgressMessage::setDetectedForAggregation);
+		inProgressMessages.forEach(ipm -> ipm.setDetectedForAggregation(true));
 
 		inProgressMessageRepository.saveAll(inProgressMessages);
 	}
 
-	public ImmutableList<InProgressMessage> findAggregateReadyMessages() {
-		return ImmutableList.from(inProgressMessageRepository.findAggregateReadyMessages(ControlComponentNode.ids().size()));
+	@Transactional
+	public List<InProgressMessage> findAggregateReadyMessages() {
+		return inProgressMessageRepository.findAggregateReadyMessages(NODE_IDS.size());
 	}
 }

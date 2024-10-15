@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,8 +28,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -96,9 +93,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		chunkId = 0;
 		chunkCount = 5;
-		final ImmutableList<String> partialChoiceReturnCodes = Stream.generate(() -> RANDOM.genRandomString(4, base64Alphabet))
-				.limit(5)
-				.collect(toImmutableList());
+		final List<String> partialChoiceReturnCodes = Stream.generate(() -> RANDOM.genRandomString(4, base64Alphabet)).limit(5).toList();
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
@@ -108,7 +103,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		final SetupComponentVerificationData setupComponentVerificationData = new SetupComponentVerificationData(verificationCardId,
 				verificationCardPublicKey, encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey);
 		setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(electionEventId, verificationCardSetId,
-				partialChoiceReturnCodes, chunkId, gqGroup, ImmutableList.of(setupComponentVerificationData));
+				partialChoiceReturnCodes, chunkId, gqGroup, List.of(setupComponentVerificationData));
 	}
 
 	@DisplayName("onRequest with null arguments throws a NullPointerException")
@@ -151,8 +146,8 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@DisplayName("getEncLongCodeShares when the number of GenEncLongCodeShares is not a multiple of the number of control components throws an IllegalStateException")
 	@Test
 	void getEncLongCodeSharesWithBadNumberOfGenEncLongCodeSharesThrows() {
-		doReturn(List.of(Mockito.mock(EncLongCodeShareEntity.class)))
-				.when(encLongCodeShareRepository)
+		final List<EncLongCodeShareEntity> encLongCodeShareEntities = List.of(Mockito.mock(EncLongCodeShareEntity.class));
+		doReturn(encLongCodeShareEntities).when(encLongCodeShareRepository)
 				.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeShares(electionEventId, verificationCardSetId, chunkId));
@@ -164,34 +159,30 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@Test
 	void getEncLongCodeSharesWithValidInputReturnsControlComponentCodeSharesPayloads() {
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
-		final ImmutableList<EncLongCodeShareEntity> encLongCodeShareEntities = IntStream.rangeClosed(1, 4)
+		final List<EncLongCodeShareEntity> encLongCodeShareEntities = IntStream.rangeClosed(1, 4)
 				.mapToObj(nodeId -> {
-					final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = Stream.generate(
-									() -> createControlComponentCodeShare(gqGroup))
+					final List<ControlComponentCodeShare> controlComponentCodeShares = Stream.generate(() -> createControlComponentCodeShare(gqGroup))
 							.limit(5)
-							.collect(toImmutableList());
-					final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(
-							ImmutableByteArray.of((byte) 0b0101010));
+							.toList();
+					final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(new byte[] { 0b0101010 });
 					final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
 							verificationCardSetId, chunkId, gqGroup, controlComponentCodeShares, nodeId, payloadSignature);
 					try {
-						final ImmutableByteArray controlComponentCodeSharesPayloadBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(
-								controlComponentCodeSharesPayload));
 						return new EncLongCodeShareEntity(electionEventId, verificationCardSetId, chunkId, nodeId,
-								controlComponentCodeSharesPayloadBytes);
+								objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload));
 					} catch (final JsonProcessingException e) {
 						throw new RuntimeException(e);
 					}
 				})
-				.collect(toImmutableList());
-		doReturn(encLongCodeShareEntities.asList()).when(encLongCodeShareRepository)
+				.toList();
+		doReturn(encLongCodeShareEntities).when(encLongCodeShareRepository)
 				.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId);
 
-		final ImmutableList<ImmutableByteArray> controlComponentCodeSharesPayloadsBytes = assertDoesNotThrow(
+		final List<byte[]> controlComponentCodeSharesPayloadsBytes = assertDoesNotThrow(
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeShares(electionEventId, verificationCardSetId, chunkId));
 		assertEquals(encLongCodeShareEntities.size(), controlComponentCodeSharesPayloadsBytes.size());
 		for (int i = 0; i < controlComponentCodeSharesPayloadsBytes.size(); i++) {
-			final ImmutableByteArray expectedPayloadBytes = encLongCodeShareEntities.get(i).getEncLongCodeShare();
+			final byte[] expectedPayloadBytes = encLongCodeShareEntities.get(i).getEncLongCodeShare();
 			assertEquals(expectedPayloadBytes, controlComponentCodeSharesPayloadsBytes.get(i));
 		}
 	}

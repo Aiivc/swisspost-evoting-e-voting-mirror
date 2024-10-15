@@ -8,20 +8,19 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import java.util.List;
+
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 
 import reactor.core.publisher.Flux;
 import reactor.util.retry.RetryBackoffSpec;
 
 @Service
-@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class EncryptedLongReturnCodeSharesComputeService {
 
 	private final WebClientFactory webClientFactory;
@@ -39,12 +38,13 @@ public class EncryptedLongReturnCodeSharesComputeService {
 	 * Choice Return Code shares and encrypted long Vote Cast Return Code shares).
 	 */
 	public void computeGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
-			final ImmutableList<SetupComponentVerificationDataPayload> setupComponentVerificationDataPayloads) {
+			final List<SetupComponentVerificationDataPayload> setupComponentVerificationDataPayloads) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentVerificationDataPayloads);
-
-		setupComponentVerificationDataPayloads.forEach(setupComponentVerificationDataPayload -> {
+		setupComponentVerificationDataPayloads.forEach(setupComponentVerificationDataPayload ->
+		{
+			checkNotNull(setupComponentVerificationDataPayload);
 			checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));
 			checkArgument(setupComponentVerificationDataPayload.getVerificationCardSetId().equals(verificationCardSetId));
 		});

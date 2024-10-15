@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
 import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
+import static com.google.common.primitives.Bytes.concat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,8 +27,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -161,7 +159,9 @@ class VerifyAuthenticationChallengeServiceTest {
 	private VerificationCardEntity genVerificationCardEntity(final String baseAuthenticationChallenge) {
 		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
 		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate(2);
@@ -179,11 +179,11 @@ class VerifyAuthenticationChallengeServiceTest {
 				.setBallotBoxStartTime(ballotBoxStartTime)
 				.setBallotBoxFinishTime(ballotBoxFinishTime)
 				.setTestBallotBox(true)
-				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.build();
 
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
-				verificationCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
+				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
+				baseAuthenticationChallenge);
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 		return new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
@@ -193,12 +193,12 @@ class VerifyAuthenticationChallengeServiceTest {
 			final String baseAuthenticationChallenge) {
 		final String derivedVoterIdentifier = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final BigInteger authenticationNonce = RANDOM.genRandomInteger(TWO_POW_256);
-		final ImmutableByteArray salt = cutToBitLength(
+		final byte[] salt = cutToBitLength(
 				hash.recursiveHash(HashableString.from(electionEventId), HashableString.from(derivedVoterIdentifier), HashableString.from("dAuth"),
 						HashableString.from(authenticationStep.getName()), HashableBigInteger.from(authenticationNonce)), 128);
 		final BigInteger timeStep = BigInteger.valueOf(getTimeStep());
-		final ImmutableByteArray k = concat(stringToByteArray(baseAuthenticationChallenge), stringToByteArray("Auth"), integerToByteArray(timeStep));
-		final ImmutableByteArray authenticationBytes = argon2.getArgon2id(k, salt);
+		final byte[] k = concat(stringToByteArray(baseAuthenticationChallenge), stringToByteArray("Auth"), integerToByteArray(timeStep));
+		final byte[] authenticationBytes = argon2.getArgon2id(k, salt);
 		final String derivedAuthenticationChallenge = base64.base64Encode(authenticationBytes);
 
 		return new AuthenticationChallenge(derivedVoterIdentifier, derivedAuthenticationChallenge, authenticationNonce);

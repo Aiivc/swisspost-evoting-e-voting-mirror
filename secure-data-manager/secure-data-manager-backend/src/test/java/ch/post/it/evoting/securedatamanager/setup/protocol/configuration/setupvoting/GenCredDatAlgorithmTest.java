@@ -3,20 +3,19 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
@@ -57,14 +56,13 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int size = srand.nextInt(bound) + 1;
-	private final ImmutableList<String> verificationCardIds = Stream.generate(() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
+	private final List<String> verificationCardIds = Stream.generate(
+					() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
+			.limit(size).toList();
+	private final List<String> startVotingKeys = Stream.generate(ElectionSetupUtils::genStartVotingKey)
 			.limit(size)
-			.collect(toImmutableList());
-	private final ImmutableList<String> startVotingKeys = Stream.generate(ElectionSetupUtils::genStartVotingKey)
-			.limit(size)
-			.collect(toImmutableList());
-	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember)
-			.limit(size)
+			.toList();
+	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size)
 			.collect(GroupVector.toGroupVector());
 	private final int delta_max = srand.nextInt(bound) + 1;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
@@ -73,9 +71,9 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(gqGroupGenerator::genSmallPrimeMember).limit(maxSize)
 			.distinct()
 			.collect(GroupVector.toGroupVector());
-	private final ImmutableList<String> actualVotingOptions = Stream.generate(() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
-			.limit(encodedVotingOptions.size())
-			.collect(toImmutableList());
+	private final List<String> actualVotingOptions = Stream.generate(
+					() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
+			.limit(encodedVotingOptions.size()).toList();
 	private final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(actualVotingOptions, encodedVotingOptions);
 	private final String electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 	private final String verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);

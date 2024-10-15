@@ -24,8 +24,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-
 @Service
 public class ResponseCompletionService {
 
@@ -139,16 +137,19 @@ public class ResponseCompletionService {
 		return registerForResponseCompletion(correlationId, Empty.class);
 	}
 
+	public void unregisterResponseCompletion(final String correlationId) {
+		checkNotNull(correlationId);
+		cache.invalidate(correlationId);
+	}
+
 	private <T> void produceMessageToBroadcastQueue(final String correlationId, final T message) {
 		checkNotNull(correlationId);
 		checkNotNull(message);
 
-		final byte[] payload = serializer.serialize(message).elements();
+		final byte[] payload = serializer.serialize(message);
 
 		// Ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
 		entityManager.flush();
-		// Ensure that no unintentional changes to already flushed entities will be persisted later.
-		entityManager.clear();
 
 		// As this call is not transactional, it must be the last operation done in the current transaction.
 		multicastJmsTemplate.convertAndSend(BROADCAST_TOPIC_EXCHANGE, payload, jmsMessage -> {
@@ -171,7 +172,7 @@ public class ResponseCompletionService {
 		if (cachedElement != null) {
 			if (!messageType.contains("Exception")) {
 				final T o;
-				final ImmutableByteArray messageBytes = new ImmutableByteArray(message.getBody(byte[].class));
+				final byte[] messageBytes = message.getBody(byte[].class);
 				if (cachedElement.clazz != null) {
 					o = serializer.deserialize(messageBytes, cachedElement.clazz);
 				} else {
@@ -181,7 +182,7 @@ public class ResponseCompletionService {
 				cache.invalidate(correlationId);
 				LOGGER.info("Response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
 			} else {
-				final ImmutableByteArray messageBytes = new ImmutableByteArray(message.getBody(byte[].class));
+				final byte[] messageBytes = message.getBody(byte[].class);
 				final RuntimeException o = (RuntimeException) serializer.deserialize(messageBytes, getExceptionType(messageType));
 
 				cachedElement.completableFuture().completeExceptionally(o);
@@ -217,6 +218,6 @@ public class ResponseCompletionService {
 	}
 
 	@SuppressWarnings("Java:S2094")
-	public record Empty() {
+	record Empty() {
 	}
 }

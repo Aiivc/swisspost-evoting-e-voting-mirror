@@ -4,10 +4,9 @@
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
 import java.util.Date;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public class AuthorizationSummary {
 
@@ -18,11 +17,11 @@ public class AuthorizationSummary {
 	private final Date fromDate;
 	private final java.util.Date toDate;
 	private final long numberOfVoters;
-	private final ImmutableList<AuthorizationObjectSummary> authorizationObjects;
+	private final List<AuthorizationObjectSummary> authorizationObjects;
 
 	private AuthorizationSummary(final String authorizationId, final String authorizationName, final String authorizationAlias, final boolean isTest,
 			final Date fromDate, final Date toDate, final long numberOfVoters,
-			final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
+			final List<AuthorizationObjectSummary> authorizationObjects) {
 		this.authorizationId = authorizationId;
 		this.authorizationName = authorizationName;
 		this.authorizationAlias = authorizationAlias;
@@ -62,7 +61,7 @@ public class AuthorizationSummary {
 		return numberOfVoters;
 	}
 
-	public ImmutableList<AuthorizationObjectSummary> getAuthorizationObjects() {
+	public List<AuthorizationObjectSummary> getAuthorizationObjects() {
 		return authorizationObjects;
 	}
 
@@ -75,7 +74,7 @@ public class AuthorizationSummary {
 		private Date fromDate;
 		private Date toDate;
 		private long numberOfVoters;
-		private ImmutableList<AuthorizationObjectSummary> authorizationObjects;
+		private List<AuthorizationObjectSummary> authorizationObjects;
 
 		public Builder authorizationId(final String authorizationId) {
 			this.authorizationId = authorizationId;
@@ -112,7 +111,7 @@ public class AuthorizationSummary {
 			return this;
 		}
 
-		public Builder authorizationObjects(final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
+		public Builder authorizationObjects(final List<AuthorizationObjectSummary> authorizationObjects) {
 			this.authorizationObjects = authorizationObjects;
 			return this;
 		}

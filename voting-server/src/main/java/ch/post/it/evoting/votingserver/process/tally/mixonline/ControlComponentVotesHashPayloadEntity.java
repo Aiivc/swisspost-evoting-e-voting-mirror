@@ -3,12 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
+
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,10 +18,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Entity
 @Table(name = "CONTROL_COMPONENT_VOTES_HASH_PAYLOAD")
@@ -37,8 +35,7 @@ public class ControlComponentVotesHashPayloadEntity {
 	private int nodeId;
 
 	@Column(name = "PAYLOAD")
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray controlComponentVotesHashPayload;
+	private byte[] controlComponentVotesHashPayload;
 
 	@Version
 	private int changeControlId;
@@ -48,13 +45,13 @@ public class ControlComponentVotesHashPayloadEntity {
 	}
 
 	public ControlComponentVotesHashPayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId,
-			final ImmutableByteArray controlComponentVotesHashPayload) {
+			final byte[] controlComponentVotesHashPayload) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;
-		this.controlComponentVotesHashPayload = checkNotNull(controlComponentVotesHashPayload);
+		this.controlComponentVotesHashPayload =  Arrays.copyOf(checkNotNull(controlComponentVotesHashPayload), controlComponentVotesHashPayload.length);
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 	}
 
 	public String getElectionEventId() {
@@ -69,8 +66,8 @@ public class ControlComponentVotesHashPayloadEntity {
 		return nodeId;
 	}
 
-	public ImmutableByteArray getControlComponentVotesHashPayload() {
-		return controlComponentVotesHashPayload;
+	public byte[] getControlComponentVotesHashPayload() {
+		return Arrays.copyOf(controlComponentVotesHashPayload, controlComponentVotesHashPayload.length);
 	}
 
 }

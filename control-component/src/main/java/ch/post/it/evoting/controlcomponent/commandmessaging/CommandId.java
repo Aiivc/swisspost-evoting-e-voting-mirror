@@ -89,22 +89,22 @@ public class CommandId implements Serializable {
 			// Do nothing
 		}
 
-		public Builder contextId(final String value) {
+		public Builder contextId(String value) {
 			this.contextId = value;
 			return this;
 		}
 
-		public Builder context(final String value) {
+		public Builder context(String value) {
 			this.context = value;
 			return this;
 		}
 
-		public Builder correlationId(final String value) {
+		public Builder correlationId(String value) {
 			this.correlationId = value;
 			return this;
 		}
 
-		public Builder nodeId(final Integer value) {
+		public Builder nodeId(Integer value) {
 			this.nodeId = value;
 			return this;
 		}

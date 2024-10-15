@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,7 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -22,11 +23,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
+import com.google.common.primitives.Bytes;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -63,7 +64,7 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	private final int psi = secureRandom.nextInt(1, 5);
 
 	private ExtractCRCInput extractCRCInput;
-	private ImmutableList<String> shortChoiceReturnCodes;
+	private List<String> shortChoiceReturnCodes;
 	private ExtractCRCContext extractCRCContext;
 
 	@BeforeAll
@@ -82,12 +83,12 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final ImmutableList<String> blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
+		final List<String> blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
 		extractCRCContext = new ExtractCRCContext(gqGroup, electionEventId, verificationCardId, blankCorrectnessInformation);
 
-		final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares = IntStream.range(0, Constants.NUMBER_OF_CONTROL_COMPONENTS)
+		final List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares = IntStream.range(0, Constants.NUMBER_OF_CONTROL_COMPONENTS)
 				.mapToObj(i -> gqGroupGenerator.genRandomGqElementVector(psi))
-				.collect(toImmutableList());
+				.toList();
 		final Map<String, String> encodedLCCTable = getEncodedLCCTable(gqGroup, longChoiceReturnCodeShares, electionEventId, verificationCardId,
 				blankCorrectnessInformation);
 		extractCRCInput = new ExtractCRCInput(longChoiceReturnCodeShares,
@@ -115,11 +116,11 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("blank correctness information and long Choice Return Code shares of different size throws IllegalArgumentException")
 	void differentSizeBlankCorrectnessInformationLongChoiceReturnCodesSharesThrows() {
-		final ImmutableList<String> incorrect = extractCRCContext.blankCorrectnessInformation()
-				.append(random.genRandomString(ID_LENGTH, base16Alphabet));
+		final List<String> mutableBlankCorrectnessInformation = new ArrayList<>(extractCRCContext.blankCorrectnessInformation());
+		mutableBlankCorrectnessInformation.add(random.genRandomString(ID_LENGTH, base16Alphabet));
 
 		final ExtractCRCContext differentSizeExtractCRCContext = new ExtractCRCContext(extractCRCContext.encryptionGroup(),
-				extractCRCContext.electionEventId(), extractCRCContext.verificationCardId(), incorrect);
+				extractCRCContext.electionEventId(), extractCRCContext.verificationCardId(), mutableBlankCorrectnessInformation);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> extractCRCAlgorithm.extractCRC(differentSizeExtractCRCContext, extractCRCInput));
@@ -147,12 +148,12 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	void validParamsReturnsShortChoiceReturnCodes() {
 		final ExtractCRCOutput extractCRCOutput = extractCRCAlgorithm.extractCRC(extractCRCContext, extractCRCInput);
 
-		assertEquals(shortChoiceReturnCodes, extractCRCOutput.shortChoiceReturnCodes());
+		assertEquals(shortChoiceReturnCodes, extractCRCOutput.getShortChoiceReturnCodes());
 	}
 
 	private Map<String, String> getEncodedLCCTable(final GqGroup encryptionGroup,
-			final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares, final String electionEventId, final String verificationCardId,
-			final ImmutableList<String> blankCorrectnessInformation) {
+			final List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares, final String electionEventId, final String verificationCardId,
+			final List<String> blankCorrectnessInformation) {
 
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
 
@@ -162,17 +163,17 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 			final GqElement combinedLCCShares = longChoiceReturnCodeShares.stream().map(lCC_j_id -> lCC_j_id.get(final_i))
 					.reduce(identity, GqElement::multiply);
 
-			final ImmutableByteArray hashedCombinedShares = hash.recursiveHash(
+			final byte[] hashedCombinedShares = hash.recursiveHash(
 					combinedLCCShares,
 					HashableString.from(verificationCardId),
 					HashableString.from(electionEventId),
 					HashableString.from(blankCorrectnessInformation.get(i)));
-			final ImmutableByteArray skLCC = keyDerivation.KDF(hashedCombinedShares, ImmutableList.emptyList(), 32);
+			final byte[] skLCC = keyDerivation.KDF(hashedCombinedShares, List.of(), 32);
 			final SymmetricCiphertext encryptedLCC = symmetric.genCiphertextSymmetric(skLCC,
-					Conversions.stringToByteArray(shortChoiceReturnCodes.get(i)), ImmutableList.emptyList());
+					Conversions.stringToByteArray(shortChoiceReturnCodes.get(i)), List.of());
 
-			final String key = base64.base64Encode(hash.recursiveHash(hashedCombinedShares));
-			final String encodedLCC = base64.base64Encode(ImmutableByteArray.concat(encryptedLCC.ciphertext(), encryptedLCC.nonce()));
+			final String key = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(hashedCombinedShares)));
+			final String encodedLCC = base64.base64Encode(Bytes.concat(encryptedLCC.getCiphertext(), encryptedLCC.getNonce()));
 			encodedLCCTable.put(key, encodedLCC);
 		}
 

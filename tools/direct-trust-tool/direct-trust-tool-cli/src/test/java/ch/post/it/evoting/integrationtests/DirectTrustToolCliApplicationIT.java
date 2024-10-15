@@ -156,6 +156,7 @@ public class DirectTrustToolCliApplicationIT {
 		assertEquals(Phase.KEYSTORES_DOWNLOAD, sessionService.getSessionPhase(sessionId));
 
 		// givens
+		final String suffix = "Test";
 		final Path keystoreZip = tempDir.resolve("test_keystores.zip");
 
 		// when
@@ -188,6 +189,9 @@ public class DirectTrustToolCliApplicationIT {
 	private void clear(final String sessionId) throws IOException, InterruptedException {
 		// precondition
 		assertEquals(Phase.KEYSTORES_DOWNLOAD, sessionService.getSessionPhase(sessionId));
+
+		// givens
+		final long expectedCount = Alias.values().length * 2L;
 
 		// when
 		application.run(

@@ -1,47 +1,60 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, ElementRef, Signal, ViewChild, inject} from '@angular/core';
-import {Store} from '@ngrx/store';
-import {ElectionTexts, ErrorStatus, FAQSection, VoteTexts,} from '@vp/util-types';
-import {getBackendError, getElectionsTexts, getLoading, getSentButNotCast, getVotesTexts, VerifyActions,} from '@vp/ui-state';
+import {Component, ElementRef, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
-import {take} from 'rxjs/operators';
-import {FAQService} from '@vp/feature-faq';
+import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
+import {FAQService} from '@vp/feature-faq';
+import {ProcessCancellationService} from '@vp/ui-services';
+import {getBackendError, getLoading, getSentButNotCast, getVerifyData, VerifyActions,} from '@vp/ui-state';
+import {Contest, ContestUserData, ContestVerifyData, ErrorStatus, FAQSection, Nullable,} from '@vp/util-types';
+import {Observable, take} from 'rxjs';
+import {map} from 'rxjs/operators';
+
+function getNumChoiceReturnCodesOfContest(contest: Contest): number {
+	let numChoiceCodeForContest = 0;
+	numChoiceCodeForContest += contest.questions?.length ?? 0;
+	numChoiceCodeForContest += contest.listQuestion?.maxChoices ?? 0;
+	numChoiceCodeForContest += contest.candidatesQuestion?.maxChoices ?? 0;
+	return numChoiceCodeForContest;
+}
+
+function focusFirstInvalidControl() {
+	setTimeout(() => {
+		const firstInvalid = document.querySelector<HTMLInputElement>(
+			'.form-control.is-invalid'
+		);
+		firstInvalid?.focus();
+	});
+}
 
 @Component({
 	selector: 'vp-verify',
 	templateUrl: './verify.component.html',
 })
 export class VerifyComponent {
-	private readonly store = inject(Store);
-	private readonly fb = inject(FormBuilder);
-	private readonly cancelProcessService = inject(ProcessCancellationService);
-	private readonly faqService = inject(FAQService);
-	readonly translate = inject(TranslateService);
-
 	@ViewChild('confirmationKeyInput')
 	confirmationKeyInput: ElementRef<HTMLInputElement> | null = null;
 
-	votesTexts: Signal<VoteTexts[]> = this.store.selectSignal(getVotesTexts);
-	electionsTexts: Signal<ElectionTexts[]> =
-		this.store.selectSignal(getElectionsTexts);
-	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
-	sentButNotCast: Signal<boolean> = this.store.selectSignal(getSentButNotCast);
-	confirmationKeyForm: FormGroup<{
-		confirmationKey: FormControl<string>;
-	}>;
+	readonly FAQSection = FAQSection;
+	readonly ErrorMessage = ErrorStatus;
 
-	protected readonly FAQSection = FAQSection;
-	protected readonly ErrorMessage = ErrorStatus;
-	protected readonly isVoteTexts = isVoteTexts;
-	protected readonly isElectionTexts = isElectionTexts;
+	isLoading$: Observable<boolean> = this.store.select(getLoading);
+	sentButNotCast$ = this.store.select(getSentButNotCast);
+	confirmationKeyForm: FormGroup;
+	sendVoteResponseAndContests$ = this.store
+		.select(getVerifyData)
+		.pipe(map((data) => this.buildModel(data)));
 
-	constructor() {
-		this.confirmationKeyForm = this.fb.nonNullable.group({
+	constructor(
+		private readonly store: Store,
+		private readonly fb: FormBuilder,
+		private readonly cancelProcessService: ProcessCancellationService,
+		private readonly faqService: FAQService,
+		public readonly translate: TranslateService
+	) {
+		this.confirmationKeyForm = this.fb.group({
 			confirmationKey: ['', [Validators.required, Validators.minLength(9)]],
 		});
 	}
@@ -50,40 +63,61 @@ export class VerifyComponent {
 		return this.confirmationKeyForm.get('confirmationKey') as FormControl;
 	}
 
-	confirmCancel(): void {
+	confirmCancel() {
 		this.cancelProcessService.leaveProcess();
 	}
 
-	showFAQ(section: FAQSection): void {
+	showFAQ(section: FAQSection) {
 		this.faqService.showFAQ(section);
 	}
 
-	cast(): void {
+	cast() {
 		if (this.confirmationKeyForm.invalid) {
 			this.confirmationKeyForm.reset();
-			this.focusFirstInvalidControl();
+			focusFirstInvalidControl();
 			return;
 		}
 
 		this.store.dispatch(
 			VerifyActions.castVoteClicked({
 				confirmationKey: this.confirmationKey.value,
-			}),
+			})
 		);
 		this.store
 			.select(getBackendError)
 			.pipe(take(1))
 			.subscribe(() => {
-				this.focusFirstInvalidControl();
+				focusFirstInvalidControl();
 			});
 	}
 
-	private focusFirstInvalidControl(): void {
-		setTimeout(() => {
-			const firstInvalid = document.querySelector<HTMLInputElement>(
-				'.form-control.is-invalid',
-			);
-			firstInvalid?.focus();
+	private buildModel(data: {
+		choiceReturnCodes: Nullable<string[]>;
+		contests: Contest[] | undefined;
+		contestsUserData: ContestUserData[] | undefined;
+	}): ContestVerifyData[] {
+		const { contests, contestsUserData, choiceReturnCodes } = data;
+
+		if (!contests || !choiceReturnCodes) {
+			return [];
+		}
+
+		let currentChoiceCodeIndex = 0;
+		return contests?.map((contest, i) => {
+			const numChoiceReturnCodesForContest =
+				getNumChoiceReturnCodesOfContest(contest);
+			const filteredChoiceReturnCodes =
+				choiceReturnCodes.slice(
+					currentChoiceCodeIndex,
+					currentChoiceCodeIndex + numChoiceReturnCodesForContest
+				) ?? [];
+			currentChoiceCodeIndex += numChoiceReturnCodesForContest;
+
+			return {
+				contest: contest,
+				choiceReturnCodes: filteredChoiceReturnCodes,
+				contestUserData: contestsUserData ? contestsUserData[i] : undefined,
+			};
 		});
 	}
 }

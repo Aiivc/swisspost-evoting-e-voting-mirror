@@ -8,6 +8,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
 
+import java.io.IOException;
+import java.net.URL;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 @DisplayName("ReturnCodesMappingTableService")
@@ -26,9 +30,17 @@ class ReturnCodesMappingTableServiceTest {
 			ReturnCodesMappingTableRepository.class);
 
 	private static ReturnCodesMappingTableService returnCodesMappingTableService;
+	private static SetupComponentCMTablePayload setupComponentCMTablePayload;
+	private static String verificationCardSetId;
 
 	@BeforeAll
-	static void setUpAll() {
+	static void setUpAll() throws IOException {
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+		final URL returnCodesMappingTableUrl = ReturnCodesMappingTableServiceTest.class.getResource(
+				"/process/returnCodesMappingTableServiceTest/setupComponentCMTablePayload.0.json");
+		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTableUrl, SetupComponentCMTablePayload.class);
+
+		verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
 		returnCodesMappingTableService = new ReturnCodesMappingTableService(verificationCardSetService, returnCodesMappingTableEntryRepository, 2);
 	}
 

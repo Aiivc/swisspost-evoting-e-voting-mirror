@@ -8,12 +8,13 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.PCCAllowListEntryEntity;
 
 @Repository
-@Transactional(readOnly = true)
+@Transactional(propagation = Propagation.MANDATORY)
 public interface PCCAllowListEntryRepository extends CrudRepository<PCCAllowListEntryEntity, String> {
 
 	@Query("select e from PCCAllowListEntryEntity e where e.verificationCardSetEntity.verificationCardSetId = ?1")

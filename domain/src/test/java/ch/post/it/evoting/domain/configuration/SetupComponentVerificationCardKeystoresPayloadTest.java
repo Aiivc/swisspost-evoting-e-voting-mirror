@@ -7,6 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -16,8 +17,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -44,7 +43,7 @@ class SetupComponentVerificationCardKeystoresPayloadTest {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		final ImmutableList<VerificationCardKeystore> verificationCardKeystores = ImmutableList.of(
+		final List<VerificationCardKeystore> verificationCardKeystores = List.of(
 				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
 						"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
 				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
@@ -56,7 +55,7 @@ class SetupComponentVerificationCardKeystoresPayloadTest {
 		setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(electionEventId, verificationCardSetId,
 				verificationCardKeystores);
 
-		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentVerificationCardKeystoresPayload);
+		final byte[] payloadHash = hash.recursiveHash(setupComponentVerificationCardKeystoresPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentVerificationCardKeystoresPayload.setSignature(signature);
 

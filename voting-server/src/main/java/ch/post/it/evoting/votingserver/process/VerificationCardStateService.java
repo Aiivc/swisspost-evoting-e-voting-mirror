@@ -7,9 +7,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import org.springframework.stereotype.Service;
+import java.util.ArrayList;
+import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class VerificationCardStateService {
@@ -20,12 +22,14 @@ public class VerificationCardStateService {
 		this.verificationCardStateRepository = verificationCardStateRepository;
 	}
 
-	public void saveVerificationCardStates(final ImmutableList<VerificationCardStateEntity> verificationCardStateEntities) {
+	@Transactional
+	public void saveVerificationCardStates(final List<VerificationCardStateEntity> verificationCardStateEntities) {
 		checkNotNull(verificationCardStateEntities);
 
 		verificationCardStateRepository.saveAll(verificationCardStateEntities);
 	}
 
+	@Transactional
 	public void saveVerificationCardState(final VerificationCardStateEntity verificationCardStateEntity) {
 		checkNotNull(verificationCardStateEntity);
 
@@ -38,6 +42,7 @@ public class VerificationCardStateService {
 						String.format("Verification card state not found. [verificationCardId: %s]", verificationCardId)));
 	}
 
+	@Transactional
 	public int incrementAuthenticationAttempts(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -65,6 +70,7 @@ public class VerificationCardStateService {
 	 * @throws ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException if the verification card ID is not a valid UUID.
 	 * @throws NullPointerException                                                             if the authentication challenge is null.
 	 */
+	@Transactional
 	public void addToListOfSuccessfulAuthenticationChallenges(final String verificationCardId, final long currentTimeStep,
 			final String authenticationChallenge) {
 		validateUUID(verificationCardId);
@@ -75,18 +81,18 @@ public class VerificationCardStateService {
 		final long lastSuccessfulAuthenticationTimeStep = verificationCardStateEntity.getLastSuccessfulAuthenticationTimeStep();
 		if (lastSuccessfulAuthenticationTimeStep + 1 < previousTimeStep) { // Reinitialize the list
 			verificationCardStateEntity.setLastSuccessfulAuthenticationTimeStep(currentTimeStep);
-			verificationCardStateEntity.setSuccessfulAuthenticationAttempts(
-					new SuccessfulAuthenticationAttempts(ImmutableList.of(authenticationChallenge)));
+			verificationCardStateEntity.setSuccessfulAuthenticationAttempts(new SuccessfulAuthenticationAttempts(List.of(authenticationChallenge)));
 		} else { // Otherwise add challenge to existing list
 			final SuccessfulAuthenticationAttempts successfulAuthenticationAttempts = verificationCardStateEntity.getSuccessfulAuthenticationAttempts();
-			final ImmutableList<String> successfulChallenges = successfulAuthenticationAttempts.successfulChallenges();
-			verificationCardStateEntity.setSuccessfulAuthenticationAttempts(
-					new SuccessfulAuthenticationAttempts(successfulChallenges.append(authenticationChallenge)));
+			final List<String> successfulChallenges = new ArrayList<>(successfulAuthenticationAttempts.successfulChallenges());
+			successfulChallenges.add(authenticationChallenge);
+			verificationCardStateEntity.setSuccessfulAuthenticationAttempts(new SuccessfulAuthenticationAttempts(successfulChallenges));
 		}
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
 	}
 
+	@Transactional
 	public int getUnsuccessfulConfirmationAttemptCount(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -97,9 +103,10 @@ public class VerificationCardStateService {
 				"The current state does not allow to get confirmation attempts. [verificationCardId: %s, verificationCardState: %s]",
 				verificationCardId, verificationCardState);
 
-		return verificationCardStateEntity.getConfirmationAttempts();
+		return  verificationCardStateEntity.getConfirmationAttempts();
 	}
 
+	@Transactional
 	public int incrementConfirmationAttempts(final String verificationCardId) {
 		validateUUID(verificationCardId);
 

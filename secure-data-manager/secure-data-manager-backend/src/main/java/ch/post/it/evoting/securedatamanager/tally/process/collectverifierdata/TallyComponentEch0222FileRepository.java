@@ -35,7 +35,6 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.ech.xmlns.ech_0155._4.ExtensionType;
 import ch.ech.xmlns.ech_0222._1.Delivery;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -54,18 +53,15 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final ObjectMapper objectMapper;
 	private final String filename;
 
 	public TallyComponentEch0222FileRepository(
 			final PathResolver pathResolver,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ObjectMapper objectMapper,
 			@Value("${sdm.election.event.seed}")
 			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.objectMapper = objectMapper;
 		this.filename = String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, validateSeed(electionEventSeed));
 	}
 
@@ -84,10 +80,10 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 
 		LOGGER.debug("Signing tally component eCH-0222... [electionEventId: {}]", electionEventId);
 
-		final ImmutableByteArray signature = getSignature(delivery, electionEventId);
+		final byte[] signature = getSignature(delivery, electionEventId);
 
 		try {
-			final String signatureWithQuotes = objectMapper.writeValueAsString(signature);
+			final String signatureWithQuotes = new ObjectMapper().writeValueAsString(signature);
 			delivery.getRawDataDelivery().setExtension(new ExtensionType()
 					.withAny(List.of(new JAXBElement<>(new QName("signature"), String.class,
 							signatureWithQuotes.substring(1, signatureWithQuotes.length() - 1)))));
@@ -105,7 +101,7 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		LOGGER.debug("File successfully saved. [filename: {}, electionEventId: {}]", filename, electionEventId);
 	}
 
-	private ImmutableByteArray getSignature(final Delivery delivery, final String electionEventId) {
+	private byte[] getSignature(final Delivery delivery, final String electionEventId) {
 		final Hashable hashable = HashableEch0222Factory.fromDelivery(delivery);
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentEch0222();
 
@@ -169,9 +165,9 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		checkState(signatureContent != null, "The signature of the tally component eCH-0222 file is null.");
 		checkState(!signatureContent.isBlank(), "The signature of the tally component eCH-0222 file is blank.");
 
-		final ImmutableByteArray signature;
+		final byte[] signature;
 		try {
-			signature = objectMapper.readValue(String.format("\"%s\"", signatureContent), ImmutableByteArray.class);
+			signature = new ObjectMapper().readValue(String.format("\"%s\"", signatureContent), byte[].class);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Could not deserialize signature.", e);
 		}

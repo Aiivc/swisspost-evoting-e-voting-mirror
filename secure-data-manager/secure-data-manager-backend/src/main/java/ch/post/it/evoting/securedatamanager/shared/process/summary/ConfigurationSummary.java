@@ -8,26 +8,26 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure.PreconfigureSummary;
 
 public class ConfigurationSummary {
 
 	private final String contestId;
-	private final ImmutableMap<String, String> contestDescription;
+	private final Map<String, String> contestDescription;
 	private final Date contestDate;
 	private final String electionEventSeed;
 	private final Date evotingFromDate;
 	private final Date evotingToDate;
 	private final int gracePeriod;
 	private final int voterTotal;
-	private final ImmutableList<String> extendedAuthenticationType;
+	private final List<String> extendedAuthenticationType;
 	private final ElectoralBoardSummary electoralBoard;
-	private final ImmutableList<ElectionGroupSummary> electionGroups;
-	private final ImmutableList<VoteSummary> votes;
-	private final ImmutableList<AuthorizationSummary> authorizations;
+	private final List<ElectionGroupSummary> electionGroups;
+	private final List<VoteSummary> votes;
+	private final List<AuthorizationSummary> authorizations;
 	private final PreconfigureSummary preconfigureSummary;
 	private final String configurationSignature;
 
@@ -47,18 +47,18 @@ public class ConfigurationSummary {
 	 * @param configurationSignature the signature of the configuration file.
 	 */
 	private ConfigurationSummary(final String contestId,
-			final ImmutableMap<String, String> contestDescription,
+			final Map<String, String> contestDescription,
 			final Date contestDate,
 			final String electionEventSeed,
 			final Date evotingFromDate,
 			final Date evotingToDate,
 			final int gracePeriod,
 			final int voterTotal,
-			final ImmutableList<String> extendedAuthenticationType,
+			final List<String> extendedAuthenticationType,
 			final ElectoralBoardSummary electoralBoard,
-			final ImmutableList<ElectionGroupSummary> electionGroups,
-			final ImmutableList<VoteSummary> votes,
-			final ImmutableList<AuthorizationSummary> authorizations,
+			final List<ElectionGroupSummary> electionGroups,
+			final List<VoteSummary> votes,
+			final List<AuthorizationSummary> authorizations,
 			final PreconfigureSummary preconfigureSummary, final String configurationSignature) {
 		this.contestId = checkNotNull(contestId);
 		this.contestDescription = checkNotNull(contestDescription);
@@ -83,7 +83,7 @@ public class ConfigurationSummary {
 		return contestId;
 	}
 
-	public ImmutableMap<String, String> getContestDescription() {
+	public Map<String, String> getContestDescription() {
 		return contestDescription;
 	}
 
@@ -111,7 +111,7 @@ public class ConfigurationSummary {
 		return voterTotal;
 	}
 
-	public ImmutableList<String> getExtendedAuthenticationType() {
+	public List<String> getExtendedAuthenticationType() {
 		return extendedAuthenticationType;
 	}
 
@@ -119,15 +119,15 @@ public class ConfigurationSummary {
 		return electoralBoard;
 	}
 
-	public ImmutableList<ElectionGroupSummary> getElectionGroups() {
+	public List<ElectionGroupSummary> getElectionGroups() {
 		return electionGroups;
 	}
 
-	public ImmutableList<VoteSummary> getVotes() {
+	public List<VoteSummary> getVotes() {
 		return votes;
 	}
 
-	public ImmutableList<AuthorizationSummary> getAuthorizations() {
+	public List<AuthorizationSummary> getAuthorizations() {
 		return authorizations;
 	}
 
@@ -141,18 +141,18 @@ public class ConfigurationSummary {
 
 	public static class Builder {
 		private String contestId;
-		private ImmutableMap<String, String> contestDescription;
+		private Map<String, String> contestDescription;
 		private Date contestDate;
 		private String electionEventSeed;
 		private Date evotingFromDate;
 		private Date evotingToDate;
 		private int gracePeriod;
 		private int voterTotal;
-		private ImmutableList<String> extendedAuthenticationType;
+		private List<String> extendedAuthenticationType;
 		private ElectoralBoardSummary electoralBoard;
-		private ImmutableList<ElectionGroupSummary> electionGroups;
-		private ImmutableList<VoteSummary> votes;
-		private ImmutableList<AuthorizationSummary> authorizations;
+		private List<ElectionGroupSummary> electionGroups;
+		private List<VoteSummary> votes;
+		private List<AuthorizationSummary> authorizations;
 		private PreconfigureSummary preconfigureSummary;
 		private String configurationSignature;
 
@@ -161,7 +161,7 @@ public class ConfigurationSummary {
 			return this;
 		}
 
-		public Builder withContestDescription(final ImmutableMap<String, String> contest) {
+		public Builder withContestDescription(final Map<String, String> contest) {
 			this.contestDescription = contest;
 			return this;
 		}
@@ -196,7 +196,7 @@ public class ConfigurationSummary {
 			return this;
 		}
 
-		public Builder withExtendedAuthenticationType(final ImmutableList<String> extendedAuthenticationType) {
+		public Builder withExtendedAuthenticationType(final List<String> extendedAuthenticationType) {
 			this.extendedAuthenticationType = extendedAuthenticationType;
 			return this;
 		}
@@ -206,17 +206,17 @@ public class ConfigurationSummary {
 			return this;
 		}
 
-		public Builder withElectionGroups(final ImmutableList<ElectionGroupSummary> electionGroups) {
+		public Builder withElectionGroups(final List<ElectionGroupSummary> electionGroups) {
 			this.electionGroups = electionGroups;
 			return this;
 		}
 
-		public Builder withVotes(final ImmutableList<VoteSummary> votes) {
+		public Builder withVotes(final List<VoteSummary> votes) {
 			this.votes = votes;
 			return this;
 		}
 
-		public Builder withAuthorizations(final ImmutableList<AuthorizationSummary> authorizations) {
+		public Builder withAuthorizations(final List<AuthorizationSummary> authorizations) {
 			this.authorizations = authorizations;
 			return this;
 		}

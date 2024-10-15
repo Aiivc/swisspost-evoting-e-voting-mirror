@@ -3,9 +3,10 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import jakarta.jms.JMSException;
@@ -17,11 +18,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @Service
 public class AggregatorService {
@@ -44,12 +42,12 @@ public class AggregatorService {
 		this.jmsTemplate = jmsTemplate;
 	}
 
-	public ImmutableMap<String, ImmutableList<InProgressMessage>> findMessagesForAggregationGroupedByCorrelationId() {
-		return ImmutableMap.from(inProgressMessageService.findAggregateReadyMessages().stream()
-				.collect(Collectors.groupingBy(InProgressMessage::getCorrelationId, toImmutableList())));
+	public Map<String, List<InProgressMessage>> findMessagesForAggregationGroupedByCorrelationId() {
+		return inProgressMessageService.findAggregateReadyMessages().stream()
+				.collect(Collectors.groupingBy(InProgressMessage::getCorrelationId));
 	}
 
-	@Transactional
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void aggregateInProgressMessage(final String correlationId, final String messageType) {
 		checkNotNull(correlationId);
 		checkNotNull(messageType);
@@ -64,16 +62,17 @@ public class AggregatorService {
 		checkNotNull(correlationId);
 		checkNotNull(messageType);
 
-		final byte[] payload = serializer.serialize(new AggregationInformationMessage(correlationId, messageType)).elements();
+		final byte[] payload = serializer.serialize(new AggregationInformationMessage(correlationId, messageType));
 		jmsTemplate.convertAndSend(AGGREGATED_MESSAGE_QUEUE, payload);
 		LOGGER.debug("Message information for aggregation sent through the queue. [correlationId: {}].", correlationId);
 	}
 
+	@Transactional
 	@JmsListener(destination = AGGREGATED_MESSAGE_QUEUE, containerFactory = "customFactory")
 	public void onMessageReceived(final Message message) throws JMSException {
 		checkNotNull(message);
 
-		final ImmutableByteArray messageBody = new ImmutableByteArray(message.getBody(byte[].class));
+		final byte[] messageBody = message.getBody(byte[].class);
 		final AggregationInformationMessage aggregationInformationMessage = serializer.deserialize(messageBody, AggregationInformationMessage.class);
 
 		checkNotNull(aggregationInformationMessage);

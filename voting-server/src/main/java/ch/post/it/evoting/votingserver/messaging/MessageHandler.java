@@ -3,17 +3,18 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static org.apache.activemq.artemis.api.core.Message.HDR_DUPLICATE_DETECTION_ID;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -25,7 +26,6 @@ import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
@@ -33,11 +33,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Component
 public class MessageHandler {
@@ -47,8 +42,6 @@ public class MessageHandler {
 	private final List<Configuration<?, ?>> configurations;
 	private final InProgressMessageService inProgressMessageService;
 	private final EntityManager entityManager;
-	private final boolean enableAggregationCheck;
-	private final MessageHandler self;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
 
@@ -59,18 +52,12 @@ public class MessageHandler {
 			@Lazy
 			final List<Configuration<?, ?>> configurations,
 			final InProgressMessageService inProgressMessageService,
-			final EntityManager entityManager,
-			@Value("${message-handler.enable-aggregation-check}")
-			final boolean enableAggregationCheck,
-			@Lazy
-			final MessageHandler messageHandler) {
+			final EntityManager entityManager) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
 		this.entityManager = entityManager;
-		this.enableAggregationCheck = enableAggregationCheck;
-		this.self = messageHandler;
 	}
 
 	public String generateCorrelationId() {
@@ -79,43 +66,43 @@ public class MessageHandler {
 
 	/**
 	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
-	 * transaction. The transaction is flushed before the message is sent.
+	 * transaction.
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final String correlationId) {
 		checkNotNull(correlationId);
-		return sendMessage(msg, correlationId, ControlComponentNode.ids());
+		return sendMessage(msg, correlationId, NODE_IDS);
 	}
 
 	/**
 	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
-	 * transaction. The transaction is flushed before the message is sent.
+	 * transaction.
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg) {
-		return sendMessage(msg, generateCorrelationId(), ControlComponentNode.ids());
+		return sendMessage(msg, generateCorrelationId(), NODE_IDS);
 	}
 
 	/**
 	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
-	 * transaction. The transaction is flushed before the message is sent.
+	 * transaction.
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final Integer nodeId) {
-		return sendMessage(msg, generateCorrelationId(), ImmutableSet.of(nodeId));
+		return sendMessage(msg, generateCorrelationId(), Set.of(nodeId));
 	}
 
 	/**
 	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
-	 * transaction. The transaction is flushed before the message is sent.
+	 * transaction.
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final String correlationId, final Integer nodeId) {
-		return sendMessage(msg, correlationId, ImmutableSet.of(nodeId));
+		return sendMessage(msg, correlationId, Set.of(nodeId));
 	}
 
 	@SuppressWarnings("unchecked")
-	protected <T, U> String sendMessage(final T msg, final String correlationId, final ImmutableSet<Integer> nodes) {
+	protected <T, U> String sendMessage(final T msg, final String correlationId, final Set<Integer> nodes) {
 		checkNotNull(msg);
 		checkNotNull(nodes);
 
@@ -124,22 +111,19 @@ public class MessageHandler {
 				.collect(MoreCollectors.onlyElement());
 
 		if (configuration.broadcastRequest()) {
-			checkState(nodes.containsAll(ControlComponentNode.ids()) && nodes.size() == ControlComponentNode.ids().size());
+			checkState(nodes.containsAll(NODE_IDS) && nodes.size() == NODE_IDS.size());
 		} else {
 			checkState(nodes.size() == 1);
 		}
 
+		final byte[] payload = serializer.serialize(msg);
 		final String requestMessageType = msg.getClass().getName();
 		final String contextId = configuration.contextIdExtractor().apply(msg);
 
-		inProgressMessageService.storeRequests(correlationId, nodes, requestMessageType, contextId);
+		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId, requestMessageType, contextId));
 
-		final byte[] payload = serializer.serialize(msg).elements();
-
-		// Ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
+		//ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
 		entityManager.flush();
-		// Ensure that no unintentional changes to already flushed entities will be persisted later.
-		entityManager.clear();
 
 		// As this call is not transactional, it must be the last operation done in the current transaction.
 		mutlicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, payload, jmsMessage -> {
@@ -156,6 +140,7 @@ public class MessageHandler {
 		return correlationId;
 	}
 
+	@Transactional
 	@JmsListener(destination = VOTING_SERVER_ADDRESS, containerFactory = "customFactory")
 	public <T, U> void onMessage(final Message message) throws JMSException {
 		checkNotNull(message);
@@ -164,36 +149,31 @@ public class MessageHandler {
 
 		LOGGER.info("Received new response. [messageType: {}, correlationId: {}]", messageType, correlationId);
 
-		final ImmutableByteArray messageBody = new ImmutableByteArray(message.getBody(byte[].class));
+		final byte[] messageBody = message.getBody(byte[].class);
 
 		@SuppressWarnings("unchecked")
 		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
 
 		final U payload = configuration.responseDeserializer().apply(messageBody);
 		final int nodeId = configuration.nodeIdExtractor().apply(payload);
-		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
+		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
 		final boolean aggregateResults = configuration.aggregateResponseResults();
 
-		self.processMessage(aggregateResults, correlationId, nodeId, messageBody, messageType, responseHandler, payload);
-	}
-
-	@Transactional
-	public <U> void processMessage(final boolean aggregateResults, final String correlationId, final int nodeId, final ImmutableByteArray messageBody,
-			final String messageType, final BiConsumer<String, ImmutableList<U>> responseHandler, final U payload) {
 		if (aggregateResults) {
+			//Lock all inProgressMessages with the same correlationId to avoid concurrent modifications and having an incorrect count
 			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
 			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-			if (enableAggregationCheck && count == ControlComponentNode.ids().size()) {
+			if (count == NODE_IDS.size()) {
 				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
 				inProgressMessageService.setDetectedForAggregation(correlationId);
-				self.handleResponseForAggregatedMessages(correlationId, messageType);
+				handleResponseForAggregatedMessages(correlationId, messageType);
 			} else {
 				LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
 			}
 		} else {
 			LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
 			inProgressMessageService.removeInProgressMessage(correlationId, nodeId);
-			responseHandler.accept(correlationId, ImmutableList.of(payload));
+			responseHandler.accept(correlationId, List.of(payload));
 		}
 	}
 
@@ -203,32 +183,26 @@ public class MessageHandler {
 
 		@SuppressWarnings("unchecked")
 		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
-		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
+		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
 
-		final ImmutableList<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
+		final List<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
 
 		checkState(allNodesResponses.stream().allMatch(InProgressMessage::isDetectedForAggregation),
 				"Not all nodes have completed their aggregation");
 
-		final ImmutableList<U> payloads = allNodesResponses.stream()
+		final List<U> payloads = allNodesResponses.stream()
 				.map(InProgressMessage::getResponsePayload)
 				.map(configuration.responseDeserializer)
 				.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
-				.collect(toImmutableList());
+				.toList();
 
-		checkState(payloads.size() == ControlComponentNode.ids().size(),
+		checkState(payloads.size() == NODE_IDS.size(),
 				"The number of payloads does not correspond to the number of control component nodes");
 
-		self.handleResponse(correlationId, responseHandler, payloads);
+		responseHandler.accept(correlationId, payloads);
+		inProgressMessageService.removeInProgressMessages(correlationId);
 
 		LOGGER.info("Response for aggregated messages handled. [correlationId: {}]", correlationId);
-	}
-
-	@Transactional
-	public <U> void handleResponse(final String correlationId, final BiConsumer<String, ImmutableList<U>> responseHandler,
-			final ImmutableList<U> payloads) {
-		inProgressMessageService.removeInProgressMessages(correlationId);
-		responseHandler.accept(correlationId, payloads);
 	}
 
 	private Configuration<?, ?> getConfiguration(final String responseMessageType) {
@@ -251,7 +225,7 @@ public class MessageHandler {
 			Function<T, String> contextIdExtractor,
 			Class<U> responseMessageType,
 			Function<U, Integer> nodeIdExtractor,
-			Function<ImmutableByteArray, U> responseDeserializer, BiConsumer<String, ImmutableList<U>> ResponseHandler,
+			Function<byte[], U> responseDeserializer, BiConsumer<String, List<U>> ResponseHandler,
 			boolean aggregateResponseResults) {
 	}
 }

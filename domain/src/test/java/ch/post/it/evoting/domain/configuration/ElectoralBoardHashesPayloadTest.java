@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -18,8 +19,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -37,17 +36,17 @@ class ElectoralBoardHashesPayloadTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static ElectoralBoardHashesPayload electoralBoardHashesPayload;
-	private static ImmutableList<ImmutableByteArray> hashes;
+	private static List<byte[]> hashes;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
-		hashes = ImmutableList.of(ImmutableByteArray.of((byte) 1, (byte) 2), ImmutableByteArray.of((byte) 3, (byte) 4));
+		hashes = List.of(new byte[] { 1, 2 }, new byte[] { 3, 4 });
 		electoralBoardHashesPayload = new ElectoralBoardHashesPayload(electionEventId, hashes);
 
-		final ImmutableByteArray payloadHash = hash.recursiveHash(electoralBoardHashesPayload);
+		final byte[] payloadHash = hash.recursiveHash(electoralBoardHashesPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		electoralBoardHashesPayload.setSignature(signature);
 

@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.compute;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
@@ -14,26 +14,23 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
 import reactor.util.retry.RetryBackoffSpec;
 
 /**
- * This is an application service that deals with the computation of verification card data.
+ * This is an application service that deals with the computation of voting card data.
  */
 @Service
-@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class VerificationCardSetComputeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetComputeService.class);
@@ -41,7 +38,7 @@ public class VerificationCardSetComputeService {
 	private final long maxRequestBodySize;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
-	private final VerificationCardSetRepository verificationCardSetRepository;
+	private final VotingCardSetRepository votingCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptedLongReturnCodeSharesComputeService encryptedLongReturnCodeSharesComputeService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
@@ -51,34 +48,34 @@ public class VerificationCardSetComputeService {
 			final long maxRequestBodySize,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec,
-			final VerificationCardSetRepository verificationCardSetRepository,
+			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final EncryptedLongReturnCodeSharesComputeService encryptedLongReturnCodeSharesComputeService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.maxRequestBodySize = maxRequestBodySize;
-		this.retryBackoffSpec = retryBackoffSpec;
 		this.webClientFactory = webClientFactory;
-		this.verificationCardSetRepository = verificationCardSetRepository;
+		this.retryBackoffSpec = retryBackoffSpec;
+		this.votingCardSetRepository = votingCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptedLongReturnCodeSharesComputeService = encryptedLongReturnCodeSharesComputeService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
 	/**
-	 * Computes the verification card sets.
+	 * Computes the voting card sets.
 	 */
-	public void computeVerificationCardSet(final String electionEventId, final String verificationCardSetId) {
+	public void computeVerificationCardSet(final String electionEventId, final String votingCardSetId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
+		validateUUID(votingCardSetId);
 		validateUUID(verificationCardSetId);
-
-		LOGGER.debug("Starting computation of verification card set... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-				verificationCardSetId);
+		LOGGER.debug("Starting computation of voting card set... [electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
+				electionEventId, verificationCardSetId, votingCardSetId);
 
 		final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 		checkState(chunkCount > 0, "No chunk found for computation. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 				verificationCardSetId);
 
-		final ImmutableList<Integer> queuedChunkIds = getQueuedComputeChunkIds(electionEventId, verificationCardSetId);
+		final List<Integer> queuedChunkIds = getQueuedComputeChunkIds(electionEventId, verificationCardSetId);
 		if (!queuedChunkIds.isEmpty()) {
 			final String queuedChunkIdsString = queuedChunkIds.stream().map(Object::toString).collect(Collectors.joining(","));
 			LOGGER.warn(
@@ -98,36 +95,36 @@ public class VerificationCardSetComputeService {
 								.publishOn(Schedulers.boundedElastic())
 								.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId,
 										chunkId))
-								.collect(toImmutableList())
+								.collectList()
 				)
 				.doOnNext(
 						list -> {
 							encryptedLongReturnCodeSharesComputeService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list);
 							LOGGER.info(
-									"Computation of batch started. [electionEventId: {}, verificationCardSetId: {}, batchSize: {}]", electionEventId,
-									verificationCardSetId, list.size());
+									"Computation of batch started. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, batchSize: {}]",
+									electionEventId, votingCardSetId, verificationCardSetId, list.size());
 						})
 				.doOnComplete(() -> {
 					// All chunks have been sent, update status.
-					configurationEntityStatusService.update(Status.COMPUTING.name(), verificationCardSetId, verificationCardSetRepository);
-					LOGGER.info("Computation of verification card set started. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-							verificationCardSetId);
+					configurationEntityStatusService.update(Status.COMPUTING.name(), votingCardSetId, votingCardSetRepository);
+					LOGGER.info("Computation of voting card set started. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
+							electionEventId, votingCardSetId, verificationCardSetId);
 				})
 				.blockLast();
 	}
 
-	private ImmutableList<Integer> getQueuedComputeChunkIds(final String electionEventId, final String verificationCardSetId) {
-		final ImmutableList<Integer> queuedComputeChunkIds = webClientFactory.getWebClient(
+	private List<Integer> getQueuedComputeChunkIds(final String electionEventId, final String verificationCardSetId) {
+		final List<Integer> queuedComputeChunkIds = webClientFactory.getWebClient(
 						String.format("Request for queued compute chunk ids unsuccessful. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 								verificationCardSetId))
 				.get()
 				.uri(uriBuilder -> uriBuilder.path(
-								"api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/queuedcomputechunkids")
+								"/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/queuedcomputechunkids")
 						.build(electionEventId, verificationCardSetId))
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
 				.bodyToFlux(Integer.class)
-				.collect(toImmutableList())
+				.collectList()
 				.retryWhen(retryBackoffSpec)
 				.block();
 
@@ -137,7 +134,7 @@ public class VerificationCardSetComputeService {
 		return queuedComputeChunkIds;
 	}
 
-	private Flux<ImmutableList<Integer>> splitFluxBySize(final Flux<Integer> flux,
+	private Flux<List<Integer>> splitFluxBySize(final Flux<Integer> flux,
 			final String electionEventId, final String verificationCardSetId, final AtomicLong consumedBytes, final long maxSize) {
 		return flux.bufferUntil(payload -> {
 			final long payloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
@@ -150,7 +147,7 @@ public class VerificationCardSetComputeService {
 				return true;
 			}
 			return false;
-		}, false).map(ImmutableList::from);
+		}, false);
 	}
 
 }

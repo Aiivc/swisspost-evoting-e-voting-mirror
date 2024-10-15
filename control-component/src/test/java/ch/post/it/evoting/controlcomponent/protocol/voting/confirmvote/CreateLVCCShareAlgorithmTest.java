@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -101,7 +100,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			final LVCCHashContext lvccHashContext = new LVCCHashContext(gqGroup, context.nodeId(), context.electionEventId(),
 					context.verificationCardSetId(), context.verificationCardId());
 
-			doReturn(ImmutableByteArray.of((byte) 0x4)).when(hash).recursiveHash(any(), any());
+			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any(), any());
 			doReturn(gqGroupGenerator.genMember()).when(hash).hashAndSquare(any(), any());
 
 			final CreateLVCCShareOutput output = createLVCCShareAlgorithm.createLVCCShare(lvccHashContext, createLVCCShareInput);

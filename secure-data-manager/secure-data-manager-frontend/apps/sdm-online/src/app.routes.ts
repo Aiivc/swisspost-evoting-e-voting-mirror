@@ -1,7 +1,8 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ComputeComponent, DownloadComponent, RequestCcKeysComponent, UploadComponent, MixAndDownloadComponent} from '@sdm/online';
+import {ComputeComponent, DownloadComponent, RequestCcKeysComponent, UploadComponent} from '@sdm/online-process-day2';
+import {MixAndDownloadComponent} from '@sdm/online-process-day3';
 import {ExportComponent, ImportComponent} from '@sdm/shared-feature-data-exchange';
 import {SdmRoute, WorkflowStep} from '@sdm/shared-util-types';
 
@@ -51,7 +52,6 @@ export const appRoutes: SdmRoute[] = [
           exchangeIndex: '2',
         },
       },
-      { path: '', redirectTo: 'export-2', pathMatch: 'full' },
     ],
   },
 
@@ -76,7 +76,6 @@ export const appRoutes: SdmRoute[] = [
           day: 1,
         },
       },
-      { path: '', redirectTo: 'upload-1', pathMatch: 'full' },
     ],
   },
 
@@ -101,7 +100,6 @@ export const appRoutes: SdmRoute[] = [
           day: 2,
         },
       },
-      { path: '', redirectTo: 'upload-2', pathMatch: 'full' },
     ],
   },
 
@@ -117,7 +115,8 @@ export const appRoutes: SdmRoute[] = [
           exchangeIndex: '5',
         },
       },
-      { path: '', redirectTo: 'mix-and-download', pathMatch: 'full' },
     ],
   },
+
+  { path: '', redirectTo: 'online-1', pathMatch: 'full' },
 ];

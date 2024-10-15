@@ -7,6 +7,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -14,8 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.domain.converters.ImmutableListConverter;
+import ch.post.it.evoting.domain.converters.ListConverter;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_STATE")
@@ -24,8 +24,8 @@ public class VerificationCardStateEntity {
 	@Id
 	private String verificationCardId;
 
-	@Convert(converter = ImmutableListConverter.class)
-	private ImmutableList<String> shortChoiceReturnCodes = ImmutableList.emptyList();
+	@Convert(converter = ListConverter.class)
+	private List<String> shortChoiceReturnCodes = List.of();
 
 	private String shortVoteCastReturnCode;
 
@@ -36,7 +36,7 @@ public class VerificationCardStateEntity {
 	private long lastSuccessfulAuthenticationTimeStep = 0;
 
 	@Convert(converter = SuccessfulAuthenticationAttemptsConverter.class)
-	private SuccessfulAuthenticationAttempts successfulAuthenticationAttempts = new SuccessfulAuthenticationAttempts(ImmutableList.emptyList());
+	private SuccessfulAuthenticationAttempts successfulAuthenticationAttempts = new SuccessfulAuthenticationAttempts(List.of());
 
 	private int confirmationAttempts = 0;
 
@@ -56,12 +56,13 @@ public class VerificationCardStateEntity {
 		return verificationCardId;
 	}
 
-	public ImmutableList<String> getShortChoiceReturnCodes() {
-		return shortChoiceReturnCodes;
+	public List<String> getShortChoiceReturnCodes() {
+		return List.copyOf(shortChoiceReturnCodes);
 	}
 
-	public void setShortChoiceReturnCodes(final ImmutableList<String> shortChoiceReturnCodes) {
-		this.shortChoiceReturnCodes = checkNotNull(shortChoiceReturnCodes);
+	public void setShortChoiceReturnCodes(final List<String> shortChoiceReturnCodes) {
+		checkNotNull(shortChoiceReturnCodes);
+		this.shortChoiceReturnCodes = List.copyOf(shortChoiceReturnCodes);
 	}
 
 	public String getShortVoteCastReturnCode() {

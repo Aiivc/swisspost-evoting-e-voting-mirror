@@ -1,14 +1,18 @@
 {
-	"name": "new-step-verify",
+	"name": "step-verify",
 	"$schema": "../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/step-verify/src",
 	"prefix": "vp",
+	"tags": [
+		"type:step"
+	],
 	"projectType": "library",
-	"tags": ["type:step"],
 	"targets": {
 		"test": {
 			"executor": "@nx/jest:jest",
-			"outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+			"outputs": [
+				"{workspaceRoot}/coverage/{projectRoot}"
+			],
 			"options": {
 				"jestConfig": "libs/step-verify/jest.config.ts",
 				"passWithNoTests": true
@@ -22,7 +26,9 @@
 		},
 		"lint": {
 			"executor": "@nx/eslint:lint",
-			"outputs": ["{options.outputFile}"],
+			"outputs": [
+				"{options.outputFile}"
+			],
 			"options": {
 				"lintFilePatterns": [
 					"libs/step-verify/**/*.ts",

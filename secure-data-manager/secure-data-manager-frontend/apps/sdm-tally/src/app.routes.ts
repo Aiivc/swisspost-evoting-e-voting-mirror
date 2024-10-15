@@ -4,7 +4,7 @@
 import {DataCollectionComponent} from '@sdm/shared-feature-data-collection';
 import {ImportComponent} from '@sdm/shared-feature-data-exchange';
 import {SdmRoute, WorkflowStep} from '@sdm/shared-util-types';
-import {AuthoriseDecryptComponent, DecryptComponent} from '@sdm/tally';
+import {AuthoriseDecryptComponent, DecryptComponent} from '@sdm/tally-process-day3';
 
 export const appRoutes: SdmRoute[] = [
 	{
@@ -44,9 +44,10 @@ export const appRoutes: SdmRoute[] = [
 				data: {
 					workflowStep: WorkflowStep.TallyDataCollection,
 					mode: 'tally',
+					hideNextButton: true,
 				},
 			},
-			{path: '', redirectTo: 'data-collect-tally', pathMatch: 'full'},
 		],
 	},
+	{path: '', redirectTo: 'tally-1', pathMatch: 'full'},
 ];

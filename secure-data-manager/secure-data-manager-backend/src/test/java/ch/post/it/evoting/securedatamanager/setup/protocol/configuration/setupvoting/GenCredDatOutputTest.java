@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,13 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -29,9 +28,8 @@ class GenCredDatOutputTest {
 	private final SecureRandom SRAND = new SecureRandom();
 	private final int SIZE = SRAND.nextInt(12) + 1;
 
-	private final ImmutableList<String> verificationCardKeystores = Stream.generate(() -> RAND.genRandomString(ID_LENGTH, base16Alphabet))
-			.limit(SIZE)
-			.collect(toImmutableList());
+	private final List<String> verificationCardKeystores = List.copyOf(
+			Stream.generate(() -> RAND.genRandomString(ID_LENGTH, base16Alphabet)).limit(SIZE).toList());
 
 	@Test
 	@DisplayName("happyPath")
@@ -60,7 +58,7 @@ class GenCredDatOutputTest {
 	@Test
 	@DisplayName("argument empty")
 	void emptyArgumentTest() {
-		final ImmutableList<String> emptyList = ImmutableList.emptyList();
+		final List<String> emptyList = List.of();
 
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> new GenCredDatOutput(emptyList));
 

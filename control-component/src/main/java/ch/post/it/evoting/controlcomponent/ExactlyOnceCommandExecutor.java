@@ -7,7 +7,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Function;
 
@@ -21,8 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandEntity;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 /**
  * Class for processing requests exactly once.
@@ -54,16 +53,16 @@ public class ExactlyOnceCommandExecutor {
 	 * @throws NullPointerException  if the exactlyOnceCommand is null.
 	 * @throws IllegalStateException if the request could not be processed correctly.
 	 */
-	@Transactional(propagation = Propagation.REQUIRES_NEW) // Ensure all processing is atomically executed in its own transaction.
-	public <T> ImmutableByteArray process(final ExactlyOnceCommand<T> exactlyOnceCommand) {
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public <T> byte[] process(final ExactlyOnceCommand<T> exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
 		final LocalDateTime requestDateTime = LocalDateTime.now();
 		final String correlationId = exactlyOnceCommand.getCorrelationId();
 		final String contextId = exactlyOnceCommand.getContextId();
 		final String context = exactlyOnceCommand.getContext();
 		final Callable<T> task = exactlyOnceCommand.getTask();
-		final Function<T, ImmutableByteArray> serializer = exactlyOnceCommand.getSerializer();
-		final ImmutableByteArray requestContent = exactlyOnceCommand.getRequestContent();
+		final Function<T, byte[]> serializer = exactlyOnceCommand.getSerializer();
+		final byte[] requestContent = exactlyOnceCommand.getRequestContent();
 
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
@@ -71,15 +70,14 @@ public class ExactlyOnceCommandExecutor {
 				.correlationId(correlationId)
 				.nodeId(nodeId)
 				.build();
-		final ImmutableList<CommandEntity> identicalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandId);
-		checkState(identicalCommandEntity.size() <= 1,
-				"There was a problem with exactly once processing, multiple semantically identical commands exist.");
+		final List<CommandEntity> identicalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandId);
+		checkState(identicalCommandEntity.size() <= 1, "There was a problem with exactly once processing, multiple semantically identical commands exist.");
 
-		final ImmutableByteArray result;
+		final byte[] result;
 		if (identicalCommandEntity.size() == 1) {
-			final ImmutableByteArray requestPayload = identicalCommandEntity.get(0).getRequestPayload();
+			final byte[] requestPayload = identicalCommandEntity.get(0).getRequestPayload();
 			// Check if the identical command request payload is the same as the new request payload.
-			if (Objects.equals(requestContent, requestPayload)) {
+			if (Arrays.equals(requestContent, requestPayload)) {
 				LOGGER.warn("Request already processed, returning previously calculated payload. [correlationId: {}, contextId: {}, context: {}]",
 						correlationId, contextId, context);
 				return identicalCommandEntity.get(0).getResponsePayload();

@@ -2,12 +2,14 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {createActionGroup, emptyProps, props} from '@ngrx/store';
-import {BackendConfig, BackendError, ElectionTexts, ShortChoiceReturnCode, Voter, VoterAnswers, VoteTexts,} from '@vp/util-types';
+import {BackendConfig, BackendError, Ballot, BallotUserData, Voter,} from '@vp/util-types';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
 	events: {
 		'Language Clicked': props<{ lang: string }>(),
+		'Ballot Translated': props<{ ballot: Ballot }>(),
+		'Ballot Translation Failed': props<{ error: BackendError }>(),
 	},
 });
 
@@ -22,16 +24,10 @@ export const StartVotingActions = createActionGroup({
 	source: 'Start Voting Page',
 	events: {
 		'Start Clicked': props<{ voter: Voter }>(),
-		'Texts Loaded': props<{
-			votesTexts: VoteTexts[] | undefined,
-			electionsTexts: ElectionTexts[] | undefined,
-			writeInAlphabet: string
-		}>(),
-		'Short Choice Return Codes Loaded': props<{
-			shortChoiceReturnCodes: ShortChoiceReturnCode[];
-			votesTexts: VoteTexts[] | undefined;
-			electionsTexts: ElectionTexts[] | undefined;
-			writeInAlphabet: string;
+		'Ballot Loaded': props<{ ballot: Ballot }>(),
+		'Choice Return Codes Loaded': props<{
+			choiceReturnCodes: string[];
+			ballot: Ballot;
 		}>(),
 		'Vote Cast Return Code Loaded': props<{ voteCastReturnCode: string }>(),
 		'Authentication Failed': props<{ error: BackendError }>(),
@@ -41,7 +37,8 @@ export const StartVotingActions = createActionGroup({
 export const ChooseActions = createActionGroup({
 	source: 'Choose Page',
 	events: {
-		'Review Clicked': props<{ voterAnswers: VoterAnswers }>(),
+		'User Data Changes': props<{ ballotUserData: BallotUserData }>(),
+		'Review Clicked': emptyProps(),
 	},
 });
 
@@ -50,7 +47,7 @@ export const ReviewActions = createActionGroup({
 	events: {
 		'Seal Vote Clicked': emptyProps(),
 		'Seal Vote Canceled': emptyProps(),
-		'Sealed Vote Loaded': props<{ shortChoiceReturnCodes: ShortChoiceReturnCode[] }>(),
+		'Sealed Vote Loaded': props<{ choiceReturnCodes: string[] }>(),
 		'Sealed Vote Load Failed': props<{ error: BackendError }>(),
 	},
 });

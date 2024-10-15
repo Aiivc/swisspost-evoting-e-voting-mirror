@@ -6,11 +6,12 @@ package ch.post.evoting.architecture;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import java.util.List;
+
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -30,6 +31,6 @@ public class SecurityRulesTests {
 	@ArchTest
 	static final ArchRule TEST_CLASSES_SHOULD_USE_SETUP_ELECTION_UTILS_FOR_INSTANTIATING_PRIMES_MAPPING_TABLES = noClasses().that()
 			.haveSimpleNameEndingWith("Test")
-			.should().callMethod(PrimesMappingTable.class, "from", ImmutableList.class)
+			.should().callMethod(PrimesMappingTable.class, "from", List.class)
 			.orShould().callConstructor(PrimesMappingTableEntry.class, String.class, PrimeGqElement.class, String.class, String.class);
 }

@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.emptyMap;
+import static java.util.Collections.emptyMap;
+import static java.util.Collections.singletonMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -13,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
@@ -33,8 +37,6 @@ import com.orientechnologies.orient.core.metadata.schema.OSchema;
 import com.orientechnologies.orient.core.metadata.schema.OType;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
@@ -70,10 +72,9 @@ class AbstractEntityRepositoryTest {
 	@Test
 	void testDeleteDocuments() {
 		final String sql = "delete from " + ENTITY_NAME + " where id = :id and age = :age";
-		final ImmutableMap<String, Object> parameters = ImmutableMap.of(
-				"id", "3",
-				"age", 3
-		);
+		final Map<String, Object> parameters = new HashMap<>();
+		parameters.put("id", "3");
+		parameters.put("age", 3);
 		repository.deleteDocuments(sql, parameters);
 		try (final ODatabaseDocument database = manager.openDatabase()) {
 			final ORecordIteratorClass<ODocument> iterator = database.browseClass(ENTITY_NAME);
@@ -86,10 +87,9 @@ class AbstractEntityRepositoryTest {
 	@Test
 	void testDeleteDocumentsNoMatching() {
 		final String sql = "delete from " + ENTITY_NAME + " where id = :id and age = :age";
-		final ImmutableMap<String, Object> parameters = ImmutableMap.of(
-				"id", "1",
-				"age", 2
-		);
+		final Map<String, Object> parameters = new HashMap<>();
+		parameters.put("id", "1");
+		parameters.put("age", 2);
 		repository.deleteDocuments(sql, parameters);
 		try (final ODatabaseDocument database = manager.openDatabase()) {
 			assertTrue(database.browseClass(ENTITY_NAME).hasNext());
@@ -98,11 +98,10 @@ class AbstractEntityRepositoryTest {
 
 	@Test
 	void testDeleteMapOfStringObject() throws OException {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "3",
-				"age", 3,
-				"electionEvent.alias", "alias4"
-		);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "3");
+		criteria.put("age", 3);
+		criteria.put("electionEvent.alias", "alias4");
 		repository.delete(criteria);
 		try (final ODatabaseDocument database = manager.openDatabase()) {
 			final ORecordIteratorClass<ODocument> iterator = database.browseClass(ENTITY_NAME);
@@ -114,7 +113,7 @@ class AbstractEntityRepositoryTest {
 
 	@Test
 	void testDeleteMapOfStringObjectNoMatching() throws OException {
-		repository.delete(ImmutableMap.of("age", 2));
+		repository.delete(singletonMap("age", 2));
 		try (final ODatabaseDocument database = manager.openDatabase()) {
 			assertTrue(database.browseClass(ENTITY_NAME).hasNext());
 		}
@@ -152,19 +151,19 @@ class AbstractEntityRepositoryTest {
 
 	@Test
 	void testFindDocumentMapOfStringObject() {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "1",
-				"age", 1
-		);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "1");
+		criteria.put("age", 1);
+		criteria.put("electionEvent.alias", null);
 		assertODocumentCorrect(repository.findDocument(criteria));
 	}
 
 	@Test
 	void testFindDocumentMapOfStringObjectNoMatching() {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "1",
-				"age", 2
-		);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "1");
+		criteria.put("age", 2);
+		criteria.put("electionEvent.alias", null);
 		assertNull(repository.findDocument(criteria));
 	}
 
@@ -180,19 +179,19 @@ class AbstractEntityRepositoryTest {
 
 	@Test
 	void testFindMapOfStringObject() {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "1",
-				"age", 1
-		);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "1");
+		criteria.put("age", 1);
+		criteria.put("electionEvent.alias", null);
 		assertJsonObjectCorrect(JsonUtils.getJsonObject(repository.find(criteria)));
 	}
 
 	@Test
 	void testFindMapOfStringObjectNoMatching() {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "1",
-				"age", 2
-		);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "1");
+		criteria.put("age", 2);
+		criteria.put("electionEvent.alias", null);
 		assertTrue(JsonUtils.getJsonObject(repository.find(criteria)).isEmpty());
 	}
 
@@ -248,30 +247,30 @@ class AbstractEntityRepositoryTest {
 
 	@Test
 	void testListDocuments() {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "1",
-				"age", 1
-		);
-		final ImmutableList<ODocument> documents = repository.listDocuments(criteria);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "1");
+		criteria.put("age", 1);
+		criteria.put("electionEvent.alias", null);
+		final List<ODocument> documents = repository.listDocuments(criteria);
 		assertEquals(1, documents.size());
 		assertODocumentCorrect(documents.get(0));
 	}
 
 	@Test
 	void testListDocumentsNoMatching() {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "1",
-				"age", 2
-		);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "1");
+		criteria.put("age", 2);
+		criteria.put("electionEvent.alias", null);
 		assertTrue(repository.listDocuments(criteria).isEmpty());
 	}
 
 	@Test
 	void testListMapOfStringObject() {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "1",
-				"age", 1
-		);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "1");
+		criteria.put("age", 1);
+		criteria.put("electionEvent.alias", null);
 		final String json = repository.list(criteria);
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(1, array.size());
@@ -280,10 +279,10 @@ class AbstractEntityRepositoryTest {
 
 	@Test
 	void testListMapOfStringObjectNoMatching() {
-		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
-				"id", "1",
-				"age", 2
-		);
+		final Map<String, Object> criteria = new HashMap<>();
+		criteria.put("id", "1");
+		criteria.put("age", 2);
+		criteria.put("electionEvent.alias", null);
 		final String json = repository.list(criteria);
 		assertTrue(JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT).isEmpty());
 	}
@@ -326,11 +325,10 @@ class AbstractEntityRepositoryTest {
 	@Test
 	void testSelectDocuments() {
 		final String sql = "select name, electionEvent.name as eventName, electionEvent.alias from " + ENTITY_NAME + " where id = :id and age = :age";
-		final ImmutableMap<String, Object> parameters = ImmutableMap.of(
-				"id", "1",
-				"age", 1
-		);
-		final ImmutableList<ODocument> documents = repository.selectDocuments(sql, parameters, -1);
+		final Map<String, Object> parameters = new HashMap<>();
+		parameters.put("id", "1");
+		parameters.put("age", 1);
+		final List<ODocument> documents = repository.selectDocuments(sql, parameters, -1);
 		assertEquals(1, documents.size());
 		final ODocument document = documents.get(0);
 		assertEquals("name1", document.field("name", String.class));
@@ -341,8 +339,8 @@ class AbstractEntityRepositoryTest {
 	@Test
 	void testSelectDocumentsLimit() {
 		final String sql = "select name, electionEvent.name as eventName, electionEvent.alias from " + ENTITY_NAME + " order by name";
-		final ImmutableMap<String, Object> parameters = emptyMap();
-		final ImmutableList<ODocument> documents = repository.selectDocuments(sql, parameters, 1);
+		final Map<String, Object> parameters = emptyMap();
+		final List<ODocument> documents = repository.selectDocuments(sql, parameters, 1);
 		assertEquals(1, documents.size());
 		final ODocument document = documents.get(0);
 		assertEquals("name1", document.field("name", String.class));
@@ -353,10 +351,9 @@ class AbstractEntityRepositoryTest {
 	@Test
 	void testSelectDocumentsNoMatching() {
 		final String sql = "select name, electionEvent.name as eventName, electionEvent.alias from " + ENTITY_NAME + " where id = :id and age = :age";
-		final ImmutableMap<String, Object> parameters = ImmutableMap.of(
-				"id", "1",
-				"age", 2
-		);
+		final Map<String, Object> parameters = new HashMap<>();
+		parameters.put("id", "1");
+		parameters.put("age", 2);
 		assertTrue(repository.selectDocuments(sql, parameters, -1).isEmpty());
 	}
 

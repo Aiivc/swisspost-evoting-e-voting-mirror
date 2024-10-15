@@ -2,28 +2,14 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {RandomInt} from '@vp/util-testing';
-import {
-	AuthenticateVoterResponse,
-	BackendConfig,
-	BackendError,
-	ElectionTexts,
-	ErrorStatus,
-	ShortChoiceReturnCode,
-	Texts,
-	Voter,
-	VoterAnswers,
-	VoteTexts,
-	VotingCardState,
-} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendConfig, BackendError, Ballot, BallotUserData, ErrorStatus, Voter, VotingCardState,} from '@vp/util-types';
 import {firstValueFrom, of} from 'rxjs';
 import {delay, map} from 'rxjs/operators';
-import {BackendService} from '@vp/data-access';
-import * as mockVoteTexts from './mock-vote-texts.json';
-import * as mockElectionTexts from './mock-election-texts.json';
-import {isStandardBallot, isVoteTexts} from "@vp/util-helpers";
+import {BackendService} from '../backend.service';
+import * as mockBallot from './mock-ballot.json';
 
 function generateId(length: number) {
-	return Array.from({length}, () => RandomInt(10)).join('');
+	return Array.from({ length }, () => RandomInt(10)).join('');
 }
 
 function throwBackendError(errorProperties: object) {
@@ -32,63 +18,60 @@ function throwBackendError(errorProperties: object) {
 	throw backendError;
 }
 
+function getMockTranslation(
+	item: unknown,
+	lang: string,
+	translateStrings = true
+): unknown {
+	if (
+		typeof item === 'number' ||
+		typeof item === 'boolean' ||
+		(typeof item === 'string' && !translateStrings) ||
+		!item
+	) {
+		return item;
+	}
+
+	if (typeof item === 'string') {
+		const stringToTranslate = item.replace(/^\*{3}(DE|FR|IT|RM|EN) /g, '');
+		return `***${lang.toUpperCase()} ${stringToTranslate}`;
+	}
+
+	if (Array.isArray(item)) {
+		return item.map((i) => getMockTranslation(i, lang));
+	}
+
+	if (item && typeof item === 'object') {
+		return Object.keys(item).reduce((translatedObject, key) => {
+			const translatableKeys = [
+				'title',
+				'description',
+				'text',
+				'questionType_text',
+				'answerType_text',
+			];
+			return {
+				...translatedObject,
+				[key]: getMockTranslation(
+					item[key as keyof typeof item],
+					lang,
+					translatableKeys.includes(key)
+				),
+			};
+		}, {});
+	}
+
+	return null;
+}
+
 class MockOvBackendService implements BackendService {
-	get texts(): Texts {
-		return {
-			votesTexts: Array.from(mockVoteTexts) as VoteTexts[],
-			electionsTexts: Array.from(mockElectionTexts) as ElectionTexts[]
-		} as Texts;
+	get ballot(): Ballot {
+		return { ...mockBallot } as Ballot;
 	}
 
-	get shortChoiceReturnCodes(): ShortChoiceReturnCode[] {
-		const shortChoiceReturnCodes: ShortChoiceReturnCode[] = [];
-
-		const texts: (VoteTexts | ElectionTexts)[] = [...this.texts.votesTexts ?? [], ...this.texts.electionsTexts ?? []];
-		texts.forEach(text => {
-			if (isVoteTexts(text)) {
-				text.ballots.forEach(ballot => {
-					if (isStandardBallot(ballot)) {
-						shortChoiceReturnCodes.push({
-							questionIdentification: ballot.questionIdentification,
-							shortChoiceReturnCode: generateId(4)
-						});
-					} else {
-						ballot.standardQuestions.forEach(question =>
-							shortChoiceReturnCodes.push({
-								questionIdentification: question.questionIdentification,
-								shortChoiceReturnCode: generateId(4)
-							}));
-						ballot.tieBreakQuestions?.forEach(question =>
-							shortChoiceReturnCodes.push({
-								questionIdentification: question.questionIdentification,
-								shortChoiceReturnCode: generateId(4)
-							}));
-					}
-				});
-			} else {
-				text.electionsInformation.forEach(electionInformation => {
-					if (electionInformation.lists.length > 0) {
-						shortChoiceReturnCodes.push({
-							electionIdentification: electionInformation.election.electionIdentification,
-							shortChoiceReturnCode: generateId(4)
-						});
-					}
-					electionInformation.emptyList.emptyPositions.forEach(emptyPosition =>
-						shortChoiceReturnCodes.push({
-							electionIdentification: electionInformation.election.electionIdentification,
-							position: emptyPosition.positionOnList,
-							shortChoiceReturnCode: generateId(4)
-						})
-					);
-				});
-			}
-		});
-
-		return shortChoiceReturnCodes;
-	}
-
-	get writeInAlphabet(): string {
-		return "# '(),-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ";
+	translateBallot(ballot: Ballot, lang: string): Promise<Ballot> {
+		const translatedBallot$ = of(getMockTranslation(ballot, lang) as Ballot);
+		return firstValueFrom(translatedBallot$);
 	}
 
 	async authenticateVoter(
@@ -96,19 +79,17 @@ class MockOvBackendService implements BackendService {
 		voter: Voter,
 		config: BackendConfig
 	): Promise<AuthenticateVoterResponse> {
-		if (voter.startVotingKey.startsWith('s')) {
+		if (voter.startVotingKey.substring(0, 1) === 's') {
 			const verifyResponse$ = of({
 				votingCardState: VotingCardState.Sent,
-				votesTexts: this.texts.votesTexts,
-				electionsTexts: this.texts.electionsTexts,
-				writeInAlphabet: this.writeInAlphabet,
-				shortChoiceReturnCodes: this.shortChoiceReturnCodes,
+				ballot: this.ballot,
+				choiceReturnCodes: this.getChoiceReturnCodes(),
 			}).pipe(delay(500));
 
 			return firstValueFrom(verifyResponse$);
 		}
 
-		if (voter.startVotingKey.startsWith('c')) {
+		if (voter.startVotingKey.substring(0, 1) === 'c') {
 			const confirmResponse$ = of({
 				votingCardState: VotingCardState.Confirmed,
 				voteCastReturnCode: generateId(8),
@@ -119,9 +100,7 @@ class MockOvBackendService implements BackendService {
 
 		const chooseResponse$ = of({
 			votingCardState: VotingCardState.Initial,
-			votesTexts: this.texts.votesTexts,
-			electionsTexts: this.texts.electionsTexts,
-			writeInAlphabet: this.writeInAlphabet,
+			ballot: this.ballot,
 		}).pipe(
 			map((ballot) => {
 				if (voter.startVotingKey.substring(2, 3) === 'r') {
@@ -144,27 +123,29 @@ class MockOvBackendService implements BackendService {
 	}
 
 	async sendVote(
-		answers: VoterAnswers
-	): Promise<ShortChoiceReturnCode[]> {
-		const shortChoiceReturnCodes$ = of(this.shortChoiceReturnCodes).pipe(
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars
+		ballot: Ballot,
+		userData: BallotUserData
+	): Promise<string[]> {
+		const choiceReturnCodes$ = of(this.getChoiceReturnCodes()).pipe(
 			delay(3000),
 			map((sendVoteResponse) => {
 				return sendVoteResponse;
 			})
 		);
 
-		return firstValueFrom(shortChoiceReturnCodes$);
+		return firstValueFrom(choiceReturnCodes$);
 	}
 
 	confirmVote(confirmationKey: string): Promise<string> {
 		const confirmationCode$ = of(generateId(8)).pipe(
 			delay(500),
 			map((voteCastReturnCode) => {
-				if (confirmationKey.startsWith('9')) {
+				if (confirmationKey.substring(0, 1) === '9') {
 					throwBackendError({
 						errorStatus: ErrorStatus.ConnectionError,
 					});
-				} else if (confirmationKey.startsWith('8')) {
+				} else if (confirmationKey.substring(0, 1) === '8') {
 					throwBackendError({
 						numberOfRemainingAttempts: 3,
 						errorStatus: ErrorStatus.ConfirmationAttemptsExceeded,
@@ -177,9 +158,20 @@ class MockOvBackendService implements BackendService {
 		return firstValueFrom(confirmationCode$);
 	}
 
-	isBrowserCompatible(): Promise<boolean> {
-		return Promise.resolve(false);
+	private getChoiceReturnCodes(): string[] {
+		return this.ballot.contests.reduce((choices, contest) => {
+			let numChoiceCodeForContest = 0;
+			numChoiceCodeForContest += contest.questions?.length ?? 0;
+			numChoiceCodeForContest += contest.listQuestion?.maxChoices ?? 0;
+			numChoiceCodeForContest += contest.candidatesQuestion?.maxChoices ?? 0;
+
+			for (let i = 0; i < numChoiceCodeForContest; i++) {
+				choices.push(generateId(4));
+			}
+
+			return choices;
+		}, [] as string[]);
 	}
 }
 
-export {MockOvBackendService as OvBackendService};
+export { MockOvBackendService as OvBackendService };

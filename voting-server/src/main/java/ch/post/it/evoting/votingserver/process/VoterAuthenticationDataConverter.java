@@ -45,7 +45,7 @@ public class VoterAuthenticationDataConverter implements AttributeConverter<Setu
 
 		try {
 			return objectMapper.readValue(bytes, SetupComponentVoterAuthenticationData.class);
-		} catch (final IOException e) {
+		} catch (IOException e) {
 			throw new UncheckedIOException("Failed to deserialize voter authentication data.", e);
 		}
 	}

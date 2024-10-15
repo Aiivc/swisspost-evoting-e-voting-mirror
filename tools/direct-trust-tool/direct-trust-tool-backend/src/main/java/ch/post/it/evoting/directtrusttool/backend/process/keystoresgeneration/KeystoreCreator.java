@@ -18,7 +18,6 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -58,7 +57,7 @@ public class KeystoreCreator {
 			keystore.store(keyStoreStream, password.clone());
 
 			return new Output(
-					new ImmutableByteArray(keyStoreStream.toByteArray()),
+					keyStoreStream.toByteArray(),
 					password.clone(),
 					keysAndCert
 							.map(KeysAndCert::certificate)
@@ -100,7 +99,7 @@ public class KeystoreCreator {
 		}
 	}
 
-	public record Output(ImmutableByteArray keyStore, char[] password, Certificate publicKey) {
+	public record Output(byte[] keyStore, char[] password, Certificate publicKey) {
 
 		@Override
 		public boolean equals(final Object o) {
@@ -111,19 +110,22 @@ public class KeystoreCreator {
 				return false;
 			}
 			final Output output = (Output) o;
-			return Objects.equals(keyStore, output.keyStore) && Arrays.equals(password, output.password) && Objects.equals(
+			return Arrays.equals(keyStore, output.keyStore) && Arrays.equals(password, output.password) && Objects.equals(
 					publicKey, output.publicKey);
 		}
 
 		@Override
 		public int hashCode() {
-			return Objects.hash(keyStore, Arrays.hashCode(password), publicKey);
+			int result = Objects.hash(publicKey);
+			result = 31 * result + Arrays.hashCode(keyStore);
+			result = 31 * result + Arrays.hashCode(password);
+			return result;
 		}
 
 		@Override
 		public String toString() {
 			return "Output{" +
-					"keyStore=" + keyStore +
+					"keyStore=" + Arrays.toString(keyStore) +
 					", password='" + "*".repeat(password.length) + "'" +
 					", publicKey=" + publicKey +
 					'}';

@@ -11,12 +11,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.ech.xmlns.ech_0222._1.Delivery;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.evotinglibraries.xml.mapper.RawDataDeliveryMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 
 @Service
@@ -25,14 +24,17 @@ public class TallyComponentEch0222Service {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222Service.class);
 
+	private final TallyComponentDecryptService tallyComponentDecryptService;
 	private final EvotingConfigService evotingConfigService;
 	private final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository;
 	private final XmlNormalizer xmlNormalizer;
 
 	public TallyComponentEch0222Service(
+			final TallyComponentDecryptService tallyComponentDecryptService,
 			final EvotingConfigService evotingConfigService,
 			final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository,
 			final XmlNormalizer xmlNormalizer) {
+		this.tallyComponentDecryptService = tallyComponentDecryptService;
 		this.evotingConfigService = evotingConfigService;
 		this.tallyComponentEch0222FileRepository = tallyComponentEch0222FileRepository;
 		this.xmlNormalizer = xmlNormalizer;
@@ -45,16 +47,16 @@ public class TallyComponentEch0222Service {
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public void generate(final String electionEventId,
-			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+	public void generate(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		LOGGER.debug("Generating tally component eCH-0222 file... [electionEventId: {}]", electionEventId);
 
+		final Results results = tallyComponentDecryptService.load(electionEventId);
 		final Configuration configuration = evotingConfigService.load();
 
-		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, authorizationNameToTallyComponentVotesPayloadMap);
-		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0222(delivery);
+		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, results);
+		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0220(delivery);
 
 		tallyComponentEch0222FileRepository.save(normalizedDelivery, electionEventId);
 

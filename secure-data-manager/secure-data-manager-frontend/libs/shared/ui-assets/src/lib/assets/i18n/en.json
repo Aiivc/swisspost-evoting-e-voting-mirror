@@ -6,7 +6,6 @@
 		"loading": "Loading",
 		"previous": "Previous",
 		"next": "Next",
-		"finish": "Finish",
 		"cancel": "Cancel",
 		"confirm": "Confirm",
 		"save": "Save",
@@ -187,15 +186,15 @@
 		}
 	},
 	"preCompute": {
-		"title": "Precomputation of Verification Card Sets",
-		"instruction": "Please start the precomputation of the verification card sets.",
+		"title": "Precomputation of Voting Cards",
+		"instruction": "Please start the precomputation of the voting card sets.",
 		"pageActions": {
 			"preCompute": "Precompute",
 			"instruction": "Please start precompute.",
 			"inProgress": "Precomputation in progress...",
 			"processCompleted": "Precomputation has been processed successfully!",
 			"error": {
-				"DEFAULT": "The pre-computation of the verification card sets has failed. Please try again.",
+				"DEFAULT": "The pre-computation of the voting card sets has failed. Please try again.",
 				"NEGATIVE_CHUNK_SIZE": "The pre-computation could not be started. Please check the chunk size and try again."
 			}
 		}
@@ -275,15 +274,20 @@
 		}
 	},
 	"generate": {
-		"title": "Generation of Verification Card Sets",
+		"title": "Generation of Voting Cards",
 		"instruction": "Please wait for the generation to complete.",
 		"description": "Please wait until generate finished.",
+		"ballotBoxes": {
+			"title": "Ballot boxes and number of voting cards",
+			"ballotBoxesTitle": "Ballot boxes",
+			"votingCardsTitle": "Voting cards"
+		},
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate.",
 			"inProgress": "Generation in progress...",
-			"processCompleted": "All the verification card sets have been generated.",
-			"error": "The generation of the verification card sets has failed. Please try again."
+			"processCompleted": "All the voting cards have been generated.",
+			"error": "The generation of the voting cards has failed. Please try again."
 		}
 	},
 	"requestCcKeys": {
@@ -334,14 +338,14 @@
 		}
 	},
 	"compute": {
-		"title": "Computation of Verification Card Sets",
-		"instruction": "Please start the computation of the verification card sets.",
+		"title": "Computation Voting Cards",
+		"instruction": "Please start the computation of the voting card sets.",
 		"pageActions": {
 			"compute": "Compute",
 			"instruction": "Please start compute.",
 			"inProgress": "Computation in progress...",
 			"processCompleted": "Computation has been processed successfully!",
-			"error": "The computation of the verification card sets has failed. Please try again."
+			"error": "The computation of the voting card sets has failed. Please try again."
 		}
 	},
 	"dataCollection": {
@@ -368,14 +372,14 @@
 		}
 	},
 	"download": {
-		"title": "Download of Verification Card Sets",
-		"instruction": "Please start the download of the verification card sets.",
+		"title": "Download Voting Cards",
+		"instruction": "Please start the download of the voting cards.",
 		"pageActions": {
 			"download": "Download",
 			"instruction": "Please start download.",
 			"inProgress": "Download in progress...",
-			"complete": "Verification card sets have been successfully downloaded.",
-			"error": "The download of the verification card sets has failed. Please try again."
+			"complete": "Voting cards have been successfully downloaded.",
+			"error": "The download of the voting cards has failed. Please try again."
 		}
 	},
 	"generatePrintFile": {
@@ -416,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Confirm mixing and downloading Ballot Boxes",
-			"body": "Please confirm mixing and downloading of {{productiveBallotBoxCount}} productive Ballot Box(es) and {{testBallotBoxCount}} test Ballot Box(es):"
+			"body": "Please confirm mixing and downloading of Ballot Box(es):"
 		}
 	},
 	"authoriseDecrypt": {
@@ -530,8 +534,8 @@
 					}
 				},
 				"mode": "Mode of the Secure Data Manager",
-				"voterPortalHost": "Voter Portal URL",
-				"votingServerHost": "Voting Server URL",
+				"onlineHost": "Voter Portal URL (ONLINE Mode only)",
+				"votingServerUrl": "Voting Server URL (ONLINE Mode only)",
 				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
 				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)"
 			},
@@ -558,11 +562,5 @@
 				"bigElectionEvent": "20 (Big election event size)"
 			}
 		}
-	},
-	"goodbye": {
-		"completed": "Completed",
-		"title": "{{appName}}-PC Completed",
-		"instruction": "The operations on the {{appName}}-PC are completed.",
-		"message": "The steps in the {{appName}}-PC are completed and the {{appName}}-SDM can now be closed."
 	}
 }

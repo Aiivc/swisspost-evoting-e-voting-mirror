@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.NONE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.valueOf;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
@@ -21,6 +20,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
@@ -29,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
@@ -75,8 +74,9 @@ public class WorkflowService {
 	 *
 	 * @return workflow state list.
 	 */
-	public ImmutableList<WorkflowState> getWorkflowStateList() {
-		final ImmutableList<WorkflowLog> workflowLogs = workflowLogService.findLogs();
+	public List<WorkflowState> getWorkflowStateList() {
+		final ServerMode serverMode = this.serverMode;
+		final List<WorkflowLog> workflowLogs = workflowLogService.findLogs();
 
 		// To get first step at READY state, initial value is true.
 		final AtomicBoolean readiness = new AtomicBoolean(true);
@@ -102,10 +102,18 @@ public class WorkflowService {
 					} else {
 						return Stream.of(buildState(workflowStep, "", workflowLogs, readiness));
 					}
-				}).collect(toImmutableList());
+				}).toList();
 	}
 
-	private WorkflowState buildState(final WorkflowStep workflowStep, final String contextId, final ImmutableList<WorkflowLog> workflowLogs,
+	public WorkflowStep getCurrentWorkflowStep() {
+		return getWorkflowStateList().stream()
+				.filter(workflowState -> workflowState.status().equals(READY) || workflowState.status().equals(IN_PROGRESS))
+				.map(WorkflowState::step)
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("Cannot determine the current workflow step."));
+	}
+
+	private WorkflowState buildState(final WorkflowStep workflowStep, final String contextId, final List<WorkflowLog> workflowLogs,
 			final AtomicBoolean readiness) {
 
 		// Look up for start log
@@ -210,6 +218,10 @@ public class WorkflowService {
 
 	public boolean isStepComplete(final WorkflowStep step) {
 		return stepHasStatus(step, WorkflowStatus.COMPLETE);
+	}
+
+	public boolean isStepReady(final WorkflowStep step) {
+		return stepHasStatus(step, WorkflowStatus.READY);
 	}
 
 	public boolean isStepInProgress(final WorkflowStep step) {

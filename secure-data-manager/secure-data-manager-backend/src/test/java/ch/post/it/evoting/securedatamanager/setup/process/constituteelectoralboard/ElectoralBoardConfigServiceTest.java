@@ -14,6 +14,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.json.JsonObject;
@@ -23,8 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
@@ -62,9 +61,7 @@ class ElectoralBoardConfigServiceTest {
 	private static JsonObject electoralBoardReadyJson;
 	private static JsonObject electoralBoardLockedJson;
 	private static ElectoralBoardConfigService electoralBoardConfigService;
-	final ImmutableList<SafePasswordHolder> ELECTORAL_BOARD_PASSWORDS = ImmutableList.of(
-			new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
-			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
+	final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 
 	@BeforeAll
 	static void setUp() throws IOException, URISyntaxException {

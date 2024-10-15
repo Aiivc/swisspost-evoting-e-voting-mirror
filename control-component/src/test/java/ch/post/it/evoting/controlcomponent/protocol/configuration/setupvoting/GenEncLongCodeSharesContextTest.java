@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -33,7 +33,7 @@ class GenEncLongCodeSharesContextTest {
 	private static final GqGroup GQ_GROUP = GroupTestData.getGqGroup();
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final ImmutableList<String> VERIFICATION_CARD_IDS = ImmutableList.of(
+	private static final List<String> VERIFICATION_CARD_IDS = List.of(
 			random.genRandomString(ID_LENGTH, base16Alphabet),
 			random.genRandomString(ID_LENGTH, base16Alphabet),
 			random.genRandomString(ID_LENGTH, base16Alphabet));
@@ -158,7 +158,7 @@ class GenEncLongCodeSharesContextTest {
 	@Test
 	@DisplayName("non unique verification card ids throws IllegalArgumentException")
 	void nonUniqueVERIFICATION_CARD_IDS() {
-		final ImmutableList<String> VERIFICATION_CARD_IDSWithDuplicates = ImmutableList.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(1),
+		final List<String> VERIFICATION_CARD_IDSWithDuplicates = List.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(1),
 				VERIFICATION_CARD_IDS.get(0));
 
 		final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()

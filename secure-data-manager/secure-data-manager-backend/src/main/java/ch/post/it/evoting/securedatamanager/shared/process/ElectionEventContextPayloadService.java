@@ -3,13 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +21,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -151,7 +151,7 @@ public class ElectionEventContextPayloadService {
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
 	 */
-	public ImmutableMap<String, PrimesMappingTable> loadAllPrimesMappingTables(final String electionEventId) {
+	public Map<String, PrimesMappingTable> loadAllPrimesMappingTables(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		return cacheableAllPrimesMappingTableLoader.loadMappedByVerificationCardSet(electionEventId);
@@ -165,7 +165,7 @@ public class ElectionEventContextPayloadService {
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
 	 */
-	public ImmutableMap<String, PrimesMappingTable> loadAllPrimesMappingTablesMappedByBallotBox(final String electionEventId) {
+	public Map<String, PrimesMappingTable> loadAllPrimesMappingTablesMappedByBallotBox(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		return cacheableAllPrimesMappingTableLoader.loadMappedByBallotBox(electionEventId);
@@ -186,7 +186,7 @@ public class ElectionEventContextPayloadService {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		final ImmutableMap<String, PrimesMappingTable> allPrimesMappingTables = loadAllPrimesMappingTables(electionEventId);
+		final Map<String, PrimesMappingTable> allPrimesMappingTables = loadAllPrimesMappingTables(electionEventId);
 		checkState(allPrimesMappingTables.containsKey(verificationCardSetId),
 				"Primes mapping table not found. [electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId);
 
@@ -212,7 +212,7 @@ public class ElectionEventContextPayloadService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		final ImmutableMap<String, PrimesMappingTable> allPrimesMappingTables = loadAllPrimesMappingTablesMappedByBallotBox(electionEventId);
+		final Map<String, PrimesMappingTable> allPrimesMappingTables = loadAllPrimesMappingTablesMappedByBallotBox(electionEventId);
 		checkState(allPrimesMappingTables.containsKey(ballotBoxId),
 				"Primes mapping table not found. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId);
 
@@ -268,15 +268,15 @@ public class ElectionEventContextPayloadService {
 			this.cacheableElectionEventContextPayloadLoader = cacheableElectionEventContextPayloadLoader;
 		}
 
-		private ImmutableMap<String, PrimesMappingTable> loadPrimesMappingTables(final String electionEventId,
+		private Map<String, PrimesMappingTable> loadPrimesMappingTables(final String electionEventId,
 				final Function<VerificationCardSetContext, String> keyMapper) {
 
-			final ImmutableMap<String, PrimesMappingTable> allPrimesMappingTables = cacheableElectionEventContextPayloadLoader.load(electionEventId)
+			final Map<String, PrimesMappingTable> allPrimesMappingTables = cacheableElectionEventContextPayloadLoader.load(electionEventId)
 					.getElectionEventContext()
 					.verificationCardSetContexts()
 					.stream()
 					.parallel()
-					.collect(toImmutableMap(
+					.collect(Collectors.toMap(
 							keyMapper,
 							VerificationCardSetContext::getPrimesMappingTable
 					));
@@ -293,7 +293,7 @@ public class ElectionEventContextPayloadService {
 		 * @return the map of primes mapping tables with the verification card set id as key.
 		 */
 		@Cacheable(value = "allPrimesMappingTables", sync = true)
-		public ImmutableMap<String, PrimesMappingTable> loadMappedByVerificationCardSet(final String electionEventId) {
+		public Map<String, PrimesMappingTable> loadMappedByVerificationCardSet(final String electionEventId) {
 			validateUUID(electionEventId);
 			return loadPrimesMappingTables(electionEventId, VerificationCardSetContext::getVerificationCardSetId);
 		}
@@ -305,7 +305,7 @@ public class ElectionEventContextPayloadService {
 		 * @return the map of primes mapping tables with the ballot box id as key.
 		 */
 		@Cacheable(value = "allPrimesMappingTablesMappedByBallotBox", sync = true)
-		public ImmutableMap<String, PrimesMappingTable> loadMappedByBallotBox(final String electionEventId) {
+		public Map<String, PrimesMappingTable> loadMappedByBallotBox(final String electionEventId) {
 			validateUUID(electionEventId);
 			return loadPrimesMappingTables(electionEventId, VerificationCardSetContext::getBallotBoxId);
 		}

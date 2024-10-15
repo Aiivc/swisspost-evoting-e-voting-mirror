@@ -6,9 +6,11 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -27,10 +29,11 @@ public class CombineEncLongCodeSharesOutput {
 
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodesVector;
 	private final GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector;
-	private final ImmutableList<String> longVoteCastReturnCodesAllowList;
+	private final List<String> longVoteCastReturnCodesAllowList;
 
 	private CombineEncLongCodeSharesOutput(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodesVector,
-			final GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector, final ImmutableList<String> longVoteCastReturnCodesAllowList) {
+			final GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector,
+			final List<String> longVoteCastReturnCodesAllowList) {
 
 		this.encryptedPreChoiceReturnCodesVector = encryptedPreChoiceReturnCodesVector;
 		this.preVoteCastReturnCodesVector = preVoteCastReturnCodesVector;
@@ -45,8 +48,8 @@ public class CombineEncLongCodeSharesOutput {
 		return preVoteCastReturnCodesVector;
 	}
 
-	public ImmutableList<String> getLongVoteCastReturnCodesAllowList() {
-		return longVoteCastReturnCodesAllowList;
+	public List<String> getLongVoteCastReturnCodesAllowList() {
+		return List.copyOf(longVoteCastReturnCodesAllowList);
 	}
 
 	@Override
@@ -70,7 +73,7 @@ public class CombineEncLongCodeSharesOutput {
 	public static class Builder {
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodesVector;
 		private GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector;
-		private ImmutableList<String> longVoteCastReturnCodesAllowList;
+		private List<String> longVoteCastReturnCodesAllowList;
 
 		public Builder setEncryptedPreChoiceReturnCodesVector(
 				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodesVector) {
@@ -83,7 +86,7 @@ public class CombineEncLongCodeSharesOutput {
 			return this;
 		}
 
-		public Builder setLongVoteCastReturnCodesAllowList(final ImmutableList<String> longVoteCastReturnCodesAllowList) {
+		public Builder setLongVoteCastReturnCodesAllowList(final List<String> longVoteCastReturnCodesAllowList) {
 			this.longVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList;
 			return this;
 		}
@@ -103,7 +106,9 @@ public class CombineEncLongCodeSharesOutput {
 		public CombineEncLongCodeSharesOutput build() {
 			checkNotNull(encryptedPreChoiceReturnCodesVector);
 			checkNotNull(preVoteCastReturnCodesVector);
-			checkNotNull(longVoteCastReturnCodesAllowList);
+			final List<String> longVoteCastReturnCodesAllowListCopy = checkNotNull(longVoteCastReturnCodesAllowList).stream()
+					.map(Preconditions::checkNotNull)
+					.toList();
 
 			// Size checks.
 			checkArgument(!encryptedPreChoiceReturnCodesVector.isEmpty(),
@@ -115,16 +120,16 @@ public class CombineEncLongCodeSharesOutput {
 					"The vector of pre-Vote Cast Return Codes is of incorrect size [size: expected: %s, actual: %s].",
 					N_E, preVoteCastReturnCodesVector.size());
 
-			checkArgument(longVoteCastReturnCodesAllowList.size() == N_E,
+			checkArgument(longVoteCastReturnCodesAllowListCopy.size() == N_E,
 					"The long Vote Cast Return Codes allow list is of incorrect size [size: expected: %s, actual: %s].",
-					N_E, longVoteCastReturnCodesAllowList.size());
+					N_E, longVoteCastReturnCodesAllowListCopy.size());
 
 			// Cross group checks.
 			checkArgument(preVoteCastReturnCodesVector.getGroup().equals(encryptedPreChoiceReturnCodesVector.getGroup()),
 					"The vector of encrypted pre-Choice Return Codes and the vector of pre-Vote Cast Return Codes do not have the same group order.");
 
 			return new CombineEncLongCodeSharesOutput(encryptedPreChoiceReturnCodesVector, preVoteCastReturnCodesVector,
-					longVoteCastReturnCodesAllowList);
+					longVoteCastReturnCodesAllowListCopy);
 		}
 	}
 }

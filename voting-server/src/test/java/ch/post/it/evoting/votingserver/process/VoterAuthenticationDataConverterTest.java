@@ -34,13 +34,15 @@ class VoterAuthenticationDataConverterTest {
 	void setup() {
 		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
-		voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId,
-				verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
+		voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId,
+				ballotId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 	}
 
 	@Test

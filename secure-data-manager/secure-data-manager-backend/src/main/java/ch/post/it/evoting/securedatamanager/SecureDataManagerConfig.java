@@ -248,18 +248,29 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	ExecutorService fixedThreadExecutorService(
+			@Value("${fixed-thread-pool.auto-scale}")
+			final boolean autoScale,
 			@Value("${fixed-thread-pool.available-processors-usage-rate}")
-			final double availableProcessorsUsageRate) {
-		checkArgument(0 < availableProcessorsUsageRate && availableProcessorsUsageRate <= 1,
-				"Property 'fixed-thread-pool.available-processors-usage-rate' must be in the range (0, 1]. [Current: %s]",
-				availableProcessorsUsageRate);
+			final double availableProcessorsUsageRate,
+			@Value("${fixed-thread-pool.threads}")
+			final int threads) {
 
-		final int availableProcessors = Runtime.getRuntime().availableProcessors();
-		final int numberOfThreads = Integer.max(1, (int) (availableProcessors * availableProcessorsUsageRate));
+		final int numberOfThreads;
+		if (autoScale) {
+			checkArgument(0 < availableProcessorsUsageRate && availableProcessorsUsageRate <= 1,
+					"Property 'fixed-thread-pool.available-processors-usage-rate' must be in the range (0, 1]. [Current: %s]",
+					availableProcessorsUsageRate);
+
+			final int availableProcessors = Runtime.getRuntime().availableProcessors();
+			numberOfThreads = Integer.max(1, (int) (availableProcessors * availableProcessorsUsageRate));
+		} else {
+			checkArgument(threads > 0, "Property 'fixed-thread-pool.threads' must be strictly positive. [Current: %s]", threads);
+			numberOfThreads = threads;
+		}
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(numberOfThreads);
 
-		LOGGER.debug("Created fixed thread pool executor with {} threads.", numberOfThreads);
+		LOGGER.debug("Created fixed thread pool executor with {} threads. [autoScale: {}]", numberOfThreads, autoScale);
 		return executorService;
 	}
 
@@ -345,7 +356,6 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 	public RetryBackoffSpec retryBackoffSpec(
 			@Value("${spring.webflux.retry.backoff.max-attempts}")
 			final int maxAttempts,

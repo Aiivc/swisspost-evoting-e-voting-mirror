@@ -5,8 +5,9 @@ package ch.post.it.evoting.controlcomponent.domain;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
+
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -15,9 +16,6 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @Table(name = "PARTIALLY_DECRYPTED_PCC")
@@ -35,19 +33,18 @@ public class PartiallyDecryptedPCCEntity {
 	private Integer changeControlId;
 
 	@Column(name = "PARTIALLY_DECRYPTED_ENCRYPTED_PCC")
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray partiallyDecryptedEncryptedPCC;
+	private byte[] partiallyDecryptedEncryptedPCC;
 
 	public PartiallyDecryptedPCCEntity() {
 	}
 
-	public PartiallyDecryptedPCCEntity(final VerificationCardEntity verificationCardEntity, final ImmutableByteArray partiallyDecryptedEncryptedPCC) {
+	public PartiallyDecryptedPCCEntity(final VerificationCardEntity verificationCardEntity, final byte[] partiallyDecryptedEncryptedPCC) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.partiallyDecryptedEncryptedPCC = checkNotNull(partiallyDecryptedEncryptedPCC);
 	}
 
-	public ImmutableByteArray getPartiallyDecryptedEncryptedPCC() {
-		return partiallyDecryptedEncryptedPCC;
+	public byte[] getPartiallyDecryptedEncryptedPCC() {
+		return Arrays.copyOf(partiallyDecryptedEncryptedPCC, partiallyDecryptedEncryptedPCC.length);
 	}
 
 	public VerificationCardEntity getVerificationCardEntity() {

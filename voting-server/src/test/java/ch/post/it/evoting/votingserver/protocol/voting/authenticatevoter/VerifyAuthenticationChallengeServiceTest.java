@@ -14,6 +14,8 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -24,8 +26,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -68,11 +68,11 @@ class VerifyAuthenticationChallengeServiceTest {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
 		electionEventId = electionEventContext.electionEventId();
-		final ImmutableMap<AuthenticationStep, ImmutableList<VerificationCardState>> validVerificationCardStatesMap = ImmutableMap.of(
-				AuthenticationStep.AUTHENTICATE_VOTER, ImmutableList.of(VerificationCardState.INITIAL, VerificationCardState.SENT,
+		final Map<AuthenticationStep, List<VerificationCardState>> validVerificationCardStatesMap = Map.of(
+				AuthenticationStep.AUTHENTICATE_VOTER, List.of(VerificationCardState.INITIAL, VerificationCardState.SENT,
 						VerificationCardState.CONFIRMING, VerificationCardState.CONFIRMED),
-				AuthenticationStep.SEND_VOTE, ImmutableList.of(VerificationCardState.INITIAL),
-				AuthenticationStep.CONFIRM_VOTE, ImmutableList.of(VerificationCardState.SENT, VerificationCardState.CONFIRMING)
+				AuthenticationStep.SEND_VOTE, List.of(VerificationCardState.INITIAL),
+				AuthenticationStep.CONFIRM_VOTE, List.of(VerificationCardState.SENT, VerificationCardState.CONFIRMING)
 		);
 
 		authenticationStep = AuthenticationStep.values()[random.genRandomInteger(AuthenticationStep.values().length)];
@@ -81,17 +81,19 @@ class VerifyAuthenticationChallengeServiceTest {
 		final BigInteger nonce = random.genRandomInteger(TWO_POW_256);
 		authenticationChallenge = new AuthenticationChallenge(credentialId, baseAuthenticationChallenge, nonce);
 
-		final ImmutableList<VerificationCardState> validVerificationCardStates = validVerificationCardStatesMap.get(authenticationStep);
+		final List<VerificationCardState> validVerificationCardStates = validVerificationCardStatesMap.get(authenticationStep);
 		final VerificationCardState verificationCardState = validVerificationCardStates.get(
 				random.genRandomInteger(validVerificationCardStates.size()));
 		when(verificationCardService.getVerificationCardState(credentialId)).thenReturn(verificationCardState);
 
-		verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
+		verificationCardSetContext = electionEventContext.verificationCardSetContexts().getFirst();
 
 		final SetupComponentVoterAuthenticationData setupComponentVoterAuthenticationData = new SetupComponentVoterAuthenticationData(
 				electionEventId,
 				verificationCardSetContext.getVerificationCardSetId(),
+				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				verificationCardSetContext.getBallotBoxId(),
+				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				credentialId, baseAuthenticationChallenge);
@@ -112,8 +114,7 @@ class VerifyAuthenticationChallengeServiceTest {
 				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
 				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-				.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence());
+				.setTestBallotBox(verificationCardSetContext.isTestBallotBox());
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetEntityBuilder.build();
 		when(verificationCardService.getVerificationCardSetEntity(authenticationChallenge.derivedVoterIdentifier()))
 				.thenReturn(verificationCardSetEntity);
@@ -191,7 +192,7 @@ class VerifyAuthenticationChallengeServiceTest {
 	@DisplayName("authentication failed throws VerifyAuthenticationChallengeException")
 	void verifyAuthenticationChallengeWithAuthenticationFailedThrows() {
 		final String errorMessage = "error message.";
-		final ImmutableList<VerifyAuthenticationChallengeOutput> errorOutputs = ImmutableList.of(
+		final List<VerifyAuthenticationChallengeOutput> errorOutputs = List.of(
 				VerifyAuthenticationChallengeOutput.authenticationAttemptsExceeded(errorMessage),
 				VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage),
 				VerifyAuthenticationChallengeOutput.invalidExtendedFactor(errorMessage, 0)

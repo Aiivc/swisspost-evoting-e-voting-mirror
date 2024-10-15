@@ -24,7 +24,6 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -54,15 +53,11 @@ class CommandMessagingIT {
 				.nodeId(1)
 				.build();
 
-		final byte[] requestPayloadBytes = new byte[10];
-		secureRandom.nextBytes(requestPayloadBytes);
+		final byte[] requestPayload = new byte[10];
+		secureRandom.nextBytes(requestPayload);
 		final LocalDateTime requestDateTime = LocalDateTime.now();
-		final byte[] responsePayloadBytes = new byte[10];
-		secureRandom.nextBytes(responsePayloadBytes);
-
-		final ImmutableByteArray requestPayload = new ImmutableByteArray(requestPayloadBytes);
-		final ImmutableByteArray responsePayload = new ImmutableByteArray(responsePayloadBytes);
-
+		final byte[] responsePayload = new byte[10];
+		secureRandom.nextBytes(responsePayload);
 		final LocalDateTime responseDateTime = LocalDateTime.now();
 
 		final TransactionTemplate outerTransactionTemplate = new TransactionTemplate(transactionManager);

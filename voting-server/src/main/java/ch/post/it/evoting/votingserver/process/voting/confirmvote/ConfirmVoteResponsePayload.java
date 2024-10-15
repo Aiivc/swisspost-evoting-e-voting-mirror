@@ -16,8 +16,7 @@ public record ConfirmVoteResponsePayload(String shortVoteCastReturnCode) {
 
 	/**
 	 * @throws NullPointerException     if {@code shortVoteCastReturnCode} is null.
-	 * @throws IllegalArgumentException if {@code shortVoteCastReturnCode} is not digits of length
-	 *                                  {@link ch.post.it.evoting.evotinglibraries.domain.common.Constants#SHORT_VOTE_CAST_RETURN_CODE_LENGTH}.
+	 * @throws IllegalArgumentException if {@code shortVoteCastReturnCode} is not digits of length {@value SHORT_VOTE_CAST_RETURN_CODE_LENGTH}.
 	 */
 	public ConfirmVoteResponsePayload {
 		checkNotNull(shortVoteCastReturnCode);

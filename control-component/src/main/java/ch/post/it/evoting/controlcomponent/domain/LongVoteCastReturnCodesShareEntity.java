@@ -6,7 +6,6 @@ package ch.post.it.evoting.controlcomponent.domain;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -17,9 +16,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @Table(name = "LONG_VOTE_CAST_RETURN_CODES_SHARE")
@@ -36,16 +32,14 @@ public class LongVoteCastReturnCodesShareEntity {
 	@JoinColumn(name = "VERIFICATION_CARD_FK_ID", referencedColumnName = "ID")
 	private VerificationCardEntity verificationCardEntity;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray longVoteCastReturnCodeShare;
+	private byte[] longVoteCastReturnCodeShare;
 
 	private int confirmationAttempts = 1;
 
 	@Version
 	private Integer changeControlId;
 
-	public LongVoteCastReturnCodesShareEntity(final VerificationCardEntity verificationCardEntity,
-			final ImmutableByteArray longVoteCastReturnCodeShare,
+	public LongVoteCastReturnCodesShareEntity(final VerificationCardEntity verificationCardEntity, final byte[] longVoteCastReturnCodeShare,
 			final String confirmationKey, final int confirmationAttempts) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.longVoteCastReturnCodeShare = checkNotNull(longVoteCastReturnCodeShare);
@@ -63,7 +57,7 @@ public class LongVoteCastReturnCodesShareEntity {
 		return verificationCardEntity;
 	}
 
-	public ImmutableByteArray getLongVoteCastReturnCodeShare() {
+	public byte[] getLongVoteCastReturnCodeShare() {
 		return longVoteCastReturnCodeShare;
 	}
 

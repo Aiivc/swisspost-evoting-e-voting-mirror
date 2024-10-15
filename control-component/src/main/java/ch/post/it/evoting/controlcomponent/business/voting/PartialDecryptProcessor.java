@@ -9,12 +9,12 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
+import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,7 +22,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -118,7 +117,6 @@ public class PartialDecryptProcessor {
 		return isSignatureValid;
 	}
 
-	@Transactional
 	public ControlComponentPartialDecryptPayload generatePartiallyDecryptedEncryptedPayload(
 			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
 		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
@@ -162,7 +160,7 @@ public class PartialDecryptProcessor {
 				verificationCardSetId, verificationCardId);
 
 		try {
-			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
@@ -172,21 +170,22 @@ public class PartialDecryptProcessor {
 		}
 	}
 
-	public VotingServerEncryptedVotePayload deserializeRequest(final ImmutableByteArray bytes) {
+	public VotingServerEncryptedVotePayload deserializeRequest(final byte[] bytes) {
 		checkNotNull(bytes);
+		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 
 		try {
-			return objectMapper.readValue(bytes.elements(), VotingServerEncryptedVotePayload.class);
+			return objectMapper.readValue(bytesCopy, VotingServerEncryptedVotePayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public ImmutableByteArray serializeResponse(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
+	public byte[] serializeResponse(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
 		checkNotNull(controlComponentPartialDecryptPayload);
 
 		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentPartialDecryptPayload));
+			return objectMapper.writeValueAsBytes(controlComponentPartialDecryptPayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

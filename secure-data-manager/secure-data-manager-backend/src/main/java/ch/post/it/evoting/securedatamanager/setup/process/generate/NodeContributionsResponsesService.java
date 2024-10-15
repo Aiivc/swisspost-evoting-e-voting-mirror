@@ -9,13 +9,13 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.file.Path;
 import java.security.SignatureException;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -53,7 +53,7 @@ public class NodeContributionsResponsesService {
 	 * @return all node contributions response chunk paths.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
-	public ImmutableList<Path> loadAllChunkPaths(final String electionEventId, final String verificationCardSetId) {
+	public List<Path> loadAllChunkPaths(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
@@ -78,13 +78,12 @@ public class NodeContributionsResponsesService {
 
 		LOGGER.debug("Loading a node contributions response chunk. [path: {}]", path);
 
-		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = nodeContributionsResponsesFileRepository.getControlComponentCodeSharesPayloads(
+		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = nodeContributionsResponsesFileRepository.getControlComponentCodeSharesPayloads(
 				path);
-		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = controlComponentCodeSharesPayloads.get(0);
-		final int chunkId = controlComponentCodeSharesPayload.getChunkId();
-		final String electionEventId = controlComponentCodeSharesPayload.getElectionEventId();
-		final String verificationCardSetId = controlComponentCodeSharesPayload.getVerificationCardSetId();
-		checkState(controlComponentCodeSharesPayloads.stream().parallel().allMatch(this::verifySignature),
+		final int chunkId = controlComponentCodeSharesPayloads.get(0).getChunkId();
+		final String electionEventId = controlComponentCodeSharesPayloads.get(0).getElectionEventId();
+		final String verificationCardSetId = controlComponentCodeSharesPayloads.get(0).getVerificationCardSetId();
+		checkState(controlComponentCodeSharesPayloads.parallelStream().allMatch(this::verifySignature),
 				"All return code generation response payloads must have a valid signature. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 				electionEventId, verificationCardSetId, chunkId);
 		return new NodeContributionsChunk(controlComponentCodeSharesPayloads, chunkId);
@@ -113,7 +112,7 @@ public class NodeContributionsResponsesService {
 		}
 	}
 
-	public record NodeContributionsChunk(ImmutableList<ControlComponentCodeSharesPayload> contributions, int chunkId) {
+	public record NodeContributionsChunk(List<ControlComponentCodeSharesPayload> contributions, int chunkId) {
 	}
 
 }

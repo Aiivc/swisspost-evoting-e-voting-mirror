@@ -79,6 +79,14 @@ public enum WorkflowStep {
 		return UPLOAD_CONFIGURATION_2;
 	}
 
+	public WorkflowStep getParent() {
+		return switch (this) {
+			case MIX_BALLOT_BOX, DOWNLOAD_BALLOT_BOX -> MIX_DOWNLOAD;
+			case DECRYPT_BALLOT_BOX -> DECRYPT;
+			default -> throw new IllegalStateException("This step has no parent.");
+		};
+	}
+
 	public boolean isFractionable() {
 		return this.equals(MIX_DOWNLOAD) || this.equals(DECRYPT);
 	}

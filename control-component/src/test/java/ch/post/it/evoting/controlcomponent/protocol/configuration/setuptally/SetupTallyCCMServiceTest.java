@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -21,7 +22,6 @@ import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
@@ -41,7 +41,7 @@ class SetupTallyCCMServiceTest {
 				BaseEncodingFactory.createBase64(), HashFactory.createHash());
 		final SetupTallyCCMAlgorithm setupTallyCCMAlgorithm = new SetupTallyCCMAlgorithm(random, createZeroKnowledgeProof(),
 				getHashElectionEventContextAlgorithm);
-		setupTallyCCMService = new SetupTallyCCMService(ControlComponentNode.first().id(), setupTallyCCMAlgorithm);
+		setupTallyCCMService = new SetupTallyCCMService(NODE_IDS.first(), setupTallyCCMAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();

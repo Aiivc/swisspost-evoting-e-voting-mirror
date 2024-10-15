@@ -5,18 +5,17 @@
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-import {Environment} from '@vp/util-types';
+import { Environment } from '@vp/util-types';
 
 export const environment: Environment = {
 	production: false,
 	voterPortalConfig: './assets/configuration/portalConfig-template.json',
-	defaultLang: 'de',
 	availableLanguages: [
-		{id: 'de', label: 'Deutsch'},
-		{id: 'fr', label: 'Français'},
-		{id: 'it', label: 'Italiano'},
-		{id: 'rm', label: 'Rumantsch'},
-		{id: 'en', label: 'English'},
+		{ id: 'de', label: 'Deutsch' },
+		{ id: 'fr', label: 'Français' },
+		{ id: 'it', label: 'Italiano' },
+		{ id: 'rm', label: 'Rumantsch' },
+		{ id: 'en', label: 'English' },
 	],
 	progressOverlayCloseDelay: 1000,
 	progressOverlayNavigateDelay: 1100, //a bit longer than progressOverlayCloseDelay

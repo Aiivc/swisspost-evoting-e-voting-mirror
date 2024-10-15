@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -12,7 +13,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -118,12 +118,12 @@ public class CombineEncLongCodeSharesInput {
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns()
 							== exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns(),
 					"C_expPCC and C_expCK must have the same number of columns.");
-			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns() == ControlComponentNode.ids().size(),
+			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns() == NODE_IDS.size(),
 					"The matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have the expected number of columns. [expected: %s, actual: %s]",
-					ControlComponentNode.ids().size(), exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns());
-			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns() == ControlComponentNode.ids().size(),
+					NODE_IDS.size(), exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns());
+			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns() == NODE_IDS.size(),
 					"The matrix of exponentiated, encrypted, hashed Confirmation Keys does not have the expected number of columns. [expected: %s, actual: %s]",
-					ControlComponentNode.ids().size(), exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns());
+					NODE_IDS.size(), exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns());
 
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows()
 							== exponentiatedEncryptedHashedConfirmationKeysMatrix.numRows(),

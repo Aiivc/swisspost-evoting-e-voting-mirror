@@ -7,10 +7,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 /**
  * This is a service for handling election event entities.
@@ -31,6 +30,13 @@ public class ElectionEventService {
 		validateUUID(electionEventId);
 
 		return electionEventRepository.getElectionEventAlias(electionEventId);
+	}
+
+	/**
+	 * @return the election event alias.
+	 */
+	public String getElectionEventAlias() {
+		return electionEventRepository.getElectionEventAlias(findElectionEventId());
 	}
 
 	/**
@@ -61,7 +67,7 @@ public class ElectionEventService {
 	}
 
 	public String findElectionEventId() {
-		final ImmutableList<String> electionEventIds = electionEventRepository.listIds();
+		final List<String> electionEventIds = electionEventRepository.listIds();
 		if (electionEventIds.isEmpty()) {
 			return null;
 		}

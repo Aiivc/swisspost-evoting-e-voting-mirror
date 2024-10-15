@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,8 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,8 +32,6 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -61,7 +63,7 @@ class ElectionEventContextPayloadServiceTest {
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
-			final Path tempDir) throws IOException {
+			final Path tempDir) throws URISyntaxException, IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
@@ -171,9 +173,9 @@ class ElectionEventContextPayloadServiceTest {
 		@Test
 		@DisplayName("existing election event returns expected election event context payload")
 		void loadExistingElectionEvent() {
-			final ElectionEventContextPayload loadedElectionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+			final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 
-			assertNotNull(loadedElectionEventContextPayload);
+			assertNotNull(electionEventContextPayload);
 		}
 
 		@Test
@@ -261,10 +263,10 @@ class ElectionEventContextPayloadServiceTest {
 		@Test
 		@DisplayName("with existing election event returns expected encryption group")
 		void loadAllPrimesMappingTablesExistingElectionEvent() {
-			final ImmutableMap<String, PrimesMappingTable> allPrimesMappingTables = electionEventContextPayloadService.loadAllPrimesMappingTables(
+			final Map<String, PrimesMappingTable> allPrimesMappingTables = electionEventContextPayloadService.loadAllPrimesMappingTables(
 					electionEventId);
 
-			final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
+			final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts();
 			assertEquals(verificationCardSetContexts.size(), allPrimesMappingTables.size());
 			assertTrue(verificationCardSetContexts.stream()
@@ -272,8 +274,8 @@ class ElectionEventContextPayloadServiceTest {
 					.allMatch(allPrimesMappingTables::containsKey));
 			assertEquals(verificationCardSetContexts.stream()
 							.map(VerificationCardSetContext::getPrimesMappingTable)
-							.collect(toImmutableSet()),
-					allPrimesMappingTables.values().stream().collect(toImmutableSet()));
+							.collect(Collectors.toSet()),
+					new HashSet<>(allPrimesMappingTables.values()));
 		}
 
 		@Test
@@ -303,7 +305,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableExistingElectionEvent() {
 			final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.get(0);
+					.getFirst();
 			final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(
 					electionEventId, verificationCardSetContext.getVerificationCardSetId());
 
@@ -315,7 +317,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableInvalidElectionEventId() {
 			final String verificationCardSetId = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.get(0)
+					.getFirst()
 					.getVerificationCardSetId();
 			assertThrows(FailedValidationException.class,
 					() -> electionEventContextPayloadService.loadPrimesMappingTable(INVALID_ID, verificationCardSetId));
@@ -328,7 +330,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableMissingPayload() {
 			final String verificationCardSetId = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.get(0)
+					.getFirst()
 					.getVerificationCardSetId();
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventContextPayloadService.loadPrimesMappingTable(NOT_EXISTING_ELECTION_EVENT_PAYLOAD, verificationCardSetId));

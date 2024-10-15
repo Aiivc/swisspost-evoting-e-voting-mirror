@@ -47,6 +47,11 @@ export class SemanticInformationComponent {
 				}
 			}
 
+			// Remove the second element to prevent duplicate candidate names.
+			// This removes the French translation if it's not a candidate,
+			// providing a compromise to avoid modifying the current voting option representation.
+			parsedValues.splice(1, 1);
+
 			return parsedValues;
 
 		} else {

@@ -21,7 +21,6 @@ import ch.post.it.evoting.controlcomponent.domain.PartiallyDecryptedPCCEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.repository.PartiallyDecryptedPCCRepository;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -44,7 +43,7 @@ public class PartiallyDecryptedPCCService {
 		this.partiallyDecryptedPCCRepository = partiallyDecryptedPCCRepository;
 	}
 
-	@Transactional // Required otherwise foreign entity is detached during the save operation.
+	@Transactional
 	public void save(final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC) {
 		checkNotNull(partiallyDecryptedEncryptedPCC);
 
@@ -52,9 +51,9 @@ public class PartiallyDecryptedPCCService {
 
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
-		final ImmutableByteArray partiallyDecryptedEncryptedPCCBytes;
+		final byte[] partiallyDecryptedEncryptedPCCBytes;
 		try {
-			partiallyDecryptedEncryptedPCCBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(partiallyDecryptedEncryptedPCC));
+			partiallyDecryptedEncryptedPCCBytes = objectMapper.writeValueAsBytes(partiallyDecryptedEncryptedPCC);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Failed to serialize partially decrypted encrypted PCC. [contextId: %s]", contextIds), e);
 		}
@@ -66,7 +65,7 @@ public class PartiallyDecryptedPCCService {
 		LOGGER.debug("Partially decrypted encrypted PCC saved. [contextIds: {}]", contextIds);
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public PartiallyDecryptedEncryptedPCC get(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -81,7 +80,7 @@ public class PartiallyDecryptedPCCService {
 		try {
 			return objectMapper.reader()
 					.withAttribute("group", encryptionGroup)
-					.readValue(partiallyDecryptedPCCEntity.getPartiallyDecryptedEncryptedPCC().elements(), PartiallyDecryptedEncryptedPCC.class);
+					.readValue(partiallyDecryptedPCCEntity.getPartiallyDecryptedEncryptedPCC(), PartiallyDecryptedEncryptedPCC.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to deserialize partially decrypted encrypted PCC. [verificationCardId: %s]", verificationCardId), e);

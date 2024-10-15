@@ -12,6 +12,9 @@
 		"electionEvent": {
 			"id": "101549c5a4a04c7b88a0cb9be8ab3df6"
 		},
+		"ballot": {
+			"id": "6db73a32b0ec4f72b259ed5b70945267"
+		},
 		"test": true,
 		"status": "LOCKED",
 		"gracePeriod": 600,
@@ -32,6 +35,9 @@
 		"electionEvent": {
 			"id": "101549c5a4a04c7b88a0cb9be8ab3df6"
 		},
+		"ballot": {
+			"id": "bf411ab6bc76483dbed6dd9684a50592"
+		},
 		"test": true,
 		"status": "LOCKED",
 		"gracePeriod": 600,
@@ -51,6 +57,9 @@
 		"dateTo": "2026-11-05T09:00:00Z",
 		"electionEvent": {
 			"id": "101549c5a4a04c7b88a0cb9be8ab3df7"
+		},
+		"ballot": {
+			"id": "bf411ab6bc76483dbed6dd9684a50592"
 		},
 		"test": true,
 		"status": "LOCKED",

@@ -9,9 +9,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
@@ -33,12 +33,12 @@ public class CombineEncLongCodeSharesContext {
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
 	private final String verificationCardSetId;
-	private final ImmutableList<String> verificationCardIds;
+	private final List<String> verificationCardIds;
 	private final int numberOfVotingOptions;
 	private final int maximumNumberOfVotingOptions;
 
 	private CombineEncLongCodeSharesContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final ImmutableList<String> verificationCardIds, final int numberOfVotingOptions, final int maximumNumberOfVotingOptions) {
+			final List<String> verificationCardIds, final int numberOfVotingOptions, final int maximumNumberOfVotingOptions) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
@@ -59,8 +59,8 @@ public class CombineEncLongCodeSharesContext {
 		return verificationCardSetId;
 	}
 
-	public ImmutableList<String> getVerificationCardIds() {
-		return verificationCardIds;
+	public List<String> getVerificationCardIds() {
+		return List.copyOf(verificationCardIds);
 	}
 
 	public int getNumberOfVotingOptions() {
@@ -99,7 +99,7 @@ public class CombineEncLongCodeSharesContext {
 		private GqGroup encryptionGroup;
 		private String electionEventId;
 		private String verificationCardSetId;
-		private ImmutableList<String> verificationCardIds;
+		private List<String> verificationCardIds;
 		private int numberOfVotingOptions;
 		private int maximumNumberOfVotingOptions;
 
@@ -118,7 +118,7 @@ public class CombineEncLongCodeSharesContext {
 			return this;
 		}
 
-		public Builder setVerificationCardIds(final ImmutableList<String> verificationCardIds) {
+		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
@@ -144,9 +144,12 @@ public class CombineEncLongCodeSharesContext {
 			checkNotNull(encryptionGroup);
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
-			checkNotNull(verificationCardIds).stream().parallel().forEach(Validations::validateUUID);
-			checkArgument(hasNoDuplicates(verificationCardIds), "The verification card id list must not have duplicates.");
-			checkArgument(!verificationCardIds.isEmpty(), "The vector of verification card Ids must have at least one element.");
+
+			final List<String> verificationCardIdsCopy = checkNotNull(verificationCardIds).stream()
+					.map(Validations::validateUUID)
+					.toList();
+			checkArgument(hasNoDuplicates(verificationCardIdsCopy), "The verification card id list must not have duplicates.");
+			checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card Ids must have at least one element.");
 
 			checkArgument(numberOfVotingOptions > 0, "The number of voting options must be strictly positive.");
 			checkArgument(numberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
@@ -157,7 +160,7 @@ public class CombineEncLongCodeSharesContext {
 					"The maximum number of voting options must be smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
 					maximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
-			return new CombineEncLongCodeSharesContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds,
+			return new CombineEncLongCodeSharesContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIdsCopy,
 					numberOfVotingOptions, maximumNumberOfVotingOptions);
 		}
 	}

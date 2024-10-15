@@ -7,7 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,12 +15,9 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
-
 @Entity
 @Table(name = "CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD")
-public class ControlComponentBallotBoxPayloadEntity {
+class ControlComponentBallotBoxPayloadEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO, generator = "CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_GENERATOR")
@@ -35,8 +31,7 @@ public class ControlComponentBallotBoxPayloadEntity {
 	private int nodeId;
 
 	@Column(name = "PAYLOAD")
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray controlComponentBallotBoxPayload;
+	private byte[] controlComponentBallotBoxPayload;
 
 	@Version
 	private Integer changeControlId;
@@ -45,7 +40,7 @@ public class ControlComponentBallotBoxPayloadEntity {
 	}
 
 	ControlComponentBallotBoxPayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId,
-			final ImmutableByteArray controlComponentBallotBoxPayload) {
+			final byte[] controlComponentBallotBoxPayload) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;
@@ -64,7 +59,7 @@ public class ControlComponentBallotBoxPayloadEntity {
 		return nodeId;
 	}
 
-	public ImmutableByteArray getControlComponentBallotBoxPayload() {
+	public byte[] getControlComponentBallotBoxPayload() {
 		return controlComponentBallotBoxPayload;
 	}
 }

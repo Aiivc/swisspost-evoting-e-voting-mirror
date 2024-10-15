@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
@@ -13,15 +11,16 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Objects;
+import java.util.SortedMap;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import com.google.common.collect.ImmutableSortedMap;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -38,15 +37,15 @@ public final class SetupComponentCMTablePayload implements SignedPayload {
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final int chunkId;
-	private final ImmutableMap<String, String> returnCodesMappingTable;
+	private final SortedMap<String, String> returnCodesMappingTable;
 	private CryptoPrimitivesSignature signature;
 
 	private SetupComponentCMTablePayload(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final ImmutableMap<String, String> returnCodesMappingTable, final CryptoPrimitivesSignature signature) {
+			final SortedMap<String, String> returnCodesMappingTable, final CryptoPrimitivesSignature signature) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.chunkId = chunkId;
-		this.returnCodesMappingTable = checkNotNull(returnCodesMappingTable);
+		this.returnCodesMappingTable = ImmutableSortedMap.copyOf(checkNotNull(returnCodesMappingTable));
 		this.signature = signature; // signature may be null
 
 		checkArgument(chunkId >= 0, "The chunkId must be positive.");
@@ -74,7 +73,7 @@ public final class SetupComponentCMTablePayload implements SignedPayload {
 		return chunkId;
 	}
 
-	public ImmutableMap<String, String> getReturnCodesMappingTable() {
+	public SortedMap<String, String> getReturnCodesMappingTable() {
 		return returnCodesMappingTable;
 	}
 
@@ -110,14 +109,13 @@ public final class SetupComponentCMTablePayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 
-		final ImmutableList<HashableList> hashableReturnCodesMappingTable = returnCodesMappingTable.entrySet().stream()
-				.sorted(comparingByKey()) // Ensures the hashable form is deterministic.
-				.map(entry -> HashableList.of(HashableString.from(entry.key()), HashableString.from(entry.value())))
-				.collect(toImmutableList());
+		final List<HashableList> hashableReturnCodesMappingTable = returnCodesMappingTable.entrySet().stream()
+				.map(entry -> HashableList.of(HashableString.from(entry.getKey()), HashableString.from(entry.getValue())))
+				.toList();
 
-		return ImmutableList.of(
+		return List.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableBigInteger.from(BigInteger.valueOf(chunkId)),
@@ -131,7 +129,7 @@ public final class SetupComponentCMTablePayload implements SignedPayload {
 		private String electionEventId;
 		private String verificationCardSetId;
 		private int chunkId;
-		private ImmutableMap<String, String> returnCodesMappingTable;
+		private SortedMap<String, String> returnCodesMappingTable;
 		private CryptoPrimitivesSignature signature;
 
 		@JsonProperty("electionEventId")
@@ -153,7 +151,7 @@ public final class SetupComponentCMTablePayload implements SignedPayload {
 		}
 
 		@JsonProperty("returnCodesMappingTable")
-		public Builder setReturnCodesMappingTable(final ImmutableMap<String, String> returnCodesMappingTable) {
+		public Builder setReturnCodesMappingTable(final SortedMap<String, String> returnCodesMappingTable) {
 			this.returnCodesMappingTable = returnCodesMappingTable;
 			return this;
 		}

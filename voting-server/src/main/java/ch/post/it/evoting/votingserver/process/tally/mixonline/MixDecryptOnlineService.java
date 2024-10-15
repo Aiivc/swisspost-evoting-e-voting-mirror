@@ -3,22 +3,25 @@
  */
 package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
@@ -43,14 +46,14 @@ public class MixDecryptOnlineService {
 	}
 
 	public void onRequest(final String electionEventId, final String ballotBoxId,
-			final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads) {
+			final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
 		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
 
 		final int initialNodeId = 1;
-		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = ImmutableList.emptyList();
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = Collections.emptyList();
 
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxId,
 				initialNodeId, controlComponentVotesHashPayloads, controlComponentShufflePayloads);
@@ -61,10 +64,12 @@ public class MixDecryptOnlineService {
 	}
 
 	@Transactional
-	public void onResponse(final String correlationId, final ImmutableList<MixDecryptOnlineResponsePayload> mixDecryptOnlineResponsePayloads) {
+	public void onResponse(final String correlationId, final List<MixDecryptOnlineResponsePayload> mixDecryptOnlineResponsePayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(mixDecryptOnlineResponsePayloads);
-		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = mixDecryptOnlineResponsePayloads.stream()
+		final List<MixDecryptOnlineResponsePayload> mixDecryptOnlineResponsePayloadsCopy = mixDecryptOnlineResponsePayloads.stream()
+				.map(Preconditions::checkNotNull).toList();
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = mixDecryptOnlineResponsePayloadsCopy.stream()
 				.collect(MoreCollectors.onlyElement());
 
 		final String electionEventId = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getElectionEventId();
@@ -72,23 +77,26 @@ public class MixDecryptOnlineService {
 		final int nodeId = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getNodeId();
 
 		// Save payloads
-		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload();
-		mixnetPayloadService.saveControlComponentBallotBoxPayload(controlComponentBallotBoxPayload);
+		final int lastSavedNodeId = mixnetPayloadService.getMaxNodeId(electionEventId, ballotBoxId);
+		if (lastSavedNodeId < nodeId) {
+			final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload();
+			mixnetPayloadService.saveControlComponentBallotBoxPayload(controlComponentBallotBoxPayload);
 
-		final ControlComponentShufflePayload mixnetShufflePayload = mixDecryptOnlineResponsePayload.controlComponentShufflePayload();
-		mixnetPayloadService.saveShufflePayload(mixnetShufflePayload);
+			final ControlComponentShufflePayload mixnetShufflePayload = mixDecryptOnlineResponsePayload.controlComponentShufflePayload();
+			mixnetPayloadService.saveShufflePayload(mixnetShufflePayload);
 
-		LOGGER.info(
-				"Control component ballot box and shuffle payloads are successfully saved for node {}. [electionEventId:{}, ballotBoxId:{}, correlationId:{}]",
-				nodeId, electionEventId, ballotBoxId, correlationId);
+			LOGGER.info(
+					"Control component ballot box and shuffle payloads are successfully saved for node {}. [electionEventId:{}, ballotBoxId:{}, correlationId:{}]",
+					nodeId, electionEventId, ballotBoxId, correlationId);
+		}
 
 		// Check mixing progress
-		if (nodeId < ControlComponentNode.ids().size()) {
+		if (nodeId < NODE_IDS.size()) {
 
 			// Prepare request for the next node
-			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloadsOrderByNodeId(
+			final List<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloadsOrderByNodeId(
 					electionEventId, ballotBoxId);
-			final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixnetPayloadService.getControlComponentVotesHashPayloads(
+			final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixnetPayloadService.getControlComponentVotesHashPayloads(
 					electionEventId, ballotBoxId);
 
 			final int nextNodeId = nodeId + 1;
@@ -114,8 +122,10 @@ public class MixDecryptOnlineService {
 		return mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getNodeId();
 	}
 
-	public MixDecryptOnlineResponsePayload deserialize(final ImmutableByteArray messageBytes) {
+	public MixDecryptOnlineResponsePayload deserialize(final byte[] messageBytes) {
 		checkNotNull(messageBytes);
-		return serializer.deserialize(messageBytes, MixDecryptOnlineResponsePayload.class);
+		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
+
+		return serializer.deserialize(messageBytesCopy, MixDecryptOnlineResponsePayload.class);
 	}
 }

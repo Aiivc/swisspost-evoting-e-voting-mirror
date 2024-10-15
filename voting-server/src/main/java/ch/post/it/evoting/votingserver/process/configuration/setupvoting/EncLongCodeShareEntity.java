@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,14 +16,10 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-
 @Entity
 @Table(name = "ENC_LONG_CODE_SHARE")
 @SuppressWarnings("java:S1068")
-public class EncLongCodeShareEntity {
+class EncLongCodeShareEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO, generator = "ENC_LONG_CODE_SHARE_GENERATOR")
@@ -38,8 +34,7 @@ public class EncLongCodeShareEntity {
 
 	private int nodeId;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray encLongCodeShare;
+	private byte[] encLongCodeShare;
 
 	@Version
 	private Integer changeControlId;
@@ -49,17 +44,17 @@ public class EncLongCodeShareEntity {
 	}
 
 	public EncLongCodeShareEntity(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final int nodeId, final ImmutableByteArray encLongCodeShare) {
+			int nodeId, final byte[] encLongCodeShare) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		checkState(chunkId >= 0);
 		this.chunkId = chunkId;
-		checkState(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkState(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.encLongCodeShare = checkNotNull(encLongCodeShare);
 	}
 
-	public ImmutableByteArray getEncLongCodeShare() {
+	public byte[] getEncLongCodeShare() {
 		return encLongCodeShare;
 	}
 }

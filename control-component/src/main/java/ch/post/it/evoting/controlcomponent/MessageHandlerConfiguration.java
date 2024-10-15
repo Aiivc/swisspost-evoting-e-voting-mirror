@@ -79,7 +79,6 @@ public class MessageHandlerConfiguration {
 	}
 
 	@Bean
-	@SuppressWarnings("java:S1452") // The usage of generic wildcard types is the chosen design in this particular case.
 	public List<MessageHandler.Configuration<?, ?>> messageConsumerConfigurations() {
 		return List.of(
 				mixDecOnlineConfiguration(),

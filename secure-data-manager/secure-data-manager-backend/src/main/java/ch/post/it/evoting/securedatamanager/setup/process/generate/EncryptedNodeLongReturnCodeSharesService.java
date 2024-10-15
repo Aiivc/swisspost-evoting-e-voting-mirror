@@ -3,11 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -15,9 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -63,24 +62,24 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		verifyConsistencyChunk(electionEventId, verificationCardSetId, nodeContributionsChunk);
 
-		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> encryptedSingleNodeLongReturnCodeSharesChunks =
+		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> encryptedSingleNodeLongReturnCodeSharesChunks =
 				nodeContributionsChunk.contributions().stream()
 						.map(controlComponentCodeSharesPayload -> new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 								.setNodeId(controlComponentCodeSharesPayload.getNodeId())
 								.setChunkId(controlComponentCodeSharesPayload.getChunkId())
 								.setVerificationCardIds(controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
 										.map(ControlComponentCodeShare::verificationCardId)
-										.collect(toImmutableList()))
+										.toList())
 								.setExponentiatedEncryptedPartialChoiceReturnCodes(
 										controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
 												.map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
-												.collect(toImmutableList()))
+												.toList())
 								.setExponentiatedEncryptedConfirmationKeys(
 										controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
 												.map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
-												.collect(toImmutableList()))
+												.toList())
 								.build())
-						.collect(toImmutableList());
+						.toList();
 
 		return new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(electionEventId)
@@ -116,12 +115,12 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				verificationCardSetId, chunkId);
 
 		// Missing node id
-		checkState(nodeContributionsChunk.contributions().size() == ControlComponentNode.ids().size(),
+		checkState(nodeContributionsChunk.contributions().size() == NODE_IDS.size(),
 				"The node ID sequence is incomplete. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);
 
 		// Node id order
-		checkState(IntStream.range(0, ControlComponentNode.ids().size() - 1)
+		checkState(IntStream.range(0, NODE_IDS.size() - 1)
 						.allMatch(i -> nodeContributionsChunk.contributions().get(i).getNodeId() == i + 1),
 				"The node ID sequence is not in the correct order. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);
@@ -155,10 +154,11 @@ public class EncryptedNodeLongReturnCodeSharesService {
 							+ "SetupComponentVerificationDataPayload. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s, nodeId: %s]",
 					electionEventId, verificationCardSetId, chunkId, nodeId);
 
-			final ImmutableList<String> controlComponentVerificationCardIds = controlComponentCodeSharesPayload.getControlComponentCodeShares()
-					.stream().parallel()
+			final List<String> controlComponentVerificationCardIds = controlComponentCodeSharesPayload.getControlComponentCodeShares()
+					.stream()
+					.parallel()
 					.map(ControlComponentCodeShare::verificationCardId)
-					.collect(toImmutableList());
+					.toList();
 			// The ControlComponentCodeShare payload ensures no verificationCardId duplicates.
 
 			// The verification card ids are equals between payloads
@@ -187,10 +187,11 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				"The chunkId in SetupComponentVerificationDataPayload is not correct. [expected: %s, actual: %s]",
 				chunkId, setupComponentVerificationDataPayload.getChunkId());
 
-		final ImmutableList<String> setupComponentVerificationCardIds = setupComponentVerificationDataPayload.getSetupComponentVerificationData()
+		final List<String> setupComponentVerificationCardIds = setupComponentVerificationDataPayload.getSetupComponentVerificationData()
 				.stream()
+				.parallel()
 				.map(SetupComponentVerificationData::verificationCardId)
-				.collect(toImmutableList());
+				.toList();
 
 		return new SetupComponentVerificationDataPayloadContent(
 				setupComponentVerificationDataPayload.getChunkId(),
@@ -199,7 +200,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 		);
 	}
 
-	record SetupComponentVerificationDataPayloadContent(int chunkId, GqGroup encryptionGroup, ImmutableList<String> verificationCardIds) {
+	record SetupComponentVerificationDataPayloadContent(int chunkId, GqGroup encryptionGroup, List<String> verificationCardIds) {
 	}
 
 }

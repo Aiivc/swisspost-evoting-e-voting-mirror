@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.votingserver.process.Constants.PATTERN_FORMATTER_DATE_TIME;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -73,7 +74,11 @@ public class ElectionEventContextService {
 
 		// Save election event context.
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
-		LOGGER.info("Election event context successfully saved. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Election event context successfully saved. [electionEventId: {}, alias: {}, startTime: {}, finishTime: {}]",
+				electionEventId,
+				electionEventContext.electionEventAlias(),
+				electionEventContext.startTime().format(PATTERN_FORMATTER_DATE_TIME),
+				electionEventContext.finishTime().format(PATTERN_FORMATTER_DATE_TIME));
 
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();

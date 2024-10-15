@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.votingserver.process.Constants.PATTERN_FORMATTER_DATE_TIME;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -43,6 +44,12 @@ public class VerificationCardSetService {
 					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 					final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 
+					LOGGER.info("Successfully created verification card set. [verificationCardSetId: {}, description: {}, isTest: {}, startTime: {}, finishTime: {}]",
+							verificationCardSetId,
+							verificationCardSetContext.getVerificationCardSetDescription(),
+							verificationCardSetContext.isTestBallotBox(),
+							verificationCardSetContext.getBallotBoxStartTime().format(PATTERN_FORMATTER_DATE_TIME),
+							verificationCardSetContext.getBallotBoxFinishTime().format(PATTERN_FORMATTER_DATE_TIME));
 					return new VerificationCardSetEntity.Builder()
 							.setVerificationCardSetId(verificationCardSetId)
 							.setElectionEventEntity(electionEventEntity)

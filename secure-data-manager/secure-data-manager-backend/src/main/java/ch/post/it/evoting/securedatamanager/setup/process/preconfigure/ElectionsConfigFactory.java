@@ -453,7 +453,7 @@ public class ElectionsConfigFactory {
 		final VotingCardSet votingCardSet = new VotingCardSet.VotingCardSetBuilder()
 				.setId(votingCardSetId)
 				.setDefaultTitle(VotingCardSet.PREFIX + authorizationType.getAuthorizationName())
-				.setDefaultDescription(VotingCardSet.PREFIX + authorizationType.getAuthorizationAlias())
+				.setDefaultDescription(authorizationType.getAuthorizationName())
 				.setAlias(VotingCardSet.PREFIX + authorizationType.getAuthorizationIdentification())
 				.setNumberOfVotingCardsToGenerate(numberOfVotingCardsToGenerate)
 				.setVerificationCardSetId(random.genRandomString(ID_LENGTH, base16Alphabet))

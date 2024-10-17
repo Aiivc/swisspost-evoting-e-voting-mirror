@@ -60,6 +60,8 @@ Run the command
 docker run -v <SHARED_VOLUME>:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
 ```
 
+When running the Docker image, you need to specify a shared volume between your machine and the Docker container. **This shared volume must be empty**.
+
 For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.4.4 on a Windows machine, you need to run
 
 ```sh

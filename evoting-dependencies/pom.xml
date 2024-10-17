@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.4.4.0-RC4</version>
+		<version>1.4.4.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -21,11 +21,11 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.4.4.0-RC1</crypto-primitives.version>
-		<crypto-primitives-ts.version>1.4.4.0-RC1</crypto-primitives-ts.version>
+		<crypto-primitives.version>1.4.4.0</crypto-primitives.version>
+		<crypto-primitives-ts.version>1.4.4.0</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.4.4.0-RC2</e-voting-libraries.version>
+		<e-voting-libraries.version>1.4.4.0</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
@@ -54,10 +54,10 @@
 
 		<!-- DEV properties -->
 		<archunit.version>1.3.0</archunit.version>
-		<flyway-core.version>10.18.2</flyway-core.version>
+		<flyway-core.version>10.18.2</flyway-core.version> <!-- Upon change, update the related FLYWAY_URL address -->
 		<junit-jupiter.version>5.11.1</junit-jupiter.version>
 		<mockito.version>5.14.1</mockito.version>
-		<postgresql.version>42.7.4</postgresql.version>
+		<postgresql.version>42.7.4</postgresql.version> <!-- Upon change, update the related database Dockerfile version -->
 		<testcontainers.version>1.20.2</testcontainers.version>
 
 		<!-- PLUGIN properties -->

@@ -2,7 +2,7 @@
   "name": "voting-client-js",
   "license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
   "private": true,
-  "version": "1.4.4-0",
+  "version": "1.4.4-1",
   "scripts": {
     "build": "npx webpack --config webpack.config.js",
     "test": "jest --runInBand --coverage --colors --logHeapUsage"

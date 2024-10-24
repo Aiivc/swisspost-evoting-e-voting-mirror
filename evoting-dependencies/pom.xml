@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.4.4.0</version>
+		<version>1.4.4.1</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -74,7 +74,7 @@
 		<maven-scm-plugin.version>2.1.0</maven-scm-plugin.version>
 		<maven-site-plugin.version>4.0.0-M16</maven-site-plugin.version>
 		<maven-surefire-plugin.version>3.5.0</maven-surefire-plugin.version>
-		<reproducible-build-maven-plugin.version>0.15.2</reproducible-build-maven-plugin.version>
+		<reproducible-build-maven-plugin.version>0.15.3</reproducible-build-maven-plugin.version>
 		<sonar-maven-plugin.version>3.11.0.3922</sonar-maven-plugin.version>
 		<versions-maven-plugin.version>2.17.1</versions-maven-plugin.version>
 	</properties>

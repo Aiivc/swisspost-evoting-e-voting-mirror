@@ -5,8 +5,7 @@ package ch.post.it.evoting.domain.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -21,7 +20,9 @@ public record ConfirmationKey(ContextIds contextIds,
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(contextIds, element);
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				contextIds,
+				element);
 	}
 }

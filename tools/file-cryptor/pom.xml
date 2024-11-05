@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.4.4.3</version>
+		<version>1.5.0.0-RC2</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -65,10 +65,6 @@
 						</goals>
 					</execution>
 				</executions>
-			</plugin>
-			<plugin>
-				<groupId>ch.galinet</groupId>
-				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
 		</plugins>
 	</build>

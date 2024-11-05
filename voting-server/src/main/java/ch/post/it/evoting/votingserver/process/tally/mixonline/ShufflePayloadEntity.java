@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,6 +16,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Entity
 @Table(name = "SHUFFLE_PAYLOAD")
@@ -33,7 +37,8 @@ public class ShufflePayloadEntity {
 	private int nodeId;
 
 	@Column(name = "PAYLOAD")
-	private byte[] shufflePayload;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray shufflePayload;
 
 	@Version
 	private int changeControlId;
@@ -42,13 +47,13 @@ public class ShufflePayloadEntity {
 		// No-argument constructor to keep JPA happy.
 	}
 
-	public ShufflePayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId, final byte[] shufflePayload) {
+	public ShufflePayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId, final ImmutableByteArray shufflePayload) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;
 		this.shufflePayload = checkNotNull(shufflePayload);
 
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 	}
 
 	public String getElectionEventId() {
@@ -63,7 +68,7 @@ public class ShufflePayloadEntity {
 		return nodeId;
 	}
 
-	public byte[] getShufflePayload() {
+	public ImmutableByteArray getShufflePayload() {
 		return shufflePayload;
 	}
 

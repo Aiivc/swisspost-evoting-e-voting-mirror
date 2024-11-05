@@ -5,16 +5,15 @@ package ch.post.it.evoting.controlcomponent.business.tally;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.io.IOException;
 import java.math.BigInteger;
 import java.security.SignatureException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -25,14 +24,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.MixnetInitialCiphertextsService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -48,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
@@ -69,7 +70,6 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Map<Integer, MixDecryptResponse> responseMessages = new HashMap<>();
 	private static final Random random = RandomFactory.createRandom();
-	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private static final int NUMBER_OF_VERIFICATION_CARDS = 10;
 	private static final int NUMBER_OF_CONFIRMED_VOTES = 10; // Be sure to have NUMBER_OF_CONFIRMED_VOTES <= NUMBER_OF_VERIFICATION_CARDS
 	private static final int numberOfWriteInsPlusOne = 4;
@@ -77,13 +77,13 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 	protected static GqGroup gqGroup;
 	protected static String ballotBoxIdToMix;
 	protected static ElectionEventContext electionEventContext;
-	protected static List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads;
+	protected static ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads;
 
 	private static ElGamalGenerator elGamalGenerator;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
-	private static List<ElGamalMultiRecipientKeyPair> ccmjElectionKeyPairs;
-	private static List<String> verificationCardIds;
-	private static List<EncryptedVerifiableVote> confirmedVotes;
+	private static ImmutableList<ElGamalMultiRecipientKeyPair> ccmjElectionKeyPairs;
+	private static ImmutableList<String> verificationCardIds;
+	private static ImmutableList<EncryptedVerifiableVote> confirmedVotes;
 
 	static {
 		// Generates initial election data shared by all control-components.
@@ -95,7 +95,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			@Autowired
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			@Autowired
@@ -113,16 +113,16 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 		LOGGER.info("Election event saved.");
 
 		// Save election context
-		electionContextService.save(electionEventContext);
+		electionEventContextService.save(electionEventContext);
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 		LOGGER.info("Election event context and public keys saved.");
 
 		// Save cards.
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		final String verificationCardSetId = verificationCardSetContexts.get(0).getVerificationCardSetId();
-		final List<VerificationCard> verificationCards = verificationCardIds.stream()
+		final ImmutableList<VerificationCard> verificationCards = verificationCardIds.stream()
 				.map(verificationCardId -> new VerificationCard(verificationCardId, verificationCardSetId, elGamalGenerator.genRandomPublicKey(1)))
-				.toList();
+				.collect(toImmutableList());
 		verificationCardService.saveAll(verificationCards);
 		LOGGER.info("Verification cards saved.");
 
@@ -151,13 +151,13 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 		final int l = 4;
 
 		// Generate key pairs for each control-component.
-		ccmjElectionKeyPairs = NODE_IDS.stream()
+		ccmjElectionKeyPairs = ControlComponentNode.ids().stream()
 				.map(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
-				.toList();
+				.collect(toImmutableList());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = ccmjElectionKeyPairs.stream()
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = NODE_IDS.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = ControlComponentNode.ids().stream()
 				.map(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
@@ -168,17 +168,17 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 
 		verificationCardIds = IntStream.range(0, NUMBER_OF_VERIFICATION_CARDS)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.toList();
+				.collect(toImmutableList());
 
 		final String electionEventId = electionEventContext.electionEventId();
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		confirmedVotes = verificationCardIds.stream()
 				.limit(NUMBER_OF_CONFIRMED_VOTES)
 				.map(verificationCardId -> {
 					final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 					return genEncryptedVerifiableVote(contextIds);
 				})
-				.toList();
+				.collect(toImmutableList());
 		LOGGER.info("Election data generated.");
 	}
 
@@ -203,8 +203,8 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 	private static void setUpGetMixnetInitialCiphertexts(final MixnetInitialCiphertextsService mixnetInitialCiphertextsService,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm, final String electionEventId) {
 
-		final Map<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = confirmedVotes.stream()
-				.collect(Collectors.toMap(vote -> vote.contextIds().verificationCardId(), EncryptedVerifiableVote::encryptedVote));
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = confirmedVotes.stream()
+				.collect(toImmutableMap(vote -> vote.contextIds().verificationCardId(), EncryptedVerifiableVote::encryptedVote));
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup,
 				encryptedConfirmedVotes.size(), numberOfWriteInsPlusOne, setupComponentPublicKeys.electionPublicKey());
@@ -219,13 +219,13 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 				getMixnetInitialCiphertextsOutput.encryptedConfirmedVotesHash());
 	}
 
-	private static List<ControlComponentVotesHashPayload> genControlComponentVotesHashPayloads(final String electionEventId,
+	private static ImmutableList<ControlComponentVotesHashPayload> genControlComponentVotesHashPayloads(final String electionEventId,
 			final String ballotBoxId, final String encryptedConfirmedVotesHash) {
 
-		return NODE_IDS.stream()
-				.map(nodeId -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxIdToMix, nodeId, encryptedConfirmedVotesHash))
-				.map(controlComponentVotesHashPayload -> {
-					final int nodeId = controlComponentVotesHashPayload.getNodeId();
+		return ControlComponentNode.ids().stream()
+				.map(nodeId -> {
+					final ControlComponentVotesHashPayload controlComponentVotesHashPayload = new ControlComponentVotesHashPayload(electionEventId,
+							ballotBoxIdToMix, nodeId, encryptedConfirmedVotesHash);
 
 					try {
 						final TestSigner controlComponentSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
@@ -237,14 +237,15 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 					}
 
 					return controlComponentVotesHashPayload;
-				}).toList();
+				}).collect(toImmutableList());
 	}
 
 	protected static ElGamalMultiRecipientKeyPair getCcmjKeyPair(final int nodeId) {
 		return ccmjElectionKeyPairs.get(nodeId - 1);
 	}
 
-	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId, final byte[] responseMessage) {
+	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId,
+			final ImmutableByteArray responseMessage) {
 		responseMessages.put(nodeId, new MixDecryptResponse(electionEventId, ballotBoxId, responseMessage));
 	}
 
@@ -256,9 +257,9 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 
 		private final String electionEventId;
 		private final String ballotBoxId;
-		private final byte[] message;
+		private final ImmutableByteArray message;
 
-		MixDecryptResponse(final String electionEventId, final String ballotBoxId, final byte[] message) {
+		MixDecryptResponse(final String electionEventId, final String ballotBoxId, final ImmutableByteArray message) {
 			this.electionEventId = electionEventId;
 			this.ballotBoxId = ballotBoxId;
 			this.message = message;
@@ -272,7 +273,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 			return ballotBoxId;
 		}
 
-		public byte[] getMessage() {
+		public ImmutableByteArray getMessage() {
 			return message;
 		}
 	}

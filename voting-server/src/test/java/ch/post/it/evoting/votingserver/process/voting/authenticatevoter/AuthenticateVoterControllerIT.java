@@ -18,7 +18,6 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.time.Instant;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,6 +34,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -45,11 +45,11 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.generators.BallotGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.VotingClientPublicKeys;
@@ -235,12 +235,13 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	}
 
 	private AuthenticateVoterResponsePayload authenticateVoterResponsePayload() {
-		final Ballot ballot = new BallotGenerator().generate(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet));
-		final VoterMaterial voterMaterial = new VoterMaterial(ballot, "ballot tests", List.of("1111", "2222", "3333", "4444"), "55555555");
+		final VoteTexts voteTexts = ElectionEventContextPayloadGenerator.generateVoteTexts();
+		final VoterMaterial voterMaterial = new VoterMaterial(ImmutableList.of(voteTexts), ImmutableList.emptyList(),
+				ImmutableList.of("1111", "2222", "3333", "4444"), "55555555");
 
 		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId,
 				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet), random.genRandomString(ID_LENGTH, base16Alphabet), ballot.id(),
+				random.genRandomString(ID_LENGTH, base16Alphabet),
 				random.genRandomString(ID_LENGTH, base16Alphabet), random.genRandomString(ID_LENGTH, base16Alphabet), credentialId);
 
 		final VerificationCardKeystore verificationCardKeystore = new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -12,8 +11,6 @@ import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -23,15 +20,17 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
 @DisplayName("ControlComponentPublicKeysPayloadFileRepository")
 class ControlComponentPublicKeysPayloadFileRepositoryTest {
-	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "314BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String WRONG_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String CORRUPTED_ELECTION_EVENT_ID = "514BD34DCF6E4DE4B771A92FA3849D3D";
 	private static ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository;
 
 	@BeforeAll
@@ -53,19 +52,19 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("returns all payloads")
 		void allPayloads() {
-			final List<ControlComponentPublicKeysPayload> publicKeys = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
+			final ImmutableList<ControlComponentPublicKeysPayload> publicKeys = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
 					ELECTION_EVENT_ID);
 
-			assertEquals(publicKeys.size(), NODE_IDS.size());
+			assertEquals(publicKeys.size(), ControlComponentNode.ids().size());
 		}
 
 		@Test
 		@DisplayName("for non existing election event returns empty list")
 		void nonExistingElectionEvent() {
-			final List<ControlComponentPublicKeysPayload> payloads = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
+			final ImmutableList<ControlComponentPublicKeysPayload> payloads = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
 					WRONG_ELECTION_EVENT_ID);
 
-			assertEquals(Collections.emptyList(), payloads);
+			assertEquals(ImmutableList.emptyList(), payloads);
 		}
 
 		@Test

@@ -7,11 +7,13 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 
 @Service
+@ConditionalOnProperty("role.isTally")
 public class TallyComponentVotesService {
 
 	private final TallyComponentVotesFileRepository tallyComponentVotesFileRepository;
@@ -24,24 +26,22 @@ public class TallyComponentVotesService {
 		checkNotNull(payload);
 
 		final String electionEventId = payload.getElectionEventId();
-		final String ballotId = payload.getBallotId();
 		final String ballotBoxId = payload.getBallotBoxId();
 
-		checkState(!tallyComponentVotesFileRepository.exists(electionEventId, ballotId, ballotBoxId),
-				"Requested tally component votes payload already exists. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-				electionEventId, ballotId, ballotBoxId);
+		checkState(!tallyComponentVotesFileRepository.exists(electionEventId, ballotBoxId),
+				"Requested tally component votes payload already exists. [electionEventId: %s, ballotBoxId: %s]",
+				electionEventId, ballotBoxId);
 
 		tallyComponentVotesFileRepository.save(payload);
 	}
 
-	public TallyComponentVotesPayload load(final String electionEventId, final String ballotId, final String ballotBoxId) {
+	public TallyComponentVotesPayload load(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
-		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 
-		return tallyComponentVotesFileRepository.load(electionEventId, ballotId, ballotBoxId)
+		return tallyComponentVotesFileRepository.load(electionEventId, ballotBoxId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Requested tally component votes payload is not present. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-								electionEventId, ballotId, ballotBoxId)));
+						String.format("Requested tally component votes payload is not present. [electionEventId: %s, ballotBoxId: %s]",
+								electionEventId, ballotBoxId)));
 	}
 }

@@ -1,0 +1,67 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/disputeresolver/ExtractedBallotBoxes.schema.json",
+	"title": "Extracted Verification Card",
+	"description": "An extracted confirmed verification card.",
+	"type": "object",
+	"properties": {
+		"verificationCardId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the verification card. Corresponds to vc_id in the specification."
+		},
+		"exponentiatedGammas": {
+			"type": "array",
+			"items": {
+				"type": "array",
+				"items": {
+				},
+				"minItems": 1
+			},
+			"minItems": 4,
+			"maxItems": 4,
+			"description": "The list of exponentiated gammas of all control components."
+		},
+		"exponentiationProofs": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/mixnet/ExponentiationProof.schema.json",
+				"description": "A zero-knowledge proof of the gammas. Corresponds to pi_decPCC in the specification."
+			},
+			"minItems": 4,
+			"maxItems": 4,
+			"description": "The list of exponentiation proofs of the gammas of all control components."
+		},
+		"encryptedVote": {
+			"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The product of the selected, encoded voting options and, if elections with write-ins are present, the encoded write-in contents; encrypted with the election public key. A ciphertext with 1 gamma and delta phi elements, where delta - 1 is the number of write-in options of the verification card set. Corresponds to E1 in the specification."
+		},
+		"exponentiatedEncryptedVote": {
+			"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The encrypted vote exponentiated to the verification card secret key. A ciphertext with 1 gamma and 1 phi element. Corresponds to E1_tilde in the specification."
+		},
+		"encryptedPartialChoiceReturnCodes": {
+			"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The verification card's encrypted partial Choice Return Codes.  A ciphertext with 1 gamma and psi phi elements, where psi is the number of selections of the verification card set. Corresponds to E2 in the specification."
+		},
+		"hashedLongVoteCastReturnCodeShares": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"description": "Corresponds to hLVCC in the specification."
+			},
+			"minItems": 4,
+			"maxItems": 4,
+			"description": "The list containing the hash values of the long vote cast return code shares of all control components."
+		}
+	},
+	"required": [
+		"verificationCardId",
+		"exponentiatedGammas",
+		"exponentiationProofs",
+		"encryptedVote",
+		"exponentiatedEncryptedVote",
+		"encryptedPartialChoiceReturnCodes",
+		"hashedLongVoteCastReturnCodeShares"
+	]
+}

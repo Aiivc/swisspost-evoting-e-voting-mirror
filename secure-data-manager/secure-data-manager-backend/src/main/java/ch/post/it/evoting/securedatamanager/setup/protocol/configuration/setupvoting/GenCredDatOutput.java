@@ -6,9 +6,7 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
-import com.google.common.base.Preconditions;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 /**
  * Regroups the output needed by the GenCredDat algorithm.
@@ -17,12 +15,10 @@ import com.google.common.base.Preconditions;
  *     <li>VCks, the vector of verification card keystores. Not null.</li>
  * </ul>
  */
-public record GenCredDatOutput(List<String> verificationCardKeystores) {
+public record GenCredDatOutput(ImmutableList<String> verificationCardKeystores) {
 
 	public GenCredDatOutput {
-		verificationCardKeystores = checkNotNull(verificationCardKeystores).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
+		checkNotNull(verificationCardKeystores);
 		checkArgument(!verificationCardKeystores.isEmpty(), "The vector of verification card keystores must not be empty.");
 	}
 }

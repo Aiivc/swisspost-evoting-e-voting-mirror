@@ -7,8 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -22,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -103,7 +103,7 @@ public class EncryptedLongReturnCodeSharesController {
 	}
 
 	@PostMapping(value = "/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download", consumes = MediaType.APPLICATION_NDJSON_VALUE, produces = MediaType.APPLICATION_NDJSON_VALUE)
-	public Flux<Box<List<byte[]>>> downloadGenEncLongCodeShares(
+	public Flux<Box<ImmutableList<ImmutableByteArray>>> downloadGenEncLongCodeShares(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
@@ -122,7 +122,7 @@ public class EncryptedLongReturnCodeSharesController {
 							"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);
 
-					final List<byte[]> controlComponentCodeSharesPayloadsBytes = encryptedLongReturnCodeSharesService.getEncLongCodeShares(
+					final ImmutableList<ImmutableByteArray> controlComponentCodeSharesPayloadsBytes = encryptedLongReturnCodeSharesService.getEncLongCodeShares(
 							electionEventId, verificationCardSetId, chunkId);
 
 					LOGGER.info(

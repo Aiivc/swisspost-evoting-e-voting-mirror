@@ -3,19 +3,17 @@
  */
 package ch.post.it.evoting.controlcomponent.business.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -38,8 +36,9 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -57,7 +56,7 @@ class MixDecryptServiceTest {
 	@Mock
 	private BallotBoxService ballotBoxService;
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
-	private ElectionContextService electionContextService;
+	private ElectionEventContextService electionEventContextService;
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private SetupComponentPublicKeysService setupComponentPublicKeysService;
 	@InjectMocks
@@ -80,8 +79,8 @@ class MixDecryptServiceTest {
 			ballotBoxEntity = mock(BallotBoxEntity.class);
 
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
-			when(ballotBoxService.getBallotBox(anyString())).thenReturn(ballotBoxEntity);
-			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
+			when(ballotBoxService.getBallotBoxByBallotBoxId(anyString())).thenReturn(ballotBoxEntity);
+			when(electionEventContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
 		}
 
 		@Test
@@ -133,7 +132,7 @@ class MixDecryptServiceTest {
 		@ValueSource(ints = { 1, 2, 3, 4 })
 		void validPayloadPassValidation(final int nodeId) {
 			ReflectionTestUtils.setField(mixDecryptService, "nodeId", nodeId);
-			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId);
+			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId);
 
 			assertDoesNotThrow(() -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads));
 		}
@@ -143,9 +142,9 @@ class MixDecryptServiceTest {
 		@MethodSource("incorrectPayloadCountAccordingNodeIdProvider")
 		void incorrectPayloadCountAccordingNodeId(final int nodeId, final int payloadCount) {
 			ReflectionTestUtils.setField(mixDecryptService, "nodeId", nodeId);
-			final List<ControlComponentShufflePayload> shufflePayloads = new ArrayList<>();
-			IntStream.range(0, payloadCount)
-					.forEach(value -> shufflePayloads.add(createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId)));
+			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = IntStream.range(0, payloadCount)
+					.mapToObj(value -> createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId))
+					.collect(toImmutableList());
 
 			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads));
@@ -173,7 +172,8 @@ class MixDecryptServiceTest {
 		void payloadWithIncorrectElectionEventIdFailedValidation(final int nodeId) {
 			ReflectionTestUtils.setField(mixDecryptService, "nodeId", nodeId);
 			final String wrongElectionEventId = "22222222222222222222222222222222";
-			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, wrongElectionEventId, BALLOT_BOX_ID, nodeId);
+			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, wrongElectionEventId, BALLOT_BOX_ID,
+					nodeId);
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads));
@@ -189,7 +189,8 @@ class MixDecryptServiceTest {
 		void payloadWithIncorrectBallotBoxIdFailedValidation(final int nodeId) {
 			ReflectionTestUtils.setField(mixDecryptService, "nodeId", nodeId);
 			final String wrongBallotBoxId = "22222222222222222222222222222222";
-			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, ELECTION_EVENT_ID, wrongBallotBoxId, nodeId);
+			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, ELECTION_EVENT_ID, wrongBallotBoxId,
+					nodeId);
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads));
@@ -205,7 +206,8 @@ class MixDecryptServiceTest {
 		void payloadWithIncorrectGqGroupFailedValidation(final int nodeId) {
 			ReflectionTestUtils.setField(mixDecryptService, "nodeId", nodeId);
 			final GqGroup wrongGqGroup = GroupTestData.getLargeGqGroup();
-			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(wrongGqGroup, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId);
+			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = createPayloads(wrongGqGroup, ELECTION_EVENT_ID, BALLOT_BOX_ID,
+					nodeId);
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads));
@@ -220,31 +222,28 @@ class MixDecryptServiceTest {
 		@ValueSource(ints = { 2, 3, 4 })
 		void payloadWithIncorrectNodeIdFailedValidation(final int nodeId) {
 			ReflectionTestUtils.setField(mixDecryptService, "nodeId", nodeId);
-			final List<ControlComponentShufflePayload> shufflePayloads = Collections.nCopies(nodeId - 1,
-					createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId));
-			final int[] expectedNodeIds = IntStream.range(1, nodeId).toArray();
-			final int[] actualNodeIds = new int[] { nodeId };
+			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = Stream.generate(
+							() -> createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId))
+					.limit(nodeId - 1)
+					.collect(toImmutableList());
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads));
 
-			final String errorMessage = String.format("Payloads must come from expected nodes. [expected: %s, actual: %s]",
-					Arrays.toString(expectedNodeIds),
-					Arrays.toString(actualNodeIds));
-			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
+			final String errorMessage = "Payloads must come from expected nodes.";
+			assertTrue(Throwables.getRootCause(illegalStateException).getMessage().startsWith(errorMessage));
 		}
 
-		private List<ControlComponentShufflePayload> createPayloads(final GqGroup gqGroup, final String electionEventId, final String ballotBoxId,
-				final int nodeId) {
+		private ImmutableList<ControlComponentShufflePayload> createPayloads(final GqGroup gqGroup, final String electionEventId,
+				final String ballotBoxId, final int nodeId) {
 
 			if (nodeId == 1) {
-				return Collections.emptyList();
+				return ImmutableList.emptyList();
 			}
 
-			final List<ControlComponentShufflePayload> shufflePayloads = new ArrayList<>();
-			IntStream.range(1, nodeId)
-					.forEach(n -> shufflePayloads.add(createPayload(gqGroup, electionEventId, ballotBoxId, n)));
-			return shufflePayloads;
+			return IntStream.range(1, nodeId)
+					.mapToObj(n -> createPayload(gqGroup, electionEventId, ballotBoxId, n))
+					.collect(toImmutableList());
 		}
 
 		private ControlComponentShufflePayload createPayload(final GqGroup gqGroup, final String electionEventId, final String ballotBoxId,

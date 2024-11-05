@@ -8,9 +8,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.function.Function;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -148,7 +148,8 @@ public class DecryptPCCInput {
 			checkNotNull(encryptedPartialChoiceReturnCodes);
 
 			// Check sizes
-			final List<Integer> sizes = List.of(exponentiatedGammaElements.size(), otherCcrExponentiatedGammaElements.getElementSize(),
+			final ImmutableList<Integer> sizes = ImmutableList.of(exponentiatedGammaElements.size(),
+					otherCcrExponentiatedGammaElements.getElementSize(),
 					otherCcrExponentiationProofs.getElementSize(), encryptedPartialChoiceReturnCodes.size());
 			checkArgument(allEqual(sizes.stream(), Function.identity()),
 					"The exponentiated gamma elements, the other CCR's exponentiated gamma elements, the other CCR's exponentiation proofs "
@@ -171,7 +172,7 @@ public class DecryptPCCInput {
 			checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted votes must have exactly one phi element.");
 
 			// Cross-group checks
-			final List<GqGroup> gqGroups = List.of(
+			final ImmutableList<GqGroup> gqGroups = ImmutableList.of(
 					exponentiatedGammaElements.getGroup(), otherCcrExponentiatedGammaElements.getGroup(),
 					encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
 					encryptedPartialChoiceReturnCodes.getGroup());

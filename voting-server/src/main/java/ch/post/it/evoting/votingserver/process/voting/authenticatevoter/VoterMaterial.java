@@ -6,28 +6,30 @@ package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
 /**
  * Holds the information needed by the voting client during authentication. The presence of fields depends on if it is (and when) a re-login.
  * <p>
  * <ul>
- *     <li>first authentication: only {@code ballot} and {@code ballotTexts} are present.</li>
- *     <li>authentication after vote has been sent, before confirmed: {@code ballot}, {@code ballotTexts} and {@code shortChoiceReturnCodes} are present.</li>
+ *     <li>first authentication: only {@code votesTexts} and/or {@code electionsTexts} are present.</li>
+ *     <li>authentication after vote has been sent, before confirmed: {@code votesTexts}, {@code electionsTexts} and {@code shortChoiceReturnCodes} are present.</li>
  *     <li>authentication after vote has been confirmed: only {@code shortVoteCastReturnCode} is present.</li>
  * </ul>
  *
- * @param ballot                  the ballot. Non-null during first authentication.
- * @param ballotTexts             the ballot texts as a json string. Non-null during first authentication.
+ * @param votesTexts              the votes' texts. Non-null during first authentication.
+ * @param electionsTexts          the elections' texts as a json string. Non-null during first authentication.
  * @param shortChoiceReturnCodes  the short Choice Return Codes. Non-null after vote has been sent but before cast. Must be non-empty.
  * @param shortVoteCastReturnCode the short Vote Cast Return Code. Non-null after vote has been cast.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shortChoiceReturnCodes, String shortVoteCastReturnCode) {
+public record VoterMaterial(ImmutableList<VoteTexts> votesTexts, ImmutableList<ElectionTexts> electionsTexts,
+							ImmutableList<String> shortChoiceReturnCodes,
+							String shortVoteCastReturnCode) {
 
 	/**
 	 * @throws IllegalArgumentException if {@code shortChoiceReturnCodes} is non-null but empty.
@@ -35,7 +37,6 @@ public record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shor
 	public VoterMaterial {
 		if (shortChoiceReturnCodes != null) {
 			checkArgument(!shortChoiceReturnCodes.isEmpty(), "The list of short Choice Return Codes can not be empty.");
-			shortChoiceReturnCodes = List.copyOf(shortChoiceReturnCodes);
 		}
 	}
 
@@ -44,8 +45,9 @@ public record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shor
 	 *
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	public VoterMaterial(final Ballot ballot, final String ballotTexts) {
-		this(checkNotNull(ballot), checkNotNull(ballotTexts), null, null);
+	public VoterMaterial(final ImmutableList<VoteTexts> votesTexts, final ImmutableList<ElectionTexts> electionsTexts) {
+		this(checkNotNull(votesTexts), checkNotNull(electionsTexts), null, null);
+		checkArgument(!votesTexts.isEmpty() || !electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	/**
@@ -53,8 +55,10 @@ public record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shor
 	 *
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	public VoterMaterial(final Ballot ballot, final String ballotTexts, final List<String> shortChoiceReturnCodes) {
-		this(checkNotNull(ballot), checkNotNull(ballotTexts), checkNotNull(shortChoiceReturnCodes), null);
+	public VoterMaterial(final ImmutableList<VoteTexts> votesTexts, final ImmutableList<ElectionTexts> electionsTexts,
+			final ImmutableList<String> shortChoiceReturnCodes) {
+		this(checkNotNull(votesTexts), checkNotNull(electionsTexts), checkNotNull(shortChoiceReturnCodes), null);
+		checkArgument(!votesTexts.isEmpty() || !electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	/**
@@ -63,7 +67,7 @@ public record VoterMaterial(Ballot ballot, String ballotTexts, List<String> shor
 	 * @throws NullPointerException if {@code shortVoteCastReturnCode} is null.
 	 */
 	public VoterMaterial(final String shortVoteCastReturnCode) {
-		this(null, null, null, checkNotNull(shortVoteCastReturnCode));
+		this(ImmutableList.emptyList(), ImmutableList.emptyList(), null, checkNotNull(shortVoteCastReturnCode));
 	}
 
 }

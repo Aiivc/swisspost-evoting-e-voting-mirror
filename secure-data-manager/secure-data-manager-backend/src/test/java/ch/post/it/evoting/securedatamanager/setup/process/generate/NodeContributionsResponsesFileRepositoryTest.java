@@ -13,8 +13,6 @@ import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -22,37 +20,38 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @DisplayName("NodeContributionsResponsesFileRepository")
 class NodeContributionsResponsesFileRepositoryTest {
 
-	private static final String WRONG_ID = "0123456789abcdef0123456789abcdef";
+	private static final String WRONG_ID = "0123456789ABCDEF0123456789ABCDEF";
 	private static final String ELECTION_EVENT_ID = "7E6225DF3A10F4A5D63D76EA7E0E7916";
 	private static final String VERIFICATION_CARD_SET_ID = "5B78F34995FAE5EA69DBD3A7608F5397";
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
-	private static NodeContributionsResponsesFileRepository nodeContributionsResponsesRepository;
+	private static ControlComponentCodeSharesPayloadFileRepository nodeContributionsResponsesRepository;
 
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException, IOException {
 
 		final Path path = Paths.get(
-				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/valid").toURI());
+				ControlComponentCodeSharesPayloadFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/valid").toURI());
 		final PathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-		nodeContributionsResponsesRepository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
+		nodeContributionsResponsesRepository = new ControlComponentCodeSharesPayloadFileRepository(objectMapper, pathResolver);
 	}
 
 	@Test
 	@DisplayName("Find all")
 	void findAll() {
-		final List<Path> nodeContributionsPath = nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(
+		final ImmutableList<Path> nodeContributionsPath = nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(
 				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
 		assertEquals(1, nodeContributionsPath.size());
@@ -73,9 +72,9 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@DisplayName("Find all with wrong path return empty list")
 	void findAllWithWrongPath() {
 		assertAll(
-				() -> assertEquals(Collections.emptyList(),
+				() -> assertEquals(ImmutableList.emptyList(),
 						nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(WRONG_ID, VERIFICATION_CARD_SET_ID)),
-				() -> assertEquals(Collections.emptyList(),
+				() -> assertEquals(ImmutableList.emptyList(),
 						nodeContributionsResponsesRepository.findAllPathsOrderedByChunkId(ELECTION_EVENT_ID, WRONG_ID))
 		);
 	}
@@ -84,17 +83,18 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@DisplayName("get payload with invalid node contribution throws")
 	void getPayloadsWithInvalidNodeContributions() throws URISyntaxException, IOException {
 		final Path path = Paths.get(
-				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/invalid").toURI());
+				ControlComponentCodeSharesPayloadFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/invalid").toURI());
 		final PathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-		final NodeContributionsResponsesFileRepository repository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
+		final ControlComponentCodeSharesPayloadFileRepository repository = new ControlComponentCodeSharesPayloadFileRepository(objectMapper,
+				pathResolver);
 
 		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 		final Path controlComponentCodeSharesPayloadPath = verificationCardSetPath.resolve("controlComponentCodeSharesPayload.0.json");
 		final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-				() -> repository.getControlComponentCodeSharesPayloads(controlComponentCodeSharesPayloadPath));
+				() -> repository.load(controlComponentCodeSharesPayloadPath));
 
-		assertTrue(exception.getMessage().startsWith("Failed to deserialize the ControlComponentCodeSharesPayloads."));
+		assertTrue(exception.getMessage().startsWith("Failed to deserialize the ControlComponentCodeShares payloads."));
 	}
 
 }

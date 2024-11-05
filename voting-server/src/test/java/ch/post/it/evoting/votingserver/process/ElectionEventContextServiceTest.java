@@ -49,7 +49,8 @@ class ElectionEventContextServiceTest {
 		when(electionEventService.retrieveElectionEventEntity(anyString())).thenReturn(electionEventEntity);
 		when(electionEventContextRepository.save(any()))
 				.thenReturn(new ElectionEventContextEntity(electionEventEntity, electionEventContext.startTime(), electionEventContext.finishTime(),
-						electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription()));
+						electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription(), electionEventContext.votesTexts(),
+						electionEventContext.electionsTexts()));
 
 		electionEventContextService = spy(new ElectionEventContextService(electionEventService, verificationCardSetService,
 				electionEventContextRepository, signatureKeystore));

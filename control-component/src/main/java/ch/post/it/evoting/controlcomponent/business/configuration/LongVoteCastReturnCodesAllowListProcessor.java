@@ -10,20 +10,22 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
@@ -38,7 +40,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 	public static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListProcessor.class);
 
 	private final ObjectMapper objectMapper;
-	private final ElectionContextService electionContextService;
+	private final ElectionEventContextService electionEventContextService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final VerificationCardSetService verificationCardSetService;
@@ -48,17 +50,18 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 	public LongVoteCastReturnCodesAllowListProcessor(
 			final ObjectMapper objectMapper,
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final VerificationCardSetService verificationCardSetService) {
 		this.objectMapper = objectMapper;
-		this.electionContextService = electionContextService;
+		this.electionEventContextService = electionEventContextService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
+	@Transactional
 	public LongVoteCastReturnCodesAllowListResponsePayload onRequest(final SetupComponentLVCCAllowListPayload longVoteCastCodeAllowListPayload) {
 		checkNotNull(longVoteCastCodeAllowListPayload);
 		final String electionEventId = longVoteCastCodeAllowListPayload.getElectionEventId();
@@ -71,12 +74,12 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 				nodeId, expectedState, electionEventState);
 
 		// Verify election event is not over.
-		final LocalDateTime electionEventFinishTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionEventFinishTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
 		checkState(LocalDateTime.now().isBefore(electionEventFinishTime), "The election event is over. [electionEventId: %s, nodeId: %s]",
 				electionEventId, nodeId);
 
 		final String verificationCardSetId = longVoteCastCodeAllowListPayload.getVerificationCardSetId();
-		final List<String> longVoteCastReturnCodesAllowList = longVoteCastCodeAllowListPayload.getLongVoteCastReturnCodesAllowList();
+		final ImmutableList<String> longVoteCastReturnCodesAllowList = longVoteCastCodeAllowListPayload.getLongVoteCastReturnCodesAllowList();
 
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, longVoteCastReturnCodesAllowList);
 
@@ -110,19 +113,20 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		return isSignatureValid;
 	}
 
-	public SetupComponentLVCCAllowListPayload deserializeRequest(final byte[] bytes) {
+	public SetupComponentLVCCAllowListPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
 		try {
-			return objectMapper.readValue(bytes, SetupComponentLVCCAllowListPayload.class);
+			return objectMapper.readValue(bytes.elements(), SetupComponentLVCCAllowListPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public byte[] serializeResponse(final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload) {
+	public ImmutableByteArray serializeResponse(
+			final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload) {
 		checkNotNull(longVoteCastReturnCodesAllowListResponsePayload);
 		try {
-			return objectMapper.writeValueAsBytes(longVoteCastReturnCodesAllowListResponsePayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(longVoteCastReturnCodesAllowListResponsePayload));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

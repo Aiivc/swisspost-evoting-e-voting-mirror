@@ -71,7 +71,7 @@ public class SetupTallyCCMOutput {
 			checkNotNull(elGamalMultiRecipientKeyPair);
 			checkNotNull(schnorrProofs);
 
-			// Cross group checks.
+			// Cross-group checks.
 			checkArgument(schnorrProofs.getGroup()
 							.hasSameOrderAs(elGamalMultiRecipientKeyPair.getGroup()),
 					"The Schnorr proofs of knowledge and election public key do not have the same group order.");

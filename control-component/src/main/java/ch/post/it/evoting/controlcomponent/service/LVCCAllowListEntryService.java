@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -22,28 +23,29 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.LVCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.repository.LVCCAllowListEntryRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @Service
 public class LVCCAllowListEntryService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LVCCAllowListEntryService.class);
 
-	private final LVCCAllowListEntryRepository castReturnCodeRepository;
+	private final LVCCAllowListEntryRepository lvccAllowListEntryRepository;
 	private final int batchSize;
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	public LVCCAllowListEntryService(
-			final LVCCAllowListEntryRepository castReturnCodeRepository,
+			final LVCCAllowListEntryRepository lvccAllowListEntryRepository,
 			@Value("${spring.jpa.properties.hibernate.jdbc.batch_size}")
 			final int batchSize) {
-		this.castReturnCodeRepository = castReturnCodeRepository;
+		this.lvccAllowListEntryRepository = lvccAllowListEntryRepository;
 		this.batchSize = batchSize;
 	}
 
 	@Transactional
-	public void saveAll(final List<LVCCAllowListEntryEntity> castReturnCodeEntities) {
+	public void saveAll(final ImmutableList<LVCCAllowListEntryEntity> castReturnCodeEntities) {
 		checkNotNull(castReturnCodeEntities);
 		checkArgument(!castReturnCodeEntities.isEmpty());
 
@@ -55,7 +57,7 @@ public class LVCCAllowListEntryService {
 			final LVCCAllowListEntryEntity longVoteCastReturnCode = iterator.next();
 			entities.add(longVoteCastReturnCode);
 			if (entities.size() == batchSize || !iterator.hasNext()) {
-				castReturnCodeRepository.saveAll(entities);
+				lvccAllowListEntryRepository.saveAll(entities);
 				entityManager.flush();
 				entityManager.clear();
 				entities = new ArrayList<>(batchSize);
@@ -66,15 +68,15 @@ public class LVCCAllowListEntryService {
 				castReturnCodeEntities.get(0).getVerificationCardSetEntity().getVerificationCardSetId());
 	}
 
-	@Transactional
-	public List<LVCCAllowListEntryEntity> getLongVoteCastReturnCodeEntities(final String verificationCardSetId) {
+	public ImmutableList<String> getLongVoteCastReturnCodes(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		return castReturnCodeRepository.findAllByVerificationCardSetId(verificationCardSetId);
+		return lvccAllowListEntryRepository.findAllByVerificationCardSetId(verificationCardSetId).stream()
+				.map(LVCCAllowListEntryEntity::getLongVoteCastReturnCode)
+				.collect(toImmutableList());
 	}
 
-	@Transactional
 	public boolean exists(final String verificationCardSetId, final String longVoteCastReturnCode) {
-		return castReturnCodeRepository.existsByLongVoteCastReturnCode(verificationCardSetId, longVoteCastReturnCode);
+		return lvccAllowListEntryRepository.existsByLongVoteCastReturnCode(verificationCardSetId, longVoteCastReturnCode);
 	}
 }

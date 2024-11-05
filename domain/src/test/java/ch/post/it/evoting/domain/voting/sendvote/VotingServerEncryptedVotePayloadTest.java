@@ -14,6 +14,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -67,7 +68,7 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 				encryptedPartialChoiceReturnCodes, exponentiationProof, plaintextEqualityProof);
 
 		final VotingServerEncryptedVotePayload payload = new VotingServerEncryptedVotePayload(gqGroup, encryptedVerifiableVote);
-		final byte[] payloadHash = hash.recursiveHash(payload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 

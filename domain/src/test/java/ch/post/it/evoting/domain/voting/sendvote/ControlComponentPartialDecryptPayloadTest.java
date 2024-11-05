@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -69,7 +70,7 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final ControlComponentPartialDecryptPayload payload = new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC
 		);
-		final byte[] payloadBytes = hash.recursiveHash(payload);
+		final ImmutableByteArray payloadBytes = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadBytes);
 		payload.setSignature(signature);
 

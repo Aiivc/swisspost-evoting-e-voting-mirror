@@ -2,8 +2,8 @@
 	"name": "@vp/util-types",
 	"version": "0.0.1",
 	"dependencies": {
-		"@ng-bootstrap/ng-bootstrap": "16.0.0",
-		"tslib": "2.6.2"
+		"@ng-bootstrap/ng-bootstrap": "17.0.1",
+		"tslib": "2.7.0"
 	},
 	"type": "commonjs",
 	"main": "./src/index.js",

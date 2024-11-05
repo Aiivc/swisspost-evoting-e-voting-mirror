@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystorePropertiesDto;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
@@ -85,6 +86,31 @@ class KeystoresGenerationCommandTest {
 						"--country", expected.country(),
 						"--state", expected.state(),
 						"--locality", expected.locality(),
+						"--organization", expected.organisation(),
+						"--platform", expected.platform()
+				);
+
+		// then
+		assertEquals(0, exitCode);
+		then(keystoresGenerationService).should().generateKeystores("00000000000000000000000000000000", expected);
+	}
+
+	@Test
+	void testWithoutPlatform() {
+		// given
+		final KeystorePropertiesDto expected = KeystorePropertiesDtoBuilder.builder()
+				.aliases(Set.of(Alias.values()))
+				.platform("")
+				.build();
+
+		// when
+		final int exitCode = new CommandLine(keyStoresGenerationCommand, factory)
+				.execute(
+						"--components", aliasSetToCliString(expected.wantedComponents()),
+						"--valid-until", expected.validUntil().format(DateTimeFormatter.ISO_LOCAL_DATE),
+						"--country", expected.country(),
+						"--state", expected.state(),
+						"--locality", expected.locality(),
 						"--organization", expected.organisation()
 				);
 
@@ -109,7 +135,8 @@ class KeystoresGenerationCommandTest {
 						"--country", expected.country(),
 						"--state", expected.state(),
 						"--locality", expected.locality(),
-						"--organization", expected.organisation()
+						"--organization", expected.organisation(),
+						"--platform", expected.platform()
 				);
 
 		// then
@@ -117,7 +144,7 @@ class KeystoresGenerationCommandTest {
 		then(keystoresGenerationService).should().generateKeystores("11111111111111111111111111111111", expected);
 	}
 
-	static String aliasSetToCliString(final Set<Alias> aliases) {
+	static String aliasSetToCliString(final ImmutableSet<Alias> aliases) {
 		return aliases.stream().map(Alias::get).reduce((a, b) -> a + "," + b).orElse("");
 	}
 
@@ -128,7 +155,7 @@ class KeystoresGenerationCommandTest {
 		private final String locality = "testLocality";
 		private final String organization = "DT_CT_20001212_TT01";
 		private Set<Alias> aliases = new HashSet<>();
-		private final String platform = "integration";
+		private String platform = "integration";
 
 		private KeystorePropertiesDtoBuilder() {
 			// use static method
@@ -145,11 +172,16 @@ class KeystoresGenerationCommandTest {
 		}
 
 		public KeystorePropertiesDto build() {
-			return new KeystorePropertiesDto(date, country, state, locality, organization, aliases, platform);
+			return new KeystorePropertiesDto(date, country, state, locality, organization, ImmutableSet.from(aliases), platform);
 		}
 
 		public static KeystorePropertiesDtoBuilder builder() {
 			return new KeystorePropertiesDtoBuilder();
+		}
+
+		public KeystorePropertiesDtoBuilder platform(final String platform) {
+			this.platform = platform;
+			return this;
 		}
 	}
 }

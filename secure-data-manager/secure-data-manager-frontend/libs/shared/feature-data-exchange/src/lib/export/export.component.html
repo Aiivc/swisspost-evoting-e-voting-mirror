@@ -45,10 +45,7 @@
 	<button (click)="export()" class="btn btn-link" onComplete type="button">
 		{{ 'dataExchange.export.pageActions.export' | translate }}
 	</button>
-	<button *ngIf="!hideNextButton" class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
-		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-		{{ 'common.next' | translate }}
-	</button>
+	<sdm-next-button onComplete></sdm-next-button>
 </sdm-page-actions>
 
 <sdm-progress [displayMetrics]="false"/>

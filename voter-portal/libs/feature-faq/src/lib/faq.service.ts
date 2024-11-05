@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
+import {Injectable, inject} from '@angular/core';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {FAQSection} from '@vp/util-types';
 import {FAQModalComponent} from './faq-modal/faq-modal.component';
@@ -10,10 +10,11 @@ import {FAQModalComponent} from './faq-modal/faq-modal.component';
 	providedIn: 'root',
 })
 export class FAQService {
-	constructor(private readonly modalService: NgbModal) {}
+	private readonly modalService = inject(NgbModal);
+
 
 	public showFAQ(section?: FAQSection) {
-		const modalOption = { fullscreen: 'xl', size: 'xl' };
+		const modalOption = {fullscreen: 'xl', size: 'xl'};
 		const modalRef = this.modalService.open(FAQModalComponent, modalOption);
 		modalRef.componentInstance.activeFAQSection = section;
 	}

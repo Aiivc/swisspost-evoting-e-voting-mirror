@@ -1,8 +1,8 @@
 [
   {
-    "id": "331279febbb0423298d44ee58702d581",
+    "id": "331279FEBBB0423298D44EE58702D581",
     "electionEvent": {
-      "id": "101549c5a4a04c7b88a0cb9be8ab3df6"
+      "id": "101549C5A4A04C7B88A0CB9BE8AB3DF6"
     },
     "status": "SIGNED",
     "synchronized": "true",
@@ -19,9 +19,9 @@
     ]
   },
   {
-    "id": "331279febbb0423298d44ee58702d582",
+    "id": "331279FEBBB0423298D44EE58702D582",
     "electionEvent": {
-      "id": "101549c5a4a04c7b88a0cb9be8ab3df6"
+      "id": "101549C5A4A04C7B88A0CB9BE8AB3DF6"
     },
     "status": "SIGNED",
     "synchronized": "true",
@@ -38,9 +38,9 @@
     ]
   },
   {
-    "id": "331279febbb0423298d44ee58702d583",
+    "id": "331279FEBBB0423298D44EE58702D583",
     "electionEvent": {
-      "id": "101549c5a4a04c7b88a0cb9be8ab3df7"
+      "id": "101549C5A4A04C7B88A0CB9BE8AB3DF7"
     },
     "status": "SIGNED",
     "synchronized": "true",

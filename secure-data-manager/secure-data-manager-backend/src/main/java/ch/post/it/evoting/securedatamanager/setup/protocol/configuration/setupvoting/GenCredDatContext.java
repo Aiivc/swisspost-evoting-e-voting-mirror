@@ -11,11 +11,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -38,15 +38,14 @@ public final class GenCredDatContext {
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
 	private final String verificationCardSetId;
-	private final List<String> verificationCardIds;
+	private final ImmutableList<String> verificationCardIds;
 	private final PrimesMappingTable primesMappingTable;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
 	private GenCredDatContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final List<String> verificationCardIds, final PrimesMappingTable primesMappingTable,
-			final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
+			final ImmutableList<String> verificationCardIds, final PrimesMappingTable primesMappingTable,
+			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
@@ -68,8 +67,8 @@ public final class GenCredDatContext {
 		return verificationCardSetId;
 	}
 
-	public List<String> getVerificationCardIds() {
-		return List.copyOf(verificationCardIds);
+	public ImmutableList<String> getVerificationCardIds() {
+		return verificationCardIds;
 	}
 
 	public PrimesMappingTable primesMappingTable() {
@@ -111,7 +110,7 @@ public final class GenCredDatContext {
 		private GqGroup encryptionGroup;
 		private String electionEventId;
 		private String verificationCardSetId;
-		private List<String> verificationCardIds;
+		private ImmutableList<String> verificationCardIds;
 		private PrimesMappingTable primesMappingTable;
 		private ElGamalMultiRecipientPublicKey electionPublicKey;
 		private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
@@ -131,7 +130,7 @@ public final class GenCredDatContext {
 			return this;
 		}
 
-		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
+		public Builder setVerificationCardIds(final ImmutableList<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
@@ -158,12 +157,9 @@ public final class GenCredDatContext {
 			checkNotNull(primesMappingTable);
 			checkNotNull(electionPublicKey);
 			checkNotNull(choiceReturnCodesEncryptionPublicKey);
-
-			final List<String> verificationCardIdsCopy = checkNotNull(verificationCardIds).stream()
-					.map(Validations::validateUUID)
-					.toList();
-			checkArgument(hasNoDuplicates(verificationCardIdsCopy), "All verificationCardIds must be unique.");
-			checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card Ids must have at least one element.");
+			checkNotNull(verificationCardIds).forEach(Validations::validateUUID);
+			checkArgument(hasNoDuplicates(verificationCardIds), "All verificationCardIds must be unique.");
+			checkArgument(!verificationCardIds.isEmpty(), "The vector of verification card Ids must have at least one element.");
 
 			checkArgument(allEqual(Stream.of(encryptionGroup, electionPublicKey.getGroup(), choiceReturnCodesEncryptionPublicKey.getGroup(),
 					primesMappingTable.getEncryptionGroup()), Function.identity()), "All inputs must have the same group.");
@@ -181,7 +177,7 @@ public final class GenCredDatContext {
 			// The constructor of the PrimesMappingTableEntries ensures the actualVotingOptions, encodedVotingOptions, semanticInformation and
 			// correctness information does not contain null elements.
 
-			return new GenCredDatContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIdsCopy, primesMappingTable,
+			return new GenCredDatContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, primesMappingTable,
 					electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 		}
 	}

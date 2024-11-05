@@ -6,6 +6,7 @@
 		"loading": "Loading",
 		"previous": "Previous",
 		"next": "Next",
+		"finish": "Finish",
 		"cancel": "Cancel",
 		"confirm": "Confirm",
 		"save": "Save",
@@ -46,15 +47,16 @@
 		"IMPORT_FROM_SETUP_3": "Import [3]",
 		"UPLOAD_CONFIGURATION_1": "Upload Configuration 1",
 		"CONSTITUTE_ELECTORAL_BOARD": "Electoral Board",
-		"SETUP_DATA_COLLECTION": "Verifier (Setup)",
+		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Export [4]",
 		"IMPORT_FROM_SETUP_4": "Import [4]",
+		"CONFIGURE_VOTER_PORTAL": "Configuration of the voting portal",
 		"UPLOAD_CONFIGURATION_2": "Upload Configuration 2",
 		"MIX_DOWNLOAD": "Mix & Download",
 		"EXPORT_TO_TALLY_5": "Export [5]",
 		"IMPORT_FROM_ONLINE_5": "Import [5]",
 		"DECRYPT": "Decrypt",
-		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -186,15 +188,15 @@
 		}
 	},
 	"preCompute": {
-		"title": "Precomputation of Voting Cards",
-		"instruction": "Please start the precomputation of the voting card sets.",
+		"title": "Precomputation of Verification Card Sets",
+		"instruction": "Please start the precomputation of the verification card sets.",
 		"pageActions": {
 			"preCompute": "Precompute",
 			"instruction": "Please start precompute.",
 			"inProgress": "Precomputation in progress...",
 			"processCompleted": "Precomputation has been processed successfully!",
 			"error": {
-				"DEFAULT": "The pre-computation of the voting card sets has failed. Please try again.",
+				"DEFAULT": "The pre-computation of the verification card sets has failed. Please try again.",
 				"NEGATIVE_CHUNK_SIZE": "The pre-computation could not be started. Please check the chunk size and try again."
 			}
 		}
@@ -274,20 +276,15 @@
 		}
 	},
 	"generate": {
-		"title": "Generation of Voting Cards",
+		"title": "Generation of Verification Card Sets",
 		"instruction": "Please wait for the generation to complete.",
 		"description": "Please wait until generate finished.",
-		"ballotBoxes": {
-			"title": "Ballot boxes and number of voting cards",
-			"ballotBoxesTitle": "Ballot boxes",
-			"votingCardsTitle": "Voting cards"
-		},
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate.",
 			"inProgress": "Generation in progress...",
-			"processCompleted": "All the voting cards have been generated.",
-			"error": "The generation of the voting cards has failed. Please try again."
+			"processCompleted": "All the verification card sets have been generated.",
+			"error": "The generation of the verification card sets has failed. Please try again."
 		}
 	},
 	"requestCcKeys": {
@@ -338,25 +335,25 @@
 		}
 	},
 	"compute": {
-		"title": "Computation Voting Cards",
-		"instruction": "Please start the computation of the voting card sets.",
+		"title": "Computation of Verification Card Sets",
+		"instruction": "Please start the computation of the verification card sets.",
 		"pageActions": {
 			"compute": "Compute",
 			"instruction": "Please start compute.",
 			"inProgress": "Computation in progress...",
 			"processCompleted": "Computation has been processed successfully!",
-			"error": "The computation of the voting card sets has failed. Please try again."
+			"error": "The computation of the verification card sets has failed. Please try again."
 		}
 	},
 	"dataCollection": {
 		"title": {
-			"setup": "Collecting Setup Data for the Verifier",
-			"tally": "Collecting Tally Data for the Verifier"
+			"setup": "Collecting Data for the Verifier (Setup)",
+			"tally": "Collecting Data for the Verifier (Tally)"
 		},
 		"instruction": "Please start the collection of the Verifier dataset.",
 		"pageActions": {
 			"collect": "Collect",
-			"complete": "Dataset(s) has been successfully created.",
+			"complete": "Dataset has been successfully created.",
 			"instruction": "Please start the collection of the Verifier dataset.",
 			"inProgress": "Data collection in progress...",
 			"error": {
@@ -368,18 +365,18 @@
 		"datasetInfo": {
 			"title": "Dataset info",
 			"targetFolder": "Target folder",
-			"filename": "Filename(s)"
+			"filename": "Filename"
 		}
 	},
 	"download": {
-		"title": "Download Voting Cards",
-		"instruction": "Please start the download of the voting cards.",
+		"title": "Download of Verification Card Sets",
+		"instruction": "Please start the download of the verification card sets.",
 		"pageActions": {
 			"download": "Download",
 			"instruction": "Please start download.",
 			"inProgress": "Download in progress...",
-			"complete": "Voting cards have been successfully downloaded.",
-			"error": "The download of the voting cards has failed. Please try again."
+			"complete": "Verification card sets have been successfully downloaded.",
+			"error": "The download of the verification card sets has failed. Please try again."
 		}
 	},
 	"generatePrintFile": {
@@ -402,6 +399,31 @@
 			"filename": "Filename"
 		}
 	},
+	"configureVoterPortal": {
+		"title": "Configuration of the voting portal",
+		"instruction": "Please configure the voter portal, giving configuration, favicon and logo files.",
+		"pageActions": {
+			"instruction": "Please configure the voter portal.",
+			"processCompleted": "Configuration has been successfully uploaded.",
+			"submit": "Upload",
+			"error" : {
+				"DEFAULT": "The upload of the voter portal configuration failed.",
+				"CONFIGURE_VOTER_PORTAL_INVALID": "The files you provided are not in the right format."
+			}
+		},
+		"config-file" : {
+			"title": "Config",
+			"button": "Load"
+		},
+		"favicon-file" : {
+			"title": "Favicon",
+			"button": "Load"
+		},
+		"logo-file" : {
+			"title": "Logo",
+			"button": "Load"
+		}
+	},
 	"mixAndDownload": {
 		"title": "Mixing and Downloading Ballot Box(es)",
 		"instruction": "You are able to mix and download, export test and regular ballot boxes.",
@@ -420,7 +442,7 @@
 		},
 		"confirmation": {
 			"title": "Confirm mixing and downloading Ballot Boxes",
-			"body": "Please confirm mixing and downloading of Ballot Box(es):"
+			"body": "Please confirm mixing and downloading of {{productiveBallotBoxCount}} productive Ballot Box(es) and {{testBallotBoxCount}} test Ballot Box(es):"
 		}
 	},
 	"authoriseDecrypt": {
@@ -534,8 +556,8 @@
 					}
 				},
 				"mode": "Mode of the Secure Data Manager",
-				"onlineHost": "Voter Portal URL (ONLINE Mode only)",
-				"votingServerUrl": "Voting Server URL (ONLINE Mode only)",
+				"voterPortalHost": "Voter Portal URL",
+				"votingServerHost": "Voting Server URL",
 				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
 				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)"
 			},
@@ -562,5 +584,11 @@
 				"bigElectionEvent": "20 (Big election event size)"
 			}
 		}
+	},
+	"goodbye": {
+		"completed": "Completed",
+		"title": "{{appName}}-PC Completed",
+		"instruction": "The operations on the {{appName}}-PC are completed.",
+		"message": "The steps in the {{appName}}-PC are completed and the {{appName}}-SDM can now be closed."
 	}
 }

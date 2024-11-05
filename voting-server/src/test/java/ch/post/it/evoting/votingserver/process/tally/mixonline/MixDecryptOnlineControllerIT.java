@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -40,19 +39,19 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
+import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
@@ -73,17 +72,17 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineControllerIT.class);
 	private static final Random random = RandomFactory.createRandom();
-	private static final String electionEventId = "9AD0F60439FC76C1B4CED16E6707343A";
-	private static final String ballotBoxId = "B6494D164CF23FA8CE468C175ADAAE01";
 	private static final String MIX_DEC_ONLINE_PATH = "tally/mixonline";
 	private static final String BASE_URL = "/api/v1/" + MIX_DEC_ONLINE_PATH + "/electionevent/{electionevent}/ballotbox/{ballotboxid}";
 	private static final String MIX_URL = BASE_URL + "/mix";
 	private static final String STATUS_URL = BASE_URL + "/status";
 	private static final String DOWNLOAD_URL = BASE_URL + "/download";
 
+	private static String ballotBoxId;
+	private static String electionEventId;
 	private static ObjectMapper domainMapper;
-	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
-	private static List<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
+	private static ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
+	private static ImmutableList<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
 
 	@Autowired
 	private WebTestClient webTestClient;
@@ -104,20 +103,21 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 	private JmsTemplate jmsTemplate;
 
 	@BeforeAll
-	public static void setup() throws IOException {
+	public static void setup() {
 		domainMapper = DomainObjectMapper.getNewInstance();
 
 		// Responses for each node
-		final Resource controlComponentBallotBoxPayloadResource = new ClassPathResource(
-				"/process/tally/mixonline/control-component-ballot-box-payloads.json");
-		controlComponentBallotBoxPayloads = domainMapper.readValue(controlComponentBallotBoxPayloadResource.getFile(),
-				new TypeReference<>() {
-				});
+		final ControlComponentBallotBoxPayloadGenerator controlComponentBallotBoxPayloadGenerator = new ControlComponentBallotBoxPayloadGenerator();
+		controlComponentBallotBoxPayloads = controlComponentBallotBoxPayloadGenerator.generate();
+		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = controlComponentBallotBoxPayloads.get(0);
+		electionEventId = controlComponentBallotBoxPayload.getElectionEventId();
+		ballotBoxId = controlComponentBallotBoxPayload.getBallotBoxId();
 
-		final Resource shufflePayloadsResource = new ClassPathResource("/process/tally/mixonline/control-component-shuffle-payloads.json");
-		responseControlComponentShufflePayloads = domainMapper.readValue(shufflePayloadsResource.getFile(),
-				new TypeReference<>() {
-				});
+		final ControlComponentShufflePayloadGenerator controlComponentShufflePayloadGenerator = new ControlComponentShufflePayloadGenerator();
+		final int numberOfMixedVotes = controlComponentBallotBoxPayload.getConfirmedEncryptedVotes().size();
+		final int numberOfWriteInsPlusOne = controlComponentBallotBoxPayload.getConfirmedEncryptedVotes().get(0).encryptedVote().size();
+		responseControlComponentShufflePayloads = controlComponentShufflePayloadGenerator.generate(electionEventId, ballotBoxId,
+				numberOfMixedVotes, numberOfWriteInsPlusOne);
 	}
 
 	@AfterEach
@@ -211,7 +211,6 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 	private void getMixnetInitialCiphertextsProcessor() throws InterruptedException {
 		final String encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
 
-		// Waits for (broadcast) requests to be saved.
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		// Simulates Control Components answers, one for each node.
@@ -232,7 +231,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 				});
 	}
 
-	private IntConsumer listenAndWriteToQueues(final List<ControlComponentShufflePayload> mixnetShufflePayloads) {
+	private IntConsumer listenAndWriteToQueues(final ImmutableList<ControlComponentShufflePayload> mixnetShufflePayloads) {
 
 		return nodeId -> {
 
@@ -263,7 +262,6 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 			LOGGER.debug("Message received. [correlationId: {}]", correlationId);
 
 			// Create response
-			final byte[] responsePayload;
 			try {
 				final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(body, MixDecryptOnlineRequestPayload.class);
 
@@ -272,7 +270,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 				final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = controlComponentBallotBoxPayloads.get(nodeId - 1);
 				final ControlComponentShufflePayload controlComponentShufflePayload = mixnetShufflePayloads.get(nodeId - 1);
 
-				responsePayload = domainMapper.writeValueAsBytes(
+				final byte[] responsePayload = domainMapper.writeValueAsBytes(
 						new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload, controlComponentShufflePayload));
 
 				// Send response

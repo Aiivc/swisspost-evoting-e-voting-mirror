@@ -8,14 +8,12 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.function.Predicate.not;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -24,7 +22,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonPropertyOrder({ "electionEventId", "ballotBoxesInformation", "totalICHTest", "totalICH", "totalACHTest", "totalACH", "totalForeignerTest",
 		"totalForeigner" })
-public record BallotBoxesReport(String electionEventId, List<BallotBoxInformation> ballotBoxesInformation) {
+public record BallotBoxesReport(String electionEventId, ImmutableList<BallotBoxInformation> ballotBoxesInformation) {
 
 	/**
 	 * Constructs the Ballot Boxes report.
@@ -37,15 +35,8 @@ public record BallotBoxesReport(String electionEventId, List<BallotBoxInformatio
 	 */
 	public BallotBoxesReport {
 		validateUUID(electionEventId);
-		ballotBoxesInformation = checkNotNull(ballotBoxesInformation).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
+		checkNotNull(ballotBoxesInformation);
 		checkArgument(!ballotBoxesInformation.isEmpty(), "The ballotBoxes must not be empty.");
-	}
-
-	@Override
-	public List<BallotBoxInformation> ballotBoxesInformation() {
-		return List.copyOf(ballotBoxesInformation);
 	}
 
 	@JsonSerialize

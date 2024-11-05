@@ -3,4 +3,6 @@
  */
 export * from './lib/list.module';
 
-export * from './lib/list-selection-modal/list-selection-modal.component';
+export * from './lib/list-container/list-container.component';
+export * from './lib/list-title/list-title.component';
+export * from './lib/list-choice/list-choice.component';

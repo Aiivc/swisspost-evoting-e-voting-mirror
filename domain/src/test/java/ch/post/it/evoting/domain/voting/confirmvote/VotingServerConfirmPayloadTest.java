@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -63,9 +64,10 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 		// Generate random bytes for signature content and create payload signature.
 		SECURE_RANDOM.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
-		votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
+		votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount,
+				signature);
 
 		// Create expected json
 		rootNode = mapper.createObjectNode();
@@ -135,18 +137,20 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	@DisplayName("equals returns expected value")
 	void testEquals() {
 		final int unsuccessfulConfirmationAttemptCount = 0;
-		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		final GqElement element1 = gqGroupGenerator.genMember();
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final ConfirmationKey confirmationKey1 = new ConfirmationKey(contextIds, element1);
 
-		final VotingServerConfirmPayload payload1 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, unsuccessfulConfirmationAttemptCount);
+		final VotingServerConfirmPayload payload1 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1,
+				unsuccessfulConfirmationAttemptCount);
 		final GqElement element2 = gqGroupGenerator.otherElement(element1);
 		final ConfirmationKey confirmationKey2 = new ConfirmationKey(contextIds, element2);
-		final VotingServerConfirmPayload payload2 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey2, unsuccessfulConfirmationAttemptCount);
+		final VotingServerConfirmPayload payload2 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey2,
+				unsuccessfulConfirmationAttemptCount);
 
-		final VotingServerConfirmPayload payload3 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, unsuccessfulConfirmationAttemptCount);
+		final VotingServerConfirmPayload payload3 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1,
+				unsuccessfulConfirmationAttemptCount);
 
 		assertNotEquals(null, payload1);
 		assertNotEquals(payload1, payload2);

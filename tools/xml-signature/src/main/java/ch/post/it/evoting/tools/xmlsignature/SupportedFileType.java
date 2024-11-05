@@ -18,6 +18,7 @@ public enum SupportedFileType {
 		this.signingAlias = signingAlias;
 	}
 
+	@SuppressWarnings("java:S1452") // The usage of generic wildcard types is the chosen design in this particular case.
 	public Class<? extends XmlSigner<?>> getSignerClass() {
 		return signerClass;
 	}

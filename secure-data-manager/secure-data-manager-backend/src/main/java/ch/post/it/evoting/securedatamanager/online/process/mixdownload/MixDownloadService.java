@@ -3,14 +3,15 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.DEFAULT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_DOWNLOAD;
+import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -21,8 +22,10 @@ import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
@@ -30,6 +33,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHan
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class MixDownloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDownloadService.class);
@@ -38,7 +42,7 @@ public class MixDownloadService {
 	private final WorkflowService workflowService;
 	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final BallotBoxService ballotBoxService;
-	private MixDecryptOnlineService mixDecryptOnlineService;
+	private final MixDecryptOnlineService mixDecryptOnlineService;
 
 	public MixDownloadService(
 			final ExecutorService fixedThreadExecutorService,
@@ -53,12 +57,13 @@ public class MixDownloadService {
 		this.mixDecryptOnlineService = mixDecryptOnlineService;
 	}
 
-	public void mixAndDownload(final String electionEventId, final List<String> ballotBoxIds) {
+	public void mixAndDownload(final String electionEventId, final ImmutableList<String> ballotBoxIds) {
 		validateUUID(electionEventId);
+		checkNotNull(ballotBoxIds);
 
 		workflowService.notifyInProgress(MIX_DOWNLOAD);
 
-		final List<CompletableFuture<Void>> futures = ballotBoxIds.stream()
+		final ImmutableList<CompletableFuture<Void>> futures = ballotBoxIds.stream()
 				.map(ballotBoxId -> {
 
 					final Runnable mixDownloadTask = () -> {
@@ -91,7 +96,7 @@ public class MixDownloadService {
 								}
 							});
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		CompletableFuture.allOf(futures.toArray(new CompletableFuture[] {}))
 				.whenComplete((unused, throwable) -> {
@@ -136,7 +141,7 @@ public class MixDownloadService {
 							ballotBoxId);
 					throw new IllegalStateException(errorMessage, e);
 				}
-				
+
 				LOGGER.info("Poll mix status, [verificationCardSetId: {}]", ballotBoxId);
 				mixingStatus = mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId);
 				LOGGER.info("Mix status, [ballotBoxId: {}, status: {}]", ballotBoxId, mixingStatus);

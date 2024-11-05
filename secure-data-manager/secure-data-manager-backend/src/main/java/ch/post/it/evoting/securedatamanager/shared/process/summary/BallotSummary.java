@@ -3,8 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import java.util.List;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-public record BallotSummary(String ballotId, int ballotPosition, List<Description> ballotDescription, List<QuestionSummary> questions) {
+public record BallotSummary(String ballotId, int ballotPosition, ImmutableList<Description> ballotDescription,
+							ImmutableList<QuestionSummary> questions) {
 
 }

@@ -7,15 +7,15 @@ public class VerificationCardSetSummary {
 
 	private final String verificationCardSetAlias;
 	private final boolean testBallotBox;
-	private final int numberOfVotingCards;
+	private final int numberOfEligibleVoters;
 	private final int numberOfVotingOptions;
 	private final int gracePeriod;
 
-	private VerificationCardSetSummary(final String verificationCardSetAlias, final boolean testBallotBox, final int numberOfVotingCards,
+	private VerificationCardSetSummary(final String verificationCardSetAlias, final boolean testBallotBox, final int numberOfEligibleVoters,
 			final int numberOfVotingOptions, final int gracePeriod) {
 		this.verificationCardSetAlias = verificationCardSetAlias;
 		this.testBallotBox = testBallotBox;
-		this.numberOfVotingCards = numberOfVotingCards;
+		this.numberOfEligibleVoters = numberOfEligibleVoters;
 		this.numberOfVotingOptions = numberOfVotingOptions;
 		this.gracePeriod = gracePeriod;
 	}
@@ -28,8 +28,8 @@ public class VerificationCardSetSummary {
 		return testBallotBox;
 	}
 
-	public int getNumberOfVotingCards() {
-		return numberOfVotingCards;
+	public int getNumberOfEligibleVoters() {
+		return numberOfEligibleVoters;
 	}
 
 	public int getNumberOfVotingOptions() {
@@ -43,7 +43,7 @@ public class VerificationCardSetSummary {
 	public static class Builder {
 		private String verificationCardSetAlias;
 		private boolean testBallotBox;
-		private int numberOfVotingCards;
+		private int numberOfEligibleVoters;
 		private int numberOfVotingOptions;
 		private int gracePeriod;
 
@@ -57,8 +57,8 @@ public class VerificationCardSetSummary {
 			return this;
 		}
 
-		public Builder setNumberOfVotingCards(final int numberOfVotingCards) {
-			this.numberOfVotingCards = numberOfVotingCards;
+		public Builder setNumberOfEligibleVoters(final int numberOfEligibleVoters) {
+			this.numberOfEligibleVoters = numberOfEligibleVoters;
 			return this;
 		}
 
@@ -73,7 +73,8 @@ public class VerificationCardSetSummary {
 		}
 
 		public VerificationCardSetSummary build() {
-			return new VerificationCardSetSummary(verificationCardSetAlias, testBallotBox, numberOfVotingCards, numberOfVotingOptions, gracePeriod);
+			return new VerificationCardSetSummary(verificationCardSetAlias, testBallotBox, numberOfEligibleVoters, numberOfVotingOptions,
+					gracePeriod);
 		}
 	}
 }

@@ -3,16 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
@@ -33,21 +33,18 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  */
 public class GenSetupDataContext {
 
-	private final List<String> verificationsCardSetIds;
-	private final Map<String, List<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId;
+	private final ImmutableList<String> verificationsCardSetIds;
+	private final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId;
 	private final int maximumSupportedNumberOfVotingOptions;
 	private final int maximumSupportedNumberOfSelections;
 	private final int maximumSupportedNumberOfWriteInsPlusOne;
 
-	public GenSetupDataContext(final Map<String, List<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId) {
-		checkNotNull(pTableEntrySubsetPerVerificationCardSetId);
-		this.pTableEntrySubsetPerVerificationCardSetId = pTableEntrySubsetPerVerificationCardSetId.entrySet().stream()
-				.map(kv -> Map.entry(kv.getKey(), List.copyOf(kv.getValue())))
-				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+	public GenSetupDataContext(final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId) {
+		this.pTableEntrySubsetPerVerificationCardSetId = checkNotNull(pTableEntrySubsetPerVerificationCardSetId);
 		this.verificationsCardSetIds = this.pTableEntrySubsetPerVerificationCardSetId.keySet().stream()
 				.map(Validations::validateUUID)
 				.sorted(String::compareTo)
-				.toList();
+				.collect(toImmutableList());
 		// The constructor of PrimesMappingTableEntrySubset verifies that the actual voting options, the semantic information and the
 		// correctness information are valid.
 
@@ -56,11 +53,11 @@ public class GenSetupDataContext {
 		this.maximumSupportedNumberOfWriteInsPlusOne = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 	}
 
-	public List<String> getVerificationsCardSetIds() {
-		return List.copyOf(verificationsCardSetIds);
+	public ImmutableList<String> getVerificationsCardSetIds() {
+		return verificationsCardSetIds;
 	}
 
-	public Map<String, List<PrimesMappingTableEntrySubset>> getpTableEntrySubsetPerVerificationCardSetId() {
+	public ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> getpTableEntrySubsetPerVerificationCardSetId() {
 		return pTableEntrySubsetPerVerificationCardSetId;
 	}
 

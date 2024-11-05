@@ -10,12 +10,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,6 +27,7 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -74,6 +75,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 	}
 
+	@Transactional
 	public ControlComponenthlVCCPayload onRequest(final VotingServerConfirmPayload votingServerConfirmPayload) {
 		checkNotNull(votingServerConfirmPayload);
 
@@ -156,7 +158,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponenthlVCC(nodeId, contextIds.electionEventId(),
 				contextIds.verificationCardSetId(), contextIds.verificationCardId());
 
-		final byte[] signature;
+		final ImmutableByteArray signature;
 		try {
 			signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 		} catch (final SignatureException e) {
@@ -166,20 +168,19 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		return new CryptoPrimitivesSignature(signature);
 	}
 
-	public VotingServerConfirmPayload deserializeRequest(final byte[] bytes) {
+	public VotingServerConfirmPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 		try {
-			return objectMapper.readValue(bytesCopy, VotingServerConfirmPayload.class);
+			return objectMapper.readValue(bytes.elements(), VotingServerConfirmPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public byte[] serializeResponse(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
 		checkNotNull(controlComponenthlVCCPayload);
 		try {
-			return objectMapper.writeValueAsBytes(controlComponenthlVCCPayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponenthlVCCPayload));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

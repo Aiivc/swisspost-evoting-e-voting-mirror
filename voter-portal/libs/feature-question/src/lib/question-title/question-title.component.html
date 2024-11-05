@@ -1,0 +1,14 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+<p
+		[attr.aria-level]="headingLevel"
+		class="fs-5 question--title"
+		role="heading"
+>
+	<span class="question--number mb-0">{{ question.questionNumber }}. </span>
+	<span
+			[innerHTML]="question.ballotQuestion.question | translateText | markdown: { allowLinks: false, allowBlock: false }"
+			class="question--label"
+	></span>
+</p>

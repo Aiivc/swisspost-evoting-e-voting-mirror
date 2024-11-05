@@ -35,13 +35,14 @@ import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 
 import net.lingala.zip4j.io.inputstream.ZipInputStream;
 import net.lingala.zip4j.io.outputstream.ZipOutputStream;
@@ -155,7 +156,7 @@ public class CompressionService {
 		final String ACL_FILE_ATTRIBUTE_VIEW = "acl";
 		final String POSIX_USER_ONLY_PERMISSION = "rwx------";
 
-		final Set<String> supportedFileAttributeViews = path.getFileSystem().supportedFileAttributeViews();
+		final ImmutableSet<String> supportedFileAttributeViews = ImmutableSet.from(path.getFileSystem().supportedFileAttributeViews());
 		if (supportedFileAttributeViews.contains(POSIX_FILE_ATTRIBUTE_VIEW)) {
 			LOGGER.debug("File system supports POSIX, setting permission");
 			Files.setPosixFilePermissions(path, PosixFilePermissions.fromString(POSIX_USER_ONLY_PERMISSION));

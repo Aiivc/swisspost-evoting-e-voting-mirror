@@ -5,7 +5,7 @@
 	"prefix": "sdm",
 	"tags": [
 		"scope:launcher",
-		"type:process"
+		"type:feature"
 	],
 	"projectType": "library",
 	"targets": {

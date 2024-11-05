@@ -79,6 +79,7 @@ public class MessageHandlerConfiguration {
 	}
 
 	@Bean
+	@SuppressWarnings("java:S1452") // The usage of generic wildcard types is the chosen design in this particular case.
 	public List<MessageHandler.Configuration<?, ?>> messageConsumerConfigurations() {
 		return List.of(
 				mixDecOnlineConfiguration(),
@@ -159,11 +160,13 @@ public class MessageHandlerConfiguration {
 				MixDecryptOnlineRequestPayload.class,
 				mixDecryptMessagingService::verifySignature,
 				Context.MIXING_TALLY_MIX_DEC_ONLINE,
+				mixDecryptMessagingService::preValidateRequest,
 				mixDecryptMessagingService::generateMixDecryptOnlineResponsePayload,
 				ContextIdExtractor::extract,
 				mixDecryptMessagingService::deserializeRequest,
 				MixDecryptOnlineResponsePayload.class,
-				mixDecryptMessagingService::serializeResponse);
+				mixDecryptMessagingService::serializeResponse,
+				mixDecryptMessagingService.getTransactionTimeout());
 	}
 
 	private MessageHandler.Configuration<ElectionEventContextPayload, ControlComponentPublicKeysPayload> keyGenerationConfiguration() {

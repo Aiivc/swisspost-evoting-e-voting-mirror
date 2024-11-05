@@ -5,8 +5,7 @@ package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
 
@@ -22,8 +21,11 @@ public enum VerificationCardState {
 
 	private static final String ERROR_TEMPLATE = "The verification card state is not coherent with the current step. [step: %s, verificationCardState: %s]";
 
-	private static final List<VerificationCardState> ALLOWED_STATES = List.of(VerificationCardState.INITIAL, VerificationCardState.SENT,
-			VerificationCardState.CONFIRMING, VerificationCardState.CONFIRMED);
+	private static final ImmutableList<VerificationCardState> ALLOWED_STATES = ImmutableList.of(
+			VerificationCardState.INITIAL,
+			VerificationCardState.SENT,
+			VerificationCardState.CONFIRMING,
+			VerificationCardState.CONFIRMED);
 
 	public boolean isInactive() {
 		return BLOCKED.equals(this) || AUTHENTICATION_ATTEMPTS_EXCEEDED.equals(this) || CONFIRMATION_ATTEMPTS_EXCEEDED.equals(this);

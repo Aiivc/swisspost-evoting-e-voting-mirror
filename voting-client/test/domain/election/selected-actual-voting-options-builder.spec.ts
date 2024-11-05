@@ -1,0 +1,107 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
+import {getSelectedActualVotingOptions} from "../../../src/domain/election/selected-actual-voting-options-builder";
+import {ElectionAnswers, VoteAnswers, VoterAnswers} from "../../../src/domain/electoral-model/voter-answers.types";
+import {ElectionTexts, isStandardBallot, VoteTexts} from "../../../src/domain/electoral-model/texts.types";
+import {PrimesMappingTable} from "../../../src/domain/election/primes-mapping-table";
+import {parsePrimitivesParams} from "../../../src/domain/primitives-params-parser";
+import {
+	getBlankCorrectnessInformation
+} from "../../../src/protocol/preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
+import {getCorrectnessInformation} from "../../../src/protocol/preliminaries/voting-options/encoding/get-correctness-information.algorithm";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+
+describe('Selected actual voting options builder', function (): void {
+	const voterAnswers: VoterAnswers = {
+		voteAnswers: createVoteAnswers(),
+		electionAnswers: createElectionAnswers()
+	};
+
+	test('with valid voter answers should build valid actual voting options', function (): void {
+		const primesMappingTable: PrimesMappingTable = parsePrimitivesParams(
+			authenticateVoterResponseJson.votingClientPublicKeys,
+			authenticateVoterResponseJson.primesMappingTable
+		).primesMappingTable;
+
+		expect(() => getSelectedActualVotingOptions(voterAnswers, primesMappingTable)).not.toThrow();
+	});
+
+	test('with wrong order voter answers should build sorted actual voting options', function (): void {
+		const primesMappingTable: PrimesMappingTable = parsePrimitivesParams(
+			authenticateVoterResponseJson.votingClientPublicKeys,
+			authenticateVoterResponseJson.primesMappingTable
+		).primesMappingTable;
+
+		const wrongOrderVoterAnswers: VoterAnswers = {
+			voteAnswers: createVoteAnswers().reverse(),
+			electionAnswers: createElectionAnswers().reverse()
+		}
+
+		const selectedActualVotingOptions: ImmutableArray<string> = getSelectedActualVotingOptions(wrongOrderVoterAnswers, primesMappingTable);
+		expect(JSON.stringify(getCorrectnessInformation(primesMappingTable, selectedActualVotingOptions)))
+			.toStrictEqual(JSON.stringify(getBlankCorrectnessInformation(primesMappingTable)))
+	});
+
+	function createVoteAnswers(): VoteAnswers[] {
+		return (authenticateVoterResponseJson.voterMaterial.votesTexts as VoteTexts[]).map(voteText => ({
+			voteIdentification: voteText.voteIdentification,
+			chosenAnswers: voteText.ballots.flatMap(ballot => {
+				if (isStandardBallot(ballot)) {
+					// First answer chosen for all standard ballots
+					return [{
+						ballotIdentification: ballot.ballotIdentification,
+						questionIdentification: ballot.questionIdentification,
+						answerIdentification: ballot.answers[0].answerIdentification
+					}];
+				} else {
+					// Second answer chosen for all standard questions of the variant ballots
+					const standardQuestionsChosenAnswers = ballot.standardQuestions.flatMap(question => ({
+						ballotIdentification: ballot.ballotIdentification,
+						questionIdentification: question.questionIdentification,
+						answerIdentification: question.answers[1].answerIdentification
+					}));
+					// First answer chosen for all tie-break questions of the variant ballots
+					const tieBreakQuestionsChosenAnswers = ballot.tieBreakQuestions?.flatMap(question => ({
+						ballotIdentification: ballot.ballotIdentification,
+						questionIdentification: question.questionIdentification,
+						answerIdentification: question.answers[0].answerIdentification
+					}));
+					return [...standardQuestionsChosenAnswers, ...tieBreakQuestionsChosenAnswers];
+				}
+			})
+		}));
+	}
+
+	function createElectionAnswers(): ElectionAnswers[] {
+		return (authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[]).map(electionText => ({
+			electionGroupIdentification: electionText.electionGroupIdentification,
+			electionsInformation: electionText.electionsInformation.map((electionInformation, electionIndex) => ({
+				electionIdentification: electionInformation.election.electionIdentification,
+				// First candidate chosen for the second position of all elections
+				chosenCandidates: electionInformation.emptyList.emptyPositions.map((_, candidateIndex) => ({
+					candidateIdentification: candidateIndex === 1 ? electionInformation.candidates[candidateIndex].candidateIdentification : null,
+				})),
+				// First list chosen for the first election, empty list chosen for the rest
+				chosenList: electionInformation.lists.length > 0 ? {
+					listIdentification: electionIndex === 0 ? electionInformation.lists[0].listIdentification : electionInformation.emptyList.listIdentification
+				} : undefined,
+				emptyListIds: {
+					listIdentification: electionInformation.emptyList.listIdentification,
+					// Empty position chosen for the third and following positions of all elections
+					emptyPositionIds: electionInformation.emptyList.emptyPositions.map(emptyPosition => ({
+						emptyPositionIdentification: emptyPosition.emptyPositionIdentification
+					}))
+				},
+				chosenWriteInCandidates: electionInformation.election.writeInsAllowed ?
+					// Write-in candidate chosen for the first position of all elections that allow write-ins
+					electionInformation.writeInCandidates.map((writeInCandidate, writeInIndex) => ({
+							writeInCandidateIdentification: writeInCandidate.writeInCandidateIdentification,
+							writeIn: writeInIndex === 0 ? 'WriteIn' : null
+						})
+					) : undefined
+			}))
+		}));
+	}
+});

@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +22,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -70,7 +71,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 	private static SetupComponentVerificationCardKeystoresPayload validSetupComponentVerificationCardKeystoresPayload(final String electionEventId,
 			final String verificationCardSetId) {
 
-		final List<VerificationCardKeystore> verificationCardKeystores = List.of(
+		final ImmutableList<VerificationCardKeystore> verificationCardKeystores = ImmutableList.of(
 				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
 						"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
 				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
@@ -82,7 +83,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(
 				electionEventId, verificationCardSetId, verificationCardKeystores);
 
-		final byte[] payloadHash = hashService.recursiveHash(setupComponentVerificationCardKeystoresPayload);
+		final ImmutableByteArray payloadHash = hashService.recursiveHash(setupComponentVerificationCardKeystoresPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentVerificationCardKeystoresPayload.setSignature(signature);
 

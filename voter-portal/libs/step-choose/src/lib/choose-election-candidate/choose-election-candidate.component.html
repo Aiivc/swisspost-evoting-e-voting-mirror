@@ -1,0 +1,208 @@
+<!--
+~ (c) Copyright 2024 Swiss Post Ltd.
+-->
+
+<vp-candidate-container [isPositionEmpty]="isPositionEmpty">
+  @if (chosenCandidate) {
+    @if (chosenCandidate.displayCandidateLine4) {
+      <p class="text-black mb-0">
+        {{ chosenCandidate.displayCandidateLine4 | translateText }}
+      </p>
+    }
+
+    <vp-candidate-title
+      [headingLevel]="headingLevel"
+      [numberOfMandates]="electionInformation.election.numberOfMandates"
+      [position]="positionOnList"
+      >
+      {{ chosenCandidate.displayCandidateLine1 | translateText }}
+    </vp-candidate-title>
+
+    <div class="row text-dark text-opacity-75">
+      <p class="col mb-0 candidate--details">
+        {{ chosenCandidate.displayCandidateLine2 | translateText }}
+      </p>
+
+      @if (chosenCandidate.displayCandidateLine3) {
+        <p class="col-auto mb-0">
+          {{ chosenCandidate.displayCandidateLine3 | translateText }}
+        </p>
+      }
+    </div>
+  } @else if (chosenWriteInCandidate) {
+    <vp-choose-election-candidate-write-in
+      [electionInformation]="electionInformation"
+      [emptyPosition]="emptyPosition"
+      [writeInControl]="writeInControl"
+      [writeInsChosenInPrimaryElection]="writeInsChosenInPrimaryElection"
+      />
+  } @else {
+    <vp-candidate-title
+      [headingLevel]="headingLevel"
+      [numberOfMandates]="electionInformation.election.numberOfMandates"
+      [position]="positionOnList"
+      >
+      <em>{{ emptyPosition.emptyPositionText | translateText }}</em>
+    </vp-candidate-title>
+  }
+
+  <div class="d-flex flex-column align-items-end gap-2" secondColumn>
+    <!-- Candidate modal opening button -->
+    <button
+      (blur)="removeScreenReaderFeedbacks()"
+      (click)="openCandidateSelectionModal()"
+			aria-describedby="feedback-{{
+				positionOnList
+			}}-candidateSelected feedback-{{ positionOnList }}-candidateDeleted"
+      class="btn btn-outline-dark w-100"
+			id="candidate-{{ positionOnList }}-election-{{
+				electionIdentification
+			}}-selection"
+      type="button"
+      >
+      @if (isPositionEmpty) {
+        <span aria-hidden="true">{{
+          'listandcandidates.choose' | translate
+        }}</span>
+        <span class="visually-hidden">
+          {{
+          'listandcandidates.noteligibleinsecondary.screenreader'
+          | translate: { positionOnList }
+          }}
+        </span>
+      } @else {
+        {{ 'listandcandidates.change' | translate }}
+        @if (candidateDescription) {
+          <span class="visually-hidden">
+            {{ 'listandcandidates.currentcandidateis' | translate }}
+            {{ candidateDescription | translateText }}
+          </span>
+        }
+      }
+    </button>
+
+    @if (isFeedbackShown.selection) {
+      <ng-container
+			[ngTemplateOutletContext]="{
+				type: 'candidateSelected',
+				label: 'listandcandidates.choosecomplete.screenreader',
+			}"
+        [ngTemplateOutlet]="screenReaderFeedback"
+        />
+    }
+
+    @if (isFeedbackShown.deletion) {
+      <ng-container
+			[ngTemplateOutletContext]="{
+				type: 'candidateDeleted',
+				label: 'listandcandidates.clearcomplete.screenreader',
+			}"
+        [ngTemplateOutlet]="screenReaderFeedback"
+        />
+    }
+
+    @if (!isPositionEmpty) {
+      <div
+        class="d-flex align-items-center justify-content-between gap-2"
+        >
+        <!-- Accumulation button -->
+        @if (
+          chosenCandidate &&
+          electionInformation.election.candidateAccumulation > 1
+          ) {
+          <button
+            (blur)="removeScreenReaderFeedbacks()"
+            (click)="accumulateCandidate()"
+            [disabled]="!isAccumulationPossible"
+					aria-describedby="feedback-{{
+						positionOnList
+					}}-candidateAccumulated feedback-{{
+						positionOnList
+					}}-notEligible feedback-{{ positionOnList }}-noMoreSeats feedback-{{
+						positionOnList
+					}}-maxAccumulationReached"
+            class="btn btn-link"
+					id="candidate-{{ positionOnList }}-election-{{
+						electionIdentification
+					}}-accumulation"
+            type="button"
+            >
+            <vp-icon name="plus-lg"></vp-icon>
+            {{ 'listandcandidates.cumulate' | translate }}
+            <span class="visually-hidden">
+              {{ 'listandcandidates.currentcandidateis' | translate }}
+              {{ candidateDescription }}
+            </span>
+          </button>
+          @if (isFeedbackShown.accumulation) {
+            <ng-container
+					[ngTemplateOutletContext]="{
+						type: 'candidateAccumulated',
+						label: 'listandcandidates.cumulatecomplete.screenreader',
+					}"
+              [ngTemplateOutlet]="screenReaderFeedback"
+              />
+          }
+          @if (!isCandidateEligible) {
+            <ng-container
+					[ngTemplateOutletContext]="{
+						type: 'notEligible',
+						label: 'listandcandidates.noteligible.for.secondary.screenreader',
+					}"
+              [ngTemplateOutlet]="screenReaderFeedback"
+              />
+          }
+          @if (nextAvailablePosition < 0) {
+            <ng-container
+					[ngTemplateOutletContext]="{
+						type: 'noMoreSeats',
+						label: 'listandcandidates.nomoreavailableseat.screenreader',
+					}"
+              [ngTemplateOutlet]="screenReaderFeedback"
+              />
+          }
+          @if (isMaximumAccumulationReached) {
+            <ng-container
+					[ngTemplateOutletContext]="{
+						type: 'maxAccumulationReached',
+						label: 'listandcandidates.maxcumulreached.screenreader',
+					}"
+              [ngTemplateOutlet]="screenReaderFeedback"
+              />
+          }
+        }
+        <!-- Clear button -->
+        <button
+          (click)="unselectCandidate()"
+          class="btn btn-link"
+				id="candidate-{{ positionOnList }}-election-{{
+					electionIdentification
+				}}-deletion"
+          type="button"
+          >
+          <vp-icon name="x-lg"></vp-icon>
+          {{ 'listandcandidates.clear' | translate }}
+          @if (candidateDescription) {
+            <span class="visually-hidden">
+              {{ 'listandcandidates.currentcandidateis' | translate }}
+              {{ candidateDescription | translateText }}
+            </span>
+          }
+        </button>
+      </div>
+    }
+
+    <ng-template #screenReaderFeedback let-label="label" let-type="type">
+      <p
+        aria-live="polite"
+        class="visually-hidden"
+				id="feedback-{{ positionOnList }}-election-{{
+					electionIdentification
+				}}-{{ type }}"
+        role="region"
+        >
+        {{ label | translate }}
+      </p>
+    </ng-template>
+  </div>
+</vp-candidate-container>

@@ -3,25 +3,27 @@
  */
 package ch.post.it.evoting.domain.generators;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
-import java.util.List;
-import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -29,7 +31,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 public class ControlComponentCodeSharesPayloadGenerator {
 
 	private static final Hash hash = createHash();
-	private static final Random random = RandomFactory.createRandom();
+	private static final Random random = createRandom();
 	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	final GqGroup encryptionGroup;
@@ -47,46 +49,54 @@ public class ControlComponentCodeSharesPayloadGenerator {
 		this(GroupTestData.getLargeGqGroup());
 	}
 
-	public List<ControlComponentCodeSharesPayload> generate() {
+	public ImmutableList<ControlComponentCodeSharesPayload> generate() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final int chunkId = 2;
-		final int numberOfControlComponentCodeShares = 10;
+		final int chunkId = 0;
+		final int numberOfEligibleVoters = 10;
+		final int numberOfVotingOptions = 3;
 
-		return generate(electionEventId, verificationCardSetId, chunkId, numberOfControlComponentCodeShares);
+		return generate(electionEventId, verificationCardSetId, chunkId, numberOfEligibleVoters, numberOfVotingOptions);
 	}
 
-	public List<ControlComponentCodeSharesPayload> generate(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final int numberOfControlComponentCodeShares) {
-		final List<ControlComponentCodeShare> controlComponentCodeShares = IntStream.range(0, numberOfControlComponentCodeShares)
-				.mapToObj(i -> generateControlComponentCodeShare())
-				.toList();
+	public ImmutableList<ControlComponentCodeSharesPayload> generate(final String electionEventId, final String verificationCardSetId,
+			final int chunkId, final int numberOfEligibleVoters, final int numberOfVotingOptions) {
+		final ImmutableList<String> verificationCardIds = Stream.generate(() -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.limit(numberOfEligibleVoters)
+				.collect(toImmutableList());
+		return generate(electionEventId, verificationCardSetId, chunkId, verificationCardIds, numberOfVotingOptions);
+	}
 
-		return NODE_IDS.stream()
+	public ImmutableList<ControlComponentCodeSharesPayload> generate(final String electionEventId, final String verificationCardSetId,
+			final int chunkId, final ImmutableList<String> verificationCardIds, final int numberOfVotingOptions) {
+		final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = verificationCardIds.stream()
+				.map(verificationCardId -> generateControlComponentCodeShare(verificationCardId, numberOfVotingOptions))
+				.collect(toImmutableList());
+
+		return ControlComponentNode.ids().stream()
 				.map(nodeId -> generate(electionEventId, verificationCardSetId, nodeId, chunkId, controlComponentCodeShares))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private ControlComponentCodeSharesPayload generate(final String electionEventId, final String verificationCardSetId, final int nodeId,
-			final int chunkId, final List<ControlComponentCodeShare> controlComponentCodeShares) {
+			final int chunkId, final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares) {
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
 				verificationCardSetId, chunkId, encryptionGroup, controlComponentCodeShares, nodeId);
 
-		final byte[] payloadHash = hash.recursiveHash(controlComponentCodeSharesPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(controlComponentCodeSharesPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		controlComponentCodeSharesPayload.setSignature(signature);
 
 		return controlComponentCodeSharesPayload;
 	}
 
-	private ControlComponentCodeShare generateControlComponentCodeShare() {
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-
+	private ControlComponentCodeShare generateControlComponentCodeShare(final String verificationCardId, final int numberOfVotingOptions) {
 		final ElGamalMultiRecipientPublicKey voterChoiceReturnCodeGenerationPublicKey = elGamalGenerator.genRandomPublicKey(1);
 
 		final ElGamalMultiRecipientPublicKey voterVoteCastReturnCodeGenerationPublicKey = elGamalGenerator.genRandomPublicKey(1);
 
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(1);
+		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(
+				numberOfVotingOptions);
 		final ExponentiationProof encryptedPartialChoiceReturnCodeExponentiationProof = new ExponentiationProof(
 				zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementMember()

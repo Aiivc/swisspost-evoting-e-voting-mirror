@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFIER_DATASET_MANIFEST;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.FileOutputStream;
@@ -28,15 +29,19 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 @Service
 public class VerifierCollectorService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifierCollectorService.class);
-	private static final byte[] ASSOCIATED_DATA = new byte[] {};
-	private static final String FILE_NAME_PATTERN = "Dataset-%s-%s-%s.zip"; // Dataset-{$Type}-{Seed}-{timestamp}.zip ($Type is context, setup, or tally)
+	private static final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
+	private static final String FILE_NAME_PATTERN = "Dataset-%s-%s-%s.zip"; // Dataset-{$Type}-{Seed}-{timestamp}.zip ($Type is context or tally)
 
+	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
 	private final ImportExportFileSystemService importExportFileSystemService;
@@ -44,8 +49,10 @@ public class VerifierCollectorService {
 
 	private final char[] verifierExportZipPassword;
 	private final String electionEventSeed;
+	private final String buildVersion;
 
 	public VerifierCollectorService(
+			final ObjectMapper objectMapper,
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
 			final ImportExportFileSystemService importExportFileSystemService,
@@ -53,13 +60,17 @@ public class VerifierCollectorService {
 			@Value("${verifier.export.zip.password}")
 			final char[] verifierExportZipPassword,
 			@Value("${sdm.election.event.seed}")
-			final String electionEventSeed) {
+			final String electionEventSeed,
+			@Value("${build.version}")
+			final String buildVersion) {
+		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
 		this.verifierExportZipPassword = PasswordValidation.validate(verifierExportZipPassword, "verifier export zip", StandardCharsets.ISO_8859_1);
 		this.electionEventSeed = validateSeed(electionEventSeed);
+		this.buildVersion = buildVersion;
 	}
 
 	public void collectDataset(final VerifierExportType verifierExportType, final String electionEventId) {
@@ -67,6 +78,9 @@ public class VerifierCollectorService {
 		validateUUID(electionEventId);
 
 		final Path zipDirectory = createTemporaryDirectory();
+
+		createManifest(electionEventId, verifierExportType, zipDirectory);
+		LOGGER.info("Manifest created. [electionEventId: {}, verifierExportType: {}]", electionEventId, verifierExportType);
 
 		try {
 			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, zipDirectory);
@@ -108,6 +122,19 @@ public class VerifierCollectorService {
 		}
 
 		return String.format(FILE_NAME_PATTERN, verifierExportTypeName, electionEventSeed, exportTime);
+	}
+
+	private void createManifest(final String electionEventId, final VerifierExportType exportType, final Path zipDirectory) {
+
+		final VerifierDatasetManifest manifest = new VerifierDatasetManifest(electionEventId, buildVersion, exportType);
+		try {
+			final Path datasetPath = zipDirectory.resolve(exportType.rootPath());
+			Files.createDirectories(datasetPath);
+			Files.write(datasetPath.resolve(VERIFIER_DATASET_MANIFEST), objectMapper.writeValueAsBytes(manifest));
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Cannot write the manifest file. [electionEventId: %s, exportType: %s]", electionEventId, exportType), e);
+		}
 	}
 
 	private Path createTemporaryDirectory() {

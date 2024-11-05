@@ -1,0 +1,144 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+
+<h1 class="h2 fw-medium mb-3">
+	{{ 'configureVoterPortal.title' | translate }}
+</h1>
+<p class="mb-4">
+	{{ 'configureVoterPortal.instruction' | translate }}
+</p>
+
+<sdm-page-actions #pageActionsComponent>
+	<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+	<p onReady>
+		{{ 'configureVoterPortal.pageActions.instruction' | translate }}
+	</p>
+	<button
+			onReady
+			(click)="uploadVoterPortalConfiguration()"
+			class="btn btn-primary"
+			data-test="request"
+			type="button"
+			[disabled]="!isUploadEnabled"
+	>
+		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+		{{ 'configureVoterPortal.pageActions.submit' | translate }}
+	</button>
+
+	<div class="spinner" onProgress>
+		<span aria-hidden="true" class="spinner-border"></span>
+		<span class="visually-hidden" role="status">
+		  {{ 'common.loading' | translate }}
+		</span>
+	</div>
+	<p onProgress>
+		{{ 'configureVoterPortal.pageActions.inProgress' | translate }}
+	</p>
+
+
+	<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
+		{{ 'configureVoterPortal.pageActions.error.DEFAULT' | translate }}
+	</p>
+	<p *ngIf="pageActionsComponent.hasErrorFeedback" onError>
+		{{ 'configureVoterPortal.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
+	</p>
+	<ng-container onError [ngTemplateOutlet]="configureAgain"></ng-container>
+
+	<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+	<p aria-live="polite" onComplete>
+		{{ 'configureVoterPortal.pageActions.processCompleted' | translate }}
+	</p>
+	<ng-container onComplete [ngTemplateOutlet]="configureAgain"></ng-container>
+	<sdm-next-button onComplete></sdm-next-button>
+
+	<ng-template #configureAgain>
+		<button
+				(click)="uploadVoterPortalConfiguration()"
+				class="btn btn-link"
+				data-test="request"
+				type="button"
+				[disabled]="!isUploadEnabled"
+		>
+			{{ 'configureVoterPortal.pageActions.submit' | translate }}
+		</button>
+	</ng-template>
+
+</sdm-page-actions>
+
+<sdm-progress [displayMetrics]="false"/>
+
+<div *ngIf="showVoterPortalUrl" class="card mb-5">
+	<div class="card-header">
+		{{ 'upload.voterPortalUrlSection.title' | translate }}
+	</div>
+	<div class="card-body">
+		<p aria-live="polite">
+			<i aria-hidden="true" class="bi bi-check-circle text-success"></i>
+			{{ 'upload.voterPortalUrlSection.ready' | translate }}
+		</p>
+		<div class="input-group mb-3 mt-2">
+			<span class="input-group-text">{{ 'upload.voterPortalUrlSection.url' | translate }}</span>
+			<input aria-describedby="basic-addon2" class="form-control" readonly="readonly" type="text" value="{{ this.voterPortalUrl }}">
+			<button (cbOnSuccess)="setCopied()" [cbContent]="this.voterPortalUrl" class="btn btn-outline-dark" ngxClipboard type="button">
+				<i [ngClass]="!copied ? 'bi-clipboard2' : 'bi-clipboard2-check'" aria-hidden="true" class="bi"></i>
+				{{ 'upload.voterPortalUrlSection.copy' | translate }}
+			</button>
+		</div>
+	</div>
+</div>
+
+<div class="card mb-5">
+	<div class="card-header">
+		{{ 'configureVoterPortal.title' | translate }}
+	</div>
+	<div class="card-body">
+
+		<div class="mb-3">
+			<b>{{ 'configureVoterPortal.config-file.title' | translate }}</b>
+			<input type="file" id="selectedConfigFile" style="display: none;" (change)="onConfigFileSelected($event)" accept="application/json"/>
+			<button class="btn btn-secondary float-end" type="button" onclick="document.getElementById('selectedConfigFile').click();">
+				<i class="bi bi-arrow-right-circle"></i>
+				{{ 'configureVoterPortal.config-file.button' | translate }}
+			</button>
+			<div *ngIf="voterPortalConfigJson !== undefined">
+				<textarea readonly class="form-control" rows="5">{{ voterPortalConfigJson }}</textarea>
+			</div>
+		</div>
+
+		<div class="mb-3">
+			<b>{{ 'configureVoterPortal.favicon-file.title' | translate }}</b>
+			<input type="file"
+				   id="selectedFaviconFile"
+				   style="display: none;"
+				   (change)="onFaviconFileSelected($event)"
+				   accept="image/vnd.microsoft.icon, image/png"/>
+			<button class="btn btn-secondary float-end" type="button" onclick="document.getElementById('selectedFaviconFile').click();">
+				<i class="bi bi-arrow-right-circle"></i>
+				{{ 'configureVoterPortal.favicon-file.button' | translate }}
+			</button>
+			<div *ngIf="this.voterPortalConfig.favicon !== undefined">
+				<img src="data:image/*;base64,{{this.voterPortalConfig.favicon}}"
+					 alt="the actual favicon"
+					 style="max-height: 100px; max-width: 100px"/>
+			</div>
+		</div>
+
+		<div class="mb-3">
+			<b>{{ 'configureVoterPortal.logo-file.title' | translate }}</b>
+			<input type="file"
+				   id="selectedLogoFile"
+				   style="display: none;"
+				   (change)="onLogoFileSelected($event)"
+				   accept="image/jpeg, image/gif, image/vnd.microsoft.icon, image/png"/>
+			<button class="btn btn-secondary float-end" type="button" onclick="document.getElementById('selectedLogoFile').click();">
+				<i class="bi bi-arrow-right-circle"></i>
+				{{ 'configureVoterPortal.logo-file.button' | translate }}
+			</button>
+			<div *ngIf="this.voterPortalConfig.logo !== undefined">
+				<img src="data:image/*;base64,{{this.voterPortalConfig.logo}}" alt="the actual logo" style="max-height: 100px; max-width: 100px"/>
+			</div>
+		</div>
+
+	</div>
+</div>

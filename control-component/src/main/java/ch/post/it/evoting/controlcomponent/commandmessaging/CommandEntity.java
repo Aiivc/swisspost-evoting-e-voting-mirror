@@ -8,11 +8,15 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @IdClass(CommandId.class)
@@ -31,11 +35,13 @@ public class CommandEntity {
 	@Id
 	private Integer nodeId;
 
-	private byte[] requestPayload;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray requestPayload;
 
 	private LocalDateTime requestDateTime;
 
-	private byte[] responsePayload;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray responsePayload;
 
 	private LocalDateTime responseDateTime;
 
@@ -76,15 +82,15 @@ public class CommandEntity {
 		return requestDateTime;
 	}
 
-	public byte[] getRequestPayload() {
+	public ImmutableByteArray getRequestPayload() {
 		return requestPayload;
 	}
 
-	public byte[] getResponsePayload() {
+	public ImmutableByteArray getResponsePayload() {
 		return responsePayload;
 	}
 
-	public void setResponsePayload(final byte[] responsePayload) {
+	public void setResponsePayload(final ImmutableByteArray responsePayload) {
 		this.responsePayload = responsePayload;
 	}
 
@@ -109,9 +115,9 @@ public class CommandEntity {
 		private String context;
 		private String correlationId;
 		private Integer nodeId;
-		private byte[] requestPayload;
+		private ImmutableByteArray requestPayload;
 		private LocalDateTime requestDateTime;
-		private byte[] responsePayload;
+		private ImmutableByteArray responsePayload;
 		private LocalDateTime responseDateTime;
 
 		private Builder() {
@@ -126,7 +132,7 @@ public class CommandEntity {
 			return this;
 		}
 
-		public Builder requestPayload(final byte[] requestPayload) {
+		public Builder requestPayload(final ImmutableByteArray requestPayload) {
 			this.requestPayload = requestPayload;
 			return this;
 		}
@@ -136,7 +142,7 @@ public class CommandEntity {
 			return this;
 		}
 
-		public Builder responsePayload(final byte[] responsePayload) {
+		public Builder responsePayload(final ImmutableByteArray responsePayload) {
 			this.responsePayload = responsePayload;
 			return this;
 		}

@@ -10,8 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -38,7 +37,7 @@ class ExtractCRCContextTest {
 	private String electionEventId;
 	private String verificationCardId;
 	private GqGroup encryptionGroup;
-	private List<String> blankCorrectnessInformation;
+	private ImmutableList<String> blankCorrectnessInformation;
 
 	@BeforeEach
 	void setUp() {
@@ -74,30 +73,20 @@ class ExtractCRCContextTest {
 	}
 
 	@Test
-	@DisplayName("blank correctness information containing null throws NullPointerException")
-	void blankCorrectnessInformationWithNullThrows() {
-		final List<String> blankCorrectnessInformationWithNull = new ArrayList<>(blankCorrectnessInformation);
-		blankCorrectnessInformationWithNull.set(0, null);
-
-		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(encryptionGroup, electionEventId, verificationCardId,
-				blankCorrectnessInformationWithNull));
-	}
-
-	@Test
 	@DisplayName("blank correctness information not in range throws IllegalArgumentException")
 	void notRangeBlankCorrectnessInformationThrows() {
 		final String errorMessage = String.format("The blank correctness information size must be in range [1, %s].",
 				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 		// Too few.
-		final List<String> emptyBlankCorrectnessInformation = List.of();
+		final ImmutableList<String> emptyBlankCorrectnessInformation = ImmutableList.emptyList();
 
 		final IllegalArgumentException tooFewException = assertThrows(IllegalArgumentException.class,
 				() -> new ExtractCRCContext(encryptionGroup, electionEventId, verificationCardId, emptyBlankCorrectnessInformation));
 		assertEquals(errorMessage, Throwables.getRootCause(tooFewException).getMessage());
 
 		// Too many.
-		final List<String> tooManyBlankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(
+		final ImmutableList<String> tooManyBlankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(
 				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 
 		final IllegalArgumentException tooManyException = assertThrows(IllegalArgumentException.class,

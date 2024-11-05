@@ -6,6 +6,7 @@
 		"loading": "Caricamento",
 		"previous": "Precedente",
 		"next": "Avanti",
+		"finish": "Terminare",
 		"cancel": "Annulla",
 		"confirm": "Conferma",
 		"save": "Salvare",
@@ -46,15 +47,16 @@
 		"IMPORT_FROM_SETUP_3": "Importa [3]",
 		"UPLOAD_CONFIGURATION_1": "Carica configurazione 1",
 		"CONSTITUTE_ELECTORAL_BOARD": "Scheda elettorale",
-		"SETUP_DATA_COLLECTION": "Verificatore (Setup)",
+		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Esporta [4]",
 		"IMPORT_FROM_SETUP_4": "Importa [4]",
+		"CONFIGURE_VOTER_PORTAL": "Configurazione del portale di voto",
 		"UPLOAD_CONFIGURATION_2": "Carica configurazione 2",
 		"MIX_DOWNLOAD": "Miscela e scarica",
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
 		"IMPORT_FROM_ONLINE_5": "Importa [5]",
 		"DECRYPT": "Decritta",
-		"TALLY_DATA_COLLECTION": "Verificatore (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -277,11 +279,6 @@
 		"title": "Generazione delle Schede Elettorali",
 		"instruction": "Si prega di attendere il completamento della generazione.",
 		"description": "Si prega di attendere fino al termine della generazione.",
-		"ballotBoxes": {
-			"title": "Cabine elettorali e numero di schede elettorali",
-			"ballotBoxesTitle": "Cabine elettorali",
-			"votingCardsTitle": "Schede elettorali"
-		},
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione.",
@@ -350,24 +347,24 @@
 	},
 	"dataCollection": {
 		"title": {
-			"setup": "Raccolta dati di installazione per il Verificatore",
-			"tally": "Raccolta dati di conteggio per il Verificatore"
+			"setup": "Raccolta dati per il Verifier (Setup)",
+			"tally": "Raccolta dati per il Verifier (Tally)"
 		},
-		"instruction": "Si prega di avviare la raccolta del dataset del Verificatore.",
+		"instruction": "Si prega di avviare la raccolta del dataset del Verifier.",
 		"pageActions": {
 			"collect": "Raccogli",
-			"complete": "Il/i dataset è/sono stato/i creato/i con successo.",
-			"instruction": "Si prega di avviare la raccolta del dataset del Verificatore.",
+			"complete": "Il dataset è stato creato con successo.",
+			"instruction": "Si prega di avviare la raccolta del dataset del Verifier.",
 			"inProgress": "Raccolta dati in corso...",
 			"error": {
 				"DEFAULT": "La raccolta dati non è riuscita.",
-				"OUTPUT_FOLDER_MISSING": "La raccolta dati non è riuscita. Si prega di verificare che la cartella di output dei file del verificatore esista e riprovare."
+				"OUTPUT_FOLDER_MISSING": "La raccolta dati non è riuscita. Si prega di verificare che la cartella di output dei file del Verifier esista e riprovare."
 			}
 		},
 		"datasetInfo": {
 			"title": "Informazioni sul dataset",
 			"targetFolder": "Cartella di destinazione",
-			"filename": "Nome/i del file"
+			"filename": "Nome del file"
 		}
 	},
 	"download": {
@@ -401,6 +398,31 @@
 			"filename": "Nome del file"
 		}
 	},
+	"configureVoterPortal": {
+		"title": "Configurazione del portale elettorale",
+		"instruction": "Si prega di configurare il portale elettorale fornendo i file di configurazione, favicon e logo.",
+		"pageActions": {
+			"instruction": "Si prega di configurare il portale elettorale.",
+			"processCompleted": "La configurazione è stata caricata con successo.",
+			"submit": "Carica",
+			"error" : {
+				"DEFAULT": "Il caricamento della configurazione del portale elettorale è fallito.",
+				"CONFIGURE_VOTER_PORTAL_INVALID": "I file forniti non sono nel formato corretto."
+			}
+		},
+		"config-file" : {
+			"title": "Configurazione",
+			"button": "Carica"
+		},
+		"favicon-file" : {
+			"title": "Favicon",
+			"button": "Carica"
+		},
+		"logo-file" : {
+			"title": "Logo",
+			"button": "Carica"
+		}
+	},
 	"mixAndDownload": {
 		"title": "Miscelazione e Scaricamento Cabina/e Elettorale/i",
 		"instruction": "È possibile miscelare e scaricare, esportare cabine elettorali di test e regolari.",
@@ -419,7 +441,7 @@
 		},
 		"confirmation": {
 			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
-			"body": "Per favore conferma la miscelazione e il download della/e Cabina/e Elettorale/i:"
+			"body": "Per favore conferma la miscelazione e il download della/e {{productiveBallotBoxCount}} Cabina/e Elettorale/i produttiva/e e della/e {{testBallotBoxCount}} Cabina/e Elettorale/i di prova:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -533,8 +555,8 @@
 					}
 				},
 				"mode": "Modalità del SDM",
-				"onlineHost": "URL del portale dei votanti (solo modalità ONLINE)",
-				"votingServerUrl": "URL del Server di Voto (solo modalità ONLINE)",
+				"voterPortalHost": "URL del portale dei votanti",
+				"votingServerHost": "URL del Server di Voto",
 				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
 				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)"
 			},
@@ -561,5 +583,11 @@
 				"bigElectionEvent": "20 (Dimensione evento grande)"
 			}
 		}
+	},
+	"goodbye": {
+		"completed": "Completato",
+		"title": "{{appName}}-PC completato",
+		"instruction": "Le operazioni sul {{appName}}-PC sono completate.",
+		"message": "I passaggi sul {{appName}}-PC sono completati e il {{appName}}-SDM può ora essere chiuso."
 	}
 }

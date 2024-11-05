@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import java.util.List;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-public record QuestionSummary(String questionNumber, List<Description> questionInfo, List<AnswerSummary> answers) {
+public record QuestionSummary(String questionNumber, ImmutableList<Description> questionInfo, ImmutableList<AnswerSummary> answers) {
 }

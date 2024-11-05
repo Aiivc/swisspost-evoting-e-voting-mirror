@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -24,7 +25,6 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.List;
 import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -38,6 +38,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -203,14 +204,15 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 * @return all setup component verification data chunk paths.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
-	public List<Path> findAllPathsOrderByChunkId(final String electionEventId, final String verificationCardSetId) {
+	public ImmutableList<Path> findAllPathsOrderByChunkId(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
 		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
 		try (final Stream<Path> paths = Files.walk(verificationCardSetPath, 1)) {
 			return paths.filter(SetupComponentVerificationDataPayloadFileRepository::isPayloadFile)
-					.sorted(Comparator.comparingInt(EXTRACT_CHUNK_ID_FROM_PATH)).toList();
+					.sorted(Comparator.comparingInt(EXTRACT_CHUNK_ID_FROM_PATH))
+					.collect(toImmutableList());
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to walk verification card set directory. [electionEventId: %s, verificationCardSetId: %s, path: %s]",

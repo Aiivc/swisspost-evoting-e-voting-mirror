@@ -19,9 +19,9 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.converters.BooleanConverter;
-import ch.post.it.evoting.domain.converters.PrimesMappingTableConverter;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 @Entity
@@ -47,13 +47,13 @@ public class BallotBoxEntity {
 	@Convert(converter = BooleanConverter.class)
 	private boolean testBallotBox = false;
 
-	private int numberOfVotingCards;
+	private int numberOfEligibleVoters;
 
 	// The grace period in seconds.
 	private int gracePeriod;
 
-	@Convert(converter = PrimesMappingTableConverter.class)
-	private PrimesMappingTable primesMappingTable;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray primesMappingTable;
 
 	@Version
 	private Integer changeControlId;
@@ -63,7 +63,7 @@ public class BallotBoxEntity {
 
 	private BallotBoxEntity(final String ballotBoxId, final VerificationCardSetEntity verificationCardSetEntity,
 			final LocalDateTime ballotBoxStartTime, final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox,
-			final int numberOfVotingCards, final int gracePeriod, final PrimesMappingTable primesMappingTable) {
+			final int numberOfEligibleVoters, final int gracePeriod, final ImmutableByteArray primesMappingTable) {
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.verificationCardSetEntity = checkNotNull(verificationCardSetEntity);
 
@@ -74,8 +74,8 @@ public class BallotBoxEntity {
 
 		this.testBallotBox = testBallotBox;
 
-		checkArgument(numberOfVotingCards > 0);
-		this.numberOfVotingCards = numberOfVotingCards;
+		checkArgument(numberOfEligibleVoters > 0);
+		this.numberOfEligibleVoters = numberOfEligibleVoters;
 
 		this.gracePeriod = GracePeriodValidation.validate(gracePeriod);
 
@@ -110,23 +110,23 @@ public class BallotBoxEntity {
 		return mixed;
 	}
 
-	public void setMixed(final boolean mixed) {
-		this.mixed = mixed;
+	public void setMixed() {
+		this.mixed = true;
 	}
 
 	public boolean isTestBallotBox() {
 		return testBallotBox;
 	}
 
-	public int getNumberOfVotingCards() {
-		return numberOfVotingCards;
+	public int getNumberOfEligibleVoters() {
+		return numberOfEligibleVoters;
 	}
 
 	public int getGracePeriod() {
 		return gracePeriod;
 	}
 
-	public PrimesMappingTable getPrimesMappingTable() {
+	public ImmutableByteArray getPrimesMappingTable() {
 		return primesMappingTable;
 	}
 
@@ -137,9 +137,9 @@ public class BallotBoxEntity {
 		private LocalDateTime ballotBoxStartTime;
 		private LocalDateTime ballotBoxFinishTime;
 		private boolean testBallotBox;
-		private int numberOfVotingCards;
+		private int numberOfEligibleVoters;
 		private int gracePeriod;
-		private PrimesMappingTable primesMappingTable;
+		private ImmutableByteArray primesMappingTable;
 
 		public Builder setBallotBoxId(final String ballotBoxId) {
 			this.ballotBoxId = ballotBoxId;
@@ -166,8 +166,8 @@ public class BallotBoxEntity {
 			return this;
 		}
 
-		public Builder setNumberOfVotingCards(final int numberOfVotingCards) {
-			this.numberOfVotingCards = numberOfVotingCards;
+		public Builder setNumberOfEligibleVoters(final int numberOfEligibleVoters) {
+			this.numberOfEligibleVoters = numberOfEligibleVoters;
 			return this;
 		}
 
@@ -176,14 +176,14 @@ public class BallotBoxEntity {
 			return this;
 		}
 
-		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
+		public Builder setPrimesMappingTable(final ImmutableByteArray primesMappingTable) {
 			this.primesMappingTable = primesMappingTable;
 			return this;
 		}
 
 		public BallotBoxEntity build() {
 			return new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox,
-					numberOfVotingCards, gracePeriod, primesMappingTable);
+					numberOfEligibleVoters, gracePeriod, primesMappingTable);
 		}
 
 	}

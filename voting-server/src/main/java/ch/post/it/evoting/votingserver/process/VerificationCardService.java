@@ -209,6 +209,7 @@ public class VerificationCardService {
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 * @throws IllegalArgumentException  if {@code shortChoiceReturnCodes} is empty.
 	 */
+	@Transactional // Required due to the lazy loading of entities.
 	public void saveSentState(final String verificationCardId, final ImmutableList<String> shortChoiceReturnCodes) {
 		validateUUID(verificationCardId);
 		checkNotNull(shortChoiceReturnCodes);
@@ -235,6 +236,7 @@ public class VerificationCardService {
 	 * @throws NullPointerException      if {@code verificationCardId} is null.
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 */
+	@Transactional // Required due to the lazy loading of entities.
 	public void saveConfirmingState(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -257,6 +259,7 @@ public class VerificationCardService {
 	 * @throws NullPointerException      if any parameter is null.
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 */
+	@Transactional // Required due to the lazy loading of entities.
 	public void saveConfirmedState(final String verificationCardId, final String shortVoteCastReturnCode) {
 		validateUUID(verificationCardId);
 		checkNotNull(shortVoteCastReturnCode);
@@ -273,6 +276,7 @@ public class VerificationCardService {
 		LOGGER.info("Saved short Vote Cast Return Code and updated state. [verificationCardId: {}]", verificationCardId);
 	}
 
+	@Transactional // Required due to the lazy loading of entities.
 	public VotingCardDto getVotingCard(final String votingCardId) {
 		validateUUID(votingCardId);
 
@@ -290,6 +294,7 @@ public class VerificationCardService {
 						String.format("Verification card not found. [votingCardIdSearched: %s]", votingCardId)));
 	}
 
+	@Transactional // Required due to the lazy loading of entities.
 	public ImmutableList<VotingCardDto> searchVotingCards(final String partialVotingCardId) {
 		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
 
@@ -300,7 +305,7 @@ public class VerificationCardService {
 					String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]",
 							votingCardLimitNumber, matchingVerificationCards, partialVotingCardId));
 		}
-		return verificationCardRepository.findAllByContainingPartialId(partialVotingCardId).stream().parallel()
+		return verificationCardRepository.findAllByContainingPartialId(partialVotingCardId).stream()
 				.map(verificationCardEntity -> {
 					final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 					return new VotingCardDto(

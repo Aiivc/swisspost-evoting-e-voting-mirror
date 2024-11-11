@@ -48,8 +48,17 @@ public class HashedLVCCSharesEntity {
 		return verificationCardEntity;
 	}
 
+	public void setVerificationCardEntity(final VerificationCardEntity verificationCardEntity) {
+		checkNotNull(verificationCardEntity);
+		this.verificationCardEntity = verificationCardEntity;
+	}
+
 	public ImmutableByteArray getHashedLongVoteCastReturnCodeShares() {
 		return hashedLongVoteCastReturnCodeShares;
 	}
 
+	public void setHashedLongVoteCastReturnCodeShares(final ImmutableByteArray hashedLongVoteCastReturnCodeShares) {
+		checkNotNull(hashedLongVoteCastReturnCodeShares);
+		this.hashedLongVoteCastReturnCodeShares = hashedLongVoteCastReturnCodeShares;
+	}
 }

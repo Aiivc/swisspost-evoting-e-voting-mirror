@@ -67,7 +67,13 @@ public class HashedLVCCSharesService {
 		}
 
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
-		final HashedLVCCSharesEntity hashedLVCCSharesEntity = new HashedLVCCSharesEntity(verificationCardEntity, serializedHashedLVCCShares);
+		final HashedLVCCSharesEntity hashedLVCCSharesEntity = hashedLVCCSharesRepository.findByVerificationCardId(verificationCardId)
+				.orElseGet(() -> {
+					final HashedLVCCSharesEntity result = new HashedLVCCSharesEntity();
+					result.setVerificationCardEntity(verificationCardEntity);
+					return result;
+				});
+		hashedLVCCSharesEntity.setHashedLongVoteCastReturnCodeShares(serializedHashedLVCCShares);
 
 		hashedLVCCSharesRepository.save(hashedLVCCSharesEntity);
 	}

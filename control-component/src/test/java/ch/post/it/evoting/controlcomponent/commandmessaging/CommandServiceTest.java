@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -19,8 +20,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -55,15 +54,11 @@ class CommandServiceTest {
 				.build();
 
 		final SecureRandom secureRandom = new SecureRandom();
-		final byte[] requestPayloadBytes = new byte[10];
+		final byte[] requestPayload = new byte[10];
 
-		secureRandom.nextBytes(requestPayloadBytes);
-
-		final ImmutableByteArray requestPayload = new ImmutableByteArray(requestPayloadBytes);
-		final ImmutableByteArray responsePayload = ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3);
-
-		commandService.save(commandIdOneNodeOne, requestPayload, LocalDateTime.now(), responsePayload, LocalDateTime.now());
-		commandService.save(commandIdOneNodeTwo, requestPayload, LocalDateTime.now(), responsePayload, LocalDateTime.now());
+		secureRandom.nextBytes(requestPayload);
+		commandService.save(commandIdOneNodeOne, requestPayload, LocalDateTime.now(), new byte[] { 1, 2, 3 }, LocalDateTime.now());
+		commandService.save(commandIdOneNodeTwo, requestPayload, LocalDateTime.now(), new byte[] { 1, 2, 3 }, LocalDateTime.now());
 	}
 
 	@Test
@@ -91,7 +86,7 @@ class CommandServiceTest {
 		final Optional<CommandEntity> identicalCommand = commandService.findIdenticalCommand(commandIdOneNodeTwo);
 		assertFalse(identicalCommand.isPresent());
 
-		final ImmutableList<CommandEntity> semanticallyIdenticalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandIdOneNodeTwo);
+		final List<CommandEntity> semanticallyIdenticalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandIdOneNodeTwo);
 		assertEquals(1, semanticallyIdenticalCommandEntity.size());
 	}
 
@@ -107,13 +102,13 @@ class CommandServiceTest {
 		final Optional<CommandEntity> identicalCommand = commandService.findIdenticalCommand(commandIdTwoNodeTwo);
 		assertFalse(identicalCommand.isPresent());
 
-		final ImmutableList<CommandEntity> semanticallyIdenticalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandIdTwoNodeTwo);
+		final List<CommandEntity> semanticallyIdenticalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandIdTwoNodeTwo);
 		assertEquals(0, semanticallyIdenticalCommandEntity.size());
 	}
 
 	@Test
 	void findAllMessagesWithCorrelationId() {
-		final ImmutableList<CommandEntity> allMessagesWithCorrelationId = commandService.findAllCommandsWithCorrelationId(CORRELATION_ID_ONE);
+		final List<CommandEntity> allMessagesWithCorrelationId = commandService.findAllCommandsWithCorrelationId(CORRELATION_ID_ONE);
 		assertEquals(NODE_ID_2, allMessagesWithCorrelationId.size());
 	}
 }

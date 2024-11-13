@@ -1,5 +1,12 @@
 # Changelog
 
+## Patch 1.4.4.4
+
+Patches 1.4.4.1 - 1.4.4.3 were technical internal patches to fix the build reproducibility and are hence omitted in the change log.
+
+* Fixed a problem in the voter portal with fetching resources when having poor network connectivity.
+* Handle the case more gracefully when voters enter an incorrect URL of the voter portal.
+
 ## Release 1.4.4
 
 Release 1.4.4 incorporates the following improvements:

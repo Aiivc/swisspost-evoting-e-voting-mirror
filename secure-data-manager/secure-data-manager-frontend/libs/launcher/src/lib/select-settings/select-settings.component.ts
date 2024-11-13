@@ -9,6 +9,7 @@ import {TranslateModule} from '@ngx-translate/core';
 
 import {Settings, WorkflowStatus} from '@sdm/shared-util-types';
 import {PageActionsComponent} from '@sdm/shared-ui-components';
+import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 
 @Component({
 	selector: 'sdm-select-settings',
@@ -19,6 +20,7 @@ import {PageActionsComponent} from '@sdm/shared-ui-components';
 		RouterLink,
 		FormsModule,
 		PageActionsComponent,
+		RouterLinkNextDirective,
 	],
 	templateUrl: './select-settings.component.html',
 })

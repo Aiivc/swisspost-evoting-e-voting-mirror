@@ -10,16 +10,14 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.Optional;
+import java.util.Arrays;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -38,7 +36,6 @@ public class MixDecryptMessagingService {
 	private final ObjectMapper objectMapper;
 	private final MixDecryptService mixDecryptService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final int mixDecryptTransactionTimeout;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -46,32 +43,12 @@ public class MixDecryptMessagingService {
 	MixDecryptMessagingService(
 			final ObjectMapper objectMapper,
 			final MixDecryptService mixDecryptService,
-			final SignatureKeystore<Alias> signatureKeystoreService,
-			@Value("${spring.transaction.mixDecrypt-timeout}")
-			final int mixDecryptTransactionTimeout) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.mixDecryptService = mixDecryptService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.mixDecryptTransactionTimeout = mixDecryptTransactionTimeout;
 	}
 
-	public void preValidateRequest(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
-		checkNotNull(mixDecryptOnlineRequestPayload);
-
-		checkState(mixDecryptOnlineRequestPayload.nodeId() == nodeId,
-				"The payload is not intended for the current control component. [nodeId: {}, payloadNodeId: {}]", nodeId,
-				mixDecryptOnlineRequestPayload.nodeId());
-
-		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
-		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
-
-		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixDecryptOnlineRequestPayload.controlComponentVotesHashPayloads();
-		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
-
-		mixDecryptService.performVerifyMixDecrypt(electionEventId, ballotBoxId, controlComponentVotesHashPayloads, controlComponentShufflePayloads);
-	}
-
-	@Transactional
 	public MixDecryptOnlineResponsePayload generateMixDecryptOnlineResponsePayload(
 			final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
 		checkNotNull(mixDecryptOnlineRequestPayload);
@@ -83,8 +60,8 @@ public class MixDecryptMessagingService {
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 
-		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixDecryptOnlineRequestPayload.controlComponentVotesHashPayloads();
-		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
+		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixDecryptOnlineRequestPayload.controlComponentVotesHashPayloads();
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
 
 		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId,
 				controlComponentVotesHashPayloads, controlComponentShufflePayloads);
@@ -102,19 +79,21 @@ public class MixDecryptMessagingService {
 		return new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload, shufflePayload);
 	}
 
-	public MixDecryptOnlineRequestPayload deserializeRequest(final ImmutableByteArray messageBytes) {
+	public MixDecryptOnlineRequestPayload deserializeRequest(final byte[] messageBytes) {
 		checkNotNull(messageBytes);
+		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
+
 		try {
-			return objectMapper.readValue(messageBytes.elements(), MixDecryptOnlineRequestPayload.class);
+			return objectMapper.readValue(messageBytesCopy, MixDecryptOnlineRequestPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to deserialize Mix Decrypt Online Request Payload", e);
 		}
 	}
 
-	public ImmutableByteArray serializeResponse(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
+	public byte[] serializeResponse(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
 		checkNotNull(mixDecryptOnlineResponsePayload);
 		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload));
+			return objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to serialize Mix Decrypt Online Response Payload", e);
 		}
@@ -183,17 +162,10 @@ public class MixDecryptMessagingService {
 		return true;
 	}
 
-	/**
-	 * @return the transaction timeout for the mix decrypt transaction.
-	 */
-	public Optional<Integer> getTransactionTimeout() {
-		return Optional.of(mixDecryptTransactionTimeout);
-	}
-
 	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 
 		try {
-			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 

@@ -6,7 +6,6 @@
 		"loading": "Chargement",
 		"previous": "Précédent",
 		"next": "Suivant",
-		"finish": "Terminer",
 		"cancel": "Annuler",
 		"confirm": "Confirmer",
 		"save": "Enregistrer",
@@ -47,16 +46,15 @@
 		"IMPORT_FROM_SETUP_3": "Importer [3]",
 		"UPLOAD_CONFIGURATION_1": "Transférer la configuration 1",
 		"CONSTITUTE_ELECTORAL_BOARD": "Constituer une commission électorale",
-		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
+		"SETUP_DATA_COLLECTION": "Vérifier (Configuration)",
 		"EXPORT_TO_ONLINE_4": "Exporter [4]",
 		"IMPORT_FROM_SETUP_4": "Importer [4]",
-		"CONFIGURE_VOTER_PORTAL": "Configuration du portail de vote",
 		"UPLOAD_CONFIGURATION_2": "Transférer la configuration 2",
 		"MIX_DOWNLOAD": "Mélanger et télécharger",
 		"EXPORT_TO_TALLY_5": "Exporter [5]",
 		"IMPORT_FROM_ONLINE_5": "Importer [5]",
 		"DECRYPT": "Déchiffrer",
-		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
+		"TALLY_DATA_COLLECTION": "Vérifier (Dépouillement)"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -279,6 +277,11 @@
 		"title": "Génération de cartes de vote",
 		"instruction": "Veuillez patienter pendant que la génération se termine.",
 		"description": "Veuillez patienter jusqu'à ce que la génération soit terminée.",
+		"ballotBoxes": {
+			"title": "Urnes et nombre de cartes de vote",
+			"ballotBoxesTitle": "Urnes",
+			"votingCardsTitle": "Cartes de vote"
+		},
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez démarrer la génération.",
@@ -347,13 +350,13 @@
 	},
 	"dataCollection": {
 		"title": {
-			"setup": "Collecte de données pour le Verifier (Setup)",
-			"tally": "Collecte de données pour le Verifier (Tally)"
+			"setup": "Collecte de données de configuration pour le verifier",
+			"tally": "Collecte de données de décompte pour le verifier"
 		},
 		"instruction": "Veuillez commencer la collecte de données pour le Verifier.",
 		"pageActions": {
 			"collect": "Collecter",
-			"complete": "Le jeu de données a été créé avec succès.",
+			"complete": "Le(s) jeu(x) de données a/ont été créé(s) avec succès.",
 			"instruction": "Veuillez commencer la collecte de données pour le Verifier.",
 			"inProgress": "Collecte de données en cours...",
 			"error": {
@@ -365,7 +368,7 @@
 		"datasetInfo": {
 			"title": "Informations sur le jeu de données",
 			"targetFolder": "Dossier cible",
-			"filename": "Nom de fichier"
+			"filename": "Nom(s) de fichier"
 		}
 	},
 	"download": {
@@ -399,31 +402,6 @@
 			"filename": "Nom de fichier"
 		}
 	},
-	"configureVoterPortal": {
-		"title": "Configuration du portail de vote",
-		"instruction": "Veuillez configurer le portail de vote en fournissant les fichiers de configuration, favicon et logo.",
-		"pageActions": {
-			"instruction": "Veuillez configurer le portail de vote.",
-			"processCompleted": "La configuration a été téléchargée avec succès.",
-			"submit": "Télécharger",
-			"error" : {
-				"DEFAULT": "Le téléchargement de la configuration du portail de vote a échoué.",
-				"CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format."
-			}
-		},
-		"config-file" : {
-			"title": "Configuration",
-			"button": "Charger"
-		},
-		"favicon-file" : {
-			"title": "Favicon",
-			"button": "Charger"
-		},
-		"logo-file" : {
-			"title": "Logo",
-			"button": "Charger"
-		}
-	},
 	"mixAndDownload": {
 		"title": "Mélange et téléchargement des urnes",
 		"instruction": "Vous pouvez mélanger et télécharger, exporter des urnes de test et régulières.",
@@ -442,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Confirmation du mélange et du téléchargement des urnes",
-			"body": "Veuillez s'il vous plaît confirmer le mélange et le téléchargement de(s) {{productiveBallotBoxCount}} urne(s) productive(s) et de(s) {{testBallotBoxCount}} urne(s) de test:"
+			"body": "Veuiller s'il vous plaît confirmer le mélange et le téléchargement des urnes:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -556,8 +534,8 @@
 					}
 				},
 				"mode": "Mode du Secure Data Manager",
-				"voterPortalHost": "URL du portail de vote",
-				"votingServerHost": "URL du voting server",
+				"onlineHost": "Hôte du portail de vote (mode ONLINE uniquement)",
+				"votingServerUrl": "URL du voting server (mode ONLINE uniquement)",
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
 				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
 			},
@@ -584,11 +562,5 @@
 				"bigElectionEvent": "20 (Scrutin important)"
 			}
 		}
-	},
-	"goodbye": {
-		"completed": "Terminé",
-		"title": "{{appName}}-PC terminé",
-		"instruction": "Les opérations sur le {{appName}}-PC sont terminées.",
-		"message": "Les étapes sur le {{appName}}-PC sont terminées et le {{appName}}-SDM peut maintenant être fermé."
 	}
 }

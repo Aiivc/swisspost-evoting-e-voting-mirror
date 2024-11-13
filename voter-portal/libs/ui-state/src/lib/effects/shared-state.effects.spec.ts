@@ -6,10 +6,10 @@ import {provideMockActions} from '@ngrx/effects/testing';
 import {Action} from '@ngrx/store';
 import {provideMockStore} from '@ngrx/store/testing';
 import {BackendService} from '@vp/data-access';
-import {AuthenticateVoterResponse, BackendError, ExtendedFactor, Voter, VoterPortalConfig, VotingCardState,} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendError, Ballot, ExtendedFactor, Voter, VoterPortalConfig, VotingCardState,} from '@vp/util-types';
 import {cold, hot} from 'jasmine-marbles';
 import {Observable} from 'rxjs';
-import {StartVotingActions} from '@vp/ui-state';
+import {StartVotingActions} from '../actions/shared-state.actions';
 
 import {SharedStateEffects} from './shared-state.effects';
 import {MockProvider} from "ng-mocks";
@@ -64,12 +64,11 @@ describe('SharedStateEffects', () => {
 			});
 		});
 
-		it('should load the texts when the voting card is in its initial state', () => {
+		it('should load the ballot when the voting card is in its initial state', () => {
+			const mockBallot = {id: 'mockBallot'} as Ballot;
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
 				votingCardState: VotingCardState.Initial,
-				votesTexts: [],
-				electionsTexts: [],
-				writeInAlphabet: '',
+				ballot: mockBallot,
 			};
 
 			authenticateVoter.mockReturnValueOnce(
@@ -77,23 +76,19 @@ describe('SharedStateEffects', () => {
 			);
 
 			const expected = hot('---a', {
-				a: StartVotingActions.textsLoaded({votesTexts: [], electionsTexts: [], writeInAlphabet: ''}),
+				a: StartVotingActions.ballotLoaded({ballot: mockBallot}),
 			});
 
 			expect(effects.authenticateVoter$).toBeObservable(expected);
 		});
 
-		it('should load the texts and the short choice return codes when the vote is sent', () => {
-			const mockShortChoiceReturnCodes = [{
-				questionIdentification: 'mockQuestionIdentification',
-				shortChoiceReturnCode: 'mockChoiceReturnCode'
-			}];
+		it('should load the ballot and the choice return codes when the vote is sent', () => {
+			const mockBallot = {id: 'mockBallot'} as Ballot;
+			const mockChoiceReturnCodes = ['mockChoiceReturnCode'];
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
 				votingCardState: VotingCardState.Sent,
-				votesTexts: [],
-				electionsTexts: [],
-				writeInAlphabet: '',
-				shortChoiceReturnCodes: mockShortChoiceReturnCodes,
+				ballot: mockBallot,
+				choiceReturnCodes: mockChoiceReturnCodes,
 			};
 
 			authenticateVoter.mockReturnValueOnce(
@@ -101,11 +96,9 @@ describe('SharedStateEffects', () => {
 			);
 
 			const expected = hot('---a', {
-				a: StartVotingActions.shortChoiceReturnCodesLoaded({
-					votesTexts: [],
-					electionsTexts: [],
-					writeInAlphabet: '',
-					shortChoiceReturnCodes: mockShortChoiceReturnCodes,
+				a: StartVotingActions.choiceReturnCodesLoaded({
+					ballot: mockBallot,
+					choiceReturnCodes: mockChoiceReturnCodes,
 				}),
 			});
 

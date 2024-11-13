@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +23,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -63,7 +63,7 @@ class VerificationCardSecretKeyPayloadFileRepositoryTest {
 
 	private static VerificationCardSecretKeyPayload validVerificationCardSecretKeyPayload(final String electionEventId,
 			final String verificationCardSetId, final String verificationCardId) {
-		final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
+		final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(
 				new VerificationCardSecretKey(verificationCardId, SerializationUtils.getPrivateKey()));
 		return new VerificationCardSecretKeyPayload(SerializationUtils.getGqGroup(), electionEventId, verificationCardSetId,
 				verificationCardSecretKeys);

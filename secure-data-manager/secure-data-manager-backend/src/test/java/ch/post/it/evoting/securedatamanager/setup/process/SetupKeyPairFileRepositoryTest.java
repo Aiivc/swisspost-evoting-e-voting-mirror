@@ -90,8 +90,8 @@ class SetupKeyPairFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final SetupPathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, setupPathResolver, electionEventContextPayloadService);
+			final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
+			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, pathResolver, electionEventContextPayloadService);
 		}
 
 		@BeforeEach

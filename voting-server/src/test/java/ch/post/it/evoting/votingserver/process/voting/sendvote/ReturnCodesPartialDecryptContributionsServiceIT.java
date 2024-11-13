@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.security.SignatureException;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -30,8 +31,6 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
@@ -42,6 +41,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -104,16 +104,18 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		when(electionEventServiceMock.getEncryptionGroup(any())).thenReturn(requestPayload.getEncryptionGroup());
 
 		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
-		doReturn(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3, (byte) 4)).when(signatureKeystoreService).generateSignature(any(), any());
+		doReturn(new byte[] { 1, 2, 3, 4 }).when(signatureKeystoreService).generateSignature(any(), any());
 
 		doReturn(null).when(verificationCardService).getPrimesMappingTable(anyString());
-		doReturn(ImmutableList.of("1")).when(primesMappingTableAlgorithms).getBlankCorrectnessInformation(any());
-		doReturn(new ExtractCRCOutput(ImmutableList.of("1234", "4567"))).when(extractCRCService).extractCRC(any(), any());
+		doReturn(List.of("1")).when(primesMappingTableAlgorithms).getBlankCorrectnessInformation(any());
+		doReturn(new ExtractCRCOutput(List.of("1234", "4567"))).when(extractCRCService).extractCRC(any(), any());
 		doNothing().when(verificationCardService).saveSentState(anyString(), any());
 
-		// Send the HTTP request in a separate thread and wait for the results.
+		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, requestPayload.getEncryptedVerifiableVote());
+			final ResponseCompletionCompletableFuture<List<String>> future = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds,
+					credentialId,
+					requestPayload.getEncryptedVerifiableVote());
 			webClientCountDownLatch.countDown();
 		});
 
@@ -121,7 +123,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		final Resource ccPartialDecryptPayloadsResource = new ClassPathResource(
 				"/process/voting/sendvote/control-component-partial-decrypt-payloads.json");
-		final ImmutableList<ControlComponentPartialDecryptPayload> ccPartialDecryptPayloads = objectMapper
+		final List<ControlComponentPartialDecryptPayload> ccPartialDecryptPayloads = objectMapper
 				.readValue(ccPartialDecryptPayloadsResource.getFile(), new TypeReference<>() {
 				});
 
@@ -130,7 +132,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(120, SECONDS);
 
 		final Resource ccLCCSharePayloadsResource = new ClassPathResource("/process/voting/sendvote/control-component-LCC-share-payloads.json");
-		final ImmutableList<ControlComponentLCCSharePayload> ccLCCSharePayloads = objectMapper
+		final List<ControlComponentLCCSharePayload> ccLCCSharePayloads = objectMapper
 				.readValue(ccLCCSharePayloadsResource.getFile(), new TypeReference<>() {
 				});
 

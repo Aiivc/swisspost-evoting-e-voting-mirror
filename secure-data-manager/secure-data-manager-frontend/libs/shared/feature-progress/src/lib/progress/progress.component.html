@@ -2,9 +2,9 @@
   ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 <ng-container *ngIf="workflowState$ && (workflowState$ | async) as workflowState">
-	<div class="alert alert-light" *ngIf="workflowState.startDate">
+	<div class="alert alert-light" *ngIf="workflowState.startDate;">
 		<div class="row">
-			<div class="col-3 d-flex align-items-center gap-2 text-nowrap">
+			<div class="col-3 text-nowrap">
 				<i aria-hidden="true" class="bi bi-stopwatch fs-5"></i>
 				{{ runTime | date:"H'h' mm'm' ss's'" }}
 			</div>
@@ -15,7 +15,7 @@
 		</div>
 		<ng-container *ngIf="displayMetrics && workflowState.startDate && !workflowState.endDate">
 			<div class="row mt-1">
-				<div class="col-3 d-flex align-items-center gap-2">
+				<div class="col-3">
 					<i aria-hidden="true" class="bi bi-cpu fs-5"></i>
 					<span *ngIf="usedCpuPercentage > 0"> {{ usedCpuPercentage }}%</span>
 					<span *ngIf="processorName$ | async as processorName"> ({{ processorName }})</span>
@@ -25,7 +25,7 @@
 				</div>
 			</div>
 			<div class="row mt-1">
-				<div class="col-3 d-flex align-items-center gap-2">
+				<div class="col-3">
 					<i aria-hidden="true" class="bi bi-memory fs-5"></i>
 					<span *ngIf="usedMemoryPercentage > 0"> {{ usedMemoryPercentage }}%</span>
 				</div>

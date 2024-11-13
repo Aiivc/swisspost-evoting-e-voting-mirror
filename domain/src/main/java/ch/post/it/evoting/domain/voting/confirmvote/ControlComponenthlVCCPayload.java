@@ -3,29 +3,29 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 @JsonPropertyOrder({ "encryptionGroup", "nodeId", "hashLongVoteCastCodeShare", "confirmationKey", "unsuccessfulConfirmationAttemptCount",
 		"signature" })
 @JsonDeserialize(using = ControlComponenthlVCCSharePayloadDeserializer.class)
-public class ControlComponenthlVCCPayload implements SignedControlComponentPayload {
+public class ControlComponenthlVCCPayload implements SignedPayload {
 
 	private final GqGroup encryptionGroup;
 
@@ -55,7 +55,7 @@ public class ControlComponenthlVCCPayload implements SignedControlComponentPaylo
 		checkArgument(unsuccessfulConfirmationAttemptCount >= 0);
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.unsuccessfulConfirmationAttemptCount = unsuccessfulConfirmationAttemptCount;
-		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.hashLongVoteCastCodeShare = validateBase64Encoded(hashLongVoteCastCodeShare);
 		this.confirmationKey = checkNotNull(confirmationKey);
@@ -95,8 +95,8 @@ public class ControlComponenthlVCCPayload implements SignedControlComponentPaylo
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<Hashable> toHashableForm() {
+		return List.of(
 				encryptionGroup,
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(hashLongVoteCastCodeShare),

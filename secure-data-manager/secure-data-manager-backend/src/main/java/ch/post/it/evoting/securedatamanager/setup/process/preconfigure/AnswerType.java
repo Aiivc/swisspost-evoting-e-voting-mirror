@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 
 public sealed interface AnswerType permits StandardAnswerTypeAdapter, TiebreakAnswerTypeAdapter {
@@ -12,5 +13,5 @@ public sealed interface AnswerType permits StandardAnswerTypeAdapter, TiebreakAn
 
 	String getAnswerIdentification();
 
-	ImmutableList<AnswerInformationType> getAnswerInfo();
+	List<AnswerInformationType> getAnswerInfo();
 }

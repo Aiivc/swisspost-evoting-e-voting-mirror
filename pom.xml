@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.5.0.0-RC3</version>
+	<version>1.4.4.4</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -18,13 +18,12 @@
 		<module>voting-server</module>
 		<module>control-component</module>
 		<module>secure-data-manager</module>
-		<module>voting-client</module>
+		<module>voting-client-js</module>
 		<module>voter-portal</module>
 		<module>tools/direct-trust-tool</module>
 		<module>tools/xml-signature</module>
 		<module>tools/protocol-simulator</module>
 		<module>tools/file-cryptor</module>
-		<module>tools/dispute-resolver</module>
 		<module>database</module>
 		<module>vmgj</module>
 		<module>end-to-end</module>
@@ -45,14 +44,14 @@
 		<maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[21.0.4]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.9]</maven-enforcer-plugin.requiredMavenVersion>
-		<maven-failsafe-plugin.version>3.5.0</maven-failsafe-plugin.version>
+		<maven-failsafe-plugin.version>3.5.1</maven-failsafe-plugin.version>
 		<maven-javadoc-plugin.version>3.10.1</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.1.1</maven-release-plugin.version>
 		<versions-maven-plugin.version>2.17.1</versions-maven-plugin.version>
 		<spring-boot-maven-plugin.version>3.3.4</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-11-11T10:17:22+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-11-13T09:56:21+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

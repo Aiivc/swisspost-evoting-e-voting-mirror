@@ -1,10 +1,11 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, inject} from '@angular/core';
+import {Component} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/feature-faq';
-import {ConfirmActions, getDefinedVoteCastReturnCode, getVoteCastedInPreviousSession,} from '@vp/ui-state';
+import {ProcessCancellationService} from '@vp/ui-services';
+import {getDefinedVoteCastReturnCode, getVoteCastedInPreviousSession,} from '@vp/ui-state';
 import {FAQSection} from '@vp/util-types';
 import {map} from 'rxjs/operators';
 
@@ -13,9 +14,6 @@ import {map} from 'rxjs/operators';
 	templateUrl: './confirm.component.html',
 })
 export class ConfirmComponent {
-	private readonly store = inject(Store);
-	private readonly faqService = inject(FAQService);
-
 	readonly FAQSection = FAQSection;
 
 	voteCastReturnCode$ = this.store.pipe(
@@ -26,6 +24,12 @@ export class ConfirmComponent {
 	voteCastedInPreviousSession$ = this.store.select(
 		getVoteCastedInPreviousSession
 	);
+
+	constructor(
+		private readonly store: Store,
+		private readonly faqService: FAQService,
+		private readonly cancelProcessService: ProcessCancellationService
+	) {}
 
 	showFAQ(section: FAQSection): void {
 		this.faqService.showFAQ(section);
@@ -38,6 +42,6 @@ export class ConfirmComponent {
 	}
 
 	quit() {
-		this.store.dispatch(ConfirmActions.endClicked());
+		this.cancelProcessService.quit();
 	}
 }

@@ -7,36 +7,44 @@
 			class="sticky-top pt-1"
 	></vp-backenderror>
 
-	@if (cancelProcessService.cancelState === CancelState.CANCEL_VOTE) {
-		<p
-				class="alert alert-success d-flex align-items-start gap-3"
-				id="cancelMessage"
-				role="alert"
-		>
-			<vp-icon name="check-lg"></vp-icon>
-			<span [innerHTML]="'startvoting.cancel' | translate"></span>
-		</p>
-	}
+	<p
+			*ngIf="cancelProcessService.cancelState === CancelState.CANCEL_VOTE"
+			class="alert alert-success d-flex align-items-start gap-3"
+			id="cancelMessage"
+			role="alert"
+	>
+		<vp-icon name="check-lg"></vp-icon>
+		<span [innerHTML]="'startvoting.cancel' | translate"></span>
+	</p>
 
-	@if (cancelProcessService.cancelState === CancelState.LEAVE_PROCESS) {
-		<p
-				class="alert alert-success d-flex align-items-start gap-3"
-				id="leaveMessage"
-				role="alert"
-		>
-			<vp-icon name="check-lg"></vp-icon>
-			<span [innerHTML]="('startvoting.leave.' + configuration.identification) | translate"></span>
-		</p>
-	}
+	<p
+			*ngIf="cancelProcessService.cancelState === CancelState.LEAVE_PROCESS"
+			class="alert alert-success d-flex align-items-start gap-3"
+			id="leaveMessage"
+			role="alert"
+	>
+		<vp-icon name="check-lg"></vp-icon>
+		<span [innerHTML]="('startvoting.leave.' + configuration.identification) | translate"></span>
+	</p>
+
+	<div
+			*ngIf="cancelProcessService.cancelState === CancelState.QUIT"
+			class="alert alert-success d-flex align-items-baseline gap-3 fs-5"
+			id="quitMessage"
+			role="alert"
+	>
+		<vp-icon name="check-lg"></vp-icon>
+		<div>
+			<ng-container *vpTranslationList="'startvoting.quittedsuccessfully'; key as paragraph">
+				<p [innerHTML]="paragraph | translate"></p>
+			</ng-container>
+		</div>
+	</div>
 
 	<h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
 	<p class="lead mt-2" id="enterExtendedFactorCodeMessage">
-		@if (configuration.identification) {
-			<span>{{
-					('startvoting.enterstartvotingkey.' +
-						configuration.identification) | translate
-				}}</span>
-		}
+    <span *ngIf="configuration.identification">{{ ('startvoting.enterstartvotingkey.' +
+		configuration.identification) | translate }}</span>
 		<br/>
 		<span>{{ 'startvoting.browserinstructions' | translate }}</span>
 	</p>
@@ -71,34 +79,33 @@
 			</div>
 			<div class="card-body">
 				<vp-clearable-input buttonLabel="startvoting.key.clear">
-          <textarea
-			  #startVotingInput
-			  (keydown.enter)="submitFormOnEnter()"
-			  [class.is-invalid]="formSubmitted && startVotingKey.invalid || startVotingKeyBackendError.error"
-			  [formControl]="startVotingKey"
-			  aria-describedby="startVotingKey-charcaseinfo startVotingKey-required startVotingKey-invalid"
-			  class="form-control form-control-lg form-control-monospace"
-			  id="startVotingKey"
-			  mask="AAAA AAAA AAAA AAAA AAAA AAAA"
-			  required
-			  vpMultilineInput
-		  ></textarea>
+            <textarea
+				#startVotingInput
+				(keydown.enter)="submitFormOnEnter()"
+				[class.is-invalid]="formSubmitted && startVotingKey.invalid || startVotingKeyBackendError.error"
+				[formControl]="startVotingKey"
+				aria-describedby="startVotingKey-charcaseinfo startVotingKey-required startVotingKey-invalid"
+				class="form-control form-control-lg form-control-monospace"
+				id="startVotingKey"
+				mask="AAAA AAAA AAAA AAAA AAAA AAAA"
+				required
+				vpMultilineInput
+			></textarea>
 				</vp-clearable-input>
 
 				<p class="mt-2 mb-0 small">
 					<em id="startVotingKey-charcaseinfo">{{
-							'startvoting.key.charcaseinfo' | translate
+						'startvoting.key.charcaseinfo' | translate
 						}}</em>
 				</p>
 
-				@if (startVotingKey?.invalid && formSubmitted && !startVotingKeyBackendError.error) {
-					<p
-							class="alert alert-warning mt-3"
-							id="startVotingKey-required"
-					>
-						{{ 'startvoting.key.required' | translate }}
-					</p>
-				}
+				<p
+						*ngIf="startVotingKey?.invalid && formSubmitted && !startVotingKeyBackendError.error"
+						class="alert alert-warning mt-3"
+						id="startVotingKey-required"
+				>
+					{{ 'startvoting.key.required' | translate }}
+				</p>
 
 				<vp-backenderror
 					#startVotingKeyBackendError
@@ -116,9 +123,7 @@
 
 		<div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-4">
 			<div aria-live="polite" class="visually-hidden" role="region">
-				@if (isLoading$ | async) {
-					<p>{{ 'common.loadingnextpage' | translate }}</p>
-				}
+				<p *ngIf="isLoading$ | async">{{ 'common.loadingnextpage' | translate }}</p>
 			</div>
 
 			<button
@@ -129,22 +134,20 @@
 			>
 				{{ 'startvoting.start' | translate }}
 
-				@if (isLoading$ | async) {
-					<span
-							aria-hidden="true"
-							class="spinner-border spinner-border-sm"
-							role="status"
-					></span>
-				}
+				<span
+						*ngIf="isLoading$ | async"
+						aria-hidden="true"
+						class="spinner-border spinner-border-sm"
+						role="status"
+				></span>
 			</button>
-			@if (electionEventId$ | async; as electionEventId) {
-				<button
-						[routerLink]="['/legal-terms', electionEventId]"
-						class="btn btn-link btn-lg"
-				>
-					{{ 'common.back' | translate }}
-				</button>
-			}
+			<button
+					*ngIf="electionEventId$ | async as electionEventId"
+					[routerLink]="['/legal-terms', electionEventId]"
+					class="btn btn-link btn-lg"
+			>
+				{{ 'common.back' | translate }}
+			</button>
 		</div>
 	</form>
 </div>

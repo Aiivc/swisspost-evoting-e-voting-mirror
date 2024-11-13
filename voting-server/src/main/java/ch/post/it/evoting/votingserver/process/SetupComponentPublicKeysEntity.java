@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.process;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -14,9 +13,6 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @Table(name = "SETUP_COMPONENT_PUBLIC_KEYS")
@@ -30,20 +26,15 @@ public class SetupComponentPublicKeysEntity {
 	@JoinColumn(name = "ELECTION_EVENT_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray choiceReturnCodesEncryptionPublicKey;
+	private byte[] choiceReturnCodesEncryptionPublicKey;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray combinedControlComponentPublicKeys;
+	private byte[] combinedControlComponentPublicKeys;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray electionPublicKey;
+	private byte[] electionPublicKey;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray electoralBoardPublicKey;
+	private byte[] electoralBoardPublicKey;
 
-	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray electoralBoardSchnorrProofs;
+	private byte[] electoralBoardSchnorrProofs;
 
 	@Version
 	private Integer changeControlId;
@@ -51,9 +42,9 @@ public class SetupComponentPublicKeysEntity {
 	public SetupComponentPublicKeysEntity() {
 	}
 
-	public SetupComponentPublicKeysEntity(final ElectionEventEntity electionEventEntity, final ImmutableByteArray combinedControlComponentPublicKeys,
-			final ImmutableByteArray electoralBoardPublicKey, final ImmutableByteArray electoralBoardSchnorrProofs,
-			final ImmutableByteArray electionPublicKey, final ImmutableByteArray choiceReturnCodesEncryptionPublicKey) {
+	public SetupComponentPublicKeysEntity(final ElectionEventEntity electionEventEntity, final byte[] combinedControlComponentPublicKeys,
+			final byte[] electoralBoardPublicKey, final byte[] electoralBoardSchnorrProofs, final byte[] electionPublicKey,
+			final byte[] choiceReturnCodesEncryptionPublicKey) {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.combinedControlComponentPublicKeys = checkNotNull(combinedControlComponentPublicKeys);
 		this.electoralBoardPublicKey = checkNotNull(electoralBoardPublicKey);
@@ -70,23 +61,23 @@ public class SetupComponentPublicKeysEntity {
 		return electionEventEntity;
 	}
 
-	public ImmutableByteArray getChoiceReturnCodesEncryptionPublicKey() {
+	public byte[] getChoiceReturnCodesEncryptionPublicKey() {
 		return choiceReturnCodesEncryptionPublicKey;
 	}
 
-	public ImmutableByteArray getCombinedControlComponentPublicKeys() {
+	public byte[] getCombinedControlComponentPublicKeys() {
 		return combinedControlComponentPublicKeys;
 	}
 
-	public ImmutableByteArray getElectionPublicKey() {
+	public byte[] getElectionPublicKey() {
 		return electionPublicKey;
 	}
 
-	public ImmutableByteArray getElectoralBoardPublicKey() {
+	public byte[] getElectoralBoardPublicKey() {
 		return electoralBoardPublicKey;
 	}
 
-	public ImmutableByteArray getElectoralBoardSchnorrProofs() {
+	public byte[] getElectoralBoardSchnorrProofs() {
 		return electoralBoardSchnorrProofs;
 	}
 

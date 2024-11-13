@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -11,10 +13,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -23,30 +30,40 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
+import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
 @DisplayName("An SetupComponentPublicKeysPayloadService")
 class SetupComponentPublicKeysPayloadServiceTest {
 
-	private static final String WRONG_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
-	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String ELECTION_EVENT_ID = "9AD0F60439FC76C1B4CED16E6707343A";
+	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ID = "invalidId";
 
-	private static String electionEventId;
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
-	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
-			final Path tempDir) throws IOException {
+			final Path tempDir) throws URISyntaxException, IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
@@ -56,10 +73,45 @@ class SetupComponentPublicKeysPayloadServiceTest {
 
 		setupComponentPublicKeysPayloadService = new SetupComponentPublicKeysPayloadService(setupComponentPublicKeysPayloadFileRepository);
 
-		final SetupComponentPublicKeysPayloadGenerator setupComponentPublicKeysPayloadGenerator = new SetupComponentPublicKeysPayloadGenerator();
-		setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadGenerator.generate();
-		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
-		setupComponentPublicKeysPayloadService.save(setupComponentPublicKeysPayload);
+		setupComponentPublicKeysPayloadService.save(validSetupComponentPublicKeysPayload());
+	}
+
+	private static SetupComponentPublicKeysPayload validSetupComponentPublicKeysPayload() {
+		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
+
+		NODE_IDS.forEach((nodeId) -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId)));
+
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationUtils.getPublicKey();
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = SerializationUtils.getSchnorrProofs(2);
+
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
+				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+
+		final ElGamal elGamal = ElGamalFactory.createElGamal();
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
+
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
+				combinedControlComponentPublicKeys.stream()
+						.map(ControlComponentPublicKeys::ccmjElectionPublicKey),
+				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
+
+		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
+
+		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeys(combinedControlComponentPublicKeys,
+				electoralBoardPublicKey, electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesPublicKey);
+
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(electionPublicKey.getGroup(),
+				ELECTION_EVENT_ID, setupComponentPublicKeys);
+		setupComponentPublicKeysPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(setupComponentPublicKeysPayload)));
+
+		return setupComponentPublicKeysPayload;
+	}
+
+	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {
+		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = SerializationUtils.getPublicKey();
+		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = SerializationUtils.getPublicKey();
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(2);
+		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
 	}
 
 	@Nested
@@ -68,6 +120,8 @@ class SetupComponentPublicKeysPayloadServiceTest {
 	class SaveTest {
 
 		private SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadServiceTemp;
+
+		private SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 
 		@BeforeAll
 		void setUpAll(
@@ -81,13 +135,19 @@ class SetupComponentPublicKeysPayloadServiceTest {
 			setupComponentPublicKeysPayloadServiceTemp = new SetupComponentPublicKeysPayloadService(electionEventContextPayloadFileRepositoryTemp);
 		}
 
+		@BeforeEach
+		void setUp() {
+			// Create payload.
+			setupComponentPublicKeysPayload = validSetupComponentPublicKeysPayload();
+		}
+
 		@Test
 		@DisplayName("a valid payload does not throw")
 		void saveValidPayload() {
 			assertDoesNotThrow(() -> setupComponentPublicKeysPayloadServiceTemp.save(setupComponentPublicKeysPayload));
 
 			assertTrue(Files.exists(
-					pathResolver.resolveElectionEventPath(electionEventId)
+					pathResolver.resolveElectionEventPath(ELECTION_EVENT_ID)
 							.resolve(SetupComponentPublicKeysPayloadFileRepository.PAYLOAD_FILE_NAME)));
 		}
 
@@ -107,7 +167,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 		@Test
 		@DisplayName("for valid election event returns true")
 		void existValidElectionEvent() {
-			assertTrue(setupComponentPublicKeysPayloadService.exist(electionEventId));
+			assertTrue(setupComponentPublicKeysPayloadService.exist(ELECTION_EVENT_ID));
 		}
 
 		@Test
@@ -132,7 +192,9 @@ class SetupComponentPublicKeysPayloadServiceTest {
 		@Test
 		@DisplayName("existing election event returns expected election event context payload")
 		void loadExistingElectionEvent() {
-			assertNotNull(setupComponentPublicKeysPayloadService.load(electionEventId));
+			final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadService.load(ELECTION_EVENT_ID);
+
+			assertNotNull(setupComponentPublicKeysPayload);
 		}
 
 		@Test

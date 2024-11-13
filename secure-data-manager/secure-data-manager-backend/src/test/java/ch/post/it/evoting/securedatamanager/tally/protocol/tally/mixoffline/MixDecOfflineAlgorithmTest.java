@@ -10,6 +10,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -31,7 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 
 /**
@@ -52,7 +52,7 @@ class MixDecOfflineAlgorithmTest {
 	private String ballotBoxId;
 	private int numberOfAllowedWriteInsPlusOne;
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
-	private ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords;
+	private List<char[]> electoralBoardMembersPasswords;
 	private MixDecOfflineContext mixDecOfflineContext;
 	private MixDecOfflineInput mixDecOfflineInput;
 
@@ -80,8 +80,8 @@ class MixDecOfflineAlgorithmTest {
 		final int n = RANDOM.nextInt(4) + 2;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
-		electoralBoardMembersPasswords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1_1".toCharArray()),
-				new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray()));
+		electoralBoardMembersPasswords = Stream.of("Password_ElectoralBoard1_1".toCharArray(), "Password_ElectoralBoard2_2".toCharArray())
+				.toList();
 		mixDecOfflineInput = new MixDecOfflineInput(partiallyDecryptedVotes, electoralBoardMembersPasswords);
 	}
 

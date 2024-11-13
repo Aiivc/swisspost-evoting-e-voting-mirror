@@ -1,6 +1,3 @@
-/*
- * (c) Copyright 2024 Swiss Post Ltd.
- */
 import {BallotBoxCategory} from "./ballot-box-category";
 
 export interface BallotBox {

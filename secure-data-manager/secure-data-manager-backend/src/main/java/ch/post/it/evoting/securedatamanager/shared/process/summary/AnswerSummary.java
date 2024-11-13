@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import java.util.Map;
 
-public record AnswerSummary(int answerPosition, ImmutableMap<String, String> answerInfo) {
+public record AnswerSummary(int answerPosition, Map<String, String> answerInfo) {
 }

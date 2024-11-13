@@ -32,7 +32,7 @@ public class IdentifierValidationService {
 	 *
 	 * @param contextIds the context ids to be validated. Must be non-null.
 	 */
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public void validateContextIds(final ContextIds contextIds) {
 		checkNotNull(contextIds);
 
@@ -59,7 +59,7 @@ public class IdentifierValidationService {
 	 * @param electionEventId       the election event id to be validated. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the verification card set id to be validated. Must be non-null and a valid UUID.
 	 */
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public void validateIds(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);

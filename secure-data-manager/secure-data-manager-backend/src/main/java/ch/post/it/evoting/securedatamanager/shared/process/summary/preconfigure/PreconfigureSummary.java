@@ -6,7 +6,8 @@ package ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 /**
@@ -18,7 +19,7 @@ public class PreconfigureSummary {
 	private final int maximumNumberOfVotingOptions;
 	private final int maximumNumberOfSelections;
 	private final int maximumNumberOfWriteInsPlusOne;
-	private final ImmutableList<VerificationCardSetSummary> verificationCardSets;
+	private final List<VerificationCardSetSummary> verificationCardSets;
 
 	/**
 	 * @param encryptionGroup                the encryption group.
@@ -28,7 +29,7 @@ public class PreconfigureSummary {
 	 * @param verificationCardSets           the verification card sets.
 	 */
 	private PreconfigureSummary(final GqGroup encryptionGroup, final int maximumNumberOfVotingOptions, final int maximumNumberOfSelections,
-			final int maximumNumberOfWriteInsPlusOne, final ImmutableList<VerificationCardSetSummary> verificationCardSets) {
+			final int maximumNumberOfWriteInsPlusOne, final List<VerificationCardSetSummary> verificationCardSets) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		checkArgument(maximumNumberOfVotingOptions > 0, "The maximum number of voting options must be greater than 0.");
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
@@ -55,7 +56,7 @@ public class PreconfigureSummary {
 		return maximumNumberOfWriteInsPlusOne;
 	}
 
-	public ImmutableList<VerificationCardSetSummary> getVerificationCardSets() {
+	public List<VerificationCardSetSummary> getVerificationCardSets() {
 		return verificationCardSets;
 	}
 
@@ -64,7 +65,7 @@ public class PreconfigureSummary {
 		private int maximumNumberOfVotingOptions;
 		private int maximumNumberOfSelections;
 		private int maximumNumberOfWriteInsPlusOne;
-		private ImmutableList<VerificationCardSetSummary> verificationCardSets;
+		private List<VerificationCardSetSummary> verificationCardSets;
 
 		public Builder withEncryptionGroup(final GqGroup encryptionGroup) {
 			this.encryptionGroup = encryptionGroup;
@@ -86,7 +87,7 @@ public class PreconfigureSummary {
 			return this;
 		}
 
-		public Builder withVerificationCardSets(final ImmutableList<VerificationCardSetSummary> verificationCardSets) {
+		public Builder withVerificationCardSets(final List<VerificationCardSetSummary> verificationCardSets) {
 			this.verificationCardSets = verificationCardSets;
 			return this;
 		}

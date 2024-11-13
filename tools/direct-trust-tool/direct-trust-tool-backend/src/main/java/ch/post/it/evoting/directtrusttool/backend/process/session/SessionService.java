@@ -8,10 +8,10 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -46,7 +46,7 @@ public class SessionService {
 		componentStorageRepository.deleteStorage(sessionId);
 	}
 
-	public ImmutableSet<Alias> getCurrentComponents(final String sessionId) {
+	public Set<Alias> getCurrentComponents(final String sessionId) {
 		return componentStorageRepository.selectedComponents(sessionId);
 	}
 

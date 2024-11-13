@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.reactive.server.EntityExchangeResult;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -227,6 +228,7 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 		final String derivedAuthenticationChallenge = random.genRandomString(44, base64Alphabet);
 		final BigInteger authenticationNonce = random.genRandomInteger(TWO_POW_256);
 
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final GqElement confirmationKey = gqGroupGenerator.genMember();
 		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge,
 				authenticationNonce);

@@ -28,7 +28,7 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -41,7 +41,7 @@ class PartialDecryptServiceTest {
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private VerificationCardService verificationCardService;
 	@Mock
-	private ElectionEventContextService electionEventContextService;
+	private ElectionContextService electionContextService;
 	@InjectMocks
 	private PartialDecryptService partialDecryptService;
 
@@ -62,8 +62,8 @@ class PartialDecryptServiceTest {
 			electionEndTime = currentTime.plusSeconds(GRACE_PERIOD);
 			ballotBoxEntity = mock(BallotBoxEntity.class);
 
-			when(electionEventContextService.getElectionEventStartTime(anyString())).thenReturn(electionStartTime);
-			when(electionEventContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
+			when(electionContextService.getElectionEventStartTime(anyString())).thenReturn(electionStartTime);
+			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
 			when(verificationCardService.getVerificationCardEntity(anyString()).getVerificationCardSetEntity()).thenReturn(
 					new VerificationCardSetEntity());
 		}

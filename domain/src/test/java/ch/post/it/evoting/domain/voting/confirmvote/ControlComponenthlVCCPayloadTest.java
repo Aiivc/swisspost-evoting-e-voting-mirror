@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -52,8 +51,7 @@ class ControlComponenthlVCCPayloadTest {
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement gqElement = new GqGroupGenerator(encryptionGroup).genMember();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, gqElement);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
-				new ImmutableByteArray("randomSignatureContents".getBytes(StandardCharsets.UTF_8)));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
 		final ControlComponenthlVCCPayload responsePayload = new ControlComponenthlVCCPayload(encryptionGroup,
 				nodeId, hashLongVoteCastCodeShare, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -68,8 +66,7 @@ class ControlComponenthlVCCPayloadTest {
 	class CheckConstructor {
 
 		private final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
-				new ImmutableByteArray("signature".getBytes(StandardCharsets.UTF_8)));
+		private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("signature".getBytes(StandardCharsets.UTF_8));
 		private final Integer nodeId = 1;
 		private final int unsuccessfulConfirmationAttemptCount = 0;
 

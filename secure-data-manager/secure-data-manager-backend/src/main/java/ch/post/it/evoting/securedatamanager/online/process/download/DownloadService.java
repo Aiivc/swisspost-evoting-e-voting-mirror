@@ -3,65 +3,61 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD;
+
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 @Service
-@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class DownloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DownloadService.class);
 
 	private final boolean sequential;
 	private final WorkflowStepRunner workflowStepRunner;
-	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final VerificationCardSetDownloadService verificationCardSetDownloadService;
+	private final VotingCardSetRepository votingCardSetRepository;
+	private final VotingCardSetDownloadService votingCardSetDownloadService;
 
 	public DownloadService(
 			@Value("${download-genenclongcodeshares.sequential}")
 			final boolean sequential,
 			final WorkflowStepRunner workflowStepRunner,
-			final VerificationCardSetRepository verificationCardSetRepository,
-			final VerificationCardSetDownloadService verificationCardSetDownloadService) {
+			final VotingCardSetRepository votingCardSetRepository,
+			final VotingCardSetDownloadService votingCardSetDownloadService) {
 		this.sequential = sequential;
 		this.workflowStepRunner = workflowStepRunner;
-		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.verificationCardSetDownloadService = verificationCardSetDownloadService;
+		this.votingCardSetRepository = votingCardSetRepository;
+		this.votingCardSetDownloadService = votingCardSetDownloadService;
 	}
 
 	public void download(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		LOGGER.debug("Downloading verification card sets... [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Downloading voting card sets... [electionEventId: {}]", electionEventId);
 
-		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(electionEventId,
-				Status.COMPUTED);
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTED);
 
-		final ImmutableList<WorkflowTask> workflowTasks = verificationCardSetIds.stream()
-				.map(verificationCardSetId ->
+		final List<WorkflowTask> workflowTasks = votingCardSetIds.stream()
+				.map(votingCardSetId ->
 						new WorkflowTask(
-								() -> verificationCardSetDownloadService.download(electionEventId, verificationCardSetId),
-								() -> LOGGER.info("Download of verification card set successful. [electionEventId: {}, verificationCardSetId: {}]",
-										electionEventId, verificationCardSetId),
-								throwable -> LOGGER.error(
-										"Download of verification card set failed. [electionEventId: {}, verificationCardSetId: {}]",
-										electionEventId, verificationCardSetId, throwable)
+								() -> votingCardSetDownloadService.download(votingCardSetId, electionEventId),
+								() -> LOGGER.info("Download of voting card set successful. [electionEventId: {}, votingCardSetId: {}]",
+										electionEventId, votingCardSetId),
+								throwable -> LOGGER.error("Download of voting card set failed. [electionEventId: {}, votingCardSetId: {}]",
+										electionEventId, votingCardSetId, throwable)
 						)
 				)
-				.collect(toImmutableList());
+				.toList();
 
 		if (sequential) {
 			workflowStepRunner.runSequential(DOWNLOAD, workflowTasks);

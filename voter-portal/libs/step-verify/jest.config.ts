@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'new-step-verify',
+	displayName: 'step-verify',
 	preset: '../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../coverage/libs/step-verify',

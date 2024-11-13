@@ -9,6 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import jakarta.persistence.PersistenceException;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -23,7 +27,6 @@ import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardSetRepository;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -64,7 +67,6 @@ class VerificationCardSetServiceIT {
 				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
 				.setVerificationCardSetAlias("alias-" + VERIFICATION_CARD_SET_ID)
 				.setVerificationCardSetDescription("Description " + VERIFICATION_CARD_SET_ID)
-				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 
@@ -72,17 +74,16 @@ class VerificationCardSetServiceIT {
 				.setVerificationCardSetId(ALREADY_SET_VERIFICATION_CARD_SET_ID)
 				.setVerificationCardSetAlias("alias-" + ALREADY_SET_VERIFICATION_CARD_SET_ID)
 				.setVerificationCardSetDescription("Description " + ALREADY_SET_VERIFICATION_CARD_SET_ID)
-				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 
-		verificationCardSetRepository.saveAll(ImmutableList.of(verificationCardSet1, verificationCardSet2));
+		verificationCardSetRepository.saveAll(Arrays.asList(verificationCardSet1, verificationCardSet2));
 	}
 
 	@DisplayName("setting a long vote cast return codes allow list behaves as expected.")
 	@Test
 	void happyPathTest() {
-		final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.of("A", "B", "C");
+		final List<String> longVoteCastReturnCodesAllowList = Arrays.asList("A", "B", "C");
 
 		assertDoesNotThrow(
 				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList));
@@ -93,7 +94,7 @@ class VerificationCardSetServiceIT {
 	@DisplayName("setting with an invalid input throws.")
 	@Test
 	void invalidInputValidationTest() {
-		final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.emptyList();
+		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
@@ -110,7 +111,7 @@ class VerificationCardSetServiceIT {
 	@Test
 	void nonMatchingVerificationCardSetThrows() {
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.emptyList();
+		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, longVoteCastReturnCodesAllowList));
@@ -125,7 +126,7 @@ class VerificationCardSetServiceIT {
 	void alreadyExistsInputValidationTest() {
 		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 		final String longVoteCastReturnCode = random.genRandomString(48, base64Alphabet);
-		final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.of(longVoteCastReturnCode);
+		final List<String> longVoteCastReturnCodesAllowList = List.of(longVoteCastReturnCode);
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList);
 
 		assertThrows(PersistenceException.class,

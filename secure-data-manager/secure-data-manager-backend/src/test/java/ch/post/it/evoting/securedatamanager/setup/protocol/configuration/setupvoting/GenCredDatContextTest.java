@@ -11,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -42,7 +42,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 	private String electionEventId;
 	private String verificationCardSetId;
-	private ImmutableList<String> verificationCardIds;
+	private List<String> verificationCardIds;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private PrimesMappingTable primesMappingTable;
@@ -51,7 +51,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 	void setup() {
 		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardIds = ImmutableList.of(
+		verificationCardIds = List.of(
 				rand.genRandomString(ID_LENGTH, base16Alphabet),
 				rand.genRandomString(ID_LENGTH, base16Alphabet),
 				rand.genRandomString(ID_LENGTH, base16Alphabet)
@@ -83,7 +83,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 				"Input electionPublicKey has different GqGroup");
 		assertTrue(context.electionPublicKey().stream().allMatch(elt -> electionPublicKey.stream().anyMatch(elt2 -> elt2.equals(elt))),
 				"Input electionPublicKey does not contains all elements");
-		assertTrue(context.primesMappingTable().pTable().containsAll(primesMappingTable.pTable()),
+		assertTrue(context.primesMappingTable().getPTable().containsAll(primesMappingTable.getPTable()),
 				"Input primes mapping table does not contains all elements");
 	}
 
@@ -260,7 +260,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
 							invalidElectionEventId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -285,7 +285,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
 							invalidVerificationCardSetId);
 
 			assertEquals(expectedMessage, ex.getMessage());

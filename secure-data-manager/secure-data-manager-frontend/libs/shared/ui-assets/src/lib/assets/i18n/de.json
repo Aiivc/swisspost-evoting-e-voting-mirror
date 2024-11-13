@@ -6,7 +6,6 @@
 		"loading": "Wird geladen",
 		"previous": "Zurück",
 		"next": "Weiter",
-		"finish": "Beenden",
 		"cancel": "Abbrechen",
 		"confirm": "Bestätigen",
 		"save": "Speichern",
@@ -47,16 +46,15 @@
 		"IMPORT_FROM_SETUP_3": "Importieren [3]",
 		"UPLOAD_CONFIGURATION_1": "Konfiguration 1 hochladen",
 		"CONSTITUTE_ELECTORAL_BOARD": "Wahlbehörde",
-		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
+		"SETUP_DATA_COLLECTION": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Exportieren [4]",
 		"IMPORT_FROM_SETUP_4": "Importieren [4]",
-		"CONFIGURE_VOTER_PORTAL": "Einrichten des Abstimmungsportals",
 		"UPLOAD_CONFIGURATION_2": "Konfiguration 2 hochladen",
 		"MIX_DOWNLOAD": "Mischen & Herunterladen",
 		"EXPORT_TO_TALLY_5": "Exportieren [5]",
 		"IMPORT_FROM_ONLINE_5": "Importieren [5]",
 		"DECRYPT": "Entschlüsseln",
-		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
+		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -279,6 +277,11 @@
 		"title": "Generierung der Stimmrechtsausweise",
 		"instruction": "Bitte warten Sie, bis die Generierung abgeschlossen ist.",
 		"description": "Bitte warten Sie, bis die Generierung abgeschlossen ist.",
+		"ballotBoxes": {
+			"title": "Urnen und Anzahl der Stimmrechtsausweise",
+			"ballotBoxesTitle": "Urnen",
+			"votingCardsTitle": "Stimmrechtsausweise"
+		},
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung.",
@@ -353,7 +356,7 @@
 		"instruction": "Bitte starten Sie die Datensammlung für den Verifier.",
 		"pageActions": {
 			"collect": "Daten sammeln",
-			"complete": "Dataset wurde erfolgreich erstellt.",
+			"complete": "Dataset(s) wurde(n) erfolgreich erstellt.",
 			"instruction": "Bitte starten Sie die Datensammlung für den Verifier.",
 			"inProgress": "Datensammlung läuft...",
 			"error": {
@@ -365,7 +368,7 @@
 		"datasetInfo": {
 			"title": "Dataset-Info",
 			"targetFolder": "Zielordner",
-			"filename": "Dateiname"
+			"filename": "Dateiname(n)"
 		}
 	},
 	"download": {
@@ -399,31 +402,6 @@
 			"filename": "Dateiname"
 		}
 	},
-	"configureVoterPortal": {
-		"title": "Konfiguration des Wählerportals",
-		"instruction": "Bitte konfigurieren Sie das Wählerportal und geben Sie Konfigurations-, Favicon- und Logodateien an.",
-		"pageActions": {
-			"instruction": "Bitte konfigurieren Sie das Wählerportal.",
-			"processCompleted": "Die Konfiguration wurde erfolgreich hochgeladen.",
-			"submit": "Hochladen",
-			"error" : {
-				"DEFAULT": "Das Hochladen der Wählerportal-Konfiguration ist fehlgeschlagen.",
-				"CONFIGURE_VOTER_PORTAL_INVALID": "Die bereitgestellten Dateien haben nicht das richtige Format."
-			}
-		},
-		"config-file" : {
-			"title": "Konfiguration",
-			"button": "Laden"
-		},
-		"favicon-file" : {
-			"title": "Favicon",
-			"button": "Laden"
-		},
-		"logo-file" : {
-			"title": "Logo",
-			"button": "Laden"
-		}
-	},
 	"mixAndDownload": {
 		"title": "Mischen und Herunterladen von Urnen",
 		"instruction": "Sie können Urnen mischen und herunterladen, Test- und reguläre Urnen exportieren.",
@@ -442,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Bestätigen Sie das Mischen und Herunterladen von Urnen",
-			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von {{productiveBallotBoxCount}} produktiven Urnen und {{testBallotBoxCount}} Test-Urnen:"
+			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von Urnen:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -556,8 +534,8 @@
 					}
 				},
 				"mode": "Modus des Secure Data Managers",
-				"voterPortalHost": "URL des Wahl- und Abstimmungsportals",
-				"votingServerHost": "URL des Voting Servers",
+				"onlineHost": "URL des Wahl- und Abstimmungsportals (nur ONLINE-Modus)",
+				"votingServerUrl": "URL des Voting Servers (NUR ONLINE-Modus)",
 				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)"
 			},
@@ -584,11 +562,5 @@
 				"bigElectionEvent": "20 (Grosser Urnengang)"
 			}
 		}
-	},
-	"goodbye": {
-		"completed": "Abgeschlossen",
-		"title": "{{appName}}-PC abgeschlossen",
-		"instruction": "Die Vorgänge auf dem {{appName}}-PC sind abgeschlossen.",
-		"message": "Die Schritte auf dem {{appName}}-PC sind abgeschlossen und der {{appName}}-SDM kann nun geschlossen werden."
 	}
 }

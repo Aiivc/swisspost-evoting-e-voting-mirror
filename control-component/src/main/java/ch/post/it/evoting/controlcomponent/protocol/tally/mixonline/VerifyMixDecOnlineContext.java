@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -16,7 +17,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 /**
  * Represents the context values needed by the VerifyMixDecOnline algorithm.
@@ -49,8 +49,7 @@ public record VerifyMixDecOnlineContext(GqGroup encryptionGroup,
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId) && nodeId != 1, "The control component index must be in range [2, %s].",
-				ControlComponentNode.ids().size());
+		checkArgument(NODE_IDS.contains(nodeId) && nodeId != 1, "The control component index must be in range [2, %s].", NODE_IDS.size());
 
 		checkArgument(numberOfWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be greater than or equal to 1.");
 		checkArgument(numberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
@@ -62,9 +61,8 @@ public record VerifyMixDecOnlineContext(GqGroup encryptionGroup,
 				"The election public key and the electoral board public key must have the same size.");
 		checkArgument(electionPublicKey.size() == ccmElectionPublicKeys.getElementSize(),
 				"The election public key and the CCM election public keys must have the same size.");
-		checkArgument(ccmElectionPublicKeys.size() == ControlComponentNode.ids().size(), "There must be exactly %s CCM election public keys.",
-				ControlComponentNode.ids().size(),
-				ControlComponentNode.ids().size(), ccmElectionPublicKeys.size());
+		checkArgument(ccmElectionPublicKeys.size() == NODE_IDS.size(), "There must be exactly %s CCM election public keys.", NODE_IDS.size(),
+				NODE_IDS.size(), ccmElectionPublicKeys.size());
 		checkArgument(electionPublicKey.size() >= numberOfWriteInsPlusOne,
 				"The election public key must have at least delta elements. [delta_max: %s, delta: %s]", electionPublicKey.size(),
 				numberOfWriteInsPlusOne);
@@ -72,7 +70,7 @@ public record VerifyMixDecOnlineContext(GqGroup encryptionGroup,
 				"The CCM election public keys must be smaller than or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 				ccmElectionPublicKeys.getElementSize(), MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 
-		// Cross-group checks.
+		// Cross group checks.
 		checkArgument(encryptionGroup.equals(electionPublicKey.getGroup()),
 				"The election public key's group must be equal to the encryption group.");
 		checkArgument(encryptionGroup.equals(ccmElectionPublicKeys.getGroup()),

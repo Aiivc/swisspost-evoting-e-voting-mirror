@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.votingserver.process.Constants.MAX_AUTHENTICATION_ATTEMPTS;
 import static ch.post.it.evoting.votingserver.process.Constants.MAX_CONFIRMATION_ATTEMPTS;
@@ -13,13 +11,16 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.cardmanagementapi.TooManyVerificationCardsException;
@@ -29,42 +30,39 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 @Service
 public class VerificationCardService {
 
-	public static final int MIN_PARTIAL_UUID_LENGTH = 3;
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
 	private static final String UPDATED_STATE_MESSAGE = "Updated state. [verificationCardId: {}, state: {}]";
 	private final VerificationCardRepository verificationCardRepository;
-	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 	private final int votingCardLimitNumber;
 
 	public VerificationCardService(
 			final VerificationCardRepository verificationCardRepository,
-			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService,
 			@Value("${voting-card.limit.number}")
 			final int votingCardLimitNumber) {
 		this.verificationCardRepository = verificationCardRepository;
-		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
 		this.votingCardLimitNumber = votingCardLimitNumber;
 	}
 
 	@Transactional
-	public void saveVerificationCards(final ImmutableList<VerificationCardEntity> verificationCardEntities) {
+	public void saveVerificationCards(final List<VerificationCardEntity> verificationCardEntities) {
 		checkNotNull(verificationCardEntities);
 
 		// Save cards.
 		verificationCardRepository.saveAll(verificationCardEntities);
 
 		// Save associated states.
-		final ImmutableList<VerificationCardStateEntity> verificationCardStateEntities = verificationCardEntities.stream()
+		final List<VerificationCardStateEntity> verificationCardStateEntities = verificationCardEntities.stream()
 				.map(VerificationCardEntity::getVerificationCardStateEntity)
-				.collect(toImmutableList());
+				.toList();
 		verificationCardStateService.saveVerificationCardStates(verificationCardStateEntities);
 
 		LOGGER.info("Saved verification cards and states. [amount: {}]", verificationCardEntities.size());
 	}
 
+	@Transactional
 	public VerificationCardEntity getVerificationCardEntity(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -73,6 +71,7 @@ public class VerificationCardService {
 						() -> new IllegalStateException(String.format("Verification card not found. [verificationCardId: %s]", verificationCardId)));
 	}
 
+	@Transactional
 	public VerificationCardEntity getVerificationCardEntityByCredentialId(final String credentialId) {
 		validateUUID(credentialId);
 
@@ -81,28 +80,28 @@ public class VerificationCardService {
 						() -> new IllegalStateException(String.format("Verification card not found. [credentialId: %s]", credentialId)));
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
-	public ImmutableList<String> getShortChoiceReturnCodes(final String credentialId) {
+	@Transactional
+	public List<String> getShortChoiceReturnCodes(final String credentialId) {
 		validateUUID(credentialId);
 
 		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getShortChoiceReturnCodes();
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public String getShortVoteCastReturnCode(final String credentialId) {
 		validateUUID(credentialId);
 
 		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getShortVoteCastReturnCode();
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public VerificationCardState getVerificationCardState(final String credentialId) {
 		validateUUID(credentialId);
 
 		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getState();
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public int getAuthenticationAttempts(final String credentialId) {
 		validateUUID(credentialId);
 
@@ -131,21 +130,22 @@ public class VerificationCardService {
 		}
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public long getLastTimeStep(final String credentialId) {
 		validateUUID(credentialId);
 
 		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getLastSuccessfulAuthenticationTimeStep();
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
-	public ImmutableList<String> getSuccessfulAuthenticationChallenges(final String credentialId) {
+	@Transactional
+	public List<String> getSuccessfulAuthenticationChallenges(final String credentialId) {
 		validateUUID(credentialId);
 
 		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity().getSuccessfulAuthenticationAttempts()
 				.successfulChallenges();
 	}
 
+	@Transactional
 	public void setLastTimeStepAndSuccessfulAuthenticationChallenge(final String credentialId, final long timeStepT1,
 			final String authenticationChallenge) {
 		validateUUID(credentialId);
@@ -155,13 +155,15 @@ public class VerificationCardService {
 		verificationCardStateService.addToListOfSuccessfulAuthenticationChallenges(verificationCard, timeStepT1, authenticationChallenge);
 	}
 
+
 	/**
 	 * Gets the count of unsuccessful confirmation attempts
-	 *
+
 	 * @param verificationCardId the id of the verification card to update. Must be non-null and a valid UUID.
 	 * @throws NullPointerException      if {@code verificationCardId} is null.
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 */
+	@Transactional
 	public int getUnsuccessfulConfirmationAttemptCount(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -209,12 +211,13 @@ public class VerificationCardService {
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 * @throws IllegalArgumentException  if {@code shortChoiceReturnCodes} is empty.
 	 */
-	@Transactional // Required due to the lazy loading of entities.
-	public void saveSentState(final String verificationCardId, final ImmutableList<String> shortChoiceReturnCodes) {
+	@Transactional
+	public void saveSentState(final String verificationCardId, final List<String> shortChoiceReturnCodes) {
 		validateUUID(verificationCardId);
-		checkNotNull(shortChoiceReturnCodes);
+		checkNotNull(shortChoiceReturnCodes).forEach(Preconditions::checkNotNull);
 
-		checkArgument(!shortChoiceReturnCodes.isEmpty(), "The list of short Choice Return Codes must not be empty. [verificationCardId: %s]",
+		final List<String> shortChoiceReturnCodesCopy = List.copyOf(shortChoiceReturnCodes);
+		checkArgument(!shortChoiceReturnCodesCopy.isEmpty(), "The list of short Choice Return Codes must not be empty. [verificationCardId: %s]",
 				verificationCardId);
 
 		final VerificationCardEntity verificationCardEntity = getVerificationCardEntity(verificationCardId);
@@ -222,7 +225,7 @@ public class VerificationCardService {
 
 		validateVerificationCardState(AuthenticationStep.SEND_VOTE, verificationCardStateEntity.getState());
 
-		verificationCardStateEntity.setShortChoiceReturnCodes(shortChoiceReturnCodes);
+		verificationCardStateEntity.setShortChoiceReturnCodes(shortChoiceReturnCodesCopy);
 		verificationCardStateEntity.updateState(VerificationCardState.SENT);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
@@ -236,7 +239,7 @@ public class VerificationCardService {
 	 * @throws NullPointerException      if {@code verificationCardId} is null.
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 */
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public void saveConfirmingState(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -259,7 +262,7 @@ public class VerificationCardService {
 	 * @throws NullPointerException      if any parameter is null.
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 */
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public void saveConfirmedState(final String verificationCardId, final String shortVoteCastReturnCode) {
 		validateUUID(verificationCardId);
 		checkNotNull(shortVoteCastReturnCode);
@@ -276,47 +279,27 @@ public class VerificationCardService {
 		LOGGER.info("Saved short Vote Cast Return Code and updated state. [verificationCardId: {}]", verificationCardId);
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
-	public VotingCardDto getVotingCard(final String votingCardId) {
-		validateUUID(votingCardId);
-
-		return verificationCardRepository.findByVotingCardId(votingCardId)
-				.map(verificationCardEntity -> {
-					final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
-					return new VotingCardDto(
-							verificationCardEntity.getVoterAuthenticationData().electionEventId(),
-							verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId(),
-							verificationCardEntity.getVerificationCardId(),
-							verificationCardEntity.getVotingCardId(),
-							verificationCardStateEntity.getState(),
-							verificationCardStateEntity.getStateDate());
-				}).orElseThrow(() -> new VerificationCardNotFoundException(
-						String.format("Verification card not found. [votingCardIdSearched: %s]", votingCardId)));
-	}
-
-	@Transactional // Required due to the lazy loading of entities.
-	public ImmutableList<VotingCardDto> searchVotingCards(final String partialVotingCardId) {
-		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
+	@Transactional
+	public List<VotingCardDto> searchVotingCards(final String partialVotingCardId) {
 
 		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(partialVotingCardId);
 
 		if (matchingVerificationCards > votingCardLimitNumber) {
 			throw new TooManyVerificationCardsException(
-					String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]",
-							votingCardLimitNumber, matchingVerificationCards, partialVotingCardId));
+					String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]", votingCardLimitNumber,
+							matchingVerificationCards, partialVotingCardId));
 		}
-		return verificationCardRepository.findAllByContainingPartialId(partialVotingCardId).stream()
+
+		final List<VerificationCardEntity> searchedVerificationCardsEntity = verificationCardRepository.findAllByContainingPartialId(
+				partialVotingCardId);
+
+		return searchedVerificationCardsEntity.stream()
 				.map(verificationCardEntity -> {
 					final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
-					return new VotingCardDto(
-							verificationCardEntity.getVoterAuthenticationData().electionEventId(),
-							verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId(),
-							verificationCardEntity.getVerificationCardId(),
-							verificationCardEntity.getVotingCardId(),
-							verificationCardStateEntity.getState(),
+					return new VotingCardDto(verificationCardEntity.getVotingCardId(), verificationCardStateEntity.getState(),
 							verificationCardStateEntity.getStateDate());
 				})
-				.collect(toImmutableList());
+				.toList();
 	}
 
 	@Transactional
@@ -338,42 +321,37 @@ public class VerificationCardService {
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 
-		return new VotingCardDto(
-				verificationCardEntity.getVoterAuthenticationData().electionEventId(),
-				verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId(),
-				verificationCardEntity.getVerificationCardId(),
-				verificationCardEntity.getVotingCardId(),
-				verificationCardStateEntity.getState(),
-				verificationCardStateEntity.getStateDate());
+		return new VotingCardDto(verificationCardEntity.getVotingCardId(),
+				verificationCardStateEntity.getState(), verificationCardStateEntity.getStateDate());
 	}
 
-	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(final String electionEventId) {
+	@Transactional
+	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return ImmutableList.from(verificationCardRepository.findAllUsedByElectionEventId(electionEventId));
+		return verificationCardRepository.findAllUsedByElectionEventId(electionEventId);
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public VerificationCardSetEntity getVerificationCardSetEntity(final String credentialId) {
 		validateUUID(credentialId);
 
 		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardSetEntity();
 	}
 
-	@Transactional // Required due to the lazy loading of entities.
+	@Transactional
 	public PrimesMappingTable getPrimesMappingTable(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final VerificationCardSetEntity verificationCardSetEntity = getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity();
-		return verificationCardSetService.getPrimesMappingTable(verificationCardSetEntity.getVerificationCardSetId());
+		return getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity().getPrimesMappingTable();
 	}
 
 	private String getVerificationCardIdByCredentialId(final String credentialId) {
 		validateUUID(credentialId);
 
 		return verificationCardRepository.findByCredentialId(credentialId)
-				.orElseThrow(
-						() -> new VerificationCardNotFoundException(String.format("Verification card not found. [credentialId: %s]", credentialId)))
+				.orElseThrow(() -> new IllegalStateException(String.format("Verification card not found. [credentialId: %s]", credentialId)))
 				.getVerificationCardId();
 	}
+
 }

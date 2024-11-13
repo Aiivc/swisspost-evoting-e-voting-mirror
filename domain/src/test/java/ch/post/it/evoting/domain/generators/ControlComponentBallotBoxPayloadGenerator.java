@@ -3,27 +3,25 @@
  */
 package ch.post.it.evoting.domain.generators;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -32,7 +30,7 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBo
 public class ControlComponentBallotBoxPayloadGenerator {
 
 	private static final Hash hash = createHash();
-	private static final Random random = createRandom();
+	private static final Random random = RandomFactory.createRandom();
 	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	final GqGroup encryptionGroup;
@@ -51,7 +49,7 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		this(GroupTestData.getLargeGqGroup());
 	}
 
-	public ImmutableList<ControlComponentBallotBoxPayload> generate() {
+	public List<ControlComponentBallotBoxPayload> generate() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final int psi = 5;
@@ -60,12 +58,12 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		return generate(electionEventId, ballotBoxId, psi, delta);
 	}
 
-	public ImmutableList<ControlComponentBallotBoxPayload> generate(final String electionEventId, final String ballotBoxId,
-			final int numberOfSelections, final int numberOfWriteInsPlusOne) {
+	public List<ControlComponentBallotBoxPayload> generate(final String electionEventId, final String ballotBoxId, final int numberOfSelections,
+			final int numberOfWriteInsPlusOne) {
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final int numberOfConfirmedVotes = 10;
-		final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVote = IntStream.range(0, numberOfConfirmedVotes)
+		final List<EncryptedVerifiableVote> encryptedVerifiableVote = IntStream.range(0, numberOfConfirmedVotes)
 				.mapToObj(i -> {
 					final ContextIds contextIds = new ContextIds(
 							electionEventId,
@@ -74,20 +72,20 @@ public class ControlComponentBallotBoxPayloadGenerator {
 					);
 					return generateEncryptedVerifiableVote(contextIds, numberOfSelections, numberOfWriteInsPlusOne);
 				})
-				.collect(toImmutableList());
+				.toList();
 
-		return ControlComponentNode.ids().stream()
+		return NODE_IDS.stream()
 				.map(nodeId -> generateControlComponentBallotBoxPayload(electionEventId, ballotBoxId, nodeId, encryptedVerifiableVote))
-				.collect(toImmutableList());
+				.toList();
 	}
 
 	private ControlComponentBallotBoxPayload generateControlComponentBallotBoxPayload(final String electionEventId,
-			final String ballotBoxId, final int nodeId, final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVote) {
+			final String ballotBoxId, final int nodeId, final List<EncryptedVerifiableVote> encryptedVerifiableVote) {
 
 		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(encryptionGroup,
 				electionEventId, ballotBoxId, nodeId, encryptedVerifiableVote);
 
-		final ImmutableByteArray payloadHash = hash.recursiveHash(controlComponentBallotBoxPayload);
+		final byte[] payloadHash = hash.recursiveHash(controlComponentBallotBoxPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		controlComponentBallotBoxPayload.setSignature(signature);
 

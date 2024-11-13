@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.mockito.Mockito.doAnswer;
@@ -35,8 +36,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageRepository;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 
@@ -66,17 +65,17 @@ public class BroadcastIntegrationTestService {
 		doAnswer(invocation -> {
 			final Object[] args = invocation.getArguments();
 			final String correlationId = (String) args[0];
-			final ImmutableSet<Integer> nodes = (ImmutableSet) args[1];
+			final int nodeId = (int) args[1];
 
 			invocation.callRealMethod();
-			nodes.forEach(nodeId -> notifyRequestEvent(correlationId, nodeId));
+			notifyRequestEvent(correlationId, nodeId);
 			return null;
-		}).when(inProgressMessageService).storeRequests(Mockito.anyString(), Mockito.any(), Mockito.anyString(), Mockito.anyString());
+		}).when(inProgressMessageService).storeRequest(Mockito.anyString(), Mockito.anyInt(), Mockito.anyString(), Mockito.anyString());
 	}
 
 	private void notifyRequestEvent(final String correlationId, final int nodeId) {
 		checkNotNull(correlationId);
-		checkArgument(ControlComponentNode.ids().contains(nodeId));
+		checkArgument(NODE_IDS.contains(nodeId));
 
 		if (!correlationQueue.contains(correlationId)) {
 			correlationQueue.offer(correlationId);
@@ -90,7 +89,7 @@ public class BroadcastIntegrationTestService {
 	 * @param responsePayload function of nodeId to response payload to create the response to be sent on the response queue.
 	 */
 	public void respondWith(final Function<Integer, Object> responsePayload) {
-		ControlComponentNode.ids().forEach(nodeId -> respondWithForGivenNodeId(CONTROL_COMPONENT_QUEUE + nodeId, responsePayload, nodeId));
+		NODE_IDS.forEach((nodeId) -> respondWithForGivenNodeId(CONTROL_COMPONENT_QUEUE + nodeId, responsePayload, nodeId));
 	}
 
 	private void respondWithForGivenNodeId(final String requestQueue, final Function<Integer, Object> responsePayload, final Integer nodeId) {
@@ -131,7 +130,7 @@ public class BroadcastIntegrationTestService {
 				final long count = StreamSupport.stream(inProgressMessageRepository.findAll().spliterator(), false)
 						.filter(ipm -> ipm.getCorrelationId().equals(correlationId))
 						.count();
-				if (count == ControlComponentNode.ids().size()) {
+				if (count == NODE_IDS.size()) {
 					future.complete(true);
 				}
 			}, 0, 100, TimeUnit.MILLISECONDS);

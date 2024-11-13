@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -17,7 +17,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -65,10 +64,11 @@ class QueuedComputeChunkIdsServiceTest {
 	@DisplayName("getQueuedComputeChunksIds with valid input returns list of chunk ids")
 	@Test
 	void getQueuedComputeChunksIdsWithValidArgumentsReturns() {
-		doReturn(IntStream.range(0, 20).mapToObj(i -> new QueuedComputeChunkIdsEntity(electionEventId, verificationCardSetId, i)).toList())
-				.when(queuedComputeChunkIdsRepository)
+		final List<QueuedComputeChunkIdsEntity> chunks = IntStream.range(0, 20).mapToObj(i -> new QueuedComputeChunkIdsEntity(electionEventId, verificationCardSetId, i))
+				.toList();
+		doReturn(chunks).when(queuedComputeChunkIdsRepository)
 				.findAllByElectionEventIdAndVerificationCardSetIdOrderByChunkId(electionEventId, verificationCardSetId);
-		final ImmutableList<Integer> chunkIds = IntStream.range(0, 20).boxed().collect(toImmutableList());
+		final List<Integer> chunkIds = IntStream.range(0, 20).boxed().toList();
 		assertEquals(chunkIds, queuedComputeChunkIdsService.getQueuedComputeChunkIds(electionEventId, verificationCardSetId));
 	}
 }

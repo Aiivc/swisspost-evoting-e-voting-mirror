@@ -51,7 +51,10 @@
 	</label>
 	<input onComplete (change)="onFileSelected($event)" accept=".sdm" class="visually-hidden" id="importFile" type="file"/>
 
-	<sdm-next-button onComplete></sdm-next-button>
+	<button class="btn btn-primary ms-2" onComplete sdmRouterLinkNext type="button">
+		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+		{{ 'common.next' | translate }}
+	</button>
 </sdm-page-actions>
 
 <sdm-progress [displayMetrics]="false"/>

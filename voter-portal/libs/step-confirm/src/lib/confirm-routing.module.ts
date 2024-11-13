@@ -5,7 +5,7 @@ import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {ConfirmComponent} from './confirm/confirm.component';
 import {BackAction, RouteData, VotingStep} from '@vp/util-types';
-import {confirmDeactivationIfNeeded, isUserAuthenticated,} from '@vp/ui-guards';
+import {areLegalTermsAccepted, confirmDeactivationIfNeeded,} from '@vp/ui-guards';
 
 const routes: Routes = [
 	{
@@ -14,7 +14,7 @@ const routes: Routes = [
 			reachableSteps: [],
 			backAction: BackAction.GoToStartVotingPage,
 		} as RouteData,
-		canMatch: [isUserAuthenticated],
+		canMatch: [areLegalTermsAccepted],
 		canDeactivate: [confirmDeactivationIfNeeded],
 		component: ConfirmComponent,
 	},
@@ -25,4 +25,5 @@ const routes: Routes = [
 	imports: [RouterModule.forChild(routes)],
 	exports: [RouterModule],
 })
-export class ConfirmRoutingModule {}
+export class ConfirmRoutingModule {
+}

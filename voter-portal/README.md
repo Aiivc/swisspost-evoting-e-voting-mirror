@@ -21,7 +21,7 @@ The voter-portal supports multiple electoral models:
   and candidates appearing on multiple lists
 - Elections without lists
 
-The voter-portal builds upon the voting-client, which implements the voting client's
+The voter-portal builds upon the voting-client-js, which implements the voting client's
 cryptographic algorithms.
 
 ## Usage
@@ -209,7 +209,7 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 | LegalTerm.sections            | `LegalTermSection[]` | An array of LegalTermSection.                                                                                                                                              |
 | LegalTermSection.sectionTitle | `string`             | Title of the legal terms section.                                                                                                                                          |
 | LegalTermSection.terms        | `string[]`           | Array of legal terms for the section. Each term is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
-| LegalTermSection.confirm      | `string`             | Label of the legal terms confirmation checkbox for the section.                                                                                                            |
+| LegalTermSection.confirm      | `string`             | Label of the legal terms confirmation checkbox for the section.                                                                                                                           |
 
 ```json5
 {

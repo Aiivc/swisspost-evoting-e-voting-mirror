@@ -38,7 +38,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureGeneration;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
 import ch.post.it.evoting.tools.xmlsignature.keystore.KeystoreRepository;
@@ -155,7 +154,7 @@ class XmlSignatureCommandLineTest {
 	@MethodSource("signArgumentProvider")
 	void signTest(final SupportedFileType signer, final Action action, final String xml, final String expectedLog)
 			throws SignatureException {
-		when(signatureGeneration.genSignature(any(), any())).thenReturn(new ImmutableByteArray("signature".getBytes(StandardCharsets.UTF_8)));
+		when(signatureGeneration.genSignature(any(), any())).thenReturn("signature".getBytes(StandardCharsets.UTF_8));
 
 		final Path filePath = signFolder.resolve(xml);
 

@@ -3,13 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
@@ -17,16 +15,18 @@ import org.junit.jupiter.api.Test;
 class VerificationCardStateEntityTest {
 
 	@Test
-	void updateStateDoesNotThrow() {
+	void updateStateDoesNotThrow() throws InterruptedException {
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity();
 		final LocalDateTime initialStateDate = verificationCardStateEntity.getStateDate();
-		await().pollDelay(Duration.ofMillis(100)).until(() -> true);
 
-		assertNotEquals(VerificationCardState.SENT, verificationCardStateEntity.getState());
+		final VerificationCardState sent = VerificationCardState.SENT;
 
-		verificationCardStateEntity.updateState(VerificationCardState.SENT);
+		assertNotEquals(sent, verificationCardStateEntity.getState());
 
-		assertEquals(VerificationCardState.SENT, verificationCardStateEntity.getState());
+		Thread.sleep(100); //force waiting a bit to ensure the LocalDateTime.now will give another value
+
+		verificationCardStateEntity.updateState(sent);
+		assertEquals(sent, verificationCardStateEntity.getState());
 		assertTrue(initialStateDate.isBefore(verificationCardStateEntity.getStateDate()));
 	}
 

@@ -24,13 +24,13 @@ import org.springframework.test.context.ActiveProfiles;
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -79,7 +79,7 @@ class BallotBoxServiceIT {
 		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
-		encryptionGroup = primesMappingTable.getEncryptionGroup();
+		encryptionGroup = GroupTestData.getGqGroup();
 		testBallotBox = RANDOM.nextBoolean();
 		ballotBoxStartTime = LocalDateTime.now().minusDays(1);
 		ballotBoxFinishTime = LocalDateTime.now().plusDays(5);
@@ -109,10 +109,10 @@ class BallotBoxServiceIT {
 		assertThrows(IllegalArgumentException.class,
 				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, 10,
 						-1, primesMappingTable));
-		final LocalDateTime ballotBoxStartTimeMinusOneDay = ballotBoxStartTime.minusDays(1);
 		assertThrows(IllegalArgumentException.class,
-				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxStartTimeMinusOneDay, testBallotBox,
-						10, gracePeriod, primesMappingTable));
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxStartTime.minusDays(1), testBallotBox,
+						10,
+						gracePeriod, primesMappingTable));
 	}
 
 	@Test
@@ -133,77 +133,22 @@ class BallotBoxServiceIT {
 	}
 
 	@Test
-	void testGetBallotBoxByBallotBoxIdWithBadArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> ballotBoxService.getBallotBoxByBallotBoxId(null));
-		assertThrows(FailedValidationException.class, () -> ballotBoxService.getBallotBoxByBallotBoxId(BAD_ID));
+	void testGetBallotBoxWithBadArgumentThrows() {
+		assertThrows(NullPointerException.class, () -> ballotBoxService.getBallotBox((String) null));
+		assertThrows(FailedValidationException.class, () -> ballotBoxService.getBallotBox(BAD_ID));
 	}
 
 	@Test
-	void testGetBallotBoxByBallotBoxIdForUnsavedBallotBoxThrows() {
-		assertThrows(IllegalStateException.class, () -> ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId));
+	void testGetBallotBoxForUnsavedBallotBoxThrows() {
+		assertThrows(IllegalStateException.class, () -> ballotBoxService.getBallotBox(ballotBoxId));
 	}
 
 	@Test
-	void testGetBallotBoxByBallotBoxIdWithValidArgumentDoesNotThrow() {
+	void testGetBallotBoxWithValidArgumentDoesNotThrow() {
 		setUpElection();
-		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId);
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 		assertEquals(ballotBoxId, ballotBoxEntity.getBallotBoxId());
 		assertEquals(testBallotBox, ballotBoxEntity.isTestBallotBox());
-	}
-
-	@Test
-	void testGetBallotBoxByVerificationCardSetIdWithBadArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> ballotBoxService.getBallotBoxByVerificationCardSetId(null));
-		assertThrows(FailedValidationException.class, () -> ballotBoxService.getBallotBoxByVerificationCardSetId(BAD_ID));
-	}
-
-	@Test
-	void testGetBallotBoxByVerificationCardSetIdForUnsavedBallotBoxThrows() {
-		assertThrows(IllegalStateException.class, () -> ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId));
-	}
-
-	@Test
-	void testGetBallotBoxByVerificationCardSetIdWithValidArgumentDoesNotThrow() {
-		setUpElection();
-		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId);
-		assertEquals(ballotBoxId, ballotBoxEntity.getBallotBoxId());
-		assertEquals(testBallotBox, ballotBoxEntity.isTestBallotBox());
-	}
-
-	@Test
-	void testGetPrimesMappingTableByBallotBoxIdWithBadArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> ballotBoxService.getPrimesMappingTableByBallotBoxId(null));
-		assertThrows(FailedValidationException.class, () -> ballotBoxService.getPrimesMappingTableByBallotBoxId(BAD_ID));
-	}
-
-	@Test
-	void testGetPrimesMappingTableByBallotBoxIdForUnsavedBallotBoxThrows() {
-		assertThrows(IllegalStateException.class, () -> ballotBoxService.getPrimesMappingTableByBallotBoxId(ballotBoxId));
-	}
-
-	@Test
-	void testGetPrimesMappingTableByBallotBoxIdWithValidArgumentDoesNotThrow() {
-		setUpElection();
-		final PrimesMappingTable savedPrimesMappingTable = ballotBoxService.getPrimesMappingTableByBallotBoxId(ballotBoxId);
-		assertEquals(primesMappingTable, savedPrimesMappingTable);
-	}
-
-	@Test
-	void testGetPrimesMappingTableByVerificationCardSetIdWithBadArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> ballotBoxService.getPrimesMappingTableByVerificationCardSetId(null));
-		assertThrows(FailedValidationException.class, () -> ballotBoxService.getPrimesMappingTableByVerificationCardSetId(BAD_ID));
-	}
-
-	@Test
-	void testGetPrimesMappingTableByVerificationCardSetIdForUnsavedBallotBoxThrows() {
-		assertThrows(IllegalStateException.class, () -> ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId));
-	}
-
-	@Test
-	void testGetPrimesMappingTableByVerificationCardSetIdWithValidArgumentDoesNotThrow() {
-		setUpElection();
-		final PrimesMappingTable savedPrimesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
-		assertEquals(primesMappingTable, savedPrimesMappingTable);
 	}
 
 	@Test
@@ -234,7 +179,6 @@ class BallotBoxServiceIT {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
-				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 		verificationCardSetService.save(verificationCardSetEntity);

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -12,6 +11,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartRequest;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 
 @RestController
@@ -42,7 +42,7 @@ public class PublicKeysSharingController {
 		validateUUID(sessionId);
 		return new CertificatesDownloadDto(
 				nameService.getArchiveName(sessionId),
-				new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId).elements()))
+				new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId)))
 		);
 	}
 
@@ -54,11 +54,10 @@ public class PublicKeysSharingController {
 		validateUUID(sessionId);
 		checkNotNull(multipartRequest);
 
-		final ImmutableMap<String, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()
-				.map(kv -> ImmutableMap.entry(kv.getKey(), kv.getValue()))
-				.collect(toImmutableMap(ImmutableMap.Entry::key, kv -> {
+		final Map<String, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()
+				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, kv -> {
 					try {
-						return new String(kv.value().getBytes(), StandardCharsets.UTF_8);
+						return new String(kv.getValue().getBytes(), StandardCharsets.UTF_8);
 					} catch (final IOException e) {
 						throw new UncheckedIOException(e);
 					}

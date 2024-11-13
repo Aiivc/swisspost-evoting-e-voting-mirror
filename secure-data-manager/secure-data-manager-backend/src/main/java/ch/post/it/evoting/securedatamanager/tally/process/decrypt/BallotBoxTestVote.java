@@ -3,8 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
 
-public record BallotBoxTestVote(String id, String name, ImmutableList<ImmutableList<String>> writeIns,
-								ImmutableList<ImmutableList<String>> testVotes) {
+public record BallotBoxTestVote(String id, String name, List<List<String>> writeIns, List<List<String>> testVotes) {
 }

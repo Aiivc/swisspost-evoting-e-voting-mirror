@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,7 +18,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
@@ -36,8 +36,8 @@ class ExactlyOnceCommandTest {
 
 		final String contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
 		final String context = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final Callable<ImmutableByteArray> callable = () -> ImmutableByteArray.of((byte) 0b0000001);
-		final ImmutableByteArray requestContent = ImmutableByteArray.of((byte) 0b0110111);
+		final Callable<byte[]> callable = () -> new byte[] { 0b0000001 };
+		final byte[] requestContent = new byte[] { 0b0110111 };
 
 		return Stream.of(
 				Arguments.of(null, contextId, context, callable, requestContent),
@@ -51,8 +51,8 @@ class ExactlyOnceCommandTest {
 	@ParameterizedTest
 	@MethodSource("nullArgumentProvider")
 	void testBuildWithNullParametersThrowsNullPointerException(final String correlationId, final String contextId, final String context,
-			final Callable<ImmutableByteArray> callable, final ImmutableByteArray requestContent) {
-		final ExactlyOnceCommand.Builder<ImmutableByteArray> builder = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+			final Callable<byte[]> callable, final byte[] requestContent) {
+		final ExactlyOnceCommand.Builder<byte[]> builder = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
@@ -67,27 +67,21 @@ class ExactlyOnceCommandTest {
 		final String correlationId = random.genRandomString(ID_LENGTH, base64Alphabet);
 		final String contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
 		final String context = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final Callable<ImmutableByteArray> callable = () -> ImmutableByteArray.of((byte) 0b0000001);
-		final Runnable preValidationTask = () -> {};
-		final ImmutableByteArray requestContent = ImmutableByteArray.of((byte) 0b0110111);
-		final int transactionTimeout = 60;
+		final Callable<byte[]> callable = () -> new byte[] { 0b0000001 };
+		final byte[] requestContent = new byte[] { 0b0110111 };
 
-		final ExactlyOnceCommand.Builder<ImmutableByteArray> builder = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final ExactlyOnceCommand.Builder<byte[]> builder = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
-				.setPreValidationTask(preValidationTask)
 				.setRequestContent(requestContent)
-				.setSerializer(Function.identity())
-				.setTransactionTimeout(transactionTimeout);
-		final ExactlyOnceCommand<ImmutableByteArray> exactlyOnceCommand = assertDoesNotThrow(builder::build);
+				.setSerializer(Function.identity());
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = assertDoesNotThrow(builder::build);
 		assertEquals(correlationId, exactlyOnceCommand.getCorrelationId());
 		assertEquals(contextId, exactlyOnceCommand.getContextId());
 		assertEquals(context, exactlyOnceCommand.getContext());
 		assertEquals(callable, exactlyOnceCommand.getTask());
-		assertEquals(preValidationTask, exactlyOnceCommand.getPreTask());
-		assertEquals(requestContent, exactlyOnceCommand.getRequestContent());
-		assertEquals(transactionTimeout, exactlyOnceCommand.getTransactionTimeout());
+		assertArrayEquals(requestContent, exactlyOnceCommand.getRequestContent());
 	}
 }

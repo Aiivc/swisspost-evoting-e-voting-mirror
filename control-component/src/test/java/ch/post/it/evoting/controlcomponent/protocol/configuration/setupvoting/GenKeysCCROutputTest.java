@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -19,7 +21,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -50,14 +51,14 @@ class GenKeysCCROutputTest {
 	private static ZqElement generationSecretKey;
 	private static ElGamalMultiRecipientKeyPair keyPair;
 	private static GroupVector<SchnorrProof, ZqGroup> schnorrProofs;
-	private static AuxiliaryInformation i_aux;
+	private static List<String> i_aux;
 
 	@BeforeAll
 	static void setUpAll() {
 		zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		encryptionGroup = GroupTestData.getLargeGqGroup();
 		keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, PSI_MAX, random);
-		i_aux = AuxiliaryInformation.of(ELECTION_EVENT_ID, "GenKeyCCR", integerToString(NODE_ID));
+		i_aux = Arrays.asList(ELECTION_EVENT_ID, "GenKeyCCR", integerToString(NODE_ID));
 		schnorrProofs = IntStream.range(0, keyPair.size())
 				.mapToObj(i -> {
 					final ZqElement EL_sk_j_i = keyPair.getPrivateKey().get(i);

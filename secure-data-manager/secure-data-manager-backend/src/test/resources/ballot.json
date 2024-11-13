@@ -1,0 +1,301 @@
+{
+	"id": "54E39D5C5185C4A1D0AD62B09191D27A",
+	"defaultTitle": "ballot_CH_Testurne4",
+	"defaultDescription": "ballot_88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+	"alias": "ballot_4",
+	"status": "UPDATED",
+	"electionEvent": {
+		"id": "2763D2D7E46F17DD00F27E331031F106"
+	},
+	"contests": [
+		{
+			"id": "CDDDBD2972361A41E7A1E7D7F575F1A3",
+			"defaultTitle": "Beispielabstimmung",
+			"defaultDescription": "Beispielabstimmung",
+			"alias": "ch_test",
+			"template": "options",
+			"fullBlank": "false",
+			"options": [
+				{
+					"id": "31947E4CD3FF88066E42AB0A60F4AE87",
+					"attribute": "34D45E94B650E87E97E14D4BF91A00F0",
+					"semantics": "NON_BLANK|Wollen Sie den ersten Vorschlag annehmen?|YES",
+					"representation": "7"
+				},
+				{
+					"id": "0A48C6B4F45CA4ED08D8951F6B2322E3",
+					"attribute": "1F8D9B45159F7182190A7337C339DA01",
+					"semantics": "NON_BLANK|Wollen Sie den ersten Vorschlag annehmen?|NO",
+					"representation": "13"
+				},
+				{
+					"id": "73BC11554741E8F3FD65F57023B6DC2E",
+					"attribute": "C37198883AD45BE2D3A7DFF494E8E352",
+					"semantics": "BLANK|Wollen Sie den ersten Vorschlag annehmen?|EMPTY",
+					"representation": "19"
+				},
+				{
+					"id": "446E40982237B5A6699C4B9FA1914A80",
+					"attribute": "F98A509AE503092DA9684899F0201DF0",
+					"semantics": "NON_BLANK|Wollen Sie den Vorschlag annehmen?|YES",
+					"representation": "31"
+				},
+				{
+					"id": "4F1016CA72BA8BE64CFA885E4162D198",
+					"attribute": "D32B11BE1FF2EF64F79DE2D992122F41",
+					"semantics": "NON_BLANK|Wollen Sie den Vorschlag annehmen?|NO",
+					"representation": "37"
+				},
+				{
+					"id": "E49A568FA344C2065D1A60A302B7E1A5",
+					"attribute": "C43BEE2FDBCFEA90720033554BCEAF99",
+					"semantics": "BLANK|Wollen Sie den Vorschlag annehmen?|EMPTY",
+					"representation": "41"
+				},
+				{
+					"id": "04EEC7DE5231886B578450AC3DBE99C7",
+					"attribute": "E4FED83E206F8B9087F372E0D5852099",
+					"semantics": "NON_BLANK|Wollen Sie den Gegenvorschlag annehmen?|YES",
+					"representation": "59"
+				},
+				{
+					"id": "3E969B9D086641745020A371B975E558",
+					"attribute": "7AAF6928F26CB68D39322D75A2668F4B",
+					"semantics": "NON_BLANK|Wollen Sie den Gegenvorschlag annehmen?|NO",
+					"representation": "61"
+				},
+				{
+					"id": "0E5103D218AB517AA83481A1FB87307A",
+					"attribute": "9F43C58848E3C68650DD9B0D17E1A63E",
+					"semantics": "BLANK|Wollen Sie den Gegenvorschlag annehmen?|EMPTY",
+					"representation": "71"
+				},
+				{
+					"id": "86BB16D0C5528CBED2CBE12733583A9A",
+					"attribute": "B728803058ABA211127D1B8C6F8E960A",
+					"semantics": "NON_BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Initiative",
+					"representation": "73"
+				},
+				{
+					"id": "931465BEF5E422501906ABE1ECBAF067",
+					"attribute": "D6223D329406A75D54A222BB489E81F5",
+					"semantics": "NON_BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Gegenentwurf",
+					"representation": "79"
+				},
+				{
+					"id": "E09BA0B92FF55704E58190A739D8AB36",
+					"attribute": "AAE892AC69CB7CE594C3CD31435446B0",
+					"semantics": "BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Leer",
+					"representation": "89"
+				}
+			],
+			"attributes": [
+				{
+					"id": "0C3F73757364EEC96162742EB4A2EF52",
+					"alias": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+					"related": [],
+					"correctness": "true"
+				},
+				{
+					"id": "34D45E94B650E87E97E14D4BF91A00F0",
+					"alias": "ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572",
+					"related": [
+						"0C3F73757364EEC96162742EB4A2EF52"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "1F8D9B45159F7182190A7337C339DA01",
+					"alias": "ch_test|16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+					"related": [
+						"0C3F73757364EEC96162742EB4A2EF52"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "C37198883AD45BE2D3A7DFF494E8E352",
+					"alias": "ch_test|fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+					"related": [
+						"0C3F73757364EEC96162742EB4A2EF52"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "13FF67B942164535EAB1FB8B9244FA2C",
+					"alias": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+					"related": [],
+					"correctness": "true"
+				},
+				{
+					"id": "F98A509AE503092DA9684899F0201DF0",
+					"alias": "ch_test|d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+					"related": [
+						"13FF67B942164535EAB1FB8B9244FA2C"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "D32B11BE1FF2EF64F79DE2D992122F41",
+					"alias": "ch_test|e9da718b-469e-35d4-8d7d-d6329621e755",
+					"related": [
+						"13FF67B942164535EAB1FB8B9244FA2C"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "C43BEE2FDBCFEA90720033554BCEAF99",
+					"alias": "ch_test|ecdbcc43-396a-348f-a671-919abfff4e12",
+					"related": [
+						"13FF67B942164535EAB1FB8B9244FA2C"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "5DECCCF3225819A5BE83634C0D970A4E",
+					"alias": "b173aebb-7b2c-476a-97fa-c81d640e498a",
+					"related": [],
+					"correctness": "true"
+				},
+				{
+					"id": "E4FED83E206F8B9087F372E0D5852099",
+					"alias": "ch_test|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+					"related": [
+						"5DECCCF3225819A5BE83634C0D970A4E"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "7AAF6928F26CB68D39322D75A2668F4B",
+					"alias": "ch_test|562a2034-f9a8-3783-abf5-624ec5ac08be",
+					"related": [
+						"5DECCCF3225819A5BE83634C0D970A4E"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "9F43C58848E3C68650DD9B0D17E1A63E",
+					"alias": "ch_test|004e5a94-c242-3ba4-837b-131b5698eaa7",
+					"related": [
+						"5DECCCF3225819A5BE83634C0D970A4E"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "DCA6CD90E15DEF7FDCB1C570955EB51F",
+					"alias": "1129f74b-1e49-4636-9731-84dba618bec6",
+					"related": [],
+					"correctness": "true"
+				},
+				{
+					"id": "B728803058ABA211127D1B8C6F8E960A",
+					"alias": "ch_test|65113930-4472-3aac-9cfd-162f501c78f5",
+					"related": [
+						"DCA6CD90E15DEF7FDCB1C570955EB51F"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "D6223D329406A75D54A222BB489E81F5",
+					"alias": "ch_test|b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+					"related": [
+						"DCA6CD90E15DEF7FDCB1C570955EB51F"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "AAE892AC69CB7CE594C3CD31435446B0",
+					"alias": "ch_test|e6467637-1921-3c4f-b669-88ba2f73a193",
+					"related": [
+						"DCA6CD90E15DEF7FDCB1C570955EB51F"
+					],
+					"correctness": "false"
+				}
+			],
+			"questions": [
+				{
+					"id": "E67B3D91E43EE9A66CAEEDD373C4BE77",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": false,
+					"blankAttributes": [
+						"C37198883AD45BE2D3A7DFF494E8E352"
+					],
+					"writeInAttributes": [],
+					"attribute": "0C3F73757364EEC96162742EB4A2EF52",
+					"fusions": [],
+					"questionNumber": "1",
+					"variantBallot": false,
+					"ballotIdentification": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
+				},
+				{
+					"id": "A6C59D2CBF267CE1C30E77232DAEEEBB",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": false,
+					"blankAttributes": [
+						"C43BEE2FDBCFEA90720033554BCEAF99"
+					],
+					"writeInAttributes": [],
+					"attribute": "13FF67B942164535EAB1FB8B9244FA2C",
+					"fusions": [],
+					"questionNumber": "2a",
+					"variantBallot": true,
+					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
+				},
+				{
+					"id": "DAE71529AA44D8A02E6BACA737541169",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": false,
+					"blankAttributes": [
+						"9F43C58848E3C68650DD9B0D17E1A63E"
+					],
+					"writeInAttributes": [],
+					"attribute": "5DECCCF3225819A5BE83634C0D970A4E",
+					"fusions": [],
+					"questionNumber": "2b",
+					"variantBallot": true,
+					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
+				},
+				{
+					"id": "431A84A53ED84B160C5C2AE11A9C4E0B",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": false,
+					"blankAttributes": [
+						"AAE892AC69CB7CE594C3CD31435446B0"
+					],
+					"writeInAttributes": [],
+					"attribute": "DCA6CD90E15DEF7FDCB1C570955EB51F",
+					"fusions": [],
+					"questionNumber": "2c",
+					"variantBallot": true,
+					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
+				}
+			]
+		}
+	],
+	"details": "Pending to synchronize",
+	"synchronized": "false",
+	"ballotBoxes": "88ac0932-b73a-3d2b-b04a-44a16176a5e9"
+}

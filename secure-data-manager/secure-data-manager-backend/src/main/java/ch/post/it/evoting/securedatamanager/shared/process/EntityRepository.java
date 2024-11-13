@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import java.util.Map;
+
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 
@@ -57,13 +58,13 @@ public interface EntityRepository {
 	/**
 	 * Deletes the entities matching the specified criteria.
 	 *
-	 * @param criteria the criteria
+	 * @param id the identifier
 	 * @throws DatabaseException failed to delete entity.
 	 */
-	void delete(ImmutableMap<String, Object> criteria);
+	void delete(Map<String, Object> criteria);
 
 	/**
-	 * Deletes the entity with a given identifier. This is a shortcut for {@code delete(ImmutableMap.of("id", id))}.
+	 * Deletes the entity with a given identifier. This is a shortcut for {@code delete(Collections.singletonMap("id", id))}.
 	 *
 	 * @param id the identifier
 	 * @throws DatabaseException failed to delete entity.
@@ -77,10 +78,10 @@ public interface EntityRepository {
 	 * @return the entity in JSON format or {@link JsonConstants#EMPTY_OBJECT} if the entity does not exist
 	 * @throws DatabaseException failed to find the entity
 	 */
-	String find(ImmutableMap<String, Object> criteria);
+	String find(Map<String, Object> criteria);
 
 	/**
-	 * Finds the entity by given identifier. This is a shortcut for {@code find(ImmutableMap.of("id", id))}.
+	 * Finds the entity by given identifier. This is a shortcut for {@code find(Collections.singletonMap("id", id))}.
 	 *
 	 * @param id the identifier
 	 * @return the entity in JSON format or {@link JsonConstants#EMPTY_OBJECT} if the entity does not exist
@@ -103,7 +104,7 @@ public interface EntityRepository {
 	 * @return the entities in JSON format
 	 * @throws DatabaseException failed to list the entities.
 	 */
-	String list(ImmutableMap<String, Object> criteria);
+	String list(Map<String, Object> criteria);
 
 	/**
 	 * Saves a given entity.

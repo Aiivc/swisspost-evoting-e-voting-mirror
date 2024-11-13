@@ -7,6 +7,8 @@ import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PAT
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Set;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @RestController
@@ -41,12 +42,12 @@ public class KeystoresGenerationController {
 	}
 
 	@GetMapping(value = "available/components", produces = "application/json")
-	public ImmutableSet<Alias> getAvailableComponents() {
+	public Set<Alias> getAvailableComponents() {
 		return propertiesService.getAvailableComponents();
 	}
 
 	@GetMapping(value = "available/states", produces = "application/json")
-	public ImmutableSet<String> getAvailableStates() {
+	public Set<String> getAvailableStates() {
 		return propertiesService.getAvailableStates();
 	}
 

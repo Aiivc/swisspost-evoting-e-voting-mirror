@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -17,9 +18,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
+import com.google.common.primitives.Bytes;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -127,14 +127,14 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
 		final GqElement combinedShares = longVoteCastReturnCodeShares.stream().reduce(identity, GqElement::multiply);
-		final ImmutableByteArray hashedCombinedShares = hash.recursiveHash(combinedShares, HashableString.from(verificationCardId),
+		final byte[] hashedCombinedShares = hash.recursiveHash(combinedShares, HashableString.from(verificationCardId),
 				HashableString.from(electionEventId));
-		final ImmutableByteArray skVCC = keyDerivation.KDF(hashedCombinedShares, ImmutableList.emptyList(), 32);
+		final byte[] skVCC = keyDerivation.KDF(hashedCombinedShares, List.of(), 32);
 
 		final SymmetricCiphertext encryptedLVCC = symmetric.genCiphertextSymmetric(skVCC, Conversions.stringToByteArray(shortVoteCastReturnCode),
-				ImmutableList.emptyList());
+				List.of());
 
-		return base64.base64Encode(ImmutableByteArray.concat(encryptedLVCC.ciphertext(), encryptedLVCC.nonce()));
+		return base64.base64Encode(Bytes.concat(encryptedLVCC.getCiphertext(), encryptedLVCC.getNonce()));
 	}
 
 }

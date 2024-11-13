@@ -30,7 +30,7 @@ public record PartialDecryptPCCOutput(GroupVector<GqElement, GqGroup> exponentia
 		checkArgument(exponentiatedGammas.size() == exponentiationProofs.size(),
 				"There must be as many exponentiated gammas as there are exponentiation proofs.");
 
-		// Cross-group checks.
+		// Cross group checks.
 		checkArgument(exponentiatedGammas.getGroup().hasSameOrderAs(exponentiationProofs.getGroup()),
 				"The exponentiated gammas and exponentiation proofs do not have the same group order.");
 

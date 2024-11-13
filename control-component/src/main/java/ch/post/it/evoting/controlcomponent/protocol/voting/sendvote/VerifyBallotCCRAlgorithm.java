@@ -3,19 +3,19 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.Collections;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -103,15 +103,15 @@ public class VerifyBallotCCRAlgorithm {
 		final GqElement gamma_2 = E2.getGamma();
 		final GqElement one_vector = GqElementFactory.fromValue(BigInteger.ONE, p_q_g);
 		final GqElement Phi_2 = E2.getPhis().stream().reduce(one_vector, GqElement::multiply);
-		final ElGamalMultiRecipientCiphertext E2_tilde = ElGamalMultiRecipientCiphertext.create(gamma_2, GroupVector.of(Phi_2));
+		final ElGamalMultiRecipientCiphertext E2_tilde = ElGamalMultiRecipientCiphertext.create(gamma_2, Collections.singletonList(Phi_2));
 
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(one_vector, GqElement::multiply);
 
-		final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
+		final List<String> i_aux = Streams.concat(
 				Stream.of("CreateVote", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 				Stream.of(integerToString(E1.getGamma().getValue())), E1.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
 				Stream.of(integerToString(E2.getGamma().getValue())), E2.getPhis().stream().map(Phi_2_i -> integerToString(Phi_2_i.getValue()))
-		).collect(toImmutableList()));
+		).toList();
 
 		final GqElement g = p_q_g.getGenerator();
 		final GqElement gamma_1 = E1.getGamma();

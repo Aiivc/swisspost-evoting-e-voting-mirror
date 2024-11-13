@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -16,6 +17,7 @@ import static org.mockito.Mockito.when;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -28,20 +30,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
-import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.util.retry.RetryBackoffSpec;
 
@@ -52,8 +53,9 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	private static final int N = 2;
 	private static final SecureRandom RANDOM = new SecureRandom();
 
-	private final String electionEventId = "426B2DE832AC4CF384AF0F68BB2B5D20";
-	private final String ballotBoxId = "64EA41B3881E4BEF81A2CDDAB7597ECB";
+	private final String electionEventId = "426b2de832ac4cf384af0f68bb2b5d20";
+	private final String ballotId = "0fca7e83f8cf41acb2a48b67b2e37a71";
+	private final String ballotBoxId = "64ea41b3881e4bef81a2cddab7597ecb";
 	private final int l = RANDOM.nextInt(5) + 1;
 
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
@@ -65,7 +67,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);
 	private final RetryBackoffSpec retryBackoffSpecMock = mock(RetryBackoffSpec.class);
 	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, webClientFactory, retryBackoffSpecMock,
-			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository);
+			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, true);
 
 	@Nested
 	@DisplayName("Test startOnlineMixing calls")
@@ -76,6 +78,16 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		void startOnlineMixingWithNullArgumentsThrows() {
 			assertThrows(NullPointerException.class, () -> sut.startOnlineMixing(null, ballotBoxId));
 			assertThrows(NullPointerException.class, () -> sut.startOnlineMixing(electionEventId, null));
+		}
+
+		@Test
+		@DisplayName("startOnlineMixing with voter portal not enabled throws an IllegalStateException")
+		void startOnlineMixingWithisVoterPortalEnabledFalseThrows() {
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
+					retryBackoffSpecMock, controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId));
+			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
 		}
 
 		@Test
@@ -141,6 +153,16 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		}
 
 		@Test
+		@DisplayName("getOnlineStatus with voter portal not enabled throws an IllegalStateException")
+		void getOnlineStatusWithisVoterPortalEnabledFalseThrows() {
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
+					retryBackoffSpecMock, controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId));
+			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
+		}
+
+		@Test
 		@DisplayName("happy path")
 		@SuppressWarnings({ "unchecked", "rawtypes" })
 		void getOnlineStatus_happyPath() {
@@ -167,15 +189,19 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	@DisplayName("Test downloadOnlineMixnetPayloads calls")
 	class DownloadOnlineMixnetPayloads {
 
+		private final int N_NODE_IDS = 4;
+
 		private MixDecryptOnlinePayload mixDecryptOnlinePayload;
 
 		@BeforeEach
 		void createData() {
 			final int numberOfSelections = l + 1;
-			final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = new ControlComponentBallotBoxPayloadGenerator(
-					gqGroup).generate(electionEventId, ballotBoxId, numberOfSelections, l);
-			final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = new ControlComponentShufflePayloadGenerator(
-					gqGroup).generate(electionEventId, ballotBoxId, N, l);
+			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = new ControlComponentBallotBoxPayloadGenerator(
+					gqGroup).generate(electionEventId, ballotBoxId,
+					numberOfSelections, l);
+			final List<ControlComponentShufflePayload> controlComponentShufflePayloads = new ControlComponentShufflePayloadGenerator(
+					gqGroup).generate(
+					electionEventId, ballotBoxId, N, l);
 
 			mixDecryptOnlinePayload = new MixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloads,
 					controlComponentShufflePayloads);
@@ -189,6 +215,16 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		}
 
 		@Test
+		@DisplayName("downloadOnlineMixnetPayloads with voter portal not enabled throws an IllegalStateException")
+		void downloadOnlineMixnetPayloadsWithIsVoterPortalEnabledFalseThrows() {
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
+					retryBackoffSpecMock, controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> mixDecryptOnlineService.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
+			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
+		}
+
+		@Test
 		@DisplayName("ballotBoxService.hasStatus(ballotBoxId, BallotBoxStatus.MIXED) return false")
 		void ballotBoxService_hasStatus_return_false() {
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(false);
@@ -196,7 +232,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final IllegalArgumentException uncheckedIOException =
 					assertThrows(IllegalArgumentException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
-			assertEquals("Ballot box is not mixed [ballotBoxId : %s]".formatted(ballotBoxId), uncheckedIOException.getMessage());
+			assertEquals("Ballot box is not mixed [ballotBoxId : 64ea41b3881e4bef81a2cddab7597ecb]", uncheckedIOException.getMessage());
 		}
 
 		@Test
@@ -205,7 +241,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final IllegalArgumentException uncheckedIOException =
 					assertThrows(IllegalArgumentException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
-			assertEquals("Ballot box is not mixed [ballotBoxId : %s]".formatted(ballotBoxId), uncheckedIOException.getMessage());
+			assertEquals("Ballot box is not mixed [ballotBoxId : 64ea41b3881e4bef81a2cddab7597ecb]", uncheckedIOException.getMessage());
 		}
 
 		@Test
@@ -214,11 +250,13 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		void downloadOnlineMixnetPayloadsTest() {
 
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(true);
+			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
 			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.DOWNLOADED);
 
 			final WebClient webClient = mock(WebClient.class);
 			final WebClient.RequestHeadersUriSpec requestHeadersUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
 			final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+			final Flux<MixDecryptOnlinePayload> flux = mock(Flux.class);
 			final Mono<MixDecryptOnlinePayload> mono = mock(Mono.class);
 			when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
 			when(webClient.get()).thenReturn(requestHeadersUriSpec);
@@ -229,15 +267,16 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			when(mono.retryWhen(any())).thenReturn(mono);
 			when(mono.block()).thenReturn(mixDecryptOnlinePayload);
 
-			when(controlComponentShufflePayloadFileRepository.savePayload(any())).thenReturn(Path.of("/controlComponentShufflePayloadFile"));
+			when(controlComponentShufflePayloadFileRepository.savePayload(any(), any())).thenReturn(
+					Path.of("/controlComponentShufflePayloadFile"));
 
 			assertNotNull(sut);
 
 			sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId);
 
 			verify(ballotBoxService).hasStatus(any(), any());
-			final int n_NODE_IDS = ControlComponentNode.ids().size();
-			verify(controlComponentShufflePayloadFileRepository, times(n_NODE_IDS)).savePayload(any());
+			verify(ballotBoxService).getBallotId(any());
+			verify(controlComponentShufflePayloadFileRepository, times(N_NODE_IDS)).savePayload(any(), any());
 			verify(ballotBoxService).updateBallotBoxStatus(any(), any());
 		}
 	}

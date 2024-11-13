@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.directtrusttool.cli.command;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -12,6 +11,8 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
@@ -51,9 +51,9 @@ class PublicKeysSharingImportCommandTest {
 	@Test
 	void testImportKeysWithDefaultSession() {
 		// given
-		final ImmutableMap<String, String> expectedMap = Arrays.stream(Alias.values())
+		final Map<String, String> expectedMap = Arrays.stream(Alias.values())
 				.map(Alias::name)
-				.collect(toImmutableMap(a -> a, a -> "content of public key for " + a));
+				.collect(Collectors.toMap(a -> a, a -> "content of public key for " + a));
 		final String expectedSessionId = "00000000000000000000000000000000";
 		final Path expectedPath = Path.of("test");
 
@@ -72,9 +72,9 @@ class PublicKeysSharingImportCommandTest {
 	@Test
 	void testImportKeysWithCustomSession() {
 		// given
-		final ImmutableMap<String, String> expectedMap = Arrays.stream(Alias.values())
+		final Map<String, String> expectedMap = Arrays.stream(Alias.values())
 				.map(Alias::name)
-				.collect(toImmutableMap(a -> a, a -> "content of public key for " + a));
+				.collect(Collectors.toMap(a -> a, a -> "content of public key for " + a));
 		final String expectedSessionId = "11111111111111111111111111111111";
 		final Path expectedPath = Path.of("test");
 

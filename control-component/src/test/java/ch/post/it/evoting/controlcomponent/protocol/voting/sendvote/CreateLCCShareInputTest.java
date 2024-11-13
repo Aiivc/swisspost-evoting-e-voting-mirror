@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.spy;
 
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -65,12 +64,12 @@ class CreateLCCShareInputTest extends TestGroupSetup {
 					.allMatch(ConcurrentHashMap.newKeySet()::add);
 		}
 		while (!allDistinct);
-		final ImmutableList<String> allowList = partialChoiceReturnCodes.stream()
+		final List<String> allowList = partialChoiceReturnCodes.stream()
 				.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
 				.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(RANDOM.genRandomString(Constants.ID_LENGTH, base16Alphabet)),
 						HashableString.from(RANDOM.genRandomString(Constants.ID_LENGTH, base16Alphabet))))
 				.map(base64::base64Encode)
-				.collect(toImmutableList());
+				.toList();
 		pCCAllowList = allowList::contains;
 
 		ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();

@@ -3,6 +3,5 @@
  */
 export * from './lib/candidate.module';
 
-export * from './lib/candidate-container/candidate-container.component';
-export * from './lib/candidate-title/candidate-title.component';
-export * from './lib/candidate-choice/candidate-choice.component';
+export * from './lib/candidate-selection-modal/candidate-selection-modal.component';
+export * from './lib/candidates/candidates.component';

@@ -3,11 +3,10 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {MockStore} from '@ngrx/store/testing';
+import {MockStore, provideMockStore} from '@ngrx/store/testing';
+import {SHARED_FEATURE_KEY} from '@vp/ui-state';
 import {MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
-import {MockStoreProvider, setState} from '@vp/util-testing';
-import {BackendError} from '@vp/util-types';
 
 import {SendVoteModalComponent} from './send-vote-modal.component';
 
@@ -20,7 +19,10 @@ describe('SendVoteModalComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [SendVoteModalComponent],
 			imports: [TranslateTestingModule.withTranslations({})],
-			providers: [MockProvider(NgbActiveModal), MockStoreProvider()],
+			providers: [
+				MockProvider(NgbActiveModal),
+				provideMockStore({ initialState: { [SHARED_FEATURE_KEY]: {} } }),
+			],
 		}).compileComponents();
 	});
 
@@ -34,15 +36,12 @@ describe('SendVoteModalComponent', () => {
 		fixture.detectChanges();
 	});
 
-	it('should close when short choice return codes are registered in the store', () => {
-		setState(store, {
-			shortChoiceReturnCodes: [
-				{
-					questionIdentification: 'mockQuestionIdentification',
-					shortChoiceReturnCode: 'mockChoiceReturnCode',
-				},
-			],
-		});
+	function setState(newState: object) {
+		store.setState({ [SHARED_FEATURE_KEY]: newState });
+	}
+
+	it('should close when choice return codes are registered in the store', () => {
+		setState({ choiceReturnCodes: ['mockChoiceReturnCode'] });
 
 		fixture.detectChanges();
 
@@ -50,7 +49,7 @@ describe('SendVoteModalComponent', () => {
 	});
 
 	it('should close when an error is registered in the store', () => {
-		setState(store, {error: new Error('mockError') as BackendError});
+		setState({ error: 'mockError' });
 
 		fixture.detectChanges();
 

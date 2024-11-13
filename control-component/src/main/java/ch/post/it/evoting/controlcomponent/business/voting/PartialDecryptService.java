@@ -19,11 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCOutput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.VerifyBallotCCRService;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
@@ -52,7 +53,7 @@ public class PartialDecryptService {
 	private final VerificationCardService verificationCardService;
 	private final IdentifierValidationService identifierValidationService;
 	private final PartialDecryptPCCService partialDecryptPCCService;
-	private final ElectionEventContextService electionEventContextService;
+	private final ElectionContextService electionContextService;
 	private final ElectionEventService electionEventService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final BallotBoxService ballotBoxService;
@@ -66,7 +67,7 @@ public class PartialDecryptService {
 			final VerificationCardService verificationCardService,
 			final IdentifierValidationService identifierValidationService,
 			final PartialDecryptPCCService partialDecryptPCCService,
-			final ElectionEventContextService electionEventContextService,
+			final ElectionContextService electionContextService,
 			final ElectionEventService electionEventService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final BallotBoxService ballotBoxService,
@@ -75,7 +76,7 @@ public class PartialDecryptService {
 		this.verificationCardService = verificationCardService;
 		this.identifierValidationService = identifierValidationService;
 		this.partialDecryptPCCService = partialDecryptPCCService;
-		this.electionEventContextService = electionEventContextService;
+		this.electionContextService = electionContextService;
 		this.electionEventService = electionEventService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.ballotBoxService = ballotBoxService;
@@ -100,16 +101,16 @@ public class PartialDecryptService {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final String verificationCardSetId = verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity()
-				.getVerificationCardSetId();
-		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId);
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardService.getVerificationCardEntity(verificationCardId)
+				.getVerificationCardSetEntity();
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		validateVoteIsAllowed(electionEventId, verificationCardId, LocalDateTime::now, ballotBoxEntity);
 
 		LOGGER.debug("Starting partial decryption of partial Choice Return Codes. [contextIds: {}]", contextIds);
 
-		final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
+		final PrimesMappingTable primesMappingTable = ballotBoxService.getBallotBoxPrimesMappingTable(verificationCardSetEntity);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeysService.getChoiceReturnCodesEncryptionPublicKey(
 				electionEventId);
@@ -147,8 +148,8 @@ public class PartialDecryptService {
 		checkNotNull(now);
 		checkNotNull(ballotBox);
 
-		final LocalDateTime electionStartTime = electionEventContextService.getElectionEventStartTime(electionEventId);
-		final LocalDateTime electionEndTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
+		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
 		final LocalDateTime currentTime = now.get();
 
 		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);

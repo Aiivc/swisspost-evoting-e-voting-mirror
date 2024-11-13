@@ -12,8 +12,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-
 @Service
 public class Serializer {
 
@@ -23,25 +21,25 @@ public class Serializer {
 		this.objectMapper = objectMapper;
 	}
 
-	public <T> T deserialize(final ImmutableByteArray bytes, final Class<T> clazz) {
+	public <T> T deserialize(final byte[] bytes, final Class<T> clazz) {
 		try {
-			return objectMapper.readValue(bytes.elements(), clazz);
+			return objectMapper.readValue(bytes, clazz);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public <T> T deserialize(final ImmutableByteArray bytes, final TypeReference<T> typeRef) {
+	public <T> T deserialize(final byte[] bytes, final TypeReference<T> typeRef) {
 		try {
-			return objectMapper.readValue(bytes.elements(), typeRef);
+			return objectMapper.readValue(bytes, typeRef);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public <T> ImmutableByteArray serialize(final T payload) {
+	public <T> byte[] serialize(final T payload) {
 		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(payload));
+			return objectMapper.writeValueAsBytes(payload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

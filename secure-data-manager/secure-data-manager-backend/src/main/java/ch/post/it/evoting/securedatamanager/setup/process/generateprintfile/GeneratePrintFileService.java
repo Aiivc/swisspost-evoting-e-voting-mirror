@@ -6,12 +6,13 @@ package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.GENERATE_PRINT_FILE;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
@@ -59,7 +60,7 @@ public class GeneratePrintFileService {
 				throwable -> LOGGER.error("Generation of ballot box report file failed. [electionEventId: {}]", electionEventId, throwable)
 		);
 
-		workflowStepRunner.run(GENERATE_PRINT_FILE, ImmutableList.of(printFileWorkflowTask, ballotBoxesWorkflowTask));
+		workflowStepRunner.run(GENERATE_PRINT_FILE, List.of(printFileWorkflowTask, ballotBoxesWorkflowTask));
 	}
 
 	/**

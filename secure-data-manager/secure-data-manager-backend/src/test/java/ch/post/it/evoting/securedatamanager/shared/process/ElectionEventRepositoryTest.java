@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
 
@@ -25,7 +25,7 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
  */
 class ElectionEventRepositoryTest {
 
-	private static final String ELECTION_EVENT_ID = "101549C5A4A04C7B88A0CB9BE8AB3DF6";
+	private static final String ELECTION_EVENT_ID = "101549c5a4a04c7b88a0cb9be8ab3df6";
 	private DatabaseFixture fixture;
 	private ElectionEventRepository repository;
 
@@ -51,16 +51,16 @@ class ElectionEventRepositoryTest {
 
 	@Test
 	void testGetElectionEventAliasNotFound() {
-		final String electionEventId = "301549C5A4A04C7B88A0CB9BE8AB3DF6";
+		final String electionEventId = "301549c5a4a04c7b88a0cb9be8ab3df6";
 		assertThrows(IllegalStateException.class, () -> repository.getElectionEventAlias(electionEventId));
 	}
 
 	@Test
 	void testListIds() {
-		final ImmutableList<String> ids = repository.listIds();
+		final List<String> ids = repository.listIds();
 		assertEquals(2, ids.size());
-		assertTrue(ids.contains("101549C5A4A04C7B88A0CB9BE8AB3DF6"));
-		assertTrue(ids.contains("101549C5A4A04C7B88A0CB9BE8AB3DF7"));
+		assertTrue(ids.contains("101549c5a4a04c7b88a0cb9be8ab3df6"));
+		assertTrue(ids.contains("101549c5a4a04c7b88a0cb9be8ab3df7"));
 	}
 
 	@Test
@@ -75,7 +75,7 @@ class ElectionEventRepositoryTest {
 
 	@Test
 	void getDateFromNoElectionEvent() {
-		assertThrows(IllegalStateException.class, () -> repository.getDateFrom("201549C5A4A04C7B88A0CB9BE8AB3DF7"));
+		assertThrows(IllegalStateException.class, () -> repository.getDateFrom("201549c5a4a04c7b88a0cb9be8ab3df7"));
 	}
 
 	@Test
@@ -90,6 +90,6 @@ class ElectionEventRepositoryTest {
 
 	@Test
 	void getDateToNoElectionEvent() {
-		assertThrows(IllegalStateException.class, () -> repository.getDateTo("201549C5A4A04C7B88A0CB9BE8AB3DF7"));
+		assertThrows(IllegalStateException.class, () -> repository.getDateTo("201549c5a4a04c7b88a0cb9be8ab3df7"));
 	}
 }

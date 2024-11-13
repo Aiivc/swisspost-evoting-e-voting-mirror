@@ -3,11 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +20,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -46,7 +46,7 @@ class BallotBoxesReportTest {
 		electionEventId = RANDOM.genRandomString(ID_LENGTH, BASE_16_ALPHABET);
 		final int nbrBallotBoxes = RANDOM.genRandomInteger(BALLOT_BOXES_UPPER_BOUND) + 1;
 
-		final ImmutableList<BallotBoxInformation> ballotBoxesInformation = IntStream.range(0, nbrBallotBoxes)
+		final List<BallotBoxInformation> ballotBoxesInformation = IntStream.range(0, nbrBallotBoxes)
 				.mapToObj(i -> {
 					final String name = RANDOM.genRandomString(NAME_LENGTH, LatinAlphabet.getInstance());
 					final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, BASE_16_ALPHABET);
@@ -57,7 +57,7 @@ class BallotBoxesReportTest {
 
 					return new BallotBoxInformation(name, verificationCardSetId, isTest, countICH, countACH, countForeigner);
 				})
-				.collect(toImmutableList());
+				.toList();
 
 		ballotBoxesReport = new BallotBoxesReport(electionEventId, ballotBoxesInformation);
 
@@ -105,7 +105,7 @@ class BallotBoxesReportTest {
 		@Test
 		@DisplayName("any null parameter throws NullPointerException")
 		void nullParameterThrows() {
-			final ImmutableList<BallotBoxInformation> ballotBoxesInformation = ballotBoxesReport.ballotBoxesInformation();
+			final List<BallotBoxInformation> ballotBoxesInformation = ballotBoxesReport.ballotBoxesInformation();
 
 			assertThrows(NullPointerException.class, () -> new BallotBoxesReport(null, ballotBoxesInformation));
 			assertThrows(NullPointerException.class, () -> new BallotBoxesReport(electionEventId, null));
@@ -115,7 +115,7 @@ class BallotBoxesReportTest {
 		@DisplayName("invalid electionEventId throws FailedValidationException")
 		void invalidElectionEventIdThrows() {
 			final String invalidElectionEventId = "invalid";
-			final ImmutableList<BallotBoxInformation> ballotBoxesInformation = ballotBoxesReport.ballotBoxesInformation();
+			final List<BallotBoxInformation> ballotBoxesInformation = ballotBoxesReport.ballotBoxesInformation();
 
 			assertThrows(FailedValidationException.class, () -> new BallotBoxesReport(invalidElectionEventId, ballotBoxesInformation));
 		}
@@ -123,11 +123,20 @@ class BallotBoxesReportTest {
 		@Test
 		@DisplayName("empty ballotBoxesInformation throws IllegalArgumentException")
 		void emptyBallotBoxesInformationThrows() {
-			final ImmutableList<BallotBoxInformation> emptyBallotBoxesInformation = ImmutableList.emptyList();
+			final List<BallotBoxInformation> emptyBallotBoxesInformation = List.of();
 
 			assertThrows(IllegalArgumentException.class, () -> new BallotBoxesReport(electionEventId, emptyBallotBoxesInformation));
 		}
 
+		@Test
+		@DisplayName("ballotBoxesInformation containing null throws NullPointerException")
+		void ballotBoxesInformationContainingNullThrows() {
+			final List<BallotBoxInformation> ballotBoxesInformationContainingNull = new ArrayList<>() {{
+				add(null);
+			}};
+
+			assertThrows(NullPointerException.class, () -> new BallotBoxesReport(electionEventId, ballotBoxesInformationContainingNull));
+		}
 	}
 
 }

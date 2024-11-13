@@ -37,7 +37,7 @@ public record AuthenticationChallenge(String derivedVoterIdentifier, String deri
 		checkArgument(challengeLength == l_HB64, "The derived authentication challenge must be of length of l_HB64. [actual: {}, l_BH64: {}]",
 				challengeLength, l_HB64);
 
-		checkArgument(authenticationNonce.signum() >= 0);
+		checkArgument(authenticationNonce.compareTo(BigInteger.ZERO) >= 0);
 		checkArgument(authenticationNonce.compareTo(TWO_POW_256) < 0);
 	}
 

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -11,7 +12,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -140,7 +140,7 @@ public class MixDecOnlineContext {
 		 */
 		public MixDecOnlineContext build() {
 			checkNotNull(encryptionGroup);
-			checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			validateUUID(electionEventId);
 			validateUUID(ballotBoxId);
 
@@ -152,8 +152,7 @@ public class MixDecOnlineContext {
 			checkNotNull(ccmElectionPublicKeys);
 			checkNotNull(electoralBoardPublicKey);
 
-			checkArgument(ccmElectionPublicKeys.size() == ControlComponentNode.ids().size(), "There must be exactly %s CCM election public keys.",
-					ControlComponentNode.ids().size());
+			checkArgument(ccmElectionPublicKeys.size() == NODE_IDS.size(), "There must be exactly %s CCM election public keys.", NODE_IDS.size());
 			checkArgument(numberOfAllowedWriteInsPlusOne <= ccmElectionPublicKeys.getElementSize(),
 					"The number of write-ins + 1 must be smaller than or equal to the CCM election public keys size. [delta: %s, delta_max: %s]",
 					numberOfAllowedWriteInsPlusOne, ccmElectionPublicKeys.getElementSize());

@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +22,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -51,7 +51,7 @@ class VerificationCardSecretKeyPayloadTest {
 
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
-		final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
+		final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(
 				new VerificationCardSecretKey(VERIFICATION_CARD_ID, SerializationUtils.getPrivateKey()));
 		verificationCardSecretKeyPayload = new VerificationCardSecretKeyPayload(SerializationUtils.getGqGroup(), ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID, verificationCardSecretKeys);
@@ -97,8 +97,7 @@ class VerificationCardSecretKeyPayloadTest {
 	@Nested
 	@DisplayName("constructed with")
 	class CheckConstructor extends TestGroupSetup {
-		private final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
-				new VerificationCardSecretKey(VERIFICATION_CARD_ID,
+		private final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(new VerificationCardSecretKey(VERIFICATION_CARD_ID,
 				elGamalGenerator.genRandomPrivateKey(SIZE)));
 
 		@Test
@@ -136,7 +135,7 @@ class VerificationCardSecretKeyPayloadTest {
 		@Test
 		@DisplayName("inputs with different groups throws an IllegalArgumentException.")
 		void checksDifferentGroup() {
-			final ImmutableList<VerificationCardSecretKey> privateKeyDifferentGroup = ImmutableList.of(
+			final List<VerificationCardSecretKey> privateKeyDifferentGroup = List.of(
 					new VerificationCardSecretKey(VERIFICATION_CARD_ID, otherGroupElGamalGenerator.genRandomPrivateKey(SIZE)));
 
 			assertAll(

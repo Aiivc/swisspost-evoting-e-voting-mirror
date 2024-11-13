@@ -4,16 +4,15 @@
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
-import {MockStore} from '@ngrx/store/testing';
+import {MockStore, provideMockStore} from '@ngrx/store/testing';
 import {FAQService} from '@vp/feature-faq';
 import {UiComponentsModule} from '@vp/ui-components';
 import {ProcessCancellationService} from '@vp/ui-services';
+import {SHARED_FEATURE_KEY} from '@vp/ui-state';
 import {FAQSection} from '@vp/util-types';
 import {MockModule, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ConfirmComponent} from './confirm.component';
-import {MockStoreProvider, setState} from "@vp/util-testing";
-import {ConfirmActions} from "@vp/ui-state";
 
 class MockState {
 	voteCastReturnCode = '12345678';
@@ -35,7 +34,9 @@ describe('ConfirmComponent', () => {
 				MockModule(UiComponentsModule),
 			],
 			providers: [
-				MockStoreProvider(initialState),
+				provideMockStore({
+					initialState: { [SHARED_FEATURE_KEY]: initialState },
+				}),
 				MockProvider(ProcessCancellationService),
 				MockProvider(FAQService),
 			],
@@ -63,14 +64,18 @@ describe('ConfirmComponent', () => {
 		let messageDiv: DebugElement;
 
 		const setCastFlag = (flag: boolean) => {
-			setState(store, {...initialState, cast: flag});
+			store.setState({
+				[SHARED_FEATURE_KEY]: { ...initialState, cast: flag },
+			});
 			fixture.detectChanges();
 			messageDiv = fixture.debugElement.query(By.css('#message-vote-casted'));
 		};
 
-		it('should not show message "confirm.main.votecasted" if user did not cast vote in previous session', () => {
+		it('should show message "confirm.main.thx" if user did not already cast vote in previous session', () => {
 			setCastFlag(false);
-			expect(messageDiv).toBeNull();
+			expect(messageDiv.nativeElement.textContent).toContain(
+				'confirm.main.thx'
+			);
 		});
 
 		it('should show message "confirm.main.votecasted" if user did cast vote in previous session', () => {
@@ -83,7 +88,7 @@ describe('ConfirmComponent', () => {
 
 	describe('quit button', () => {
 		it('should call quit on click on quit-button', () => {
-			jest.spyOn(store, 'dispatch');
+			jest.spyOn(cancelProcessService, 'quit');
 
 			const quitButtonElement = fixture.debugElement.query(
 				By.css('#quit-button')
@@ -91,7 +96,7 @@ describe('ConfirmComponent', () => {
 
 			quitButtonElement.click();
 
-			expect(store.dispatch).toHaveBeenCalledWith(ConfirmActions.endClicked());
+			expect(cancelProcessService.quit).toBeCalled();
 		});
 	});
 

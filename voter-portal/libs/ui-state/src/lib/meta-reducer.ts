@@ -2,8 +2,9 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {ActionReducer, INIT, MetaReducer, UPDATE} from '@ngrx/store';
-import {Paths, SHARED_FEATURE_KEY, SharedState} from '@vp/util-types';
+import {Paths} from '@vp/util-types';
 import {get, merge, set} from 'lodash';
+import {SHARED_FEATURE_KEY, SharedState,} from './reducer/shared-state.reducer';
 
 const locallyStored: Paths<SharedState>[] = ['config.electionEventId'];
 

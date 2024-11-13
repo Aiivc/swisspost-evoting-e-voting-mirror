@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 
 /**
@@ -21,6 +21,6 @@ public record SetupTallyCCMContext(int nodeId, ElectionEventContext electionEven
 
 	public SetupTallyCCMContext {
 		checkNotNull(electionEventContext);
-		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 	}
 }

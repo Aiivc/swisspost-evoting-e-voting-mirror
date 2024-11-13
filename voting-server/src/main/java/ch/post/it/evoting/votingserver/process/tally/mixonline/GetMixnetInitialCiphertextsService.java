@@ -3,20 +3,23 @@
  */
 package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.Arrays;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
@@ -51,33 +54,39 @@ public class GetMixnetInitialCiphertextsService {
 	}
 
 	@Transactional
-	public void onResponse(final String correlationId, final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads) {
+	public void onResponse(final String correlationId, final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(controlComponentVotesHashPayloads);
 
-		checkArgument(controlComponentVotesHashPayloads.size() == ControlComponentNode.ids().size(),
+		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsCopy = checkNotNull(controlComponentVotesHashPayloads).stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
+
+		checkArgument(controlComponentVotesHashPayloadsCopy.size() == NODE_IDS.size(),
 				"The Control Component Votes Hash Payloads must have %s elements.",
-				ControlComponentNode.ids().size());
+				NODE_IDS.size());
 
-		final ControlComponentVotesHashPayload controlComponentVotesHashPayload = controlComponentVotesHashPayloads.get(0);
+		final ControlComponentVotesHashPayload controlComponentVotesHashPayload = controlComponentVotesHashPayloadsCopy.get(0);
 		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
 		final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
 
-		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
+		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloadsCopy);
 
-		mixnetPayloadService.saveControlComponentVotesHashPayloads(controlComponentVotesHashPayloads);
+		controlComponentVotesHashPayloadsCopy.forEach(mixnetPayloadService::saveControlComponentVotesHashPayload);
 
-		mixDecryptOnlineService.onRequest(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
+		mixDecryptOnlineService.onRequest(electionEventId, ballotBoxId, controlComponentVotesHashPayloadsCopy);
 	}
 
 	public int extractNodeId(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
 		checkNotNull(controlComponentVotesHashPayload);
+
 		return controlComponentVotesHashPayload.getNodeId();
 	}
 
-	public ControlComponentVotesHashPayload deserialize(final ImmutableByteArray messageBytes) {
+	public ControlComponentVotesHashPayload deserialize(final byte[] messageBytes) {
 		checkNotNull(messageBytes);
-		return serializer.deserialize(messageBytes, ControlComponentVotesHashPayload.class);
+		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
+
+		return serializer.deserialize(messageBytesCopy, ControlComponentVotesHashPayload.class);
 	}
 
 }

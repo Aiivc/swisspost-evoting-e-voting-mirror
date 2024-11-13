@@ -18,7 +18,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -52,11 +51,11 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 	@BeforeAll
 	static void setUpAll() {
 		encryptionGroup = SerializationUtils.getGqGroup();
-		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).getFirst();
+		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).get(0);
 
 		// Generate random bytes for signature content and create payload signature.
 		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
 		// Create payload.
 		final LongVoteCastReturnCodesShare payload = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId,
@@ -158,17 +157,17 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		rootNodeLocal.put("isVerified", false);
 
 		// Generate random bytes for signature content and create payload signature.
-		final byte[] signatureRandomBytes = new byte[10];
-		secureRandom.nextBytes(signatureRandomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(signatureRandomBytes));
+		final byte[] randomBytes = new byte[10];
+		secureRandom.nextBytes(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNodeLocal.set("signature", signatureNode);
 
-		final ControlComponentlVCCSharePayload payload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId, verificationCardSetId,
-				verificationCardId, NODE_ID, confirmationKey, false);
-		payload.setSignature(signature);
-		final String serializedPayload = mapper.writeValueAsString(payload);
+		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
+				electionEventId, verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
+		controlComponentlVCCSharePayload.setSignature(signature);
+		final String serializedPayload = mapper.writeValueAsString(controlComponentlVCCSharePayload);
 
 		assertEquals(rootNodeLocal.toString(), serializedPayload);
 	}
@@ -198,21 +197,21 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		rootNodeLocal.set("confirmationKey", confirmationKeyNode);
 
 		// Generate random bytes for signature content and create payload signature.
-		final byte[] signatureRandomBytes = new byte[10];
-		secureRandom.nextBytes(signatureRandomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(signatureRandomBytes));
+		final byte[] randomBytes = new byte[10];
+		secureRandom.nextBytes(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNodeLocal.set("signature", signatureNode);
 
-		final ControlComponentlVCCSharePayload payload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId, verificationCardSetId,
-				verificationCardId, NODE_ID, confirmationKey, false);
-		payload.setSignature(signature);
+		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
+				electionEventId, verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
+		controlComponentlVCCSharePayload.setSignature(signature);
 
 		final ControlComponentlVCCSharePayload deserializedPayload = mapper
-				.readValue(mapper.writeValueAsString(payload), ControlComponentlVCCSharePayload.class);
+				.readValue(mapper.writeValueAsString(controlComponentlVCCSharePayload), ControlComponentlVCCSharePayload.class);
 
-		assertEquals(payload, deserializedPayload);
+		assertEquals(controlComponentlVCCSharePayload, deserializedPayload);
 	}
 
 }

@@ -5,7 +5,7 @@ import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {StartVotingComponent} from './start-voting/start-voting.component';
 import {BackAction, RouteData, VotingStep} from '@vp/util-types';
-import {confirmDeactivationIfNeeded} from '@vp/ui-guards';
+import {areLegalTermsAccepted, confirmDeactivationIfNeeded} from '@vp/ui-guards';
 
 const routes: Routes = [
 	{
@@ -14,6 +14,7 @@ const routes: Routes = [
 			reachableSteps: [VotingStep.LegalTerms],
 			backAction: BackAction.GoToLegalTermsPage,
 		} as RouteData,
+		canMatch: [areLegalTermsAccepted],
 		canDeactivate: [confirmDeactivationIfNeeded],
 		component: StartVotingComponent,
 	},
@@ -24,4 +25,5 @@ const routes: Routes = [
 	imports: [RouterModule.forChild(routes)],
 	exports: [RouterModule],
 })
-export class StartVotingRoutingModule {}
+export class StartVotingRoutingModule {
+}

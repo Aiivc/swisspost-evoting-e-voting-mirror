@@ -4,10 +4,14 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static java.text.MessageFormat.format;
+import static java.util.Collections.emptyMap;
+import static java.util.Collections.singletonMap;
 import static java.util.Objects.requireNonNull;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.StringJoiner;
 
 import jakarta.json.Json;
@@ -24,8 +28,6 @@ import com.orientechnologies.orient.core.metadata.schema.OType;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 import com.orientechnologies.orient.core.sql.query.OSQLSynchQuery;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
@@ -38,10 +40,10 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
  * <li>{@link #newDocument()}. Creates new empty {@link ODocument}.</li>
  * <li>{@link #newDocument(String)}. Creates new {@link ODocument} from given JSON.</li>
  * <li>{@link #saveDocument(ODocument)}. Saves a given {@link ODocument} in the database.</li>
- * <li>{@link #selectDocuments(String, ImmutableMap, int)}. Runs an arbitrary SELECT query.</li>
- * <li>{@link #findDocument(ImmutableMap)}. Finds a {@link ODocument} matching a given criteria.</li>
- * <li>{@link #listDocuments(ImmutableMap)}. Lists {@link ODocument} matching a given criteria.</li>
- * <li>{@link #deleteDocuments(String, ImmutableMap)}. Runs an arbitrary delete query.</li>
+ * <li>{@link #selectDocuments(String, Map, int)}. Runs an arbitrary SELECT query.</li>
+ * <li>{@link #findDocument(Map)}. Finds a {@link ODocument} matching a given criteria.</li>
+ * <li>{@link #listDocuments(Map)}. Lists {@link ODocument} matching a given criteria.</li>
+ * <li>{@link #deleteDocuments(String, Map)}. Runs an arbitrary delete query.</li>
  * </ul>
  * For more low level manipulation of {@link ODocument} subclasses can use {@link ODatabaseDocument}
  * returned by {@link #openDatabase()} method.
@@ -60,11 +62,11 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	}
 
 	@Override
-	public void delete(final ImmutableMap<String, Object> criteria) {
+	public void delete(final Map<String, Object> criteria) {
 		final Map<String, Object> parameters = new HashMap<>();
 		final String sql = buildDeleteSQL(criteria, parameters);
 		try {
-			deleteDocuments(sql, ImmutableMap.from(parameters));
+			deleteDocuments(sql, parameters);
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to delete.", e);
 		}
@@ -72,11 +74,11 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 
 	@Override
 	public void delete(final String id) {
-		delete(ImmutableMap.of(JsonConstants.ID, id));
+		delete(singletonMap(JsonConstants.ID, id));
 	}
 
 	@Override
-	public String find(final ImmutableMap<String, Object> criteria) {
+	public String find(final Map<String, Object> criteria) {
 		final ODocument document;
 		try {
 			document = findDocument(criteria);
@@ -88,7 +90,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 
 	@Override
 	public String find(final String id) {
-		return find(ImmutableMap.of(JsonConstants.ID, id));
+		return find(singletonMap(JsonConstants.ID, id));
 	}
 
 	/**
@@ -115,12 +117,12 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 
 	@Override
 	public String list() {
-		return list(ImmutableMap.emptyMap());
+		return list(emptyMap());
 	}
 
 	@Override
-	public String list(final ImmutableMap<String, Object> criteria) {
-		final ImmutableList<ODocument> documents;
+	public String list(final Map<String, Object> criteria) {
+		final List<ODocument> documents;
 		try {
 			documents = listDocuments(criteria);
 		} catch (final OException e) {
@@ -153,7 +155,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 		try (final ODatabaseDocument database = openDatabase()) {
 			for (int retry = 0; retry < MAX_RETRY_ORIENTDB; ++retry) {
 				database.begin();
-				final ODocument oldDocument = findDocument(database, ImmutableMap.of(JsonConstants.ID, id));
+				final ODocument oldDocument = findDocument(database, singletonMap(JsonConstants.ID, id));
 				if (oldDocument == null) {
 					throw new DatabaseException(format("Entity ''{0}'' does not exist.", id));
 				}
@@ -186,9 +188,9 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	 * @param parameters the parameters
 	 * @throws OException failed to delete documents.
 	 */
-	protected void deleteDocuments(final String sql, final ImmutableMap<String, Object> parameters) {
+	protected void deleteDocuments(final String sql, final Map<String, Object> parameters) {
 		try (final ODatabaseDocument database = openDatabase()) {
-			database.command(sql, parameters.asMap());
+			database.command(sql, parameters);
 		}
 	}
 
@@ -206,29 +208,29 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	 * @return the document or {@code null} if the document does not exist
 	 * @throws OException failed to find the document.
 	 */
-	protected ODocument findDocument(final ImmutableMap<String, Object> criteria) {
+	protected ODocument findDocument(final Map<String, Object> criteria) {
 		final Map<String, Object> parameters = new HashMap<>();
 		final String sql = buildSelectSQL(criteria, parameters);
-		final ImmutableList<ODocument> documents = selectDocuments(sql, ImmutableMap.from(parameters), 1);
+		final List<ODocument> documents = selectDocuments(sql, parameters, 1);
 		return documents.isEmpty() ? null : documents.get(0);
 	}
 
-	protected ODocument findDocument(final ODatabaseDocument oDatabaseDocument, final ImmutableMap<String, Object> criteria) {
+	protected ODocument findDocument(final ODatabaseDocument oDatabaseDocument, final Map<String, Object> criteria) {
 		final Map<String, Object> parameters = new HashMap<>();
 		final String sql = buildSelectSQL(criteria, parameters);
-		final ImmutableList<ODocument> documents = selectDocuments(oDatabaseDocument, sql, ImmutableMap.from(parameters), 1);
+		final List<ODocument> documents = selectDocuments(oDatabaseDocument, sql, parameters, 1);
 		return documents.isEmpty() ? null : documents.get(0);
 	}
 
 	/**
-	 * Finds the document with the specified identifier. This is a shortcut for {@code find(ImmutableMap.of("id", id))}.
+	 * Finds the document with the specified identifier. This is a shortcut for {@code find(Collections.singletonMap("id", id))}.
 	 *
 	 * @param id the identifier
 	 * @return the document or {@code null} if the document does not exist.
 	 * @throws OException failed to find the document.
 	 */
 	protected ODocument findDocument(final String id) {
-		return findDocument(ImmutableMap.of(JsonConstants.ID, id));
+		return findDocument(singletonMap(JsonConstants.ID, id));
 	}
 
 	/**
@@ -253,10 +255,10 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	 * @return the documents
 	 * @throws OException failed to list the documents
 	 */
-	protected ImmutableList<ODocument> listDocuments(final ImmutableMap<String, Object> criteria) {
+	protected List<ODocument> listDocuments(final Map<String, Object> criteria) {
 		final Map<String, Object> parameters = new HashMap<>();
 		final String sql = buildSelectSQL(criteria, parameters);
-		return selectDocuments(sql, ImmutableMap.from(parameters), -1);
+		return selectDocuments(sql, parameters, -1);
 	}
 
 	/**
@@ -317,35 +319,40 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	 * @return the documents
 	 * @throws OException failed to select the documents.
 	 */
-	protected ImmutableList<ODocument> selectDocuments(final String sql, final ImmutableMap<String, Object> parameters, final int limit) {
-		final ImmutableList<ODocument> documents;
+	protected List<ODocument> selectDocuments(final String sql, final Map<String, Object> parameters, final int limit) {
+		final List<ODocument> documents;
 		try (final ODatabaseDocument database = openDatabase()) {
 			final OSQLSynchQuery<ODocument> query = new OSQLSynchQuery<>(sql, limit);
-			documents = ImmutableList.from(database.query(query, parameters.asMap()));
+			documents = database.query(query, parameters);
 		}
 		return documents;
 	}
 
-	protected ImmutableList<ODocument> selectDocuments(final ODatabaseDocument database, final String sql,
-			final ImmutableMap<String, Object> parameters, final int limit) {
+	protected List<ODocument> selectDocuments(final ODatabaseDocument database, final String sql, final Map<String, Object> parameters,
+			final int limit) {
 		final OSQLSynchQuery<ODocument> query = new OSQLSynchQuery<>(sql, limit);
-		return ImmutableList.from(database.query(query, parameters.asMap()));
+		return database.query(query, parameters);
 	}
 
-	private String buildConditions(final ImmutableMap<String, Object> criteria, final Map<String, Object> parameters) {
+	private String buildConditions(final Map<String, Object> criteria, final Map<String, Object> parameters) {
 		final StringJoiner conditions = new StringJoiner(" and ");
 		int i = 0;
-		for (final ImmutableMap.Entry<String, Object> entry : criteria.entrySet()) {
-			final String attribute = entry.key();
-			final Object value = entry.value();
-			final String parameter = "p" + i++;
-			conditions.add(attribute + "=:" + parameter);
-			parameters.put(parameter, value);
+		for (final Entry<String, Object> entry : criteria.entrySet()) {
+			final String attribute = entry.getKey();
+			requireNonNull(attribute, "Attribute is null.");
+			final Object value = entry.getValue();
+			if (value != null) {
+				final String parameter = "p" + i++;
+				conditions.add(attribute + "=:" + parameter);
+				parameters.put(parameter, value);
+			} else {
+				conditions.add(attribute + " is null");
+			}
 		}
 		return conditions.toString();
 	}
 
-	private String buildDeleteSQL(final ImmutableMap<String, Object> criteria, final Map<String, Object> parameters) {
+	private String buildDeleteSQL(final Map<String, Object> criteria, final Map<String, Object> parameters) {
 		final StringBuilder sql = new StringBuilder();
 		sql.append("delete from ").append(entityName());
 		if (!criteria.isEmpty()) {
@@ -355,7 +362,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 		return sql.toString();
 	}
 
-	private String buildSelectSQL(final ImmutableMap<String, Object> criteria, final Map<String, Object> parameters) {
+	private String buildSelectSQL(final Map<String, Object> criteria, final Map<String, Object> parameters) {
 		final StringBuilder sql = new StringBuilder();
 		sql.append("select from ").append(entityName());
 		if (!criteria.isEmpty()) {

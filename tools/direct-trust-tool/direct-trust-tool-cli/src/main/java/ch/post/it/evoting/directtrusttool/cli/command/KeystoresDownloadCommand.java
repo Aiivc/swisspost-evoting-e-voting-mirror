@@ -7,7 +7,7 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadDto;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
@@ -44,7 +44,7 @@ public class KeystoresDownloadCommand implements Runnable {
 
 	@Override
 	public void run() {
-		final ImmutableByteArray downloadedKeystoresAsZip = keystoresDownloadService.downloadKeystores(sessionId);
+		final byte[] downloadedKeystoresAsZip = keystoresDownloadService.downloadKeystores(sessionId);
 		fileService.saveByteArrayAsZip(downloadedKeystoresAsZip, output);
 	}
 }

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, ElementRef, OnInit, ViewChild, inject} from '@angular/core';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/feature-faq';
@@ -24,12 +24,6 @@ function focusFirstInvalidControl() {
 	templateUrl: './start-voting.component.html',
 })
 export class StartVotingComponent implements OnInit {
-	readonly configuration = inject(ConfigurationService);
-	private readonly store = inject(Store);
-	private readonly fb = inject(FormBuilder);
-	private readonly faqService = inject(FAQService);
-	readonly cancelProcessService = inject(ProcessCancellationService);
-
 	@ViewChild('startVotingInput')
 	startVotingInput: ElementRef<HTMLInputElement> | null = null;
 	readonly CancelState = CancelState;
@@ -40,7 +34,13 @@ export class StartVotingComponent implements OnInit {
 	voterForm: FormGroup;
 	formSubmitted = false;
 
-	constructor() {
+	constructor(
+		public readonly configuration: ConfigurationService,
+		private readonly store: Store,
+		private readonly fb: FormBuilder,
+		private readonly faqService: FAQService,
+		public readonly cancelProcessService: ProcessCancellationService
+	) {
 		this.voterForm = this.fb.group({
 			startVotingKey: [
 				'',
@@ -85,7 +85,7 @@ export class StartVotingComponent implements OnInit {
 
 		this.cancelProcessService.reset();
 		this.store.dispatch(
-			StartVotingActions.startClicked({voter: this.voterForm.value})
+			StartVotingActions.startClicked({ voter: this.voterForm.value })
 		);
 		this.store
 			.select(getBackendError)

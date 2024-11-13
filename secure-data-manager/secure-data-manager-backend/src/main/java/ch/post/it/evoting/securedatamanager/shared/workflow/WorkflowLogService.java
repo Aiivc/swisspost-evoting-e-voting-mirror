@@ -7,6 +7,10 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
@@ -14,8 +18,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -50,25 +52,25 @@ public class WorkflowLogService {
 		workflowLogRepository.save(logJson);
 	}
 
-	public synchronized ImmutableList<WorkflowLog> findLogs(final WorkflowStep workflowStep) {
+	public synchronized List<WorkflowLog> findLogs(final WorkflowStep workflowStep) {
 		return this.findLogList(workflowStep);
 	}
 
-	public synchronized ImmutableList<WorkflowLog> findLogs() {
+	public synchronized List<WorkflowLog> findLogs() {
 		return this.findLogList(null);
 	}
 
-	private ImmutableList<WorkflowLog> findLogList(final WorkflowStep workflowStep) {
-		ImmutableMap<String, Object> criteria = ImmutableMap.emptyMap();
+	private List<WorkflowLog> findLogList(final WorkflowStep workflowStep) {
+		final Map<String, Object> criteria = new HashMap<>();
 		if (workflowStep != null) {
-			criteria = ImmutableMap.of("workflowStep", workflowStep.toString());
+			criteria.put("workflowStep", workflowStep.toString());
 		}
 		final String workflowLogDocuments = workflowLogRepository.list(criteria);
 
 		try {
 			final JsonNode resultNode = objectMapper.readTree(workflowLogDocuments);
 			final JsonNode result = resultNode.path("result");
-			return ImmutableList.of(objectMapper.treeToValue(result, WorkflowLog[].class));
+			return Arrays.asList(objectMapper.treeToValue(result, WorkflowLog[].class));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

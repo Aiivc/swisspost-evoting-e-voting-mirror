@@ -15,14 +15,15 @@ import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.web.client.RestTemplate;
 
 import ch.post.it.evoting.securedatamanager.online.process.download.EncryptedLongReturnCodeSharesDownloadService;
-import ch.post.it.evoting.securedatamanager.online.process.download.VerificationCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.online.process.download.VotingCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.VerificationCardSetBallotBoxService;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.VotingCardSetGenerateBallotService;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 /**
  * MVC Configuration
@@ -42,22 +43,30 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public VerificationCardSetDownloadService verificationCardSetDownloadService(
-			final VerificationCardSetRepository verificationCardSetRepository,
+	public VotingCardSetDownloadService votingCardSetDownloadService(
+			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
+			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
 			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VerificationCardSetDownloadService(false, verificationCardSetRepository, configurationEntityStatusService,
-				controlComponentCodeSharesPayloadFileRepository, encryptedLongReturnCodeSharesDownloadService,
+		return new VotingCardSetDownloadService(false, votingCardSetRepository, configurationEntityStatusService,
+				nodeContributionsResponsesFileRepository, encryptedLongReturnCodeSharesDownloadService,
 				setupComponentVerificationDataPayloadFileRepository);
 	}
 
 	@Bean
-	public VerificationCardSetBallotBoxService verificationCardSetGenerateBallotService(
-			final BallotBoxService ballotBoxService,
-			final VerificationCardSetRepository verificationCardSetRepository) {
-		return new VerificationCardSetBallotBoxService(ballotBoxService, verificationCardSetRepository);
+	public VotingCardSetGenerateBallotService votingCardSetGenerateBallotService(
+			final BallotBoxRepository ballotBoxRepository,
+			final VotingCardSetRepository votingCardSetRepository,
+			final BallotDataGeneratorService ballotDataGeneratorService,
+			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		return new VotingCardSetGenerateBallotService(ballotBoxRepository, votingCardSetRepository, ballotDataGeneratorService,
+				configurationEntityStatusService);
+	}
+
+	@Bean
+	public BallotDataGeneratorService getBallotDataGeneratorService() {
+		return mock(BallotDataGeneratorService.class);
 	}
 
 	@Bean

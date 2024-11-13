@@ -71,8 +71,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 		final String modifiedSeed = "NE_20271124_TT05";
 		final ElectionEventContextPayload modifiedElectionEventContextPayload = new ElectionEventContextPayload(
 				electionEventContextPayload.getEncryptionGroup(), modifiedSeed, electionEventContextPayload.getSmallPrimes(),
-				electionEventContextPayload.getElectionEventContext(),
-				electionEventContextPayload.getTenantId());
+				electionEventContextPayload.getElectionEventContext());
 		sdmSigner.sign(modifiedElectionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
 		modifiedElectionContextPayloadBytes = objectMapper.writeValueAsBytes(modifiedElectionEventContextPayload);
 	}

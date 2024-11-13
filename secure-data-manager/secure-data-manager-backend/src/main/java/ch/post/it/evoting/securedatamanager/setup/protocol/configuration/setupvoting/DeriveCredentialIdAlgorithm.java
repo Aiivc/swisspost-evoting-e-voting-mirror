@@ -11,7 +11,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -59,10 +58,10 @@ public class DeriveCredentialIdAlgorithm {
 		final String SVK_id = validate(startVotingKey);
 
 		// Operation.
-		final ImmutableByteArray recursiveHash = hash.recursiveHash(HashableList.of(HashableString.from(ee), HashableString.from("credentialId")));
-		final ImmutableByteArray salt = cutToBitLength(recursiveHash, 128);
+		final byte[] recursiveHash = hash.recursiveHash(HashableList.of(HashableString.from(ee), HashableString.from("credentialId")));
+		final byte[] salt = cutToBitLength(recursiveHash, 128);
 
-		final ImmutableByteArray bCredentialID_id = argon2.getArgon2id(stringToByteArray(SVK_id), salt);
+		final byte[] bCredentialID_id = argon2.getArgon2id(stringToByteArray(SVK_id), salt);
 
 		return base16.base16Encode(cutToBitLength(bCredentialID_id, 128));
 	}

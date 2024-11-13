@@ -5,7 +5,6 @@ package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
@@ -18,7 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.security.SignatureException;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -36,13 +37,12 @@ import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareOutput;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -88,7 +88,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 			@Autowired
 			final Hash hash,
 			@Autowired
-			final ElectionEventContextService electionEventContextService,
+			final ElectionContextService electionContextService,
 			@Autowired
 			final ElectionEventStateService electionEventStateService,
 			@Autowired
@@ -108,10 +108,10 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
 
 		// Save election event context.
-		electionEventContextService.save(electionEventContext);
+		electionContextService.save(electionEventContext);
 
 		// Create verification card.
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
@@ -122,26 +122,27 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		// Save allow list.
 		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 		final String hashedLongVoteCastReturnCode = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
-		final ImmutableList<String> otherCCRsHashedLongVoteCastReturnCodes = ImmutableList.of(
+		final List<String> otherCCRsHashedLongVoteCastReturnCodes = List.of(
 				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
 				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
 				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
 
-		final ImmutableList<String> hlVCC = Stream.concat(Stream.of(hashedLongVoteCastReturnCode), otherCCRsHashedLongVoteCastReturnCodes.stream())
-				.collect(toImmutableList());
+		final List<String> hlVCC = new ArrayList<>();
+		hlVCC.add(hashedLongVoteCastReturnCode);
+		hlVCC.addAll(otherCCRsHashedLongVoteCastReturnCodes);
 
-		final ImmutableList<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", electionEventId, verificationCardSetId, verificationCardId)
+		final List<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", electionEventId, verificationCardSetId, verificationCardId)
 				.map(HashableString::from)
-				.collect(toImmutableList());
+				.toList();
 		final HashableList i_aux = HashableList.from(i_aux_list);
 		final HashableString hlVCC_id_1 = HashableString.from(hlVCC.get(0));
 		final HashableString hlVCC_id_2 = HashableString.from(hlVCC.get(1));
 		final HashableString hlVCC_id_3 = HashableString.from(hlVCC.get(2));
 		final HashableString hlVCC_id_4 = HashableString.from(hlVCC.get(3));
-		final String hhlVCC_id = Base64.getEncoder()
-				.encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4).elements());
+		final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 
-		final ImmutableList<String> L_lVCC = ImmutableList.of(hhlVCC_id);
+		final List<String> L_lVCC = new ArrayList<>();
+		L_lVCC.add(hhlVCC_id);
 
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, L_lVCC);
 
@@ -160,7 +161,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 
 		final int unsuccessfulConfirmationAttemptCount = 0;
 
-		controlComponenthlVCCRequestPayload = new ControlComponenthlVCCRequestPayload(ImmutableList.of(
+		controlComponenthlVCCRequestPayload = new ControlComponenthlVCCRequestPayload(List.of(
 				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 1, hashedLongVoteCastReturnCode),
 				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 2,
 						otherCCRsHashedLongVoteCastReturnCodes.get(0)),

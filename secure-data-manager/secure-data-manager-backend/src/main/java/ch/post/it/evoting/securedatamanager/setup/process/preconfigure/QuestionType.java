@@ -3,18 +3,17 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo;
+import java.util.List;
+
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 
 public sealed interface QuestionType permits StandardBallotTypeAdapter, StandardQuestionTypeAdapter, TieBreakQuestionTypeAdapter {
 
 	String getQuestionIdentification();
 
-	ImmutableList<BallotQuestionInfo> getBallotQuestionInfo();
+	BallotQuestionType getBallotQuestion();
 
 	String getQuestionNumber();
 
-	int getQuestionPosition();
-
-	ImmutableList<AnswerType> getAnswer();
+	List<AnswerType> getAnswer();
 }

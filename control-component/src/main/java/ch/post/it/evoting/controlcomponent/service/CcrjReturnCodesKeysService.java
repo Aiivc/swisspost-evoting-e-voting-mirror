@@ -20,7 +20,6 @@ import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeysEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.repository.CcrjReturnCodesKeysRepository;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -43,7 +42,7 @@ public class CcrjReturnCodesKeysService {
 		this.ccrjReturnCodesKeysRepository = ccrjReturnCodesKeysRepository;
 	}
 
-	@Transactional // Required otherwise foreign entity is detached during the save operation.
+	@Transactional
 	public CcrjReturnCodesKeysEntity save(final CcrjReturnCodesKeys ccrjReturnCodesKeys) {
 		checkNotNull(ccrjReturnCodesKeys);
 
@@ -52,12 +51,11 @@ public class CcrjReturnCodesKeysService {
 		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey();
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair();
 
-		final ImmutableByteArray ccrjReturnCodesGenerationSecretKeyBytes;
-		final ImmutableByteArray ccrjChoiceReturnCodesEncryptionKeyPairBytes;
+		final byte[] ccrjReturnCodesGenerationSecretKeyBytes;
+		final byte[] ccrjChoiceReturnCodesEncryptionKeyPairBytes;
 		try {
-			ccrjReturnCodesGenerationSecretKeyBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(ccrjReturnCodesGenerationSecretKey));
-			ccrjChoiceReturnCodesEncryptionKeyPairBytes = new ImmutableByteArray(
-					objectMapper.writeValueAsBytes(ccrjChoiceReturnCodesEncryptionKeyPair));
+			ccrjReturnCodesGenerationSecretKeyBytes = objectMapper.writeValueAsBytes(ccrjReturnCodesGenerationSecretKey);
+			ccrjChoiceReturnCodesEncryptionKeyPairBytes = objectMapper.writeValueAsBytes(ccrjChoiceReturnCodesEncryptionKeyPair);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Failed to serialize ccrj Return Codes keys. [electionEventId: %s]", electionEventId), e);
 		}
@@ -69,6 +67,7 @@ public class CcrjReturnCodesKeysService {
 		return ccrjReturnCodesKeysRepository.save(entityToSave);
 	}
 
+	@Transactional
 	@Cacheable("ccrjReturnCodesKeys")
 	public CcrjReturnCodesKeys getCcrjReturnCodesKeys(final String electionEventId) {
 		validateUUID(electionEventId);
@@ -84,10 +83,10 @@ public class CcrjReturnCodesKeysService {
 		try {
 			ccrjReturnCodesGenerationSecretKey = objectMapper.reader()
 					.withAttribute(GROUP, encryptionGroup)
-					.readValue(ccrjReturnCodesKeysEntity.getCcrjReturnCodesGenerationSecretKey().elements(), ZqElement.class);
+					.readValue(ccrjReturnCodesKeysEntity.getCcrjReturnCodesGenerationSecretKey(), ZqElement.class);
 			ccrjChoiceReturnCodesEncryptionKeyPair = objectMapper.reader()
 					.withAttribute(GROUP, encryptionGroup)
-					.readValue(ccrjReturnCodesKeysEntity.getCcrjChoiceReturnCodesEncryptionKeyPair().elements(), ElGamalMultiRecipientKeyPair.class);
+					.readValue(ccrjReturnCodesKeysEntity.getCcrjChoiceReturnCodesEncryptionKeyPair(), ElGamalMultiRecipientKeyPair.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize ccrj Return Codes keys. [electionEventId: %s]", electionEventId), e);
 		}

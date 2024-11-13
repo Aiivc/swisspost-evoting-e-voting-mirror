@@ -67,19 +67,19 @@ public class VerificationCardStateEntity {
 		return confirmed;
 	}
 
-	public void setPartiallyDecrypted() {
-		this.partiallyDecrypted = true;
+	public void setPartiallyDecrypted(boolean partiallyDecrypted) {
+		this.partiallyDecrypted = partiallyDecrypted;
 	}
 
-	public void setLccShareCreated() {
-		this.lccShareCreated = true;
+	public void setLccShareCreated(boolean lccShareCreated) {
+		this.lccShareCreated = lccShareCreated;
 	}
 
-	public void setConfirmed() {
-		this.confirmed = true;
+	public void setConfirmed(final boolean confirmed) {
+		this.confirmed = confirmed;
 	}
 
-	public void setConfirmationAttempts(final int confirmationAttempts) {
+	public void setConfirmationAttempts(int confirmationAttempts) {
 		checkArgument(confirmationAttempts >= 0 && confirmationAttempts <= 5);
 		this.confirmationAttempts = confirmationAttempts;
 	}

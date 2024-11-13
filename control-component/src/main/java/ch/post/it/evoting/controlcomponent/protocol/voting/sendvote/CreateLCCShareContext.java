@@ -3,14 +3,17 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -30,7 +33,7 @@ public record CreateLCCShareContext(GqGroup encryptionGroup,
 									String electionEventId,
 									String verificationCardSetId,
 									String verificationCardId,
-									ImmutableList<String> blankCorrectnessInformation
+									List<String> blankCorrectnessInformation
 ) {
 
 	/**
@@ -45,14 +48,21 @@ public record CreateLCCShareContext(GqGroup encryptionGroup,
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
-		checkNotNull(blankCorrectnessInformation);
+		blankCorrectnessInformation = checkNotNull(blankCorrectnessInformation).stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
 
 		// Cross-checks
-		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final int psi = blankCorrectnessInformation.size();
 		checkArgument(1 <= psi && psi <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
 				"The blank correctness information size must be in range [1, %s].", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
+	}
+
+	@Override
+	public List<String> blankCorrectnessInformation() {
+		return List.copyOf(blankCorrectnessInformation);
 	}
 
 }

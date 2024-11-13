@@ -47,7 +47,7 @@ export function RandomArray<T>(
 	maxLength?: number,
 	minLength = 1
 ): T[] {
-	return Array.from({length: RandomInt(maxLength, minLength)}, (_, i) =>
+	return Array.from({ length: RandomInt(maxLength, minLength) }, (_, i) =>
 		mapfn(i)
 	);
 }
@@ -74,7 +74,7 @@ export function RandomDateStruct(
 }
 
 export function RandomString(
-	length: number = 10,
+	length: number,
 	alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 ): string {
 	if (!alphabet) {
@@ -84,7 +84,7 @@ export function RandomString(
 	}
 
 	return Array.from(
-		{length},
+		{ length },
 		() => alphabet[RandomInt(alphabet.length)]
 	).join('');
 }

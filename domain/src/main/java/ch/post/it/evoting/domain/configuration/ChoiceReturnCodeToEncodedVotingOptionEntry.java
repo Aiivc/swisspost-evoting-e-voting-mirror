@@ -5,9 +5,10 @@ package ch.post.it.evoting.domain.configuration;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -42,8 +43,8 @@ public record ChoiceReturnCodeToEncodedVotingOptionEntry(String choiceReturnCode
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<Hashable> toHashableForm() {
+		return List.of(
 				HashableString.from(choiceReturnCode),
 				HashableBigInteger.from(encodedVotingOption.getValue()));
 	}

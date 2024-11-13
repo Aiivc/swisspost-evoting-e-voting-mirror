@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,7 +25,6 @@ import com.google.common.base.Throwables;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -42,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ControlComponentVotesHashPayloadGenerator;
 
@@ -65,7 +62,7 @@ class MixDecOnlineAlgorithmTest {
 	private int delta_sup;
 	private int nodeId;
 	private String encryptedConfirmedVotesHash;
-	private ImmutableList<String> encryptedConfirmedVotesHashes;
+	private List<String> encryptedConfirmedVotesHashes;
 	private ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey;
 	private MixDecOnlineAlgorithm mixDecOnlineAlgorithm;
 	private MixDecOnlineContext mixDecOnlineContext;
@@ -79,7 +76,7 @@ class MixDecOnlineAlgorithmTest {
 		l = RANDOM.nextInt(5) + 1;
 		delta_max = l + RANDOM.nextInt(5);
 		delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
-		nodeId = RANDOM.nextInt(ControlComponentNode.ids().size()) + 1;
+		nodeId = RANDOM.nextInt(4) + 1;
 		ballotBoxService = mock(BallotBoxService.class);
 		mixDecOnlineAlgorithm = new MixDecOnlineAlgorithm(ballotBoxService, ElGamalFactory.createElGamal(), MixnetFactory.createMixnet(),
 				ZeroKnowledgeProofFactory.createZeroKnowledgeProof());
@@ -88,7 +85,7 @@ class MixDecOnlineAlgorithmTest {
 		mixDecOnlineContext = generateMixDecryptContext(l);
 
 		final ControlComponentVotesHashPayloadGenerator controlComponentVotesHashPayloadGenerator = new ControlComponentVotesHashPayloadGenerator();
-		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
+		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
 				mixDecOnlineContext.getElectionEventId(), mixDecOnlineContext.getBallotBoxId());
 		encryptedConfirmedVotesHash = controlComponentVotesHashPayloads.stream()
 				.filter(payload -> payload.getNodeId() == nodeId)
@@ -96,7 +93,7 @@ class MixDecOnlineAlgorithmTest {
 				.collect(MoreCollectors.onlyElement());
 		encryptedConfirmedVotesHashes = controlComponentVotesHashPayloads.stream()
 				.map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash)
-				.collect(toImmutableList());
+				.toList();
 		mixDecOnlineInput = generateMixDecryptInput(n, l, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
 	}
 
@@ -113,9 +110,7 @@ class MixDecOnlineAlgorithmTest {
 		final GqGroup otherGroup = GroupTestData.getDifferentGqGroup(GQ_GROUP);
 		final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGroup);
 		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = Stream.generate(
-						() -> otherElGamalGenerator.genRandomPublicKey(delta_max))
-				.limit(ControlComponentNode.ids().size())
-				.collect(Collectors.toList());
+				() -> otherElGamalGenerator.genRandomPublicKey(delta_max)).limit(4).collect(Collectors.toList());
 		ccmElectionPublicKeys.set(nodeId - 1,
 				ElGamalMultiRecipientKeyPair.from(otherElGamalGenerator.genRandomPrivateKey(delta_max), otherGroup.getGenerator()).getPublicKey());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = otherElGamalGenerator.genRandomPublicKey(delta_max);
@@ -224,9 +219,7 @@ class MixDecOnlineAlgorithmTest {
 		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = Stream.generate(
-						() -> elGamalGenerator.genRandomPublicKey(delta_max))
-				.limit(ControlComponentNode.ids().size())
-				.collect(Collectors.toList());
+				() -> elGamalGenerator.genRandomPublicKey(delta_max)).limit(4).collect(Collectors.toList());
 		ccmElectionPublicKeys.set(nodeId - 1, ElGamalMultiRecipientKeyPair.from(ccmjElectionSecretKey, GQ_GROUP.getGenerator()).getPublicKey());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 		return new MixDecOnlineContext.Builder()
@@ -246,7 +239,7 @@ class MixDecOnlineAlgorithmTest {
 	 * @param n the desired number of partially decrypted votes.
 	 * @return a {@link MixDecOnlineInput}
 	 */
-	private MixDecOnlineInput generateMixDecryptInput(final int n, final int l, final String hvc_j, final ImmutableList<String> hvc) {
+	private MixDecOnlineInput generateMixDecryptInput(final int n, final int l, final String hvc_j, final List<String> hvc) {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, l);
 
 		return new MixDecOnlineInput.Builder()

@@ -9,9 +9,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.CorrectnessInformationValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -32,12 +32,12 @@ public class GenCMTableContext {
 
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
-	private final ImmutableList<String> verificationCardIds;
-	private final ImmutableList<String> correctnessInformation;
+	private final List<String> verificationCardIds;
+	private final List<String> correctnessInformation;
 	private final int maximumNumberOfVotingOptions;
 
-	private GenCMTableContext(final GqGroup encryptionGroup, final String electionEventId, final ImmutableList<String> verificationCardIds,
-			final ImmutableList<String> correctnessInformation, final int maximumNumberOfVotingOptions) {
+	private GenCMTableContext(final GqGroup encryptionGroup, final String electionEventId, final List<String> verificationCardIds,
+			final List<String> correctnessInformation, final int maximumNumberOfVotingOptions) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.verificationCardIds = verificationCardIds;
@@ -53,12 +53,12 @@ public class GenCMTableContext {
 		return electionEventId;
 	}
 
-	public ImmutableList<String> getVerificationCardIds() {
-		return verificationCardIds;
+	public List<String> getVerificationCardIds() {
+		return List.copyOf(verificationCardIds);
 	}
 
-	public ImmutableList<String> getCorrectnessInformation() {
-		return correctnessInformation;
+	public List<String> getCorrectnessInformation() {
+		return List.copyOf(correctnessInformation);
 	}
 
 	public int getMaximumNumberOfVotingOptions() {
@@ -89,8 +89,8 @@ public class GenCMTableContext {
 
 		private GqGroup encryptionGroup;
 		private String electionEventId;
-		private ImmutableList<String> verificationCardIds;
-		private ImmutableList<String> correctnessInformation;
+		private List<String> verificationCardIds;
+		private List<String> correctnessInformation;
 		private int maximumNumberOfVotingOptions;
 
 		public Builder setEncryptionGroup(final GqGroup encryptionGroup) {
@@ -103,12 +103,12 @@ public class GenCMTableContext {
 			return this;
 		}
 
-		public Builder setVerificationCardIds(final ImmutableList<String> verificationCardIds) {
+		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
 
-		public Builder setCorrectnessInformation(final ImmutableList<String> correctnessInformation) {
+		public Builder setCorrectnessInformation(final List<String> correctnessInformation) {
 			this.correctnessInformation = correctnessInformation;
 			return this;
 		}
@@ -133,11 +133,17 @@ public class GenCMTableContext {
 		public GenCMTableContext build() {
 			checkNotNull(encryptionGroup);
 			validateUUID(electionEventId);
-			checkNotNull(verificationCardIds).forEach(Validations::validateUUID);
-			checkArgument(hasNoDuplicates(verificationCardIds), "All verificationCardIds must be unique.");
-			checkArgument(!verificationCardIds.isEmpty(), "The vector of verification card Ids must have at least one element.");
 
-			checkNotNull(correctnessInformation).forEach(CorrectnessInformationValidation::validate);
+			final List<String> verificationCardIdsCopy = checkNotNull(verificationCardIds).stream()
+					.map(Validations::validateUUID)
+					.toList();
+			checkArgument(hasNoDuplicates(verificationCardIdsCopy), "All verificationCardIds must be unique.");
+			checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card Ids must have at least one element.");
+
+			correctnessInformation = checkNotNull(correctnessInformation).stream()
+					.map(CorrectnessInformationValidation::validate)
+					.toList();
+
 			checkArgument(!correctnessInformation.isEmpty(), "The correctness information must not be empty.");
 			checkArgument(correctnessInformation.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 					"The correctness information must be smaller or equal to the maximum supported number of voting options. [n: %s, n_sup: %s]",
@@ -148,7 +154,8 @@ public class GenCMTableContext {
 					"The maximum number of voting options must be smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
 					maximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
-			return new GenCMTableContext(encryptionGroup, electionEventId, verificationCardIds, correctnessInformation, maximumNumberOfVotingOptions);
+			return new GenCMTableContext(encryptionGroup, electionEventId, verificationCardIdsCopy, correctnessInformation,
+					maximumNumberOfVotingOptions);
 		}
 	}
 }

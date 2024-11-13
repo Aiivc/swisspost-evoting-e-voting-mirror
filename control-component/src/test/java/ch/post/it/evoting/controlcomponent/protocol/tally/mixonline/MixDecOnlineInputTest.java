@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -35,6 +34,7 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
+	private ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey;
 	private MixDecOnlineInput.Builder mixDecOnlineInputBuilder;
 
 	@BeforeEach
@@ -43,21 +43,20 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 		final int l = RANDOM.nextInt(10) + 1;
 		final int delta_max = RANDOM.nextInt(12) + 1;
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, l);
-		final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(delta_max);
+		ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(delta_max);
 		final Random random = RandomFactory.createRandom();
 		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ControlComponentVotesHashPayloadGenerator controlComponentVotesHashPayloadGenerator = new ControlComponentVotesHashPayloadGenerator();
-		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
+		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
 				electionEventId, ballotBoxId);
 		mixDecOnlineInputBuilder = new MixDecOnlineInput.Builder()
 				.setPartiallyDecryptedVotes(partiallyDecryptedVotes)
 				.setCcmjElectionSecretKey(ccmjElectionSecretKey)
 				.setEncryptedConfirmedVotesHash(controlComponentVotesHashPayloads.get(0).getEncryptedConfirmedVotesHash())
-				.setEncryptedConfirmedVotesHashes(controlComponentVotesHashPayloads.stream()
-						.map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash)
-						.collect(toImmutableList()));
+				.setEncryptedConfirmedVotesHashes(
+						controlComponentVotesHashPayloads.stream().map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash).toList());
 	}
 
 	@Test

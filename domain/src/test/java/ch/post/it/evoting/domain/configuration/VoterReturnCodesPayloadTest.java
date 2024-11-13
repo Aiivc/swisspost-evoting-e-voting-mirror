@@ -4,7 +4,6 @@
 
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +24,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -64,20 +62,21 @@ class VoterReturnCodesPayloadTest {
 			final GroupVector<PrimeGqElement, GqGroup> primesGqElements =
 					PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, primeSize);
 
-			final ImmutableList<ChoiceReturnCodeToEncodedVotingOptionEntry> entries =
+			final List<ChoiceReturnCodeToEncodedVotingOptionEntry> entries =
 					IntStream.range(0, primeSize)
 							.mapToObj(idx -> new ChoiceReturnCodeToEncodedVotingOptionEntry(
 									random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, 1).get(0),
 									primesGqElements.get(idx)))
-							.collect(toImmutableList());
+							.toList();
 
 			final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions =
 					GroupVector.from(entries);
 
-			voterReturnCodesList.add(new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions));
+			voterReturnCodesList.add(
+					new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions));
 		}
 
-		payload = new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, ImmutableList.from(voterReturnCodesList));
+		payload = new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, voterReturnCodesList);
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();

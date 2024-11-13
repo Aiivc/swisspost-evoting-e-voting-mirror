@@ -14,6 +14,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.json.JsonObject;
@@ -23,8 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
@@ -34,19 +33,19 @@ import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundExcep
 @ExtendWith(MockitoExtension.class)
 class ElectoralBoardConfigServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "0B149CFDAAD04B04B990C3B1D4CA7639";
-	private static final String ELECTORAL_BOARD_ID = "16E020D934594544A6E17D1E410DA513";
+	private static final String ELECTION_EVENT_ID = "0b149cfdaad04b04b990c3b1d4ca7639";
+	private static final String ELECTORAL_BOARD_ID = "16e020d934594544a6e17d1e410da513";
 	private static final String ELECTORAL_BOARD_LOCKED_JSON =
 			ElectoralBoardConfigServiceTest.class.getSimpleName() + "/electoralBoard_LOCKED.json";
 	private static final String ELECTORAL_BOARD_READY_JSON =
 			ElectoralBoardConfigServiceTest.class.getSimpleName() + "/electoralBoard_READY.json";
 	private static final String ELECTORAL_BOARD_JSON_WITHOUT_STATUS = "{" +
-			"    \"id\": \"16E020D934594544A6E17D1E410DA513\"," +
+			"    \"id\": \"16e020d934594544a6e17d1e410da513\"," +
 			"    \"defaultTitle\": \"Electoral Board\"," +
 			"    \"defaultDescription\": \"A  sample EA\"," +
 			"    \"alias\": \"EA1\"," +
 			"    \"electionEvent\": {" +
-			"        \"id\": \"0B149CFDAAD04B04B990C3B1D4CA7639\"" +
+			"        \"id\": \"0b149cfdaad04b04b990c3b1d4ca7639\"" +
 			"    }," +
 			"    \"electoralBoard\": [" +
 			"        \"John\"," +
@@ -62,9 +61,7 @@ class ElectoralBoardConfigServiceTest {
 	private static JsonObject electoralBoardReadyJson;
 	private static JsonObject electoralBoardLockedJson;
 	private static ElectoralBoardConfigService electoralBoardConfigService;
-	final ImmutableList<SafePasswordHolder> ELECTORAL_BOARD_PASSWORDS = ImmutableList.of(
-			new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
-			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
+	final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 
 	@BeforeAll
 	static void setUp() throws IOException, URISyntaxException {

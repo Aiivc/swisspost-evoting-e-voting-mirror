@@ -119,7 +119,7 @@ public class GenEncLongCodeSharesInput {
 			checkArgument(encryptedHashedConfirmationKeys.getElementSize() == 1,
 					"The encrypted hashed Confirmation keys must be of size 1. [actual phi: %s]", encryptedHashedConfirmationKeys.getElementSize());
 
-			// Cross-group checks.
+			// Cross group checks.
 			checkArgument(encryptedHashedPartialChoiceReturnCodes.getGroup().hasSameOrderAs(encryptedHashedConfirmationKeys.getGroup()),
 					"The Vector of exponentiated, encrypted, hashed partial Choice Return Codes and the Vector of exponentiated, encrypted, hashed Confirmation Keys do not have the same group order.");
 			checkArgument(verificationCardPublicKeys.getGroup().equals(encryptedHashedPartialChoiceReturnCodes.getGroup()),

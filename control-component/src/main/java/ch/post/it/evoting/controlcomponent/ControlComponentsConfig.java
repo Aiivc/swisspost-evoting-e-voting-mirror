@@ -8,14 +8,12 @@ import java.io.IOException;
 import jakarta.jms.ConnectionFactory;
 
 import org.springframework.boot.autoconfigure.jms.DefaultJmsListenerContainerFactoryConfigurer;
-import org.springframework.boot.autoconfigure.transaction.TransactionManagerCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
 import org.springframework.jms.config.JmsListenerContainerFactory;
 import org.springframework.jms.listener.DefaultMessageListenerContainer;
-import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -144,11 +142,6 @@ public class ControlComponentsConfig {
 		factory.setErrorHandler(errorHandler);
 
 		return factory;
-	}
-
-	@Bean
-	public TransactionManagerCustomizer<AbstractPlatformTransactionManager> transactionManagerCustomizer() {
-		return transactionManager -> transactionManager.setValidateExistingTransaction(true);
 	}
 
 }

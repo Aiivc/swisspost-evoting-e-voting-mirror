@@ -73,7 +73,7 @@ class ElectionEventStateServiceTest {
 		@DisplayName("returns INITIAL state")
 		void existingReturnsInitialState() {
 			final ElectionEventStateEntity electionEventStateEntity = new ElectionEventStateEntity();
-			when(electionEventStateRepository.findByElectionEventId(electionEventId)).thenReturn(Optional.of(electionEventStateEntity));
+			when(electionEventStateRepository.findById(electionEventId)).thenReturn(Optional.of(electionEventStateEntity));
 
 			final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
 			assertEquals(ElectionEventState.INITIAL, electionEventState);
@@ -124,7 +124,7 @@ class ElectionEventStateServiceTest {
 		@DisplayName("with invalid state transition throws IllegalStateException")
 		void invalidStateTransitionThrows() {
 			final ElectionEventStateEntity electionEventStateEntity = new ElectionEventStateEntity();
-			when(electionEventStateRepository.findByElectionEventId(electionEventId)).thenReturn(Optional.of(electionEventStateEntity));
+			when(electionEventStateRepository.findById(electionEventId)).thenReturn(Optional.of(electionEventStateEntity));
 
 			final ElectionEventState newElectionEventState = ElectionEventState.INITIAL;
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
@@ -139,7 +139,7 @@ class ElectionEventStateServiceTest {
 		@DisplayName("correctly updates state")
 		void correctlyUpdatesState() {
 			final ElectionEventStateEntity electionEventStateEntity = new ElectionEventStateEntity();
-			when(electionEventStateRepository.findByElectionEventId(electionEventId)).thenReturn(Optional.of(electionEventStateEntity));
+			when(electionEventStateRepository.findById(electionEventId)).thenReturn(Optional.of(electionEventStateEntity));
 
 			final ElectionEventState newElectionEventState = ElectionEventState.CONFIGURED;
 			electionEventStateService.updateElectionEventState(electionEventId, newElectionEventState);

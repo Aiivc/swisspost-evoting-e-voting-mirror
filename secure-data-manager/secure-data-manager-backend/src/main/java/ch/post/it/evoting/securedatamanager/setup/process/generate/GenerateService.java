@@ -3,10 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.GENERATE;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
@@ -14,10 +15,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
@@ -28,80 +30,82 @@ public class GenerateService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenerateService.class);
 
 	private final WorkflowStepRunner workflowStepRunner;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
+	private final VerificationCardSetBallotBoxService verificationCardSetBallotBoxService;
 	private final ReturnCodesPayloadsGenerateService returnCodesPayloadsGenerateService;
 
 	public GenerateService(
 			final WorkflowStepRunner workflowStepRunner,
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService,
+			final VerificationCardSetBallotBoxService verificationCardSetBallotBoxService,
 			final ReturnCodesPayloadsGenerateService returnCodesPayloadsGenerateService) {
 		this.workflowStepRunner = workflowStepRunner;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.votingCardSetGenerateBallotService = votingCardSetGenerateBallotService;
+		this.verificationCardSetBallotBoxService = verificationCardSetBallotBoxService;
 		this.returnCodesPayloadsGenerateService = returnCodesPayloadsGenerateService;
 	}
 
 	/**
-	 * Generates the voting card set data. The generation contains 3 steps: generate the ballot box data, generate the ballot file and finally the
-	 * Return Codes payloads.
+	 * Generates the verification card set data. The generation contains 3 steps: generate the ballot box data, generate the ballot file and finally
+	 * the Return Codes payloads.
 	 *
 	 * @param electionEventId The id of the election event.
-	 * @return a boolean.
 	 */
 	public void generate(final String electionEventId) {
+		validateUUID(electionEventId);
 
-		LOGGER.info("Generating the voting card set. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Generating the verification card sets. [electionEventId: {}]", electionEventId);
 
-		// Retrieve all voting card sets not yet generated.
-		final List<String> downloadVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.VCS_DOWNLOADED);
+		// Retrieve all verification card sets not yet generated.
+		final ImmutableList<String> downloadedVerificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(
+				electionEventId, Status.VCS_DOWNLOADED);
 
-		// If there are no voting card sets to generated, do nothing.
-		if (!downloadVotingCardSetIds.isEmpty()) {
-			LOGGER.info("Found voting card sets to generate. [electionEventId: {}, amount: {}]", electionEventId, downloadVotingCardSetIds.size());
+		// If there is no verification card set to generate, do nothing.
+		if (!downloadedVerificationCardSetIds.isEmpty()) {
+			LOGGER.info("Found verification card sets to generate. [electionEventId: {}, amount: {}]", electionEventId,
+					downloadedVerificationCardSetIds.size());
 		} else {
-			LOGGER.info("No voting card sets to generate. [electionEventId: {}}", electionEventId);
+			LOGGER.info("No verification card set to generate. [electionEventId: {}}", electionEventId);
+			return;
 		}
 
 		// Prepare generate tasks.
-		final List<WorkflowTask> generateWorkflowTasks = downloadVotingCardSetIds.stream()
-				.map(votingCardSetId -> {
+		final ImmutableList<WorkflowTask> generateWorkflowTasks = downloadedVerificationCardSetIds.stream()
+				.map(verificationCardSetId -> {
 					final Runnable generateTask = () -> {
-						// Generate the needed data: ballot
-						if (!votingCardSetGenerateBallotService.generateBallotData(electionEventId, votingCardSetId)) {
-							throw new IllegalStateException(
-									String.format("Some of the generates failed. [electionEventId: %s, votingCardSetId: %s]", electionEventId,
-											votingCardSetId));
-						}
-						// Generate the Return Codes payloads
-						returnCodesPayloadsGenerateService.generate(electionEventId, votingCardSetId);
+						// Update the related ballot boxes.
+						verificationCardSetBallotBoxService.updateBallotBox(electionEventId, verificationCardSetId);
+
+						// Generate the Return Codes payloads.
+						returnCodesPayloadsGenerateService.generate(electionEventId, verificationCardSetId);
 					};
 					final Runnable successAction = () -> LOGGER.info(
-							"Generation of voting card set successful. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
+							"Generation of verification card set successful. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+							verificationCardSetId);
 					final Consumer<Throwable> failureAction = throwable -> LOGGER.error(
-							"Generation of voting card set failed. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId,
-							throwable);
+							"Generation of verification card set failed. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+							verificationCardSetId, throwable);
 
 					return new WorkflowTask(generateTask, successAction, failureAction);
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		final Runnable completeAction = () -> {
-			final List<String> generatedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
-					Status.GENERATED);
-			checkState(votingCardSetRepository.findAllVotingCardSetIds(electionEventId).size() == generatedVotingCardSetIds.size(),
-					"The voting card sets are not all generated. [electionEventId: %s, votingCardSetIds: %s]", electionEventId,
-					generatedVotingCardSetIds);
+			final ImmutableList<String> generatedVerificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(
+					electionEventId, Status.GENERATED);
+			checkState(verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId).size() == generatedVerificationCardSetIds.size(),
+					"The verification card sets are not all generated. [electionEventId: %s, verificationCardSetIds: %s]", electionEventId,
+					generatedVerificationCardSetIds);
 
-			generatedVotingCardSetIds.stream().parallel()
-					.forEach(votingCardSetId -> {
-						configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), votingCardSetId,
-								votingCardSetRepository, SynchronizeStatus.PENDING);
-						LOGGER.info("Changed the status of the voting card set. [votingCardSetId: {}]", votingCardSetId);
+			generatedVerificationCardSetIds.stream()
+					.parallel()
+					.forEach(verificationCardSetId -> {
+						configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), verificationCardSetId,
+								verificationCardSetRepository, SynchronizeStatus.PENDING);
+						LOGGER.info("Changed the status of the verification card set. [verificationCardSetId: {}]", verificationCardSetId);
 					});
 		};
 

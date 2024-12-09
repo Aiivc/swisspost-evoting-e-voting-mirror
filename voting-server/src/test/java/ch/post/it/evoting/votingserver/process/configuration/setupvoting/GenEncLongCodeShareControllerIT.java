@@ -3,13 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.List;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -20,46 +21,95 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
+import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
+import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
+import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
+import ch.post.it.evoting.votingserver.process.ElectionEventService;
+import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
+import ch.post.it.evoting.votingserver.process.VerificationCardSetRepository;
 
 import reactor.core.publisher.Flux;
 
 @DisplayName("GenEncLongCodeShareController integration test")
 class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
+
 	@Autowired
 	private WebTestClient webTestClient;
 
+	private static SetupComponentVerificationDataPayload requestPayload;
+
+	@BeforeAll
+	static void setUpElection(
+			@Autowired
+			final ElectionEventService electionEventService,
+			@Autowired
+			final VerificationCardSetRepository verificationCardSetRepository) {
+
+		final SetupComponentVerificationDataPayloadGenerator setupComponentVerificationDataPayloadGenerator = new SetupComponentVerificationDataPayloadGenerator();
+		requestPayload = setupComponentVerificationDataPayloadGenerator.generate();
+
+		final String electionEventId = requestPayload.getElectionEventId();
+		final String verificationCardSetId = requestPayload.getVerificationCardSetId();
+		final String randomBallotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
+		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
+		final GqGroup encryptionGroup = requestPayload.getEncryptionGroup();
+
+		// Save election event.
+		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
+
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setElectionEventEntity(savedElectionEventEntity)
+				.setBallotBoxId(randomBallotBoxId)
+				.setGracePeriod(900)
+				.setPrimesMappingTable(new ImmutableByteArray(new byte[] { 0, 1 }))
+				.setBallotBoxStartTime(ballotBoxStartTime)
+				.setBallotBoxFinishTime(ballotBoxFinishTime)
+				.setTestBallotBox(true)
+				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
+				.build();
+
+		verificationCardSetRepository.save(verificationCardSetEntity);
+	}
+
 	@Test
 	@DisplayName("Simulate GenEncLongCodeShare Compute Request ")
-	void firstTimeCommand() throws IOException, InterruptedException, TimeoutException {
+	void firstTimeCommand() throws InterruptedException, TimeoutException {
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
-		final Resource payloadsResource = new ClassPathResource(
-				"/process/configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.0.json");
-
-		final SetupComponentVerificationDataPayload requestPayload = objectMapper.readValue(payloadsResource.getFile(),
-				SetupComponentVerificationDataPayload.class);
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
@@ -86,17 +136,13 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 			throw new TimeoutException("Timed out waiting for request to be sent. ");
 		}
 
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = NODE_IDS.stream()
-				.map(nodeId -> {
-					try {
-						return objectMapper.readValue((new ClassPathResource(
-										"/process/configuration/setupvoting/enclongcodeshares/controlComponentCodeSharesPayloads.0.node." + nodeId
-												+ ".json")).getFile(),
-								ControlComponentCodeSharesPayload.class);
-					} catch (final IOException e) {
-						throw new UncheckedIOException(e);
-					}
-				}).toList();
+		final ControlComponentCodeSharesPayloadGenerator controlComponentCodeSharesPayloadGenerator = new ControlComponentCodeSharesPayloadGenerator(
+				requestPayload.getEncryptionGroup());
+		final int numberOfEligibleVoters = requestPayload.getSetupComponentVerificationData().size();
+		final int numberOfVotingOptions = requestPayload.getSetupComponentVerificationData().getFirst().encryptedHashedSquaredConfirmationKey()
+				.size();
+		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = controlComponentCodeSharesPayloadGenerator.generate(
+				electionEventId, verificationCardSetId, requestPayload.getChunkId(), numberOfEligibleVoters, numberOfVotingOptions);
 
 		broadcastIntegrationTestService.respondWith(nodeId -> controlComponentCodeSharesPayloads.get(nodeId - 1));
 
@@ -128,7 +174,7 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 			}
 		}
 
-		final List<ControlComponentCodeSharesPayload> downloadedControlComponentCodeSharesPayloads = webTestClient
+		final ImmutableList<ControlComponentCodeSharesPayload> downloadedControlComponentCodeSharesPayloads = webTestClient
 				.post()
 				.uri(uriBuilder -> uriBuilder
 						.path("/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download")
@@ -137,19 +183,20 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 				.body(Flux.just(0), Integer.class)
 				.accept(MediaType.APPLICATION_NDJSON)
 				.exchange()
-				.expectStatus().isOk()
-				.returnResult(new ParameterizedTypeReference<Box<List<byte[]>>>() {
+				.expectStatus()
+				.isOk()
+				.returnResult(new ParameterizedTypeReference<Box<ImmutableList<ImmutableByteArray>>>() {
 				})
 				.getResponseBody()
 				.next()
 				.map(Box::boxed)
-				.map(controlComponentCodeSharesPayloadBytes -> controlComponentCodeSharesPayloadBytes.stream().map(bytes -> {
+				.map(controlComponentCodeSharesPayloadBytes -> controlComponentCodeSharesPayloadBytes.stream().map(immutableByteArray -> {
 					try {
-						return objectMapper.readValue(bytes, ControlComponentCodeSharesPayload.class);
+						return objectMapper.readValue(immutableByteArray.elements(), ControlComponentCodeSharesPayload.class);
 					} catch (final IOException e) {
 						throw new UncheckedIOException(e);
 					}
-				}).toList())
+				}).collect(toImmutableList()))
 				.block();
 
 		assertEquals(controlComponentCodeSharesPayloads, downloadedControlComponentCodeSharesPayloads);

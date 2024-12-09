@@ -6,22 +6,21 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { PageActionsComponent } from '@sdm/shared-ui-components';
-import { RouterLinkNextDirective } from '@sdm/shared-ui-directives';
+import { NextButtonComponent, PageActionsComponent } from '@sdm/shared-ui-components';
 import { DataExchangeService } from '../data-exchange.service';
 import { ProgressComponent } from '@sdm/shared-feature-progress';
 
 @Component({
   selector: 'sdm-import',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    TranslateModule,
-    PageActionsComponent,
-    RouterLinkNextDirective,
-    ProgressComponent,
-  ],
+	imports: [
+		CommonModule,
+		FormsModule,
+		TranslateModule,
+		PageActionsComponent,
+		ProgressComponent,
+		NextButtonComponent,
+	],
   templateUrl: './import.component.html',
 })
 export class ImportComponent {

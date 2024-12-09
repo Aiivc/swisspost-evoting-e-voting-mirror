@@ -1,64 +1,52 @@
 {
 	"result": [
 		{
-			"id": "E1328A455652329955D42283CDD4EF86",
+			"id": "045080AF50A328FAF010AE2C7BD08F02",
 			"defaultTitle": "CH_Testurne1",
 			"defaultDescription": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 			"alias": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 			"status": "DECRYPTED",
 			"electionEvent": {
-				"id": "BB4E536C3C02A992FD337BDD1F40FCBE"
-			},
-			"ballot": {
-				"id": "A578C04473ED1B3EB8037CEFC41F40FC"
+				"id": "39A1DF13C014F49C41886A9A26194CD5"
 			},
 			"electoralBoard": {
 				"id": "BF9240EA5EEA843910927E13A2E6EAFF"
 			}
 		},
 		{
-			"id": "43F9F6E598837CEB254C9830417F912F",
+			"id": "3994EC8660A19856E544161C10A3BA81",
 			"defaultTitle": "CH_Testurne2",
 			"defaultDescription": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 			"alias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 			"status": "DECRYPTED",
 			"electionEvent": {
-				"id": "BB4E536C3C02A992FD337BDD1F40FCBE"
-			},
-			"ballot": {
-				"id": "758E591E2CEB67D02101A65FE14072C1"
+				"id": "39A1DF13C014F49C41886A9A26194CD5"
 			},
 			"electoralBoard": {
 				"id": "BF9240EA5EEA843910927E13A2E6EAFF"
 			}
 		},
 		{
-			"id": "BAF31AAE0B00BC1C57E46750AE2C5C9A",
+			"id": "8F65FE8AFC20D39D499DC28ADCAF1D6C",
 			"defaultTitle": "CH_Testurne3",
 			"defaultDescription": "7228df42-9812-3434-a123-7af149a88672",
 			"alias": "7228df42-9812-3434-a123-7af149a88672",
 			"status": "DECRYPTED",
 			"electionEvent": {
-				"id": "BB4E536C3C02A992FD337BDD1F40FCBE"
-			},
-			"ballot": {
-				"id": "D3BFE04CC5EB4437F54F82C51855DB12"
+				"id": "39A1DF13C014F49C41886A9A26194CD5"
 			},
 			"electoralBoard": {
 				"id": "BF9240EA5EEA843910927E13A2E6EAFF"
 			}
 		},
 		{
-			"id": "8318B5DEBBBA7AFC09A1D7DBFDBD65B3",
+			"id": "B7E6A5D66D85CD7877DC7128C1AD0302",
 			"defaultTitle": "CH_Testurne4",
 			"defaultDescription": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 			"alias": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 			"status": "DECRYPTED",
 			"electionEvent": {
-				"id": "BB4E536C3C02A992FD337BDD1F40FCBE"
-			},
-			"ballot": {
-				"id": "8F21286191782B442B44F449EA432B65"
+				"id": "39A1DF13C014F49C41886A9A26194CD5"
 			},
 			"electoralBoard": {
 				"id": "BF9240EA5EEA843910927E13A2E6EAFF"

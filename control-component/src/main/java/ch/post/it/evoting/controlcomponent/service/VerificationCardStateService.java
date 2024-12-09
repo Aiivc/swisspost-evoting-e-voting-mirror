@@ -4,11 +4,11 @@
 package ch.post.it.evoting.controlcomponent.service;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardStateRepository;
@@ -25,7 +25,6 @@ public class VerificationCardStateService {
 		this.verificationCardStateRepository = verificationCardStateRepository;
 	}
 
-	@Transactional
 	public boolean isPartiallyDecrypted(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -34,27 +33,25 @@ public class VerificationCardStateService {
 		return verificationCardStateEntity.isPartiallyDecrypted();
 	}
 
-	@Transactional
 	public boolean isNotPartiallyDecrypted(final String verificationCardId) {
-		validateUUID(verificationCardId);
-
-		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
-
-		return !verificationCardStateEntity.isPartiallyDecrypted();
+		return !isPartiallyDecrypted(verificationCardId);
 	}
 
-	@Transactional
 	public void setPartiallyDecrypted(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
-		verificationCardStateEntity.setPartiallyDecrypted(true);
+
+		checkState(!verificationCardStateEntity.isPartiallyDecrypted(),
+				"Verification card state cannot be set to partially decrypted because it is already partially decrypted. [verificationCardId: %s]",
+				verificationCardId);
+
+		verificationCardStateEntity.setPartiallyDecrypted();
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
 		LOGGER.info("Set verification card state to partially decrypted [verificationCardId: {}]", verificationCardId);
 	}
 
-	@Transactional
 	public boolean isSentVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -63,25 +60,26 @@ public class VerificationCardStateService {
 		return verificationCardStateEntity.isLccShareCreated();
 	}
 
-	@Transactional
 	public boolean isNotSentVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		return !isSentVote(verificationCardId);
 	}
 
-	@Transactional
 	public void setSentVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
-		verificationCardStateEntity.setLccShareCreated(true);
+
+		checkState(!verificationCardStateEntity.isLccShareCreated(),
+				"Verification card state cannot be set to sent because it is already sent. [verificationCardId: %s]", verificationCardId);
+
+		verificationCardStateEntity.setLccShareCreated();
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
 		LOGGER.info("Set verification card state to LCC created [verificationCardId: {}]", verificationCardId);
 	}
 
-	@Transactional
 	public boolean isNotConfirmedVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -90,18 +88,20 @@ public class VerificationCardStateService {
 		return !verificationCardStateEntity.isConfirmed();
 	}
 
-	@Transactional
 	public void setConfirmedVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
-		verificationCardStateEntity.setConfirmed(true);
+
+		checkState(!verificationCardStateEntity.isConfirmed(),
+				"Verification card state cannot be set to confirmed because it is already confirmed. [verificationCardId: %s]", verificationCardId);
+
+		verificationCardStateEntity.setConfirmed();
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
 		LOGGER.info("Set verification card state to confirmed [verificationCardId: {}]", verificationCardId);
 	}
 
-	@Transactional
 	public int getConfirmationAttempts(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -110,7 +110,6 @@ public class VerificationCardStateService {
 		return verificationCardStateEntity.getConfirmationAttempts();
 	}
 
-	@Transactional
 	public void incrementConfirmationAttempts(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -125,7 +124,7 @@ public class VerificationCardStateService {
 	private VerificationCardStateEntity getVerificationCardState(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		return verificationCardStateRepository.findByVerificationCardId(verificationCardId)
+		return verificationCardStateRepository.findById(verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("No verification card state found. [verificationCardId: %s]", verificationCardId)));
 	}

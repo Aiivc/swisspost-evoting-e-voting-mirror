@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyList;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
@@ -71,7 +70,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void init() {
-		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, primesMappingTableAlgorithms, getHashContextAlgorithm);
+		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, getHashContextAlgorithm, primesMappingTableAlgorithms);
 
 		doReturn(PSI).when(primesMappingTableAlgorithms).getPsi(any());
 		doReturn(1).when(primesMappingTableAlgorithms).getDelta(any());
@@ -148,7 +147,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("valid arguments does not throw")
 		void decryptPCCWithValidInputDoesNotThrow() {
-			doReturn(true).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
+			doReturn(true).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), any());
 
 			final GroupVector<GqElement, GqGroup> gqElements = assertDoesNotThrow(
 					() -> decryptPCCAlgorithm.decryptPCC(decryptPCCContext, decryptPCCInput));
@@ -190,7 +189,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("with failing zero knowledge proof validation throws an IllegalStateException")
 		void decryptPCCWithFailingZeroKnowledgeProofVerification() {
-			doReturn(false).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
+			doReturn(false).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), any());
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> decryptPCCAlgorithm.decryptPCC(decryptPCCContext, decryptPCCInput));

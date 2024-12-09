@@ -7,11 +7,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.Arrays;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 
 @Repository
@@ -42,10 +42,8 @@ public class KeystoreRepository {
 	 * @throws IOException if an I/O error occurs reading the keystore password.
 	 */
 	public char[] getKeystorePassword() throws IOException {
-		final byte[] passwordBytes = Files.readAllBytes(Paths.get(keystorePasswordLocation));
-		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);
-		Arrays.fill(passwordBytes, (byte) 0);
+		final ImmutableByteArray passwordBytes = new ImmutableByteArray(Files.readAllBytes(Paths.get(keystorePasswordLocation)));
 
-		return passwordChars;
+		return ConversionUtils.byteArrayToCharArray(passwordBytes);
 	}
 }

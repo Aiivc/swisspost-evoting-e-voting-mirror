@@ -1,0 +1,16 @@
+<!--
+~ (c) Copyright 2024 Swiss Post Ltd.
+-->
+<ng-container [formGroup]="electionAnswer">
+  @for (
+    electionInformation of electionTexts.electionsInformation
+    | sortBy: 'election.electionPosition'
+    ; track
+    electionInformation) {
+    <ng-container
+      formArrayName="electionsInformation"
+      >
+      <vp-choose-election [electionInformation]="electionInformation" />
+    </ng-container>
+  }
+</ng-container>

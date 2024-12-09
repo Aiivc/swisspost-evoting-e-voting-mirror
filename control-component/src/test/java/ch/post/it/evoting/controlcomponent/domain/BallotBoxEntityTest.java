@@ -12,12 +12,17 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 class BallotBoxEntityTest {
 
@@ -31,21 +36,22 @@ class BallotBoxEntityTest {
 	}
 
 	@Test
-	void constructWithValidParametersDoesNotThrow() {
+	void constructWithValidParametersDoesNotThrow() throws JsonProcessingException {
 		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate(2);
 
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity.Builder()
 				.setBallotBoxId(ballotBoxId)
 				.setVerificationCardSetEntity(verificationCardSetEntity)
 				.setBallotBoxStartTime(LocalDateTime.now().minusDays(1))
 				.setBallotBoxFinishTime(LocalDateTime.now().plusDays(5))
 				.setTestBallotBox(true)
-				.setNumberOfVotingCards(10).setGracePeriod(900)
-				.setPrimesMappingTable(primesMappingTable)
+				.setNumberOfEligibleVoters(10).setGracePeriod(900)
+				.setPrimesMappingTable(new ImmutableByteArray(objectMapper.writeValueAsBytes(primesMappingTable)))
 				.build();
 		assertEquals(ballotBoxId, ballotBoxEntity.getBallotBoxId());
 		assertEquals(verificationCardSetEntity, ballotBoxEntity.getVerificationCardSetEntity());

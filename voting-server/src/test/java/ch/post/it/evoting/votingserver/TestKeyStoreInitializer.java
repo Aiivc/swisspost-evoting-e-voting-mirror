@@ -15,6 +15,7 @@ import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.util.FileSystemUtils;
 
+import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreFilesCreator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -35,14 +36,14 @@ public class TestKeyStoreInitializer implements ApplicationContextInitializer<Co
 			final String keystoreLocation = KEYSTORE_FILENAME_PATH.toString();
 			final String keystorePasswordLocation = KEYSTORE_PASSWORD_FILENAME_PATH.toString();
 
-			KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, Alias.CONTROL_COMPONENT_1.get());
+			KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, Alias.VOTING_SERVER.get());
 
 			final Map<String, String> properties = new HashMap<>();
-			properties.put("direct.trust.keystore.location", keystoreLocation);
-			properties.put("direct.trust.keystore.password.location", keystorePasswordLocation);
+			properties.put("multitenancy.tenants." + TenantConstants.TEST_TENANT_ID + ".direct-trust.keystore-location", keystoreLocation);
+			properties.put("multitenancy.tenants." + TenantConstants.TEST_TENANT_ID + ".direct-trust.password-location", keystorePasswordLocation);
 			TestPropertyValues.of(properties).applyTo(applicationContext);
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}

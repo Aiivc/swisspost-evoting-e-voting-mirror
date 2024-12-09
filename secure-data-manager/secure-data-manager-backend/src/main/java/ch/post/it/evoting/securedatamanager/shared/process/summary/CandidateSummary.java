@@ -3,6 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Date;
 
 public class CandidateSummary {
@@ -16,15 +20,16 @@ public class CandidateSummary {
 	private final String referenceOnPosition;
 	private final String eligibility;
 
-	private CandidateSummary(final String candidateId, final String familyName, final String firstName, final String callName, final Date dateOfBirth, final boolean isIncumbent, final String referenceOnPosition, final String eligibility) {
-		this.candidateId = candidateId;
-		this.familyName = familyName;
-		this.firstName = firstName;
-		this.callName = callName;
-		this.dateOfBirth = dateOfBirth;
+	private CandidateSummary(final String candidateId, final String familyName, final String firstName, final String callName, final Date dateOfBirth,
+			final boolean isIncumbent, final String referenceOnPosition, final String eligibility) {
+		this.candidateId = validateXsToken(candidateId);
+		this.familyName = validateNonBlankUCS(familyName);
+		this.firstName = validateNonBlankUCS(firstName);
+		this.callName = validateNonBlankUCS(callName);
+		this.dateOfBirth = checkNotNull(dateOfBirth);
 		this.isIncumbent = isIncumbent;
-		this.referenceOnPosition = referenceOnPosition;
-		this.eligibility = eligibility;
+		this.referenceOnPosition = validateNonBlankUCS(referenceOnPosition);
+		this.eligibility = validateNonBlankUCS(eligibility);
 	}
 
 	public String getCandidateId() {

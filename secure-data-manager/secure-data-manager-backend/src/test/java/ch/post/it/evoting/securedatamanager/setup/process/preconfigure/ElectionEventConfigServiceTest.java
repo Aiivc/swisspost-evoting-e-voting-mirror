@@ -12,8 +12,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
-import java.util.Map;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -77,7 +76,7 @@ class ElectionEventConfigServiceTest {
 				.setMaximumNumberOfVotingOptions(2)
 				.setMaximumNumberOfSelections(1)
 				.setMaximumNumberOfWriteInsPlusOne(1)
-				.setPrimesMappingTables(Map.of(random.genRandomString(ID_LENGTH, base16Alphabet), primesMappingTableGenerator.generate()))
+				.setPrimesMappingTables(ImmutableMap.of(random.genRandomString(ID_LENGTH, base16Alphabet), primesMappingTableGenerator.generate()))
 				.setSetupKeyPair(keyPair)
 				.build();
 	}

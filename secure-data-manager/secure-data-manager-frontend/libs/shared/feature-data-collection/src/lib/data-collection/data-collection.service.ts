@@ -11,7 +11,7 @@ import {environment} from '@sdm/shared-ui-config';
 	providedIn: 'root',
 })
 export class DataCollectionService {
-	private urlSuffix = `collect-verifier-data`;
+	private urlSuffix = `collect-data-verifier`;
 
 	constructor(private httpClient: HttpClient) {
 	}

@@ -69,7 +69,7 @@ public class SetupComponentTallyDataPayloadService {
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 */
-	@Cacheable(value = "cantonConfigTallys", sync = true)
+	@Cacheable(value = "setupComponentTallyDataPayloads", sync = true)
 	public SetupComponentTallyDataPayload load(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);

@@ -8,15 +8,12 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Isolation;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
-@Transactional(propagation = Propagation.MANDATORY)
+@Transactional(readOnly = true)
 public interface ElectionEventContextRepository extends CrudRepository<ElectionEventContextEntity, String> {
 
-	@Transactional(isolation = Isolation.SERIALIZABLE)
 	@Query("select new ch.post.it.evoting.votingserver.process.ElectionEventDTO("
 			+ "eece.electionEventId, "
 			+ "eece.electionEventAlias, "

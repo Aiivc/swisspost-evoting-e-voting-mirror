@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
@@ -12,7 +13,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Optional;
 
 import jakarta.json.Json;
@@ -24,7 +24,6 @@ import jakarta.json.JsonString;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -34,14 +33,13 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupEvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EntityRepository;
@@ -49,7 +47,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigFileRepo
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 /**
  * Saves the election configuration information to the corresponding repositories.
@@ -60,26 +58,21 @@ public class PreConfigureRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreConfigureRepository.class);
 
-	private static final String EMPTY_SIGNATURE = "";
 	private static final String ERROR_SAVING_DUPLICATED = "Error saving entity: {}. It is duplicated.";
 
 	private final ElectionEventRepository electionEventRepository;
 	private final BallotBoxRepository ballotBoxRepository;
-	private final BallotRepository ballotRepository;
-	private final BallotTextRepository ballotTextRepository;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final ElectoralBoardRepository electoralBoardRepository;
 	private final ObjectReader jsonReader;
 	private final EvotingConfigFileRepository evotingConfigFileRepository;
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
-	@Autowired
-	public PreConfigureRepository(final ElectionEventRepository electionEventRepository,
+	public PreConfigureRepository(
+			final ElectionEventRepository electionEventRepository,
 			final BallotBoxRepository ballotBoxRepository,
-			final BallotRepository ballotRepository,
-			final BallotTextRepository ballotTextRepository,
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
 			final ObjectReader jsonReader,
 			final SetupEvotingConfigFileRepository setupEvotingConfigFileRepository,
@@ -87,9 +80,7 @@ public class PreConfigureRepository {
 			final PathResolver pathResolver) {
 		this.electionEventRepository = electionEventRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.ballotRepository = ballotRepository;
-		this.ballotTextRepository = ballotTextRepository;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
 		this.jsonReader = jsonReader;
 		this.evotingConfigFileRepository = setupEvotingConfigFileRepository;
@@ -134,10 +125,9 @@ public class PreConfigureRepository {
 	/**
 	 * Loads the election event in the database based on the election_config json.
 	 *
-	 * @return The id of the loaded election event.
 	 * @throws IOException if there are any problem during json parsing.
 	 */
-	public String loadElectionEventInDatabase() throws IOException {
+	public void loadElectionEventInDatabase() throws IOException {
 		// result
 		final JsonObjectBuilder jsonBuilderResult = Json.createObjectBuilder();
 
@@ -151,43 +141,25 @@ public class PreConfigureRepository {
 			final JsonNode enrichedElectionEvents = enrichElectionEvents(rootNode);
 			saveElectionEvents(jsonBuilderResult, enrichedElectionEvents);
 
-			// save ballots
-			saveBallots(jsonBuilderResult, rootNode);
-
-			// save ballot texts
-			final JsonNode enrichedBallotTexts = enrichBallotTexts(rootNode);
-			saveBallotTexts(enrichedBallotTexts);
-
 			// save ballot boxes
 			saveBallotBoxes(jsonBuilderResult, rootNode);
 
-			// save voting card sets
-			saveVotingCardSets(jsonBuilderResult, rootNode);
+			// save verification card sets
+			saveVerificationCardSets(jsonBuilderResult, rootNode);
 
 			// save electoral boards
 			saveElectoralBoards(jsonBuilderResult, rootNode);
 
-			// because the relations ballot/ballotbox, votingcardset/ballot,
-			// electoralboard/ballotbox we needed to put them
-			// in the json
+			// because the relations electoralboard/ballotbox we needed to put them in the json
 			final JsonObject result = jsonBuilderResult.build();
-			final JsonArray arrayBallots = result.getJsonArray(JsonConstants.BALLOTS);
-			if (!arrayBallots.isEmpty()) {
-				updateBallots(arrayBallots.getValuesAs(JsonString.class));
-			}
-			final JsonArray arrayVotingCardSets = result.getJsonArray(JsonConstants.VOTING_CARD_SETS);
-			if (!arrayVotingCardSets.isEmpty()) {
-				updateVotingCardSets(arrayVotingCardSets.getValuesAs(JsonString.class));
+			final JsonArray arrayVerificationCardSets = result.getJsonArray(JsonConstants.VERIFICATION_CARD_SETS);
+			if (!arrayVerificationCardSets.isEmpty()) {
+				updateVerificationCardSets(ImmutableList.from(arrayVerificationCardSets.getValuesAs(JsonString.class)));
 			}
 			final JsonArray arrayElectoralBoards = result.getJsonArray(JsonConstants.ELECTORAL_BOARDS);
 			if (!arrayElectoralBoards.isEmpty()) {
-				updateElectoralBoards(arrayElectoralBoards.getValuesAs(JsonString.class));
+				updateElectoralBoards(ImmutableList.from(arrayElectoralBoards.getValuesAs(JsonString.class)));
 			}
-			final JsonArray arrayBallotBoxes = result.getJsonArray(JsonConstants.BALLOT_BOXES);
-			if (!arrayBallotBoxes.isEmpty()) {
-				updateBallotBoxes(arrayBallotBoxes.getValuesAs(JsonString.class));
-			}
-			return result.toString();
 		}
 	}
 
@@ -198,46 +170,17 @@ public class PreConfigureRepository {
 		jsonBuilderResult.add(JsonConstants.ELECTORAL_BOARDS, jsonArraySaved);
 	}
 
-	// save voting card sets
-	private void saveVotingCardSets(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.VOTING_CARD_SETS), votingCardSetRepository, Status.class);
-		jsonBuilderResult.add(JsonConstants.VOTING_CARD_SETS, jsonArraySaved);
+	// save verification card sets
+	private void saveVerificationCardSets(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.VERIFICATION_CARD_SETS), verificationCardSetRepository,
+				Status.class);
+		jsonBuilderResult.add(JsonConstants.VERIFICATION_CARD_SETS, jsonArraySaved);
 	}
 
 	// save ballot boxes
 	private void saveBallotBoxes(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
 		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.BALLOT_BOXES), ballotBoxRepository, BallotBoxStatus.class);
 		jsonBuilderResult.add(JsonConstants.BALLOT_BOXES, jsonArraySaved);
-	}
-
-	// save ballot boxes
-	private void saveBallotTexts(final JsonNode rootNode) {
-		saveFromTree(rootNode.path(JsonConstants.TRANSLATIONS), ballotTextRepository, Status.class);
-	}
-
-	// save ballot boxes
-	private JsonNode enrichBallotTexts(final JsonNode rootNode) throws IOException {
-		final JsonArrayBuilder jsonArrayProcessed = Json.createArrayBuilder();
-		for (final JsonNode node : rootNode.path(JsonConstants.TRANSLATIONS)) {
-			try {
-				// add id attribute to the ballot text with a concatenation
-				// between ballot id and locale
-				final String json = node.toString();
-				final JsonObject object = JsonUtils.getJsonObject(json);
-				final String id = node.path(JsonConstants.BALLOT).path(JsonConstants.ID).textValue() + node.path(JsonConstants.LOCALE).textValue();
-				final JsonObject jsonObjectWithUpdatedId = JsonUtils.jsonObjectToBuilder(object).add(JsonConstants.ID, id)
-						.add(JsonConstants.SIGNED_OBJECT, EMPTY_SIGNATURE).build();
-				jsonArrayProcessed.add(jsonObjectWithUpdatedId);
-			} catch (final ORecordDuplicatedException e) {
-				// duplicated error
-				final String entityName = ballotTextRepository.getClass().getName();
-				LOGGER.error(ERROR_SAVING_DUPLICATED, entityName, e);
-			}
-		}
-
-		final String json = Json.createObjectBuilder().add(JsonConstants.TRANSLATIONS, jsonArrayProcessed).build().toString();
-
-		return jsonReader.readTree(json);
 	}
 
 	// save election events
@@ -270,12 +213,6 @@ public class PreConfigureRepository {
 		final String json = Json.createObjectBuilder().add(JsonConstants.ELECTION_EVENTS, jsonArrayProcessed).build().toString();
 
 		return jsonReader.readTree(json);
-	}
-
-	// save ballot
-	private void saveBallots(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.BALLOTS), ballotRepository, Status.class);
-		jsonBuilderResult.add(JsonConstants.BALLOTS, jsonArraySaved);
 	}
 
 	// Save from a set of entities taking into account status
@@ -338,23 +275,13 @@ public class PreConfigureRepository {
 		return resultId;
 	}
 
-	private void updateBallots(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).toList();
-		ballotRepository.updateRelatedBallotBox(list);
+	private void updateVerificationCardSets(final ImmutableList<JsonString> ids) {
+		final ImmutableList<String> list = ids.stream().map(JsonString::getString).collect(toImmutableList());
+		verificationCardSetRepository.updateRelatedBallotBox(list);
 	}
 
-	private void updateVotingCardSets(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).toList();
-		votingCardSetRepository.updateRelatedBallot(list);
-	}
-
-	private void updateBallotBoxes(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).toList();
-		ballotBoxRepository.updateRelatedBallotAlias(list);
-	}
-
-	private void updateElectoralBoards(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).toList();
+	private void updateElectoralBoards(final ImmutableList<JsonString> ids) {
+		final ImmutableList<String> list = ids.stream().map(JsonString::getString).collect(toImmutableList());
 		electoralBoardRepository.updateRelatedBallotBox(list);
 	}
 

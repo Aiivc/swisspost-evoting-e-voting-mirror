@@ -50,7 +50,7 @@ docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-vot
 ```
 
 Moreover, you can also build the Docker image yourself using
-the [build Docker file](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/blob/master/scripts/evoting-build.Dockerfile).
+the [build Docker file](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/build-image/evoting-build.Dockerfile).
 
 ## Run the Docker image in a container
 

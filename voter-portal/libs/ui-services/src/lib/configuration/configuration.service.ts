@@ -1,9 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
-import {environment} from '@vp/data-access';
+import {inject, Injectable} from '@angular/core';
 import {
 	AdditionalFAQs,
 	AdditionalLegalTerms,
@@ -14,13 +12,16 @@ import {
 	TranslatePlaceholders,
 	VoterPortalConfig,
 } from '@vp/util-types';
-import {firstValueFrom} from 'rxjs';
-import {tap} from 'rxjs/operators';
+import {Store} from "@ngrx/store";
+import {getConfig} from "@vp/ui-state";
 
 @Injectable({
 	providedIn: 'root',
 })
 export class ConfigurationService implements VoterPortalConfig {
+	private readonly store = inject(Store);
+
+	electionEventId!: string;
 	identification!: ExtendedFactor;
 	contestsCapabilities!: ContestsCapabilities;
 	requestTimeout!: RequestTimeout;
@@ -28,15 +29,11 @@ export class ConfigurationService implements VoterPortalConfig {
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
+	favicon!: string;
 
-	constructor(private readonly http: HttpClient) {
-	}
-
-	fetchPortalConfiguration(): Promise<VoterPortalConfig> {
-		const voterPortalConfig$ = this.http
-			.get<VoterPortalConfig>(environment.voterPortalConfig)
-			.pipe(tap((configuration) => Object.assign(this, configuration)));
-
-		return firstValueFrom(voterPortalConfig$);
+	constructor() {
+		this.store.select(getConfig).subscribe((config) => {
+			Object.assign(this, config);
+		});
 	}
 }

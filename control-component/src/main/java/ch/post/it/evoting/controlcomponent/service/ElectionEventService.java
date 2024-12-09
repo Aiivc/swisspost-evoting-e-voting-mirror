@@ -71,11 +71,10 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@Transactional
 	public boolean exists(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final boolean exists = electionEventRepository.existsByElectionEventId(electionEventId);
+		final boolean exists = electionEventRepository.existsById(electionEventId);
 		LOGGER.debug("Checked election event existence. [electionEventId: {}]", electionEventId);
 
 		return exists;
@@ -89,11 +88,10 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@Transactional
 	public ElectionEventEntity getElectionEventEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final ElectionEventEntity electionEventEntity = electionEventRepository.findByElectionEventId(electionEventId)
+		final ElectionEventEntity electionEventEntity = electionEventRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)));
 		LOGGER.debug("Retrieved election event entity. [electionEventId: {}]", electionEventId);
 
@@ -108,7 +106,6 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@Transactional
 	@Cacheable("gqGroups")
 	public GqGroup getEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);

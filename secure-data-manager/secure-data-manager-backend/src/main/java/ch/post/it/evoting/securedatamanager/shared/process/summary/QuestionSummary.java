@@ -3,7 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import java.util.List;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static com.google.common.base.Preconditions.checkNotNull;
 
-public record QuestionSummary(String questionNumber, List<Description> questionInfo, List<AnswerSummary> answers) {
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+
+public record QuestionSummary(String questionNumber, ImmutableList<Description> questionInfo, ImmutableList<AnswerSummary> answers) {
+
+	public QuestionSummary {
+		validateNonBlankUCS(questionNumber);
+		checkNotNull(questionInfo);
+		checkNotNull(answers);
+	}
 }

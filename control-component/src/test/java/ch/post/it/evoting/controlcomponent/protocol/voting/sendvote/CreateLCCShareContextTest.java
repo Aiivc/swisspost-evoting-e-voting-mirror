@@ -3,20 +3,18 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
-import java.util.Collections;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -24,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -36,7 +35,7 @@ class CreateLCCShareContextTest {
 	private String electionEventId;
 	private String verificationCardSetId;
 	private String verificationCardId;
-	private List<String> blankCorrectnessInformation;
+	private ImmutableList<String> blankCorrectnessInformation;
 
 	@BeforeEach
 	void setup() {
@@ -58,7 +57,7 @@ class CreateLCCShareContextTest {
 		final CreateLCCShareContext createLCCShareContext = assertDoesNotThrow(
 				() -> new CreateLCCShareContext(encryptionGroup, 1, electionEventId, verificationCardSetId, verificationCardId,
 						blankCorrectnessInformation));
-		final List<String> resultBlankCorrectnessInformation = createLCCShareContext.blankCorrectnessInformation();
+		final ImmutableList<String> resultBlankCorrectnessInformation = createLCCShareContext.blankCorrectnessInformation();
 		assertEquals(blankCorrectnessInformation.size(), resultBlankCorrectnessInformation.size());
 	}
 
@@ -73,10 +72,6 @@ class CreateLCCShareContextTest {
 				() -> new CreateLCCShareContext(encryptionGroup, 1, electionEventId, null, verificationCardId, blankCorrectnessInformation));
 		assertThrows(NullPointerException.class,
 				() -> new CreateLCCShareContext(encryptionGroup, 1, electionEventId, verificationCardSetId, verificationCardId, null));
-		final List<String> blankCorrectnessInformationWithNull = Collections.singletonList(null);
-		assertThrows(NullPointerException.class,
-				() -> new CreateLCCShareContext(encryptionGroup, 1, electionEventId, verificationCardSetId, verificationCardId,
-						blankCorrectnessInformationWithNull));
 	}
 
 	@Test
@@ -99,7 +94,7 @@ class CreateLCCShareContextTest {
 		assertThrows(IllegalArgumentException.class,
 				() -> new CreateLCCShareContext(encryptionGroup, 0, electionEventId, verificationCardSetId, verificationCardId,
 						blankCorrectnessInformation));
-		final int tooHighNodeId = NODE_IDS.size() + 1;
+		final int tooHighNodeId = ControlComponentNode.ids().size() + 1;
 		assertThrows(IllegalArgumentException.class,
 				() -> new CreateLCCShareContext(encryptionGroup, tooHighNodeId, electionEventId, verificationCardSetId, verificationCardId,
 						blankCorrectnessInformation));
@@ -109,13 +104,13 @@ class CreateLCCShareContextTest {
 	@DisplayName("wrong number of blank correctness information throws IllegalArgumentException")
 	void constructWithWrongNumberOfBlankCorrectnessInformationThrows() {
 		// Too few.
-		final List<String> emptyBlankCorrectnessInformation = List.of();
+		final ImmutableList<String> emptyBlankCorrectnessInformation = ImmutableList.emptyList();
 		assertThrows(IllegalArgumentException.class,
 				() -> new CreateLCCShareContext(encryptionGroup, 1, electionEventId, verificationCardSetId, verificationCardId,
 						emptyBlankCorrectnessInformation));
 		// Too many.
 		// Too many.
-		final List<String> tooManyBlankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(
+		final ImmutableList<String> tooManyBlankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(
 				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 		assertThrows(IllegalArgumentException.class,
 				() -> new CreateLCCShareContext(encryptionGroup, 1, electionEventId, verificationCardSetId, verificationCardId,

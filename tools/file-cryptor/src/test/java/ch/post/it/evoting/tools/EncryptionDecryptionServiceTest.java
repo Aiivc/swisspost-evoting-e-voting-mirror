@@ -52,15 +52,23 @@ class EncryptionDecryptionServiceTest {
 		encryptedFilePath = tempDir.resolve("encrypted-" + file);
 		decryptedFilePath = tempDir.resolve("decrypted-" + file);
 
+		// initialize password file.
+		final String passwordFile = "password.txt";
+		final Path passwordFilePath = tempDir.resolve(passwordFile);
+		Files.createFile(passwordFilePath);
+		Files.writeString(passwordFilePath, new String(password));
+
 		encryptionService = new EncryptionDecryptionService(streamedEncryptionDecryptionService,
 				ENCRYPT,
 				password,
+				null, // use password for encryption.
 				plaintextFilePath,
 				encryptedFilePath);
 
 		decryptionService = new EncryptionDecryptionService(streamedEncryptionDecryptionService,
 				DECRYPT,
-				password,
+				null, // use password file for decryption.
+				passwordFilePath,
 				encryptedFilePath,
 				decryptedFilePath);
 

@@ -13,9 +13,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.util.Arrays;
-import java.util.Collections;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -101,8 +99,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
 
-		input = new VerifyMixDecInput(initialCiphertexts, Collections.singletonList(verifiableShuffle),
-				Collections.singletonList(verifiableDecryptions));
+		input = new VerifyMixDecInput(initialCiphertexts, ImmutableList.of(verifiableShuffle), ImmutableList.of(verifiableDecryptions));
 	}
 
 	@Test
@@ -135,7 +132,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
 		final VerifyMixDecInput verifyMixDecOnlineInput = new VerifyMixDecInput(initialCiphertexts,
-				Arrays.asList(verifiableShuffle, verifiableShuffle), Arrays.asList(verifiableDecryptions, verifiableDecryptions));
+				ImmutableList.of(verifiableShuffle, verifiableShuffle), ImmutableList.of(verifiableDecryptions, verifiableDecryptions));
 
 		final Mixnet mixnet = mock(Mixnet.class);
 		when(mixnet.verifyShuffle(any(), any(), any(), any())).thenReturn(VerificationSuccess.INSTANCE);
@@ -200,12 +197,12 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("wrong number of verifiable shuffles throws IllegalArgumentException")
 	void wrongNumberOfVerifiableShufflesThrows() {
-		final VerifiableDecryptions verifiableDecryptions = input.precedingVerifiableDecryptedVotes().getFirst();
-		final VerifiableShuffle verifiableShuffle = input.precedingVerifiableShuffledVotes().getFirst();
+		final VerifiableDecryptions verifiableDecryptions = input.precedingVerifiableDecryptedVotes().get(0);
+		final VerifiableShuffle verifiableShuffle = input.precedingVerifiableShuffledVotes().get(0);
 		final VerifyMixDecInput wrongShufflesInput = new VerifyMixDecInput(
 				input.initialCiphertexts(),
-				Arrays.asList(verifiableShuffle, verifiableShuffle),
-				Arrays.asList(verifiableDecryptions, verifiableDecryptions)
+				ImmutableList.of(verifiableShuffle, verifiableShuffle),
+				ImmutableList.of(verifiableDecryptions, verifiableDecryptions)
 		);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

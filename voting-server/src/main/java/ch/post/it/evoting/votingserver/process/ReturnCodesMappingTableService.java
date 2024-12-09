@@ -10,9 +10,7 @@ import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.SortedMap;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -23,6 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 
 @Service
@@ -61,14 +60,14 @@ public class ReturnCodesMappingTableService {
 		final String verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
 
-		final SortedMap<String, String> returnCodesMappingTable = setupComponentCMTablePayload.getReturnCodesMappingTable();
-		final Iterator<Map.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
+		final ImmutableMap<String, String> returnCodesMappingTable = setupComponentCMTablePayload.getReturnCodesMappingTable();
+		final Iterator<ImmutableMap.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
 
 		// Save the CMTable in batches
 		List<ReturnCodesMappingTableEntryEntity> entities = new ArrayList<>(batchSize);
 		while (iterator.hasNext()) {
-			final Map.Entry<String, String> entry = iterator.next();
-			entities.add(new ReturnCodesMappingTableEntryEntity(verificationCardSetEntity, entry.getKey(), entry.getValue()));
+			final ImmutableMap.Entry<String, String> entry = iterator.next();
+			entities.add(new ReturnCodesMappingTableEntryEntity(verificationCardSetEntity, entry.key(), entry.value()));
 			if (entities.size() == batchSize || !iterator.hasNext()) {
 				returnCodesMappingTableRepository.saveAll(entities);
 				entityManager.flush();
@@ -81,7 +80,6 @@ public class ReturnCodesMappingTableService {
 				verificationCardSetId, setupComponentCMTablePayload.getChunkId());
 	}
 
-	@Transactional
 	public Optional<String> getEncryptedShortReturnCode(final String verificationCardSetId, final String hashLongReturnCode) {
 		validateUUID(verificationCardSetId);
 		checkNotNull(hashLongReturnCode);

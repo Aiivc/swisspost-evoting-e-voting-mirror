@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.4.4.4</version>
+		<version>1.5.0.0-RC4</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -17,7 +17,7 @@
 	<artifactId>xml-signature</artifactId>
 
 	<properties>
-		<logback.version>1.5.10</logback.version>
+		<logback.version>1.5.12</logback.version>
 	</properties>
 
 	<dependencies>
@@ -128,8 +128,16 @@
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
 				<configuration>
+					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
 					<systemPropertyVariables>
 						<testBuildDirectory>${project.build.testOutputDirectory}</testBuildDirectory>
 						<testResourcesDirectory>${project.basedir}/src/test/resources</testResourcesDirectory>
@@ -157,10 +165,6 @@
 						</goals>
 					</execution>
 				</executions>
-			</plugin>
-			<plugin>
-				<groupId>ch.galinet</groupId>
-				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
 		</plugins>
 	</build>

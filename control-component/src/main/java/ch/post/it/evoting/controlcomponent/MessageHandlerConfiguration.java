@@ -26,13 +26,13 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
@@ -79,6 +79,7 @@ public class MessageHandlerConfiguration {
 	}
 
 	@Bean
+	@SuppressWarnings("java:S1452") // The usage of generic wildcard types is the chosen design in this particular case.
 	public List<MessageHandler.Configuration<?, ?>> messageConsumerConfigurations() {
 		return List.of(
 				mixDecOnlineConfiguration(),
@@ -106,7 +107,7 @@ public class MessageHandlerConfiguration {
 				longVoteCastReturnCodesShareVerifyProcessor::serializeResponse);
 	}
 
-	private MessageHandler.Configuration<VotingServerConfirmPayload, ControlComponenthlVCCPayload> votingServerConfirmPayloadConfiguration() {
+	private MessageHandler.Configuration<VotingServerConfirmPayload, ControlComponenthlVCCSharePayload> votingServerConfirmPayloadConfiguration() {
 		return new MessageHandler.Configuration<>(
 				VotingServerConfirmPayload.class,
 				longVoteCastReturnCodesShareHashProcessor::verifyPayloadSignature,
@@ -114,7 +115,7 @@ public class MessageHandlerConfiguration {
 				longVoteCastReturnCodesShareHashProcessor::onRequest,
 				ContextIdExtractor::extract,
 				longVoteCastReturnCodesShareHashProcessor::deserializeRequest,
-				ControlComponenthlVCCPayload.class,
+				ControlComponenthlVCCSharePayload.class,
 				longVoteCastReturnCodesShareHashProcessor::serializeResponse);
 	}
 
@@ -130,15 +131,15 @@ public class MessageHandlerConfiguration {
 				setupComponentPublicKeysProcessor::serializeResponse);
 	}
 
-	private MessageHandler.Configuration<CombinedControlComponentPartialDecryptPayload, ControlComponentLCCSharePayload> combinedControlComponentPartialDecryptConfiguration() {
+	private MessageHandler.Configuration<CombinedControlComponentPartialDecryptPayload, ControlComponentlCCSharePayload> combinedControlComponentPartialDecryptConfiguration() {
 		return new MessageHandler.Configuration<>(
 				CombinedControlComponentPartialDecryptPayload.class,
 				longChoiceReturnCodesShareProcessor::verifyPayload,
 				Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE,
-				longChoiceReturnCodesShareProcessor::generateControlComponentLCCSharePayload,
+				longChoiceReturnCodesShareProcessor::generateControlComponentlCCSharePayload,
 				ContextIdExtractor::extract,
 				longChoiceReturnCodesShareProcessor::deserializeRequest,
-				ControlComponentLCCSharePayload.class,
+				ControlComponentlCCSharePayload.class,
 				longChoiceReturnCodesShareProcessor::serializeResponse);
 	}
 
@@ -159,11 +160,13 @@ public class MessageHandlerConfiguration {
 				MixDecryptOnlineRequestPayload.class,
 				mixDecryptMessagingService::verifySignature,
 				Context.MIXING_TALLY_MIX_DEC_ONLINE,
+				mixDecryptMessagingService::preValidateRequest,
 				mixDecryptMessagingService::generateMixDecryptOnlineResponsePayload,
 				ContextIdExtractor::extract,
 				mixDecryptMessagingService::deserializeRequest,
 				MixDecryptOnlineResponsePayload.class,
-				mixDecryptMessagingService::serializeResponse);
+				mixDecryptMessagingService::serializeResponse,
+				mixDecryptMessagingService.getTransactionTimeout());
 	}
 
 	private MessageHandler.Configuration<ElectionEventContextPayload, ControlComponentPublicKeysPayload> keyGenerationConfiguration() {

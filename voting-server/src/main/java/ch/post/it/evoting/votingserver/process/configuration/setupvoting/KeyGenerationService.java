@@ -3,112 +3,121 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.io.UncheckedIOException;
-import java.util.Arrays;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
-import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
 
 @Service
 public class KeyGenerationService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationService.class);
 
-	private final ResponseCompletionService responseCompletionService;
-	private final MessageHandler messageHandler;
 	private final Serializer serializer;
-	private final ElectionEventContextService electionEventContextService;
+	private final MessageHandler messageHandler;
+	private final ResponseCompletionService responseCompletionService;
 
 	public KeyGenerationService(
-			final ResponseCompletionService responseCompletionService,
-			final MessageHandler messageHandler,
 			final Serializer serializer,
-			final ElectionEventContextService electionEventContextService) {
-		this.responseCompletionService = responseCompletionService;
-		this.messageHandler = messageHandler;
+			final MessageHandler messageHandler,
+			final ResponseCompletionService responseCompletionService) {
 		this.serializer = serializer;
-		this.electionEventContextService = electionEventContextService;
+		this.messageHandler = messageHandler;
+		this.responseCompletionService = responseCompletionService;
 	}
 
 	/**
-	 * Uploads the election event context to the control components and generates the CC Keys.
+	 * Uploads the election event context to the control components to generate the CC Keys.
 	 *
 	 * @param electionEventContextPayload the request payload. Must be non null.
-	 * @throws NullPointerException             if {@code electionEventContextPayload} is null.
-	 * @throws IllegalStateException            if an error occurred while verifying the signature of the election event context payload.
-	 * @throws IllegalArgumentException         if the election event finish date is in the past.
-	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
-	 * @throws UncheckedIOException             if an error occurs while serializing the election event context.
+	 * @return the correlation id of the request.
+	 * @throws NullPointerException if {@code electionEventContextPayload} is null.
 	 */
-	@Transactional
 	public String onRequest(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
-		electionEventContextService.verifyPayloadSignature(electionEventContextPayload);
-
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		final String correlationId = messageHandler.sendMessage(electionEventContextPayload);
 
-		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}, correlationId: {}]",
-				electionEventId, correlationId);
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+		LOGGER.info("Election event context sent to the control components. [electionEventId: {}, correlationId: {}]", electionEventId,
+				correlationId);
 
 		return correlationId;
 	}
 
-	public List<ControlComponentPublicKeysPayload> waitForResponse(final String correlationId) {
+	/**
+	 * Waits for the response from the Control Components to ensure the election event context has been successfully processed.
+	 *
+	 * @param correlationId the correlation id on which to wait. Must be non-null.
+	 * @return the list of control component public keys.
+	 * @throws NullPointerException if {@code correlationId} is null.
+	 */
+	public ImmutableList<ControlComponentPublicKeysPayload> waitForResponse(final String correlationId) {
 		checkNotNull(correlationId);
 
-		final ResponseCompletionCompletableFuture<List<ControlComponentPublicKeysPayload>> completableFuture = responseCompletionService.registerForResponseCompletion(
-				correlationId, new TypeReference<>() {
-				});
+		final ResponseCompletionCompletableFuture<ImmutableList<ControlComponentPublicKeysPayload>> completableFuture = responseCompletionService.registerForResponseCompletion(
+				correlationId, new TypeReference<>() {});
 
 		return completableFuture.get();
 	}
 
-	@Transactional
-	public void onResponse(final String correlationId, final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads) {
+	/**
+	 * Defines the behavior when the response from the Control Components is received.
+	 *
+	 * @param correlationId                      the correlation id of the request, to unblock it. Must be non-null.
+	 * @param controlComponentPublicKeysPayloads the response from the Control Components. Must be non-null.
+	 * @throws NullPointerException     if any parameter is null.
+	 * @throws IllegalArgumentException if the size of the list of control component public keys is not the size of
+	 *                                  {@link ControlComponentNode#ids()}.
+	 */
+	public void onResponse(final String correlationId, final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentPublicKeysPayloads);
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloadsCopy = controlComponentPublicKeysPayloads.stream()
-				.map(Preconditions::checkNotNull).toList();
-		checkArgument(controlComponentPublicKeysPayloadsCopy.size() == NODE_IDS.size());
 
-		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloadsCopy);
+		checkArgument(controlComponentPublicKeysPayloads.size() == ControlComponentNode.ids().size());
 
-		final String electionEventId = controlComponentPublicKeysPayloadsCopy.get(0).getElectionEventId();
+		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloads);
+
+		final String electionEventId = controlComponentPublicKeysPayloads.get(0).getElectionEventId();
 		LOGGER.info("Successfully uploaded election event context and requested CC keys. [electionEventId: {}, correlationId: {}]",
 				electionEventId, correlationId);
 	}
 
+	/**
+	 * Defines how to extract the node id from the response payload.
+	 *
+	 * @param controlComponentPublicKeysPayload the payload from which to extract the node id. Must be non-null.
+	 * @return the extracted node id.
+	 * @throws NullPointerException if {@code controlComponentPublicKeysPayload} is null.
+	 */
 	public int extractNodeId(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
 		checkNotNull(controlComponentPublicKeysPayload);
-
 		return controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 	}
 
-	public ControlComponentPublicKeysPayload deserialize(final byte[] messageBytes) {
+	/**
+	 * Defines how to deserialize the response payload.
+	 *
+	 * @param messageBytes the bytes to deserialize. Must be non-null.
+	 * @return the deserialized payload.
+	 * @throws NullPointerException if {@code messageBytes} is null.
+	 */
+	public ControlComponentPublicKeysPayload deserialize(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
-		return serializer.deserialize(messageBytesCopy, ControlComponentPublicKeysPayload.class);
+		return serializer.deserialize(messageBytes, ControlComponentPublicKeysPayload.class);
 	}
 }

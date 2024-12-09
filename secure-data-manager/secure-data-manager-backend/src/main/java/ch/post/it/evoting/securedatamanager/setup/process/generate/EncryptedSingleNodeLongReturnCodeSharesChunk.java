@@ -3,20 +3,20 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static java.util.stream.Collectors.toSet;
-import static java.util.stream.Stream.of;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 
 /**
- * Encapsulates the flattened (combining all chunks) contributions of a single control component node.
+ * Encapsulates the flattened (combining all chunks) control component code shares payloads of a single node.
  * <p>
  * All control components generate encrypted long return code shares during the configuration phase. The encrypted long return code shares contain
  * both the exponentiated encrypted partial choice return codes and the exponentiated encrypted confirmation keys.
@@ -25,19 +25,42 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 
 	private final int nodeId;
 	private final int chunkId;
-	private final List<String> verificationCardIds;
-	private final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes;
-	private final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys;
+	private final ImmutableList<String> verificationCardIds;
+	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterChoiceReturnCodeGenerationPublicKeys;
+	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys;
+	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodes;
+	private final GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectPartialChoiceReturnCodesExponentiation;
+	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKey;
+	private final GroupVector<ExponentiationProof, ZqGroup> proofsOfCorrectConfirmationKeyExponentiation;
 
-	private EncryptedSingleNodeLongReturnCodeSharesChunk(final int nodeId, final int chunkId,
-			final List<String> verificationCardIds,
-			final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes,
-			final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys) {
-		this.nodeId = nodeId;
-		this.chunkId = chunkId;
-		this.verificationCardIds = verificationCardIds;
-		this.exponentiatedEncryptedPartialChoiceReturnCodes = exponentiatedEncryptedPartialChoiceReturnCodes;
-		this.exponentiatedEncryptedConfirmationKeys = exponentiatedEncryptedConfirmationKeys;
+	public EncryptedSingleNodeLongReturnCodeSharesChunk(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+		checkNotNull(controlComponentCodeSharesPayload);
+
+		this.nodeId = controlComponentCodeSharesPayload.getNodeId();
+		this.chunkId = controlComponentCodeSharesPayload.getChunkId();
+		this.verificationCardIds = controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
+				.map(ControlComponentCodeShare::verificationCardId)
+				.collect(ImmutableList.toImmutableList());
+		voterChoiceReturnCodeGenerationPublicKeys = controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
+				.map(ControlComponentCodeShare::voterChoiceReturnCodeGenerationPublicKey)
+				.collect(GroupVector.toGroupVector());
+		voterVoteCastReturnCodeGenerationPublicKeys = controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
+				.map(ControlComponentCodeShare::voterVoteCastReturnCodeGenerationPublicKey)
+				.collect(GroupVector.toGroupVector());
+		exponentiatedEncryptedHashedPartialChoiceReturnCodes = controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
+				.map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
+				.collect(GroupVector.toGroupVector());
+		proofsOfCorrectPartialChoiceReturnCodesExponentiation = controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
+				.map(ControlComponentCodeShare::encryptedPartialChoiceReturnCodeExponentiationProof)
+				.collect(GroupVector.toGroupVector());
+		exponentiatedEncryptedHashedConfirmationKey = controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
+				.map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
+				.collect(GroupVector.toGroupVector());
+		proofsOfCorrectConfirmationKeyExponentiation = controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
+				.map(ControlComponentCodeShare::encryptedConfirmationKeyExponentiationProof)
+				.collect(GroupVector.toGroupVector());
+
+		// The group and size validations are done in the constructor of ControlComponentCodeSharesPayload.
 	}
 
 	public int getNodeId() {
@@ -48,89 +71,31 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 		return chunkId;
 	}
 
-	public List<String> getVerificationCardIds() {
+	public ImmutableList<String> getVerificationCardIds() {
 		return verificationCardIds;
 	}
 
-	public List<ElGamalMultiRecipientCiphertext> getExponentiatedEncryptedPartialChoiceReturnCodes() {
-		return exponentiatedEncryptedPartialChoiceReturnCodes;
+	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVoterChoiceReturnCodeGenerationPublicKeys() {
+		return voterChoiceReturnCodeGenerationPublicKeys;
 	}
 
-	public List<ElGamalMultiRecipientCiphertext> getExponentiatedEncryptedConfirmationKeys() {
-		return exponentiatedEncryptedConfirmationKeys;
+	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVoterVoteCastReturnCodeGenerationPublicKeys() {
+		return voterVoteCastReturnCodeGenerationPublicKeys;
 	}
 
-	public static class Builder {
-		private int nodeId;
-		private int chunkId;
-		private List<String> verificationCardIds;
-		private List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes;
-		private List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys;
+	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getExponentiatedEncryptedHashedPartialChoiceReturnCodes() {
+		return exponentiatedEncryptedHashedPartialChoiceReturnCodes;
+	}
 
-		public Builder setNodeId(final int nodeId) {
-			this.nodeId = nodeId;
-			return this;
-		}
+	public GroupVector<ExponentiationProof, ZqGroup> getProofsOfCorrectPartialChoiceReturnCodesExponentiation() {
+		return proofsOfCorrectPartialChoiceReturnCodesExponentiation;
+	}
 
-		public Builder setChunkId(final int chunkId) {
-			this.chunkId = chunkId;
-			return this;
-		}
+	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getExponentiatedEncryptedHashedConfirmationKey() {
+		return exponentiatedEncryptedHashedConfirmationKey;
+	}
 
-		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
-			this.verificationCardIds = verificationCardIds;
-			return this;
-		}
-
-		public Builder setExponentiatedEncryptedPartialChoiceReturnCodes(
-				final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes) {
-			this.exponentiatedEncryptedPartialChoiceReturnCodes = exponentiatedEncryptedPartialChoiceReturnCodes;
-			return this;
-		}
-
-		public Builder setExponentiatedEncryptedConfirmationKeys(
-				final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys) {
-			this.exponentiatedEncryptedConfirmationKeys = exponentiatedEncryptedConfirmationKeys;
-			return this;
-		}
-
-		/**
-		 * Creates the EncryptedSingleNodeLongReturnCodeShares. All fields must have been set and be non-null.
-		 *
-		 * @return a new EncryptedNodeLongCodeShares.
-		 * @throws NullPointerException      if any of the fields is null.
-		 * @throws IllegalArgumentException  if
-		 *                                   <ul>
-		 *                                       <li>the return codes contributions node ids are invalid (size or values).</li>
-		 *                                       <li>the return codes contributions chunk ids are not positive.</li>
-		 *                                       <li>the {@code verificationCardIds}, {@code exponentiatedEncryptedPartialChoiceReturnCodes} and {@code exponentiatedEncryptedConfirmationKey} do not have the same size.</li>
-		 *                                       <li>the {@code verificationCardIds} do not only contains distinct elements.</li>
-		 *                                   </ul>
-		 * @throws FailedValidationException if
-		 *                                   <ul>
-		 *                                       <li>{@code electionEventId} has an invalid UUID format.</li>
-		 *                                       <li>{@code verificationCardSetId} has an invalid UUID format.</li>
-		 *                                       <li>{@code verificationCardIds} contains an id with an invalid UUID format.</li>
-		 *                                   </ul>
-		 */
-		public EncryptedSingleNodeLongReturnCodeSharesChunk build() {
-			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
-			checkArgument(chunkId >= 0, String.format("Control component chunk id must be positive. [chunkId: %s]", chunkId));
-			checkNotNull(verificationCardIds);
-			verificationCardIds.forEach(Validations::validateUUID);
-			checkNotNull(exponentiatedEncryptedPartialChoiceReturnCodes);
-			checkNotNull(exponentiatedEncryptedConfirmationKeys);
-
-			checkArgument(of(verificationCardIds, exponentiatedEncryptedPartialChoiceReturnCodes, exponentiatedEncryptedConfirmationKeys)
-					.map(List::size)
-					.collect(toSet())
-					.size() == 1, "The flattened contributions of a single control component node must the same size.");
-
-			checkArgument(this.verificationCardIds.stream().distinct().count() == this.verificationCardIds.size(),
-					"All verification card ids must be distinct.");
-
-			return new EncryptedSingleNodeLongReturnCodeSharesChunk(nodeId, chunkId, verificationCardIds,
-					exponentiatedEncryptedPartialChoiceReturnCodes, exponentiatedEncryptedConfirmationKeys);
-		}
+	public GroupVector<ExponentiationProof, ZqGroup> getProofsOfCorrectConfirmationKeyExponentiation() {
+		return proofsOfCorrectConfirmationKeyExponentiation;
 	}
 }

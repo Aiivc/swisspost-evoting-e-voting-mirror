@@ -14,7 +14,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +25,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -36,11 +37,12 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("An ElectoralBoardHashesPayloadFileRepository")
 class ElectoralBoardHashesPayloadFileRepositoryTest {
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
-	private static final List<byte[]> ELECTORAL_BOARD_HASHES = List.of("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8),
-			"Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8));
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String EXISTING_ELECTION_EVENT_ID = "DF384F4747A0819718C22CC57ED8183D";
+	private static final String CORRUPTED_ELECTION_EVENT_ID = "514BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final ImmutableList<ImmutableByteArray> ELECTORAL_BOARD_HASHES = ImmutableList.of(
+			new ImmutableByteArray("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8)),
+			new ImmutableByteArray("Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8)));
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
@@ -67,7 +69,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload =
 				new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID, ELECTORAL_BOARD_HASHES);
 
-		final byte[] signature = new byte[] { 1, 2 };
+		final ImmutableByteArray signature = ImmutableByteArray.of((byte) 1, (byte) 2);
 		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
 
@@ -92,8 +94,8 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
+			final PathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
+			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(objectMapper, setupPathResolver);
 		}
 
 		@BeforeEach
@@ -116,14 +118,14 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 		}
 
 		private ElectoralBoardHashesPayload getValidElectoralBoardHashesPayload() {
-			final ElectoralBoardHashesPayload electoralBoardHashesPayload =
-					new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID, ELECTORAL_BOARD_HASHES);
+			final ElectoralBoardHashesPayload validElectoralBoardHashesPayload = new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID,
+					ELECTORAL_BOARD_HASHES);
 
-			final byte[] payloadHash = HashFactory.createHash().recursiveHash(electoralBoardHashesPayload);
+			final ImmutableByteArray payloadHash = HashFactory.createHash().recursiveHash(validElectoralBoardHashesPayload);
 			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
-			electoralBoardHashesPayload.setSignature(signature);
+			validElectoralBoardHashesPayload.setSignature(signature);
 
-			return electoralBoardHashesPayload;
+			return validElectoralBoardHashesPayload;
 		}
 	}
 

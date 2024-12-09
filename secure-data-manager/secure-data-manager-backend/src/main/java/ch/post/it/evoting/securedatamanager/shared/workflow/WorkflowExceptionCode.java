@@ -21,6 +21,7 @@ public enum WorkflowExceptionCode {
 	TIME_OUT,
 	// Generate print file
 	CONFIGURATION_ANONYMIZED_MISSING,
+	CONFIGURE_VOTER_PORTAL_INVALID,
 	// Mix download
 	VOTER_PORTAL_NOT_ENABLED,
 	// Decrypt

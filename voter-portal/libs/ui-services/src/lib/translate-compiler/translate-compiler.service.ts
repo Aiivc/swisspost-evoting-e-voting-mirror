@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
+import {Injectable, inject} from '@angular/core';
 import {TranslateCompiler} from '@ngx-translate/core';
 import {TranslatePlaceholders} from '@vp/util-types';
 import {ConfigurationService} from '../configuration/configuration.service';
@@ -34,7 +34,8 @@ function replacePlaceholders<T extends string | Translations>(
  */
 @Injectable()
 export class SwpTranslateCompiler implements TranslateCompiler {
-	constructor(private readonly configuration: ConfigurationService) {}
+	private readonly configuration = inject(ConfigurationService);
+
 
 	compile(value: string): string {
 		return value;

@@ -21,7 +21,7 @@ The voter-portal supports multiple electoral models:
   and candidates appearing on multiple lists
 - Elections without lists
 
-The voter-portal builds upon the voting-client-js, which implements the voting client's
+The voter-portal builds upon the voting-client, which implements the voting client's
 cryptographic algorithms.
 
 ## Usage
@@ -59,12 +59,17 @@ as [DNSSEC](https://www.nic.ch/security/dnssec/)
 
 ## Configuration
 
-The Voter Portal needs some configuration keys to bootstrap properly. These configuration values are set
-in `webapps/ROOT/assets/configuration/portalConfig.json`.
+The Voter Portal requires specific configuration keys for proper initialization.
 
-### Extended authentication factor
+These configuration values are stored in a JSON file, which is uploaded to the Voting Server through the Secure Data Manager during the setup phase.
+Along with this file, the canton logo and favicon are also uploaded. The Voter Portal retrieves this configuration using the election event ID during
+the voting phase.
 
-To render the corresponding extended authentication factor UI component, the `ìdentification` key must be configured
+This configuration file should contain various parameters described below.
+
+### Extended authentication factor (mandatory)
+
+To render the corresponding extended authentication factor UI component, the `identification` key must be configured
 with `dob` or `yob`.
 
 | Value | Description                                                      |
@@ -78,7 +83,7 @@ with `dob` or `yob`.
 }
 ```
 
-### Contests capabilities
+### Contests capabilities (mandatory)
 
 The contests capabilities are configured with the `contestsCapabilities` key.
 
@@ -94,7 +99,7 @@ The contests capabilities are configured with the `contestsCapabilities` key.
 }
 ```
 
-### Request timeout
+### Request timeout (mandatory)
 
 The Voter Portal displays a timeout page if a request exceeds the configured timeout duration. These timeouts are configured with
 the `requestTimeout` key. All durations are in milliseconds, e.g. 30000 for 30 seconds.
@@ -117,7 +122,7 @@ Note: The duration should be equal to or smaller than the `responseCompletion.de
 }
 ```
 
-### Translation Placeholders
+### Translation Placeholders (mandatory)
 
 The translations are customizable with the `translatePlaceholders` key.
 All the values are mandatory, if a value is not defined for an election event please fill it an empty string `""`.
@@ -145,7 +150,16 @@ All the values are mandatory, if a value is not defined for an election event pl
 			"voting_card_remark_1": "Dort erhalten Sie auch das Stimmmaterial für die Stimmabgabe per Brief oder an der Urne.",
 			"voting_card_remark_2": "Das Stimmaterial für die Stimmabgabe per Brief oder an der Urne erhalten Sie bei <a href=\"https://www.evoting.ch\" target=\"_blank\">Ihrer Gemeinde</a>.",
 			"voting_card_remark_3": "Solange Sie den Bestätigungscode noch nicht eingegeben haben, können Sie den Prozess der elektronischen Stimmabgabe abbrechen und stattdessen brieflich oder an der Urne abstimmen bzw. wählen. Das Stimmmaterial für die Stimmabgabe per Brief oder an der Urne erhalten Sie bei <a href=\"https://www.evoting.ch\" target=\"_blank\">Ihrer Gemeinde</a>."
-		}
+		},
+		"fr": {
+			...
+        },
+		"it": {
+			...
+		},
+		"rm": {
+			...
+		},
 	}
 }
 ```
@@ -153,14 +167,15 @@ All the values are mandatory, if a value is not defined for an election event pl
 To see where these keys are used you can have a look at the translation files `[LOCALE].json` located
 in `webapps/ROOT/assets/i18n/`.
 
-### Header Customization
+### Header Customization (mandatory)
 
 The Voter Portal header can be customized to display for example a specific logo. Here are the customizable keys in
 the `header` node.
 
+The logo and the favicon are uploaded to the Voting Server via the Secure Data Manager at the setup phase.
+
 | Header node key       | Data type                          | Description                                                                                                                 |
 |-----------------------|------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| logoPath              | `{desktop:string, mobile: string}` | Path to the logo displayed in the header. Each path is relative from `assets/configuration/img/`.                           |
 | logoHeight            | `{desktop:number, mobile: number}` | Height of the logo in pixels.                                                                                               |
 | reverse (optional)    | `boolean`                          | If `true` the header is reversed, the logo appears on the right. Default is `false`.                                        |
 | background (optional) | `string`                           | CSS background definition (i.e. `linear-gradient(180deg,#f7f7f7 0,#ebebeb)`). Default is `none`.                            |
@@ -171,10 +186,6 @@ the `header` node.
 ```json5
 {
 	"header": {
-		"logoPath": {
-			"desktop": "post-logo.svg",
-			"mobile": "post-logo.svg"
-		},
 		"logoHeight": {
 			"desktop": 72,
 			"mobile": 56
@@ -194,7 +205,7 @@ the `header` node.
 }
 ```
 
-### Additional Legal Terms
+### Additional Legal Terms (optional)
 
 By configuring an `additionalLegalTerms` node, you add additional legal terms to the Legal Terms page. These additional
 legal terms are added before the default legal terms.
@@ -209,7 +220,7 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 | LegalTerm.sections            | `LegalTermSection[]` | An array of LegalTermSection.                                                                                                                                              |
 | LegalTermSection.sectionTitle | `string`             | Title of the legal terms section.                                                                                                                                          |
 | LegalTermSection.terms        | `string[]`           | Array of legal terms for the section. Each term is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
-| LegalTermSection.confirm      | `string`             | Label of the legal terms confirmation checkbox for the section.                                                                                                                           |
+| LegalTermSection.confirm      | `string`             | Label of the legal terms confirmation checkbox for the section.                                                                                                            |
 
 ```json5
 {
@@ -245,11 +256,10 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 }
 ```
 
-### Additional FAQs
+### Additional FAQs (optional)
 
 By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections
-are added the top of the FAQ
-sections list in the order defined in this configuration.
+are added the top of the FAQ sections list in the order defined in this configuration.
 
 Here are the customizable keys in the `additionalFAQs` node.
 

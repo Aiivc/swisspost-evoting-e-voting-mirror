@@ -5,50 +5,71 @@ package ch.post.it.evoting.votingserver.cardmanagementapi;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
+import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
+import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
-import ch.post.it.evoting.votingserver.process.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.VotingCardDto;
 
-@WebFluxTest(controllers = VotingCardManagerController.class)
+@WebFluxTest(value = VotingCardManagerController.class)
 class VotingCardManagerControllerIT {
 
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static ObjectMapper objectMapper;
 
 	@Autowired
 	private WebTestClient webTestClient;
 
+	@Autowired
+	private ObjectMapper objectMapper;
+
+	@MockBean
+	private ElectionEventService electionEventService;
+
 	@MockBean
 	private VerificationCardService verificationCardService;
 
-	@BeforeAll
-	static void setUp() {
-		objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
-	}
+	@MockBean
+	private ContextHolder contextHolder;
+
+	@MockBean
+	private TenantLookupService tenantLookupService;
+
+	@MockBean
+	private TenantService tenantService;
 
 	@Test
 	void searchHappyPathRest() throws Exception {
 		// given
+		final String electionEvenId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId2 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId3 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
@@ -60,34 +81,124 @@ class VotingCardManagerControllerIT {
 		final String votingCardId9 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId10 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
-		final String targetUrl = String.format("/api/v1/voting-card-manager/voting-cards/%s", votingCardId);
+		final ImmutableList<VotingCardDto> expectedVotingCards = ImmutableList.of(
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId2, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId3, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId4, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId5, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId6, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId7, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId8, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId9, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId10, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()));
 
-		final List<VotingCardDto> expectedVotingCards = new ArrayList<>();
-		expectedVotingCards.add(new VotingCardDto(votingCardId, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId2, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId3, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId4, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId5, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId6, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId7, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId8, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId9, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId10, VerificationCardState.CONFIRMED, LocalDateTime.now()));
-
+		final String targetUrl = "/api/v1/votingcardmanager/votingcards/query";
+		final String url = UriComponentsBuilder.fromUriString(targetUrl)
+				.toUriString();
 		when(verificationCardService.searchVotingCards(votingCardId)).thenReturn(expectedVotingCards);
 
 		// when
-		final String jsonResult = webTestClient.get().uri(targetUrl)
+		final String jsonResult = webTestClient.post().uri(url)
+				.bodyValue(votingCardId)
 				.exchange()
 				.expectStatus().isOk()
 				.returnResult(String.class)
 				.getResponseBody()
 				.blockFirst();
 
-		final List<VotingCardDto> actualVotingCards = objectMapper.readValue(jsonResult, new TypeReference<>() {
+		final ImmutableList<VotingCardDto> actualVotingCards = objectMapper.readValue(jsonResult, new TypeReference<>() {
 		});
 
 		// then
-		assertEquals(expectedVotingCards,actualVotingCards);
+		assertEquals(expectedVotingCards, actualVotingCards);
+	}
+
+	@Nested
+	class getUsedVotingCards {
+		final String targetUrl = "/api/v1/votingcardmanager/electionevents/%s/votingcards/used";
+
+		@Test
+		void happyPath() throws JsonProcessingException {
+			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+
+			// Make sure the service knows the event exists.
+			when(electionEventService.exists(electionEventId)).thenReturn(true);
+
+			// Make sure a used voting card exists.
+			final ImmutableList<UsedVotingCardDTO> usedVotingCards = ImmutableList.of(
+					new UsedVotingCardDTO(
+							electionEventId,
+							RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet),
+							RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet),
+							RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet),
+							VerificationCardState.CONFIRMED,
+							LocalDateTime.now())
+			);
+			when(verificationCardService.getUsedVotingCardsByElectionEventId(electionEventId)).thenReturn(usedVotingCards);
+
+			final String URL = String.format(targetUrl, electionEventId);
+
+			final String retrievedJson = webTestClient.get()
+					.uri(URL)
+					.exchange()
+					.expectStatus().isOk()
+					.returnResult(String.class)
+					.getResponseBody()
+					.blockFirst();
+
+			final ImmutableList<UsedVotingCardDTO> retrievedUsedVotingCards = objectMapper.readValue(retrievedJson, new TypeReference<>() {
+			});
+
+			assertEquals(usedVotingCards, retrievedUsedVotingCards);
+		}
+
+		@Test
+		void electionEventNotfound() {
+			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+
+			// Make sure the service knows the event exists.
+			when(electionEventService.exists(electionEventId)).thenReturn(false);
+
+			final String URL = String.format(targetUrl, electionEventId);
+
+			assertNotNull(webTestClient.get()
+					.uri(URL)
+					.exchange()
+					.expectStatus()
+					.isNotFound());
+		}
+
+		@Test
+		void electionEventIdInvalid() {
+			final String invalidElectionEventId = "invalidElectionEventId";
+
+			final String URL = String.format(targetUrl, invalidElectionEventId);
+
+			assertNotNull(webTestClient.get()
+					.uri(URL)
+					.exchange()
+					.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED));
+		}
+	}
+
+	@TestConfiguration
+	static class Configuration {
+
+		@Bean
+		ObjectMapper objectMapper() {
+			// Override default object mapper instantiated when using WebTestClient.
+			return DomainObjectMapper.getNewInstance();
+		}
 	}
 }

@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventStateEntity;
@@ -39,7 +38,6 @@ public class ElectionEventStateService {
 	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@Transactional
 	public ElectionEventState getElectionEventState(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -59,7 +57,6 @@ public class ElectionEventStateService {
 	 * @throws IllegalStateException     if the transition to the new state is invalid.
 	 * @see ElectionEventState#isTransitionValid(ElectionEventState)
 	 */
-	@Transactional
 	public void updateElectionEventState(final String electionEventId, final ElectionEventState newElectionEventState) {
 		validateUUID(electionEventId);
 		checkNotNull(newElectionEventState);
@@ -76,7 +73,7 @@ public class ElectionEventStateService {
 	}
 
 	private ElectionEventStateEntity getElectionEventStateEntity(final String electionEventId) {
-		final ElectionEventStateEntity electionEventStateEntity = electionEventStateRepository.findByElectionEventId(electionEventId)
+		final ElectionEventStateEntity electionEventStateEntity = electionEventStateRepository.findById(electionEventId)
 				.orElseThrow(
 						() -> new IllegalStateException(String.format("Election event state not found. [electionEventId: %s]", electionEventId)));
 		LOGGER.debug("Retrieved election event state. [electionEventId: {}]", electionEventId);

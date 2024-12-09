@@ -1,9 +1,14 @@
 <!--
   ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
+@if (!noHeader) {
+	<vp-header/>
+}
+<div [class.invisible]="showHeaderOnly || noHeader">
+	<vp-compatibility-check/>
+	<vp-stepper [childRouteSnapshot]="childRouteSnapshot"/>
+</div>
 
-<vp-header></vp-header>
-<vp-stepper></vp-stepper>
 <main id="main" tabindex="-1">
-	<router-outlet></router-outlet>
+	<router-outlet/>
 </main>

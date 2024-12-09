@@ -5,6 +5,7 @@ package ch.post.it.evoting.controlcomponent.domain;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -14,29 +15,38 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
+
 @Entity
 @Table(name = "ENCRYPTED_VERIFIABLE_VOTE")
 public class EncryptedVerifiableVoteEntity {
 
 	@Id
-	private Long id;
+	private String verificationCardId;
 
-	@OneToOne(fetch = FetchType.LAZY)
 	@MapsId
-	@JoinColumn(name = "VERIFICATION_CARD_FK_ID")
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_ID", referencedColumnName = "VERIFICATION_CARD_ID")
 	private VerificationCardEntity verificationCardEntity;
 
-	private byte[] contextIds;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray contextIds;
 
-	private byte[] encryptedVote;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray encryptedVote;
 
-	private byte[] exponentiatedEncryptedVote;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray exponentiatedEncryptedVote;
 
-	private byte[] encryptedPartialChoiceReturnCodes;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray encryptedPartialChoiceReturnCodes;
 
-	private byte[] exponentiationProof;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray exponentiationProof;
 
-	private byte[] plaintextEqualityProof;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray plaintextEqualityProof;
 
 	@Version
 	private Integer changeControlId;
@@ -44,8 +54,9 @@ public class EncryptedVerifiableVoteEntity {
 	public EncryptedVerifiableVoteEntity() {
 	}
 
-	private EncryptedVerifiableVoteEntity(final byte[] contextIds, final byte[] encryptedVote, final byte[] exponentiatedEncryptedVote,
-			final byte[] encryptedPartialChoiceReturnCodes, final byte[] exponentiationProof, final byte[] plaintextEqualityProof,
+	private EncryptedVerifiableVoteEntity(final ImmutableByteArray contextIds, final ImmutableByteArray encryptedVote,
+			final ImmutableByteArray exponentiatedEncryptedVote, final ImmutableByteArray encryptedPartialChoiceReturnCodes,
+			final ImmutableByteArray exponentiationProof, final ImmutableByteArray plaintextEqualityProof,
 			final VerificationCardEntity verificationCardEntity) {
 		this.contextIds = contextIds;
 		this.encryptedVote = encryptedVote;
@@ -56,27 +67,27 @@ public class EncryptedVerifiableVoteEntity {
 		this.verificationCardEntity = verificationCardEntity;
 	}
 
-	public byte[] getEncryptedVote() {
+	public ImmutableByteArray getEncryptedVote() {
 		return encryptedVote;
 	}
 
-	public byte[] getExponentiatedEncryptedVote() {
+	public ImmutableByteArray getExponentiatedEncryptedVote() {
 		return exponentiatedEncryptedVote;
 	}
 
-	public byte[] getEncryptedPartialChoiceReturnCodes() {
+	public ImmutableByteArray getEncryptedPartialChoiceReturnCodes() {
 		return encryptedPartialChoiceReturnCodes;
 	}
 
-	public byte[] getExponentiationProof() {
+	public ImmutableByteArray getExponentiationProof() {
 		return exponentiationProof;
 	}
 
-	public byte[] getPlaintextEqualityProof() {
+	public ImmutableByteArray getPlaintextEqualityProof() {
 		return plaintextEqualityProof;
 	}
 
-	public byte[] getContextIds() {
+	public ImmutableByteArray getContextIds() {
 		return contextIds;
 	}
 
@@ -90,40 +101,40 @@ public class EncryptedVerifiableVoteEntity {
 
 	public static class Builder {
 
-		private byte[] contextIds;
-		private byte[] encryptedVote;
-		private byte[] exponentiatedEncryptedVote;
-		private byte[] encryptedPartialChoiceReturnCodes;
-		private byte[] exponentiationProof;
-		private byte[] plaintextEqualityProof;
+		private ImmutableByteArray contextIds;
+		private ImmutableByteArray encryptedVote;
+		private ImmutableByteArray exponentiatedEncryptedVote;
+		private ImmutableByteArray encryptedPartialChoiceReturnCodes;
+		private ImmutableByteArray exponentiationProof;
+		private ImmutableByteArray plaintextEqualityProof;
 		private VerificationCardEntity verificationCardEntity;
 
-		public Builder setContextIds(final byte[] contextIds) {
+		public Builder setContextIds(final ImmutableByteArray contextIds) {
 			this.contextIds = checkNotNull(contextIds);
 			return this;
 		}
 
-		public Builder setEncryptedVote(final byte[] encryptedVote) {
+		public Builder setEncryptedVote(final ImmutableByteArray encryptedVote) {
 			this.encryptedVote = checkNotNull(encryptedVote);
 			return this;
 		}
 
-		public Builder setExponentiatedEncryptedVote(final byte[] exponentiatedEncryptedVote) {
+		public Builder setExponentiatedEncryptedVote(final ImmutableByteArray exponentiatedEncryptedVote) {
 			this.exponentiatedEncryptedVote = checkNotNull(exponentiatedEncryptedVote);
 			return this;
 		}
 
-		public Builder setEncryptedPartialChoiceReturnCodes(final byte[] encryptedPartialChoiceReturnCodes) {
+		public Builder setEncryptedPartialChoiceReturnCodes(final ImmutableByteArray encryptedPartialChoiceReturnCodes) {
 			this.encryptedPartialChoiceReturnCodes = checkNotNull(encryptedPartialChoiceReturnCodes);
 			return this;
 		}
 
-		public Builder setExponentiationProof(final byte[] exponentiationProof) {
+		public Builder setExponentiationProof(final ImmutableByteArray exponentiationProof) {
 			this.exponentiationProof = checkNotNull(exponentiationProof);
 			return this;
 		}
 
-		public Builder setPlaintextEqualityProof(final byte[] plaintextEqualityProof) {
+		public Builder setPlaintextEqualityProof(final ImmutableByteArray plaintextEqualityProof) {
 			this.plaintextEqualityProof = checkNotNull(plaintextEqualityProof);
 			return this;
 		}

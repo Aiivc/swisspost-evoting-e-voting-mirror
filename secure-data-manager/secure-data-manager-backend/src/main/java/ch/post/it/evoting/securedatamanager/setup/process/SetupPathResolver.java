@@ -57,6 +57,11 @@ public class SetupPathResolver extends PathResolver {
 	}
 
 	@Override
+	public Path resolveVoterPortalConfigurationPath() {
+		throw new UnsupportedOperationException("The voter portal configuration path is not available in the setup SDM.");
+	}
+
+	@Override
 	public Path resolveOutputPath() {
 		return output;
 	}
@@ -86,4 +91,5 @@ public class SetupPathResolver extends PathResolver {
 	public Path resolvePrintingOutputPath() {
 		return printOutput;
 	}
+
 }

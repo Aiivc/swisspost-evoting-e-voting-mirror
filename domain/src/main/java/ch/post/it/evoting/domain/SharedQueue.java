@@ -11,6 +11,7 @@ public class SharedQueue {
 
 	public static final String MESSAGE_HEADER_NODE_ID = "nodeId";
 	public static final String MESSAGE_HEADER_MESSAGE_TYPE = "message_type";
+	public static final String MESSAGE_HEADER_TENANT_ID = "tenantId";
 
 	private SharedQueue() {
 		// static usage only.

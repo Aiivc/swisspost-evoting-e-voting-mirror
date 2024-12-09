@@ -14,10 +14,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
-import ch.post.it.evoting.votingserver.process.VerificationCardState;
+import ch.post.it.evoting.votingserver.process.VerificationCardStateValidator;
 import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
@@ -64,7 +65,7 @@ public class VerifyAuthenticationChallengeService {
 
 		// Check that verification card is not blocked or in an incoherent state with respect to the current authenticationStep.
 		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
-		VerificationCardState.validateVerificationCardState(authenticationStep, verificationCardState);
+		VerificationCardStateValidator.validateVerificationCardState(authenticationStep, verificationCardState);
 
 		// Check that the ballot box is still opened.
 		validateBallotBoxTime(authenticationStep, credentialId);
@@ -82,7 +83,8 @@ public class VerifyAuthenticationChallengeService {
 		final VerifyAuthenticationChallengeInput input = new VerifyAuthenticationChallengeInput(authenticationStep, derivedAuthenticationChallenge,
 				baseAuthenticationChallenge, authenticationNonce);
 
-		LOGGER.debug("Performing VerifyAuthenticationChallenge algorithm... [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
+		LOGGER.debug("Performing VerifyAuthenticationChallenge algorithm... [electionEventId: {}, credentialId: {}, authenticationStep: {}]",
+				electionEventId, credentialId, authenticationStep);
 
 		final VerifyAuthenticationChallengeOutput output = verifyAuthenticationChallengeAlgorithm.verifyAuthenticationChallenge(context, input);
 
@@ -90,12 +92,13 @@ public class VerifyAuthenticationChallengeService {
 
 		if (!VerifyAuthenticationChallengeStatus.SUCCESS.equals(status)) {
 			final String errorMessage = String.format(
-					"Verification of authentication challenge failed. [electionEventId: %s, credentialId: %s, reason: %s]", electionEventId,
-					credentialId, output.getErrorMessage());
+					"Verification of authentication challenge failed. [electionEventId: %s, credentialId: %s, authenticationStep: %s, reason: %s]",
+					electionEventId, credentialId, authenticationStep, output.getErrorMessage());
 			throw new VerifyAuthenticationChallengeException(status, output.getAttemptsLeft(), errorMessage);
 		}
 
-		LOGGER.info("Successfully verified authentication challenge. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
+		LOGGER.info("Successfully verified authentication challenge. [electionEventId: {}, credentialId: {}, authenticationStep: {}]",
+				electionEventId, credentialId, authenticationStep);
 	}
 
 	private void validateBallotBoxTime(final AuthenticationStep authenticationStep, final String credentialId) {

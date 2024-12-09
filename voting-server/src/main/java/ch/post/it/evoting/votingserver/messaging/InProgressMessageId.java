@@ -3,13 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
+
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 public class InProgressMessageId implements Serializable {
 
@@ -26,7 +27,7 @@ public class InProgressMessageId implements Serializable {
 
 	public InProgressMessageId(final String correlationId, final int nodeId) {
 		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.contains(nodeId));
+		checkArgument(ControlComponentNode.ids().contains(nodeId));
 
 		this.correlationId = correlationId;
 		this.nodeId = nodeId;

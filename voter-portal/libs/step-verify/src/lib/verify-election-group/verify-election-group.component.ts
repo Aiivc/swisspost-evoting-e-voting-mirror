@@ -1,0 +1,13 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+import {Component, Input} from '@angular/core';
+import {ElectionTexts} from 'electoral-model';
+
+@Component({
+	selector: 'vp-verify-election-group',
+	templateUrl: './verify-election-group.component.html',
+})
+export class VerifyElectionGroupComponent {
+	@Input({required: true}) electionTexts!: ElectionTexts;
+}

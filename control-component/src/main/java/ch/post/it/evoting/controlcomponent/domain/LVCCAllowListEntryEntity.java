@@ -17,12 +17,12 @@ import jakarta.persistence.Version;
 @Table(name = "LVCC_ALLOW_LIST_ENTRY")
 public class LVCCAllowListEntryEntity {
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID", referencedColumnName = "ID")
-	private VerificationCardSetEntity verificationCardSetEntity;
-
 	@Id
 	private String longVoteCastReturnCode;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID", referencedColumnName = "VERIFICATION_CARD_SET_ID")
+	private VerificationCardSetEntity verificationCardSetEntity;
 
 	@Version
 	private Integer changeControlId;

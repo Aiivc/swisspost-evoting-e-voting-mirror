@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -24,6 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -40,7 +41,7 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String EXISTING_VOTING_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final int NUMBER_OF_VOTER_INITIAL_CODES = 3;
 
 	private static ObjectMapper objectMapper;
@@ -59,27 +60,28 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 
 		final VoterInitialCodesPayloadFileRepository repository = new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
 
-		repository.save(validVoterInitialCodesPayload(), EXISTING_VOTING_CARD_SET_ID);
+		repository.save(validVoterInitialCodesPayload(), EXISTING_VERIFICATION_CARD_SET_ID);
 	}
 
 	private static VoterInitialCodesPayload validVoterInitialCodesPayload() {
-		final List<String> voterIdentifications = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
-		final List<String> UUIDs = List.of(
+		final ImmutableList<String> voterIdentifications = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
+		final ImmutableList<String> UUIDs = ImmutableList.of(
 				random.genRandomString(ID_LENGTH, base16Alphabet),
 				random.genRandomString(ID_LENGTH, base16Alphabet),
 				random.genRandomString(ID_LENGTH, base16Alphabet));
-		final List<String> SVKs = List.of(
+		final ImmutableList<String> SVKs = ImmutableList.of(
 				ElectionSetupUtils.genStartVotingKey(),
 				ElectionSetupUtils.genStartVotingKey(),
 				ElectionSetupUtils.genStartVotingKey());
-		final List<String> extendedAuthenticationFactor = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
-		final List<String> BCKs = random.genUniqueDecimalStrings(9, NUMBER_OF_VOTER_INITIAL_CODES);
+		final ImmutableList<String> extendedAuthenticationFactor = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
+		final ImmutableList<String> BCKs = random.genUniqueDecimalStrings(9, NUMBER_OF_VOTER_INITIAL_CODES);
 
-		final List<VoterInitialCodes> voterInitialCodes = IntStream.range(0, NUMBER_OF_VOTER_INITIAL_CODES).mapToObj(i -> new VoterInitialCodes(
+		final ImmutableList<VoterInitialCodes> voterInitialCodes = IntStream.range(0, NUMBER_OF_VOTER_INITIAL_CODES)
+				.mapToObj(i -> new VoterInitialCodes(
 				voterIdentifications.get(i), UUIDs.get(i), UUIDs.get(i), SVKs.get(i), extendedAuthenticationFactor.get(i), BCKs.get(i))
-		).toList();
+				).collect(toImmutableList());
 
-		return new VoterInitialCodesPayload(EXISTING_ELECTION_EVENT_ID, EXISTING_VOTING_CARD_SET_ID, voterInitialCodes);
+		return new VoterInitialCodesPayload(EXISTING_ELECTION_EVENT_ID, EXISTING_VERIFICATION_CARD_SET_ID, voterInitialCodes);
 	}
 
 	@Nested
@@ -107,7 +109,7 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("valid voter initial codes payload creates file")
 		void save() {
-			final Path savedPath = voterInitialCodesPayloadFileRepositoryTemp.save(voterInitialCodesPayload, EXISTING_VOTING_CARD_SET_ID);
+			final Path savedPath = voterInitialCodesPayloadFileRepositoryTemp.save(voterInitialCodesPayload, EXISTING_VERIFICATION_CARD_SET_ID);
 
 			assertTrue(Files.exists(savedPath));
 		}
@@ -115,28 +117,28 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("null parameters throws NullPointerException")
 		void saveNullVoterInitialCodes() {
-			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadFileRepositoryTemp.save(null, EXISTING_VOTING_CARD_SET_ID));
+			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadFileRepositoryTemp.save(null, EXISTING_VERIFICATION_CARD_SET_ID));
 			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadFileRepositoryTemp.save(voterInitialCodesPayload, null));
 		}
 	}
 
 	@Nested
-	@DisplayName("calling findByElectionEventIdAndVotingCardSetId")
+	@DisplayName("calling findByElectionEventIdAndVerificationCardSetId")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class FindByIdTest {
 
 		@Test
 		@DisplayName("for existing voter initial codes payload returns it")
 		void existingVoterInitialCodes() {
-			assertTrue(voterInitialCodesPayloadFileRepository.findByElectionEventIdAndVotingCardSetId(EXISTING_ELECTION_EVENT_ID,
-					EXISTING_VOTING_CARD_SET_ID).isPresent());
+			assertTrue(voterInitialCodesPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(EXISTING_ELECTION_EVENT_ID,
+					EXISTING_VERIFICATION_CARD_SET_ID).isPresent());
 		}
 
 		@Test
 		@DisplayName("for non existing voter initial codes payload return empty optional")
 		void nonExistingVoterInitialCodes() {
-			assertFalse(voterInitialCodesPayloadFileRepository.findByElectionEventIdAndVotingCardSetId(NON_EXISTING_ELECTION_EVENT_ID,
-					EXISTING_VOTING_CARD_SET_ID).isPresent());
+			assertFalse(voterInitialCodesPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(NON_EXISTING_ELECTION_EVENT_ID,
+					EXISTING_VERIFICATION_CARD_SET_ID).isPresent());
 		}
 
 	}

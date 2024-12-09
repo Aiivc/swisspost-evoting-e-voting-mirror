@@ -8,10 +8,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.function.Function;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -46,7 +45,7 @@ public record GenCMTableInput(ElGamalMultiRecipientPrivateKey setupSecretKey,
 		preVoteCastReturnCodes = GroupVector.from(checkNotNull(preVoteCastReturnCodes));
 
 		// Input size checks.
-		final List<Integer> inputsSize = Arrays.asList(encryptedPreChoiceReturnCodes.size(), preVoteCastReturnCodes.size());
+		final ImmutableList<Integer> inputsSize = ImmutableList.of(encryptedPreChoiceReturnCodes.size(), preVoteCastReturnCodes.size());
 		checkArgument(inputsSize.stream().allMatch(size -> size > 0), "All inputs must not be empty.");
 		checkArgument(allEqual(inputsSize.stream(), Function.identity()), "All inputs sizes must be the same.");
 		checkArgument(setupSecretKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
@@ -54,7 +53,7 @@ public record GenCMTableInput(ElGamalMultiRecipientPrivateKey setupSecretKey,
 		checkArgument(encryptedPreChoiceReturnCodes.getElementSize() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 				"The size of the encrypted pre-Choice Return Codes must be at most n_sup. [n_sup: %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
-		// Cross group checks.
+		// Cross-group checks.
 		checkArgument(encryptedPreChoiceReturnCodes.getGroup().equals(preVoteCastReturnCodes.getGroup()),
 				"All inputs must have the same Gq group.");
 	}

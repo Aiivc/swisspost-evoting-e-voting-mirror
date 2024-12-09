@@ -3,40 +3,37 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+import java.util.function.Function;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.securedatamanager.setup.process.precompute.BallotConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.PrimesMappingTableEntrySubsetBuilder;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
 public class GenSetupDataService {
 
-	private final BallotConfigService ballotConfigService;
-	private final BallotBoxService ballotBoxService;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final EvotingConfigService evotingConfigService;
 	private final GenSetupDataAlgorithm genSetupDataAlgorithm;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 
 	public GenSetupDataService(
-			final BallotConfigService ballotConfigService,
-			final BallotBoxService ballotBoxService,
-			final VotingCardSetRepository votingCardSetRepository,
-			final GenSetupDataAlgorithm genSetupDataAlgorithm) {
-		this.ballotConfigService = ballotConfigService;
-		this.ballotBoxService = ballotBoxService;
-		this.votingCardSetRepository = votingCardSetRepository;
+			final EvotingConfigService evotingConfigService,
+			final GenSetupDataAlgorithm genSetupDataAlgorithm,
+			final VerificationCardSetRepository verificationCardSetRepository) {
+		this.evotingConfigService = evotingConfigService;
 		this.genSetupDataAlgorithm = genSetupDataAlgorithm;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 	}
 
 	/**
@@ -49,25 +46,17 @@ public class GenSetupDataService {
 		validateUUID(electionEventId);
 		validateSeed(seed);
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId);
+		final Configuration configuration = evotingConfigService.load();
 
-		final Map<String, List<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = votingCardSetIds.stream()
+		final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = verificationCardSetIds.stream()
 				.parallel()
-				.collect(Collectors.toMap(
-						votingCardSetRepository::getVerificationCardSetId,
-						votingCardSetId -> {
-							final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
-							final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
-							final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
-
-							final List<String> actualVotingOptions = ballot.getActualVotingOptions();
-							final List<String> semanticInformation = ballot.getSemanticInformation();
-							final List<String> correctnessInformation = ballot.getCorrectnessInformation();
-
-							return IntStream.range(0, actualVotingOptions.size()).parallel()
-									.mapToObj(i -> new PrimesMappingTableEntrySubset(actualVotingOptions.get(i), semanticInformation.get(i),
-											correctnessInformation.get(i)))
-									.toList();
+				.collect(toImmutableMap(
+						Function.identity(),
+						verificationCardSetId -> {
+							final ImmutableList<String> domainsOfInfluence = verificationCardSetRepository.getVerificationCardSetDomainsOfInfluence(
+									verificationCardSetId);
+							return PrimesMappingTableEntrySubsetBuilder.create(configuration, domainsOfInfluence);
 						}));
 
 		final GenSetupDataContext genSetupDataContext = new GenSetupDataContext(optionsInformationPerVerificationCardSetId);

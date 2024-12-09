@@ -10,6 +10,9 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import java.math.BigInteger;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -17,8 +20,12 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  *
  * @param derivedVoterIdentifier         which corresponds to the credentialId. Must be a valid uuid.
  * @param derivedAuthenticationChallenge the derived authentication challenge. Must be a valid base64 encoded string.
+ * @param authenticationNonce            the authentication nonce. Must be in range [0, 2<sup>256</sup>).
  */
-public record AuthenticationChallenge(String derivedVoterIdentifier, String derivedAuthenticationChallenge, BigInteger authenticationNonce) {
+public record AuthenticationChallenge(String derivedVoterIdentifier, String derivedAuthenticationChallenge,
+									  @JsonSerialize(using = BigIntegerSerializer.class)
+									  @JsonDeserialize(using = BigIntegerDeserializer.class)
+									  BigInteger authenticationNonce) {
 
 	private static final int l_HB64 = 44;
 
@@ -37,7 +44,7 @@ public record AuthenticationChallenge(String derivedVoterIdentifier, String deri
 		checkArgument(challengeLength == l_HB64, "The derived authentication challenge must be of length of l_HB64. [actual: {}, l_BH64: {}]",
 				challengeLength, l_HB64);
 
-		checkArgument(authenticationNonce.compareTo(BigInteger.ZERO) >= 0);
+		checkArgument(authenticationNonce.signum() >= 0);
 		checkArgument(authenticationNonce.compareTo(TWO_POW_256) < 0);
 	}
 

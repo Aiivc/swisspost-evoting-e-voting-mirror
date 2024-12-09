@@ -18,7 +18,7 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -34,7 +34,7 @@ public class VerifySetupComponentPublicKeysService {
 	public static final Logger LOGGER = LoggerFactory.getLogger(VerifySetupComponentPublicKeysService.class);
 
 	private final ElectionEventService electionEventService;
-	private final ElectionContextService electionContextService;
+	private final ElectionEventContextService electionEventContextService;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm;
@@ -44,12 +44,12 @@ public class VerifySetupComponentPublicKeysService {
 
 	public VerifySetupComponentPublicKeysService(
 			final ElectionEventService electionEventService,
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm) {
 		this.electionEventService = electionEventService;
-		this.electionContextService = electionContextService;
+		this.electionEventContextService = electionEventContextService;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.verifyKeyGenerationSchnorrProofsAlgorithm = verifyKeyGenerationSchnorrProofsAlgorithm;
@@ -79,7 +79,7 @@ public class VerifySetupComponentPublicKeysService {
 				nodeId);
 
 		// Verify election event is not over.
-		final LocalDateTime electionEventFinishTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionEventFinishTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
 		checkState(LocalDateTime.now().isBefore(electionEventFinishTime), "The election event is over. [electionEventId: %s, nodeId: %s]",
 				electionEventId, nodeId);
 
@@ -100,10 +100,10 @@ public class VerifySetupComponentPublicKeysService {
 				electionEventId, nodeId);
 
 		// Verify public keys Schnorr proofs.
-		final ElectionEventContext electionEventContext = electionContextService.getElectionEventContext(electionEventId);
+		final ElectionEventContext electionEventContext = electionEventContextService.getElectionEventContext(electionEventId);
 		final VerifyKeyGenerationSchnorrProofsInput verifyKeyGenerationSchnorrProofsInput = new VerifyKeyGenerationSchnorrProofsInput(
 				setupComponentPublicKeys);
 		checkState(verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(electionEventContext,
-				verifyKeyGenerationSchnorrProofsInput), "The Schnorr proofs are invalid. [electionEventId: %s]");
+				verifyKeyGenerationSchnorrProofsInput), "The Schnorr proofs are invalid. [electionEventId: %s]", electionEventId);
 	}
 }

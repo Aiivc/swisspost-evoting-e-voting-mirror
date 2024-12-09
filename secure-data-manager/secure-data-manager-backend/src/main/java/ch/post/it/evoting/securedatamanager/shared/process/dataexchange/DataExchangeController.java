@@ -55,10 +55,8 @@ public class DataExchangeController {
 	@ResponseStatus(value = HttpStatus.OK)
 	public ExportInfo getExportInfo(
 			@RequestParam(name = "exchangeIndex")
-			final int exchangeIndex
-	) {
-		final String electionEventId = electionEventService.findElectionEventId();
-		return dataExchange.getExportInfo(electionEventId, exchangeIndex);
+			final int exchangeIndex) {
+		return dataExchange.getExportInfo(exchangeIndex);
 	}
 
 	@PostMapping("/import")

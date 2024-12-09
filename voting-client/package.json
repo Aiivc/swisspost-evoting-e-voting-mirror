@@ -1,0 +1,29 @@
+{
+	"name": "voting-client",
+	"author": "Swiss Post Ltd.",
+	"license": "(c) Copyright 2024 Swiss Post Ltd.",
+	"private": true,
+	"version": "1.5.0-0-RC4",
+	"scripts": {
+		"build": "npx webpack --config webpack.config.js",
+		"test": "jest --runInBand --coverage --colors --logHeapUsage"
+	},
+	"files": [
+		"dist",
+		"src"
+	],
+	"dependencies": {
+		"crypto-primitives-ts": "file:vendor/crypto-primitives-ts"
+	},
+	"devDependencies": {
+		"@types/jest": "29.5.14",
+		"ts-jest": "29.2.5",
+		"ts-loader": "9.5.1",
+		"typescript": "5.6.3",
+		"webpack": "5.96.1",
+		"webpack-cli": "5.1.4"
+	},
+	"browser": {
+		"crypto": false
+	}
+}

@@ -1,0 +1,43 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/domain/tally/disputeresolver/ExtractedBallotBoxes.schema.json",
+	"title": "Extracted Verification Card Set",
+	"description": "An extracted verification card set.",
+	"type": "object",
+	"properties": {
+		"verificationCardSetId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the verification card set. An election event has 1 to N verification card sets. Corresponds to vcs in the specification."
+		},
+		"primesMappingTable": {
+			"type": "object",
+			"properties": {
+				"$ref": "https://evoting.ch/evotinglibraries/election/PrimesMappingTable.schema.json"
+			},
+			"description": "The verification card set's primes mapping table. Corresponds to pTable in the specification."
+		},
+		"longVoteCastReturnCodesAllowList": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"minItems": 1,
+			"description": "The list containing the hash values of the allowed cast return codes. Corresponds to L_VCC in the specification."
+		},
+		"confirmedVerificationCards": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/domain/tally/disputeresolver/ExtractedVerificationCard.schema.json",
+				"description": "One extracted confirmed verification card."
+			},
+			"description": "The confirmed verification cards of the verification card set."
+		}
+	},
+	"required": [
+		"verificationCardSetId",
+		"primesMappingTable",
+		"longVoteCastReturnCodesAllowList",
+		"confirmedVerificationCards"
+	]
+}

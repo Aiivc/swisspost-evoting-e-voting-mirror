@@ -15,12 +15,12 @@ import jakarta.persistence.Version;
 @Table(name = "PCC_ALLOW_LIST_ENTRY")
 public class PCCAllowListEntryEntity {
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID", referencedColumnName = "ID")
-	private VerificationCardSetEntity verificationCardSetEntity;
-
 	@Id
 	private String partialChoiceReturnCode;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID", referencedColumnName = "VERIFICATION_CARD_SET_ID")
+	private VerificationCardSetEntity verificationCardSetEntity;
 
 	private int chunkId;
 

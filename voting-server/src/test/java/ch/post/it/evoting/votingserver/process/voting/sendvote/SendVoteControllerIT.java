@@ -9,18 +9,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
-import java.util.List;
+import java.util.Optional;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
@@ -28,6 +33,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -42,10 +48,16 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
+import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
@@ -55,11 +67,10 @@ import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChalle
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
-@WebFluxTest(SendVoteController.class)
+@WebFluxTest(value = SendVoteController.class)
 class SendVoteControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
@@ -73,6 +84,9 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Autowired
 	private WebTestClient webTestClient;
 
+	@Autowired
+	private ObjectMapper objectMapper;
+
 	@MockBean
 	private IdentifierValidationService identifierValidationService;
 
@@ -81,6 +95,15 @@ class SendVoteControllerIT extends TestGroupSetup {
 
 	@MockBean
 	private ChoiceReturnCodesService choiceReturnCodesService;
+
+	@MockBean
+	private ContextHolder contextHolder;
+
+	@MockBean
+	private TenantLookupService tenantLookupService;
+
+	@MockBean
+	private TenantService tenantService;
 
 	@BeforeEach
 	void setup() {
@@ -93,6 +116,9 @@ class SendVoteControllerIT extends TestGroupSetup {
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		sendVotePayload = createSendVotePayload();
+
+		when(tenantLookupService.lookupTenantFromElectionEventId(electionEventId))
+				.thenReturn(Optional.of(new Tenant(TenantConstants.TEST_TENANT_ID, mock(DataSource.class), mock(KeystoreRepository.class))));
 	}
 
 	@Test
@@ -104,8 +130,8 @@ class SendVoteControllerIT extends TestGroupSetup {
 				.when(verifyAuthenticationChallengeService)
 				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.SEND_VOTE, sendVotePayload.authenticationChallenge());
 
-		final List<String> shortChoiceReturnCodes = List.of("1111", "2222", "3333", "4444");
-		final ResponseCompletionCompletableFuture<List<String>> future = new ResponseCompletionCompletableFuture<>(120);
+		final ImmutableList<String> shortChoiceReturnCodes = ImmutableList.of("1111", "2222", "3333", "4444");
+		final ResponseCompletionCompletableFuture<ImmutableList<String>> future = new ResponseCompletionCompletableFuture<>(120);
 		future.complete(shortChoiceReturnCodes);
 
 		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, sendVotePayload.encryptedVerifiableVote()))
@@ -226,7 +252,6 @@ class SendVoteControllerIT extends TestGroupSetup {
 		final BigInteger authenticationNonce = random.genRandomInteger(TWO_POW_256);
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(elGamalGenerator, contextIds);
 		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge,
 				authenticationNonce);
@@ -253,4 +278,13 @@ class SendVoteControllerIT extends TestGroupSetup {
 				exponentiationProof, plaintextEqualityProof);
 	}
 
+	@TestConfiguration
+	static class Configuration {
+
+		@Bean
+		ObjectMapper objectMapper() {
+			// Override default object mapper instantiated when using WebTestClient.
+			return DomainObjectMapper.getNewInstance();
+		}
+	}
 }

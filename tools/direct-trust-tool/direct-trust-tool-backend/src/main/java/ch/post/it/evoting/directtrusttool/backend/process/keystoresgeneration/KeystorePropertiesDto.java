@@ -7,13 +7,13 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDate;
-import java.util.Set;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.KeystoreOrganisationValidation;
 
 public record KeystorePropertiesDto(LocalDate validUntil, String country, String state, String locality,
-									String organisation, Set<Alias> wantedComponents, String platform) {
+									String organisation, ImmutableSet<Alias> wantedComponents, String platform) {
 
 	public KeystorePropertiesDto {
 		checkNotNull(validUntil);

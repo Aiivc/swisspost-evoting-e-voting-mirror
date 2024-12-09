@@ -29,7 +29,7 @@ public class SuccessfulAuthenticationAttemptsConverter implements AttributeConve
 
 		try {
 			return objectMapper.writeValueAsBytes(successfulAuthenticationAttempts);
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Failed to serialize authentication challenges: %s", successfulAuthenticationAttempts), e);
 		}
 	}
@@ -40,7 +40,7 @@ public class SuccessfulAuthenticationAttemptsConverter implements AttributeConve
 
 		try {
 			return objectMapper.readValue(bytes, SuccessfulAuthenticationAttempts.class);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to deserialize authentication challenge.", e);
 		}
 	}

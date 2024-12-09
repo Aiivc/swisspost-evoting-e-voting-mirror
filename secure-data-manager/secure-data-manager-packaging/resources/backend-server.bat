@@ -15,6 +15,7 @@ if "%1" == "shutdown" goto shutdownAction
 if "%2" == "-p" set "PROFILE=true" & set "PROFILE_VALUE=%3" & shift & shift & goto setStartupOptions
 if "%2" == "-d" set "DEBUG_ENABLED=true" & set "DEBUG_PORT=%3" & shift & shift & goto setStartupOptions
 if "%2" == "-w" set "USE_WINDOW=true" & shift & goto setStartupOptions
+if "%2" == "-proxy" set PROXY_CONF=%~3 & shift & shift & goto setStartupOptions
 
 REM Profile
 if not "%PROFILE%" == "true" goto errorProfile
@@ -29,7 +30,11 @@ REM Debug
 if "%DEBUG_ENABLED%" == "true" set "SDM_DEBUG=-Djava.rmi.server.hostname=localhost -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=%DEBUG_PORT%"
 
 REM Startup Spring Boot
-set "STARTUP=%JAVA_BIN% %JVM_OPTIONS% %SDM_DEBUG% %SDM_JAR% %SPRING_CONFIG_ADDITIONAL% %SPRING_PROFILE%"
+set "STARTUP=%JAVA_BIN% %JVM_OPTIONS% %PROXY_CONF% %SDM_DEBUG% %SDM_JAR% %SPRING_CONFIG_ADDITIONAL% %SPRING_PROFILE%"
+
+if %DEBUG_ENABLED% == "true" (
+    echo %STARTUP% > startup-command.txt
+)
 
 if "%USE_WINDOW%" == "true" (
 	start "sdm-backend-service" %STARTUP%

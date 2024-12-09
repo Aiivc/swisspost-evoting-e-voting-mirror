@@ -1,0 +1,40 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+<vp-contest-accordion
+	[title]="electionInformation.election.electionDescription | translateText"
+>
+	<div
+		class="election-wrapper"
+		id="election-wrapper-{{
+			electionInformation.election.electionIdentification
+		}}"
+	>
+		<div class="election">
+			@if (electionInformation.lists.length > 0) {
+				<vp-list-choice
+					[headingLevel]="3"
+					[electionInformation]="electionInformation"
+					[electionInformationAnswers]="electionInformationAnswers"
+				/>
+			}
+
+			<ul class="candidates list-unstyled">
+				@for (
+					emptyPosition of electionInformation.emptyList.emptyPositions
+						| sortBy: 'positionOnList';
+					track $index
+				) {
+					<li>
+						<vp-candidate-choice
+							[headingLevel]="candidateHeadingLevel"
+							[electionInformation]="electionInformation"
+							[electionInformationAnswers]="electionInformationAnswers"
+							[emptyPosition]="emptyPosition"
+						/>
+					</li>
+				}
+			</ul>
+		</div>
+	</div>
+</vp-contest-accordion>

@@ -15,11 +15,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Base64;
 
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -28,15 +25,13 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.generators.SetupComponentLVCCAllowListPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
@@ -45,15 +40,14 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-	private static final Hash hash = HashFactory.createHash();
-
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
+	private static String electionEventId;
+	private static String verificationCardSetId;
+	private static SetupComponentLVCCAllowListPayload validSetupComponentLVCCAAllowListPayload;
 	private static SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository;
 
 	@BeforeAll
@@ -69,30 +63,16 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		final SetupComponentLVCCAllowListPayloadFileRepository repository =
 				new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
 
-		repository.save(validLongVoteCastReturnCodesAllowListPayload());
-		repository.save(unsignedLongVoteCastReturnCodesAllowListPayload());
-	}
+		final SetupComponentLVCCAllowListPayloadGenerator setupComponentLVCCAllowListPayloadGenerator = new SetupComponentLVCCAllowListPayloadGenerator();
+		validSetupComponentLVCCAAllowListPayload = setupComponentLVCCAllowListPayloadGenerator.generate();
+		electionEventId = validSetupComponentLVCCAAllowListPayload.getElectionEventId();
+		verificationCardSetId = validSetupComponentLVCCAAllowListPayload.getVerificationCardSetId();
 
-	private static SetupComponentLVCCAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
-		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 26 });
-		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 56 });
-		final String lVCC3 = Base64.getEncoder().encodeToString(new byte[] { 3 });
-		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
-				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Arrays.asList(lVCC1, lVCC2, lVCC3));
+		final SetupComponentLVCCAllowListPayload unsignedSetupComponentLVCCAAllowListPayload = new SetupComponentLVCCAllowListPayload(electionEventId,
+				CORRUPTED_VERIFICATION_CARD_SET_ID, validSetupComponentLVCCAAllowListPayload.getLongVoteCastReturnCodesAllowList());
 
-		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
-
-		setupComponentLVCCAllowListPayload.setSignature(
-				new CryptoPrimitivesSignature(payloadHash));
-
-		return setupComponentLVCCAllowListPayload;
-	}
-
-	private static SetupComponentLVCCAllowListPayload unsignedLongVoteCastReturnCodesAllowListPayload() {
-		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 26 });
-		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 56 });
-		final String lVCC3 = Base64.getEncoder().encodeToString(new byte[] { 3 });
-		return new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID, Arrays.asList(lVCC1, lVCC2, lVCC3));
+		repository.save(validSetupComponentLVCCAAllowListPayload);
+		repository.save(unsignedSetupComponentLVCCAAllowListPayload);
 	}
 
 	@Nested
@@ -102,27 +82,20 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 
 		private SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepositoryTemp;
 
-		private SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
-
 		@BeforeAll
 		void setUpAll(
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
+			final PathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			setupComponentLVCCAllowListPayloadFileRepositoryTemp = new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper,
-					pathResolver);
-		}
-
-		@BeforeEach
-		void setUp() {
-			setupComponentLVCCAllowListPayload = validLongVoteCastReturnCodesAllowListPayload();
+					setupPathResolver);
 		}
 
 		@Test
 		@DisplayName("valid vote cast return codes allow list payload creates file")
 		void save() {
-			final Path savedPath = setupComponentLVCCAllowListPayloadFileRepositoryTemp.save(setupComponentLVCCAllowListPayload);
+			final Path savedPath = setupComponentLVCCAllowListPayloadFileRepositoryTemp.save(validSetupComponentLVCCAAllowListPayload);
 
 			assertTrue(Files.exists(savedPath));
 		}
@@ -143,8 +116,8 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for existing vote cast return codes allow list payload returns true")
 		void existingLongVoteCastReturnCodesAllowList() {
-			assertTrue(setupComponentLVCCAllowListPayloadFileRepository.existsByElectionEventIdAndVerificationCardSetId(ELECTION_EVENT_ID,
-					VERIFICATION_CARD_SET_ID));
+			assertTrue(setupComponentLVCCAllowListPayloadFileRepository.existsByElectionEventIdAndVerificationCardSetId(electionEventId,
+					verificationCardSetId));
 		}
 
 		@Test
@@ -153,22 +126,22 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
 							() -> setupComponentLVCCAllowListPayloadFileRepository.existsByElectionEventIdAndVerificationCardSetId(
-									null, VERIFICATION_CARD_SET_ID)),
+									null, verificationCardSetId)),
 					() -> assertThrows(FailedValidationException.class,
 							() -> setupComponentLVCCAllowListPayloadFileRepository.existsByElectionEventIdAndVerificationCardSetId(
-									"invalidElectionEventId", VERIFICATION_CARD_SET_ID)),
+									"invalidElectionEventId", verificationCardSetId)),
 					() -> assertThrows(NullPointerException.class,
 							() -> setupComponentLVCCAllowListPayloadFileRepository.existsByElectionEventIdAndVerificationCardSetId(
-									ELECTION_EVENT_ID, null)),
+									electionEventId, null)),
 					() -> assertThrows(FailedValidationException.class,
 							() -> setupComponentLVCCAllowListPayloadFileRepository.existsByElectionEventIdAndVerificationCardSetId(
-									ELECTION_EVENT_ID, "invalidVerificationCardSetId")));
+									electionEventId, "invalidVerificationCardSetId")));
 		}
 
 		@Test
 		@DisplayName("for non existing vote cast return codes allow list payload returns false")
 		void nonExistingLongVoteCastReturnCodesAllowList() {
-			assertFalse(setupComponentLVCCAllowListPayloadFileRepository.existsByElectionEventIdAndVerificationCardSetId(ELECTION_EVENT_ID,
+			assertFalse(setupComponentLVCCAllowListPayloadFileRepository.existsByElectionEventIdAndVerificationCardSetId(electionEventId,
 					NON_EXISTING_VERIFICATION_CARD_SET_ID));
 		}
 
@@ -182,14 +155,14 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for existing vote cast return codes allow list payload returns it")
 		void existingLongVoteCastReturnCodesAllowList() {
-			assertTrue(setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(ELECTION_EVENT_ID,
-					VERIFICATION_CARD_SET_ID).isPresent());
+			assertTrue(setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId,
+					verificationCardSetId).isPresent());
 		}
 
 		@Test
 		@DisplayName("for non existing vote cast return codes allow list payload return empty optional")
 		void nonExistingLongVoteCastReturnCodesAllowList() {
-			assertFalse(setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(ELECTION_EVENT_ID,
+			assertFalse(setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId,
 							NON_EXISTING_VERIFICATION_CARD_SET_ID)
 					.isPresent());
 		}
@@ -198,14 +171,14 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		@DisplayName("for corrupted vote cast return codes allow list payload throws UncheckedIOException")
 		void corruptedLongVoteCastReturnCodesAllowList() {
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-					() -> setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(ELECTION_EVENT_ID,
+					() -> setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId,
 							CORRUPTED_VERIFICATION_CARD_SET_ID));
 
-			final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID);
+			final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, CORRUPTED_VERIFICATION_CARD_SET_ID);
 			final Path longVoteCastReturnCodesAllowListPath = verificationCardSetPath.resolve(PAYLOAD_FILE_NAME);
 			final String errorMessage = String.format(
 					"Failed to deserialize setup component LVCC allow list payload. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
-					ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowListPath);
+					electionEventId, CORRUPTED_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowListPath);
 
 			assertEquals(errorMessage, exception.getMessage());
 		}
@@ -216,16 +189,16 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
 							() -> setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(
-									null, VERIFICATION_CARD_SET_ID)),
+									null, verificationCardSetId)),
 					() -> assertThrows(FailedValidationException.class,
 							() -> setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(
-									"invalidElectionEventId", VERIFICATION_CARD_SET_ID)),
+									"invalidElectionEventId", verificationCardSetId)),
 					() -> assertThrows(NullPointerException.class,
 							() -> setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(
-									ELECTION_EVENT_ID, null)),
+									electionEventId, null)),
 					() -> assertThrows(FailedValidationException.class,
 							() -> setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(
-									ELECTION_EVENT_ID, "invalidVerificationCardSetId")));
+									electionEventId, "invalidVerificationCardSetId")));
 		}
 
 	}

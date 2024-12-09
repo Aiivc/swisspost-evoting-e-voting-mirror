@@ -1,0 +1,21 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+import {Component, inject, Input} from '@angular/core';
+import {Candidate} from 'electoral-model';
+import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
+
+@Component({
+	selector: 'vp-modal-candidate-selector-enabled',
+	templateUrl: './modal-candidate-selector-enabled.component.html',
+})
+export class ModalCandidateSelectorEnabledComponent {
+	@Input({required: true}) candidate!: Candidate;
+	@Input({required: true}) isAlreadySelected!: boolean;
+
+	private readonly modal = inject(NgbActiveModal);
+
+	selectCandidate() {
+		this.modal.close(this.candidate);
+	}
+}

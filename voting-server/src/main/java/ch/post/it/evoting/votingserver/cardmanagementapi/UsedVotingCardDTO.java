@@ -8,17 +8,17 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 
-import ch.post.it.evoting.votingserver.process.VerificationCardState;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 
 public record UsedVotingCardDTO(String electionEventId, String verificationCardSetId, String verificationCardId, String votingCardId,
-								VerificationCardState votingCardState, LocalDateTime votingCardStateDate) {
+								VerificationCardState verificationCardState, LocalDateTime votingCardStateDate) {
 
 	public UsedVotingCardDTO {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 		validateUUID(votingCardId);
-		checkNotNull(votingCardState);
+		checkNotNull(verificationCardState);
 		checkNotNull(votingCardStateDate);
 	}
 

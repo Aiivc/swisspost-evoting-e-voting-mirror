@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.PCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.repository.PCCAllowListEntryRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @Service
 public class PCCAllowListEntryService {
@@ -44,7 +45,7 @@ public class PCCAllowListEntryService {
 	}
 
 	@Transactional
-	public void saveAll(final List<PCCAllowListEntryEntity> pccAllowListEntryEntities) {
+	public void saveAll(final ImmutableList<PCCAllowListEntryEntity> pccAllowListEntryEntities) {
 		checkNotNull(pccAllowListEntryEntities);
 		checkArgument(!pccAllowListEntryEntities.isEmpty());
 
@@ -73,18 +74,17 @@ public class PCCAllowListEntryService {
 	 * @param verificationCardSetId the verification card set id. Must be a valid UUID.
 	 * @return the pcc allow lists.
 	 */
-	@Transactional
-	public List<PCCAllowListEntryEntity> getPCCAllowList(final String verificationCardSetId) {
+	public ImmutableList<PCCAllowListEntryEntity> getPCCAllowList(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		final List<PCCAllowListEntryEntity> pccAllowList = pccAllowListEntryRepository.findAllByVerificationCardSetId(verificationCardSetId);
+		final ImmutableList<PCCAllowListEntryEntity> pccAllowList = ImmutableList.from(
+				pccAllowListEntryRepository.findAllByVerificationCardSetId(verificationCardSetId));
 		checkState(!pccAllowList.isEmpty(), "No pcc allow list found. [verificationCardSetId: %s]", verificationCardSetId);
 		LOGGER.debug("Loaded pcc allow list. [verificationCardSetId: {}, size: {}]", verificationCardSetId, pccAllowList.size());
 
 		return pccAllowList;
 	}
 
-	@Transactional
 	public boolean exists(final String verificationCardSetId, final String longVoteCastReturnCode) {
 		return pccAllowListEntryRepository.existsByPartialChoiceReturnCode(verificationCardSetId, longVoteCastReturnCode);
 	}

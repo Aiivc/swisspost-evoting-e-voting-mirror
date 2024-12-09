@@ -1,7 +1,7 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
-  -->
-<ng-container *ngIf="configuration.header as headerConfig">
+~ (c) Copyright 2024 Swiss Post Ltd.
+-->
+@if (configuration.header; as headerConfig) {
 	<nav [style.background]="headerConfig.background" class="navbar navbar-expand-md navbar-light border-bottom">
 		<!-- Skip link -->
 		<div class="position-absolute top-0 start-0">
@@ -11,7 +11,6 @@
 				<vp-icon name="chevron-right"></vp-icon>
 			</a>
 		</div>
-
 		<!-- Navigation -->
 		<div
 				[class.flex-row-reverse]="headerConfig.reverse"
@@ -21,13 +20,13 @@
 				<img
 						[alt]="'common.logoTitle' | translate"
 						[height]="headerConfig.logoHeight.desktop"
-						[src]="'assets/configuration/img/' + headerConfig.logoPath.desktop"
+						src="data:image/*;base64,{{headerConfig.logo}}"
 						class="d-none d-md-block"
 				/>
 				<img
 						[alt]="'common.logoTitle' | translate"
 						[height]="headerConfig.logoHeight.mobile"
-						[src]="'assets/configuration/img/' + headerConfig.logoPath.mobile"
+						src="data:image/*;base64,{{headerConfig.logo}}"
 						class="d-md-none"
 				/>
 			</div>
@@ -43,41 +42,45 @@
 			</button>
 			<div [(ngbCollapse)]="isCollapsed" class="navbar-collapse flex-grow-0" id="navbarNav">
 				<div class="navbar-nav flex-row justify-content-between gap-3 py-2 py-md-0">
-					<ul
-							*ngIf="currentLang$ | async as currentLang"
-							[attr.aria-label]="'common.appLanguage' | translate"
-							class="navbar-nav flex-row" id="languageSelector"
-					>
-						<li *ngFor="let lang of availableLanguages" class="nav-item">
-							<button
-									(click)="translateApp(lang.id)"
-									[attr.aria-current]="lang.id === currentLang ? true : undefined"
-									[class.active]="lang.id === currentLang"
-									[tabIndex]="lang.id === currentLang ? -1 : 0"
-									class="btn btn-link link-dark nav-link rounded-0"
-									type="button"
-							>
-								<span class="visually-hidden">{{ lang.label }}</span>
-								<span aria-hidden="true">{{ lang.id | uppercase }}</span>
-							</button>
-						</li>
-					</ul>
-					<button
-							(click)="showFAQ()"
-							class="btn nav-link rounded-0"
-							id="mainHelpButton"
-							type="button"
-					>
-						<vp-icon name="question-circle"></vp-icon>
-						<span>{{ 'common.help' | translate }}</span>
-					</button>
+					@if (currentLang$ | async; as currentLang) {
+						<ul
+								[attr.aria-label]="'common.appLanguage' | translate"
+								class="navbar-nav flex-row" id="languageSelector"
+						>
+							@for (lang of availableLanguages; track lang) {
+								<li class="nav-item">
+									<button
+											(click)="translateApp(lang.id)"
+											[attr.aria-current]="lang.id === currentLang ? true : undefined"
+											[class.active]="lang.id === currentLang"
+											[tabIndex]="lang.id === currentLang ? -1 : 0"
+											class="btn btn-link link-dark nav-link rounded-0"
+											type="button"
+									>
+										<span class="visually-hidden">{{ lang.label }}</span>
+										<span aria-hidden="true">{{ lang.id | uppercase }}</span>
+									</button>
+								</li>
+							}
+						</ul>
+					}
+					@if (configuration.electionEventId) {
+						<button
+								(click)="showFAQ()"
+								class="btn nav-link rounded-0"
+								id="mainHelpButton"
+								type="button"
+						>
+							<vp-icon name="question-circle"></vp-icon>
+							<span>{{ 'common.help' | translate }}</span>
+						</button>
+					}
 				</div>
 			</div>
 		</div>
 	</nav>
-
 	<div aria-hidden="true" class="header-bar">
-		<ng-container *ngFor="let bar of headerConfig.bars">
+		@for (bar of headerConfig.bars; track bar) {
 			<div
 					[style.background-color]="bar.color"
 					[style.height]="bar.height.desktop + 'px'"
@@ -88,6 +91,6 @@
 					[style.height]="bar.height.mobile + 'px'"
 					class="d-md-none"
 			></div>
-		</ng-container>
+		}
 	</div>
-</ng-container>
+}

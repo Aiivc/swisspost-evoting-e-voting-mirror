@@ -46,13 +46,6 @@ export class BallotBoxListItemComponent implements OnChanges {
 		this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
 			this.currentStep = data['workflowStep'];
 		});
-
-		const step = this.route.snapshot.data['workflowStep'];
-		if (!step) return;
-
-		this.workflowStates.get(step).subscribe((state: WorkflowState) => {
-			this.exceptionCode = state.exceptionCode;
-		});
 	}
 
 	@HostBinding('class.d-none') get isHidden(): boolean {
@@ -76,30 +69,30 @@ export class BallotBoxListItemComponent implements OnChanges {
 		this.isTestBallotBox = this.ballotBox.test;
 		this.isRegularBallotBox = !this.ballotBox.test;
 
-		const ballotBoxStatusPipe = this.getStatusPipe();
+		const ballotBoxStatusPipe = this.getStatePipe();
 
-		const mixingStatus$ = this.workflowStates
+		const mixingState$ = this.workflowStates
 			.get(WorkflowStep.MixBallotBox, this.ballotBox.id)
 			.pipe(ballotBoxStatusPipe);
 
-		const downloadStatus$ = this.workflowStates
+		const downloadState$ = this.workflowStates
 			.get(WorkflowStep.DownloadBallotBox, this.ballotBox.id)
 			.pipe(ballotBoxStatusPipe);
 
-		const decryptionStatus$ = this.workflowStates
+		const decryptionState$ = this.workflowStates
 			.get(WorkflowStep.DecryptBallotBox, this.ballotBox.id)
 			.pipe(ballotBoxStatusPipe);
 
 		combineLatest([
-			mixingStatus$,
-			downloadStatus$,
-			decryptionStatus$,
+			mixingState$,
+			downloadState$,
+			decryptionState$,
 		])
 			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe(([mixingStatus, downloadStatus, decryptionStatus]) => {
-				this.mixingStatus = mixingStatus;
-				this.downloadStatus = downloadStatus;
-				this.decryptionStatus = decryptionStatus;
+			.subscribe(([mixingState, downloadState, decryptionState]) => {
+				this.mixingStatus = mixingState?.status;
+				this.downloadStatus = downloadState?.status;
+				this.decryptionStatus = decryptionState?.status;
 
 				this.globalStatus = this.getGlobalStatus();
 				this.indicatorClass = this.getIndicatorClass();
@@ -108,6 +101,18 @@ export class BallotBoxListItemComponent implements OnChanges {
 					this.globalStatus === WorkflowStatus.Ready ||
 					this.globalStatus === WorkflowStatus.Error,
 				);
+
+				if (this.mixingStatus === WorkflowStatus.Error) {
+					this.exceptionCode = mixingState?.exceptionCode ?? WorkflowExceptionCode.Default;
+				}
+
+				if (this.downloadStatus === WorkflowStatus.Error) {
+					this.exceptionCode = downloadState?.exceptionCode ?? WorkflowExceptionCode.Default;
+				}
+
+				if (this.decryptionStatus === WorkflowStatus.Error) {
+					this.exceptionCode = decryptionState?.exceptionCode ?? WorkflowExceptionCode.Default;
+				}
 			});
 	}
 
@@ -115,9 +120,9 @@ export class BallotBoxListItemComponent implements OnChanges {
 		return ballotBox.test ? BallotBoxCategory.Test : BallotBoxCategory.Regular;
 	}
 
-	private getStatusPipe() {
+	private getStatePipe() {
 		return pipe(
-			map((state: WorkflowState) => state.status),
+			map((state: WorkflowState) => state),
 			// required for "combineLatest" to emit the first workflow state
 			startWith(undefined),
 		);

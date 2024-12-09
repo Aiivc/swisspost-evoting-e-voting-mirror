@@ -6,9 +6,13 @@ package ch.post.it.evoting.votingserver;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
+import java.util.Optional;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 
@@ -20,6 +24,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
@@ -31,6 +36,11 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.utility.MountableFile;
 
 import com.github.dockerjava.api.command.CreateContainerCmd;
+
+import ch.post.it.evoting.domain.multitenancy.TenantConstants;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
+import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -62,9 +72,30 @@ public abstract class ArtemisSupport {
 	@Qualifier("multicastJmsTemplate")
 	protected JmsTemplate multicastJmsTemplate;
 
+	@MockBean
+	private TenantLookupService tenantLookupService;
+
+	@Autowired
+	private TenantService tenantService;
+
+	@Autowired
+	protected ContextHolder contextHolder;
+
+
+	@PostConstruct
+	public void initialize() {
+		when(tenantLookupService.lookupTenantFromElectionEventId(any())).thenReturn(Optional.of(tenantService.getTenant(TenantConstants.TEST_TENANT_ID)));
+	}
+
 	@BeforeAll
 	static void startContainer() {
 		artemisContainer.start();
+	}
+
+	@BeforeAll
+	static void initializeTenant(@Autowired
+	final ContextHolder contextHolder) {
+		contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
 	}
 
 	@DynamicPropertySource
@@ -76,6 +107,7 @@ public abstract class ArtemisSupport {
 				additionalOptions);
 		registry.add("spring.artemis.broker-url=", () -> brokerUrl);
 	}
+
 
 	@AfterEach
 	void cleanQueues() throws JMSException {

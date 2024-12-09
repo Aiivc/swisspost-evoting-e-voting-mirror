@@ -10,10 +10,12 @@ import ch.post.it.evoting.controlcomponent.commandmessaging.CommandRepository;
 import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
 import ch.post.it.evoting.controlcomponent.repository.CcmjElectionKeysRepository;
 import ch.post.it.evoting.controlcomponent.repository.CcrjReturnCodesKeysRepository;
+import ch.post.it.evoting.controlcomponent.repository.CombinedPartiallyDecryptedPCCRepository;
 import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
 import ch.post.it.evoting.controlcomponent.repository.ElectionEventRepository;
 import ch.post.it.evoting.controlcomponent.repository.ElectionEventStateRepository;
 import ch.post.it.evoting.controlcomponent.repository.EncryptedVerifiableVoteRepository;
+import ch.post.it.evoting.controlcomponent.repository.HashedLVCCSharesRepository;
 import ch.post.it.evoting.controlcomponent.repository.LVCCAllowListEntryRepository;
 import ch.post.it.evoting.controlcomponent.repository.LongVoteCastReturnCodesShareRepository;
 import ch.post.it.evoting.controlcomponent.repository.PCCAllowListEntryRepository;
@@ -68,9 +70,17 @@ public class TestDatabaseCleanUpService {
 	private PartiallyDecryptedPCCRepository partiallyDecryptedPCCRepository;
 
 	@Autowired
+	private HashedLVCCSharesRepository hashedLVCCSharesRepository;
+
+	@Autowired
+	private CombinedPartiallyDecryptedPCCRepository combinedPartiallyDecryptedPCCRepository;
+
+	@Autowired
 	private CommandRepository commandRepository;
 
 	public void cleanUp() {
+		combinedPartiallyDecryptedPCCRepository.deleteAll();
+		hashedLVCCSharesRepository.deleteAll();
 		longVoteCastReturnCodesShareRepository.deleteAll();
 		encryptedVerifiableVoteRepository.deleteAll();
 		partiallyDecryptedPCCRepository.deleteAll();

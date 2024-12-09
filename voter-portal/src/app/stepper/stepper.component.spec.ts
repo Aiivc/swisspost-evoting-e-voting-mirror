@@ -6,7 +6,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {Routes} from '@angular/router';
 import {RouterTestingModule} from '@angular/router/testing';
-import {RandomKey} from '@vp/util-testing';
+import {RandomElectionEventId, RandomKey} from '@vp/util-testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {StepperComponent} from './stepper.component';
 import {ExtendedFactor, VoterPortalConfig, VotingStep} from '@vp/util-types';
@@ -32,9 +32,11 @@ describe('stepperComponent', () => {
 				confirmVote: 120000
 			},
 			header: {
-				logoPath: {desktop: '', mobile: ''},
+				logo: '',
 				logoHeight: {desktop: 0, mobile: 0},
 			},
+			electionEventId: RandomElectionEventId(),
+			favicon: ''
 		};
 
 		routes = Object.values(VotingStep).map((step) => ({

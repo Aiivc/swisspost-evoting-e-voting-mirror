@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.security.SignatureException;
@@ -10,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 
@@ -20,6 +20,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -41,7 +44,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -49,27 +52,27 @@ public class ReturnCodesPayloadsGenerateService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesPayloadsGenerateService.class);
 
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final VotingCardSetDataGenerationService votingCardSetDataGenerationService;
+	private final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService;
 	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
 	private final int chunkSize;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public ReturnCodesPayloadsGenerateService(
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final VotingCardSetDataGenerationService votingCardSetDataGenerationService,
+			final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService,
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
 			@Value("${CMTable.chunk.size}")
 			final int chunkSize,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.votingCardSetDataGenerationService = votingCardSetDataGenerationService;
+		this.verificationCardSetDataGenerationService = verificationCardSetDataGenerationService;
 		this.returnCodesPayloadsPersistenceService = returnCodesPayloadsPersistenceService;
 		this.chunkSize = chunkSize;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -83,19 +86,20 @@ public class ReturnCodesPayloadsGenerateService {
 	 *     <li>Setup component LVCC allow list payload</li>
 	 * </ul>
 	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @param votingCardSetId the voting card set id. Must be non-null and a valid UUID.
-	 * @throws NullPointerException      if {@code electionEventId} or {@code votingCardSetId} is null.
-	 * @throws FailedValidationException if {@code electionEventId} or {@code votingCardSetId} is invalid.
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if {@code electionEventId} or {@code verificationCardSetId} is null.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
-	public void generate(final String electionEventId, final String votingCardSetId) {
+	public void generate(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
-		validateUUID(votingCardSetId);
+		validateUUID(verificationCardSetId);
 
-		LOGGER.info("Generating return codes payloads... [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
+		LOGGER.info("Generating return codes payloads... [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
 		// ReturnCodesGenerationOutput
-		final ReturnCodesGenerationOutput returnCodesGenerationOutput = votingCardSetDataGenerationService.generate(electionEventId, votingCardSetId);
+		final ReturnCodesGenerationOutput returnCodesGenerationOutput = verificationCardSetDataGenerationService.generate(electionEventId,
+				verificationCardSetId);
 
 		// Setup Component CMTable Payloads
 		final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks = getSetupComponentCMTablePayloads(electionEventId,
@@ -111,28 +115,29 @@ public class ReturnCodesPayloadsGenerateService {
 				generateLongVoteCastReturnCodesAllowListPayload(returnCodesGenerationOutput);
 
 		// Persist the payloads
-		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId,
+		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), verificationCardSetId,
 				setupComponentCMTablePayloadChunks, voterReturnCodesPayload, setupComponentLVCCAllowListPayload);
 
-		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
-				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);
+		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, verificationCardSetId: {}]",
+				returnCodesGenerationOutput.getElectionEventId(), verificationCardSetId);
 
-		configurationEntityStatusService.update(Status.GENERATED.name(), votingCardSetId, votingCardSetRepository);
-		LOGGER.info("Voting card set is generated. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
+		configurationEntityStatusService.update(Status.GENERATED.name(), verificationCardSetId, verificationCardSetRepository);
+		LOGGER.info("Verification card set is generated. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 	}
 
 	private SetupComponentCMTablePayloadChunks getSetupComponentCMTablePayloads(final String electionEventId,
 			final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
+
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
-		final SortedMap<String, String> returnCodesMappingTable = returnCodesGenerationOutput.getReturnCodesMappingTable();
-		final Iterator<Map.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
+		final ImmutableMap<String, String> returnCodesMappingTable = returnCodesGenerationOutput.getReturnCodesMappingTable();
+		final Iterator<ImmutableMap.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
 
 		final List<SetupComponentCMTablePayload> payloadChunks = new ArrayList<>();
-		SortedMap<String, String> returnCodesMappingTableChunk = new TreeMap<>();
+		Map<String, String> returnCodesMappingTableChunk = new TreeMap<>();
 		for (int i = 0; i < returnCodesMappingTable.size(); i++) {
 
-			final Map.Entry<String, String> entry = iterator.next();
-			returnCodesMappingTableChunk.put(entry.getKey(), entry.getValue());
+			final ImmutableMap.Entry<String, String> entry = iterator.next();
+			returnCodesMappingTableChunk.put(entry.key(), entry.value());
 
 			// If the chunked CMTable is full then we create the payload, sign it and add it to the list of payloads.
 			if (returnCodesMappingTableChunk.size() == chunkSize || !iterator.hasNext()) {
@@ -140,7 +145,7 @@ public class ReturnCodesPayloadsGenerateService {
 						.setElectionEventId(electionEventId)
 						.setVerificationCardSetId(verificationCardSetId)
 						.setChunkId(i / chunkSize)
-						.setReturnCodesMappingTable(returnCodesMappingTableChunk)
+						.setReturnCodesMappingTable(ImmutableMap.from(returnCodesMappingTableChunk, TreeMap::new))
 						.build();
 
 				final Hashable additionalContextData = ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId);
@@ -154,7 +159,7 @@ public class ReturnCodesPayloadsGenerateService {
 				returnCodesMappingTableChunk = new TreeMap<>();
 			}
 		}
-		return new SetupComponentCMTablePayloadChunks(payloadChunks);
+		return new SetupComponentCMTablePayloadChunks(ImmutableList.from(payloadChunks));
 	}
 
 	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
@@ -164,19 +169,19 @@ public class ReturnCodesPayloadsGenerateService {
 
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 				verificationCardSetId);
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = primesMappingTable.getPTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = primesMappingTable.pTable().stream()
 				.parallel()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
-		final List<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
-		final List<List<String>> shortChoiceReturnCodesList = returnCodesGenerationOutput.getShortChoiceReturnCodes();
-		final List<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
+		final ImmutableList<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
+		final ImmutableList<ImmutableList<String>> shortChoiceReturnCodesList = returnCodesGenerationOutput.getShortChoiceReturnCodes();
+		final ImmutableList<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
 
-		final List<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size())
+		final ImmutableList<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size())
 				.parallel()
 				.mapToObj(i -> {
-					final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesList.get(i);
+					final ImmutableList<String> shortChoiceReturnCodes = shortChoiceReturnCodesList.get(i);
 
 					final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions =
 							IntStream.range(0, encodedVotingOptions.size())
@@ -187,7 +192,7 @@ public class ReturnCodesPayloadsGenerateService {
 									.collect(GroupVector.toGroupVector());
 
 					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions);
-				}).toList();
+				}).collect(toImmutableList());
 
 		return new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, voterReturnCodes);
 	}
@@ -197,7 +202,7 @@ public class ReturnCodesPayloadsGenerateService {
 
 		final String electionEventId = returnCodesGenerationOutput.getElectionEventId();
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
-		final List<String> longVoteCastReturnCodesAllowList = returnCodesGenerationOutput.getLongVoteCastReturnCodesAllowList();
+		final ImmutableList<String> longVoteCastReturnCodesAllowList = returnCodesGenerationOutput.getLongVoteCastReturnCodesAllowList();
 
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, longVoteCastReturnCodesAllowList);
@@ -213,7 +218,7 @@ public class ReturnCodesPayloadsGenerateService {
 
 	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {

@@ -20,8 +20,4 @@ public record PrintInfo(Path outputFolder, String filename) {
 		checkArgument(!filename.isBlank(), "Filename is blank. [filename: %s]", filename);
 	}
 
-	public String getOutputFolder() {
-		return outputFolder.toString();
-	}
-
 }

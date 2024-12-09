@@ -29,7 +29,7 @@ public class EncryptionGroupConverter implements AttributeConverter<GqGroup, byt
 	public byte[] convertToDatabaseColumn(final GqGroup encryptionGroup) {
 		try {
 			return objectMapper.writeValueAsBytes(encryptionGroup);
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize the encryption group.", e);
 		}
 	}

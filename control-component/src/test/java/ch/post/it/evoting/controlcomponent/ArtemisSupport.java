@@ -39,6 +39,9 @@ import org.testcontainers.utility.MountableFile;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.domain.multitenancy.TenantConstants;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
@@ -77,8 +80,18 @@ public abstract class ArtemisSupport {
 	@SpyBean
 	private MessageErrorHandler errorHandler;
 
+	@Autowired
+	protected ContextHolder contextHolder;
+
 	@Captor
 	private ArgumentCaptor<Throwable> throwableCaptor;
+
+	@BeforeAll
+	static void initializeTenant(
+			@Autowired
+			final ContextHolder contextHolder) {
+		contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
+	}
 
 	@BeforeAll
 	static void startContainer() {

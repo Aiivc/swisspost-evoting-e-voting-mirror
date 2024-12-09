@@ -14,8 +14,8 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
@@ -165,9 +165,11 @@ public class ContextIdExtractor {
 	public static String extract(final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload) {
 		checkNotNull(controlComponenthlVCCRequestPayload);
 
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().get(0);
-		final ConfirmationKey confirmationKey = controlComponenthlVCCPayload.getConfirmationKey();
-		final String unsuccessfulConfirmationAttemptCount = String.valueOf(controlComponenthlVCCPayload.getUnsuccessfulConfirmationAttemptCount());
+		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads()
+				.get(0);
+		final ConfirmationKey confirmationKey = controlComponenthlVCCSharePayload.getConfirmationKey();
+		final String unsuccessfulConfirmationAttemptCount = String.valueOf(
+				controlComponenthlVCCSharePayload.getUnsuccessfulConfirmationAttemptCount());
 		final ContextIds contextIds = confirmationKey.contextIds();
 
 		final String electionEventId = contextIds.electionEventId();

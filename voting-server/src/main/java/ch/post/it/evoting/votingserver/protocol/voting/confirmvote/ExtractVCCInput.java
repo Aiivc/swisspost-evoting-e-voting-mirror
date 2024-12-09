@@ -37,21 +37,12 @@ public record ExtractVCCInput(GroupVector<GqElement, GqGroup> longVoteCastReturn
 		checkNotNull(longVoteCastReturnCodeShares);
 		checkNotNull(returnCodesMappingTable);
 
-		final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeSharesCopy = GroupVector.from(longVoteCastReturnCodeShares);
-
-		checkArgument(longVoteCastReturnCodeSharesCopy.size() == NUMBER_OF_CONTROL_COMPONENTS,
+		checkArgument(longVoteCastReturnCodeShares.size() == NUMBER_OF_CONTROL_COMPONENTS,
 				String.format("There must be long Vote Cast Return Code shares from %s control-components.", NUMBER_OF_CONTROL_COMPONENTS));
-
-		longVoteCastReturnCodeShares = longVoteCastReturnCodeSharesCopy;
-	}
-
-	@Override
-	public GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares() {
-		return GroupVector.from(longVoteCastReturnCodeShares);
 	}
 
 	public GqGroup getGroup() {
-		return this.longVoteCastReturnCodeShares.get(0).getGroup();
+		return longVoteCastReturnCodeShares.get(0).getGroup();
 	}
 
 }

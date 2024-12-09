@@ -13,8 +13,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
  * Regroups the output values needed by the CreateLVCCShare algorithm.
  *
  * <ul>
- *     <li>lVCC<sub>id, the CCR<sub>j</sub>’s long Vote Cast Return Code share. Not null.</li>
- *     <li>hlVCC<sub>id, the hashed long Vote Cast Return Code share. Not null.</li>
+ *     <li>lVCC<sub>j,id</sub>, the CCR<sub>j</sub>’s long Vote Cast Return Code share. Not null.</li>
+ *     <li>hlVCC<sub>j,id</sub>, the hashed long Vote Cast Return Code share. Not null.</li>
  *     <li>attempts<sub>id</sub>, the confirmation attempt number. In range [0, 4].</li>
  * </ul>
  */

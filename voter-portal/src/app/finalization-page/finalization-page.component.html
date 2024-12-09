@@ -1,0 +1,18 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
+<div class="container my-5">
+	<div class="row g-5 align-items-center mb-5">
+		<div class="col-auto">
+			<div class="alert alert-success rounded-circle d-flex align-items-center justify-content-center">
+				<vp-icon name="check-lg" class="fs-2"></vp-icon>
+			</div>
+		</div>
+		<div class="col">
+			<h1>{{ 'finalization.thankyou' | translate }}</h1>
+			<p class="lead mt-2">{{ 'finalization.votingprocesssuccessful' | translate }}</p>
+		</div>
+	</div>
+
+	<p id="clearCache" [innerHTML]="'finalization.clearbrowsercacherecommanded' | translate"></p>
+</div>

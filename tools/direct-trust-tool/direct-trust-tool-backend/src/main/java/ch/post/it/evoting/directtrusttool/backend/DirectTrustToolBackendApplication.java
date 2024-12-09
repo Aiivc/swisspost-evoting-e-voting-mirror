@@ -5,6 +5,11 @@ package ch.post.it.evoting.directtrusttool.backend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 @SpringBootApplication
 public class DirectTrustToolBackendApplication {
@@ -13,4 +18,8 @@ public class DirectTrustToolBackendApplication {
 		SpringApplication.run(DirectTrustToolBackendApplication.class, args);
 	}
 
+	@Bean
+	public ObjectMapper evotingMapper(){
+		return DomainObjectMapper.getNewInstance();
+	}
 }

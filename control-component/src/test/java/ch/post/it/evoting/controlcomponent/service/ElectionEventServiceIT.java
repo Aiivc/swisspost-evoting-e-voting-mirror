@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
@@ -47,11 +49,16 @@ class ElectionEventServiceIT {
 	@Autowired
 	private ElectionEventService electionEventService;
 
+	@Autowired
+	private ContextHolder contextHolder;
+
 	@SpyBean
 	private ElectionEventRepository electionEventRepository;
 
 	@BeforeEach
 	void setUp() {
+		contextHolder.setTenantId(TEST_TENANT_ID);
+
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptionGroup = GroupTestData.getGqGroup();
 
@@ -96,7 +103,7 @@ class ElectionEventServiceIT {
 			final GqGroup loadedGroup = electionEventService.getEncryptionGroup(electionEventId);
 			assertEquals(encryptionGroup, loadedGroup);
 
-			verify(electionEventRepository).findByElectionEventId(electionEventId);
+			verify(electionEventRepository).findById(electionEventId);
 		}
 
 		@Test
@@ -107,7 +114,7 @@ class ElectionEventServiceIT {
 			electionEventService.getEncryptionGroup(electionEventId);
 			electionEventService.getEncryptionGroup(electionEventId);
 
-			verify(electionEventRepository, times(1)).findByElectionEventId(electionEventId);
+			verify(electionEventRepository, times(1)).findById(electionEventId);
 		}
 
 		@Test

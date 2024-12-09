@@ -3,17 +3,16 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.NUMBER_OF_CONTROL_COMPONENTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.function.Function;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -28,7 +27,7 @@ import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTable;
  *     <li>CMtable, the Return Codes Mapping Table. Not null.</li>
  * </ul>
  */
-public record ExtractCRCInput(List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares,
+public record ExtractCRCInput(ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares,
 							  ReturnCodesMappingTable returnCodesMappingTable) {
 
 	/**
@@ -49,10 +48,6 @@ public record ExtractCRCInput(List<GroupVector<GqElement, GqGroup>> longChoiceRe
 		checkNotNull(longChoiceReturnCodeShares);
 		checkNotNull(returnCodesMappingTable);
 
-		longChoiceReturnCodeShares = longChoiceReturnCodeShares.stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-
 		checkArgument(longChoiceReturnCodeShares.size() == NUMBER_OF_CONTROL_COMPONENTS,
 				String.format("There must be long Choice Return Code shares from %s control-components.", NUMBER_OF_CONTROL_COMPONENTS));
 
@@ -64,13 +59,8 @@ public record ExtractCRCInput(List<GroupVector<GqElement, GqGroup>> longChoiceRe
 		checkArgument(psi >= 1 && psi <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
 				"The long Choice Return Code Shares size must be in range [1, %s].", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
-		final List<GqGroup> gqGroups = longChoiceReturnCodeShares.stream().map(GroupVector::getGroup).toList();
+		final ImmutableList<GqGroup> gqGroups = longChoiceReturnCodeShares.stream().map(GroupVector::getGroup).collect(toImmutableList());
 		checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All long Choice Return Code Shares must have the same Gq group.");
-	}
-
-	@Override
-	public List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares() {
-		return List.copyOf(longChoiceReturnCodeShares);
 	}
 
 	public GqGroup getGroup() {

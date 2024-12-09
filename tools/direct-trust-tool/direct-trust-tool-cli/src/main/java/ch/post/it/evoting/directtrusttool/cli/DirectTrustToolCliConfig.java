@@ -44,7 +44,7 @@ public class DirectTrustToolCliConfig {
 	}
 
 	@Bean
-	public NameService nameService(ComponentStorageRepository componentStorageRepository, SessionService sessionService) {
+	public NameService nameService(final ComponentStorageRepository componentStorageRepository, final SessionService sessionService) {
 		return new NameService(componentStorageRepository, sessionService);
 	}
 

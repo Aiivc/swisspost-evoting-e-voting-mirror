@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.nio.file.Files.newDirectoryStream;
@@ -13,7 +14,6 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 
@@ -23,6 +23,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -94,7 +95,7 @@ public class SetupComponentCMTablePayloadFileRepository {
 		final DirectoryStream.Filter<? super Path> filter = SetupComponentCMTablePayloadFileRepository::isPayloadFile;
 
 		try (final DirectoryStream<Path> payloadPaths = newDirectoryStream(verificationCardSetPath, filter)) {
-			final List<SetupComponentCMTablePayload> setupComponentCMTablePayloads = StreamSupport.stream(payloadPaths.spliterator(), true)
+			final ImmutableList<SetupComponentCMTablePayload> setupComponentCMTablePayloads = StreamSupport.stream(payloadPaths.spliterator(), true)
 					.sorted(Comparator.comparing(SetupComponentCMTablePayloadFileRepository::getChunkId))
 					.map(payloadPath -> {
 						try {
@@ -106,7 +107,7 @@ public class SetupComponentCMTablePayloadFileRepository {
 											electionEventId, verificationCardSetId), e);
 						}
 					})
-					.toList();
+					.collect(toImmutableList());
 			if (setupComponentCMTablePayloads.isEmpty()) {
 				LOGGER.warn("No setup component CMTable payloads found. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 						verificationCardSetId);

@@ -3,13 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.online;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.online.process.compute.ComputeService;
 import ch.post.it.evoting.securedatamanager.online.process.download.DownloadService;
@@ -47,6 +46,7 @@ public class OnlineWorkflowResumeService {
 		this.electionEventService = electionEventService;
 	}
 
+	@SuppressWarnings("java:S3626") // Having a redundant return statement is the desired pattern in this case.
 	public void resumeWorkflow() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
@@ -66,9 +66,10 @@ public class OnlineWorkflowResumeService {
 
 		// If the mix_download step is in progress, resume for the ballot boxes in progress.
 		if (workflowService.isStepInProgress(WorkflowStep.MIX_DOWNLOAD)) {
-			final List<String> ballotBoxIds = ballotBoxService.getBallotBoxesIdByStatus(electionEventId,
-					List.of(BallotBoxStatus.MIXING, BallotBoxStatus.MIXED, BallotBoxStatus.MIXING_ERROR));
-			LOGGER.info("Resume the mix download step. [electionEventId: {}, ballotBoxIds: {}]", electionEventId, String.join(", ", ballotBoxIds));
+			final ImmutableList<String> ballotBoxIds = ballotBoxService.getBallotBoxesIdByStatus(electionEventId,
+					ImmutableList.of(BallotBoxStatus.MIXING, BallotBoxStatus.MIXED, BallotBoxStatus.MIXING_ERROR));
+			final String ballotBoxIdsString = String.join(", ", ballotBoxIds);
+			LOGGER.info("Resume the mix download step. [electionEventId: {}, ballotBoxIds: {}]", electionEventId, ballotBoxIdsString);
 			mixDownloadService.mixAndDownload(electionEventId, ballotBoxIds);
 			return;
 		}

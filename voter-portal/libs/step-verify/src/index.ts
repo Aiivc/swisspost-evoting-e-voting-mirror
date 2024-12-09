@@ -3,3 +3,4 @@
  */
 
 export * from './lib/verify.module';
+export * from './lib/verify/verify.component';

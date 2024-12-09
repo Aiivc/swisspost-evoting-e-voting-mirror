@@ -112,14 +112,10 @@ const loadWindowContent = (modeConfig) => {
 ipcMain.on('startup-sdm-backend', (event, args) => {
 	const modeConfig = getModeConfig(args.mode);
 
-	let batArgs = `-p profile_${args.profileId}`;
-	batArgs += args.debug ? ` -d ${modeConfig.debugPort}` : '';
-	batArgs += args.useWindow ? ' -w' : '';
-
 	sdmBackendProcess = spawn(
-		'cmd.exe',
-		['/c', `backend-server.bat startup ${batArgs}`],
-		{cwd: exePath + '/resources/'},
+		'backend-server.bat',
+		['startup', args.useWindow ? ' -w' : '', '-p', `profile_${args.profileId}`, args.debug ? '-d' : '', args.debug ? `${modeConfig.debugPort}` : '', '-proxy', '"'+args.proxy+'"'],
+		{cwd: exePath + '/resources/', shell: true},
 	);
 
 	event.returnValue = {pid: sdmBackendProcess.pid};

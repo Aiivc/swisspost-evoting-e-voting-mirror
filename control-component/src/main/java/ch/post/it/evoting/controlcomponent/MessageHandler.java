@@ -5,11 +5,14 @@ package ch.post.it.evoting.controlcomponent;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import jakarta.jms.JMSException;
@@ -25,6 +28,8 @@ import org.springframework.stereotype.Component;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 @Component
 public class MessageHandler {
@@ -34,6 +39,8 @@ public class MessageHandler {
 	private final List<Configuration<?, ?>> configurations;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final JmsTemplate jmsTemplate;
+	private final ContextHolder contextHolder;
+	private final int defaultTransactionTimeout;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -41,10 +48,15 @@ public class MessageHandler {
 	MessageHandler(
 			final List<Configuration<?, ?>> configurations,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final JmsTemplate jmsTemplate) {
+			final JmsTemplate jmsTemplate,
+			final ContextHolder contextHolder,
+			@Value("${spring.transaction.default-timeout}")
+			final int defaultTransactionTimeout) {
 		this.configurations = configurations;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.jmsTemplate = jmsTemplate;
+		this.defaultTransactionTimeout = defaultTransactionTimeout;
+		this.contextHolder = contextHolder;
 	}
 
 	@JmsListener(
@@ -53,48 +65,57 @@ public class MessageHandler {
 			containerFactory = "customFactory"
 	)
 	public <T, U> void onMessage(final Message message) throws JMSException {
-		checkNotNull(message);
-		final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
-		final String correlationId = checkNotNull(message.getJMSCorrelationID());
+		try {
+			final ImmutableByteArray messageBody = new ImmutableByteArray(checkNotNull(message).getBody(byte[].class));
+			contextHolder.setTenantId(checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
+			final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
-		LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
+			LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
 
-		final byte[] messageBody = message.getBody(byte[].class);
+			@SuppressWarnings("unchecked")
+			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
 
-		@SuppressWarnings("unchecked")
-		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
+			final T payload = configuration.requestDeserializer().apply(messageBody);
 
-		final T payload = configuration.requestDeserializer().apply(messageBody);
+			checkState(configuration.signatureValidator().apply(payload),
+					"The signature is not valid. [requestMessageType: %s, correlationId: %s, nodeId: %s]", requestMessageType, correlationId, nodeId);
 
-		checkState(configuration.signatureValidator().apply(payload),
-				"The signature is not valid. [requestMessageType: %s, correlationId: %s, nodeId: %s]", requestMessageType, correlationId, nodeId);
-
-		final String contextId = configuration.contextIdExtractor().apply(payload);
-		final Context context = configuration.context();
+			final String contextId = configuration.contextIdExtractor().apply(payload);
+			final Context context = configuration.context();
+			final Consumer<T> preValidationTask = configuration.preValidationTask();
 		final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
-		final Function<U, byte[]> responseSerializer = configuration.responseSerializer();
+			final Function<U, ImmutableByteArray> responseSerializer = configuration.responseSerializer();
+		final int transactionTimeout = configuration.transactionTimeout().orElse(defaultTransactionTimeout);
 
-		// Exactly once process the payload.
-		final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
-				.setCorrelationId(correlationId)
-				.setContextId(contextId)
-				.setContext(context.toString())
+			// Exactly once process the payload.
+			final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
+					.setCorrelationId(correlationId)
+					.setContextId(contextId)
+					.setContext(context.toString())
+					.setPreValidationTask(() -> preValidationTask.accept(payload))
 				.setTask(() -> exactlyOnceTask.apply(payload))
-				.setSerializer(responseSerializer)
-				.setRequestContent(messageBody)
-				.build();
+					.setSerializer(responseSerializer)
+					.setRequestContent(messageBody)
+				.setTransactionTimeout(transactionTimeout)
+					.build();
 
-		final byte[] responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
-		final String responseMessageTypeName = configuration.responseType.getName();
+			final ImmutableByteArray responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+			final String responseMessageTypeName = configuration.responseType.getName();
 
-		jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responseAsBytes, jmsMessage -> {
-			jmsMessage.setJMSCorrelationID(correlationId);
-			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, responseMessageTypeName);
-			return jmsMessage;
-		});
+			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responseAsBytes.elements(), jmsMessage -> {
+				jmsMessage.setJMSCorrelationID(correlationId);
+				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, responseMessageTypeName);
+				jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
+				return jmsMessage;
+			});
 
-		LOGGER.info("Response sent. [requestMessageType: {}, responseMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType,
-				responseMessageTypeName, correlationId, nodeId);
+			LOGGER.info("Response sent. [requestMessageType: {}, responseMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType,
+					responseMessageTypeName, correlationId, nodeId);
+		}
+		finally {
+			contextHolder.clear();
+		}
 	}
 
 	private Configuration<?, ?> getConfiguration(final String requestMessageType) {
@@ -115,11 +136,21 @@ public class MessageHandler {
 			Class<T> requestType,
 			Function<T, Boolean> signatureValidator,
 			Context context,
+			Consumer<T> preValidationTask,
 			Function<T, U> exactlyOnceTask,
 			Function<T, String> contextIdExtractor,
-			Function<byte[], T> requestDeserializer,
+			Function<ImmutableByteArray, T> requestDeserializer,
 			Class<U> responseType,
-			Function<U, byte[]> responseSerializer) {
+			Function<U, ImmutableByteArray> responseSerializer,
+			Optional<Integer> transactionTimeout) {
+
+		public Configuration(final Class<T> requestType, final Function<T, Boolean> signatureValidator, final Context context,
+				final Function<T, U> exactlyOnceTask,
+				final Function<T, String> contextIdExtractor, final Function<ImmutableByteArray, T> requestDeserializer, final Class<U> responseType,
+				final Function<U, ImmutableByteArray> responseSerializer) {
+			this(requestType, signatureValidator, context, ignored -> {}, exactlyOnceTask, contextIdExtractor, requestDeserializer, responseType,
+					responseSerializer, Optional.empty());
+		}
 	}
 
 }

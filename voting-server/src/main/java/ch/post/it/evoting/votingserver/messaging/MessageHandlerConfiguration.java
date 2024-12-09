@@ -15,13 +15,13 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
@@ -70,6 +70,7 @@ public class MessageHandlerConfiguration {
 	}
 
 	@Bean
+	@SuppressWarnings("java:S1452") // The usage of generic wildcard types is the chosen design in this particular case.
 	public List<MessageHandler.Configuration<?, ?>> messageHandlerConfigurations() {
 		return List.of(
 				keyGenerationConfiguration(),
@@ -97,12 +98,12 @@ public class MessageHandlerConfiguration {
 				true);
 	}
 
-	private MessageHandler.Configuration<VotingServerConfirmPayload, ControlComponenthlVCCPayload> controlComponenthlVCCPayloadConfiguration() {
+	private MessageHandler.Configuration<VotingServerConfirmPayload, ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloadConfiguration() {
 		return new MessageHandler.Configuration<>(
 				VotingServerConfirmPayload.class,
 				true,
 				ContextIdExtractor::extract,
-				ControlComponenthlVCCPayload.class,
+				ControlComponenthlVCCSharePayload.class,
 				voteCastReturnCodeService::extractNodeId,
 				voteCastReturnCodeService::deserializeControlComponenthlVCCPayload,
 				voteCastReturnCodeService::onControlComponenthlVCCPayload,
@@ -121,12 +122,12 @@ public class MessageHandlerConfiguration {
 				true);
 	}
 
-	private MessageHandler.Configuration<CombinedControlComponentPartialDecryptPayload, ControlComponentLCCSharePayload> controlComponentLCCSharePayloadConfiguration() {
+	private MessageHandler.Configuration<CombinedControlComponentPartialDecryptPayload, ControlComponentlCCSharePayload> controlComponentLCCSharePayloadConfiguration() {
 		return new MessageHandler.Configuration<>(
 				CombinedControlComponentPartialDecryptPayload.class,
 				true,
 				ContextIdExtractor::extract,
-				ControlComponentLCCSharePayload.class,
+				ControlComponentlCCSharePayload.class,
 				choiceReturnCodesService::extractNodeId,
 				choiceReturnCodesService::deserializeLCCSharePayload,
 				choiceReturnCodesService::onLongChoiceReturnCodesSharesResponse,

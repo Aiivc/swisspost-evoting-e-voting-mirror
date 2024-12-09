@@ -46,7 +46,7 @@ import ch.post.it.evoting.securedatamanager.online.process.OnlinePathResolver;
 class ControlComponentPublicKeysPayloadFileRepositoryTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	public static final String NON_EXISTING_ELECTIOn_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "314BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final int NODE_ID = 1;
 	private static final int NON_EXISTING_NODE_ID = 5;
 	private static GqGroup gqGroup;
@@ -63,7 +63,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysPayloadFileRepositoryTest.class.getResource("/controlComponentPublicKeysTest/"))
 						.toURI());
-		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""));
+		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""), Path.of(""));
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}
 
@@ -80,7 +80,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		void setUpAll(
 				@TempDir
 				final Path tempDir) throws IOException {
-			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""));
+			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""), Path.of(""));
 			controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 		}
 

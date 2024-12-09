@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE;
@@ -18,7 +19,6 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -27,6 +27,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 /**
  * This class import and export the SDM files needed to other SDM instances.
@@ -74,7 +76,7 @@ public class ImportExportFileSystemService {
 				.forEach(file -> copyFileIfNotExist().accept(usbDirectory.resolve(file), localSdmDirectory.resolve(file)));
 	}
 
-	private static List<Path> getEligibleFiles(final Path directory, final Pattern pattern) {
+	private static ImmutableList<Path> getEligibleFiles(final Path directory, final Pattern pattern) {
 		checkNotNull(directory);
 		checkNotNull(pattern);
 
@@ -83,7 +85,9 @@ public class ImportExportFileSystemService {
 		try (final Stream<Path> paths = Files.find(directory, MAX_DEPTH,
 				(path, basicFileAttributes) -> pattern.matcher(separatorsToUnix(directory.relativize(path).toString())).matches())) {
 
-			return paths.map(directory::relativize).toList();
+			return paths
+					.map(directory::relativize)
+					.collect(toImmutableList());
 
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Cannot retrieve the list of file to import/export.", e);

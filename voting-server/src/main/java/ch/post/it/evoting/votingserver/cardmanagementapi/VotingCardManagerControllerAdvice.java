@@ -19,23 +19,17 @@ public class VotingCardManagerControllerAdvice {
 
 	private static final Logger LOG = LoggerFactory.getLogger(VotingCardManagerControllerAdvice.class);
 
-	@ExceptionHandler(value = { IllegalStateException.class })
-	public ResponseEntity<VotingCardDto> handleIllegalStateException(final ServerHttpRequest serverRequest, final IllegalStateException ex) {
-		LOG.error("Failed to process request. [request: {}]", serverRequest.getURI(), ex);
-		return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
-	}
-
-	@ExceptionHandler(value = { TooManyVerificationCardsException.class })
-	public ResponseEntity<VotingCardDto> handleTooManyVotingCardsException(final ServerHttpRequest serverRequest,
-			final TooManyVerificationCardsException ex) {
-		LOG.debug("Failed to process request due too many voting cards found. [request: {}]", serverRequest.getURI(), ex);
-		return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-	}
-
 	@ExceptionHandler(value = { VerificationCardNotFoundException.class })
 	public ResponseEntity<VotingCardDto> handleVerificationCardNotFoundException(final ServerHttpRequest serverRequest,
 			final VerificationCardNotFoundException ex) {
-		LOG.debug("Failed to process request due too many voting cards found. [request: {}]", serverRequest.getURI(), ex);
+		LOG.debug("Failed to process request. [request: {}]", serverRequest.getURI(), ex);
 		return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+	}
+
+	@ExceptionHandler(value = { IllegalStateException.class })
+	public ResponseEntity<VotingCardDto> handleIllegalStateException(final ServerHttpRequest serverRequest,
+			final IllegalStateException ex) {
+		LOG.info("Failed to process request. [request: {}]", serverRequest.getURI(), ex);
+		return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
 	}
 }

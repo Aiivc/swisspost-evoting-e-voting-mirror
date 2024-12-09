@@ -6,33 +6,38 @@ import {NgModule} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {CandidateModule} from '@vp/feature-candidate';
 import {ListModule} from '@vp/feature-list';
-import {QuestionsModule} from '@vp/feature-question';
+import {QuestionModule} from '@vp/feature-question';
 import {UiComponentsModule} from '@vp/ui-components';
-import {ReviewCandidateListComponent} from './review-candidate-list/review-candidate-list.component';
-import {ReviewContestContainerComponent} from './review-contest-container/review-contest-container.component';
-import {ReviewQuestionsComponent} from './review-questions/review-questions.component';
-import {ReviewRoutingModule} from './review-routing.module';
 import {ReviewComponent} from './review/review.component';
+import {ReviewVoteComponent} from './review-vote/review-vote.component';
+import {ReviewVoteQuestionComponent} from './review-vote-question/review-vote-question.component';
+import {ReviewElectionGroupComponent} from './review-election-group/review-election-group.component';
+import {ReviewElectionComponent} from './review-election/review-election.component';
 import {SendVoteModalComponent} from './send-vote-modal/send-vote-modal.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
+import {UiPipesModule} from '@vp/ui-pipes';
+import {RouterLink} from "@angular/router";
 
 @NgModule({
 	imports: [
 		CommonModule,
 		TranslateModule,
-		ReviewRoutingModule,
-		QuestionsModule,
+		QuestionModule,
 		CandidateModule,
 		ListModule,
 		UiComponentsModule,
 		UiDirectivesModule,
+		UiPipesModule,
+		RouterLink,
 	],
 	declarations: [
 		ReviewComponent,
-		ReviewContestContainerComponent,
-		ReviewQuestionsComponent,
-		ReviewCandidateListComponent,
+		ReviewVoteComponent,
+		ReviewVoteQuestionComponent,
+		ReviewElectionGroupComponent,
+		ReviewElectionComponent,
 		SendVoteModalComponent,
 	],
 })
-export class ReviewModule {}
+export class ReviewModule {
+}

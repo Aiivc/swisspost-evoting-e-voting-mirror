@@ -12,6 +12,7 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ReactiveFormsModule} from '@angular/forms';
 
 import {LegalTermsComponent} from './legal-terms.component';
+import {RandomElectionEventId} from "@vp/util-testing";
 
 describe('LegalTermsComponent', () => {
 	let component: LegalTermsComponent;
@@ -30,9 +31,11 @@ describe('LegalTermsComponent', () => {
 				confirmVote: 120000
 			},
 			header: {
-				logoPath: {desktop: '', mobile: ''},
+				logo: '',
 				logoHeight: {desktop: 0, mobile: 0},
 			},
+			electionEventId: RandomElectionEventId(),
+			favicon: ''
 		};
 
 		await TestBed.configureTestingModule({

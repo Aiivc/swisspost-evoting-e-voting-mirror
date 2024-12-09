@@ -12,6 +12,7 @@ import picocli.CommandLine;
 		KeystoresGenerationCommand.class,
 		PublicKeysSharingDownloadCommand.class,
 		PublicKeysSharingImportCommand.class,
+		PublicKeysFingerprintCommand.class,
 		KeystoresDownloadCommand.class,
 		ClearCommand.class
 })

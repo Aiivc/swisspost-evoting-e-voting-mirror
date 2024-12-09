@@ -5,8 +5,8 @@ package ch.post.it.evoting.votingserver;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.mockito.Mockito.doAnswer;
@@ -36,6 +36,10 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
+import ch.post.it.evoting.domain.multitenancy.TenantConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageRepository;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 
@@ -60,22 +64,25 @@ public class BroadcastIntegrationTestService {
 	@SpyBean
 	private InProgressMessageService inProgressMessageService;
 
+	@Autowired
+	private ContextHolder contextHolder;
+
 	@PostConstruct
 	public void initialize() {
 		doAnswer(invocation -> {
 			final Object[] args = invocation.getArguments();
 			final String correlationId = (String) args[0];
-			final int nodeId = (int) args[1];
+			final ImmutableSet<Integer> nodes = (ImmutableSet) args[1];
 
 			invocation.callRealMethod();
-			notifyRequestEvent(correlationId, nodeId);
+			nodes.forEach(nodeId -> notifyRequestEvent(correlationId, nodeId));
 			return null;
-		}).when(inProgressMessageService).storeRequest(Mockito.anyString(), Mockito.anyInt(), Mockito.anyString(), Mockito.anyString());
+		}).when(inProgressMessageService).storeRequests(Mockito.anyString(), Mockito.any(), Mockito.anyString(), Mockito.anyString());
 	}
 
 	private void notifyRequestEvent(final String correlationId, final int nodeId) {
 		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.contains(nodeId));
+		checkArgument(ControlComponentNode.ids().contains(nodeId));
 
 		if (!correlationQueue.contains(correlationId)) {
 			correlationQueue.offer(correlationId);
@@ -89,7 +96,7 @@ public class BroadcastIntegrationTestService {
 	 * @param responsePayload function of nodeId to response payload to create the response to be sent on the response queue.
 	 */
 	public void respondWith(final Function<Integer, Object> responsePayload) {
-		NODE_IDS.forEach((nodeId) -> respondWithForGivenNodeId(CONTROL_COMPONENT_QUEUE + nodeId, responsePayload, nodeId));
+		ControlComponentNode.ids().forEach(nodeId -> respondWithForGivenNodeId(CONTROL_COMPONENT_QUEUE + nodeId, responsePayload, nodeId));
 	}
 
 	private void respondWithForGivenNodeId(final String requestQueue, final Function<Integer, Object> responsePayload, final Integer nodeId) {
@@ -107,6 +114,7 @@ public class BroadcastIntegrationTestService {
 			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, payloadBytes, jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
 				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, payloadClass);
+				jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 				return jmsMessage;
 			});
 
@@ -127,10 +135,11 @@ public class BroadcastIntegrationTestService {
 		final CompletableFuture<Boolean> future = new CompletableFuture<>();
 		try (final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1)) {
 			final ScheduledFuture<?> poller = scheduler.scheduleAtFixedRate(() -> {
+				contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
 				final long count = StreamSupport.stream(inProgressMessageRepository.findAll().spliterator(), false)
 						.filter(ipm -> ipm.getCorrelationId().equals(correlationId))
 						.count();
-				if (count == NODE_IDS.size()) {
+				if (count == ControlComponentNode.ids().size()) {
 					future.complete(true);
 				}
 			}, 0, 100, TimeUnit.MILLISECONDS);

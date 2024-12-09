@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import java.util.List;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-public record DatasetInfo(String outputFolder, List<String> filenames) {
+public record DatasetInfo(String outputFolder, ImmutableList<String> filenames) {
 }

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
+import {Injectable, inject} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {ConfirmationService} from '@vp/ui-confirmation';
 import {SharedActions} from '@vp/ui-state';
@@ -19,13 +19,11 @@ export enum CancelState {
 	providedIn: 'root',
 })
 export class ProcessCancellationService {
+	private readonly store = inject(Store);
+	private readonly confirmationService = inject(ConfirmationService);
+
 	public cancelState = CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS;
 	public backButtonPressed = false;
-
-	constructor(
-		private readonly store: Store,
-		private readonly confirmationService: ConfirmationService
-	) {}
 
 	public cancelVote() {
 		const processCancellationModalConfig: ConfirmationModalConfig = {
@@ -33,7 +31,7 @@ export class ProcessCancellationService {
 			content: ['cancelvote.loosechoices', 'cancelvote.returnoptions'],
 			confirmLabel: 'cancelvote.yes',
 			cancelLabel: 'cancelvote.no',
-			modalOptions: { size: 'lg' },
+			modalOptions: {size: 'lg'},
 		};
 
 		this.confirmationService
@@ -50,7 +48,7 @@ export class ProcessCancellationService {
 			content: 'leaveprocess.note',
 			confirmLabel: 'leaveprocess.yes',
 			cancelLabel: 'leaveprocess.no',
-			modalOptions: { size: 'lg' },
+			modalOptions: {size: 'lg'},
 		};
 
 		this.confirmationService

@@ -33,6 +33,7 @@ import javax.xml.validation.SchemaFactory;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureGeneration;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
@@ -77,9 +78,9 @@ public abstract class XmlSigner<T> {
 		final Hashable hash = hashGetter.apply(document);
 		final Hashable additionalHash = additionalContextDataHashGetter.apply(document);
 
-		final byte[] signature = signatureGeneration.genSignature(hash, additionalHash);
+		final ImmutableByteArray signature = signatureGeneration.genSignature(hash, additionalHash);
 
-		signatureSetter.accept(document, signature);
+		signatureSetter.accept(document, signature.elements());
 
 		save(realPath, document);
 	}
@@ -91,7 +92,7 @@ public abstract class XmlSigner<T> {
 
 		final Hashable hash = hashGetter.apply(document);
 		final Hashable additionalHash = additionalContextDataHashGetter.apply(document);
-		final byte[] signature = signatureGetter.apply(document);
+		final ImmutableByteArray signature = new ImmutableByteArray(signatureGetter.apply(document));
 
 		return signatureVerification.verifySignature(verifyAlias.get(), hash, additionalHash, signature);
 	}

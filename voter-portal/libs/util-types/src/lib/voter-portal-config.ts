@@ -5,6 +5,7 @@
 import {ExtendedFactor} from './extended-factor';
 
 export interface VoterPortalConfig {
+	electionEventId: string;
 	identification: ExtendedFactor;
 	contestsCapabilities: ContestsCapabilities;
 	requestTimeout: RequestTimeout;
@@ -12,6 +13,7 @@ export interface VoterPortalConfig {
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
+	favicon: string;
 }
 
 // Contests capabilities
@@ -38,7 +40,7 @@ interface HeaderBarConfig {
 }
 
 export interface HeaderConfig {
-	logoPath: ResponsiveConfig<string>;
+	logo: string;
 	logoHeight: ResponsiveConfig<number>;
 	reverse?: boolean;
 	background?: string;

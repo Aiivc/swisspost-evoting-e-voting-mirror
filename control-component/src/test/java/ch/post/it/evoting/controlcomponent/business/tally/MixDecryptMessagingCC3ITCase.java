@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.business.tally;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -18,7 +19,6 @@ import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.UUID;
 
 import jakarta.jms.JMSException;
@@ -39,6 +39,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
@@ -87,24 +89,24 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
 
 		final MixDecryptResponse mixDecryptResponseNode1 = getResponseMessage(1);
-		final byte[] responseMessageNode1 = mixDecryptResponseNode1.getMessage();
+		final ImmutableByteArray responseMessageNode1 = mixDecryptResponseNode1.getMessage();
 
 		final MixDecryptResponse mixDecryptResponseNode2 = getResponseMessage(2);
-		final String electionEventId = mixDecryptResponseNode2.getElectionEventId();
+		final String payloadElectionEventId = mixDecryptResponseNode2.getElectionEventId();
 		final String ballotBoxIdToMix = mixDecryptResponseNode2.getBallotBoxId();
-		final byte[] responseMessageNode2 = mixDecryptResponseNode2.getMessage();
-		final GqGroup gqGroup = electionEventService.getEncryptionGroup(electionEventId);
+		final ImmutableByteArray responseMessageNode2 = mixDecryptResponseNode2.getMessage();
+		final GqGroup gqGroup = electionEventService.getEncryptionGroup(payloadElectionEventId);
 
 		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload1 = objectMapper.reader()
 				.withAttribute("group", gqGroup)
-				.readValue(responseMessageNode1, MixDecryptOnlineResponsePayload.class);
+				.readValue(responseMessageNode1.elements(), MixDecryptOnlineResponsePayload.class);
 		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload2 = objectMapper.reader()
 				.withAttribute("group", gqGroup)
-				.readValue(responseMessageNode2, MixDecryptOnlineResponsePayload.class);
+				.readValue(responseMessageNode2.elements(), MixDecryptOnlineResponsePayload.class);
 
 		// Send to node 3.
-		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_3,
-				controlComponentVotesHashPayloads, Arrays.asList(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
+		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(payloadElectionEventId, ballotBoxIdToMix, NODE_ID_3,
+				controlComponentVotesHashPayloads, ImmutableList.of(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
 				mixDecryptOnlineResponsePayload2.controlComponentShufflePayload()));
 		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
 
@@ -114,6 +116,7 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, MixDecryptOnlineRequestPayload.class.getName());
 			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "3");
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
 
@@ -130,7 +133,7 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.
-		addResponseMessage(NODE_ID_3, electionEventId, ballotBoxIdToMix, responseMessage.getBody(byte[].class));
+		addResponseMessage(NODE_ID_3, payloadElectionEventId, ballotBoxIdToMix, new ImmutableByteArray(responseMessage.getBody(byte[].class)));
 	}
 
 }

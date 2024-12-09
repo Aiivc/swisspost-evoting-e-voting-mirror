@@ -38,6 +38,11 @@ public class TallyPathResolver extends PathResolver {
 	}
 
 	@Override
+	public Path resolveVoterPortalConfigurationPath() {
+		throw new UnsupportedOperationException("The voter portal configuration path is not available in the tally SDM.");
+	}
+
+	@Override
 	public Path resolveOutputPath() {
 		throw new UnsupportedOperationException("The output path is not available in the tally SDM.");
 	}
@@ -57,16 +62,4 @@ public class TallyPathResolver extends PathResolver {
 		throw new UnsupportedOperationException("The external configuration path is not available in the tally SDM.");
 	}
 
-	@Override
-	public Path resolveVotingCardSetPath(final String electionEventId, final String votingCardSetId) {
-		throw new UnsupportedOperationException(
-				"The voting card set path is not available in the tally SDM. [electionEventId: %s, votingCardSetId: %s]".formatted(electionEventId,
-						votingCardSetId));
-	}
-
-	@Override
-	public Path resolveVotingCardSetsPath(final String electionEventId) {
-		throw new UnsupportedOperationException(
-				"The voting card set paths are not available in the tally SDM. [electionEventId: %s]".formatted(electionEventId));
-	}
 }

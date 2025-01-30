@@ -7,7 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmu
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.KEYSTORE;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PASSWORD;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PUBLIC_KEY;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.charset.StandardCharsets;
@@ -55,7 +55,7 @@ public class KeystoresDownloadService {
 	}
 
 	public ImmutableByteArray downloadKeystores(final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD));
 
 		final String platform = componentStorageRepository.getGlobalStorageKey(sessionId, "platform");
@@ -84,7 +84,7 @@ public class KeystoresDownloadService {
 	 * @return a map with the alias as keys and fingerprints as values.
 	 */
 	public ImmutableMap<String, String> extractFingerprints(final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD));
 
 		final ImmutableMap<String, String> fingerprints = Arrays.stream(Alias.values())

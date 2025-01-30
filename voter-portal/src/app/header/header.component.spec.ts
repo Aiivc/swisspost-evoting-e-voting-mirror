@@ -181,7 +181,7 @@ describe('HeaderComponent', () => {
 
 				expect(dispatchSpy).toHaveBeenNthCalledWith(
 					1,
-					LanguageSelectorActions.languageClicked({lang: newLanguage.id})
+					LanguageSelectorActions.languageSelected({lang: newLanguage.id})
 				);
 			});
 

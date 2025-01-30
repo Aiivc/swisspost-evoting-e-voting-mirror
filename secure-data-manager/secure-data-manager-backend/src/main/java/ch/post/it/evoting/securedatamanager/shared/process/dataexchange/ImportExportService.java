@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
@@ -40,8 +40,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
@@ -62,20 +63,20 @@ public class ImportExportService {
 	private final CompressionService compressionService;
 	private final ImportExportOrientDbService importExportOrientDbService;
 	private final ImportExportFileSystemService importExportFileSystemService;
-	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
+	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService;
 	private final char[] importExportZipPassword;
 	private final ObjectMapper objectMapper;
 	private final ElectionEventRepository electionEventRepository;
 
 	public ImportExportService(
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed,
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
 			final ImportExportOrientDbService importExportOrientDbService,
 			final ImportExportFileSystemService importExportFileSystemService,
-			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
-			@Value("${import.export.zip.password}")
+			final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService,
+			@Value("${sdm.process.data-exchange.zip-password}")
 			final char[] importExportZipPassword,
 			final ObjectMapper objectMapper,
 			final ElectionEventRepository electionEventRepository) {
@@ -84,7 +85,7 @@ public class ImportExportService {
 		this.compressionService = compressionService;
 		this.importExportOrientDbService = importExportOrientDbService;
 		this.importExportFileSystemService = importExportFileSystemService;
-		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
+		this.symmetricEncryptionDecryptionService = symmetricEncryptionDecryptionService;
 		this.importExportZipPassword = PasswordValidation.validate(importExportZipPassword, "import export zip", StandardCharsets.ISO_8859_1);
 		this.objectMapper = objectMapper;
 		this.electionEventRepository = electionEventRepository;
@@ -95,9 +96,8 @@ public class ImportExportService {
 		checkArgument(Files.exists(importPath), "The import file does not exist.");
 
 		try (final InputStream inputStream = Files.newInputStream(importPath);
-				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword,
+				final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream, importExportZipPassword,
 						ASSOCIATED_DATA)) {
-
 			final Path unzipDirectory = unzip(decryptedStream);
 
 			final ImportExportManifest manifest = readManifest(unzipDirectory);
@@ -161,7 +161,7 @@ public class ImportExportService {
 					}
 				});
 				t.start();
-				streamedEncryptionDecryptionService.encrypt(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
+				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);
@@ -173,7 +173,7 @@ public class ImportExportService {
 	public String getExportFilename(final int exchangeIndex, final boolean withExportTime) {
 		final String exportTime;
 		if (withExportTime) {
-			final LocalDateTime timestamp = LocalDateTime.now();
+			final LocalDateTime timestamp = LocalDateTimeUtils.now();
 			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
 			exportTime = timestamp.format(timeFormatter);
 		} else {

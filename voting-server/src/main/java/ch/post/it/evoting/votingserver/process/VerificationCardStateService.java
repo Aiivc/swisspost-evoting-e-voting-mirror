@@ -88,7 +88,7 @@ public class VerificationCardStateService {
 		verificationCardStateRepository.save(verificationCardStateEntity);
 	}
 
-	public int getUnsuccessfulConfirmationAttemptCount(final String verificationCardId) {
+	public int getNextConfirmationAttemptId(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
@@ -111,8 +111,7 @@ public class VerificationCardStateService {
 				"The current state does not allow to increment confirmation attempts. [verificationCardId: %s, verificationCardState: %s]",
 				verificationCardId, verificationCardState);
 
-		int confirmationAttempts = verificationCardStateEntity.getConfirmationAttempts();
-		verificationCardStateEntity.setConfirmationAttempts(++confirmationAttempts);
+		verificationCardStateEntity.incrementConfirmationAttempts();
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
 		return verificationCardStateEntity.getConfirmationAttempts();

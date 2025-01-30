@@ -8,6 +8,7 @@ import {NgxMaskService} from 'ngx-mask';
 	// Extends [mask] directive from ngx-mask
 	// eslint-disable-next-line @angular-eslint/directive-selector
 	selector: '.form-control[mask]',
+	standalone: false
 })
 export class MaskDirective implements OnInit {
 	private readonly el = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);

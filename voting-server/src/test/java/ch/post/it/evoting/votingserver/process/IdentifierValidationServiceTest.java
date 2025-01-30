@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -32,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.voting.CredentialIdNotFoundException;
@@ -230,8 +231,8 @@ class IdentifierValidationServiceTest {
 		final String randomVotingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
-		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
-		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
+		final LocalDateTime ballotBoxStartTime = LocalDateTimeUtils.now().minusDays(1);
+		final LocalDateTime ballotBoxFinishTime = LocalDateTimeUtils.now().plusDays(1);
 
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)

@@ -202,7 +202,7 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 
 		@Test
 		void persistPrecomputationPayloads() {
-			final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, BALLOT_BOX_ID, verificationCardSetId);
+			final PrecomputeContext precomputeContext = new PrecomputeContext(electionEventId, BALLOT_BOX_ID, verificationCardSetId);
 			final ImmutableList<GenVerDatOutput> genVerDatOutputs = ImmutableList.of(getGenVerDatOutput(
 							random.genRandomString(ID_LENGTH, base16Alphabet),
 							random.genRandomString(ID_LENGTH, base16Alphabet),

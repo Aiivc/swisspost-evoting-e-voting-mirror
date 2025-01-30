@@ -11,6 +11,7 @@ import {Pipe, PipeTransform} from '@angular/core';
  */
 @Pipe({
 	name: 'sortBy',
+	standalone: false
 })
 export class SortByPipe implements PipeTransform {
 	// simple key (path = 'key')

@@ -62,7 +62,7 @@ public class SummaryService {
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public SummaryService(
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed,
 			final WorkflowService workflowService,
 			final EvotingConfigService evotingConfigService,

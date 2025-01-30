@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.service;
 
@@ -19,9 +19,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
@@ -34,6 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -64,7 +65,7 @@ class BallotBoxServiceIT {
 	private ContextHolder contextHolder;
 
 	// This test does not need keystore functionality
-	@MockBean
+	@MockitoBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String ballotBoxId;
@@ -90,8 +91,8 @@ class BallotBoxServiceIT {
 		verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptionGroup = primesMappingTable.getEncryptionGroup();
 		testBallotBox = RANDOM.nextBoolean();
-		ballotBoxStartTime = LocalDateTime.now().minusDays(1);
-		ballotBoxFinishTime = LocalDateTime.now().plusDays(5);
+		ballotBoxStartTime = LocalDateTimeUtils.now().minusDays(1);
+		ballotBoxFinishTime = LocalDateTimeUtils.now().plusDays(5);
 		gracePeriod = 900;
 	}
 
@@ -248,7 +249,8 @@ class BallotBoxServiceIT {
 				.build();
 		verificationCardSetService.save(verificationCardSetEntity);
 
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(5), testBallotBox,
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTimeUtils.now().minusDays(1), LocalDateTimeUtils.now().plusDays(5),
+				testBallotBox,
 				10, gracePeriod, primesMappingTable);
 	}
 }

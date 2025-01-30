@@ -6,10 +6,10 @@ import {AfterViewInit, Component, HostListener, inject, OnInit, ViewChild} from 
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {ProcessCancellationService} from '@vp/ui-services';
-import {getIsAuthenticated, SharedActions} from '@vp/ui-state';
+import {getIsAuthenticated, LanguageSelectorActions, SharedActions} from '@vp/ui-state';
 import {Observable, partition} from 'rxjs';
-import {filter, take} from 'rxjs/operators';
-import {ActivatedRouteSnapshot, RouterOutlet} from "@angular/router";
+import {filter, map, take} from 'rxjs/operators';
+import {ActivatedRoute, ActivatedRouteSnapshot, RouterOutlet} from "@angular/router";
 
 declare global {
 	interface Window {
@@ -21,8 +21,10 @@ declare global {
 @Component({
 	selector: 'vp-root',
 	templateUrl: './app.component.html',
+	standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit {
+	private readonly route = inject(ActivatedRoute);
 	private readonly store = inject(Store);
 	private readonly translate = inject(TranslateService);
 	private readonly cancellationService = inject(ProcessCancellationService);
@@ -52,6 +54,15 @@ export class AppComponent implements OnInit, AfterViewInit {
 		this.isCurrentlyAuthenticated$.pipe(filter(Boolean)).subscribe(() => {
 			this.store.dispatch(SharedActions.loggedOut());
 		});
+
+		this.route.queryParamMap
+			.pipe(
+				map(params => params.get('lang')),
+				filter((lang): lang is string => lang !== null)
+			)
+			.subscribe(lang => {
+				this.store.dispatch(LanguageSelectorActions.languageSelected({lang}));
+			});
 	}
 
 	ngAfterViewInit() {

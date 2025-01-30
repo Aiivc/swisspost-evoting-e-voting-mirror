@@ -45,18 +45,18 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 	if (rawSettings.mode === 'SETUP' || rawSettings.mode === 'TALLY') {
 		directTrustLocation = getValueFromKey(
 			rawSettings.properties,
-			'direct.trust.keystore.location',
+			'direct-trust.keystore.location',
 		);
 		directTrustPwdLocation = getValueFromKey(
 			rawSettings.properties,
-			'direct.trust.keystore.password.location',
+			'direct-trust.password.location',
 		);
 	}
 	let outputFolder = '';
 	if (rawSettings.mode === 'SETUP' || rawSettings.mode === 'ONLINE') {
 		outputFolder = getValueFromKey(
 			rawSettings.properties,
-			'sdm.output.folder.path',
+			'sdm.path.export',
 		);
 	}
 
@@ -65,7 +65,7 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 		mode: rawSettings.mode,
 		electionEventSeed: getValueFromKey(
 			rawSettings.properties,
-			'sdm.election.event.seed',
+			'sdm.election-event-seed',
 		),
 		voterPortalHost: getValueFromKey(
 			rawSettings.properties,
@@ -83,33 +83,33 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 			rawSettings.properties,
 			'voting-server.connection.client-keystore-password-location',
 		),
-		voterPortalConfigurationFolder: getValueFromKey(rawSettings.properties, 'sdm.voter-portal.configuration.folder.path'),
+		voterPortalConfigurationFolder: getValueFromKey(rawSettings.properties, 'sdm.path.voter-portal-configuration'),
 		outputFolder: outputFolder,
 		externalConfigurationFolder: getValueFromKey(
 			rawSettings.properties,
-			'sdm.external.configuration.folder.path',
+			'sdm.path.external-configuration',
 		),
 		printFolder: getValueFromKey(
 			rawSettings.properties,
-			'sdm.output.print.folder.path',
+			'sdm.path.print',
 		),
 		verifierFolder: getValueFromKey(
 			rawSettings.properties,
-			'sdm.output.verifier.folder.path',
+			'sdm.path.verifier',
 		),
-		workspaceFolder: getValueFromKey(rawSettings.properties, 'sdm.workspace'),
+		workspaceFolder: getValueFromKey(rawSettings.properties, 'sdm.path.workspace'),
 		exportPwd: getValueFromKey(
 			rawSettings.properties,
-			'import.export.zip.password',
+			'sdm.process.data-exchange.zip-password',
 		),
 		verifierDatasetPwd: getValueFromKey(
 			rawSettings.properties,
-			'verifier.export.zip.password',
+			'sdm.process.collect-data-verifier.zip-password',
 		),
 		databasePwd: getValueFromKey(rawSettings.properties, 'database.password'),
 		choiceCodeGenerationChunkSize: getValueFromKey(
 			rawSettings.properties,
-			'choiceCodeGenerationChunkSize',
+			'sdm.process.precompute.genVerDat-chunk-size',
 		),
 		directTrustLocation: directTrustLocation,
 		directTrustPwdLocation: directTrustPwdLocation,
@@ -140,23 +140,23 @@ const convertUISettingsToRawSettings = (UISettings) => {
 
 	// Common properties
 	rawSettings.properties.push({
-		key: 'sdm.election.event.seed',
+		key: 'sdm.election-event-seed',
 		value: UISettings.electionEventSeed,
 	});
 	rawSettings.properties.push({
-		key: 'sdm.workspace',
+		key: 'sdm.path.workspace',
 		value: UISettings.workspaceFolder,
 	});
 	rawSettings.properties.push({
-		key: 'sdm.output.folder.path',
+		key: 'sdm.path.export',
 		value: UISettings.outputFolder,
 	});
 	rawSettings.properties.push({
-		key: 'import.export.zip.password',
+		key: 'sdm.process.data-exchange.zip-password',
 		value: UISettings.exportPwd,
 	});
 	rawSettings.properties.push({
-		key: 'verifier.export.zip.password',
+		key: 'sdm.process.collect-data-verifier.zip-password',
 		value: UISettings.verifierDatasetPwd,
 	});
 	rawSettings.properties.push({
@@ -178,7 +178,7 @@ const convertUISettingsToRawSettings = (UISettings) => {
 			value: UISettings.votingServerHost,
 		});
 		rawSettings.properties.push({
-			key: 'sdm.voter-portal.configuration.folder.path',
+			key: 'sdm.path.voter-portal-configuration',
 			value: UISettings.voterPortalConfigurationFolder,
 		});
 		rawSettings.properties.push({key: 'proxy.config', value: UISettings.proxyConfig});
@@ -200,7 +200,7 @@ const convertUISettingsToRawSettings = (UISettings) => {
 	} else {
 		// Common to Setup & Tally
 		rawSettings.properties.push({
-			key: 'sdm.output.verifier.folder.path',
+			key: 'sdm.path.verifier',
 			value: UISettings.verifierFolder,
 		});
 
@@ -210,23 +210,23 @@ const convertUISettingsToRawSettings = (UISettings) => {
 			rawSettings.properties.push({key: 'role.isSetup', value: 'true'});
 			rawSettings.properties.push({key: 'role.isTally', value: 'false'});
 			rawSettings.properties.push({
-				key: 'direct.trust.keystore.location',
+				key: 'direct-trust.keystore.location',
 				value: UISettings.directTrustLocation,
 			});
 			rawSettings.properties.push({
-				key: 'direct.trust.keystore.password.location',
+				key: 'direct-trust.password.location',
 				value: UISettings.directTrustPwdLocation,
 			});
 			rawSettings.properties.push({
-				key: 'choiceCodeGenerationChunkSize',
+				key: 'sdm.process.precompute.genVerDat-chunk-size',
 				value: UISettings.choiceCodeGenerationChunkSize,
 			});
 			rawSettings.properties.push({
-				key: 'sdm.external.configuration.folder.path',
+				key: 'sdm.path.external-configuration',
 				value: UISettings.externalConfigurationFolder,
 			});
 			rawSettings.properties.push({
-				key: 'sdm.output.print.folder.path',
+				key: 'sdm.path.print',
 				value: UISettings.printFolder,
 			});
 		} else {
@@ -235,11 +235,11 @@ const convertUISettingsToRawSettings = (UISettings) => {
 			rawSettings.properties.push({key: 'role.isSetup', value: 'false'});
 			rawSettings.properties.push({key: 'role.isTally', value: 'true'});
 			rawSettings.properties.push({
-				key: 'direct.trust.keystore.location',
+				key: 'direct-trust.keystore.location',
 				value: UISettings.directTrustLocation,
 			});
 			rawSettings.properties.push({
-				key: 'direct.trust.keystore.password.location',
+				key: 'direct-trust.password.location',
 				value: UISettings.directTrustPwdLocation,
 			});
 		}

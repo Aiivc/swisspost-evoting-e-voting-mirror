@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
-import static ch.post.it.evoting.votingserver.process.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -111,9 +111,9 @@ public class VoteCastReturnCodeService {
 		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.CONFIRMING);
 
 		// Create VotingServerConfirmPayload to send.
-		final int unsuccessfulConfirmationAttemptCount = verificationCardService.getUnsuccessfulConfirmationAttemptCount(verificationCardId);
+		final int confirmationAttemptId = verificationCardService.getNextConfirmationAttemptId(verificationCardId);
 		final VotingServerConfirmPayload votingServerConfirmPayload = createVotingServerConfirmPayload(contextIds, confirmationKey,
-				unsuccessfulConfirmationAttemptCount);
+				confirmationAttemptId);
 
 		final String correlationId = messageHandler.generateCorrelationId();
 
@@ -127,7 +127,7 @@ public class VoteCastReturnCodeService {
 	}
 
 	@Transactional
-	public void onControlComponenthlVCCPayload(final String correlationId,
+	public void onResponseLongVoteCastReturnCodesShareHash(final String correlationId,
 			final ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads) {
 		checkNotNull(correlationId);
 		validate(controlComponenthlVCCPayloads);
@@ -152,7 +152,7 @@ public class VoteCastReturnCodeService {
 	}
 
 	@Transactional
-	public void onControlComponentlVCCSharePayloadResponse(final String correlationId,
+	public void onResponseLongVoteCastReturnCodesShareVerify(final String correlationId,
 			final ImmutableList<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 
 		checkNotNull(correlationId);
@@ -173,8 +173,8 @@ public class VoteCastReturnCodeService {
 		LOGGER.info("Successfully verified the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
 		if (!controlComponentlVCCSharePayloads.stream().allMatch(ControlComponentlVCCSharePayload::isVerified)) {
-			final int confirmationAttempt = verificationCardService.incrementConfirmationAttempts(verificationCardId);
-			final int remainingAttempts = MAX_CONFIRMATION_ATTEMPTS - confirmationAttempt;
+			final int incrementedConfirmationAttempts = verificationCardService.incrementConfirmationAttempts(verificationCardId);
+			final int remainingAttempts = MAX_CONFIRMATION_ATTEMPTS - incrementedConfirmationAttempts;
 
 			final String message = String.format("The ControlComponentlVCCSharePayload are not all verified. [contextIds: %s]", contextIds);
 			final ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException(message, remainingAttempts);
@@ -215,14 +215,14 @@ public class VoteCastReturnCodeService {
 	}
 
 	private VotingServerConfirmPayload createVotingServerConfirmPayload(final ContextIds contextIds, final GqElement confirmationKeyElement,
-			final int unsuccessfulConfirmationAttemptCount) {
+			final int confirmationAttemptId) {
 
 		final GqGroup encryptionGroup = confirmationKeyElement.getGroup();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, confirmationKeyElement);
 
 		// Create and sign payload.
 		final VotingServerConfirmPayload votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey,
-				unsuccessfulConfirmationAttemptCount);
+				confirmationAttemptId);
 		final CryptoPrimitivesSignature signature = getPayloadSignature(votingServerConfirmPayload, contextIds);
 		votingServerConfirmPayload.setSignature(signature);
 		LOGGER.info("Successfully signed the voting server confirm payload. [contextIds: {}]", contextIds);

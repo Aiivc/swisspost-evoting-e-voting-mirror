@@ -38,7 +38,7 @@ public class ElectionEventConfigService {
 	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	public ElectionEventConfigService(
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed,
 			final GenSetupDataService genSetupDataService,
 			final SetupKeyPairService setupKeyPairService,

@@ -10,6 +10,7 @@ import {ChooseFormService} from '../choose-form.service';
 	selector: 'vp-choose-election-group',
 	templateUrl: './choose-election-group.component.html',
 	providers: [ChooseFormService],
+	standalone: false
 })
 export class ChooseElectionGroupComponent implements AfterContentInit {
 	@Input({required: true}) electionTexts!: ElectionTexts;

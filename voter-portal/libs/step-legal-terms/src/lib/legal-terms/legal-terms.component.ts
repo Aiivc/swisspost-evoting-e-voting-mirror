@@ -15,6 +15,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 @Component({
 	selector: 'vp-legal-terms',
 	templateUrl: './legal-terms.component.html',
+	standalone: false
 })
 export class LegalTermsComponent implements OnInit {
 	private readonly route = inject(ActivatedRoute);

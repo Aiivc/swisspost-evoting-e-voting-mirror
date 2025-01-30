@@ -91,7 +91,7 @@ public class PreComputeService {
 	private void performPreCompute(final String electionEventId, final String verificationCardSetId) {
 		// Construct the matching verification card set context.
 		final String ballotBoxId = verificationCardSetRepository.getBallotBoxId(verificationCardSetId);
-		final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, ballotBoxId, verificationCardSetId);
+		final PrecomputeContext precomputeContext = new PrecomputeContext(electionEventId, ballotBoxId, verificationCardSetId);
 
 		try {
 			verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext);

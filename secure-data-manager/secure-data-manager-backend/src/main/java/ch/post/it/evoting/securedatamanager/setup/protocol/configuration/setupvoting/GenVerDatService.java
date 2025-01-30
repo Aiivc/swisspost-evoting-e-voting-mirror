@@ -20,7 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.securedatamanager.setup.process.precompute.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.setup.process.precompute.PrecomputeContext;
 
 /**
  * Service that invokes the GenVerDat algorithm.
@@ -47,7 +47,7 @@ public class GenVerDatService {
 	 * @param setupPublicKey              the setup public key. Must be non-null.
 	 * @param primesMappingTable          the primes mapping table. Must be non-null.
 	 */
-	public ImmutableList<GenVerDatOutput> genVerDat(final VerificationCardSet precomputeContext, final int numberOfEligibleVoters,
+	public ImmutableList<GenVerDatOutput> genVerDat(final PrecomputeContext precomputeContext, final int numberOfEligibleVoters,
 			final int chunkSize, final ElectionEventContextPayload electionEventContextPayload, final ElGamalMultiRecipientPublicKey setupPublicKey,
 			final PrimesMappingTable primesMappingTable) {
 		checkNotNull(precomputeContext);

@@ -34,7 +34,7 @@ public class UploadController {
 	}
 
 	@PostMapping()
-	public void uploadConfiguration(
+	public void upload(
 			@RequestBody
 			final int day) {
 		final String electionEventId = electionEventService.findElectionEventId();

@@ -11,6 +11,7 @@ import {ChooseFormService} from '../choose-form.service';
 	selector: 'vp-choose-vote',
 	templateUrl: './choose-vote.component.html',
 	providers: [ChooseFormService],
+	standalone: false
 })
 export class ChooseVoteComponent implements AfterContentInit {
 	@Input({required: true}) voteTexts!: VoteTexts;

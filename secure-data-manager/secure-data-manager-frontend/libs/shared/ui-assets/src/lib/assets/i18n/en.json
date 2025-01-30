@@ -50,7 +50,7 @@
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Export [4]",
 		"IMPORT_FROM_SETUP_4": "Import [4]",
-		"CONFIGURE_VOTER_PORTAL": "Configuration of the voting portal",
+		"CONFIGURE_VOTER_PORTAL": "Configuration of the voter portal",
 		"UPLOAD_CONFIGURATION_2": "Upload Configuration 2",
 		"MIX_DOWNLOAD": "Mix & Download",
 		"EXPORT_TO_TALLY_5": "Export [5]",
@@ -400,10 +400,11 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Configuration of the voting portal",
+		"title": "Configuration of the voter portal",
 		"instruction": "Please configure the voter portal, giving configuration, favicon and logo files.",
 		"pageActions": {
 			"instruction": "Please configure the voter portal.",
+			"inProgress": "Configuration upload in progress...",
 			"processCompleted": "Configuration has been successfully uploaded.",
 			"submit": "Upload",
 			"error": {
@@ -417,6 +418,7 @@
 		"favicon": "Favicon",
 		"logo": "Logo",
 		"state": {
+			"INVALID": "Invalid",
 			"NOT_FOUND": "Not found",
 			"NOT_SYNCHRONIZED": "Not synchronized",
 			"SYNCHRONIZED": "Synchronized"

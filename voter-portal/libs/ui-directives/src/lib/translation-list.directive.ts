@@ -16,6 +16,7 @@ function translationExists(translationObject: object): boolean {
 
 @Directive({
 	selector: '[vpTranslationList]',
+	standalone: false
 })
 export class TranslationListDirective {
 	private readonly templateRef = inject<TemplateRef<{

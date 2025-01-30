@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
-import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {PreComputeService} from './pre-compute.service';
 
@@ -17,11 +17,13 @@ import {PreComputeService} from './pre-compute.service';
 		ProgressComponent,
 		PageActionsComponent,
 		NextButtonComponent,
+		PageTitleComponent,
 	],
 	templateUrl: './pre-compute.component.html',
 })
 export class PreComputeComponent {
-	constructor(private readonly preComputeService: PreComputeService) {}
+	constructor(private readonly preComputeService: PreComputeService) {
+	}
 
 	preCompute() {
 		this.preComputeService.preComputeVerificationCardSets();

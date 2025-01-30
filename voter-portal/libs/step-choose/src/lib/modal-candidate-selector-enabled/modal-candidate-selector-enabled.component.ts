@@ -8,6 +8,7 @@ import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 @Component({
 	selector: 'vp-modal-candidate-selector-enabled',
 	templateUrl: './modal-candidate-selector-enabled.component.html',
+	standalone: false
 })
 export class ModalCandidateSelectorEnabledComponent {
 	@Input({required: true}) candidate!: Candidate;

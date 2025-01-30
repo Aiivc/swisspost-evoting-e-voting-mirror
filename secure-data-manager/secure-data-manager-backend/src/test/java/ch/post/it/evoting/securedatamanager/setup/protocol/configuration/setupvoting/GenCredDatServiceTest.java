@@ -13,7 +13,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -32,13 +31,13 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
+import ch.post.it.evoting.domain.generators.SetupComponentTallyDataPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -86,18 +85,13 @@ class GenCredDatServiceTest {
 		electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey();
 
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		final ImmutableList<String> verificationCardIds = IntStream.range(0, verificationCardSetContext.getNumberOfEligibleVoters())
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.collect(toImmutableList());
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = IntStream.range(0, verificationCardIds.size())
-				.mapToObj(i -> elGamalGenerator.genRandomPublicKey(1))
-				.collect(GroupVector.toGroupVector());
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, "ballot box default title",
-				encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+		setupComponentTallyDataPayload = new SetupComponentTallyDataPayloadGenerator(encryptionGroup).generate(electionEventId, verificationCardSetId,
+				verificationCardSetContext.getNumberOfEligibleVoters());
+		final ImmutableList<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 
+		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		verificationCardSecretKeyPayload = new VerificationCardSecretKeyPayload(encryptionGroup,
 				electionEventId, verificationCardSetId, verificationCardIds.stream()
 				.map(verificationCardId -> new VerificationCardSecretKey(verificationCardId, elGamalGenerator.genRandomPrivateKey(1)))

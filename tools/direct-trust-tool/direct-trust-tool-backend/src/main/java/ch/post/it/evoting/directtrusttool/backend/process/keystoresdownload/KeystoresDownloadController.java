@@ -4,7 +4,7 @@
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 
 import java.util.Base64;
 
@@ -32,7 +32,7 @@ public class KeystoresDownloadController {
 	public KeystoresDownloadDto downloadKeystores(
 			@PathVariable
 			final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		return new KeystoresDownloadDto(
 				nameService.getArchiveName(sessionId),
 				new String(Base64.getEncoder().encode(keystoresDownloadService.downloadKeystores(sessionId).elements()))
@@ -44,7 +44,7 @@ public class KeystoresDownloadController {
 			@PathVariable
 			final String sessionId
 	) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		return keystoresDownloadService.extractFingerprints(sessionId);
 	}
 }

@@ -13,6 +13,7 @@ function checkContents(contents: string | string[]) {
 @Component({
 	selector: 'vp-confirmation-modal',
 	templateUrl: './confirmation-modal.component.html',
+	standalone: false
 })
 export class ConfirmationModalComponent implements OnInit {
 	readonly activeModal = inject(NgbActiveModal);

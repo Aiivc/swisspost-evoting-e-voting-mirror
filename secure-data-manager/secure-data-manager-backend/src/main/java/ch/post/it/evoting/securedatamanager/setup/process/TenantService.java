@@ -17,7 +17,7 @@ public class TenantService {
 	private final String tenantId;
 
 	public TenantService(
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String seed,
 			@Value("${tenant.id:}")
 			final String tenantId) {

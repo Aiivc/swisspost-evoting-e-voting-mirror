@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -25,6 +25,7 @@ import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 /**
  * Class for processing requests exactly once.
@@ -63,7 +64,7 @@ public class ExactlyOnceCommandExecutor {
 	// The transaction is handled manually in the code below and ensures all processing is atomically executed in its own transaction.
 	public <T> ImmutableByteArray process(final ExactlyOnceCommand<T> exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
-		final LocalDateTime requestDateTime = LocalDateTime.now();
+		final LocalDateTime requestDateTime = LocalDateTimeUtils.now();
 		final String correlationId = exactlyOnceCommand.getCorrelationId();
 		final String contextId = exactlyOnceCommand.getContextId();
 		final String context = exactlyOnceCommand.getContext();
@@ -125,7 +126,7 @@ public class ExactlyOnceCommandExecutor {
 		final TransactionStatus transaction = platformTransactionManager.getTransaction(definition);
 		try {
 			result = serializer.apply(task.call());
-			commandService.save(commandId, requestContent, requestDateTime, result, LocalDateTime.now());
+			commandService.save(commandId, requestContent, requestDateTime, result, LocalDateTimeUtils.now());
 		} catch (final Exception e) {
 			platformTransactionManager.rollback(transaction);
 			throw new IllegalStateException("Failed to execute exactly once command", e);

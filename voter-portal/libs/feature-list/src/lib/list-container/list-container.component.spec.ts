@@ -12,7 +12,8 @@ import {Component} from "@angular/core";
 			<div id="firstColumn">List Content 1</div>
 			<div id="secondColumn" secondColumn>List Content 2</div>
 		</vp-list-container>
-	`
+	`,
+	standalone: false
 })
 class TestHostComponent {
 }

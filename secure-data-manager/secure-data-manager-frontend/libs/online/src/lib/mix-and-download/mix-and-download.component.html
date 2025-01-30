@@ -1,14 +1,12 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 
 <ng-container *ngIf="mixAndDownloadStatus$ | async as mixAndDownloadStatus">
-	<h1 class="h2 fw-medium mb-3">
-		{{ 'mixAndDownload.title' | translate }}
-	</h1>
-	<p class="mb-4">
-		{{ 'mixAndDownload.instruction' | translate }}
-	</p>
+	<sdm-page-title
+			[instructions]="'mixAndDownload.instruction' | translate"
+			[title]="'mixAndDownload.title' | translate"
+	></sdm-page-title>
 
 	<section *ngIf="exportableBallotBoxes.size" class="mb-5">
 		<sdm-page-actions [forceReady]="!!mixableBallotBoxes.size" #pageActionsComponent>
@@ -49,7 +47,6 @@
 				<sdm-next-button *ngIf="isFullExportDone"></sdm-next-button>
 			</ng-container>
 		</sdm-page-actions>
-
 
 
 		<sdm-ballot-box-list
@@ -117,7 +114,7 @@
 		</p>
 		<ul class="mt-2">
 			<li *ngFor="let bbox of selectedBallotBoxes">
-				{{bbox.defaultTitle}}
+				{{ bbox.defaultTitle }}
 			</li>
 		</ul>
 	</div>

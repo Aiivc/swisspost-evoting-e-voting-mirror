@@ -17,10 +17,10 @@ import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.process.ElectionEventContextService.VotesElectionsTexts;
 import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVerificationCardKeystoreService;
+import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetService;
 import ch.post.it.evoting.votingserver.process.VotingClientPublicKeys;
-import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.process.voting.VoterAuthenticationData;
 
 @Service
@@ -29,7 +29,7 @@ public class AuthenticateVoterService {
 	private final VerificationCardService verificationCardService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ElectionEventContextService electionEventContextService;
-	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
@@ -37,13 +37,13 @@ public class AuthenticateVoterService {
 			final VerificationCardService verificationCardService,
 			final VerificationCardSetService verificationCardSetService,
 			final ElectionEventContextService electionEventContextService,
-			final VoterAuthenticationDataService voterAuthenticationDataService,
+			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 		this.verificationCardService = verificationCardService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextService = electionEventContextService;
-		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
@@ -62,7 +62,7 @@ public class AuthenticateVoterService {
 		validateUUID(electionEventId);
 
 		// Construct response VoterAuthenticationData, which does not contain the baseAuthenticationChallenge.
-		final SetupComponentVoterAuthenticationData setupComponentVoterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
+		final SetupComponentVoterAuthenticationData setupComponentVoterAuthenticationData = setupComponentVoterAuthenticationDataPayloadService.load(
 				electionEventId, credentialId);
 
 		final String verificationCardSetId = setupComponentVoterAuthenticationData.verificationCardSetId();

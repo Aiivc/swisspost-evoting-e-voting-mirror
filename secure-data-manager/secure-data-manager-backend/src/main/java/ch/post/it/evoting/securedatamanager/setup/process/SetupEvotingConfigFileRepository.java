@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -11,9 +11,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -24,6 +21,7 @@ import org.springframework.stereotype.Repository;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
@@ -124,10 +122,7 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 	}
 
 	private boolean isValidEvotingToDate(final Configuration configuration) {
-		final LocalDateTime evotingToDate = OffsetDateTime.parse(configuration.getContest().getEvotingToDate().toXMLFormat(),
-						DateTimeFormatter.ISO_DATE_TIME)
-				.atZoneSameInstant(ZoneId.systemDefault())
-				.toLocalDateTime();
-		return evotingToDate.isAfter(LocalDateTime.now());
+		final LocalDateTime evotingToDate = LocalDateTimeUtils.fromXMLGregorianCalendar(configuration.getContest().getEvotingToDate());
+		return evotingToDate.isAfter(LocalDateTimeUtils.now());
 	}
 }

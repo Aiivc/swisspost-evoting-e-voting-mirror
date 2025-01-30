@@ -79,7 +79,7 @@ public class SetupComponentPublicKeysService {
 	 * @throws NullPointerException if {@code setupComponentPublicKeysPayload} is null.
 	 */
 	@Transactional // Required otherwise foreign entity is detached during the save operation.
-	public void saveSetupComponentPublicKeys(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+	public void save(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);
 		verifyPayloadSignature(setupComponentPublicKeysPayload);
 
@@ -130,8 +130,7 @@ public class SetupComponentPublicKeysService {
 	 * @param correlationId                            the correlation id of the request, to unblock it. Must be non-null.
 	 * @param setupComponentPublicKeysResponsePayloads the response from the Control Components. Must be non-null.
 	 * @throws NullPointerException     if any parameter is null.
-	 * @throws IllegalArgumentException if the size of the list of setup component public keys is not the size of
-	 *                                  {@link ControlComponentNode#ids}.
+	 * @throws IllegalArgumentException if the size of the list of setup component public keys is not the size of {@link ControlComponentNode#ids}.
 	 */
 	public void onResponse(final String correlationId,
 			final ImmutableList<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloads) {

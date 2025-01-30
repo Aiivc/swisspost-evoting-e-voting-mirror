@@ -94,7 +94,7 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		return controlComponentBallotBoxPayload;
 	}
 
-	private EncryptedVerifiableVote generateEncryptedVerifiableVote(final ContextIds contextIds, final int psi, final int delta) {
+	public EncryptedVerifiableVote generateEncryptedVerifiableVote(final ContextIds contextIds, final int psi, final int delta) {
 		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(delta);
 
 		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(psi);

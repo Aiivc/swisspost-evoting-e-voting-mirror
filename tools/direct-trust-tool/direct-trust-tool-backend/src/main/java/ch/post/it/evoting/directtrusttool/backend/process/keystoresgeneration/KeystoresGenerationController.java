@@ -4,7 +4,7 @@
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,7 +35,7 @@ public class KeystoresGenerationController {
 			final String sessionId,
 			@RequestBody
 			final KeystorePropertiesDto properties) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkNotNull(properties);
 		keystoresGenerationService.generateKeystores(sessionId, properties);
 	}

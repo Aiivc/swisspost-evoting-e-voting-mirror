@@ -8,6 +8,7 @@ let nextIndex = 0;
 @Component({
 	selector: 'vp-modal-candidate-selector-disabled',
 	templateUrl: './modal-candidate-selector-disabled.component.html',
+	standalone: false
 })
 export class ModalCandidateSelectorDisabledComponent {
 	@Input({required: true}) isEligible!: boolean;

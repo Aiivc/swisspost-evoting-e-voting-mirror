@@ -24,6 +24,7 @@ import {FormControl} from '@angular/forms';
 	selector: 'vp-choose-election-candidate',
 	templateUrl: './choose-election-candidate.component.html',
 	providers: [ChooseFormService],
+	standalone: false
 })
 export class ChooseElectionCandidateComponent
 	implements AfterContentInit, OnChanges {

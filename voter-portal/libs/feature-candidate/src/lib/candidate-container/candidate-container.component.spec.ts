@@ -12,7 +12,8 @@ import {Component} from "@angular/core";
 			<div id="firstColumn">Candidate Content 1</div>
 			<div id="secondColumn" secondColumn>Candidate Content 2</div>
 		</vp-candidate-container>
-	`
+	`,
+	standalone: false
 })
 class TestHostComponent {
 	isPositionEmpty?: boolean;

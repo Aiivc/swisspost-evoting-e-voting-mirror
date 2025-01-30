@@ -32,7 +32,7 @@ public record MixDecryptOnlineRequestPayload(String electionEventId,
 		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		checkArgument(controlComponentShufflePayloads.size() == nodeId - 1,
-				"The must be exactly (nodeId-1) control component shuffle payloads.");
+				"There must be exactly (nodeId-1) control component shuffle payloads.");
 		checkArgument(
 				controlComponentShufflePayloads.isEmpty() || controlComponentShufflePayloads.get(0).getElectionEventId()
 						.equals(electionEventId),

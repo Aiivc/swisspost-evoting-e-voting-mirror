@@ -23,13 +23,13 @@ public class SetupComponentVerificationCardKeystoresPayloadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoresPayloadService.class);
 
 	private final SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepository;
-	private final SetupComponentVerificationCardKeystoresPayloadUploadRepository setupComponentVerificationCardKeystoresPayloadUploadRepository;
+	private final UploadSetupComponentVerificationCardKeystoresRepository uploadSetupComponentVerificationCardKeystoresRepository;
 
 	public SetupComponentVerificationCardKeystoresPayloadService(
 			final SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepository,
-			final SetupComponentVerificationCardKeystoresPayloadUploadRepository setupComponentVerificationCardKeystoresPayloadUploadRepository) {
+			final UploadSetupComponentVerificationCardKeystoresRepository uploadSetupComponentVerificationCardKeystoresRepository) {
 		this.setupComponentVerificationCardKeystoresPayloadFileRepository = setupComponentVerificationCardKeystoresPayloadFileRepository;
-		this.setupComponentVerificationCardKeystoresPayloadUploadRepository = setupComponentVerificationCardKeystoresPayloadUploadRepository;
+		this.uploadSetupComponentVerificationCardKeystoresRepository = uploadSetupComponentVerificationCardKeystoresRepository;
 	}
 
 	/**
@@ -73,7 +73,7 @@ public class SetupComponentVerificationCardKeystoresPayloadService {
 			LOGGER.info("Uploading setup component verification card keystores payload... [electionEventId: {}, verificationCardSetId: {}]",
 					electionEventId, verificationCardSetId);
 
-			setupComponentVerificationCardKeystoresPayloadUploadRepository.upload(setupComponentVerificationCardKeystoresPayload);
+			uploadSetupComponentVerificationCardKeystoresRepository.upload(setupComponentVerificationCardKeystoresPayload);
 
 			LOGGER.info("Successfully uploaded setup component verification card keystores payload. [electionEventId: {}, verificationCardSetId: {}]",
 					electionEventId, verificationCardSetId);

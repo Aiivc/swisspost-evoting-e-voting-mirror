@@ -23,10 +23,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -54,14 +54,14 @@ import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 @DisplayName("ReturnCodesPartialDecryptContributionsServiceIT end to end integration test")
 class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
-	@SpyBean
+	@MockitoSpyBean
 	private ExtractCRCService extractCRCService;
 	private ElectionEventService electionEventServiceMock;
-	@SpyBean
+	@MockitoSpyBean
 	private VerificationCardService verificationCardService;
-	@SpyBean
+	@MockitoSpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
-	@SpyBean
+	@MockitoSpyBean
 	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	@Autowired
 	private ResponseCompletionService responseCompletionService;

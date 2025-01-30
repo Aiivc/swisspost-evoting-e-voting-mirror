@@ -9,6 +9,7 @@ import {getElectionInformationAnswer} from '@vp/ui-state';
 @Component({
 	selector: 'vp-verify-election',
 	templateUrl: './verify-election.component.html',
+	standalone: false
 })
 export class VerifyElectionComponent implements AfterContentInit {
 	@Input({required: true}) electionGroupIdentification!: string;

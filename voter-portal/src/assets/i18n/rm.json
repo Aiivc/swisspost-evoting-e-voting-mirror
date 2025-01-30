@@ -22,6 +22,8 @@
 	"common.cancel": "Interrumper",
 	"pagenotfound.incorrecturl": "URL incorrect",
 	"pagenotfound.explanation": "L'URL che Vus duvrais n'è betg correct. Per motivs da segirtad, na dastgais Vus betg refrescar manualmain il website ni duvrar ils buttuns da navigaziun dal Voss navigatur. Per plaschair, cumenzai danovamain il process da votar cun l'URL mussà sin Vossa carta da votar.",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.title": "Temps da sistem incorrect",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.message": "L'urari da sistem dal Voss dispositiv na correspunda betg cun l'urari da sistem dal server. Per motivs da segirezza, ils uraris da sistem dal server e dal Voss dispositiv duain corresponder per pudair acceder al sistem da voto electronic. As prego da corregger l'urari da sistem dal Voss dispositiv e starta da nov Voss navigatur, u utilisar in'auter dispositiv per votar. Vus avais {{retries}} ulteriuras emprovas.",
 	"stepper.votingProgress": "Process da votaziun, pass {{currStep}} da {{nbSteps}}",
 	"stepper.legal-terms": "Disposiziuns legalas",
 	"stepper.start-voting": "Cumenzar cun la votaziun",

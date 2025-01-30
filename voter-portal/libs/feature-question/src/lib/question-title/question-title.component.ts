@@ -7,6 +7,7 @@ import {AnswerBase, QuestionBase} from 'electoral-model';
 @Component({
 	selector: 'vp-question-title',
 	templateUrl: './question-title.component.html',
+	standalone: false
 })
 export class QuestionTitleComponent<TQuestion extends QuestionBase<TAnswer>, TAnswer extends AnswerBase> {
 	@Input({required: true}) headingLevel!: number;

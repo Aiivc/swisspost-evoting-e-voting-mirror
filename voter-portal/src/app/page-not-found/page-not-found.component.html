@@ -8,9 +8,17 @@
 				<vp-icon name="x-lg" class="fs-2"></vp-icon>
 			</div>
 		</div>
-		<div class="col">
-			<h1>{{ 'pagenotfound.incorrecturl' | translate }}</h1>
-			<p id="explanation" [innerHTML]="'pagenotfound.explanation' | translate" class="lead mt-2"></p>
-		</div>
+
+		@if (error) {
+			<div class="col">
+				<h1>{{ 'pagenotfound.'+error.errorStatus+'.title' | translate }}</h1>
+				<p id="message" [innerHTML]="'pagenotfound.'+error.errorStatus+'.message' | translate" class="lead mt-2"></p>
+			</div>
+		} @else {
+			<div class="col">
+				<h1>{{ 'pagenotfound.incorrecturl' | translate }}</h1>
+				<p id="explanation" [innerHTML]="'pagenotfound.explanation' | translate" class="lead mt-2"></p>
+			</div>
+		}
 	</div>
 </div>

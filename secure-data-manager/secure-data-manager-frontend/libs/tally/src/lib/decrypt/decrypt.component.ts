@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, OnInit} from '@angular/core';
@@ -11,7 +11,7 @@ import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, WorkflowState, WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
 import {map, merge, Observable, startWith, switchMap, tap} from 'rxjs';
 import {DecryptService} from './decrypt.service';
-import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 
 
 @Component({
@@ -22,7 +22,8 @@ import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-componen
 		TranslateModule,
 		BallotBoxListComponent,
 		PageActionsComponent,
-		NextButtonComponent
+		NextButtonComponent,
+		PageTitleComponent
 	],
 	templateUrl: './decrypt.component.html',
 })

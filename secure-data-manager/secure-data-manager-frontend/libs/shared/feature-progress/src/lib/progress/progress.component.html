@@ -1,8 +1,8 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <ng-container *ngIf="workflowState$ && (workflowState$ | async) as workflowState">
-	<div class="alert alert-light" *ngIf="workflowState.startDate">
+	<div *ngIf="workflowState.startDate" class="alert alert-light mt-2">
 		<div class="row">
 			<div class="col-3 d-flex align-items-center gap-2 text-nowrap">
 				<i aria-hidden="true" class="bi bi-stopwatch fs-5"></i>

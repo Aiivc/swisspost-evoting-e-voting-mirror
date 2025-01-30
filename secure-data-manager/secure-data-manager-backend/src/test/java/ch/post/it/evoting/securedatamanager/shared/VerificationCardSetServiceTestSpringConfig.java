@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.securedatamanager.online.process.download.EncryptedLongReturnCodeSharesDownloadService;
-import ch.post.it.evoting.securedatamanager.online.process.download.VerificationCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.online.process.download.DownloadEncryptedLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.online.process.download.DownloadVerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.ReturnCodesPayloadsGenerateService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.VerificationCardSetBallotBoxService;
@@ -62,8 +62,8 @@ public class VerificationCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public EncryptedLongReturnCodeSharesDownloadService verificationCardSetChoiceCodesService() {
-		return mock(EncryptedLongReturnCodeSharesDownloadService.class);
+	public DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService() {
+		return mock(DownloadEncryptedLongReturnCodeSharesService.class);
 	}
 
 	@Bean
@@ -88,14 +88,14 @@ public class VerificationCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public VerificationCardSetDownloadService verificationCardSetDownloadService(
+	public DownloadVerificationCardSetService downloadVerificationCardSetService(
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
-			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
+			final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VerificationCardSetDownloadService(true, verificationCardSetRepository, configurationEntityStatusService,
-				controlComponentCodeSharesPayloadFileRepository, encryptedLongReturnCodeSharesDownloadService,
+		return new DownloadVerificationCardSetService(true, verificationCardSetRepository, configurationEntityStatusService,
+				controlComponentCodeSharesPayloadFileRepository, downloadEncryptedLongReturnCodeSharesService,
 				setupComponentVerificationDataPayloadFileRepository);
 	}
 

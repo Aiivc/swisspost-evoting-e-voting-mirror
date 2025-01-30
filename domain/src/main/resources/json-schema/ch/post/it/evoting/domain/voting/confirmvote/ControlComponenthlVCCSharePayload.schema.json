@@ -24,10 +24,10 @@
 			"$ref": "https://evoting.ch/domain/voting/confirmvote/ConfirmationKey.schema.json",
 			"description": "The confirmation key and context ids."
 		},
-		"unsuccessfulConfirmationAttemptCount": {
+		"confirmationAttemptId": {
 			"type": "integer",
 			"minimum": 0,
-			"description": "The number of unsuccessful confirmation attempts."
+			"description": "The confirmation attempt id."
 		},
 		"signature": {
 			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
@@ -39,7 +39,7 @@
 		"nodeId",
 		"hashLongVoteCastReturnCodeShare",
 		"confirmationKey",
-		"unsuccessfulConfirmationAttemptCount",
+		"confirmationAttemptId",
 		"signature"
 	],
 	"additionalProperties": false

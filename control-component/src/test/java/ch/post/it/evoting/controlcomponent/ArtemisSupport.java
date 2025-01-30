@@ -25,13 +25,13 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.utility.MountableFile;
@@ -76,13 +76,10 @@ public abstract class ArtemisSupport {
 	@Autowired
 	@Qualifier("dlqListenerJmsTemplate")
 	protected JmsTemplate dlqListenerJmsTemplate;
-
-	@SpyBean
-	private MessageErrorHandler errorHandler;
-
 	@Autowired
 	protected ContextHolder contextHolder;
-
+	@MockitoSpyBean
+	private MessageErrorHandler errorHandler;
 	@Captor
 	private ArgumentCaptor<Throwable> throwableCaptor;
 

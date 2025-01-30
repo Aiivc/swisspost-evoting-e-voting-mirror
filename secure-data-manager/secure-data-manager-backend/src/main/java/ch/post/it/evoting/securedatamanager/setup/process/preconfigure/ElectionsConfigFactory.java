@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
@@ -10,13 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.function.Function;
-
-import javax.xml.datatype.XMLGregorianCalendar;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralBoard;
@@ -127,8 +122,8 @@ public class ElectionsConfigFactory {
 				.setDefaultTitle(contestDescription)
 				.setDefaultDescription(contestDescription)
 				.setAlias(contestType.getContestIdentification())
-				.setDateFrom(toLocalDateTime(contestType.getEvotingFromDate()))
-				.setDateTo(toLocalDateTime(contestType.getEvotingToDate()))
+				.setDateFrom(LocalDateTimeUtils.fromXMLGregorianCalendar(contestType.getEvotingFromDate()))
+				.setDateTo(LocalDateTimeUtils.fromXMLGregorianCalendar(contestType.getEvotingToDate()))
 				.setGracePeriod(gracePeriod)
 				.build();
 
@@ -193,8 +188,8 @@ public class ElectionsConfigFactory {
 				.setDefaultTitle(authorizationType.getAuthorizationName())
 				.setDefaultDescription(authorizationType.getAuthorizationIdentification())
 				.setAlias(authorizationType.getAuthorizationIdentification())
-				.setDateFrom(toLocalDateTime(authorizationType.getAuthorizationFromDate()))
-				.setDateTo(toLocalDateTime(authorizationType.getAuthorizationToDate()))
+				.setDateFrom(LocalDateTimeUtils.fromXMLGregorianCalendar(authorizationType.getAuthorizationFromDate()))
+				.setDateTo(LocalDateTimeUtils.fromXMLGregorianCalendar(authorizationType.getAuthorizationToDate()))
 				.setTest(authorizationType.isAuthorizationTest())
 				.setStatus(STATUS_LOCKED)
 				.setGracePeriod(authorizationType.getAuthorizationGracePeriod())
@@ -210,12 +205,6 @@ public class ElectionsConfigFactory {
 		}
 
 		return ballotBoxNode;
-	}
-
-	private static LocalDateTime toLocalDateTime(final XMLGregorianCalendar xmlGregorianCalendar) {
-		return OffsetDateTime.parse(xmlGregorianCalendar.toXMLFormat(), DateTimeFormatter.ISO_DATE_TIME)
-				.atZoneSameInstant(ZoneId.systemDefault())
-				.toLocalDateTime();
 	}
 
 	private static ArrayNode createVerificationCardSets(final Configuration configuration, final ObjectNode electionEventId,

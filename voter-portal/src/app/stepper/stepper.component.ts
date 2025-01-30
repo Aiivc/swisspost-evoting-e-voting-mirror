@@ -15,6 +15,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 @Component({
 	selector: 'vp-stepper',
 	templateUrl: './stepper.component.html',
+	standalone: false
 })
 export class StepperComponent implements OnInit, OnChanges {
 	private readonly translate = inject(TranslateService);
@@ -49,7 +50,7 @@ export class StepperComponent implements OnInit, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges) {
-		const currentStep = this.childRouteSnapshot ? this.childRouteSnapshot?.url[0].path : undefined;
+		const currentStep = this?.childRouteSnapshot?.url[0] ? this.childRouteSnapshot?.url[0].path : undefined;
 
 		this.setCurrentStep(currentStep);
 		this.setPageTitle(currentStep);

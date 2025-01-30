@@ -83,7 +83,7 @@ class TallyComponentVoteFileRepositoryTest {
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 
-		tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, votes.getGroup(), votes,
+		tallyComponentVotesPayload = new TallyComponentVotesPayload(votes.getGroup(), electionEventId, ballotBoxId, votes,
 				actualSelectedVotingOptions, decodedWriteInVotes, signature);
 	}
 

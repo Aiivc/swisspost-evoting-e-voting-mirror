@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.session;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -39,7 +39,7 @@ public class SessionController {
 	public Phase sessionPhase(
 			@PathVariable
 			final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		return sessionService.getSessionPhase(sessionId);
 	}
 
@@ -47,7 +47,7 @@ public class SessionController {
 	public void deleteSession(
 			@PathVariable
 			final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		sessionService.deleteSession(sessionId);
 	}
 
@@ -55,7 +55,7 @@ public class SessionController {
 	public ImmutableSet<Alias> getSelectedKeystore(
 			@PathVariable
 			final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		return sessionService.getCurrentComponents(sessionId);
 	}
 
@@ -65,7 +65,7 @@ public class SessionController {
 			final String sessionId,
 			@PathVariable
 			final String key) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkNotNull(key);
 		return componentStorageRepository.getGlobalStorageKey(sessionId, key);
 	}

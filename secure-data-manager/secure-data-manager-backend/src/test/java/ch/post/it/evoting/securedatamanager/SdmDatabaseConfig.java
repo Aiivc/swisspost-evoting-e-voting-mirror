@@ -14,8 +14,8 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.web.client.RestTemplate;
 
-import ch.post.it.evoting.securedatamanager.online.process.download.EncryptedLongReturnCodeSharesDownloadService;
-import ch.post.it.evoting.securedatamanager.online.process.download.VerificationCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.online.process.download.DownloadEncryptedLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.online.process.download.DownloadVerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.VerificationCardSetBallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
@@ -33,7 +33,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRe
 @Profile("test")
 public class SdmDatabaseConfig {
 
-	@Value("${sdm.workspace}")
+	@Value("${sdm.path.workspace}")
 	private String workspace;
 
 	@Bean
@@ -42,14 +42,14 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public VerificationCardSetDownloadService verificationCardSetDownloadService(
+	public DownloadVerificationCardSetService verificationCardSetDownloadService(
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
-			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
+			final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VerificationCardSetDownloadService(false, verificationCardSetRepository, configurationEntityStatusService,
-				controlComponentCodeSharesPayloadFileRepository, encryptedLongReturnCodeSharesDownloadService,
+		return new DownloadVerificationCardSetService(false, verificationCardSetRepository, configurationEntityStatusService,
+				controlComponentCodeSharesPayloadFileRepository, downloadEncryptedLongReturnCodeSharesService,
 				setupComponentVerificationDataPayloadFileRepository);
 	}
 
@@ -71,7 +71,7 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService() {
-		return mock(EncryptedLongReturnCodeSharesDownloadService.class);
+	DownloadEncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesDownloadService() {
+		return mock(DownloadEncryptedLongReturnCodeSharesService.class);
 	}
 }

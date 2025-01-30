@@ -4,8 +4,8 @@
 package ch.post.it.evoting.directtrusttool.backend.process.session;
 
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.util.Optional;
 
@@ -31,7 +31,7 @@ public class SessionService {
 	}
 
 	public Phase getSessionPhase(final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 
 		return Optional.ofNullable(componentStorageRepository.getGlobalStorageKey(sessionId, SESSION_PHASE_KEY))
 				.map(Phase::valueOf)

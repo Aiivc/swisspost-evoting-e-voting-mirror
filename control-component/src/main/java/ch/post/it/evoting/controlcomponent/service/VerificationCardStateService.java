@@ -102,7 +102,7 @@ public class VerificationCardStateService {
 		LOGGER.info("Set verification card state to confirmed [verificationCardId: {}]", verificationCardId);
 	}
 
-	public int getConfirmationAttempts(final String verificationCardId) {
+	public int getNextConfirmationAttemptId(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
@@ -115,8 +115,7 @@ public class VerificationCardStateService {
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
 
-		int confirmationAttempts = verificationCardStateEntity.getConfirmationAttempts();
-		verificationCardStateEntity.setConfirmationAttempts(++confirmationAttempts);
+		verificationCardStateEntity.incrementConfirmationAttempts();
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
 	}

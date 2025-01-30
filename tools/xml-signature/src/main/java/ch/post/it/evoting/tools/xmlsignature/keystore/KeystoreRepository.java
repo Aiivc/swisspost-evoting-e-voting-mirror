@@ -21,9 +21,9 @@ public class KeystoreRepository {
 	private final String keystorePasswordLocation;
 
 	public KeystoreRepository(
-			@Value("${direct.trust.keystore.location}")
+			@Value("${direct-trust.keystore.location}")
 			final String keystoreLocation,
-			@Value("${direct.trust.keystore.password.location}")
+			@Value("${direct-trust.password.location}")
 			final String keystorePasswordLocation) {
 		this.keystoreLocation = keystoreLocation;
 		this.keystorePasswordLocation = keystorePasswordLocation;

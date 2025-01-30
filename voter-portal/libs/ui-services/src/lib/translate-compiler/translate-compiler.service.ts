@@ -1,10 +1,11 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Injectable, inject} from '@angular/core';
+import {inject, Injectable} from '@angular/core';
 import {TranslateCompiler} from '@ngx-translate/core';
 import {TranslatePlaceholders} from '@vp/util-types';
-import {ConfigurationService} from '../configuration/configuration.service';
+import {Store} from "@ngrx/store";
+import {getConfig} from "@vp/ui-state";
 
 type Translations = { [key: string]: string | Translations };
 
@@ -34,7 +35,7 @@ function replacePlaceholders<T extends string | Translations>(
  */
 @Injectable()
 export class SwpTranslateCompiler implements TranslateCompiler {
-	private readonly configuration = inject(ConfigurationService);
+	private readonly store = inject(Store);
 
 
 	compile(value: string): string {
@@ -42,7 +43,8 @@ export class SwpTranslateCompiler implements TranslateCompiler {
 	}
 
 	compileTranslations(translations: Translations, lang: string): Translations {
-		const allPlaceholders = this.configuration.translatePlaceholders;
+		const configuration = this.store.selectSignal(getConfig)();
+		const allPlaceholders = configuration?.translatePlaceholders;
 		const currentPlaceholders =
 			allPlaceholders && allPlaceholders[lang as keyof TranslatePlaceholders];
 

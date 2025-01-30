@@ -3299,8 +3299,8 @@
             </emptyPositionTextInfo>
           </emptyPosition>
         </emptyList>
-        <writeInCandidate>
-          <writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+        <writeInPosition>
+          <writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
           <position>1</position>
           <returnCodeWriteInDescriptionInfo>
             <positionText>
@@ -3324,7 +3324,7 @@
               <positionTextLong>Posiziun per agiuntar candidats</positionTextLong>
             </positionText>
           </returnCodeWriteInDescriptionInfo>
-        </writeInCandidate>
+        </writeInPosition>
       </electionInformation>
     </electionGroupBallot>
     <voteInformation>

@@ -24,9 +24,9 @@ public class TallyPathResolver extends PathResolver {
 	private final Path verifierOutput;
 
 	public TallyPathResolver(
-			@Value("${sdm.workspace}")
+			@Value("${sdm.path.workspace}")
 			final Path workspace,
-			@Value("${sdm.output.verifier.folder.path:}")
+			@Value("${sdm.path.verifier:}")
 			final Path verifierOutput) throws IOException {
 		super(workspace);
 

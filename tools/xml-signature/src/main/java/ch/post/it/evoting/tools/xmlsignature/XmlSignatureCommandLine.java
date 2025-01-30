@@ -30,8 +30,8 @@ import ch.post.it.evoting.tools.xmlsignature.keystore.KeystoreRepository;
 public class XmlSignatureCommandLine {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(XmlSignatureCommandLine.class);
-	private static final String USAGE_TEXT = "Usage : java -Ddirect.trust.keystore.location=<direct-trust-keystoreFile> "
-			+ "-Ddirect.trust.keystore.password.location=<direct-trust-passFile> -jar xml-signature.jar <"
+	private static final String USAGE_TEXT = "Usage : java -Ddirect-trust.keystore.location=<direct-trust-keystoreFile> "
+			+ "-Ddirect-trust.password.location=<direct-trust-passFile> -jar xml-signature.jar <"
 			+ String.join("|", Arrays.stream(SupportedFileType.values()).map(SupportedFileType::name).toList())
 			+ "> <"
 			+ String.join("|", Arrays.stream(Action.values()).map(Action::name).toList())

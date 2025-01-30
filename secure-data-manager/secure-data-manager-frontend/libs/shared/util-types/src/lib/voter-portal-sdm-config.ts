@@ -16,11 +16,13 @@ export interface VoterPortalConfig {
 
 export interface VoterPortalConfigState {
 	config: VoterPortalConfigStatus | undefined;
+	configInvalidMessage: String | undefined;
 	favicon: VoterPortalConfigStatus | undefined;
 	logo: VoterPortalConfigStatus | undefined;
 }
 
 export enum VoterPortalConfigStatus {
+	Invalid = 'INVALID',
 	NotFound = 'NOT_FOUND',
 	Synchronized = 'SYNCHRONIZED',
 	NotSynchronized = 'NOT_SYNCHRONIZED'

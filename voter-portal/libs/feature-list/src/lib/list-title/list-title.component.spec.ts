@@ -16,7 +16,8 @@ import {TranslatePipe} from "@ngx-translate/core";
 				{{ content }}
 			}
 		</vp-list-title>
-	`
+	`,
+	standalone: false
 })
 class TestHostComponent {
 	headingLevel = RandomInt(6, 1);

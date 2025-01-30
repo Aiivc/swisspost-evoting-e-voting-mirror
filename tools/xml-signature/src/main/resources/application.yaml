@@ -2,12 +2,11 @@
 # (c) Copyright 2024 Swiss Post Ltd.
 #
 # Direct trust
-direct:
-  trust:
-    keystore:
-      location: ""
-      password:
-        location: ""
+direct-trust:
+  keystore:
+    location: ""
+  password:
+    location: ""
 
 # Logging
 spring:

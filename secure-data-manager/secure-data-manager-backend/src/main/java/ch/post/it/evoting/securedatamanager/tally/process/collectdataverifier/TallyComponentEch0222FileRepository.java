@@ -61,7 +61,7 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 			final PathResolver pathResolver,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ObjectMapper objectMapper,
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
 		this.signatureKeystoreService = signatureKeystoreService;

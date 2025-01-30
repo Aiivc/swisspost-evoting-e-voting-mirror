@@ -4,7 +4,7 @@
 package ch.post.it.evoting.directtrusttool.backend.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -41,7 +41,7 @@ public class ComponentStorageRepository {
 	}
 
 	public void createNewStorage(final String sessionId, final ImmutableSet<Alias> wantedComponents) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkNotNull(wantedComponents);
 		checkArgument(!wantedComponents.isEmpty());
 
@@ -51,13 +51,13 @@ public class ComponentStorageRepository {
 	}
 
 	public void deleteStorage(final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		final Path sessionDirectory = Path.of(sessionId);
 		fileRepository.removeDirectory(sessionDirectory);
 	}
 
 	public void putGlobalStorageKey(final String sessionId, final String key, final String value) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkNotNull(key);
 		checkNotNull(value);
 
@@ -67,7 +67,7 @@ public class ComponentStorageRepository {
 	}
 
 	public String getGlobalStorageKey(final String sessionId, final String key) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkNotNull(key);
 		checkState(key.matches("^\\w+$"), "The key must only contain letters, numbers and underscore.");
 		return readGlobalMap(sessionId).get(key);
@@ -107,7 +107,7 @@ public class ComponentStorageRepository {
 	}
 
 	public ImmutableSet<Alias> selectedComponents(final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		return Arrays.stream(getGlobalStorageKey(sessionId, "selected_component", "").split(","))
 				.filter(s -> !s.isBlank())
 				.map(Alias::getByComponentName)
@@ -169,7 +169,7 @@ public class ComponentStorageRepository {
 
 	public record Key(String sessionId, Alias component, Type type) {
 		public Key {
-			validateUUID(sessionId);
+			validateSessionId(sessionId);
 			checkNotNull(component);
 			checkNotNull(type);
 		}

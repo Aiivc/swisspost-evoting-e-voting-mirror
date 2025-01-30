@@ -12,6 +12,7 @@ import {filter, map} from 'rxjs/operators';
 @Component({
 	selector: 'vp-faq',
 	templateUrl: './faq-modal.component.html',
+	standalone: false
 })
 export class FAQModalComponent implements AfterViewInit, OnInit {
 	readonly configuration = inject(ConfigurationService);

@@ -10,7 +10,8 @@ import {environment} from "@vp/data-access";
 
 @Pipe({
 	name: 'translateText',
-	pure: false
+	pure: false,
+	standalone: false
 })
 export class TranslateTextPipe implements PipeTransform {
 	private readonly translate = inject(TranslateService);

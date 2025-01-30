@@ -24,18 +24,18 @@ public class UploadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadService.class);
 
 	private final BallotBoxService ballotBoxService;
-	private final VerificationCardSetUploadService verificationCardSetUploadService;
-	private final ElectoralBoardsUploadService electoralBoardsUploadService;
+	private final UploadVerificationCardSetService uploadVerificationCardSetService;
+	private final UploadElectoralBoardService uploadElectoralBoardService;
 	private final WorkflowStepRunner workflowStepRunner;
 
 	public UploadService(
 			final BallotBoxService ballotBoxService,
-			final VerificationCardSetUploadService verificationCardSetUploadService,
-			final ElectoralBoardsUploadService electoralBoardsUploadService,
+			final UploadVerificationCardSetService uploadVerificationCardSetService,
+			final UploadElectoralBoardService uploadElectoralBoardService,
 			final WorkflowStepRunner workflowStepRunner) {
 		this.ballotBoxService = ballotBoxService;
-		this.verificationCardSetUploadService = verificationCardSetUploadService;
-		this.electoralBoardsUploadService = electoralBoardsUploadService;
+		this.uploadVerificationCardSetService = uploadVerificationCardSetService;
+		this.uploadElectoralBoardService = uploadElectoralBoardService;
 		this.workflowStepRunner = workflowStepRunner;
 	}
 
@@ -56,10 +56,10 @@ public class UploadService {
 
 	private void performUpload(final String electionEventId, final WorkflowStep uploadConfigurationStep) {
 		if (uploadConfigurationStep.equals(UPLOAD_CONFIGURATION_1)) {
-			verificationCardSetUploadService.uploadVerificationCardSets(electionEventId);
+			uploadVerificationCardSetService.upload(electionEventId);
 		} else {
 			ballotBoxService.updateStatuses(electionEventId);
-			electoralBoardsUploadService.uploadSignedAuthenticationContextConfiguration(electionEventId);
+			uploadElectoralBoardService.upload(electionEventId);
 		}
 	}
 

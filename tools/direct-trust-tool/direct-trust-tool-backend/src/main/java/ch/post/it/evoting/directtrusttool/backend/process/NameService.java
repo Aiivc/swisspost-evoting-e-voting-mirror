@@ -4,7 +4,7 @@
 package ch.post.it.evoting.directtrusttool.backend.process;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static java.lang.String.*;
+import static java.lang.String.format;
 
 import java.util.NoSuchElementException;
 import java.util.regex.Matcher;

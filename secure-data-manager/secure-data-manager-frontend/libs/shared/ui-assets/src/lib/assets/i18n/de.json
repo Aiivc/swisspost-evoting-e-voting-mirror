@@ -50,7 +50,7 @@
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Exportieren [4]",
 		"IMPORT_FROM_SETUP_4": "Importieren [4]",
-		"CONFIGURE_VOTER_PORTAL": "Einrichten des Abstimmungsportals",
+		"CONFIGURE_VOTER_PORTAL": "Wahl- und Abstimmungsportal einrichten",
 		"UPLOAD_CONFIGURATION_2": "Konfiguration 2 hochladen",
 		"MIX_DOWNLOAD": "Mischen & Herunterladen",
 		"EXPORT_TO_TALLY_5": "Exportieren [5]",
@@ -404,9 +404,10 @@
 		"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal und geben Sie Konfigurations-, Favicon- und Logodateien an.",
 		"pageActions": {
 			"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal.",
+			"inProgress": "Konfigurations-Upload läuft...",
 			"processCompleted": "Die Konfiguration wurde erfolgreich hochgeladen.",
 			"submit": "Hochladen",
-			"error" : {
+			"error": {
 				"DEFAULT": "Das Hochladen der Konfiguration des Wahl- und Abstimmungsportals ist fehlgeschlagen.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "Die bereitgestellten Dateien haben nicht das richtige Format."
 			}
@@ -417,6 +418,7 @@
 		"favicon": "Favicon",
 		"logo": "Logo",
 		"state": {
+			"INVALID": "Ungültig",
 			"NOT_FOUND": "Nicht gefunden",
 			"NOT_SYNCHRONIZED": "Nicht synchronisiert",
 			"SYNCHRONIZED": "Synchronisiert"
@@ -570,7 +572,7 @@
 				"externalConfigurationFolder": "Speicherort der externen Konfigurationsdatei (configuration-anonymized.xml).",
 				"printFolder": "Ordner für die Druckdatei",
 				"verifierFolder": "Ordner für Verifier-Daten",
-				"voterPortalConfigurationFolder": "Ordner für die Konfiguration des Abstimmungsportals",
+				"voterPortalConfigurationFolder": "Ordner für die Konfiguration des Wahl- und Abstimmungsportals",
 				"disFolder": "Ordner der DIS-Daten",
 				"password": "Verschlüsselungspasswort für SDM-Datenbank, den SDM Import/Export und das Verifier-Dataset"
 			},

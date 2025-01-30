@@ -11,6 +11,7 @@ type VotingCardIconName = keyof typeof votingCardIcons;
 @Component({
 	selector: 'vp-icon',
 	templateUrl: './icon.component.html',
+	standalone: false
 })
 export class IconComponent {
 	@Input() name!: BootstrapIconName | VotingCardIconName;

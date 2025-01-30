@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
@@ -27,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
 import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCert;
 import ch.post.it.evoting.cryptoprimitives.signing.KeysAndCert;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureFactory;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 public class KeystoreCreator {
@@ -40,7 +41,7 @@ public class KeystoreCreator {
 	public KeystoreCreator(final LocalDate validUntil, final AuthorityInformation authorityInformation) {
 		this.validUntil = checkNotNull(validUntil);
 		this.authorityInformation = checkNotNull(authorityInformation);
-		this.validFrom = LocalDate.now();
+		this.validFrom = LocalDateUtils.now();
 
 		checkArgument(this.validUntil.isAfter(validFrom));
 

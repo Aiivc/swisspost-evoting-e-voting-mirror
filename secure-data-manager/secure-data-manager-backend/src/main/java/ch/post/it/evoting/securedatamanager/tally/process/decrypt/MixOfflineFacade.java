@@ -249,7 +249,7 @@ public class MixOfflineFacade {
 		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = processPlaintextsOutput.getSelectedDecodedVotingOptions();
 		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = processPlaintextsOutput.getSelectedDecodedWriteInVotes();
 
-		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, encryptionGroup,
+		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(encryptionGroup, electionEventId, ballotBoxId,
 				encodedSelectedVotingOptions, actualSelectedVotingOptions, decodedWriteInVotes);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId);

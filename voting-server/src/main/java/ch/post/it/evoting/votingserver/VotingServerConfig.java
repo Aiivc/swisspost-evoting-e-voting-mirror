@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver;
 
 import java.time.Duration;
+import java.util.Optional;
 
 import jakarta.jms.ConnectionFactory;
 
@@ -232,7 +233,7 @@ public class VotingServerConfig {
 
 	@Bean
 	public ContextHolder contextHolder(final TenantService tenantService) {
-		return new ContextHolder(tenantService);
+		return new ContextHolder(Optional.of(tenantService));
 	}
 
 	@Bean

@@ -7,7 +7,6 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.KeyStore;
@@ -107,20 +106,15 @@ public class WebClientFactory {
 						.routeMatcher(new PathPatternRouteMatcher())
 						.build());
 
-		final URI uri = URI.create(votingServerUrl + rsocketPath);
-
-		final int port = uri.getPort() != -1 ? uri.getPort() : 443;
-
 		HttpClient httpClient = HttpClient.create()
-				.host(uri.getHost())
-				.port(port)
+				.baseUrl(votingServerUrl)
 				.proxyWithSystemProperties();
 
 		if (sslEnabled) {
 			httpClient = httpClient.secure(sslContextSpec -> sslContextSpec.sslContext(getSslContext()));
 		}
 
-		final RSocketRequester rSocketRequester = builder.transport(WebsocketClientTransport.create(httpClient, uri.getPath()));
+		final RSocketRequester rSocketRequester = builder.transport(WebsocketClientTransport.create(httpClient, rsocketPath));
 
 		this.rSocketServiceProxyFactory = RSocketServiceProxyFactory.builder(rSocketRequester)
 				.blockTimeout(Duration.ofMillis(blockTimeout))

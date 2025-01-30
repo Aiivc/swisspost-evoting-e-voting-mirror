@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
@@ -11,7 +11,6 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
@@ -35,6 +34,7 @@ import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupEvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -224,7 +224,7 @@ public class PreConfigureRepository {
 				final String json = node.toString();
 				final JsonObject object = JsonUtils.getJsonObject(json);
 				final JsonObject jsonObjectWithStatus = JsonUtils.jsonObjectToBuilder(object)
-						.add(JsonConstants.DETAILS, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")))
+						.add(JsonConstants.DETAILS, LocalDateTimeUtils.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")))
 						.add(JsonConstants.SYNCHRONIZED, Boolean.TRUE.toString()).build();
 				final Optional<String> optionalId = saveOrUpdate(jsonObjectWithStatus, repository, enumClazz);
 				optionalId.ifPresent(jsonArraySaved::add);

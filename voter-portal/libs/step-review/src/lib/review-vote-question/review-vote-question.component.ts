@@ -10,6 +10,7 @@ import {getChosenAnswer} from '@vp/ui-state';
 @Component({
 	selector: 'vp-review-vote-question',
 	templateUrl: './review-vote-question.component.html',
+	standalone: false
 })
 export class ReviewVoteQuestionComponent<
 	TQuestion extends QuestionBase<TAnswer>,

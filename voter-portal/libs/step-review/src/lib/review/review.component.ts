@@ -16,6 +16,7 @@ import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
 @Component({
 	selector: 'vp-review',
 	templateUrl: './review.component.html',
+	standalone: false
 })
 export class ReviewComponent {
 	private readonly store = inject(Store);

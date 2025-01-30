@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -22,7 +23,7 @@ import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
 
-@JsonPropertyOrder({ "encryptionGroup", "nodeId", "hashLongVoteCastReturnCodeShare", "confirmationKey", "unsuccessfulConfirmationAttemptCount",
+@JsonPropertyOrder({ "encryptionGroup", "nodeId", "hashLongVoteCastReturnCodeShare", "confirmationKey", "confirmationAttemptId",
 		"signature" })
 @JsonDeserialize(using = ControlComponenthlVCCSharePayloadDeserializer.class)
 public class ControlComponenthlVCCSharePayload implements SignedControlComponentPayload {
@@ -35,7 +36,7 @@ public class ControlComponenthlVCCSharePayload implements SignedControlComponent
 
 	private final ConfirmationKey confirmationKey;
 
-	private final int unsuccessfulConfirmationAttemptCount;
+	private final int confirmationAttemptId;
 
 	private CryptoPrimitivesSignature signature;
 
@@ -44,17 +45,20 @@ public class ControlComponenthlVCCSharePayload implements SignedControlComponent
 			final int nodeId,
 			final String hashLongVoteCastReturnCodeShare,
 			final ConfirmationKey confirmationKey,
-			final int unsuccessfulConfirmationAttemptCount,
+			final int confirmationAttemptId,
 			final CryptoPrimitivesSignature signature) {
-		this(encryptionGroup, nodeId, hashLongVoteCastReturnCodeShare, confirmationKey, unsuccessfulConfirmationAttemptCount);
+		this(encryptionGroup, nodeId, hashLongVoteCastReturnCodeShare, confirmationKey, confirmationAttemptId);
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponenthlVCCSharePayload(final GqGroup encryptionGroup, final int nodeId, final String hashLongVoteCastReturnCodeShare,
-			final ConfirmationKey confirmationKey, final int unsuccessfulConfirmationAttemptCount) {
-		checkArgument(unsuccessfulConfirmationAttemptCount >= 0);
+			final ConfirmationKey confirmationKey, final int confirmationAttemptId) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.unsuccessfulConfirmationAttemptCount = unsuccessfulConfirmationAttemptCount;
+
+		checkArgument(confirmationAttemptId >= 0 && confirmationAttemptId < MAX_CONFIRMATION_ATTEMPTS,
+				"The confirmation attempt id must be in range [0,%s).", MAX_CONFIRMATION_ATTEMPTS);
+		this.confirmationAttemptId = confirmationAttemptId;
+
 		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.hashLongVoteCastReturnCodeShare = validateBase64Encoded(hashLongVoteCastReturnCodeShare);
@@ -80,8 +84,8 @@ public class ControlComponenthlVCCSharePayload implements SignedControlComponent
 		return confirmationKey;
 	}
 
-	public int getUnsuccessfulConfirmationAttemptCount() {
-		return unsuccessfulConfirmationAttemptCount;
+	public int getConfirmationAttemptId() {
+		return confirmationAttemptId;
 	}
 
 	@Override
@@ -101,7 +105,7 @@ public class ControlComponenthlVCCSharePayload implements SignedControlComponent
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(hashLongVoteCastReturnCodeShare),
 				confirmationKey,
-				HashableBigInteger.from(unsuccessfulConfirmationAttemptCount));
+				HashableBigInteger.from(confirmationAttemptId));
 	}
 
 	@Override
@@ -117,13 +121,13 @@ public class ControlComponenthlVCCSharePayload implements SignedControlComponent
 				encryptionGroup.equals(that.encryptionGroup) &&
 				hashLongVoteCastReturnCodeShare.equals(that.hashLongVoteCastReturnCodeShare) &&
 				confirmationKey.equals(that.confirmationKey) &&
-				unsuccessfulConfirmationAttemptCount == that.unsuccessfulConfirmationAttemptCount &&
+				confirmationAttemptId == that.confirmationAttemptId &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, nodeId, hashLongVoteCastReturnCodeShare, confirmationKey, unsuccessfulConfirmationAttemptCount,
+		return Objects.hash(encryptionGroup, nodeId, hashLongVoteCastReturnCodeShare, confirmationKey, confirmationAttemptId,
 				signature);
 	}
 }

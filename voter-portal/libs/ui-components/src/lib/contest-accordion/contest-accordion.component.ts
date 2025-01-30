@@ -7,6 +7,7 @@ import {Nullable} from '@vp/util-types';
 @Component({
 	selector: 'vp-contest-accordion',
 	templateUrl: './contest-accordion.component.html',
+	standalone: false
 })
 export class ContestAccordionComponent {
 	@Input() title: Nullable<string>;

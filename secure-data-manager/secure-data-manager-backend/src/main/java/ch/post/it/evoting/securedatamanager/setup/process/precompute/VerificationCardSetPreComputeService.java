@@ -56,7 +56,7 @@ public class VerificationCardSetPreComputeService {
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final VerificationCardSetPreComputationPersistenceService verificationCardSetPrecomputationPersistenceService,
-			@Value("${choiceCodeGenerationChunkSize:100}")
+			@Value("${sdm.process.precompute.genVerDat-chunk-size:100}")
 			final int chunkSize) {
 		this.ballotBoxService = ballotBoxService;
 		this.genVerDatService = genVerDatService;
@@ -69,7 +69,7 @@ public class VerificationCardSetPreComputeService {
 		this.chunkSize = chunkSize;
 	}
 
-	public void preComputeVerificationCardSet(final VerificationCardSet precomputeContext)
+	public void preComputeVerificationCardSet(final PrecomputeContext precomputeContext)
 			throws ResourceNotFoundException {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
@@ -88,8 +88,7 @@ public class VerificationCardSetPreComputeService {
 		LOGGER.debug("Generating the verification data... [numberOfEligibleVoters: {}, electionEventId: {}, verificationCardSetId: {}]",
 				numberOfEligibleVoters, electionEventId, verificationCardSetId);
 
-		final ImmutableList<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters,
-				chunkSize,
+		final ImmutableList<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, chunkSize,
 				electionEventContextPayload, setupPublicKey, primesMappingTable);
 
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(precomputeContext.electionEventId());

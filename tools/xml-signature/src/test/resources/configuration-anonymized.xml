@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <configuration xmlns="http://www.evoting.ch/xmlns/config/7">
   <header>
-    <fileDate>2024-10-24T10:29:30.982+02:00</fileDate>
+    <fileDate>2025-01-29T09:06:33</fileDate>
     <voterTotal>43</voterTotal>
   </header>
   <contest>
@@ -26,8 +26,8 @@
         <contestDescription>Urnengang Template (rm)</contestDescription>
       </contestDescriptionInfo>
     </contestDescription>
-    <evotingFromDate>2023-12-06T07:00:00+01:00</evotingFromDate>
-    <evotingToDate>2027-11-25T23:00:00+01:00</evotingToDate>
+    <evotingFromDate>2023-12-06T07:00:00</evotingFromDate>
+    <evotingToDate>2027-11-25T23:00:00</evotingToDate>
     <electoralBoard>
       <electoralBoardIdentification>Post_E2E_DEV</electoralBoardIdentification>
       <electoralBoardName>Post_E2E_DEV</electoralBoardName>
@@ -41,7 +41,7 @@
       <keyName>birthDate</keyName>
     </extendedAuthenticationKeys>
     <electionGroupBallot>
-      <electionGroupIdentification>nrw_test</electionGroupIdentification>
+      <electionGroupIdentification>nrw_e66defd3-8542-4c5b-88bb-7e80cdbdb769</electionGroupIdentification>
       <domainOfInfluence>doid-ch1-mu</domainOfInfluence>
       <electionGroupDescription>
         <electionGroupDescriptionInfo>
@@ -2956,7 +2956,7 @@
       </electionInformation>
     </electionGroupBallot>
     <electionGroupBallot>
-      <electionGroupIdentification>majorz_test</electionGroupIdentification>
+      <electionGroupIdentification>majorz_e66defd3-8542-4c5b-88bb-7e80cdbdb769</electionGroupIdentification>
       <domainOfInfluence>doid-ct1-mu</domainOfInfluence>
       <electionGroupDescription>
         <electionGroupDescriptionInfo>
@@ -3299,8 +3299,8 @@
             </emptyPositionTextInfo>
           </emptyPosition>
         </emptyList>
-        <writeInCandidate>
-          <writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+        <writeInPosition>
+          <writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
           <position>1</position>
           <returnCodeWriteInDescriptionInfo>
             <positionText>
@@ -3324,7 +3324,7 @@
               <positionTextLong>Posiziun per agiuntar candidats</positionTextLong>
             </positionText>
           </returnCodeWriteInDescriptionInfo>
-        </writeInCandidate>
+        </writeInPosition>
       </electionInformation>
     </electionGroupBallot>
     <voteInformation>
@@ -3495,7 +3495,7 @@
           <variantBallot>
             <standardQuestion>
               <questionIdentification>16f99be5-0ce6-4a81-ae8b-1817ceecaebc</questionIdentification>
-              <questionPosition>2</questionPosition>
+              <questionPosition>1</questionPosition>
               <questionNumber>2a</questionNumber>
               <answerType>2</answerType>
               <ballotQuestion>
@@ -3587,7 +3587,7 @@
             </standardQuestion>
             <standardQuestion>
               <questionIdentification>b173aebb-7b2c-476a-97fa-c81d640e498a</questionIdentification>
-              <questionPosition>3</questionPosition>
+              <questionPosition>2</questionPosition>
               <questionNumber>2b</questionNumber>
               <answerType>2</answerType>
               <ballotQuestion>
@@ -3679,7 +3679,7 @@
             </standardQuestion>
             <tieBreakQuestion>
               <questionIdentification>1129f74b-1e49-4636-9731-84dba618bec6</questionIdentification>
-              <questionPosition>4</questionPosition>
+              <questionPosition>3</questionPosition>
               <questionNumber>2c</questionNumber>
               <answerType>4</answerType>
               <ballotQuestion>
@@ -3779,8 +3779,8 @@
       <authorizationIdentification>516e2551-ee42-3401-9988-7dfebd0ac0c0</authorizationIdentification>
       <authorizationName>CH_Testurne1</authorizationName>
       <authorizationTest>true</authorizationTest>
-      <authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
-      <authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
+      <authorizationFromDate>2023-12-06T07:00:00</authorizationFromDate>
+      <authorizationToDate>2027-11-25T23:00:00</authorizationToDate>
       <authorizationGracePeriod>900</authorizationGracePeriod>
       <authorizationObject>
         <domainOfInfluence>
@@ -3798,8 +3798,8 @@
       <authorizationIdentification>ec1ce02e-9b9b-3756-8d99-5bfd68678f6b</authorizationIdentification>
       <authorizationName>CH_Testurne2</authorizationName>
       <authorizationTest>true</authorizationTest>
-      <authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
-      <authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
+      <authorizationFromDate>2023-12-06T07:00:00</authorizationFromDate>
+      <authorizationToDate>2027-11-25T23:00:00</authorizationToDate>
       <authorizationGracePeriod>900</authorizationGracePeriod>
       <authorizationObject>
         <domainOfInfluence>
@@ -3828,8 +3828,8 @@
       <authorizationIdentification>7228df42-9812-3434-a123-7af149a88672</authorizationIdentification>
       <authorizationName>CH_Testurne3</authorizationName>
       <authorizationTest>true</authorizationTest>
-      <authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
-      <authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
+      <authorizationFromDate>2023-12-06T07:00:00</authorizationFromDate>
+      <authorizationToDate>2027-11-25T23:00:00</authorizationToDate>
       <authorizationGracePeriod>900</authorizationGracePeriod>
       <authorizationObject>
         <domainOfInfluence>
@@ -3847,8 +3847,8 @@
       <authorizationIdentification>88ac0932-b73a-3d2b-b04a-44a16176a5e9</authorizationIdentification>
       <authorizationName>CH_Testurne4</authorizationName>
       <authorizationTest>true</authorizationTest>
-      <authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
-      <authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
+      <authorizationFromDate>2023-12-06T07:00:00</authorizationFromDate>
+      <authorizationToDate>2027-11-25T23:00:00</authorizationToDate>
       <authorizationGracePeriod>900</authorizationGracePeriod>
       <authorizationObject>
         <domainOfInfluence>
@@ -4381,5 +4381,5 @@
       <voterType>SWISSABROAD</voterType>
     </voter>
   </register>
-  <signature>REDHW5ja1ME8ozwZNyggV4d25Fx2TWxS3PvDl+gh8V+grI1lkz5XMfh8yf7ZmH5BUVgB5ei9ogioZGnRC+TowCH/NZEu0hqjUGFa6TYyzdkaGpFw9ck5+DROKc2qkcBXzLtTLSjbh0ZbwsCDxEZe+YI0bWRjzhhzKJI20Kfo64kbvbsUGbkWFACJQi7ZMnODLSE26LLcK4go5U+YzSP5lv4wd8/WEbZ9C1545ouZEOGnMtVKxmLSQq0BTZJpys5ukGuQEouC6lXuMUtaBuFMwAsOVO531Q/BRpiC5DPQRc37iextYipbJGvY7Z6cOygfkbAcFjFrw5sKymK/ISgHyimNI36E6/l3PdzI9dsE0sHjneuxEzAV50uydDkRKVmpE/NUhPk15wk19xIAUHTlhb56gJ5HTV1rQUJS+lQfoA6T+GDd1MxtD+kEX0ldehbs8XfmSLj2geJFq9BLnODZPK3g4sepoQcM5xFk0d5ssLI01HTW4odxP9fwSXFLs++z</signature>
+  <signature>MLO17ue4cwHm4QXbVfNMDEX9IPFcGcbX6vkeBAGeTvyluXMbkWKgnIg1ytrscTJle1Sv6peNfax8TZ0oIoS08JFcrmYklM4WpEXbcIT79ZLlSB+jvShfya4SH6cQZ01MyCl7ah464fe5XIIb8YGYG29OdjBvPAsFyaI70+5fZTyEQ07A8cnV/j1u720tSXiUQTpw61DHOAQTzCcRTsgIn0l3eaECDTJdtJznDqEIKoup9v+w02GRDigDH8lwSk6TCvjaL2NjRaye7l1cSimehO1HsaQLLSxC4UqB+gvZ0Lfu48NLdYkaI8mW0+q0B4C7j0ul1aiTVKR82EI91EAluhsf5aZQNYuU2Hwom7o9tKVVxVeE1RUy75ed3cpnT6uLB08wgWgL4QQasIC+hH1J2Wx0gXF+MYJrYltHbjqH97ow7zQ/wzY4e3As1/raTL8AK0o3ydcMDj8ermNHE8BJSagKSqLLhRtnX3yzaEJG1wyv5Rb9SD5c5hVDpf0dd0HD</signature>
 </configuration>

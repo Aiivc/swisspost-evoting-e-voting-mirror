@@ -7,9 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
-import ch.post.it.evoting.votingserver.process.tally.mixonline.ControlComponentBallotBoxPayloadRepository;
-import ch.post.it.evoting.votingserver.process.tally.mixonline.ControlComponentShufflePayloadRepository;
-import ch.post.it.evoting.votingserver.process.tally.mixonline.ControlComponentVotesHashPayloadRepository;
+import ch.post.it.evoting.votingserver.process.tally.mixdecrypt.ControlComponentBallotBoxPayloadRepository;
+import ch.post.it.evoting.votingserver.process.tally.mixdecrypt.ControlComponentShufflePayloadRepository;
+import ch.post.it.evoting.votingserver.process.tally.mixdecrypt.ControlComponentVotesHashPayloadRepository;
 
 @Service
 public class TestDatabaseCleanUpService {

@@ -6,6 +6,7 @@ import {Component, Input} from '@angular/core';
 @Component({
 	selector: 'vp-candidate-title',
 	templateUrl: './candidate-title.component.html',
+	standalone: false
 })
 export class CandidateTitleComponent {
 	@Input({required: true}) headingLevel!: number;

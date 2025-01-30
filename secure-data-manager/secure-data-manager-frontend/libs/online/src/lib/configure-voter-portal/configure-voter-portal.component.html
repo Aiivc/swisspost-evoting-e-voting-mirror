@@ -1,73 +1,70 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-
-<h1 class="h2 fw-medium mb-3">
-	{{ 'configureVoterPortal.title' | translate }}
-</h1>
-<p class="mb-4">
-	{{ 'configureVoterPortal.instruction' | translate }}
-</p>
-
-<sdm-page-actions #pageActionsComponent>
-	<i onReady aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-	<p onReady>
-		{{ 'configureVoterPortal.pageActions.instruction' | translate }}
-	</p>
-	<button
-			onReady
-			(click)="uploadVoterPortalConfiguration()"
-			class="btn btn-primary"
-			data-test="request"
-			type="button"
-			[disabled]="!isUploadEnabled"
-	>
-		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-		{{ 'configureVoterPortal.pageActions.submit' | translate }}
-	</button>
-
-	<div class="spinner" onProgress>
-		<span aria-hidden="true" class="spinner-border"></span>
-		<span class="visually-hidden" role="status">
-		  {{ 'common.loading' | translate }}
-		</span>
-	</div>
-	<p onProgress>
-		{{ 'configureVoterPortal.pageActions.inProgress' | translate }}
-	</p>
-
-
-	<i onError aria-hidden="true" class="bi bi-x-circle"></i>
-	<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
-		{{ 'configureVoterPortal.pageActions.error.DEFAULT' | translate }}
-	</p>
-	<p *ngIf="pageActionsComponent.hasErrorFeedback" onError>
-		{{ 'configureVoterPortal.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
-	</p>
-	<ng-container onError [ngTemplateOutlet]="configureAgain"></ng-container>
-
-	<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
-	<p aria-live="polite" onComplete>
-		{{ 'configureVoterPortal.pageActions.processCompleted' | translate }}
-	</p>
-	<ng-container onComplete [ngTemplateOutlet]="configureAgain"></ng-container>
-	<sdm-next-button onComplete></sdm-next-button>
-
-	<ng-template #configureAgain>
+<sdm-page-title
+		[instructions]="'configureVoterPortal.instruction' | translate"
+		[title]="'configureVoterPortal.title' | translate"
+>
+	<sdm-page-actions #pageActionsComponent>
+		<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+		<p onReady>
+			{{ 'configureVoterPortal.pageActions.instruction' | translate }}
+		</p>
 		<button
 				(click)="uploadVoterPortalConfiguration()"
-				class="btn btn-link"
-				data-test="request"
-				type="button"
 				[disabled]="!isUploadEnabled"
+				class="btn btn-primary"
+				data-test="request"
+				onReady
+				type="button"
 		>
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 			{{ 'configureVoterPortal.pageActions.submit' | translate }}
 		</button>
-	</ng-template>
 
-</sdm-page-actions>
+		<div class="spinner" onProgress>
+			<span aria-hidden="true" class="spinner-border"></span>
+			<span class="visually-hidden" role="status">
+		  {{ 'common.loading' | translate }}
+		</span>
+		</div>
+		<p onProgress>
+			{{ 'configureVoterPortal.pageActions.inProgress' | translate }}
+		</p>
 
-<sdm-progress [displayMetrics]="false"/>
+
+		<i aria-hidden="true" class="bi bi-x-circle" onError></i>
+		<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
+			{{ 'configureVoterPortal.pageActions.error.DEFAULT' | translate }}
+		</p>
+		<p *ngIf="pageActionsComponent.hasErrorFeedback" onError>
+			{{ 'configureVoterPortal.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
+		</p>
+		<ng-container [ngTemplateOutlet]="configureAgain" onError></ng-container>
+
+		<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+		<p aria-live="polite" onComplete>
+			{{ 'configureVoterPortal.pageActions.processCompleted' | translate }}
+		</p>
+		<ng-container [ngTemplateOutlet]="configureAgain" onComplete></ng-container>
+		<sdm-next-button onComplete></sdm-next-button>
+
+		<ng-template #configureAgain>
+			<button
+					(click)="uploadVoterPortalConfiguration()"
+					[disabled]="!isUploadEnabled"
+					class="btn btn-link"
+					data-test="request"
+					type="button"
+			>
+				{{ 'configureVoterPortal.pageActions.submit' | translate }}
+			</button>
+		</ng-template>
+
+	</sdm-page-actions>
+
+	<sdm-progress [displayMetrics]="false"/>
+</sdm-page-title>
 
 <div *ngIf="workflowStepStatus === WorkflowStatus.Complete" class="card mb-3">
 	<div class="card-header">
@@ -121,10 +118,13 @@
 				<i [ngClass]="{
 				'bi-exclamation-triangle-fill text-warning' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotSynchronized,
 				'bi-check-circle text-success' : voterPortalConfig.state?.config === voterPortalConfigStatus.Synchronized,
-				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotFound
+				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotFound || voterPortalConfig.state?.config === voterPortalConfigStatus.Invalid
 				}"
 				   aria-hidden="true" class="bi"></i>
 				{{ 'configureVoterPortal.state.' + voterPortalConfig.state?.config | translate }}
+				@if (voterPortalConfig.state?.configInvalidMessage) {
+					: {{ voterPortalConfig.state?.configInvalidMessage }}
+				}
 			</div>
 
 			<div class="col-6">

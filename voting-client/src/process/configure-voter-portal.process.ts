@@ -6,6 +6,7 @@ import {validateUUID} from "../domain/validations/validations";
 import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {VotingServerService} from "./voting-server.service";
 import {ConfigureVoterPortalResponsePayload} from "../domain/configure-voter-portal.types";
+import {VotingClientTimeError} from "../domain/voting-client-time-error";
 
 export class ConfigureVoterPortalProcess {
 
@@ -26,6 +27,12 @@ export class ConfigureVoterPortalProcess {
 		const base64Config = configureVoterPortalResponsePayload.config;
 		const decodedConfig = this.atobUTF8(base64Config);
 		const config = JSON.parse(decodedConfig);
+
+		const votingServerTime = configureVoterPortalResponsePayload.votingServerTime;
+		const clientSystemTime = Math.floor(Date.now() / 1000);
+		if (Math.abs(votingServerTime - clientSystemTime) > 240) {
+			throw new VotingClientTimeError();
+		}
 
 		checkArgument(electionEventId === configureVoterPortalResponsePayload.electionEventId,
 			`The election event id in the response does not match the request. [expected: ${electionEventId}, received: ${configureVoterPortalResponsePayload.electionEventId}]`);

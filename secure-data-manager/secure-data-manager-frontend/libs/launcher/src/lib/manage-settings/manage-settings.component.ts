@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, OnInit} from '@angular/core';
@@ -9,9 +9,8 @@ import {TranslateModule} from '@ngx-translate/core';
 import {Settings} from '@sdm/shared-util-types';
 import {SeedValidator} from './seed.validator';
 import {PasswordValidators} from '@sdm/shared-feature-passwords';
-import {PolicyComponent} from '@sdm/shared-ui-components';
+import {PageTitleComponent, PolicyComponent} from '@sdm/shared-ui-components';
 import {NgxMaskDirective} from 'ngx-mask';
-import {ScrollbarComponent} from '@sdm/shared-feature-scrollbar';
 
 @Component({
 	selector: 'sdm-select-settings',
@@ -22,7 +21,7 @@ import {ScrollbarComponent} from '@sdm/shared-feature-scrollbar';
 		ReactiveFormsModule,
 		PolicyComponent,
 		NgxMaskDirective,
-		ScrollbarComponent,
+		PageTitleComponent,
 	],
 	templateUrl: './manage-settings.component.html',
 })

@@ -7,6 +7,7 @@ import {ElectionTexts} from 'electoral-model';
 @Component({
 	selector: 'vp-review-election-group',
 	templateUrl: './review-election-group.component.html',
+	standalone: false
 })
 export class ReviewElectionGroupComponent {
 	@Input({required: true}) electionTexts!: ElectionTexts;

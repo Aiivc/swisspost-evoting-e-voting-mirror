@@ -31,10 +31,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -64,28 +64,21 @@ class ExactlyOnceCommandExecutorIT {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base32Alphabet = Base32Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-
+	private static final Runnable PRE_VALIDATION_NO_OP_TASK = () -> {};
+	private static final int TRANSACTION_TIMEOUT = 60;
 	@Value("${nodeID}")
 	private int nodeId;
-
-	@SpyBean
+	@MockitoSpyBean
 	private CommandService commandService;
-
-	@SpyBean
+	@MockitoSpyBean
 	private ObjectMapper objectMapper;
-
-	@SpyBean
+	@MockitoSpyBean
 	private ExactlyOnceCommandExecutor processor;
-
 	@Autowired
 	private ContextHolder contextHolder;
-
 	private String correlationId;
 	private String contextId;
 	private String context;
-
-	private static final Runnable PRE_VALIDATION_NO_OP_TASK = () -> {};
-	private static final int TRANSACTION_TIMEOUT = 60;
 
 	@BeforeEach
 	void setup() {

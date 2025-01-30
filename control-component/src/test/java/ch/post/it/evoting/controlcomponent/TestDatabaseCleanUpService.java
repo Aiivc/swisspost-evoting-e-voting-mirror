@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandRepository;
+import ch.post.it.evoting.controlcomponent.process.voting.sendvote.PartiallyDecryptedPCCRepository;
 import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
 import ch.post.it.evoting.controlcomponent.repository.CcmjElectionKeysRepository;
 import ch.post.it.evoting.controlcomponent.repository.CcrjReturnCodesKeysRepository;
@@ -19,7 +20,6 @@ import ch.post.it.evoting.controlcomponent.repository.HashedLVCCSharesRepository
 import ch.post.it.evoting.controlcomponent.repository.LVCCAllowListEntryRepository;
 import ch.post.it.evoting.controlcomponent.repository.LongVoteCastReturnCodesShareRepository;
 import ch.post.it.evoting.controlcomponent.repository.PCCAllowListEntryRepository;
-import ch.post.it.evoting.controlcomponent.repository.PartiallyDecryptedPCCRepository;
 import ch.post.it.evoting.controlcomponent.repository.SetupComponentPublicKeysRepository;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardRepository;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardSetRepository;

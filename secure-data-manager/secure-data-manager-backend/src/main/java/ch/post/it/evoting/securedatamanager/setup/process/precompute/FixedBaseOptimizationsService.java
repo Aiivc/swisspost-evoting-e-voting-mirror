@@ -36,7 +36,7 @@ public class FixedBaseOptimizationsService {
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
-	@Value("${genVerDatCacheSize}")
+	@Value("${sdm.process.precompute.fixed-based-optimisation.max-cache-size}")
 	private int maxCacheSize;
 
 	@Autowired

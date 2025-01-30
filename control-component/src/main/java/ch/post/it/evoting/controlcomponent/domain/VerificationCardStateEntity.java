@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent.domain;
 
-import static com.google.common.base.Preconditions.checkArgument;
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
+import static com.google.common.base.Preconditions.checkState;
 
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -35,6 +36,7 @@ public class VerificationCardStateEntity {
 	@Convert(converter = BooleanConverter.class)
 	private boolean lccShareCreated = false;
 
+	// Represents also the next confirmation attempt id.
 	private int confirmationAttempts = 0;
 
 	@Convert(converter = BooleanConverter.class)
@@ -63,6 +65,14 @@ public class VerificationCardStateEntity {
 		return confirmationAttempts;
 	}
 
+	public void incrementConfirmationAttempts() {
+		// When all confirmation attempts are exhausted, the value of confirmationAttempts is equal to MAX_CONFIRMATION_ATTEMPTS.
+		checkState(confirmationAttempts >= 0 && confirmationAttempts < MAX_CONFIRMATION_ATTEMPTS,
+				"The confirmation attempts must be in range [0,%s) in order to increment. [confirmationAttempts: %s]", MAX_CONFIRMATION_ATTEMPTS,
+				confirmationAttempts);
+		this.confirmationAttempts += 1;
+	}
+
 	public boolean isConfirmed() {
 		return confirmed;
 	}
@@ -77,11 +87,6 @@ public class VerificationCardStateEntity {
 
 	public void setConfirmed() {
 		this.confirmed = true;
-	}
-
-	public void setConfirmationAttempts(final int confirmationAttempts) {
-		checkArgument(confirmationAttempts >= 0 && confirmationAttempts <= 5);
-		this.confirmationAttempts = confirmationAttempts;
 	}
 
 }

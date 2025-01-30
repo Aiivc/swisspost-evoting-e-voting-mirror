@@ -15,6 +15,7 @@ import {ElectionTexts, VoterAnswers, VoteTexts} from 'electoral-model';
 	selector: 'vp-choose',
 	templateUrl: './choose.component.html',
 	providers: [ChooseFormService],
+	standalone: false
 })
 export class ChooseComponent implements AfterViewInit {
 	private readonly store = inject(Store);

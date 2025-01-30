@@ -3,16 +3,19 @@
  */
 package ch.post.it.evoting.controlcomponent.domain;
 
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -21,14 +24,16 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @Table(name = "LONG_VOTE_CAST_RETURN_CODES_SHARE")
+@IdClass(LongVoteCastReturnCodesShareEntityKey.class)
 public class LongVoteCastReturnCodesShareEntity {
 
 	@Id
+	@Column(name = "VERIFICATION_CARD_ID")
 	private String verificationCardId;
 
-	@MapsId
-	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "VERIFICATION_CARD_ID", referencedColumnName = "VERIFICATION_CARD_ID")
+	@MapsId("verificationCardId")
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_ID")
 	private VerificationCardEntity verificationCardEntity;
 
 	private String confirmationKey;
@@ -36,21 +41,22 @@ public class LongVoteCastReturnCodesShareEntity {
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray longVoteCastReturnCodeShare;
 
-	private int confirmationAttempts = 1;
+	@Id
+	private int confirmationAttemptId = 0;
 
 	@Version
 	private Integer changeControlId;
 
 	public LongVoteCastReturnCodesShareEntity(final VerificationCardEntity verificationCardEntity,
 			final ImmutableByteArray longVoteCastReturnCodeShare,
-			final String confirmationKey, final int confirmationAttempts) {
+			final String confirmationKey, final int confirmationAttemptId) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.longVoteCastReturnCodeShare = checkNotNull(longVoteCastReturnCodeShare);
 		this.confirmationKey = checkNotNull(confirmationKey);
 
-		// When saving a share, it means at least 1 confirmation attempt has been made.
-		checkArgument(confirmationAttempts >= 1 && confirmationAttempts <= 5);
-		this.confirmationAttempts = confirmationAttempts;
+		checkArgument(confirmationAttemptId >= 0 && confirmationAttemptId < MAX_CONFIRMATION_ATTEMPTS,
+				"The confirmation attempt id must be in range [0,%s).", MAX_CONFIRMATION_ATTEMPTS);
+		this.confirmationAttemptId = confirmationAttemptId;
 	}
 
 	public LongVoteCastReturnCodesShareEntity() {
@@ -68,7 +74,7 @@ public class LongVoteCastReturnCodesShareEntity {
 		return confirmationKey;
 	}
 
-	public int getConfirmationAttempts() {
-		return confirmationAttempts;
+	public int getConfirmationAttemptId() {
+		return confirmationAttemptId;
 	}
 }

@@ -24,9 +24,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -87,22 +87,22 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Autowired
 	private ObjectMapper objectMapper;
 
-	@MockBean
+	@MockitoBean
 	private IdentifierValidationService identifierValidationService;
 
-	@MockBean
+	@MockitoBean
 	private VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
-	@MockBean
+	@MockitoBean
 	private ChoiceReturnCodesService choiceReturnCodesService;
 
-	@MockBean
+	@MockitoBean
 	private ContextHolder contextHolder;
 
-	@MockBean
+	@MockitoBean
 	private TenantLookupService tenantLookupService;
 
-	@MockBean
+	@MockitoBean
 	private TenantService tenantService;
 
 	@BeforeEach

@@ -16,6 +16,73 @@
 			"mobile": 56
 		}
 	},
+	"translatePlaceholders": {
+		"en": {
+			"logo_title": "Swiss Post",
+			"voting_card_1": "card 1",
+			"voting_card_2": "card 2",
+			"voting_card_3": "card 3",
+			"voting_card_4": "card 4",
+			"voting_card_5": "card 5",
+			"voting_card_6": "card 6",
+			"support": "the [support team](mailto:en@support.ch)",
+			"voting_card_remark_1": "There you can also obtain the voting materials for postal voting or voting at the ballot box.",
+			"voting_card_remark_2": "You can obtain the voting materials for postal voting or voting at the ballot box from <a href=\"https://www.evoting.ch\" target=\"_blank\">your municipality</a>.",
+			"voting_card_remark_3": "As long as you have not entered the confirmation code, you can cancel the electronic voting process and instead vote by mail or at the polling station. You can obtain the voting material for postal voting or voting at the polling station from <a href=\"https://www.evoting.ch\" target=\"_blank\">your municipality</a>."
+		},
+		"de": {
+			"logo_title": "Die Post",
+			"voting_card_1": "Stimmrechtsausweis",
+			"voting_card_2": "dem Stimmrechtsausweis",
+			"voting_card_3": "Dieser Stimmrechtsausweis",
+			"voting_card_4": "der Stimmrechtsausweis",
+			"voting_card_5": "Ihr Stimmrechtsausweis",
+			"voting_card_6": "Karte 6",
+			"support": "das Supportteam (evoting@post.ch)",
+			"voting_card_remark_1": "",
+			"voting_card_remark_2": "",
+			"voting_card_remark_3": ""
+		},
+		"fr": {
+			"logo_title": "La Poste",
+			"voting_card_1": "carte de vote",
+			"voting_card_2": "la carte de vote",
+			"voting_card_3": "Cette carte de vote",
+			"voting_card_4": "la carte de vote",
+			"voting_card_5": "Votre carte de vote",
+			"voting_card_6": "la",
+			"support": "l’équipe d’assistance (evoting@post.ch)",
+			"voting_card_remark_1": "",
+			"voting_card_remark_2": "",
+			"voting_card_remark_3": ""
+		},
+		"it": {
+			"logo_title": "La Posta",
+			"voting_card_1": "carta 1",
+			"voting_card_2": "carta 2",
+			"voting_card_3": "carta 3",
+			"voting_card_4": "carta 4",
+			"voting_card_5": "carta 5",
+			"voting_card_6": "carta 6",
+			"support": "l’assistenza (evoting@post.ch)",
+			"voting_card_remark_1": "",
+			"voting_card_remark_2": "",
+			"voting_card_remark_3": ""
+		},
+		"rm": {
+			"logo_title": "La Posta",
+			"voting_card_1": "**Karte 1",
+			"voting_card_2": "**Karte 2",
+			"voting_card_3": "**Karte 3",
+			"voting_card_4": "**Karte 4",
+			"voting_card_5": "**Karte 5",
+			"voting_card_6": "**Karte 6",
+			"support": "il team da support (evoting@post.ch)",
+			"voting_card_remark_1": "",
+			"voting_card_remark_2": "",
+			"voting_card_remark_3": ""
+		}
+	},
 	"additionalLegalTerms": {
 		"de": {
 			"stepper": "Erläuterungen und gesetzliche Bestimmungen",
@@ -79,16 +146,16 @@
 			]
 		},
 		"en": {
-			"stepper": "Explications et réglementations légales",
-			"mainTitle": "Explications et réglementations légales",
+			"stepper": "Explanations and legal regulations",
+			"mainTitle": "Explanations and legal regulations",
 			"sections": [
 				{
-					"sectionTitle": "Explications du Conseil fédéral",
+					"sectionTitle": "Explanations from the Federal Council",
 					"terms": [
-						"Les explications du Conseil fédéral sur les propositions de vote fédérales ([art. 11, alinéa 2, de la loi fédérale sur les droits politiques, RPB : RS 161.1](https://www.your-website.com)) ainsi que sur les propositions cantonales, les modèles régionaux et municipaux sont fournis par voie électronique.",
-						"**[Vers les modèles de vote et explications](https://www.your-website.com)**."
+						"The explanations from the Federal Council on federal voting proposals ([art. 11, paragraph 2, of the Federal Act on Political Rights, RPB: RS 161.1](https://www.your-website.com)) as well as on cantonal proposals, regional models, and municipal models are provided electronically.",
+						"**[Towards the voting models and explanations](https://www.your-website.com)**."
 					],
-					"confirm": "Oui, j'ai pris connaissance des dispositions pénales et des explications."
+					"confirm": "Yes, I have read and understood the legal provisions and explanations."
 				}
 			]
 		}

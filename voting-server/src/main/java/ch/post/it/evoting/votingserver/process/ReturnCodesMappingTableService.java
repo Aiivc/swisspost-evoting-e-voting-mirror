@@ -53,7 +53,7 @@ public class ReturnCodesMappingTableService {
 	 * @throws UncheckedIOException if an error occurs while serializing the return code mapping table.
 	 */
 	@Transactional
-	public void saveReturnCodesMappingTable(final SetupComponentCMTablePayload setupComponentCMTablePayload) {
+	public void save(final SetupComponentCMTablePayload setupComponentCMTablePayload) {
 		checkNotNull(setupComponentCMTablePayload);
 
 		final String electionEventId = setupComponentCMTablePayload.getElectionEventId();

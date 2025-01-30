@@ -15,6 +15,7 @@ import {ConfirmationService} from '@vp/ui-confirmation';
 	selector: 'vp-choose-election-list',
 	templateUrl: './choose-election-list.component.html',
 	providers: [ChooseFormService],
+	standalone: false
 })
 export class ChooseElectionListComponent implements AfterContentInit {
 	@Input({required: true}) electionInformation!: ElectionInformation;

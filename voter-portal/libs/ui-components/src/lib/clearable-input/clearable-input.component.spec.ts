@@ -19,6 +19,7 @@ import {ClearableInputComponent} from './clearable-input.component';
 			<input class="form-control" [formControl]="formControl" />
 		</vp-clearable-input>
 	`,
+	standalone: false
 })
 class TestHostComponent {
 	formControl = new FormControl('value');

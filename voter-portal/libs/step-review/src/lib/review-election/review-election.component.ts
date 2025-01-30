@@ -9,6 +9,7 @@ import {getElectionInformationAnswer} from '@vp/ui-state';
 @Component({
 	selector: 'vp-review-election',
 	templateUrl: './review-election.component.html',
+	standalone: false
 })
 export class ReviewElectionComponent implements AfterContentInit {
 	@Input({required: true}) electionGroupIdentification!: string;

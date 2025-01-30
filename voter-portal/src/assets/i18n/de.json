@@ -22,6 +22,8 @@
 	"common.cancel": "Abbrechen",
 	"pagenotfound.incorrecturl": "Falsche URL",
 	"pagenotfound.explanation": "Die von Ihnen angegebene URL ist nicht korrekt. Aus Sicherheitsgründen ist es nicht erlaubt, die Website manuell zu aktualisieren oder die Navigationsschaltflächen Ihres Browsers zu verwenden. Bitte starten Sie den Abstimmungsprozess mit der auf Ihrer Wahlkarte angegebenen URL neu.",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.title": "Falsche Systemzeit",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.message": "Die Systemzeit ihres Geräts stimmt nicht mit der Systemzeit des Servers überein. Aus Sicherheitsgründen müssen beide Systemzeiten übereinstimmen, um sich am E-Voting-System anzumelden. Bitte korrigieren Sie Ihre Systemzeit und starten Sie den Browser neu, oder verwenden Sie ein anderes Gerät zur Stimmabgabe.",
 	"stepper.votingProgress": "Stimmabgabeprozess, Schritt {{currStep}} von {{nbSteps}}",
 	"stepper.legal-terms": "Gesetzliche Bestimmungen",
 	"stepper.start-voting": "Stimmabgabe starten",

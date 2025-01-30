@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -22,7 +22,7 @@ class VerificationCardStateEntityTest {
 	void updateStateDoesNotThrow() {
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity();
 		final LocalDateTime initialStateDate = verificationCardStateEntity.getStateDate();
-		await().pollDelay(Duration.ofMillis(100)).until(() -> true);
+		await().pollDelay(Duration.ofMillis(1000)).until(() -> true);
 
 		assertNotEquals(VerificationCardState.SENT, verificationCardStateEntity.getState());
 

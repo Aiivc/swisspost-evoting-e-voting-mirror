@@ -12,6 +12,7 @@ import {NgxMaskPipe} from 'ngx-mask';
 	selector: 'vp-extended-factor',
 	templateUrl: './extended-factor.component.html',
 	providers: [SwpDateAdapter, NgxMaskPipe],
+	standalone: false
 })
 export class ExtendedFactorComponent implements AfterViewInit {
 	readonly configuration = inject(ConfigurationService);

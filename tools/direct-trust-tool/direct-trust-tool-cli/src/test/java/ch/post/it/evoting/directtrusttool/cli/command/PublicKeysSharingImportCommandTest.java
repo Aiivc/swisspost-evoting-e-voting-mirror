@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
@@ -31,9 +31,9 @@ import picocli.CommandLine;
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
 class PublicKeysSharingImportCommandTest {
 
-	@MockBean
+	@MockitoBean
 	PublicKeysSharingService publicKeysSharingService;
-	@MockBean
+	@MockitoBean
 	FileService fileService;
 
 	@Autowired

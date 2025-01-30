@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -39,7 +39,7 @@ public class KeystoresGenerationService {
 	}
 
 	public void generateKeystores(final String sessionId, final KeystorePropertiesDto properties) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkNotNull(properties);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_GENERATION));
 

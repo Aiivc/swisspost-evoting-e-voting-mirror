@@ -22,6 +22,7 @@ function focusFirstInvalidControl() {
 @Component({
 	selector: 'vp-start-voting',
 	templateUrl: './start-voting.component.html',
+	standalone: false
 })
 export class StartVotingComponent implements OnInit {
 	readonly configuration = inject(ConfigurationService);
@@ -35,8 +36,7 @@ export class StartVotingComponent implements OnInit {
 	readonly CancelState = CancelState;
 	readonly ErrorMessage = ErrorStatus;
 	isLoading$: Observable<boolean> = this.store.select(getLoading);
-	electionEventId$: Observable<Nullable<string>> =
-		this.store.select(getElectionEventId);
+	electionEventId$: Observable<Nullable<string>> = this.store.select(getElectionEventId);
 	voterForm: FormGroup;
 	formSubmitted = false;
 

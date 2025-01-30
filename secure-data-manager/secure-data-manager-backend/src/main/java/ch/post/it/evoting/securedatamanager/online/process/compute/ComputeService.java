@@ -45,7 +45,7 @@ public class ComputeService {
 	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final WebClientFactory webClientFactory;
 	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final VerificationCardSetComputeService verificationCardSetComputeService;
+	private final ComputeVerificationCardSetService computeVerificationCardSetService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
@@ -57,7 +57,7 @@ public class ComputeService {
 			final WebClientFactory webClientFactory,
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final VerificationCardSetComputeService verificationCardSetComputeService,
+			final ComputeVerificationCardSetService computeVerificationCardSetService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.executorService = fixedThreadExecutorService;
 		this.workflowService = workflowService;
@@ -65,7 +65,7 @@ public class ComputeService {
 		this.webClientFactory = webClientFactory;
 		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.verificationCardSetComputeService = verificationCardSetComputeService;
+		this.computeVerificationCardSetService = computeVerificationCardSetService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
@@ -90,7 +90,7 @@ public class ComputeService {
 					final Runnable computationTask = () -> {
 						if (precomputedVerificationCardSetIds.contains(verificationCardSetId)) {
 							// Start computation.
-							verificationCardSetComputeService.computeVerificationCardSet(electionEventId, verificationCardSetId);
+							computeVerificationCardSetService.compute(electionEventId, verificationCardSetId);
 
 							// Polling status.
 							pollVerificationCardSetStatus(electionEventId, verificationCardSetId);

@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -60,6 +61,7 @@ public class ElectionEventService {
 		return electionEventRepository.exists(electionEventId);
 	}
 
+	@Cacheable(value = "electionEvent", unless="#result == null")
 	public String findElectionEventId() {
 		final ImmutableList<String> electionEventIds = electionEventRepository.listIds();
 		if (electionEventIds.isEmpty()) {

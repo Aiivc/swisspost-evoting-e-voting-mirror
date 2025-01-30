@@ -28,6 +28,8 @@ public final class JsonSchemaConstants {
 			SchemaLocation.of("https://evoting.ch/domain/voting/confirmvote/ControlComponentlVCCSharePayload.schema.json"), config);
 	public static final JsonSchema CONTROL_COMPONENT_LCC_SHARE_PAYLOAD_SCHEMA = factory.getSchema(
 			SchemaLocation.of("https://evoting.ch/domain/voting/sendvote/ControlComponentlCCSharePayload.schema.json"), config);
+	public static final JsonSchema VOTER_PORTAL_CONFIG_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/domain/setup/voter-portal-config.schema.json"), config);
 
 	private JsonSchemaConstants() {
 		// Intentionally left blank.

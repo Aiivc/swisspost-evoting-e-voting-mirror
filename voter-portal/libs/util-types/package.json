@@ -2,7 +2,7 @@
 	"name": "@vp/util-types",
 	"version": "0.0.1",
 	"dependencies": {
-		"@ng-bootstrap/ng-bootstrap": "17.0.1",
+		"@ng-bootstrap/ng-bootstrap": "18.0.0",
 		"tslib": "2.8.1"
 	},
 	"type": "commonjs",

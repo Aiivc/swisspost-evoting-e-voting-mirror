@@ -22,6 +22,7 @@ function matches(
 @Component({
 	selector: 'vp-backenderror',
 	templateUrl: './backend-error.component.html',
+	standalone: false
 })
 export class BackendErrorComponent implements OnInit, OnDestroy {
 	readonly translate = inject(TranslateService);

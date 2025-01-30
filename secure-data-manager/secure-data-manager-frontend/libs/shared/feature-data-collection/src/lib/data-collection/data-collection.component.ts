@@ -1,11 +1,11 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
-import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 import {DatasetInfo} from '@sdm/shared-util-types';
 import {DataCollectionService} from './data-collection.service';
 import {ProgressComponent} from "@sdm/shared-feature-progress";
@@ -19,6 +19,7 @@ import {ProgressComponent} from "@sdm/shared-feature-progress";
 		PageActionsComponent,
 		ProgressComponent,
 		NextButtonComponent,
+		PageTitleComponent,
 	],
 	templateUrl: './data-collection.component.html',
 })

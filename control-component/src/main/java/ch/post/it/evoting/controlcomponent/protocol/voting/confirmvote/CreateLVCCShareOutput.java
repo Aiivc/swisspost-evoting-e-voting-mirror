@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareAlgorithm.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -18,11 +18,11 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
  *     <li>attempts<sub>id</sub>, the confirmation attempt number. In range [0, 4].</li>
  * </ul>
  */
-public record CreateLVCCShareOutput(GqElement longVoteCastReturnCodeShare, String hashedLongVoteCastReturnCodeShare, int confirmationAttempts) {
+public record CreateLVCCShareOutput(GqElement longVoteCastReturnCodeShare, String hashedLongVoteCastReturnCodeShare, int confirmationAttemptId) {
 
 	public CreateLVCCShareOutput {
-		checkArgument(confirmationAttempts >= 0, "The confirmation attempt number must be positive.");
-		checkArgument(confirmationAttempts < MAX_CONFIRMATION_ATTEMPTS, "The confirmation attempt number must be at most %s.",
+		checkArgument(confirmationAttemptId >= 0, "The confirmation attempt id must be positive.");
+		checkArgument(confirmationAttemptId < MAX_CONFIRMATION_ATTEMPTS, "The confirmation attempt id must be at most %s.",
 				MAX_CONFIRMATION_ATTEMPTS);
 		checkNotNull(longVoteCastReturnCodeShare);
 		checkNotNull(hashedLongVoteCastReturnCodeShare);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
@@ -48,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -55,6 +56,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
+import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardRepository;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
@@ -64,7 +66,6 @@ import ch.post.it.evoting.votingserver.process.VerificationCardSetService;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateRepository;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateService;
-import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeAlgorithm;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
@@ -99,15 +100,15 @@ class VerifyAuthenticationChallengeServiceTest {
 		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService,
 				verificationCardStateService, 5);
 
-		final VoterAuthenticationDataService voterAuthenticationDataService = new VoterAuthenticationDataService(verificationCardService,
-				verificationCardSetService);
+		final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService = new SetupComponentVoterAuthenticationDataPayloadService(
+				verificationCardService, verificationCardSetService);
 		hash = HashFactory.createHash();
 		argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 		base64 = BaseEncodingFactory.createBase64();
 		final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm = new VerifyAuthenticationChallengeAlgorithm(hash, argon2,
 				base64, verificationCardService);
-		verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(verificationCardService, voterAuthenticationDataService,
-				verifyAuthenticationChallengeAlgorithm);
+		verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(verificationCardService,
+				setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
 	}
 
 	@BeforeEach
@@ -172,8 +173,8 @@ class VerifyAuthenticationChallengeServiceTest {
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate(2);
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
-		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
-		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
+		final LocalDateTime ballotBoxStartTime = LocalDateTimeUtils.now().minusDays(1);
+		final LocalDateTime ballotBoxFinishTime = LocalDateTimeUtils.now().plusDays(1);
 
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)

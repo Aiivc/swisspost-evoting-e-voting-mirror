@@ -32,10 +32,10 @@ public class RequestCcKeysController {
 	}
 
 	@PostMapping(produces = "application/json")
-	public void requestCCKeys() {
+	public void requestCcKeys() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
-		requestCcKeysService.requestCCKeys(electionEventId);
+		requestCcKeysService.requestCcKeys(electionEventId);
 
 		LOGGER.info("CC Keys successfully requested.");
 	}

@@ -18,9 +18,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.google.common.base.Throwables;
 
@@ -52,7 +52,7 @@ class ElectionEventServiceIT {
 	@Autowired
 	private ContextHolder contextHolder;
 
-	@SpyBean
+	@MockitoSpyBean
 	private ElectionEventRepository electionEventRepository;
 
 	@BeforeEach

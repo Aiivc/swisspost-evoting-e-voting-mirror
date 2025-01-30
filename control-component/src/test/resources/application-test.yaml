@@ -31,12 +31,11 @@ application:
   bootstrap:
     enabled: false
 nodeID: 1
-direct:
-  trust:
-    keystore:
-      location: NA
-      password:
-        location: NA
+direct-trust:
+  keystore:
+    location: NA
+  password:
+    location: NA
 
 multitenancy:
   tenants:

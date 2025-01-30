@@ -9,11 +9,11 @@ export interface VoterPortalConfig {
 	identification: ExtendedFactor;
 	contestsCapabilities: ContestsCapabilities;
 	requestTimeout: RequestTimeout;
-	header: HeaderConfig;
+	header?: HeaderConfig;
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
-	favicon: string;
+	favicon?: string;
 }
 
 // Contests capabilities
@@ -72,7 +72,7 @@ export type AdditionalLegalTerms = ForAllLanguages<LegalTerms>;
 
 // Additional FAQs
 export interface FAQSectionContent {
-	title: string;
+	faqTitle: string;
 	content: string[];
 }
 

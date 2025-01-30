@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -32,8 +32,9 @@ import org.springframework.util.FileSystemUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 
 @Service
 public class VerifierCollectorService {
@@ -45,7 +46,7 @@ public class VerifierCollectorService {
 	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
 	private final ImportExportFileSystemService importExportFileSystemService;
-	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
+	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService;
 
 	private final char[] verifierExportZipPassword;
 	private final String electionEventSeed;
@@ -56,10 +57,10 @@ public class VerifierCollectorService {
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
 			final ImportExportFileSystemService importExportFileSystemService,
-			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
-			@Value("${verifier.export.zip.password}")
+			final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService,
+			@Value("${sdm.process.collect-data-verifier.zip-password}")
 			final char[] verifierExportZipPassword,
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed,
 			@Value("${build.version}")
 			final String buildVersion) {
@@ -67,7 +68,7 @@ public class VerifierCollectorService {
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
 		this.importExportFileSystemService = importExportFileSystemService;
-		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
+		this.symmetricEncryptionDecryptionService = symmetricEncryptionDecryptionService;
 		this.verifierExportZipPassword = PasswordValidation.validate(verifierExportZipPassword, "verifier export zip", StandardCharsets.ISO_8859_1);
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.buildVersion = buildVersion;
@@ -100,7 +101,7 @@ public class VerifierCollectorService {
 				});
 				t.start();
 
-				streamedEncryptionDecryptionService.encrypt(outputStream, zipPipedInputStream, verifierExportZipPassword, ASSOCIATED_DATA);
+				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipPipedInputStream, verifierExportZipPassword, ASSOCIATED_DATA);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);
@@ -114,7 +115,7 @@ public class VerifierCollectorService {
 
 		final String exportTime;
 		if (withExportTime) {
-			final LocalDateTime timestamp = LocalDateTime.now();
+			final LocalDateTime timestamp = LocalDateTimeUtils.now();
 			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
 			exportTime = timestamp.format(timeFormatter);
 		} else {

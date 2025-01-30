@@ -93,7 +93,7 @@ class TallyComponentVotesServiceTest {
 	@Test
 	@DisplayName("persist tally component votes payload")
 	void testSaveAndLoad() {
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, votes.getGroup(), votes,
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(votes.getGroup(), electionEventId, ballotBoxId, votes,
 				actualSelectedVotingOptions, decodedWriteInVotes);
 		payload.setSignature(new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8))));
 

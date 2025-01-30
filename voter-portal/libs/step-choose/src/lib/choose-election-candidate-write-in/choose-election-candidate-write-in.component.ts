@@ -14,6 +14,7 @@ import {take} from 'rxjs/operators';
 @Component({
 	selector: 'vp-choose-election-candidate-write-in',
 	templateUrl: './choose-election-candidate-write-in.component.html',
+	standalone: false
 })
 export class ChooseElectionCandidateWriteInComponent
 	implements OnChanges, AfterContentInit, OnDestroy {

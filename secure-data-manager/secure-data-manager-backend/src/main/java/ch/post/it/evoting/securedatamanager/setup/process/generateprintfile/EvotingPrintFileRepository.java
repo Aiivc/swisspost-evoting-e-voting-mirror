@@ -42,7 +42,7 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 	public EvotingPrintFileRepository(
 			final PathResolver pathResolver,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
 		this.signatureKeystoreService = signatureKeystoreService;

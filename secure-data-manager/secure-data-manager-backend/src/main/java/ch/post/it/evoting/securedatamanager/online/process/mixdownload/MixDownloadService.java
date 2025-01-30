@@ -42,19 +42,19 @@ public class MixDownloadService {
 	private final WorkflowService workflowService;
 	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final BallotBoxService ballotBoxService;
-	private final MixDecryptOnlineService mixDecryptOnlineService;
+	private final MixDecryptService mixDecryptService;
 
 	public MixDownloadService(
 			final ExecutorService fixedThreadExecutorService,
 			final WorkflowService workflowService,
 			final WorkflowExceptionHandler workflowExceptionHandler,
 			final BallotBoxService ballotBoxService,
-			final MixDecryptOnlineService mixDecryptOnlineService) {
+			final MixDecryptService mixDecryptService) {
 		this.executorService = fixedThreadExecutorService;
 		this.workflowService = workflowService;
 		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.ballotBoxService = ballotBoxService;
-		this.mixDecryptOnlineService = mixDecryptOnlineService;
+		this.mixDecryptService = mixDecryptService;
 	}
 
 	public void mixAndDownload(final String electionEventId, final ImmutableList<String> ballotBoxIds) {
@@ -77,7 +77,7 @@ public class MixDownloadService {
 						if (mixingNeeded) {
 							// Start mixing
 							workflowService.notifyInProgress(MIX_BALLOT_BOX, ballotBoxId);
-							mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId);
+							mixDecryptService.mix(electionEventId, ballotBoxId);
 
 							// Polling mixing status
 							pollBallotBoxStatus(electionEventId, ballotBoxId);
@@ -86,7 +86,7 @@ public class MixDownloadService {
 
 						// Download
 						workflowService.notifyInProgress(DOWNLOAD_BALLOT_BOX, ballotBoxId);
-						mixDecryptOnlineService.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId);
+						mixDecryptService.download(electionEventId, ballotBoxId);
 						workflowService.notifyComplete(DOWNLOAD_BALLOT_BOX, ballotBoxId);
 					};
 
@@ -96,12 +96,14 @@ public class MixDownloadService {
 									final BallotBoxStatus ballotBoxStatus = ballotBoxService.getBallotBoxStatus(ballotBoxId);
 									// If the ballot box is in MIXED status, then the download step has failed.
 									if (BallotBoxStatus.MIXED.equals(ballotBoxStatus)) {
-										final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DOWNLOAD_BALLOT_BOX, throwable);
+										final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DOWNLOAD_BALLOT_BOX,
+												throwable);
 										workflowService.notifyError(DOWNLOAD_BALLOT_BOX, ballotBoxId, exceptionCode);
 									}
 									// Else, the mix step has failed.
 									else {
-										final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(MIX_BALLOT_BOX, throwable);
+										final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(MIX_BALLOT_BOX,
+												throwable);
 										workflowService.notifyError(MIX_BALLOT_BOX, ballotBoxId, exceptionCode);
 									}
 								}
@@ -154,7 +156,7 @@ public class MixDownloadService {
 				}
 
 				LOGGER.info("Poll mix status, [verificationCardSetId: {}]", ballotBoxId);
-				mixingStatus = mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId);
+				mixingStatus = mixDecryptService.getMixingStatus(electionEventId, ballotBoxId);
 				LOGGER.info("Mix status, [ballotBoxId: {}, status: {}]", ballotBoxId, mixingStatus);
 			}
 		}

@@ -35,7 +35,7 @@ public class WhiteListService {
 	private final boolean fullExport;
 
 	public WhiteListService(
-			@Value("${export.forceFull}")
+			@Value("${sdm.process.data-exchange.forceFull}")
 			final boolean fullExport) {
 		this.fullExport = fullExport;
 	}

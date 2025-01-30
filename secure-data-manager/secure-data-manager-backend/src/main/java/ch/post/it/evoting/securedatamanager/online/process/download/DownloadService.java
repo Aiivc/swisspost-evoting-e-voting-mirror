@@ -28,18 +28,18 @@ public class DownloadService {
 	private final boolean sequential;
 	private final WorkflowStepRunner workflowStepRunner;
 	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final VerificationCardSetDownloadService verificationCardSetDownloadService;
+	private final DownloadVerificationCardSetService downloadVerificationCardSetService;
 
 	public DownloadService(
-			@Value("${download-genenclongcodeshares.sequential}")
+			@Value("${sdm.process.download.sequential}")
 			final boolean sequential,
 			final WorkflowStepRunner workflowStepRunner,
 			final VerificationCardSetRepository verificationCardSetRepository,
-			final VerificationCardSetDownloadService verificationCardSetDownloadService) {
+			final DownloadVerificationCardSetService downloadVerificationCardSetService) {
 		this.sequential = sequential;
 		this.workflowStepRunner = workflowStepRunner;
 		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.verificationCardSetDownloadService = verificationCardSetDownloadService;
+		this.downloadVerificationCardSetService = downloadVerificationCardSetService;
 	}
 
 	public void download(final String electionEventId) {
@@ -53,7 +53,7 @@ public class DownloadService {
 		final ImmutableList<WorkflowTask> workflowTasks = verificationCardSetIds.stream()
 				.map(verificationCardSetId ->
 						new WorkflowTask(
-								() -> verificationCardSetDownloadService.download(electionEventId, verificationCardSetId),
+								() -> downloadVerificationCardSetService.download(electionEventId, verificationCardSetId),
 								() -> LOGGER.info("Download of verification card set successful. [electionEventId: {}, verificationCardSetId: {}]",
 										electionEventId, verificationCardSetId),
 								throwable -> LOGGER.error(

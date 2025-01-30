@@ -409,10 +409,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>4358</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>5889</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 			<vote>
 				<voteIdentification>ch_test</voteIdentification>
@@ -658,10 +658,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>0795</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>8916</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 			<vote>
 				<voteIdentification>ch_test</voteIdentification>
@@ -907,10 +907,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>4118</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>6859</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 			<vote>
 				<voteIdentification>ch_test</voteIdentification>
@@ -1156,10 +1156,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>8559</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>7629</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 			<vote>
 				<voteIdentification>ch_test</voteIdentification>
@@ -1405,10 +1405,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>3822</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>1845</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 			<vote>
 				<voteIdentification>ch_test</voteIdentification>
@@ -1497,10 +1497,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>0791</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>6071</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 		</votingCard>
 		<votingCard>
@@ -1526,10 +1526,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>0639</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>9599</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 		</votingCard>
 		<votingCard>
@@ -1555,10 +1555,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>4879</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>2280</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 		</votingCard>
 		<votingCard>
@@ -1584,10 +1584,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>1926</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>6409</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 		</votingCard>
 		<votingCard>
@@ -1613,10 +1613,10 @@
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
 					<choiceReturnCode>0464</choiceReturnCode>
 				</candidate>
-				<writeInCandidate>
-					<writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+				<writeInPosition>
+					<writeInPositionIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInPositionIdentification>
 					<choiceReturnCode>5378</choiceReturnCode>
-				</writeInCandidate>
+				</writeInPosition>
 			</election>
 		</votingCard>
 		<votingCard>

@@ -12,6 +12,7 @@ interface MarkdownOption {
 
 @Pipe({
 	name: 'markdown',
+	standalone: false
 })
 export class MarkdownPipe implements PipeTransform {
 	private readonly sanitizer = inject(DomSanitizer);

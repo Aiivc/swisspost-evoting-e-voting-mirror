@@ -1,17 +1,16 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, DestroyRef} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslateModule} from '@ngx-translate/core';
-import {NextButtonComponent, PageActionsComponent, PolicyComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent, PolicyComponent} from '@sdm/shared-ui-components';
 import {WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
 import {NgxMaskDirective} from 'ngx-mask';
 import {PreConfigureService} from './pre-configure.service';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {SummaryService, WorkflowStateService} from '@sdm/shared-ui-services';
-import {ScrollbarComponent} from "@sdm/shared-feature-scrollbar";
 import {MarkdownPipe} from 'ngx-markdown';
 import {catchError, EMPTY, switchMap} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
@@ -29,11 +28,10 @@ import {Summary, SummaryComponent} from "e-voting-libraries-ui-kit";
 		ProgressComponent,
 		MarkdownPipe,
 		FormsModule,
-		ScrollbarComponent,
 		SummaryComponent,
 		TranslateModule,
 		NextButtonComponent,
-		ScrollbarComponent,
+		PageTitleComponent,
 	],
 	templateUrl: './pre-configure.component.html',
 })

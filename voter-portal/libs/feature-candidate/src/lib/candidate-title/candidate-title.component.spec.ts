@@ -16,7 +16,8 @@ import {RandomInt, RandomString} from "@vp/util-testing";
 				{{ content }}
 			}
 		</vp-candidate-title>
-	`
+	`,
+	standalone: false
 })
 class TestHostComponent {
 	headingLevel = RandomInt(6, 1);

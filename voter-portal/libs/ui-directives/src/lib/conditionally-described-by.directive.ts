@@ -7,6 +7,7 @@ import {Directive, ElementRef, Input, OnDestroy, OnInit, inject} from '@angular/
 	// Extends the basic HTML aria-describedby attribute
 	// eslint-disable-next-line @angular-eslint/directive-selector
 	selector: '[aria-describedby]',
+	standalone: false
 })
 export class ConditionallyDescribedByDirective implements OnInit, OnDestroy {
 	private el = inject<ElementRef<HTMLElement>>(ElementRef);

@@ -8,7 +8,7 @@ import {ElectionTexts, VoterAnswers, VoteTexts} from 'electoral-model';
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
 	events: {
-		'Language Clicked': props<{ lang: string }>(),
+		'Language Selected': props<{ lang: string }>(),
 	},
 });
 
@@ -16,7 +16,7 @@ export const InitializationActions = createActionGroup({
 	source: 'Initialization Page',
 	events: {
 		'Initialization Loading': props<{ electionEventId: string }>(),
-		'Initialization Loaded': props<{ config: VoterPortalConfig}>(),
+		'Initialization Loaded': props<{ config: VoterPortalConfig }>(),
 		'Initialization Failed': props<{ error: BackendError }>(),
 	},
 });

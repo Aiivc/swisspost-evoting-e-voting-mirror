@@ -55,7 +55,7 @@
 }
 
 @include app.media-breakpoint-down(sm) {
-  .container {
+  .navbar .container {
     padding: 0;
   }
 

@@ -5,7 +5,7 @@ package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PUBLIC_KEY;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -49,7 +49,7 @@ public class PublicKeysSharingService {
 	}
 
 	public ImmutableByteArray downloadPublicKeys(final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.PUBLIC_KEYS_SHARING));
 
 		final ImmutableMap<String, ImmutableByteArray> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
@@ -66,7 +66,7 @@ public class PublicKeysSharingService {
 	}
 
 	public void importPublicKeys(final String sessionId, final ImmutableMap<String, String> componentKeysAsPem) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.PUBLIC_KEYS_SHARING));
 		checkNotNull(componentKeysAsPem);
 		checkArgument(componentKeysAsPem.size() == Alias.values().length - 1);

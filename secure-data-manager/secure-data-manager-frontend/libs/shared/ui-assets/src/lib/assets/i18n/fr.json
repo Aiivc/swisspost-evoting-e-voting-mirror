@@ -404,10 +404,11 @@
 		"instruction": "Veuillez configurer le portail de vote en fournissant les fichiers de configuration, favicon et logo.",
 		"pageActions": {
 			"instruction": "Veuillez configurer le portail de vote.",
-			"processCompleted": "La configuration a été téléchargée avec succès.",
-			"submit": "Télécharger",
+			"inProgress": "Transfert de la configuration en cours...",
+			"processCompleted": "La configuration a été transféré avec succès.",
+			"submit": "Transférer",
 			"error" : {
-				"DEFAULT": "Le téléchargement de la configuration du portail de vote a échoué.",
+				"DEFAULT": "Le transfert de la configuration du portail de vote a échoué.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format."
 			}
 		},
@@ -417,6 +418,7 @@
 		"favicon": "Favicon",
 		"logo": "Logo",
 		"state": {
+			"INVALID": "Invalide",
 			"NOT_FOUND": "Non trouvé",
 			"NOT_SYNCHRONIZED": "Non synchronisé",
 			"SYNCHRONIZED": "Synchronisé"

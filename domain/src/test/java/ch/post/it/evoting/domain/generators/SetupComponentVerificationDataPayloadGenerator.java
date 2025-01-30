@@ -93,8 +93,8 @@ public class SetupComponentVerificationDataPayloadGenerator {
 				.sorted()
 				.collect(toImmutableList());
 
-		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(electionEventId,
-				verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, encryptionGroup, setupComponentVerificationData);
+		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(encryptionGroup,
+				electionEventId, verificationCardSetId, chunkId, partialChoiceReturnCodesAllowList, setupComponentVerificationData);
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentVerificationDataPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);

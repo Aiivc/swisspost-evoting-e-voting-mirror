@@ -45,7 +45,7 @@
 					<span aria-hidden="true">{{ currentLocale.id | uppercase }}</span>
 					<span class="visually-hidden">{{ 'header.languageSelector.button' | translate: currentLocale }}</span>
 				</a>
-				<div [attr.aria-label]="'header.languageSelector.menu' | translate" class="dropdown-menu" ngbDropdownMenu role="menu">
+				<div [attr.aria-label]="'header.languageSelector.menu' | translate" class="dropdown-menu language-selector" ngbDropdownMenu role="menu">
 					<ng-container *ngFor="let locale of appLocales">
 						<a
 								(click)="$event.preventDefault(); setLocale(locale)"

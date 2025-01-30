@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
@@ -8,7 +8,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {VoterPortalConfigStatus, VoterPortalSdmConfig, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
 import {map, switchMap} from 'rxjs';
-import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 import {ProgressComponent} from "@sdm/shared-feature-progress";
 import {ConfigureVoterPortalService} from "./configure-voter-portal.service";
 import {ClipboardModule} from "ngx-clipboard";
@@ -25,6 +25,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 		NextButtonComponent,
 		ProgressComponent,
 		ClipboardModule,
+		PageTitleComponent,
 	],
 	templateUrl: './configure-voter-portal.component.html',
 })

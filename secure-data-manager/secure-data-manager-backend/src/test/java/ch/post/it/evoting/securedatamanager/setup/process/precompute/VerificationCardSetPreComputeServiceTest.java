@@ -143,7 +143,7 @@ class VerificationCardSetPreComputeServiceTest {
 
 		doNothing().when(verificationCardSetPrecomputationPersistenceService).persistPreComputationPayloads(any(), any(), any());
 
-		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VERIFICATION_CARD_SET_ID);
+		final PrecomputeContext precomputeContext = new PrecomputeContext(ELECTION_EVENT_ID, BALLOT_BOX_ID, VERIFICATION_CARD_SET_ID);
 		assertDoesNotThrow(() -> verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext));
 	}
 

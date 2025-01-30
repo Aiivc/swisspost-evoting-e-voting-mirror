@@ -28,7 +28,7 @@ public class XmlSignatureCommandLineConstants {
 	// log messages
 	//
 	// ////////////////////////////////////
-	public static final String USAGE_ERROR_LOG_PREFIX = "Usage : java -Ddirect.trust.keystore.location=<direct-trust-keystoreFile> ";
+	public static final String USAGE_ERROR_LOG_PREFIX = "Usage : java -Ddirect-trust.keystore.location=<direct-trust-keystoreFile> ";
 	public static final String SUCCESS_LOG_PREFIX = "The action has finished successfully.";
 	public static final String ERROR_LOG_PREFIX = "Unable to process the requested action.";
 	public static final String FAILURE_LOG_PREFIX = "The action failed.";

@@ -51,7 +51,7 @@ public class ImportExportFileSystemService {
 	public ImportExportFileSystemService(
 			final PathResolver pathResolver,
 			final WhiteListService whiteListService,
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
 		this.whiteListService = whiteListService;

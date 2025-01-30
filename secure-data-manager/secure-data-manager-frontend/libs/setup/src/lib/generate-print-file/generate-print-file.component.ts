@@ -1,44 +1,45 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { CommonModule, DatePipe } from '@angular/common';
-import { Component, DestroyRef } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { NextButtonComponent, PageActionsComponent } from '@sdm/shared-ui-components';
-import { GeneratePrintFileService } from './generate-print-file.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ProgressComponent } from '@sdm/shared-feature-progress';
-import { PrintInfo } from '@sdm/shared-util-types';
+import {CommonModule, DatePipe} from '@angular/common';
+import {Component, DestroyRef} from '@angular/core';
+import {TranslateModule} from '@ngx-translate/core';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
+import {GeneratePrintFileService} from './generate-print-file.service';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {ProgressComponent} from '@sdm/shared-feature-progress';
+import {PrintInfo} from '@sdm/shared-util-types';
 
 @Component({
-  selector: 'sdm-generate-print-file',
-  standalone: true,
-  providers: [DatePipe],
+	selector: 'sdm-generate-print-file',
+	standalone: true,
+	providers: [DatePipe],
 	imports: [
 		CommonModule,
 		TranslateModule,
 		PageActionsComponent,
 		ProgressComponent,
 		NextButtonComponent,
+		PageTitleComponent,
 	],
-  templateUrl: './generate-print-file.component.html',
+	templateUrl: './generate-print-file.component.html',
 })
 export class GeneratePrintFileComponent {
-  printInfo?: PrintInfo;
+	printInfo?: PrintInfo;
 
-  constructor(
-    private generateService: GeneratePrintFileService,
-    private readonly destroyRef: DestroyRef,
-  ) {
-    this.generateService.getPrintInfo().subscribe((printInfo) => {
-      this.printInfo = printInfo;
-    });
-  }
+	constructor(
+		private generateService: GeneratePrintFileService,
+		private readonly destroyRef: DestroyRef,
+	) {
+		this.generateService.getPrintInfo().subscribe((printInfo) => {
+			this.printInfo = printInfo;
+		});
+	}
 
-  generatePrintFile() {
-    this.generateService
-      .generatePrintFile()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe();
-  }
+	generatePrintFile() {
+		this.generateService
+			.generatePrintFile()
+			.pipe(takeUntilDestroyed(this.destroyRef))
+			.subscribe();
+	}
 }

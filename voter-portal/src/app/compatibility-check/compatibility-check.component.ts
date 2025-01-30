@@ -9,6 +9,7 @@ import {map, take} from "rxjs/operators";
 @Component({
 	selector: 'vp-compatibility-check',
 	templateUrl: './compatibility-check.component.html',
+	standalone: false
 })
 export class CompatibilityCheckComponent {
 	private readonly backendService = inject(BackendService);

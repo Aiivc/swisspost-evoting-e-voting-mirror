@@ -24,12 +24,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 
 class EncryptionDecryptionServiceTest {
 
 	private final Random random = RandomFactory.createRandom();
-	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService = new StreamedEncryptionDecryptionService(
+	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService = new StreamableSymmetricEncryptionDecryptionService(
 			random, Argon2Factory.createArgon2(Argon2Profile.TEST));
 
 	private final char[] password = "Password_Password_123456".toCharArray();
@@ -58,14 +58,14 @@ class EncryptionDecryptionServiceTest {
 		Files.createFile(passwordFilePath);
 		Files.writeString(passwordFilePath, new String(password));
 
-		encryptionService = new EncryptionDecryptionService(streamedEncryptionDecryptionService,
+		encryptionService = new EncryptionDecryptionService(symmetricEncryptionDecryptionService,
 				ENCRYPT,
 				password,
 				null, // use password for encryption.
 				plaintextFilePath,
 				encryptedFilePath);
 
-		decryptionService = new EncryptionDecryptionService(streamedEncryptionDecryptionService,
+		decryptionService = new EncryptionDecryptionService(symmetricEncryptionDecryptionService,
 				DECRYPT,
 				null, // use password file for decryption.
 				passwordFilePath,

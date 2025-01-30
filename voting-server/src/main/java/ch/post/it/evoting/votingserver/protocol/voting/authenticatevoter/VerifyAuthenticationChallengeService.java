@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
@@ -14,12 +14,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateValidator;
-import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
@@ -31,15 +32,15 @@ public class VerifyAuthenticationChallengeService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifyAuthenticationChallengeService.class);
 
 	private final VerificationCardService verificationCardService;
-	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm;
 
 	public VerifyAuthenticationChallengeService(
 			final VerificationCardService verificationCardService,
-			final VoterAuthenticationDataService voterAuthenticationDataService,
+			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
 			final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm) {
 		this.verificationCardService = verificationCardService;
-		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.verifyAuthenticationChallengeAlgorithm = verifyAuthenticationChallengeAlgorithm;
 	}
 
@@ -71,7 +72,7 @@ public class VerifyAuthenticationChallengeService {
 		validateBallotBoxTime(authenticationStep, credentialId);
 
 		// Retrieve base authentication challenge.
-		final SetupComponentVoterAuthenticationData voterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
+		final SetupComponentVoterAuthenticationData voterAuthenticationData = setupComponentVoterAuthenticationDataPayloadService.load(
 				electionEventId, credentialId);
 		final String baseAuthenticationChallenge = voterAuthenticationData.baseAuthenticationChallenge();
 
@@ -104,7 +105,7 @@ public class VerifyAuthenticationChallengeService {
 	private void validateBallotBoxTime(final AuthenticationStep authenticationStep, final String credentialId) {
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardService.getVerificationCardSetEntity(credentialId);
 
-		final LocalDateTime now = LocalDateTime.now();
+		final LocalDateTime now = LocalDateTimeUtils.now();
 		final LocalDateTime ballotBoxStartTime = verificationCardSetEntity.getBallotBoxStartTime();
 		// The voter can still vote and confirm during the grace period window after the ballot box is closed.
 		LocalDateTime ballotBoxFinishTime = verificationCardSetEntity.getBallotBoxFinishTime();

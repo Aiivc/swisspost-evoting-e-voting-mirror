@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -31,8 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
  */
 @Service
 public class CreateLVCCShareAlgorithm {
-
-	static final int MAX_CONFIRMATION_ATTEMPTS = 5;
 
 	private final Hash hash;
 	private final Base64 base64;
@@ -100,7 +99,7 @@ public class CreateLVCCShareAlgorithm {
 				String.format("The CCR_j already confirmed the vote for this verification card. [vc_id: %s]", vc_id));
 
 		// Operation.
-		final int attempts_id = verificationCardStateService.getConfirmationAttempts(vc_id);
+		final int attempts_id = verificationCardStateService.getNextConfirmationAttemptId(vc_id);
 
 		checkArgument(attempts_id < MAX_CONFIRMATION_ATTEMPTS, String.format("Max confirmation attempts of %s exceeded.", MAX_CONFIRMATION_ATTEMPTS));
 

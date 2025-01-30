@@ -12,6 +12,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 	selector: 'vp-modal-candidate',
 	templateUrl: './modal-candidate.component.html',
 	providers: [TranslateTextPipe],
+	standalone: false
 })
 export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 	@Input({required: true}) electionInformation!: ElectionInformation;

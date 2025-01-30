@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli.command;
 
@@ -19,12 +19,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystorePropertiesDto;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 import picocli.CommandLine;
@@ -32,7 +33,7 @@ import picocli.CommandLine;
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
 class KeystoresGenerationCommandTest {
 
-	@MockBean
+	@MockitoBean
 	KeystoresGenerationService keystoresGenerationService;
 
 	@Autowired
@@ -149,7 +150,7 @@ class KeystoresGenerationCommandTest {
 	}
 
 	static class KeystorePropertiesDtoBuilder {
-		private final LocalDate date = LocalDate.now();
+		private final LocalDate date = LocalDateUtils.now();
 		private final String country = "testCountry";
 		private final String state = "Aargau";
 		private final String locality = "testLocality";

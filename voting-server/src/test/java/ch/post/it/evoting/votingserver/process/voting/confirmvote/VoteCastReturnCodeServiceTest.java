@@ -175,7 +175,7 @@ class VoteCastReturnCodeServiceTest {
 		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload4 = getControlComponenthlVCCPayload(4, encryptionGroup);
 
 		when(messageHandler.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponenthlVCCPayload(FIRST_CORRELATION_ID,
+			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareHash(FIRST_CORRELATION_ID,
 					ImmutableList.of(controlComponenthlVCCSharePayload1,
 							controlComponenthlVCCSharePayload2,
 							controlComponenthlVCCSharePayload3,
@@ -232,12 +232,12 @@ class VoteCastReturnCodeServiceTest {
 				verificationCardSetId, verificationCardId, 4, encryptionGroup,
 				new ConfirmationKey(contextIds, confirmationKey), false);
 
-		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
+		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());
 
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, ImmutableList.of(
+			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID, ImmutableList.of(
 					controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
 					controlComponentlVCCSharePayload3,
@@ -295,7 +295,7 @@ class VoteCastReturnCodeServiceTest {
 				new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID,
+			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID,
 					ImmutableList.of(controlComponentlVCCSharePayload1,
 							controlComponentlVCCSharePayload2,
 							controlComponentlVCCSharePayload3,
@@ -312,7 +312,7 @@ class VoteCastReturnCodeServiceTest {
 		final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
-		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
+		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());
 
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
@@ -362,7 +362,7 @@ class VoteCastReturnCodeServiceTest {
 		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, ImmutableList.of(
+			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID, ImmutableList.of(
 					controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
 					controlComponentlVCCSharePayload3,
@@ -380,7 +380,7 @@ class VoteCastReturnCodeServiceTest {
 		final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
-		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
+		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
@@ -402,10 +402,10 @@ class VoteCastReturnCodeServiceTest {
 	}
 
 	private ControlComponenthlVCCSharePayload getControlComponenthlVCCPayload(final int nodeId, final GqGroup encryptionGroup) {
-		final int unsuccessfulConfirmationAttemptCount = 0;
+		final int confirmationAttemptId = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
 		final ConfirmationKey confKey = new ConfirmationKey(contextIds, confirmationKey);
-		return new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId, "1234567890", confKey, unsuccessfulConfirmationAttemptCount, signature);
+		return new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId, "1234567890", confKey, confirmationAttemptId, signature);
 	}
 
 	private static ImmutableList<InProgressMessage> getControlComponentlVCCShareInProgressMessages(

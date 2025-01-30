@@ -22,6 +22,8 @@
 	"common.cancel": "Interrompre",
 	"pagenotfound.incorrecturl": "URL incorrecte",
 	"pagenotfound.explanation": "L’URL utilisée est erronée. Pour des raisons de sécurité, vous n’êtes pas autorisé(e) à actualiser manuellement la page Internet ou à utiliser les boutons de navigation de votre navigateur. Veuillez redémarrer le processus de vote en utilisant l’URL figurant sur votre carte de vote.",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.title": "Heure système incorrecte",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.message": "L'heure système de votre appareil ne correspond pas à l'heure système du serveur. Pour des raisons de sécurité, les heures système du serveur et de votre appareil doivent correspondre afin de vous connecter au système de vote électronique. Veuillez corriger l'heure système et redémarrer votre navigateur, ou utiliser un autre appareil pour voter.",
 	"stepper.votingProgress": "Procédure de vote, étape {{currStep}} de {{nbSteps}}",
 	"stepper.legal-terms": "Dispositions pénales",
 	"stepper.start-voting": "Démarrer le vote",

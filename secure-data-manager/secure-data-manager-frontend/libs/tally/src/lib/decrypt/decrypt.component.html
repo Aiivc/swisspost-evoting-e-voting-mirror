@@ -1,18 +1,17 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <ng-container *ngIf="decryptStatus$ | async as decryptStatus">
-	<h1 class="h2 fw-medium mb-3">
-		{{ 'decrypt.title' | translate }}
-	</h1>
-	<p class="mb-4">
-		{{ 'decrypt.instruction' | translate }}
-	</p>
+	<sdm-page-title
+			[instructions]="'decrypt.instruction' | translate"
+			[title]="'decrypt.title' | translate"
+	></sdm-page-title>
 
 	<section *ngIf="exportableBallotBoxes.size" class="mb-5">
 		<sdm-page-actions [forceReady]="decryptStatus !== WorkflowStatus.Complete">
 			<i aria-hidden="true" class="bi bi-info-circle" onReady></i>
-			<p onReady [innerHTML]="'decrypt.tallySection.fullTallyNotReady' | translate:{count: exportableBallotBoxes.size, total: (ballotBoxById.size)}">
+			<p [innerHTML]="'decrypt.tallySection.fullTallyNotReady' | translate:{count: exportableBallotBoxes.size, total: (ballotBoxById.size)}"
+			   onReady>
 			</p>
 
 			<sdm-next-button onReady [disabled]="true"></sdm-next-button>

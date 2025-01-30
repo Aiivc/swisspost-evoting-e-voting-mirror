@@ -6,13 +6,6 @@
 @use "../bootstrap-overrides" as app;
 
 .question {
-  display: grid;
-  grid-template-columns: 2.25rem 1fr;
-  grid-template-rows: auto auto;
-  grid-template-areas:
-                "number label"
-                ". content";
-  gap: map.get(app.$spacers, 1);
 
   vp-question-title,
   .question--title {

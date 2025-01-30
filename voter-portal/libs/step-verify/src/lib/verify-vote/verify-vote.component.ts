@@ -8,6 +8,7 @@ import {isVariantBallot} from '@vp/util-helpers';
 @Component({
 	selector: 'vp-verify-vote',
 	templateUrl: './verify-vote.component.html',
+	standalone: false
 })
 export class VerifyVoteComponent {
 	@Input({required: true}) voteTexts!: VoteTexts;

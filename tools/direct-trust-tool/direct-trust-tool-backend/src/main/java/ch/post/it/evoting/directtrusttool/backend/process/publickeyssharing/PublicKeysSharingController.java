@@ -5,7 +5,7 @@ package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -39,7 +39,7 @@ public class PublicKeysSharingController {
 	public CertificatesDownloadDto downloadPublicKeys(
 			@PathVariable
 			final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		return new CertificatesDownloadDto(
 				nameService.getArchiveName(sessionId),
 				new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId).elements()))
@@ -51,7 +51,7 @@ public class PublicKeysSharingController {
 			@PathVariable
 			final String sessionId,
 			final MultipartRequest multipartRequest) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkNotNull(multipartRequest);
 
 		final ImmutableMap<String, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()

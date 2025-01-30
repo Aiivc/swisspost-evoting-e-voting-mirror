@@ -8,6 +8,7 @@ import {getAccumulation, isEligible} from '@vp/util-helpers';
 @Component({
 	selector: 'vp-modal-candidate-selector',
 	templateUrl: './modal-candidate-selector.component.html',
+	standalone: false
 })
 export class ModalCandidateSelectorComponent implements AfterContentInit {
 	@Input({required: true}) electionInformation!: ElectionInformation;

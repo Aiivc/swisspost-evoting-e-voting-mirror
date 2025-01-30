@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.disputeresolver;
 
@@ -22,6 +22,7 @@ import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.ExtractBallo
 import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.domain.tally.disputeresolver.ControlComponentExtractedBallotBoxesPayload;
 import ch.post.it.evoting.domain.tally.disputeresolver.ExtractedBallotBoxes;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -61,7 +62,7 @@ public class DisputeResolverService {
 				.map(VerificationCardSetContext::getGracePeriod)
 				.max(Integer::compareTo)
 				.orElseThrow();
-		checkState(LocalDateTime.now().isAfter(electionEventFinishTime.plusSeconds(maxGracePeriod)), "The election event has not ended yet.");
+		checkState(LocalDateTimeUtils.now().isAfter(electionEventFinishTime.plusSeconds(maxGracePeriod)), "The election event has not ended yet.");
 
 		final ExtractBallotBoxesOutput extractBallotBoxesOutput = extractBallotBoxesService.extractBallotBoxes(electionEventId);
 

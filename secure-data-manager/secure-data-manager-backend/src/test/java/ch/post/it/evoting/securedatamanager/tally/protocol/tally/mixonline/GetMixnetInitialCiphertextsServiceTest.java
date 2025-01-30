@@ -153,17 +153,12 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("different group payloads throws IllegalArgumentException")
 	void getMixnetInitialCiphertextsWithDifferentGroupPayloadsThrows() {
-		final ImmutableList<ControlComponentBallotBoxPayload> differentGroupControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
-				.map(controlComponentBallotBoxPayload ->
-						new ControlComponentBallotBoxPayload(
-								controlComponentBallotBoxPayload.getNodeId() == ControlComponentNode.last().id() ?
-										GroupTestData.getDifferentGqGroup(controlComponentBallotBoxPayload.getEncryptionGroup()) :
-										controlComponentBallotBoxPayload.getEncryptionGroup(),
-								controlComponentBallotBoxPayload.getElectionEventId(),
-								controlComponentBallotBoxPayload.getBallotBoxId(),
-								controlComponentBallotBoxPayload.getNodeId(),
-								controlComponentBallotBoxPayload.getConfirmedEncryptedVotes()))
-				.collect(toImmutableList());
+		final ControlComponentBallotBoxPayload lastControlComponentBallotBoxPayload = controlComponentBallotBoxPayloads.getLast();
+		final ControlComponentBallotBoxPayloadGenerator generator = new ControlComponentBallotBoxPayloadGenerator(
+				GroupTestData.getDifferentGqGroup(lastControlComponentBallotBoxPayload.getEncryptionGroup()));
+		final ImmutableList<ControlComponentBallotBoxPayload> differentGroupControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.subList(
+						0, 3)
+				.append(generator.generate().getLast());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,

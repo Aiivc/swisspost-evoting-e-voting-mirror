@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -11,7 +11,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.time.LocalDateTime;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -70,7 +70,7 @@ public class ElectionEventContextService {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
 
-		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
+		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTimeUtils.now()),
 				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 
 		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());

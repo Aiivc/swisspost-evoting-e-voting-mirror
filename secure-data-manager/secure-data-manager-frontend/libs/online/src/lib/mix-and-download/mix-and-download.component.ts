@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, TemplateRef} from '@angular/core';
@@ -14,7 +14,7 @@ import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, WorkflowState, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
 import {filter, map, merge, Observable, switchMap, take, tap} from 'rxjs';
 import {MixAndDownloadService} from './mix-and-download.service';
-import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 
 @Component({
 	selector: 'sdm-mix-and-download',
@@ -26,6 +26,7 @@ import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-componen
 		BallotBoxListComponent,
 		PageActionsComponent,
 		NextButtonComponent,
+		PageTitleComponent,
 	],
 	templateUrl: './mix-and-download.component.html',
 })

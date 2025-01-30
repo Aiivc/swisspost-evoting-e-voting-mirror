@@ -6,6 +6,7 @@ import {Component, HostBinding, Input} from '@angular/core';
 @Component({
 	selector: 'vp-candidate-container',
 	templateUrl: './candidate-container.component.html',
+	standalone: false
 })
 export class CandidateContainerComponent {
 	@Input({required: true}) isPositionEmpty: boolean | undefined;

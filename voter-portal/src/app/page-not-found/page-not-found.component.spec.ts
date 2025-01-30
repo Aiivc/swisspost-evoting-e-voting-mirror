@@ -6,6 +6,7 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {PageNotFoundComponent} from './page-not-found.component';
 import {UiComponentsModule} from "@vp/ui-components";
+import {provideMockStore} from "@ngrx/store/testing";
 
 describe('PageNotFoundComponent', () => {
 	let component: PageNotFoundComponent;
@@ -22,6 +23,7 @@ describe('PageNotFoundComponent', () => {
 				}).withDefaultLanguage('fr'),
 			],
 			declarations: [PageNotFoundComponent],
+			providers: [provideMockStore({initialState: {}})],
 		}).compileComponents();
 	});
 

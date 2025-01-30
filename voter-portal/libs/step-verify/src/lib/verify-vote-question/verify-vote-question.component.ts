@@ -10,6 +10,7 @@ import {getChosenAnswer, getVoteShortChoiceReturnCode} from '@vp/ui-state';
 @Component({
 	selector: 'vp-verify-vote-question',
 	templateUrl: './verify-vote-question.component.html',
+	standalone: false
 })
 export class VerifyVoteQuestionComponent<
 	TQuestion extends QuestionBase<TAnswer>,

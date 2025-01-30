@@ -10,6 +10,7 @@ import {Store} from '@ngrx/store';
 @Component({
 	selector: 'vp-candidate-choice',
 	templateUrl: './candidate-choice.component.html',
+	standalone: false
 })
 export class CandidateChoiceComponent implements AfterContentInit {
 	@Input({required: true}) headingLevel!: number;

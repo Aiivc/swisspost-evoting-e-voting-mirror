@@ -6,6 +6,7 @@ const {dirname, join} = require('path');
 const {format} = require('url');
 const {spawn} = require('child_process');
 const {getModeConfig} = require('./utils');
+const isWindows = process.platform === 'win32';
 
 /**
  * Electron main process.
@@ -89,7 +90,9 @@ if (!gotTheLock) {
  * Handles the window content loading.
  */
 const loadWindowContent = (modeConfig) => {
-	sdmFrontendWindow.setIcon(join(__dirname, 'assets', `${modeConfig.app}-favicon.ico`));
+    const iconExtension = isWindows ? 'ico' : 'png';
+    sdmFrontendWindow.setIcon(join(__dirname, 'assets', `${modeConfig.app}-favicon.${iconExtension}`));  
+
 	if (app.isPackaged) {
 		// Production
 		sdmFrontendWindow.loadURL(
@@ -112,8 +115,10 @@ const loadWindowContent = (modeConfig) => {
 ipcMain.on('startup-sdm-backend', (event, args) => {
 	const modeConfig = getModeConfig(args.mode);
 
+	const script = isWindows ? 'backend-server.bat' : 'backend-server.sh';
+
 	sdmBackendProcess = spawn(
-		'backend-server.bat',
+		script,
 		['startup', args.useWindow ? ' -w' : '', '-p', `profile_${args.profileId}`, args.debug ? '-d' : '', args.debug ? `${modeConfig.debugPort}` : '', '-proxy', '"'+args.proxy+'"'],
 		{cwd: exePath + '/resources/', shell: true},
 	);
@@ -143,13 +148,12 @@ const shutdownBackendProcess = (e, useWindow) => {
 	if (sdmBackendProcess) {
 		e.preventDefault();
 
-		let batArgs = `-i ${sdmBackendProcess.pid}`;
-		batArgs += useWindow ? ' -w' : '';
+		const script = isWindows ? 'backend-server.bat' : 'backend-server.sh';
 
 		const shutdownProcess = spawn(
-			'cmd.exe',
-			['/c', `backend-server.bat shutdown ${batArgs}`],
-			{cwd: exePath + '/resources/'},
+			script,
+			['shutdown', useWindow ? ' -w' : '', '-i', `${sdmBackendProcess.pid}`],
+			{cwd: exePath + '/resources/', shell: true},
 		);
 
 		sdmBackendProcess = null;

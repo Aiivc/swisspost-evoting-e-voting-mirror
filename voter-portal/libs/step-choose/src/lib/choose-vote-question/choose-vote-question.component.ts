@@ -11,6 +11,7 @@ import {ChooseFormService} from '../choose-form.service';
 	selector: 'vp-choose-vote-question',
 	templateUrl: './choose-vote-question.component.html',
 	providers: [ChooseFormService],
+	standalone: false
 })
 export class ChooseVoteQuestionComponent<TQuestion extends QuestionBase<TAnswer>, TAnswer extends AnswerBase> implements AfterContentInit {
 

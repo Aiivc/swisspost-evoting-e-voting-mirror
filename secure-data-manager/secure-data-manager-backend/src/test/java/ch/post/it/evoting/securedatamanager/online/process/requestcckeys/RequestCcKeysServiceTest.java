@@ -51,7 +51,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.util.retry.RetryBackoffSpec;
 
-@DisplayName("An RequestCcKeysService")
+@DisplayName("A RequestCcKeysService")
 @ExtendWith(MockitoExtension.class)
 class RequestCcKeysServiceTest {
 	private static GqGroup gqGroup;
@@ -85,7 +85,7 @@ class RequestCcKeysServiceTest {
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 	}
 
-	@DisplayName("executing requestCCKeys(), with an invalid number of keys retrieved, throws an IllegalStateException.")
+	@DisplayName("executing requestCcKeys(), with an invalid number of keys retrieved, throws an IllegalStateException.")
 	@Test
 	@SuppressWarnings("unchecked")
 	void requestCCKeysInvalidTotalExpectedKeys() {
@@ -114,16 +114,16 @@ class RequestCcKeysServiceTest {
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
 		final IllegalStateException illegalStateException =
-				assertThrows(IllegalStateException.class, () -> requestCcKeysService.performRequestCCKeys(electionEventId));
+				assertThrows(IllegalStateException.class, () -> requestCcKeysService.performRequestCcKeys(electionEventId));
 
 		final String expectedMessage = String.format(
-				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
+				"There number of Control Component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
 				controlComponentPublicKeysPayloads.size(), ControlComponentNode.ids().size(), electionEventId);
 
 		assertEquals(expectedMessage, Throwables.getRootCause(illegalStateException).getMessage());
 	}
 
-	@DisplayName("executing requestCCKeys(), with keys retrieved from invalid nodes, throws an IllegalStateException.")
+	@DisplayName("executing requestCcKeys(), with keys retrieved from invalid nodes, throws an IllegalStateException.")
 	@Test
 	@SuppressWarnings("unchecked")
 	void requestCCKeysInvalidExpectedKeys() {
@@ -152,14 +152,14 @@ class RequestCcKeysServiceTest {
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
 		final IllegalStateException illegalStateException =
-				assertThrows(IllegalStateException.class, () -> requestCcKeysService.performRequestCCKeys(electionEventId));
+				assertThrows(IllegalStateException.class, () -> requestCcKeysService.performRequestCcKeys(electionEventId));
 
-		final String expectedMessage = "The control component public keys payloads node ids do not match the expected node ids.";
+		final String expectedMessage = "The Control Component public keys payloads node ids do not match the expected node ids.";
 
 		assertTrue(Throwables.getRootCause(illegalStateException).getMessage().startsWith(expectedMessage));
 	}
 
-	@DisplayName("executing requestCCKeys(), with valid keys retrieved, does not throw and saves.")
+	@DisplayName("executing requestCcKeys(), with valid keys retrieved, does not throw and saves.")
 	@Test
 	@SuppressWarnings("unchecked")
 	void requestCCKeysHappyPath() {
@@ -186,7 +186,7 @@ class RequestCcKeysServiceTest {
 		when(flux.collect(any(Collector.class))).thenReturn(mono);
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
-		assertDoesNotThrow(() -> requestCcKeysService.performRequestCCKeys(electionEventId));
+		assertDoesNotThrow(() -> requestCcKeysService.performRequestCcKeys(electionEventId));
 
 		verify(controlComponentPublicKeysService, times(ControlComponentNode.ids().size())).save(any());
 	}

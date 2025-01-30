@@ -9,6 +9,7 @@ import {Store} from "@ngrx/store";
 @Component({
 	selector: 'vp-initialization-page',
 	templateUrl: './initialization-page.component.html',
+	standalone: false
 })
 export class InitializationPageComponent implements OnInit {
 	private readonly route = inject(ActivatedRoute);

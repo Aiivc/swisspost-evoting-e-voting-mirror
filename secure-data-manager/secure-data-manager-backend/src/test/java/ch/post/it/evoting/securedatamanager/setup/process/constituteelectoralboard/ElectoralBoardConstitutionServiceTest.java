@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -20,7 +20,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
-import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -48,6 +47,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.domain.generators.ControlComponentPublicKeysPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
@@ -116,8 +116,8 @@ class ElectoralBoardConstitutionServiceTest {
 		when(controlComponentPublicKeysConfigServiceMock.loadOrderByNodeId(electionEventId)).thenReturn(controlComponentPublicKeysList);
 
 		final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
-		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
-		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
+		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTimeUtils.now());
+		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTimeUtils.now());
 		when(electionEventServiceMock.exists(electionEventId)).thenReturn(true);
 
 		final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);

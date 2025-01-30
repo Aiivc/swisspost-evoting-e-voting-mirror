@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
@@ -7,6 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import org.springframework.stereotype.Service;
 
@@ -39,7 +40,7 @@ public class WorkflowLogService {
 	public synchronized void saveLog(final WorkflowStep workflowStep, final WorkflowStatus workflowStatus, final String contextId,
 			final WorkflowExceptionCode exceptionCode) {
 		final WorkflowLog log = new WorkflowLog(random.genRandomString(ID_LENGTH, base16Alphabet), workflowStep.name(), workflowStatus.name(),
-				contextId, exceptionCode.name(), LocalDateTime.now());
+				contextId, exceptionCode.name(), LocalDateTime.now(ZoneId.of("Europe/Zurich"))); // we need milliseconds here.
 		final String logJson;
 		try {
 			logJson = objectMapper.writeValueAsString(log);

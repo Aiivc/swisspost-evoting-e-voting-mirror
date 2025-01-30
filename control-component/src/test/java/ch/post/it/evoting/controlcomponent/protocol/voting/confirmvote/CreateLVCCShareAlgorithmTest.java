@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareAlgorithm.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -106,7 +106,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 
 			final CreateLVCCShareOutput output = createLVCCShareAlgorithm.createLVCCShare(lvccHashContext, createLVCCShareInput);
 
-			assertEquals(0, output.confirmationAttempts());
+			assertEquals(0, output.confirmationAttemptId());
 			assertEquals(gqGroup, output.longVoteCastReturnCodeShare().getGroup());
 		}
 
@@ -149,7 +149,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 		void exceededAttempts() {
 			when(verificationCardStateService.isSentVote(verificationCardId)).thenReturn(true);
 			when(verificationCardStateService.isNotConfirmedVote(verificationCardId)).thenReturn(true);
-			when(verificationCardStateService.getConfirmationAttempts(verificationCardId)).thenReturn(MAX_CONFIRMATION_ATTEMPTS);
+			when(verificationCardStateService.getNextConfirmationAttemptId(verificationCardId)).thenReturn(MAX_CONFIRMATION_ATTEMPTS);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> createLVCCShareAlgorithm.createLVCCShare(context, input));

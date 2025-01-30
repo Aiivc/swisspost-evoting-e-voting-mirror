@@ -39,14 +39,11 @@ function validateElectionInformation(electionInformation: ElectionInformation): 
 	validateElection(electionInformation.election);
 	checkNotNull(electionInformation.candidates).forEach(candidate => validateCandidate(candidate));
 	checkNotNull(electionInformation.lists).forEach(list => validateList(list));
-	if (electionInformation.lists.length > 0) {
-		checkArgument(!electionInformation.election.writeInsAllowed, "The election allows write-ins.");
-	}
 	const numberOfMandates: number = electionInformation.election.numberOfMandates;
 	validateEmptyList(electionInformation.emptyList, numberOfMandates);
 	checkNotNull(electionInformation.writeInCandidates).forEach(writeInCandidate => validateWriteInCandidate(writeInCandidate));
 	if (electionInformation.writeInCandidates.length > 0) {
-		checkArgument(electionInformation.election.writeInsAllowed, "The election does not allow write-ins.");
+		checkArgument(electionInformation.election.writeInsAllowed, "The election must have writeInCandidates since it allows write-ins.");
 		checkArgument(electionInformation.writeInCandidates.length === numberOfMandates,
 			"The size of the write-in candidates list must be equal to the number of mandates.");
 	}

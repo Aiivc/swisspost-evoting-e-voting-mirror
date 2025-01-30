@@ -25,11 +25,11 @@ public class OnlinePathResolver extends PathResolver {
 	private final Path voterPortalConfiguration;
 
 	public OnlinePathResolver(
-			@Value("${sdm.workspace}")
+			@Value("${sdm.path.workspace}")
 			final Path workspace,
-			@Value("${sdm.output.folder.path}")
+			@Value("${sdm.path.export}")
 			final Path output,
-			@Value("${sdm.voter-portal.configuration.folder.path}")
+			@Value("${sdm.path.voter-portal-configuration}")
 			final Path voterPortalConfiguration) throws IOException {
 		super(workspace);
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -25,6 +25,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -56,14 +57,14 @@ class CommandMessagingIT {
 
 		final byte[] requestPayloadBytes = new byte[10];
 		secureRandom.nextBytes(requestPayloadBytes);
-		final LocalDateTime requestDateTime = LocalDateTime.now();
+		final LocalDateTime requestDateTime = LocalDateTimeUtils.now();
 		final byte[] responsePayloadBytes = new byte[10];
 		secureRandom.nextBytes(responsePayloadBytes);
 
 		final ImmutableByteArray requestPayload = new ImmutableByteArray(requestPayloadBytes);
 		final ImmutableByteArray responsePayload = new ImmutableByteArray(responsePayloadBytes);
 
-		final LocalDateTime responseDateTime = LocalDateTime.now();
+		final LocalDateTime responseDateTime = LocalDateTimeUtils.now();
 
 		final TransactionTemplate outerTransactionTemplate = new TransactionTemplate(transactionManager);
 		outerTransactionTemplate.setIsolationLevel(ISOLATION_SERIALIZABLE);

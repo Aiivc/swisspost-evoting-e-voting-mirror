@@ -16,6 +16,7 @@ import {map, tap} from 'rxjs/operators';
 @Component({
 	selector: 'vp-header',
 	templateUrl: './header.component.html',
+	standalone: false
 })
 export class HeaderComponent {
 	readonly configuration = inject(ConfigurationService);
@@ -35,12 +36,14 @@ export class HeaderComponent {
 		const translate = this.translate;
 
 		this.currentLang$ = this.store.select(getCurrentLanguage).pipe(
-			map((currentLanguage) =>  currentLanguage || translate.defaultLang),
+			map((currentLanguage) => currentLanguage || translate.defaultLang),
 			tap((lang) => translate.use(lang)),
 			tap((lang) => (document.documentElement.lang = lang))
 		);
 
-		this.faviconService.setFavicon(this.configuration.favicon);
+		if (this.configuration.favicon) {
+			this.faviconService.setFavicon(this.configuration.favicon);
+		}
 
 		this.skipLink$ = this.route.fragment.pipe(
 			map((fragment) =>
@@ -50,7 +53,7 @@ export class HeaderComponent {
 	}
 
 	translateApp(lang: string) {
-		this.store.dispatch(LanguageSelectorActions.languageClicked({lang}));
+		this.store.dispatch(LanguageSelectorActions.languageSelected({lang}));
 	}
 
 	showFAQ(): void {

@@ -7,6 +7,7 @@ import {ElectionTexts} from 'electoral-model';
 @Component({
 	selector: 'vp-verify-election-group',
 	templateUrl: './verify-election-group.component.html',
+	standalone: false
 })
 export class VerifyElectionGroupComponent {
 	@Input({required: true}) electionTexts!: ElectionTexts;

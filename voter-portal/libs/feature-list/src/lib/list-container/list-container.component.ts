@@ -6,6 +6,7 @@ import {Component} from '@angular/core';
 @Component({
 	selector: 'vp-list-container',
 	templateUrl: './list-container.component.html',
+	standalone: false
 })
 export class ListContainerComponent {
 }

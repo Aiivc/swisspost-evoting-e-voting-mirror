@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.commandmessaging;
 
@@ -17,6 +17,7 @@ import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 @Entity
 @IdClass(CommandId.class)
@@ -54,7 +55,7 @@ public class CommandEntity {
 		this.correlationId = builder.correlationId;
 		this.nodeId = builder.nodeId;
 		this.requestPayload = builder.requestPayload;
-		this.requestDateTime = Objects.nonNull(builder.requestDateTime) ? builder.requestDateTime : LocalDateTime.now();
+		this.requestDateTime = Objects.nonNull(builder.requestDateTime) ? builder.requestDateTime : LocalDateTimeUtils.now();
 		this.responsePayload = builder.responsePayload;
 		this.responseDateTime = builder.responseDateTime;
 	}

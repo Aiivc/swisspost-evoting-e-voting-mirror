@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.process.voting.configurevoterportal;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import org.springframework.http.MediaType;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.domain.configuration.VoterPortalConfigPayload;
 import ch.post.it.evoting.votingserver.process.ConfigureVoterPortalService;
 
 @RestController
@@ -28,14 +28,16 @@ public class ConfigureVoterPortalController {
 	}
 
 	@GetMapping(value = "electionevent/{electionEventId}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<VoterPortalConfigPayload> getVoterPortalConfiguration(
+	public ResponseEntity<VoterPortalConfigurationResponsePayload> getVoterPortalConfiguration(
 			@PathVariable
 			final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Optional<VoterPortalConfigPayload> voterPortalConfiguration = configureVoterPortalService.getVoterPortalConfiguration(
-				electionEventId);
+		final Optional<VoterPortalConfigurationResponsePayload> voterPortalConfigurationResponsePayload = configureVoterPortalService.getVoterPortalConfiguration(
+						electionEventId)
+				.map(vpc -> new VoterPortalConfigurationResponsePayload(vpc.getElectionEventId(), vpc.getConfig(), vpc.getFavicon(), vpc.getLogo(),
+						Instant.now().getEpochSecond()));
 
-		return voterPortalConfiguration.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+		return voterPortalConfigurationResponsePayload.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
 	}
 }

@@ -11,6 +11,7 @@ import {take} from 'rxjs/operators';
 @Component({
 	selector: 'vp-progress',
 	templateUrl: './send-vote-modal.component.html',
+	standalone: false
 })
 export class SendVoteModalComponent implements OnInit {
 	private readonly store = inject(Store);

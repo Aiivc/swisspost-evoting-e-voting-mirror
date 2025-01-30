@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import java.util.Optional;
+
 import jakarta.jms.ConnectionFactory;
 
 import org.flywaydb.core.Flyway;
@@ -181,7 +183,7 @@ public class ControlComponentsConfig {
 
 	@Bean
 	public ContextHolder contextHolder(final TenantService tenantService) {
-		return new ContextHolder(tenantService);
+		return new ContextHolder(Optional.of(tenantService));
 	}
 
 	@Bean

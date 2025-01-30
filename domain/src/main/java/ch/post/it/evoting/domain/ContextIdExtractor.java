@@ -157,9 +157,9 @@ public class ContextIdExtractor {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		final String unsuccessfulConfirmationAttemptCount = String.valueOf(votingServerConfirmPayload.getUnsuccessfulConfirmationAttemptCount());
+		final String confirmationAttemptId = String.valueOf(votingServerConfirmPayload.getConfirmationAttemptId());
 
-		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, unsuccessfulConfirmationAttemptCount);
+		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationAttemptId);
 	}
 
 	public static String extract(final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload) {
@@ -168,14 +168,13 @@ public class ContextIdExtractor {
 		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads()
 				.get(0);
 		final ConfirmationKey confirmationKey = controlComponenthlVCCSharePayload.getConfirmationKey();
-		final String unsuccessfulConfirmationAttemptCount = String.valueOf(
-				controlComponenthlVCCSharePayload.getUnsuccessfulConfirmationAttemptCount());
+		final String confirmationAttemptId = String.valueOf(controlComponenthlVCCSharePayload.getConfirmationAttemptId());
 		final ContextIds contextIds = confirmationKey.contextIds();
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, unsuccessfulConfirmationAttemptCount);
+		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationAttemptId);
 	}
 }
 

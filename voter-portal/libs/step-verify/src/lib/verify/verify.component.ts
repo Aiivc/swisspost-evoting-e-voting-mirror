@@ -16,6 +16,7 @@ import {TranslateService} from '@ngx-translate/core';
 @Component({
 	selector: 'vp-verify',
 	templateUrl: './verify.component.html',
+	standalone: false
 })
 export class VerifyComponent {
 	private readonly store = inject(Store);

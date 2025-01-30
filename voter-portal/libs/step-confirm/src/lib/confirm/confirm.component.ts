@@ -11,6 +11,7 @@ import {map} from 'rxjs/operators';
 @Component({
 	selector: 'vp-confirm',
 	templateUrl: './confirm.component.html',
+	standalone: false
 })
 export class ConfirmComponent {
 	private readonly store = inject(Store);

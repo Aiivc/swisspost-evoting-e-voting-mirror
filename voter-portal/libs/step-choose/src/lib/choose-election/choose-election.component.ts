@@ -25,6 +25,7 @@ import {getRawValueObservable} from "@vp/util-helpers";
 	selector: 'vp-choose-election',
 	templateUrl: './choose-election.component.html',
 	providers: [ChooseFormService],
+	standalone: false
 })
 export class ChooseElectionComponent
 	implements AfterContentInit, AfterViewInit {

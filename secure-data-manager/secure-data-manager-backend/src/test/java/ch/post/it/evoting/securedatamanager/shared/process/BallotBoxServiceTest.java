@@ -38,11 +38,12 @@ class BallotBoxServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
+		final BallotBoxService self = mock(BallotBoxService.class);
 		pathResolver = mock(PathResolver.class);
 		statusServiceMock = mock(ConfigurationEntityStatusService.class);
 		ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 
-		ballotBoxService = new BallotBoxService(DomainObjectMapper.getNewInstance(), ballotBoxRepositoryMock, statusServiceMock);
+		ballotBoxService = new BallotBoxService(self, DomainObjectMapper.getNewInstance(), ballotBoxRepositoryMock, statusServiceMock);
 	}
 
 	@AfterEach

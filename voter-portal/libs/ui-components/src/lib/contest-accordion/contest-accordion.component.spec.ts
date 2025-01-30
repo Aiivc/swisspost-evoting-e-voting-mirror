@@ -18,6 +18,7 @@ import {ContestAccordionComponent} from './contest-accordion.component';
 			>{{ contents }}</vp-contest-accordion
 		>
 	`,
+	standalone: false
 })
 class TestHostComponent {
 	title: string | undefined;

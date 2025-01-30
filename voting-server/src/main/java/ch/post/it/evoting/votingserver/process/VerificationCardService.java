@@ -4,14 +4,17 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_AUTHENTICATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.votingserver.process.Constants.MAX_AUTHENTICATION_ATTEMPTS;
-import static ch.post.it.evoting.votingserver.process.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.votingserver.process.VerificationCardStateValidator.validateVerificationCardState;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -157,16 +160,16 @@ public class VerificationCardService {
 	}
 
 	/**
-	 * Gets the count of unsuccessful confirmation attempts
+	 * Gets the confirmation attempts for the given verification card id. It represents the next confirmation attempt id.
 	 *
-	 * @param verificationCardId the id of the verification card to update. Must be non-null and a valid UUID.
+	 * @param verificationCardId the id of the verification card. Must be non-null and a valid UUID.
 	 * @throws NullPointerException      if {@code verificationCardId} is null.
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 */
-	public int getUnsuccessfulConfirmationAttemptCount(final String verificationCardId) {
+	public int getNextConfirmationAttemptId(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		return verificationCardStateService.getUnsuccessfulConfirmationAttemptCount(verificationCardId);
+		return verificationCardStateService.getNextConfirmationAttemptId(verificationCardId);
 	}
 
 	/**
@@ -182,13 +185,13 @@ public class VerificationCardService {
 	public int incrementConfirmationAttempts(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final int confirmationAttempts = verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
+		final int incrementedConfirmationAttempts = verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
 
 		final VerificationCardEntity verificationCardEntity = getVerificationCardEntity(verificationCardId);
 		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 
 		// Check if the attempts have been exceeded.
-		if (confirmationAttempts >= MAX_CONFIRMATION_ATTEMPTS) {
+		if (incrementedConfirmationAttempts >= MAX_CONFIRMATION_ATTEMPTS) {
 			verificationCardStateEntity.updateState(VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED);
 			LOGGER.info(UPDATED_STATE_MESSAGE, verificationCardId, VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED);
 		} else {
@@ -198,7 +201,7 @@ public class VerificationCardService {
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 
-		return confirmationAttempts;
+		return incrementedConfirmationAttempts;
 	}
 
 	/**
@@ -348,10 +351,22 @@ public class VerificationCardService {
 				verificationCardStateEntity.getStateDate());
 	}
 
-	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(final String electionEventId) {
+	/**
+	 * Lists all used voting cards for a given election event id and, if provided, from a given local date time.
+	 *
+	 * @param electionEventId      the election event id. Must be non-null and a valid UUID.
+	 * @param optionalFromDateTime the date and time from which to list the used voting cards. Optional.
+	 * @return The list of used voting cards for a given election event id and, if provided, from a given date and time.
+	 * @throws NullPointerException      if {@code electionEventId} or {@code optionalFromDateTime} is null.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 */
+	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(final String electionEventId,
+			final Optional<LocalDateTime> optionalFromDateTime) {
 		validateUUID(electionEventId);
+		checkNotNull(optionalFromDateTime);
 
-		return ImmutableList.from(verificationCardRepository.findAllUsedByElectionEventId(electionEventId));
+		return ImmutableList.from(
+				verificationCardRepository.findAllUsedByElectionEventIdAndFromLocalDateTime(electionEventId, optionalFromDateTime.orElse(null)));
 	}
 
 	@Transactional // Required due to the lazy loading of entities.

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -36,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -102,7 +103,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@BeforeEach
 	void setUp() {
 		when(electionEventContextService.getElectionEventFinishTime(electionEventId))
-				.thenReturn(LocalDateTime.now().minusSeconds(20 + ballotBoxEntity.getGracePeriod()));
+				.thenReturn(LocalDateTimeUtils.now().minusSeconds(20 + ballotBoxEntity.getGracePeriod()));
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
@@ -140,7 +141,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 				.setTestBallotBox(false)
 				.build();
 
-		final LocalDateTime electionEndTime = LocalDateTime.now().plusDays(10);
+		final LocalDateTime electionEndTime = LocalDateTimeUtils.now().plusDays(10);
 		when(electionEventContextService.getElectionEventFinishTime(electionEventId)).thenReturn(electionEndTime);
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,

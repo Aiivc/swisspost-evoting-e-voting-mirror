@@ -108,6 +108,15 @@ java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
 
 The path must be a directory containing all the public keys of all the components.
 
+## 3.3. Check the hashes of Public Keys
+
+Before importing the keystore, you can check the hashes of the public keys by running a command like this:
+
+```shell
+java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+     public-keys-fingerprint
+```
+
 ## 3.4. Downloading Keystores
 
 After importing the public keys, you can download the keystores by running a command like this:

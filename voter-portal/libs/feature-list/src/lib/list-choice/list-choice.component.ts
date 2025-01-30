@@ -10,6 +10,7 @@ import {ElectionInformation, ElectionInformationAnswers, List} from "electoral-m
 @Component({
 	selector: 'vp-list-choice',
 	templateUrl: './list-choice.component.html',
+	standalone: false
 })
 export class ListChoiceComponent implements AfterContentInit {
 	@Input({required: true}) headingLevel!: number;

@@ -250,10 +250,10 @@ public class PrimesMappingTableEntrySubsetBuilder {
 		final ElectionType election = electionInformation.getElection();
 		final String electionIdentifier = election.getElectionIdentification();
 
-		return electionInformation.getWriteInCandidate().stream()
+		return electionInformation.getWriteInPosition().stream()
 				.map(writeInCandidate -> {
 					final String actualVotingOption = getWriteInPositionActualVotingOption(electionIdentifier,
-							writeInCandidate.getWriteInCandidateIdentification());
+							writeInCandidate.getWriteInPositionIdentification());
 
 					final String semanticInformation = getWriteInPositionSemanticInformation(writeInCandidate.getPosition());
 

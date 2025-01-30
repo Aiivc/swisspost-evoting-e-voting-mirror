@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -21,13 +20,11 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
+import ch.post.it.evoting.domain.generators.SetupComponentTallyDataPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
@@ -74,17 +71,13 @@ class VerifyVotingClientProofsServiceTest {
 		confirmedEncryptedVotes = new ControlComponentBallotBoxPayloadGenerator(encryptionGroup).generate(electionEventId, ballotBoxId, psi, delta)
 				.get(0)
 				.getConfirmedEncryptedVotes();
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = IntStream.range(0,
-						verificationCardSetContext.getNumberOfEligibleVoters())
-				.mapToObj(i -> elGamalGenerator.genRandomPublicKey(1))
-				.collect(GroupVector.toGroupVector());
+
 		final ImmutableList<String> verificationCardIds = confirmedEncryptedVotes.stream()
 				.map(EncryptedVerifiableVote::contextIds)
 				.map(ContextIds::verificationCardId)
 				.collect(toImmutableList());
-		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, "ballot box default title",
-				encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+		setupComponentTallyDataPayload = new SetupComponentTallyDataPayloadGenerator(encryptionGroup).generate(electionEventId, verificationCardSetId,
+				verificationCardIds);
 
 		doNothing().when(identifierValidationService).validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 	}

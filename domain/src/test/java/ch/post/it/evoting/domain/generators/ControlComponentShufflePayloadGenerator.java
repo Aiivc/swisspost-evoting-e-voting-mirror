@@ -9,6 +9,8 @@ import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
+import java.util.stream.IntStream;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -50,10 +52,18 @@ public class ControlComponentShufflePayloadGenerator {
 	}
 
 	public ImmutableList<ControlComponentShufflePayload> generate(final String electionEventId, final String ballotBoxId,
-			final int numberOfMixedVotes,
-			final int numberOfWriteInsPlusOne) {
+			final int numberOfMixedVotes, final int numberOfWriteInsPlusOne) {
 		return ControlComponentNode.ids().stream()
 				.map(nodeId -> generate(electionEventId, ballotBoxId, nodeId, numberOfMixedVotes, numberOfWriteInsPlusOne))
+				.collect(toImmutableList());
+	}
+
+	public ImmutableList<ControlComponentShufflePayload> generate(final String electionEventId, final String ballotBoxId, final int nodeId) {
+		final int numberOfMixedVotes = 10;
+		final int numberOfWriteInsPlusOne = 1;
+
+		return IntStream.range(1, nodeId)
+				.mapToObj(n -> generate(electionEventId, ballotBoxId, n, numberOfMixedVotes, numberOfWriteInsPlusOne))
 				.collect(toImmutableList());
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -17,6 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.cardmanagementapi.UsedVotingCardDTO;
@@ -40,7 +41,7 @@ class UsedVotingCardDTOTest {
 		verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardState = VerificationCardState.INITIAL;
-		votingCardStateDate = LocalDateTime.now();
+		votingCardStateDate = LocalDateTimeUtils.now();
 	}
 
 	@Test

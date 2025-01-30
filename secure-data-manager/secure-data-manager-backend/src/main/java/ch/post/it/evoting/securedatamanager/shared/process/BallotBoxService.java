@@ -18,6 +18,8 @@ import jakarta.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -41,17 +43,21 @@ public class BallotBoxService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxService.class);
 
+	private final BallotBoxService self;
 	private final ObjectMapper objectMapper;
 	private final BallotBoxRepository ballotBoxRepository;
-	private final ConfigurationEntityStatusService statusService;
+	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public BallotBoxService(
+			@Lazy
+			final BallotBoxService self,
 			final ObjectMapper objectMapper,
 			final BallotBoxRepository ballotBoxRepository,
-			final ConfigurationEntityStatusService statusService) {
+			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		this.self = self;
 		this.objectMapper = objectMapper;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.statusService = statusService;
+		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
 	/**
@@ -62,7 +68,7 @@ public class BallotBoxService {
 	public void sign(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 
-		statusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
+		configurationEntityStatusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
 		LOGGER.info("Ballot box status signed. [ballotBoxId: {}]", ballotBoxId);
 	}
 
@@ -266,6 +272,7 @@ public class BallotBoxService {
 		return ballotBoxRepository.list(attributeValueMap);
 	}
 
+	@Cacheable(value = "ballotBoxes", sync = true)
 	public ImmutableList<BallotBox> getBallotBoxes(final String electionEventId) {
 		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
 				JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId
@@ -313,7 +320,7 @@ public class BallotBoxService {
 				.map(BallotBoxStatus::name)
 				.collect(toImmutableList());
 
-		final ImmutableList<BallotBox> ballotBoxes = getBallotBoxes(electionEventId);
+		final ImmutableList<BallotBox> ballotBoxes = self.getBallotBoxes(electionEventId);
 
 		return ballotBoxes.stream()
 				.filter(ballotBox -> ballotBoxStatusesNames.contains(ballotBox.status()))
@@ -328,7 +335,7 @@ public class BallotBoxService {
 	 * @return the ballot box as a {@link JsonNode}.
 	 * @throws UncheckedIOException if the deserialization of the ballot box fails.
 	 */
-	public JsonNode getBallotBox(final String ballotBoxId) {
+	private JsonNode getBallotBox(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 		try {
 			return objectMapper.readTree(ballotBoxRepository.find(ballotBoxId));

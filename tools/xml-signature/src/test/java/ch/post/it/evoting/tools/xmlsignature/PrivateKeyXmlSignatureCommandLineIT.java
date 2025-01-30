@@ -34,8 +34,8 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
 @SpringBootTest(properties = {
-		"direct.trust.keystore.location=src/test/resources/direct-trust/canton/local_direct_trust_keystore_canton.p12",
-		"direct.trust.keystore.password.location=src/test/resources/direct-trust/canton/local_direct_trust_pw_canton.txt"
+		"direct-trust.keystore.location=src/test/resources/direct-trust/canton/local_direct_trust_keystore_canton.p12",
+		"direct-trust.password.location=src/test/resources/direct-trust/canton/local_direct_trust_pw_canton.txt"
 })
 @DisplayName("XmlSignatureCommandLine with keystore with private key calling")
 class PrivateKeyXmlSignatureCommandLineIT {

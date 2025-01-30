@@ -61,8 +61,8 @@ public class TestKeyStoreInitializer implements ApplicationContextInitializer<Co
 			KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
 
 			final Map<String, String> properties = new HashMap<>();
-			properties.put("direct.trust.keystore.location." + directoryName, keystoreLocation);
-			properties.put("direct.trust.keystore.password.location." + directoryName, keystorePasswordLocation);
+			properties.put("direct-trust.keystore.location." + directoryName, keystoreLocation);
+			properties.put("direct-trust.password.location." + directoryName, keystorePasswordLocation);
 			TestPropertyValues.of(properties).applyTo(applicationContext);
 
 		} catch (final IOException e) {

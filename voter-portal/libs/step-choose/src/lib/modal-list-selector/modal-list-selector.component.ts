@@ -13,6 +13,7 @@ interface ListCandidate {
 @Component({
 	selector: 'vp-modal-list-selector',
 	templateUrl: './modal-list-selector.component.html',
+	standalone: false
 })
 export class ModalListSelectorComponent implements OnInit {
 	@Input({required: true}) list!: List;

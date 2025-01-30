@@ -117,7 +117,7 @@ public class ChoiceReturnCodesService {
 	}
 
 	@Transactional
-	public void onPartiallyDecryptPccResponse(final String correlationId,
+	public void onResponsePartialDecrypt(final String correlationId,
 			final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 
 		checkNotNull(correlationId);
@@ -128,7 +128,7 @@ public class ChoiceReturnCodesService {
 
 		LOGGER.info("Partial decryptions received from the control-components. [contextIds: {}]", contextIds);
 
-		verifyPCCPayloads(controlComponentPartialDecryptPayloads);
+		verifyPartialDecryptPayloads(controlComponentPartialDecryptPayloads);
 
 		// Combine response payloads.
 		final CombinedControlComponentPartialDecryptPayload combinedPCCPayloads = new CombinedControlComponentPartialDecryptPayload(
@@ -137,12 +137,12 @@ public class ChoiceReturnCodesService {
 		final String newCorrelationId = messageHandler.generateCorrelationId();
 		workflowShelfService.pushToShelf(newCorrelationId, contextShelf);
 
-		// Ask the control components to compute the Long Choice Return Codes shares. The DecryptPCC_j will be done at same time by the CCs.
+		// Ask the control components to compute the Long Choice Return Codes shares. The DecryptPCC will be done at same time by the CCs.
 		messageHandler.sendMessage(combinedPCCPayloads, newCorrelationId);
 	}
 
 	@Transactional
-	public void onLongChoiceReturnCodesSharesResponse(final String correlationId,
+	public void onResponseLongChoiceReturnCodesShare(final String correlationId,
 			final ImmutableList<ControlComponentlCCSharePayload> controlComponentLCCSharePayloads) {
 
 		checkNotNull(correlationId);
@@ -157,7 +157,7 @@ public class ChoiceReturnCodesService {
 
 		LOGGER.info("Retrieved the long Choice Return Code shares payloads. [contextIds: {}]", contextIds);
 
-		verifySharePayloads(encryptionGroup, contextIds, controlComponentLCCSharePayloads);
+		verifyLCCSharePayloads(encryptionGroup, contextIds, controlComponentLCCSharePayloads);
 
 		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCService.extractCRC(contextIds, controlComponentLCCSharePayloads);
 		LOGGER.info("Successfully extracted short Choice Return Codes. [contextIds: {}]", contextIds);
@@ -203,7 +203,7 @@ public class ChoiceReturnCodesService {
 		}
 	}
 
-	private void verifyPCCPayloads(final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+	private void verifyPartialDecryptPayloads(final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		final boolean isGqGroupEquals = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getEncryptionGroup)
 				.distinct()
@@ -227,7 +227,7 @@ public class ChoiceReturnCodesService {
 	/**
 	 * Verifies the encryption group and signatures of the received {@link ControlComponentlCCSharePayload}s.
 	 */
-	private void verifySharePayloads(final GqGroup encryptionGroup, final ContextIds contextIds,
+	private void verifyLCCSharePayloads(final GqGroup encryptionGroup, final ContextIds contextIds,
 			final ImmutableList<ControlComponentlCCSharePayload> controlComponentLCCSharePayloads) {
 
 		for (final ControlComponentlCCSharePayload payload : controlComponentLCCSharePayloads) {

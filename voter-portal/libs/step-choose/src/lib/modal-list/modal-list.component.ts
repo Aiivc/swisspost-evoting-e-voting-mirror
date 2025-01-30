@@ -12,6 +12,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 	selector: 'vp-modal-list',
 	templateUrl: './modal-list.component.html',
 	providers: [TranslateTextPipe],
+	standalone: false
 })
 export class ModalListComponent implements OnInit {
 	@Input({required: true}) lists!: List[];

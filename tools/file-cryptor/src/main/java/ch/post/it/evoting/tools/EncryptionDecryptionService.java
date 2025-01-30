@@ -20,15 +20,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 
 @Service
 public class EncryptionDecryptionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptionDecryptionService.class);
 	private static final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
 
-	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
+	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService;
 
 	private final Mode mode;
 	private final char[] password;
@@ -37,7 +37,7 @@ public class EncryptionDecryptionService {
 	private final Path targetPath;
 
 	public EncryptionDecryptionService(
-			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
+			final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService,
 			@Value("${mode}")
 			final Mode mode,
 			@Value("${password}")
@@ -48,7 +48,7 @@ public class EncryptionDecryptionService {
 			final Path sourceFilePath,
 			@Value("${target.file-path}")
 			final Path targetFilePath) {
-		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
+		this.symmetricEncryptionDecryptionService = symmetricEncryptionDecryptionService;
 		this.mode = checkNotNull(mode, "The mode is required.");
 		this.password = determinePassword(password, passwordFilePath);
 		this.sourcePath = checkNotNull(sourceFilePath, "The source file path is required.");
@@ -66,12 +66,12 @@ public class EncryptionDecryptionService {
 			switch (mode) {
 			case ENCRYPT -> {
 				LOGGER.info("Encrypting file. Please wait... [path: {}]", sourcePath);
-				streamedEncryptionDecryptionService.encrypt(outputStream, inputStream, password, ASSOCIATED_DATA);
+				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, inputStream, password, ASSOCIATED_DATA);
 				LOGGER.info("File successfully encrypted. [path: {}]", targetPath);
 			}
 			case DECRYPT -> {
 				LOGGER.info("Decrypting file. Please wait... [path: {}]", sourcePath);
-				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, password, ASSOCIATED_DATA);
+				final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream, password, ASSOCIATED_DATA);
 				decryptedStream.transferTo(outputStream);
 				LOGGER.info("File successfully decrypted. [path: {}]", targetPath);
 			}

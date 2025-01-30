@@ -12,7 +12,8 @@ import {MarkdownPipe, TranslateTextPipe} from "@vp/ui-pipes";
 	selector: 'vp-host-component',
 	template: `
 		<vp-question-title [headingLevel]="headingLevel" [question]="question"/>
-	`
+	`,
+	standalone: false
 })
 class TestHostComponent {
 	headingLevel = RandomInt(6, 1);

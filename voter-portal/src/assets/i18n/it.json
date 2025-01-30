@@ -22,6 +22,8 @@
 	"common.cancel": "Annullare",
 	"pagenotfound.incorrecturl": "URL errato",
 	"pagenotfound.explanation": "L’URL che sta utilizzando è errato. Per motivi di sicurezza non è consentito aggiornare manualmente la pagina o utilizzare i pulsanti di navigazione del browser. La preghiamo di riavviare la procedura di voto utilizzando l’URL riportato sul Suo certificato elettorale.",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.title": "Ora di sistema errata",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.message": "L'orario di sistema del Suo dispositivo non corrisponde all'orario di sistema del server. Per motivi di sicurezza, gli orari di sistema del server e del Suo dispositivo devono corrispondere per effettuare l'accesso al sistema di voto elettronico. La preghiamo di correggere l'orario di sistema del Suo dispositivo e riavviare il browser, o utilizzare un altro dispositivo per votare.",
 	"stepper.votingProgress": "Procedura di voto, fase {{currStep}} di {{nbSteps}}",
 	"stepper.legal-terms": "Disposizioni di legge",
 	"stepper.start-voting": "Iniziare il voto",

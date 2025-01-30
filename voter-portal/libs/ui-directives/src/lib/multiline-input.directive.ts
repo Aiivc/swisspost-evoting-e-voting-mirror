@@ -5,6 +5,7 @@ import {AfterViewInit, Directive, ElementRef, HostListener, OnDestroy, OnInit, i
 
 @Directive({
 	selector: 'textarea[vpMultilineInput]',
+	standalone: false
 })
 export class MultilineInputDirective
 	implements OnInit, AfterViewInit, OnDestroy {

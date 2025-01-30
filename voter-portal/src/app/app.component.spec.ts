@@ -6,7 +6,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {RouterTestingModule} from '@angular/router/testing';
 import {MockStore} from '@ngrx/store/testing';
 import {ProcessCancellationService} from '@vp/ui-services';
-import {SharedActions} from '@vp/ui-state';
+import {LanguageSelectorActions, SharedActions} from '@vp/ui-state';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
@@ -14,7 +14,9 @@ import {AppComponent} from './app.component';
 import {HeaderComponent} from './header/header.component';
 import {StepperComponent} from './stepper/stepper.component';
 import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
-import {MockStoreProvider, setState} from "@vp/util-testing";
+import {MockStoreProvider, RandomItem, setState} from "@vp/util-testing";
+import {ActivatedRoute} from "@angular/router";
+import {BehaviorSubject} from "rxjs";
 
 describe('AppComponent', () => {
 	let fixture: ComponentFixture<AppComponent>;
@@ -22,7 +24,11 @@ describe('AppComponent', () => {
 	let store: MockStore;
 	let popStateCallback: () => void;
 
+	let queryParamMap: BehaviorSubject<Map<any, any>>;
+
 	beforeEach(async () => {
+		queryParamMap = new BehaviorSubject(new Map());
+
 		const onPopState = jest
 			.fn()
 			.mockImplementation((callback) => (popStateCallback = callback));
@@ -42,6 +48,7 @@ describe('AppComponent', () => {
 				MockStoreProvider(),
 				MockProvider(ProcessCancellationService),
 				MockProvider(LocationStrategy, {onPopState}),
+				MockProvider(ActivatedRoute, {queryParamMap} as unknown as ActivatedRoute)
 			],
 		}).compileComponents();
 	});
@@ -103,5 +110,17 @@ describe('AppComponent', () => {
 		app.ngOnInit();
 
 		expect(dispatchSpy).not.toHaveBeenCalledWith(SharedActions.loggedOut());
+	});
+
+	it('should dispatch a language selected action when a language is set in the query params', () => {
+		const lang = RandomItem(['de', 'fr', 'it', 'en']);
+		const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+		app.ngOnInit();
+		queryParamMap.next(new Map().set('lang', lang));
+
+		expect(dispatchSpy).toHaveBeenCalledWith(
+			LanguageSelectorActions.languageSelected({lang})
+		);
 	});
 });

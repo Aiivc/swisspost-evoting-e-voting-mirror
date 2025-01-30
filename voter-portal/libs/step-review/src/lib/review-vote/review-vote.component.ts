@@ -8,6 +8,7 @@ import {isVariantBallot} from '@vp/util-helpers';
 @Component({
 	selector: 'vp-review-vote',
 	templateUrl: './review-vote.component.html',
+	standalone: false
 })
 export class ReviewVoteComponent {
 	@Input({required: true}) voteTexts!: VoteTexts;

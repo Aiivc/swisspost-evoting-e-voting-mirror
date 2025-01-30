@@ -66,7 +66,7 @@ public class ReturnCodesPayloadsGenerateService {
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService,
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
-			@Value("${CMTable.chunk.size}")
+			@Value("${sdm.process.generate.CMTable-chunk-size}")
 			final int chunkSize,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.verificationCardSetRepository = verificationCardSetRepository;

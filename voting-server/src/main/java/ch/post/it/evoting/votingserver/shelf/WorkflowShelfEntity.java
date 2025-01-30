@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.shelf;
 
@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 @Entity
 @Table(name = "WORKFLOW_SHELF")
@@ -33,7 +34,7 @@ public class WorkflowShelfEntity {
 	public WorkflowShelfEntity(final String id, final ImmutableByteArray shelfData) {
 		this.id = checkNotNull(id);
 		this.shelfData = checkNotNull(shelfData);
-		this.creationDate = LocalDateTime.now();
+		this.creationDate = LocalDateTimeUtils.now();
 	}
 
 	public String getId() {

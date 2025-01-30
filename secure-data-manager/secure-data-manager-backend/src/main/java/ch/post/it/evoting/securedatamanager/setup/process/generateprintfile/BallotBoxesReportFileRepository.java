@@ -37,7 +37,7 @@ public class BallotBoxesReportFileRepository {
 	public BallotBoxesReportFileRepository(
 			final ObjectMapper objectMapper,
 			final PathResolver pathResolver,
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
 		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;

@@ -12,7 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.controlcomponent.business.voting.PartiallyDecryptedPCCService;
+import ch.post.it.evoting.controlcomponent.process.voting.sendvote.PartiallyDecryptedPCCService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.LVCCAllowListEntryService;

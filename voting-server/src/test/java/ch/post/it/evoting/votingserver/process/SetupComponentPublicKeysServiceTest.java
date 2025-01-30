@@ -113,7 +113,7 @@ class SetupComponentPublicKeysServiceTest {
 		when(SIGNATURE_KEYSTORE.verifySignature(any(), eq(setupComponentPublicKeysPayload), any(), any())).thenThrow(SignatureException.class);
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload));
+				() -> setupComponentPublicKeysService.save(setupComponentPublicKeysPayload));
 
 		assertEquals(String.format("Could not verify the signature of the setup component public keys. [electionEventId: %s]", electionEventId),
 				exception.getMessage());
@@ -125,7 +125,7 @@ class SetupComponentPublicKeysServiceTest {
 		when(SIGNATURE_KEYSTORE.verifySignature(any(), eq(setupComponentPublicKeysPayload), any(), any())).thenReturn(false);
 
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
-				() -> setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload));
+				() -> setupComponentPublicKeysService.save(setupComponentPublicKeysPayload));
 
 		assertEquals(String.format("Signature of payload %s is invalid. [electionEventId: %s]", SetupComponentPublicKeysPayload.class.getSimpleName(),
 				electionEventId), exception.getMessage());

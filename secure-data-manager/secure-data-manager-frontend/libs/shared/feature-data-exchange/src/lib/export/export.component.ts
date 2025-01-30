@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
@@ -8,7 +8,7 @@ import {ActivatedRoute} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {WorkflowStatus} from '@sdm/shared-util-types';
 import {DataExchangeService} from '../data-exchange.service';
-import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
@@ -25,6 +25,7 @@ import {ExportInformationComponent} from '../export-information/export-informati
 		ProgressComponent,
 		ExportInformationComponent,
 		NextButtonComponent,
+		PageTitleComponent,
 	],
 	templateUrl: './export.component.html',
 })
@@ -63,16 +64,18 @@ export class ExportComponent {
 
 	// @ts-ignore
 	public importToExportLaptop(): string {
-		if (
-			this.exchangeIndex === '1' ||
-			this.exchangeIndex === '3' ||
-			this.exchangeIndex === '4'
-		) {
-			return 'assets/setup-online.gif';
-		} else if (this.exchangeIndex === '2') {
-			return 'assets/online-setup.gif';
-		} else if (this.exchangeIndex === '5') {
-			return 'assets/online-tally.gif';
+		switch (this.exchangeIndex) {
+			case '1':
+			case '3':
+			case '4':
+				return 'assets/setup-online.gif';
+			case '2':
+				return 'assets/online-setup.gif';
+			case '5':
+				return 'assets/online-tally.gif';
+			default:
+				console.error('Exchange index is out of range. [exchangeIndex=' + this.exchangeIndex + ']');
+				return '';
 		}
 	}
 }

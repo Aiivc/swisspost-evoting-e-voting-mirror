@@ -263,18 +263,18 @@ are added the top of the FAQ sections list in the order defined in this configur
 
 Here are the customizable keys in the `additionalFAQs` node.
 
-| Legal terms node key      | Data type             | Description                                                                                                                                                                      |
-|---------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| \<lang\>                  | `FAQSectionContent[]` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains an array of `FAQSectionContent`.                                                                                  |
-| FAQSectionContent.title   | `string`              | Title of the additional FAQ section.                                                                                                                                             |
-| FAQSectionContent.content | `string[]`            | Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
+| Legal terms node key       | Data type             | Description                                                                                                                                                                      |
+|----------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| \<lang\>                   | `FAQSectionContent[]` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains an array of `FAQSectionContent`.                                                                                  |
+| FAQSectionContent.faqTitle | `string`              | Title of the additional FAQ section.                                                                                                                                             |
+| FAQSectionContent.content  | `string[]`            | Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
 
 ```json5
 {
 	"additionalFAQs": {
 		"de": [
 			{
-				"title": "FAQ Title 1",
+				"faqTitle": "FAQ Title 1",
 				"content": [
 					"For example, you can write **bold** or *italic*.",
 					"And add a second paragraph with a [link](https://www.your-website.com)",
@@ -282,7 +282,7 @@ Here are the customizable keys in the `additionalFAQs` node.
 				]
 			},
 			{
-				"title": "FAQ Title 2",
+				"faqTitle": "FAQ Title 2",
 				"content": [
 					"For example, you can write **bold** or *italic*.",
 					"And add a second paragraph with a [link](https://www.your-website.com)"

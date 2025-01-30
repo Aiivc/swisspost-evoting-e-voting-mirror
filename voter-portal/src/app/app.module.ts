@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {registerLocaleData} from '@angular/common';
 import {HttpClient, HttpClientModule} from '@angular/common/http';
@@ -12,7 +12,7 @@ import {NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 import {NgbCollapseModule, NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n,} from '@ng-bootstrap/ng-bootstrap';
 import {EffectsModule} from '@ngrx/effects';
-import {StoreModule} from '@ngrx/store';
+import {Store, StoreModule} from '@ngrx/store';
 import {StoreDevtoolsModule} from '@ngrx/store-devtools';
 import {TranslateCompiler, TranslateLoader, TranslateModule,} from '@ngx-translate/core';
 import {TranslateHttpLoader} from '@ngx-translate/http-loader';
@@ -24,7 +24,7 @@ import {ReviewModule} from '@vp/new-step-review';
 import {StartVotingModule} from '@vp/step-start-voting';
 import {VerifyModule} from '@vp/new-step-verify';
 import {UiComponentsModule} from '@vp/ui-components';
-import {ConfigurationService, SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n, SwpTranslateCompiler,} from '@vp/ui-services';
+import {SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n, SwpTranslateCompiler,} from '@vp/ui-services';
 import {metaReducers} from '@vp/ui-state';
 import {AppRoutingModule} from './app-routing.module';
 
@@ -85,7 +85,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 			compiler: {
 				provide: TranslateCompiler,
 				useClass: SwpTranslateCompiler,
-				deps: [ConfigurationService],
+				deps: [Store],
 			},
 		}),
 		LegalTermsModule,

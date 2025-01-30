@@ -6,6 +6,7 @@ import {AfterViewInit, Component, ElementRef, Input, OnDestroy, inject} from '@a
 @Component({
 	selector: 'vp-clearable-input',
 	templateUrl: './clearable-input.component.html',
+	standalone: false
 })
 export class ClearableInputComponent implements AfterViewInit, OnDestroy {
 	private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);

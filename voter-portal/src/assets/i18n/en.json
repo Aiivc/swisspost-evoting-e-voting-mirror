@@ -22,6 +22,8 @@
 	"common.cancel": "Cancel",
 	"pagenotfound.incorrecturl": "Incorrect URL",
 	"pagenotfound.explanation": "The URL you are using is not correct. For security reasons, you are not allowed to manually refresh the website or use the navigation buttons of your browser. Please restart the voting process using the URL shown on your voting card.",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.title": "Incorrect system time",
+	"pagenotfound.VOTING_CLIENT_TIME_ERROR.message": "The system time of your device does not match the system time of the server. For security reasons, the system times of the server and your device must match in order to log in to the e-voting system. Please correct your system time and restart your browser, or use another device for voting.",
 	"stepper.votingProgress": "Voting progress, step {{currStep}} of {{nbSteps}}",
 	"stepper.legal-terms": "Terms and Conditions",
 	"stepper.start-voting": "Start Voting",

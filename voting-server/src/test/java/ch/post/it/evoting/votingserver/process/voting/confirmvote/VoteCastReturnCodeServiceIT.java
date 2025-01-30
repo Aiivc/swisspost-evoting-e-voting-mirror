@@ -26,9 +26,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -72,13 +72,13 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	private static String verificationCardId;
 	private static ContextIds contextIds;
 
-	@SpyBean
+	@MockitoSpyBean
 	SignatureKeystore<Alias> signatureKeystore;
-	@SpyBean
+	@MockitoSpyBean
 	ExtractVCCService extractVCCService;
-	@SpyBean
+	@MockitoSpyBean
 	VerificationCardService verificationCardService;
-	@SpyBean
+	@MockitoSpyBean
 	VerificationCardStateService verificationCardStateService;
 	private VoteCastReturnCodeService voteCastReturnCodeService;
 	@Autowired
@@ -115,7 +115,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		doNothing().when(verificationCardService).saveConfirmingState(any());
 		doNothing().when(verificationCardService).saveConfirmedState(any(), any());
 		doReturn(5).when(verificationCardService).incrementConfirmationAttempts(any());
-		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
+		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());
 
 		voteCastReturnCodeService = new VoteCastReturnCodeService(serializer, messageHandler, extractVCCService, electionEventService,
 				workflowShelfService, verificationCardService, signatureKeystore, responseCompletionService);
@@ -182,18 +182,17 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	}
 
 	private ControlComponenthlVCCSharePayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
-		final int unsuccessfulConfirmationAttemptCount = 0;
+		final int confirmationAttemptId = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
 				new ImmutableByteArray("randomSignatureContents".getBytes(StandardCharsets.UTF_8)));
 		return new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId, "vC2rMev+BFaS8l2apryuSJEEmV5B/9xU0DeYuxpKUrc=", confirmationKey,
-				unsuccessfulConfirmationAttemptCount,
-				signature);
+				confirmationAttemptId, signature);
 	}
 
 	private VotingServerConfirmPayload genRequestPayload() {
-		final int unsuccessfulConfirmationAttemptCount = 0;
+		final int confirmationAttemptId = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8)));
-		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
+		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, confirmationAttemptId, signature);
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(final Integer nodeId) {

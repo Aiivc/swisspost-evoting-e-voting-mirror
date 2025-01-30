@@ -50,7 +50,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.QuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.WriteInCandidateType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.WriteInPositionType;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService.VoterInitialCodesByVcs;
 
 /**
@@ -288,7 +288,7 @@ public class VotingCardListMapper {
 
 					// Write-ins
 					if (configurationElectionInformationType.getElection().isWriteInsAllowed()) {
-						electionType.getWriteInCandidate()
+						electionType.getWriteInPosition()
 								.addAll(toWriteInsChoiceCodes(configurationElectionInformationType.getElection().getElectionIdentification(),
 										primesMappingTable, encodedVotingOptionToChoiceCodeMap, configurationElectionInformationType));
 					}
@@ -364,7 +364,7 @@ public class VotingCardListMapper {
 				.withEmptyPosition(emptyPositions);
 	}
 
-	private static List<WriteInCandidateType> toWriteInsChoiceCodes(final String electionIdentification,
+	private static List<WriteInPositionType> toWriteInsChoiceCodes(final String electionIdentification,
 			final PrimesMappingTable primesMappingTable,
 			final ImmutableMap<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
 			final ElectionInformationType configurationElectionInformationType) {
@@ -375,13 +375,13 @@ public class VotingCardListMapper {
 				.map(PrimesMappingTableEntry::actualVotingOption)
 				.filter(actualVotingOption -> actualVotingOption.startsWith(electionIdentification))
 				.collect(toImmutableSet());
-		checkState(allWriteInAliases.size() == configurationElectionInformationType.getWriteInCandidate().size(),
+		checkState(allWriteInAliases.size() == configurationElectionInformationType.getWriteInPosition().size(),
 				"The number of write-in aliases must be equal to the number of write-in candidates for the election. [electionIdentification: %s]",
 				electionIdentification);
 
-		return configurationElectionInformationType.getWriteInCandidate().stream().parallel()
-				.sorted(Comparator.comparing(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType::getPosition))
-				.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType::getWriteInCandidateIdentification)
+		return configurationElectionInformationType.getWriteInPosition().stream().parallel()
+				.sorted(Comparator.comparing(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType::getPosition))
+				.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType::getWriteInPositionIdentification)
 				.map(writeInCandidateIdentification -> {
 					final String writeInAlias = getWriteInPositionActualVotingOption(electionIdentification, writeInCandidateIdentification);
 					checkState(allWriteInAliases.contains(writeInAlias),
@@ -392,8 +392,8 @@ public class VotingCardListMapper {
 							.orElseThrow(() -> new IllegalStateException(
 									String.format("The write-in candidate does not have a corresponding a choice code. [writeInAlias: %s]",
 											writeInAlias)));
-					return new WriteInCandidateType()
-							.withWriteInCandidateIdentification(writeInCandidateIdentification)
+					return new WriteInPositionType()
+							.withWriteInPositionIdentification(writeInCandidateIdentification)
 							.withChoiceReturnCode(choiceCode);
 				})
 				.toList();

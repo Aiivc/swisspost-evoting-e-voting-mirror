@@ -37,6 +37,13 @@ spring:
           batch_size: 1000
           batch_versioned_data: true
 
+# RSocket
+voting-server:
+  rsocket:
+    server:
+      # Redefined here because we have a RSocketServerCustomizer bean. Should match spring.rsocket.server.fragment-size to avoid potential incompatibilities.
+      fragment-size: 10485760
+
 # Actuator
 management:
   endpoints:

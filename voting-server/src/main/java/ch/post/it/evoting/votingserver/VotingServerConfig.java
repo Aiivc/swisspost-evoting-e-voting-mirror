@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver;
 
@@ -11,6 +11,7 @@ import jakarta.jms.ConnectionFactory;
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.flyway.FlywayMigrationStrategy;
 import org.springframework.boot.autoconfigure.jms.DefaultJmsListenerContainerFactoryConfigurer;
 import org.springframework.boot.autoconfigure.jms.JmsProperties;
@@ -199,10 +200,12 @@ public class VotingServerConfig {
 	}
 
 	@Bean
-	public RSocketServerCustomizer rSocketServerCustomizer() {
+	public RSocketServerCustomizer rSocketServerCustomizer(
+			@Value("${voting-server.rsocket.server.fragment-size}")
+			final int fragmentSize) {
 
 		return rSocketServer -> rSocketServer
-				// The MTU is already set in the application.yaml.
+				.fragment(fragmentSize)
 				.payloadDecoder(PayloadDecoder.ZERO_COPY);
 	}
 

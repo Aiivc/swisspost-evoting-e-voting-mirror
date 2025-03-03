@@ -6,7 +6,7 @@ package ch.post.it.evoting.votingserver.multitenancy;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder.TENANT_ID;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
+import static java.lang.String.format;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -22,6 +22,7 @@ import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
@@ -155,7 +156,9 @@ public class ContextWebFilter implements WebFilter {
 
 	private void checkTenantValidity(final String tenantId) {
 		validateTenantId(tenantId);
-		checkState(tenantService.existTenant(tenantId), "Tenant non configured or invalid. [tenantId: %s]", tenantId);
+		if (!tenantService.existTenant(tenantId)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, format("Tenant non configured or invalid. [tenantId: %s]", tenantId));
+		}
 	}
 
 	private Optional<String> getElectionEventIdFromRequest(final PathContainer requestPath) {

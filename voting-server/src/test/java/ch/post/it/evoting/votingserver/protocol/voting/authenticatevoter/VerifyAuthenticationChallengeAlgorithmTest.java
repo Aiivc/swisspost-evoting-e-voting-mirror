@@ -8,7 +8,6 @@ import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLengt
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,12 +37,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 
@@ -51,7 +50,6 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 class VerifyAuthenticationChallengeAlgorithmTest {
 
 	private static final ImmutableList<AuthenticationStep> VALID_AUTHENTICATION_STEPS = ImmutableList.of(AuthenticationStep.values());
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
@@ -73,8 +71,9 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String credentialId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
+		final String credentialId = uuidGenerator.generate();
 		context = new VerifyAuthenticationChallengeContext(electionEventId, credentialId);
 
 		final AuthenticationStep authenticationStep = VALID_AUTHENTICATION_STEPS.get(SECURE_RANDOM.nextInt(VALID_AUTHENTICATION_STEPS.size()));
@@ -97,7 +96,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 		when(verificationCardService.getAuthenticationAttempts(context.credentialId())).thenReturn(4);
 		when(verificationCardService.getLastTimeStep(context.credentialId())).thenReturn(getTimeStep() - 1);
 		when(verificationCardService.getSuccessfulAuthenticationChallenges(context.credentialId())).thenReturn(
-				ImmutableList.of(random.genRandomString(40, base64Alphabet)));
+				ImmutableList.of(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)));
 		final VerifyAuthenticationChallengeInput verifyingInput = getAuthenticationChallenge(context.electionEventId(), context.credentialId(),
 				input.authenticationStep(), input.baseAuthenticationChallenge());
 		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, verifyingInput));
@@ -110,7 +109,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 		when(verificationCardService.getAuthenticationAttempts(context.credentialId())).thenReturn(4);
 		when(verificationCardService.getLastTimeStep(context.credentialId())).thenReturn(getTimeStep() - 1);
 		when(verificationCardService.getSuccessfulAuthenticationChallenges(context.credentialId())).thenReturn(
-				ImmutableList.of(random.genRandomString(40, base64Alphabet)));
+				ImmutableList.of(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)));
 		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, input));
 		assertNotEquals(VerifyAuthenticationChallengeOutput.success(), output);
 
@@ -140,7 +139,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 		when(verificationCardService.getAuthenticationAttempts(context.credentialId())).thenReturn(5);
 		when(verificationCardService.getLastTimeStep(context.credentialId())).thenReturn(getTimeStep() - 1);
 		when(verificationCardService.getSuccessfulAuthenticationChallenges(context.credentialId())).thenReturn(
-				ImmutableList.of(random.genRandomString(40, base64Alphabet)));
+				ImmutableList.of(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)));
 		final String errorMessage = String.format(
 				"The credentialId %s already used the maximum number of authentication attempts and is no longer allowed to authenticate.",
 				context.credentialId());

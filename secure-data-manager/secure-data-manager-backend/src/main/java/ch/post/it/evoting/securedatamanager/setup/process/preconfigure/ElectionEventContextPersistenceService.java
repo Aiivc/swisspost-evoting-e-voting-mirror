@@ -41,12 +41,13 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.securedatamanager.setup.process.TenantService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxEntity;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventEntity;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -54,29 +55,27 @@ public class ElectionEventContextPersistenceService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextPersistenceService.class);
 
-	private final BallotBoxRepository ballotBoxRepository;
-	private final ElectionEventService electionEventService;
-	private final EvotingConfigService evotingConfigService;
-	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final TenantService tenantService;
+	private final EvotingConfigService evotingConfigService;
+	private final ElectionEventRepository electionEventRepository;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final VerificationCardSetService verificationCardSetService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ElectionEventContextPersistenceService(
-			final BallotBoxRepository ballotBoxRepository,
-			final ElectionEventService electionEventService,
+			final TenantService tenantService,
 			final EvotingConfigService evotingConfigService,
-			final VerificationCardSetRepository verificationCardSetRepository,
+			final ElectionEventRepository electionEventRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final TenantService tenantService) {
-		this.ballotBoxRepository = ballotBoxRepository;
-		this.electionEventService = electionEventService;
-		this.evotingConfigService = evotingConfigService;
-		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.signatureKeystoreService = signatureKeystoreService;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
+			final VerificationCardSetService verificationCardSetService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService
+	) {
 		this.tenantService = tenantService;
+		this.evotingConfigService = evotingConfigService;
+		this.electionEventRepository = electionEventRepository;
+		this.signatureKeystoreService = signatureKeystoreService;
+		this.verificationCardSetService = verificationCardSetService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -98,10 +97,13 @@ public class ElectionEventContextPersistenceService {
 
 		LOGGER.debug("Built Verification Card Set Contexts. [electionEventId: {}]", electionEventId);
 
-		final String electionEventAlias = electionEventService.getElectionEventAlias(electionEventId);
-		final String electionEventDescription = electionEventService.getElectionEventDescription(electionEventId);
-		final LocalDateTime startTime = electionEventService.getDateFrom(electionEventId);
-		final LocalDateTime finishTime = electionEventService.getDateTo(electionEventId);
+		final ElectionEventEntity electionEventEntity = electionEventRepository.findById(electionEventId)
+				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)));
+
+		final String electionEventAlias = electionEventEntity.getAlias();
+		final String electionEventDescription = electionEventEntity.getDefaultDescription();
+		final LocalDateTime startTime = electionEventEntity.getDateFrom();
+		final LocalDateTime finishTime = electionEventEntity.getDateTo();
 		final int maximumNumberOfVotingOptions = genSetupDataOutput.getMaximumNumberOfVotingOptions();
 		final int maximumNumberOfSelections = genSetupDataOutput.getMaximumNumberOfSelections();
 		final int maximumNumberOfWriteInsPlusOne = genSetupDataOutput.getMaximumNumberOfWriteInsPlusOne();
@@ -143,49 +145,28 @@ public class ElectionEventContextPersistenceService {
 		validateUUID(electionEventId);
 		checkNotNull(genSetupDataOutput);
 
-		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId);
+		final ImmutableList<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetService.getVerificationCardSets(
+				electionEventId);
 		final ImmutableMap<String, PrimesMappingTable> primesMappingTables = genSetupDataOutput.getPrimesMappingTables();
 
-		return verificationCardSetIds.stream()
+		return verificationCardSetEntities.stream()
 				.parallel()
-				.map(verificationCardSetId -> {
-					final String verificationCardSetAlias = verificationCardSetRepository.getVerificationCardSetAlias(verificationCardSetId);
-					final String verificationCardSetDefaultDescription = verificationCardSetRepository.getVerificationCardSetDefaultDescription(
-							verificationCardSetId);
-					final String ballotBoxId = verificationCardSetRepository.getBallotBoxId(verificationCardSetId);
-					final LocalDateTime ballotBoxDateFrom = ballotBoxRepository.getDateFrom(ballotBoxId);
-					final LocalDateTime ballotBoxDateTo = ballotBoxRepository.getDateTo(ballotBoxId);
-
-					final PrimesMappingTable primesMappingTable = primesMappingTables.get(verificationCardSetId);
-
-					final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
-					final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
-
-					final int numberOfEligibleVoters;
-					try {
-						numberOfEligibleVoters = verificationCardSetRepository.getNumberOfEligibleVoters(electionEventId, verificationCardSetId);
-					} catch (final ResourceNotFoundException e) {
-						throw new IllegalStateException(
-								String.format("Number of eligible voters not found. [electionEventId: %s, verificationCardSetId: %s]",
-										electionEventId,
-										verificationCardSetId));
-					}
-
-					final ImmutableList<String> domainsOfInfluence = verificationCardSetRepository.getVerificationCardSetDomainsOfInfluence(
-							verificationCardSetId);
+				.map(verificationCardSet -> {
+					final BallotBoxEntity ballotBoxEntity = verificationCardSet.getBallotBoxEntity();
+					final PrimesMappingTable primesMappingTable = primesMappingTables.get(verificationCardSet.getVerificationCardSetId());
 
 					return new VerificationCardSetContext.Builder()
-							.setVerificationCardSetId(verificationCardSetId)
-							.setVerificationCardSetAlias(verificationCardSetAlias)
-							.setVerificationCardSetDescription(verificationCardSetDefaultDescription)
-							.setBallotBoxId(ballotBoxId)
-							.setBallotBoxStartTime(ballotBoxDateFrom)
-							.setBallotBoxFinishTime(ballotBoxDateTo)
-							.setTestBallotBox(testBallotBox)
-							.setNumberOfEligibleVoters(numberOfEligibleVoters)
-							.setGracePeriod(gracePeriod)
+							.setVerificationCardSetId(verificationCardSet.getVerificationCardSetId())
+							.setVerificationCardSetAlias(verificationCardSet.getAlias())
+							.setVerificationCardSetDescription(verificationCardSet.getDefaultDescription())
+							.setBallotBoxId(verificationCardSet.getBallotBoxEntity().getBallotBoxId())
+							.setBallotBoxStartTime(ballotBoxEntity.getStartTime())
+							.setBallotBoxFinishTime(ballotBoxEntity.getFinishTime())
+							.setTestBallotBox(ballotBoxEntity.isTest())
+							.setNumberOfEligibleVoters(verificationCardSet.getNumberOfEligibleVoters())
+							.setGracePeriod(ballotBoxEntity.getGracePeriod())
 							.setPrimesMappingTable(primesMappingTable)
-							.setDomainsOfInfluence(domainsOfInfluence)
+							.setDomainsOfInfluence(verificationCardSet.getDomainsOfInfluence())
 							.build();
 				})
 				.collect(toImmutableList());

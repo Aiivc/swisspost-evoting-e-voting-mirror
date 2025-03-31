@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,13 +21,13 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 @DisplayName("ConfirmVoteAgreementAlgorithm with")
 class ConfirmVoteAgreementAlgorithmTest {
@@ -90,11 +89,12 @@ class ConfirmVoteAgreementAlgorithmTest {
 		);
 	}
 
+	@SuppressWarnings("java:S117")
 	private static ConfirmVoteAgreementContext getConfirmVoteAgreementContext(final ImmutableList<String> ccrHashedLongVoteCastReturnCodeShares) {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
 
 		final HashableList i_aux = HashableList.of(HashableString.from("VerifyLVCCHash"), HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId), HashableString.from(verificationCardId));

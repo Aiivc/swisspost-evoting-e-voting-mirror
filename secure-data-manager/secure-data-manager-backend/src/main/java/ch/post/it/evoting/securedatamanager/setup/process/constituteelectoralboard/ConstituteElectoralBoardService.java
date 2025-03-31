@@ -16,11 +16,10 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardMember;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoard;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardService;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
@@ -30,17 +29,14 @@ public class ConstituteElectoralBoardService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConstituteElectoralBoardService.class);
 
-	private final BallotBoxService ballotBoxService;
 	private final WorkflowStepRunner workflowStepRunner;
 	private final ElectoralBoardService electoralBoardService;
 	private final ElectoralBoardConfigService electoralBoardConfigService;
 
 	public ConstituteElectoralBoardService(
-			final BallotBoxService ballotBoxService,
 			final WorkflowStepRunner workflowStepRunner,
 			final ElectoralBoardService electoralBoardService,
 			final ElectoralBoardConfigService electoralBoardConfigService) {
-		this.ballotBoxService = ballotBoxService;
 		this.workflowStepRunner = workflowStepRunner;
 		this.electoralBoardService = electoralBoardService;
 		this.electoralBoardConfigService = electoralBoardConfigService;
@@ -68,35 +64,17 @@ public class ConstituteElectoralBoardService {
 	}
 
 	public ImmutableList<BoardMember> getElectoralBoardMembers() {
-		final ElectoralBoard electoralBoard = electoralBoardService.getElectoralBoard();
-		return electoralBoard.members();
+		return electoralBoardService.getElectoralBoard().members();
 	}
 
 	private void performConstitute(final String electionEventId, final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
-		final ElectoralBoard electoralBoard = electoralBoardService.getElectoralBoard();
-
 		LOGGER.debug("Constituting the Electoral Board... [electionEventId: {}]", electionEventId);
-		final boolean constituted = electoralBoardConfigService.constitute(electionEventId, electoralBoard.id(), electoralBoardMembersPasswords);
-		if (!constituted) {
-			throw new IllegalStateException(
-					"Failed to constitute the Electoral Board. [electionEventId: %s, electoralBoardId: %s]".formatted(electionEventId,
-							electoralBoard.id()));
-		}
+
+		final ElectoralBoard electoralBoard = electoralBoardService.getElectoralBoard();
+		electoralBoardConfigService.constitute(electionEventId, electoralBoard.id(), electoralBoardMembersPasswords);
+		electoralBoardService.updateStatus(electoralBoard.id(), Status.CONSTITUTED);
+
 		LOGGER.info("Electoral Board successfully constituted. [electionEventId: {}]", electionEventId);
-
-		LOGGER.debug("Signing Electoral Board... [electionEventId: {}]", electionEventId);
-		try {
-			electoralBoardConfigService.sign(electionEventId, electoralBoard.id());
-		} catch (final ResourceNotFoundException e) {
-			final String errorMessage = String.format("Failed to sign the Electoral Board. [electionEventId: %s, electoralBoardId: %s]",
-					electionEventId, electoralBoard.id());
-			throw new IllegalStateException(errorMessage, e);
-		}
-		LOGGER.info("Electoral Board successfully signed. [electionEventId: {}]", electionEventId);
-
-		LOGGER.debug("Signing the Ballot Boxes... [electionEventId: {}]", electionEventId);
-		ballotBoxService.signBallotBoxes(electionEventId);
-		LOGGER.debug("Ballot Boxes successfully signed. [electionEventId: {}]", electionEventId);
 	}
 
 }

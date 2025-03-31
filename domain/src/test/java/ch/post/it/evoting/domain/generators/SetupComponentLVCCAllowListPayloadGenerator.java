@@ -5,28 +5,24 @@ package ch.post.it.evoting.domain.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 public class SetupComponentLVCCAllowListPayloadGenerator {
 
 	private static final Hash hash = createHash();
-	private static final Random random = createRandom();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final Base64 base64 = createBase64();
 
 	public SetupComponentLVCCAllowListPayload generate() {
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
 
 		return generate(electionEventId, verificationCardSetId);
 	}

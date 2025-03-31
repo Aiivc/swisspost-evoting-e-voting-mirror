@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_NOT_CLOSED_MESSAGE;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -20,17 +19,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 
 import reactor.util.retry.RetryBackoffSpec;
 
@@ -42,20 +34,14 @@ public class MixDecryptService {
 	private final BallotBoxService ballotBoxService;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
-	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
-	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 
 	public MixDecryptService(
 			final BallotBoxService ballotBoxService,
 			final WebClientFactory webClientFactory,
-			final RetryBackoffSpec retryBackoffSpec,
-			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
-			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
+			final RetryBackoffSpec retryBackoffSpec) {
 		this.ballotBoxService = ballotBoxService;
 		this.webClientFactory = webClientFactory;
 		this.retryBackoffSpec = retryBackoffSpec;
-		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
-		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 	}
 
 	/**
@@ -70,7 +56,7 @@ public class MixDecryptService {
 		validateUUID(ballotBoxId);
 
 		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
-		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
+		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getFinishTime(ballotBoxId);
 
 		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
 		final boolean beforeGracePeriod = LocalDateTimeUtils.now().isBefore(ballotBoxFinishDate.plusSeconds(gracePeriod));
@@ -96,7 +82,7 @@ public class MixDecryptService {
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
 
-		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.MIXING);
+		ballotBoxService.updateStatus(ballotBoxId, BallotBoxStatus.MIXING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}, status: {}", ballotBoxId, BallotBoxStatus.MIXING);
 
 	}
@@ -127,66 +113,6 @@ public class MixDecryptService {
 		checkNotNull(ballotBoxStatus, "Get online status returned a null response. [ballotBoxId: %s]", ballotBoxId);
 
 		return ballotBoxStatus;
-	}
-
-	/**
-	 * Downloads and persists the outputs generated when mixing the requested ballot box on the online control component nodes.
-	 *
-	 * @param electionEventId the election event id.
-	 * @param ballotBoxId     the ballot box id.
-	 * @throws IllegalArgumentException         if the ballot box is not {@link BallotBoxStatus#MIXED}.
-	 * @throws UncheckedIOException             if the communication with the orchestrator fails.
-	 * @throws IllegalStateException            if the response from the orchestrator was unsuccessful.
-	 * @throws InvalidPayloadSignatureException if the signature of the response's content is invalid.
-	 */
-	public void download(final String electionEventId, final String ballotBoxId) {
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
-
-		LOGGER.info("Requesting payloads for ballot box... [ballotBoxId: {}]", ballotBoxId);
-
-		// Check that the full ballot box has been mixed.
-		if (!ballotBoxService.hasStatus(ballotBoxId, BallotBoxStatus.MIXED)) {
-			throw new IllegalArgumentException(String.format("Ballot box is not mixed [ballotBoxId : %s]", ballotBoxId));
-		}
-
-		final MixDecryptOnlinePayload mixDecryptOnlinePayload = webClientFactory.getWebClient(
-						String.format("%s [ballotBoxId: %s]", DOWNLOAD_UNSUCCESSFUL_MESSAGE, ballotBoxId))
-				.get()
-				.uri(uriBuilder -> uriBuilder.path("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download")
-						.build(electionEventId, ballotBoxId))
-				.accept(MediaType.APPLICATION_JSON)
-				.retrieve()
-				.bodyToMono(MixDecryptOnlinePayload.class)
-				.retryWhen(retryBackoffSpec)
-				.block();
-
-		checkNotNull(mixDecryptOnlinePayload, "Downloaded content is null. [ballotBoxId: %s]", ballotBoxId);
-
-		final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = mixDecryptOnlinePayload.controlComponentBallotBoxPayloads();
-		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlinePayload.controlComponentShufflePayloads();
-
-		// Check consistency of ballot box ID and election event ID
-		controlComponentBallotBoxPayloads.forEach(ballotBoxPayload -> checkState(ballotBoxPayload.getBallotBoxId().equals(ballotBoxId),
-				"The controlComponentBallotBoxPayload's ballot box id must correspond to the ballot box id of the request"));
-		controlComponentBallotBoxPayloads.forEach(ballotBoxPayload -> checkState(ballotBoxPayload.getElectionEventId().equals(electionEventId),
-				"The controlComponentBallotBoxPayload's election event id must correspond to the election event id of the request"));
-
-		controlComponentShufflePayloads.forEach(shufflePayload -> checkState(shufflePayload.getBallotBoxId().equals(ballotBoxId),
-				"The controlComponentShufflePayload's ballot box id must correspond to the ballot box id of the request"));
-		controlComponentShufflePayloads.forEach(shufflePayload -> checkState(shufflePayload.getElectionEventId().equals(electionEventId),
-				"The controlComponentShufflePayload's election event id must correspond to the election event id of the request"));
-
-		// Save mixnet payloads.
-		controlComponentBallotBoxPayloadFileRepository.saveAll(controlComponentBallotBoxPayloads);
-		LOGGER.info("Confirmed encrypted votes payloads successfully stored. [electionEventId:{}, ballotBoxId:{}]", electionEventId, ballotBoxId);
-
-		controlComponentShufflePayloads.forEach(controlComponentShufflePayloadFileRepository::savePayload);
-		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotBoxId:{}]", electionEventId, ballotBoxId);
-
-		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);
-		LOGGER.info("Ballot box status updated. [electionEventId: {}, ballotBoxId: {}, status: {}]", electionEventId,
-				ballotBoxId, BallotBoxStatus.DOWNLOADED);
 	}
 
 }

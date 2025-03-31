@@ -8,17 +8,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.UncheckedIOException;
 import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -28,7 +23,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 
 /**
  * Allows saving, retrieving and finding existing election event context payloads.
@@ -38,20 +32,14 @@ public class ElectionEventContextPayloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextPayloadService.class);
 
-	private final ObjectMapper objectMapper;
-	private final ElectionEventContextRepository electionEventContextRepository;
 	private final CacheableAllPrimesMappingTableLoader cacheableAllPrimesMappingTableLoader;
 	private final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository;
 	private final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader;
 
 	public ElectionEventContextPayloadService(
-			final ObjectMapper objectMapper,
-			final ElectionEventContextRepository electionEventContextRepository,
 			final CacheableAllPrimesMappingTableLoader cacheableAllPrimesMappingTableLoader,
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository,
 			final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader) {
-		this.objectMapper = objectMapper;
-		this.electionEventContextRepository = electionEventContextRepository;
 		this.cacheableAllPrimesMappingTableLoader = cacheableAllPrimesMappingTableLoader;
 		this.electionEventContextPayloadFileRepository = electionEventContextPayloadFileRepository;
 		this.cacheableElectionEventContextPayloadLoader = cacheableElectionEventContextPayloadLoader;
@@ -70,17 +58,6 @@ public class ElectionEventContextPayloadService {
 
 		electionEventContextPayloadFileRepository.save(electionEventContextPayload);
 		LOGGER.info("Saved election event context payload. [electionEventId: {}]", electionEventId);
-
-		final ObjectNode electionEventContextNode = objectMapper.createObjectNode();
-		electionEventContextNode.put(JsonConstants.ID, electionEventId);
-		electionEventContextNode.put(JsonConstants.UPLOADED, "false");
-		electionEventContextNode.put(JsonConstants.STATUS, "READY");
-		try {
-			electionEventContextRepository.save(objectMapper.writeValueAsString(electionEventContextNode));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(e);
-		}
-		LOGGER.info("Saved election event context entity. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

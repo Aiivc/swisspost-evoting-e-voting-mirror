@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.votingserver.process.Constants.DUMMY_ELECTION_EVENT_ID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -11,6 +12,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -25,8 +28,9 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidati
 
 @Service
 public class ConfigureVoterPortalService {
-	// We define a dummy election event ID to test the proper deployment of the voter portal without setting up an actual election event.
-	public static final String DUMMY_ELECTION_EVENT_ID = "00000000000000000000000000000000";
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(ConfigureVoterPortalService.class);
+
 	private final ImageDetectionService imageDetectionService;
 	private final VoterPortalConfigurationRepository voterPortalConfigurationRepository;
 	private final DummyVoterPortalConfigurationFileRepository dummyVoterPortalConfigPayloadFileRepository;
@@ -51,6 +55,8 @@ public class ConfigureVoterPortalService {
 		checkArgument(!DUMMY_ELECTION_EVENT_ID.equals(electionEventId), "The election event id must be different than %s", DUMMY_ELECTION_EVENT_ID);
 		validatePayload(voterPortalConfigPayload, electionEventId);
 
+		LOGGER.debug("Saving voter portal configuration for election event. [electionEventId: {}]", electionEventId);
+
 		final VoterPortalConfiguration voterPortalConfiguration = voterPortalConfigurationRepository.findById(electionEventId)
 				.orElse(new VoterPortalConfiguration(electionEventId));
 
@@ -59,14 +65,22 @@ public class ConfigureVoterPortalService {
 		voterPortalConfiguration.setLogo(voterPortalConfigPayload.logo());
 
 		voterPortalConfigurationRepository.save(voterPortalConfiguration);
+
+		LOGGER.info("Voter portal configuration saved for election event. [electionEventId: {}]", electionEventId);
 	}
 
 	@Cacheable(value = "voterPortalConfiguration")
 	public Optional<VoterPortalConfiguration> getVoterPortalConfiguration(final String electionEventId) {
 		validateUUID(electionEventId);
+
+		LOGGER.debug("Getting voter portal configuration for election event. [electionEventId: {}]", electionEventId);
+
 		if (DUMMY_ELECTION_EVENT_ID.equals(electionEventId)) {
+			LOGGER.info("Returning dummy voter portal configuration for election event. [electionEventId: {}]", electionEventId);
 			return Optional.of(dummyVoterPortalConfigPayloadFileRepository.getDummyVoterPortalConfiguration());
 		}
+
+		LOGGER.info("Returning voter portal configuration for election event. [electionEventId: {}]", electionEventId);
 		return voterPortalConfigurationRepository.findById(electionEventId);
 	}
 

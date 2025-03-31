@@ -50,6 +50,7 @@ export const MockStandardAnswer = (props: {
 		answerType: props.isEmptyAnswer ? AnswerType.EMPTY : AnswerType.YES,
 		answerIdentification: `answerIdentification-${answerPosition}`,
 		answerPosition: answerPosition,
+		hiddenAnswer: props.isEmptyAnswer ? true : false,
 		answerInformation: {
 			DE: `answerInformation-DE-${answerPosition}`,
 			FR: `answerInformation-FR-${answerPosition}`,

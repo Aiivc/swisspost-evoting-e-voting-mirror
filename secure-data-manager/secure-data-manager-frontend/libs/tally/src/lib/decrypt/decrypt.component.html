@@ -27,6 +27,7 @@
 				[ballotBoxes]="exportableBallotBoxes"
 				[describedById]="'exportable-ballot-box-list-desc'"
 				[showIdle]="false"
+				[enableResultLink]="decryptStatus === WorkflowStatus.Complete"
 		></sdm-ballot-box-list>
 	</section>
 

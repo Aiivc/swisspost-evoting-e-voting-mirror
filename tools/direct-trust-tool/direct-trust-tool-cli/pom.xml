@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
 		<artifactId>direct-trust-tool</artifactId>
-		<version>1.5.0.0-RC6</version>
+		<version>1.5.0.0-RC7</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
@@ -83,6 +83,13 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>e-voting-libraries-direct-trust</artifactId>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-domain</artifactId>
 			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>

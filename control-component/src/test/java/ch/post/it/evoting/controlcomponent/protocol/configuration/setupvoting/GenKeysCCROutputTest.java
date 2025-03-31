@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
@@ -36,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
+@SuppressWarnings("java:S3008")
 @DisplayName("A GenKeysCCROutput built with")
 class GenKeysCCROutputTest {
 
@@ -45,6 +46,7 @@ class GenKeysCCROutputTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static final Random random = RandomFactory.createRandom();
+
 	private static GqGroup encryptionGroup;
 	private static ZeroKnowledgeProof zeroKnowledgeProof;
 	private static ZqElement generationSecretKey;
@@ -53,6 +55,7 @@ class GenKeysCCROutputTest {
 	private static AuxiliaryInformation i_aux;
 
 	@BeforeAll
+	@SuppressWarnings("java:S117")
 	static void setUpAll() {
 		zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		encryptionGroup = GroupTestData.getLargeGqGroup();
@@ -98,6 +101,7 @@ class GenKeysCCROutputTest {
 	}
 
 	@Test
+	@SuppressWarnings("java:S117")
 	@DisplayName("wrong size keypair throws IllegalArgumentException")
 	void wrongSizeKeyPairThrows() {
 		final ElGamalMultiRecipientKeyPair wrongSizeKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, PSI_SUP + 1, random);

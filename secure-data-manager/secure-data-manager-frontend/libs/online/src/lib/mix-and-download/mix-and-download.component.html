@@ -12,9 +12,9 @@
 		<sdm-page-actions [forceReady]="!!mixableBallotBoxes.size" #pageActionsComponent>
 			<ng-container onReady>
 				<i aria-hidden="true" class="bi bi-info-circle"></i>
-				<p [innerHTML]="'mixAndDownload.exportSection.fullExportNotReady' | translate:{count: exportableBallotBoxes.size, total: (mixableBallotBoxes.size + exportableBallotBoxes.size)}">
+				<p [innerHTML]="'mixAndDownload.exportSection.mixAndDownloadNotComplete' | translate:{count: exportableBallotBoxes.size, total: (mixableBallotBoxes.size + exportableBallotBoxes.size)}">
 				</p>
-				<ng-container [ngTemplateOutlet]="exportTemporary"></ng-container>
+				<ng-container [ngTemplateOutlet]="exportPartialTemplate"></ng-container>
 			</ng-container>
 
 			<ng-container onError>
@@ -25,11 +25,11 @@
 				<p *ngIf="!pageActionsComponent.hasErrorFeedback">
 					{{ 'mixAndDownload.exportSection.error' | translate }}
 				</p>
-				<ng-container [ngTemplateOutlet]="exportTemporary"></ng-container>
+				<ng-container [ngTemplateOutlet]="exportPartialTemplate"></ng-container>
 			</ng-container>
 
-			<ng-template #exportTemporary>
-				<button (click)="export()" class="btn btn-link" type="button" [disabled]="mixAndDownloadStatus === WorkflowStatus.InProgress">
+			<ng-template #exportPartialTemplate>
+				<button (click)="exportPartial()" class="btn btn-link" type="button" [disabled]="mixAndDownloadStatus === WorkflowStatus.InProgress">
 					<i aria-hidden="true" class="bi bi-upload"></i>
 					{{ 'mixAndDownload.exportSection.exportTemporary' | translate }}
 				</button>
@@ -38,16 +38,11 @@
 			<ng-container onComplete>
 				<i aria-hidden="true" class="bi bi-check-circle"></i>
 				<p id="exportable-ballot-box-list-desc">
-					{{ 'mixAndDownload.exportSection.fullExportReady' | translate }}
+					{{ 'mixAndDownload.exportSection.mixAndDownloadComplete' | translate }}
 				</p>
-				<button (click)="export()" [ngClass]="isFullExportDone ? 'btn-link' : 'btn-primary'" class="btn" type="button">
-					<i aria-hidden="true" class="bi bi-upload"></i>
-					{{ 'mixAndDownload.exportSection.export' | translate }}
-				</button>
-				<sdm-next-button *ngIf="isFullExportDone"></sdm-next-button>
+				<sdm-next-button></sdm-next-button>
 			</ng-container>
 		</sdm-page-actions>
-
 
 		<sdm-ballot-box-list
 				[ballotBoxes]="exportableBallotBoxes"
@@ -114,7 +109,7 @@
 		</p>
 		<ul class="mt-2">
 			<li *ngFor="let bbox of selectedBallotBoxes">
-				{{ bbox.defaultTitle }}
+				{{ bbox.description }}
 			</li>
 		</ul>
 	</div>

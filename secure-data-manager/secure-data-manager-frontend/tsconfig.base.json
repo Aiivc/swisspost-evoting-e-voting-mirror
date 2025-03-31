@@ -49,6 +49,9 @@
 			"@sdm/shared-feature-progress": [
 				"libs/shared/feature-progress/src/index.ts"
 			],
+			"@sdm/shared-feature-results": [
+				"libs/shared/feature-results/src/index.ts"
+			],
 			"@sdm/shared-feature-shell": [
 				"libs/shared/feature-shell/src/index.ts"
 			],
@@ -63,6 +66,9 @@
 			],
 			"@sdm/shared-ui-directives": [
 				"libs/shared/ui-directives/src/index.ts"
+			],
+			"@sdm/shared-ui-pipes": [
+				"libs/shared/ui-pipes/src/index.ts"
 			],
 			"@sdm/shared-ui-services": [
 				"libs/shared/ui-services/src/index.ts"

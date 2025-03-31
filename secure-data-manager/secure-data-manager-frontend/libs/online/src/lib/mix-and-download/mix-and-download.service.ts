@@ -22,6 +22,6 @@ export class MixAndDownloadService {
 	}
 
 	getBallotBoxes(): Observable<BallotBox[]> {
-		return this.httpClient.get<BallotBox[]>(`${this.url}/ballot-boxes`);
+		return this.httpClient.get<BallotBox[]>(`${this.url}/ballotboxes`);
 	}
 }

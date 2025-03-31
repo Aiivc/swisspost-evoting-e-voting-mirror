@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -22,18 +22,18 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 @DisplayName("CombineEncLongCodeSharesOutput with")
 class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 
-	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodesVector_4;
+	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodesVector4;
 	private GroupVector<GqElement, GqGroup> preVoteCastReturnCodes4G1;
 	private GroupVector<GqElement, GqGroup> preVoteCastReturnCodes3G1;
 	private GroupVector<GqElement, GqGroup> preVoteCastReturnCodes4G2;
-	private ImmutableList<String> longVoteCastReturnCodesVector_4;
-	private ImmutableList<String> longVoteCastReturnCodesVector_3;
+	private ImmutableList<String> longVoteCastReturnCodesVector4;
+	private ImmutableList<String> longVoteCastReturnCodesVector3;
 
 	@BeforeEach
 	void setUp() {
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final int numberOfVotingOptions = 10;
-		encryptedPreChoiceReturnCodesVector_4 = GroupVector.of(elGamal.neutralElement(numberOfVotingOptions, gqGroup),
+		encryptedPreChoiceReturnCodesVector4 = GroupVector.of(elGamal.neutralElement(numberOfVotingOptions, gqGroup),
 				elGamal.neutralElement(numberOfVotingOptions, gqGroup),
 				elGamal.neutralElement(numberOfVotingOptions, gqGroup),
 				elGamal.neutralElement(numberOfVotingOptions, gqGroup));
@@ -48,9 +48,9 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 				otherGqGroup.getGenerator(),
 				otherGqGroup.getGenerator());
 
-		longVoteCastReturnCodesVector_4 = ImmutableList.of("lVCC1", "lVCC2", "lVCC3", "longVCC4");
+		longVoteCastReturnCodesVector4 = ImmutableList.of("lVCC1", "lVCC2", "lVCC3", "longVCC4");
 
-		longVoteCastReturnCodesVector_3 = ImmutableList.of("lVCC1", "lVCC2", "lVCC3");
+		longVoteCastReturnCodesVector3 = ImmutableList.of("lVCC1", "lVCC2", "lVCC3");
 	}
 
 	@Test
@@ -59,7 +59,7 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
 				.setEncryptedPreChoiceReturnCodesVector(null)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G1)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_4);
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector4);
 
 		assertThrows(NullPointerException.class, builder::build);
 	}
@@ -68,9 +68,9 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 	@DisplayName("The Vector pre-Choice Return Codes null")
 	void outputWithNullPreVoteCastReturnCodes() {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
+				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector4)
 				.setPreVoteCastReturnCodesVector(null)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_4);
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector4);
 
 		assertThrows(NullPointerException.class, builder::build);
 	}
@@ -79,7 +79,7 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 	@DisplayName("The Vector long Vote Cast Return Codes null")
 	void outputWithNullLongVoteCastReturnCodesVector() {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
+				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector4)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G1)
 				.setLongVoteCastReturnCodesAllowList(null);
 		assertThrows(NullPointerException.class, builder::build);
@@ -91,7 +91,7 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
 				.setEncryptedPreChoiceReturnCodesVector(GroupVector.from(ImmutableList.emptyList()))
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G1)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_3);
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector3);
 
 		final Exception exception = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -105,15 +105,15 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 	@DisplayName("The Vector of pre-Vote Cast Return Codes empty")
 	void outputWithEmptyPreVoteCastReturnCodes() {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
+				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector4)
 				.setPreVoteCastReturnCodesVector(GroupVector.from(ImmutableList.emptyList()))
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_3);
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector3);
 
 		final Exception exception = assertThrows(IllegalArgumentException.class, builder::build);
 
 		final String expectedMessage = String.format(
 				"The vector of pre-Vote Cast Return Codes is of incorrect size [size: expected: %s, actual: %s].",
-				encryptedPreChoiceReturnCodesVector_4.size(), 0);
+				encryptedPreChoiceReturnCodesVector4.size(), 0);
 		final String actualMessage = exception.getMessage();
 
 		assertEquals(expectedMessage, actualMessage);
@@ -123,7 +123,7 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 	@DisplayName("Vector of long Vote Cast Return Codes empty")
 	void outputWithEmptyLongVoteCastReturnCodesVector() {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
+				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector4)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G1)
 				.setLongVoteCastReturnCodesAllowList(ImmutableList.emptyList());
 
@@ -131,7 +131,7 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 
 		final String expectedMessage = String.format(
 				"The long Vote Cast Return Codes allow list is of incorrect size [size: expected: %s, "
-						+ "actual: %s].", encryptedPreChoiceReturnCodesVector_4.size(), 0);
+						+ "actual: %s].", encryptedPreChoiceReturnCodesVector4.size(), 0);
 		final String actualMessage = exception.getMessage();
 
 		assertEquals(expectedMessage, actualMessage);
@@ -141,15 +141,15 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 	@DisplayName("Vector of pre-Vote Cast Return Codes is of incorrect size")
 	void buildInputWithWrongChoiceReturnCodesMatrixColumnSize() {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
+				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector4)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes3G1)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_4);
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector4);
 
 		final Exception exception = assertThrows(IllegalArgumentException.class, builder::build);
 
 		final String expectedMessage = String.format(
 				"The vector of pre-Vote Cast Return Codes is of incorrect size [size: expected: %s, actual: %s].",
-				encryptedPreChoiceReturnCodesVector_4.size(), preVoteCastReturnCodes3G1.size());
+				encryptedPreChoiceReturnCodesVector4.size(), preVoteCastReturnCodes3G1.size());
 		final String actualMessage = exception.getMessage();
 
 		assertEquals(expectedMessage, actualMessage);
@@ -159,15 +159,15 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 	@DisplayName("Vector of long Vote Cast Return Codes is of incorrect size")
 	void buildInputWithWrongLongVoteCastReturnCodesSize() {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
+				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector4)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G1)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_3);
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector3);
 
 		final Exception exception = assertThrows(IllegalArgumentException.class, builder::build);
 
 		final String expectedMessage = String.format(
 				"The long Vote Cast Return Codes allow list is of incorrect size [size: expected: %s, actual: %s].",
-				encryptedPreChoiceReturnCodesVector_4.size(), longVoteCastReturnCodesVector_3.size());
+				encryptedPreChoiceReturnCodesVector4.size(), longVoteCastReturnCodesVector3.size());
 		final String actualMessage = exception.getMessage();
 
 		assertEquals(expectedMessage, actualMessage);
@@ -177,9 +177,9 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 	@DisplayName("the Vector of pre-Choice Return Codes and the Vector of pre-Vote Cast Return Codes have different Gd groups")
 	void buildInputWithWrongConfirmationKeysMatrixRowSize() {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
+				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector4)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G2)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_4);
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector4);
 
 		final Exception exception = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -193,17 +193,17 @@ class CombineEncLongCodeSharesOutputTest extends TestGroupSetup {
 	@DisplayName("output for input with same size and Gd group")
 	void outputWithCorrectValues() {
 		final CombineEncLongCodeSharesOutput.Builder builder = new CombineEncLongCodeSharesOutput.Builder()
-				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
+				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector4)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G1)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_4);
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector4);
 
 		final CombineEncLongCodeSharesOutput output = builder.build();
 
-		assertEquals(encryptedPreChoiceReturnCodesVector_4, output.getEncryptedPreChoiceReturnCodesVector(),
+		assertEquals(encryptedPreChoiceReturnCodesVector4, output.getEncryptedPreChoiceReturnCodesVector(),
 				"EncryptedPreChoiceReturnCodesVector expected");
 		assertEquals(preVoteCastReturnCodes4G1, output.getPreVoteCastReturnCodesVector(),
 				"PreVoteCastReturnCodesVector expected");
-		assertEquals(longVoteCastReturnCodesVector_4, output.getLongVoteCastReturnCodesAllowList(),
+		assertEquals(longVoteCastReturnCodesVector4, output.getLongVoteCastReturnCodesAllowList(),
 				"LongVoteCastReturnCodesVector expected");
 	}
 }

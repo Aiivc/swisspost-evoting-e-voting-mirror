@@ -7,11 +7,11 @@ import {
 	Candidate,
 	CandidatePosition,
 	ChosenCandidate,
-	ChosenWriteInCandidate,
+	ChosenWriteIn,
 	ElectionInformation,
 	EmptyPosition,
 	TranslatableText,
-	WriteInCandidate,
+	WriteInPosition,
 } from 'electoral-model';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ChooseFormService} from '../choose-form.service';
@@ -36,7 +36,7 @@ export class ChooseElectionCandidateComponent
 		| Array<ChosenCandidate>
 		| undefined;
 	@Input({required: true}) writeInsChosenInPrimaryElection!:
-		| Array<ChosenWriteInCandidate>
+		| Array<ChosenWriteIn>
 		| undefined;
 	@Output() candidateAccumulated: EventEmitter<Candidate> = new EventEmitter();
 
@@ -44,8 +44,8 @@ export class ChooseElectionCandidateComponent
 	chosenCandidate?: Candidate;
 	candidateAccumulation = 0;
 	isCandidateEligible = false;
-	chosenWriteInCandidateFormGroup?: FormGroupFrom<ChosenWriteInCandidate>;
-	chosenWriteInCandidate?: WriteInCandidate;
+	chosenWriteInFormGroup?: FormGroupFrom<ChosenWriteIn>;
+	chosenWriteInPosition?: WriteInPosition;
 	isFeedbackShown: { selection?: true; accumulation?: true; deletion?: true } =
 		{};
 
@@ -66,7 +66,7 @@ export class ChooseElectionCandidateComponent
 	}
 
 	get isPositionEmpty(): boolean {
-		return !this.chosenCandidate && !this.chosenWriteInCandidate;
+		return !this.chosenCandidate && !this.chosenWriteInPosition;
 	}
 
 	get candidateDescription(): TranslatableText | null {
@@ -91,7 +91,7 @@ export class ChooseElectionCandidateComponent
 	}
 
 	get writeInControl(): FormControl {
-		return this.chosenWriteInCandidateFormGroup?.controls
+		return this.chosenWriteInFormGroup?.controls
 			.writeIn as FormControl;
 	}
 
@@ -107,12 +107,12 @@ export class ChooseElectionCandidateComponent
 		this.updateChosenCandidateWhenFromValueChanges();
 
 		if (this.electionInformation.election.writeInsAllowed) {
-			this.chosenWriteInCandidateFormGroup =
-				this.chooseFormService.createChosenWriteInCandidateFormGroup(
+			this.chosenWriteInFormGroup =
+				this.chooseFormService.createChosenWriteInFormGroup(
 					this.electionInformation,
 					this.positionOnList,
 				);
-			this.updateChosenWriteInCandidateWhenFromValueChanges();
+			this.updateChosenWriteInWhenFromValueChanges();
 		}
 
 		this.updateCandidateAccumulation();
@@ -138,7 +138,7 @@ export class ChooseElectionCandidateComponent
 				if (chosenCandidate) {
 					this.selectCandidate(chosenCandidate);
 				} else {
-					this.selectWriteInCandidate();
+					this.selectWriteIn();
 				}
 
 				this.isFeedbackShown = {selection: true};
@@ -164,15 +164,15 @@ export class ChooseElectionCandidateComponent
 				candidatePosition.candidateListIdentification,
 			);
 
-		// clear write-in candidate
-		this.chosenWriteInCandidateFormGroup?.reset();
+		// clear chosen write-in
+		this.chosenWriteInFormGroup?.reset();
 	}
 
-	selectWriteInCandidate() {
-		if (!this.chosenWriteInCandidateFormGroup) return;
+	selectWriteIn() {
+		if (!this.chosenWriteInFormGroup) return;
 
 		// update write-in answer
-		this.chosenWriteInCandidateFormGroup.controls.writeIn.setValue('');
+		this.chosenWriteInFormGroup.controls.writeIn.setValue('');
 
 		// clear chosen candidate
 		this.chosenCandidateFormGroup.reset();
@@ -185,7 +185,7 @@ export class ChooseElectionCandidateComponent
 
 	unselectCandidate() {
 		this.chosenCandidateFormGroup.reset();
-		this.chosenWriteInCandidateFormGroup?.reset();
+		this.chosenWriteInFormGroup?.reset();
 
 		this.isFeedbackShown = {deletion: true};
 
@@ -228,19 +228,19 @@ export class ChooseElectionCandidateComponent
 	/**
 	 * Observes changes to the chosen write-in candidate.
 	 */
-	private updateChosenWriteInCandidateWhenFromValueChanges() {
-		if (!this.chosenWriteInCandidateFormGroup) return;
+	private updateChosenWriteInWhenFromValueChanges() {
+		if (!this.chosenWriteInFormGroup) return;
 
-		this.chosenWriteInCandidateFormGroup.controls.writeIn.valueChanges
+		this.chosenWriteInFormGroup.controls.writeIn.valueChanges
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe((writeIn) => {
 				if (writeIn === null) {
-					this.chosenWriteInCandidate = undefined;
+					this.chosenWriteInPosition = undefined;
 					return;
 				}
 
-				this.chosenWriteInCandidate =
-					this.electionInformation.writeInCandidates[this.positionOnList - 1];
+				this.chosenWriteInPosition =
+					this.electionInformation.writeInPositions[this.positionOnList - 1];
 			});
 	}
 

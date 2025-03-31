@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -43,18 +43,19 @@ class GetVoterAuthenticationDataAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final int numberOfEligibleVoters = random.genRandomInteger(2) + 1;
-	private static final ImmutableList<String> startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
+	private static final int NUMBER_OF_ELIGIBLE_VOTERS = random.genRandomInteger(2) + 1;
+	private static final ImmutableList<String> startVotingKeys = IntStream.range(0, NUMBER_OF_ELIGIBLE_VOTERS)
 			.mapToObj(ignored -> ElectionSetupUtils.genStartVotingKey())
 			.collect(toImmutableList());
-	private static final ImmutableList<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibleVoters)
+	private static final ImmutableList<String> extendedAuthenticationFactors = IntStream.range(0, NUMBER_OF_ELIGIBLE_VOTERS)
 			.mapToObj(i -> "1944")
 			.collect(toImmutableList());
 	private static final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors);
-	private static final int extendedAuthenticationFactorLength = 4;
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final GetVoterAuthenticationDataContext context = new GetVoterAuthenticationDataContext(electionEventId, numberOfEligibleVoters,
-			extendedAuthenticationFactorLength);
+	private static final int EXTENDED_AUTHENTICATION_FACTOR_LENGTH = 4;
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final GetVoterAuthenticationDataContext context = new GetVoterAuthenticationDataContext(ELECTION_EVENT_ID,
+			NUMBER_OF_ELIGIBLE_VOTERS,
+			EXTENDED_AUTHENTICATION_FACTOR_LENGTH);
 	private static final Hash hash = HashFactory.createHash();
 	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private static final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash,
@@ -86,7 +87,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	@DisplayName("calling getVoterAuthenticationData with invalid election event id throws a FailedValidationException.")
 	void getVoterAuthenticationDataWithInvalidParametersThrows() {
 		assertThrows(FailedValidationException.class,
-				() -> new GetVoterAuthenticationDataContext("not UUID", numberOfEligibleVoters, extendedAuthenticationFactorLength));
+				() -> new GetVoterAuthenticationDataContext("not UUID", NUMBER_OF_ELIGIBLE_VOTERS, EXTENDED_AUTHENTICATION_FACTOR_LENGTH));
 	}
 
 	@Test

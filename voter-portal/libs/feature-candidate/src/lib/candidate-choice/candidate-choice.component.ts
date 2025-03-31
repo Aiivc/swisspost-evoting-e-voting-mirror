@@ -19,7 +19,7 @@ export class CandidateChoiceComponent implements AfterContentInit {
 	@Input({required: true}) electionInformationAnswers: ElectionInformationAnswers | undefined;
 
 	candidate?: Candidate;
-	writeInCandidate?: string;
+	writeIn?: string;
 
 	candidateShortChoiceReturnCode?: Signal<CandidateShortChoiceReturnCode | undefined>
 
@@ -31,7 +31,7 @@ export class CandidateChoiceComponent implements AfterContentInit {
 
 	get isPositionEmpty(): boolean | undefined {
 		if (this.isAnswerUnknown) return undefined;
-		return !this.candidate && !this.writeInCandidate;
+		return !this.candidate && !this.writeIn;
 	}
 
 	ngAfterContentInit() {
@@ -45,12 +45,12 @@ export class CandidateChoiceComponent implements AfterContentInit {
 
 		const answerIndex = this.emptyPosition.positionOnList - 1;
 
-		if (this.electionInformationAnswers.chosenWriteInCandidates) {
-			const chosenWriteInCandidate = this.electionInformationAnswers.chosenWriteInCandidates[answerIndex];
-			if (chosenWriteInCandidate?.writeIn) this.writeInCandidate = chosenWriteInCandidate.writeIn;
+		if (this.electionInformationAnswers.chosenWriteIns) {
+			const chosenWriteIn = this.electionInformationAnswers.chosenWriteIns[answerIndex];
+			if (chosenWriteIn?.writeIn) this.writeIn = chosenWriteIn.writeIn;
 		}
 
-		if (this.writeInCandidate) return;
+		if (this.writeIn) return;
 
 		const chosenCandidate = this.electionInformationAnswers.chosenCandidates[answerIndex];
 		this.candidate = chosenCandidate && this.electionInformation.candidates.find(candidate => {

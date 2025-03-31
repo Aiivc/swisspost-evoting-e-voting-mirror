@@ -17,7 +17,7 @@ import {
 import {
 	ChosenCandidate,
 	ChosenList,
-	ChosenWriteInCandidate,
+	ChosenWriteIn,
 	ElectionAnswers,
 	ElectionInformation,
 	ElectionInformationAnswers,
@@ -26,7 +26,7 @@ import {
 	StandardQuestion,
 	VoteAnswers,
 	VoteTexts,
-	WriteInCandidate,
+	WriteInPosition,
 } from 'electoral-model';
 import {FormGroupFrom} from '@vp/util-types';
 import {MockProvider} from 'ng-mocks';
@@ -252,11 +252,11 @@ describe('ChooseFormService', () => {
 			).toEqual(emptyPositionIds);
 		});
 
-		it('should add chosenWriteInCandidates control if writeInsAllowed is true', () => {
+		it('should add chosenWriteIns control if writeInsAllowed is true', () => {
 			createElectionInformationAnswersFormGroup({writeInsAllowed: true});
 
 			expect(
-				electionInformationAnswerFormGroup.controls.chosenWriteInCandidates,
+				electionInformationAnswerFormGroup.controls.chosenWriteIns,
 			).toBeDefined();
 		});
 
@@ -342,70 +342,70 @@ describe('ChooseFormService', () => {
 		});
 	});
 
-	describe('createChosenWriteInCandidateFormGroup', () => {
+	describe('createChosenWriteInFormGroup', () => {
 		let electionInformation: ElectionInformation;
 		let candidatePosition: number;
-		let writeInCandidate: WriteInCandidate | undefined;
-		let chosenWriteInCandidateFormGroup:
-			| FormGroupFrom<ChosenWriteInCandidate>
+		let writeInPosition: WriteInPosition | undefined;
+		let chosenWriteInFormGroup:
+			| FormGroupFrom<ChosenWriteIn>
 			| undefined;
 		let parentControl: FormArray;
 
-		const createWriteInCandidateAnswer = (
+		const createWriteInAnswer = (
 			options: object = {writeInsAllowed: true},
 		) => {
 			electionInformation = MockElectionInformation(options);
 
-			if (electionInformation.writeInCandidates.length === 0) {
+			if (electionInformation.writeInPositions.length === 0) {
 				return;
 			}
 
 			candidatePosition = RandomInt(
-				electionInformation.writeInCandidates.length,
+				electionInformation.writeInPositions.length,
 				1,
 			);
-			writeInCandidate = electionInformation.writeInCandidates.find(
-				(candidate) => {
-					return candidate.position === candidatePosition;
+			writeInPosition = electionInformation.writeInPositions.find(
+				(writeInPosition) => {
+					return writeInPosition.position === candidatePosition;
 				},
 			);
 
 			parentControl = MockFormArray(candidatePosition - 1);
 			updateControlContainer(
-				new FormGroup({chosenWriteInCandidates: parentControl}),
+				new FormGroup({chosenWriteIns: parentControl}),
 			);
 
-			chosenWriteInCandidateFormGroup =
-				service.createChosenWriteInCandidateFormGroup(
+			chosenWriteInFormGroup =
+				service.createChosenWriteInFormGroup(
 					electionInformation,
 					candidatePosition,
 				);
 		};
 
-		it('should not initialize writeInCandidateAnswer form group when there is no writeInCandidate', () => {
-			createWriteInCandidateAnswer({writeInsAllowed: false});
+		it('should not initialize writeInAnswer form group when there is no writeInPosition', () => {
+			createWriteInAnswer({writeInsAllowed: false});
 
-			expect(writeInCandidate).toBeUndefined();
-			expect(chosenWriteInCandidateFormGroup).toBeUndefined();
+			expect(writeInPosition).toBeUndefined();
+			expect(chosenWriteInFormGroup).toBeUndefined();
 		});
 
-		it('should initialize writeInCandidateAnswer form group when there is a writeInCandidate', () => {
-			createWriteInCandidateAnswer();
+		it('should initialize writeInAnswer form group when there is a writeInPosition', () => {
+			createWriteInAnswer();
 
-			expect(writeInCandidate).toBeDefined();
-			expect(chosenWriteInCandidateFormGroup).toBeDefined();
-			expect(chosenWriteInCandidateFormGroup?.value).toEqual({
-				writeInCandidateIdentification:
-				writeInCandidate?.writeInCandidateIdentification,
+			expect(writeInPosition).toBeDefined();
+			expect(chosenWriteInFormGroup).toBeDefined();
+			expect(chosenWriteInFormGroup?.value).toEqual({
+				writeInPositionIdentification:
+				writeInPosition?.writeInPositionIdentification,
 				writeIn: null,
 			});
 		});
 
-		it('should add writeInCandidateAnswer form group to the parent FormGroup', () => {
-			createWriteInCandidateAnswer();
+		it('should add writeInAnswer form group to the parent FormGroup', () => {
+			createWriteInAnswer();
 
 			expect(parentControl.at(candidatePosition - 1)).toBe(
-				chosenWriteInCandidateFormGroup,
+				chosenWriteInFormGroup,
 			);
 		});
 	});

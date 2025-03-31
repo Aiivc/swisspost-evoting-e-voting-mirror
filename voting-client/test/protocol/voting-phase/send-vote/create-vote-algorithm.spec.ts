@@ -3,7 +3,7 @@
  */
 
 import {Vote} from "../../../../src/protocol/voting-phase/send-vote/create-vote.types";
-import {getPsi} from "../../../../src/protocol/preliminaries/voting-options/encoding/get-psi.algorithm";
+import {getPsi} from "../../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-psi.algorithm";
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";

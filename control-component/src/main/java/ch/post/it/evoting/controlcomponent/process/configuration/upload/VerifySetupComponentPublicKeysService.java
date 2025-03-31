@@ -16,12 +16,15 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
-import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.CcmjElectionKeysService;
+import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -34,21 +37,22 @@ public class VerifySetupComponentPublicKeysService {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(VerifySetupComponentPublicKeysService.class);
 
+	private final int nodeId;
 	private final ElectionEventService electionEventService;
 	private final ElectionEventContextService electionEventContextService;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm;
 
-	@Value("${nodeID}")
-	private int nodeId;
-
 	public VerifySetupComponentPublicKeysService(
+			@Value("${nodeID}")
+			final int nodeId,
 			final ElectionEventService electionEventService,
 			final ElectionEventContextService electionEventContextService,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm) {
+		this.nodeId = nodeId;
 		this.electionEventService = electionEventService;
 		this.electionEventContextService = electionEventContextService;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
@@ -89,10 +93,15 @@ public class VerifySetupComponentPublicKeysService {
 				.filter(controlComponentPublicKeys -> controlComponentPublicKeys.nodeId() == nodeId)
 				.collect(MoreCollectors.onlyElement());
 
-		final ElGamalMultiRecipientPublicKey ccrjReturnCodesEncryptionPublicKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId)
-				.ccrjChoiceReturnCodesEncryptionKeyPair().getPublicKey();
-		checkState(ccrjReturnCodesEncryptionPublicKey.equals(receivedControlComponentPublicKeys.ccrjChoiceReturnCodesEncryptionPublicKey()),
-				"The Setup Component CCRj Return Codes encryption public key does not match the saved CCRj Return Codes encryption public key. [electionEventId: %s, nodeId: %s]",
+		final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey = ccrjReturnCodesKeysService.getCcrjChoiceReturnCodesEncryptionKeyPair(
+				electionEventId).getPublicKey();
+		checkState(ccrjChoiceReturnCodesEncryptionPublicKey.equals(receivedControlComponentPublicKeys.ccrjChoiceReturnCodesEncryptionPublicKey()),
+				"The Setup Component CCRj Return Codes encryption public key does not match the saved CCRj Choice Return Codes encryption public key. [electionEventId: %s, nodeId: %s]",
+				electionEventId, nodeId);
+
+		final GroupVector<SchnorrProof, ZqGroup> ccrjSchnorrProofs = ccrjReturnCodesKeysService.getCcrjSchnorrProofs(electionEventId);
+		checkState(ccrjSchnorrProofs.equals(receivedControlComponentPublicKeys.ccrjSchnorrProofs()),
+				"The Setup Component CCRj Return Codes Schnorr proofs do not match the saved CCRj Schnorr proofs. [electionEventId: %s, nodeId: %s]",
 				electionEventId, nodeId);
 
 		final ElGamalMultiRecipientPublicKey ccmjElectionPublicKey = ccmjElectionKeysService.getCcmjElectionKeyPair(electionEventId).getPublicKey();
@@ -100,11 +109,16 @@ public class VerifySetupComponentPublicKeysService {
 				"The Setup Component CCMj election public key does not match the saved CCMj election public key. [electionEventId: %s, nodeId: %s]",
 				electionEventId, nodeId);
 
+		final GroupVector<SchnorrProof, ZqGroup> ccmjSchnorrProofs = ccmjElectionKeysService.getCcmjSchnorrProofs(electionEventId);
+		checkState(ccmjSchnorrProofs.equals(receivedControlComponentPublicKeys.ccmjSchnorrProofs()),
+				"The Setup Component CCMj Schnorr proofs do not match the saved CCMj Schnorr proofs. [electionEventId: %s, nodeId: %s]",
+				electionEventId, nodeId);
+
 		// Verify public keys Schnorr proofs.
 		final ElectionEventContext electionEventContext = electionEventContextService.getElectionEventContext(electionEventId);
 		final VerifyKeyGenerationSchnorrProofsInput verifyKeyGenerationSchnorrProofsInput = new VerifyKeyGenerationSchnorrProofsInput(
 				setupComponentPublicKeys);
 		checkState(verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(electionEventContext,
-				verifyKeyGenerationSchnorrProofsInput), "The Schnorr proofs are invalid. [electionEventId: %s]", electionEventId);
+				verifyKeyGenerationSchnorrProofsInput), "The Schnorr proofs are invalid. [electionEventId: %s, nodeId: %s]", electionEventId, nodeId);
 	}
 }

@@ -7,37 +7,44 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 
 import java.util.stream.IntStream;
 
-import jakarta.json.JsonArray;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 
 @Service
 public class ElectoralBoardService {
 
-	private final ElectionEventService electionEventService;
 	private final ElectoralBoardRepository electoralBoardRepository;
 
-	public ElectoralBoardService(
-			final ElectionEventService electionEventService,
-			final ElectoralBoardRepository electoralBoardRepository) {
-		this.electionEventService = electionEventService;
+	public ElectoralBoardService(final ElectoralBoardRepository electoralBoardRepository) {
 		this.electoralBoardRepository = electoralBoardRepository;
 	}
 
 	public ElectoralBoard getElectoralBoard() {
-		final String electionEventId = electionEventService.findElectionEventId();
-		final JsonArray electoralBoardResult = JsonUtils.getJsonObject(electoralBoardRepository.listByElectionEvent(electionEventId))
-				.getJsonArray(JsonConstants.RESULT);
+		final ImmutableList<ElectoralBoardEntity> electoralBoardEntities = ImmutableList.from(electoralBoardRepository.findAll());
 
-		final String id = electoralBoardResult.getJsonObject(0).getString(JsonConstants.ID);
-		final String alias = electoralBoardResult.getJsonObject(0).getString(JsonConstants.ALIAS);
-		final JsonArray boardMembersJsonArray = electoralBoardResult.getJsonObject(0).getJsonArray(JsonConstants.BOARD_MEMBERS);
-		final ImmutableList<BoardMember> boardMembers = IntStream.range(0, boardMembersJsonArray.size())
-				.mapToObj(index -> new BoardMember(String.valueOf(index), boardMembersJsonArray.getString(index)))
+		if (electoralBoardEntities.isEmpty()) {
+			return null;
+		}
+		if (electoralBoardEntities.size() > 1) {
+			throw new IllegalStateException("More than one electoral board is available in the database.");
+		}
+
+		final ElectoralBoardEntity electoralBoardEntity = electoralBoardEntities.get(0);
+		final ImmutableList<BoardMember> boardMembers = IntStream.range(0, electoralBoardEntity.getBoardMembers().size())
+				.mapToObj(index -> new BoardMember(String.valueOf(index), electoralBoardEntity.getBoardMembers().get(index)))
 				.collect(toImmutableList());
-		return new ElectoralBoard(id, alias, boardMembers);
+
+		return new ElectoralBoard(electoralBoardEntity.getElectoralBoardId(), electoralBoardEntity.getAlias(), boardMembers);
 	}
+
+	@Transactional
+	public void updateStatus(final String electoralBoardId, final Status status) {
+		final ElectoralBoardEntity electoralBoardEntity = electoralBoardRepository.findById(electoralBoardId)
+				.orElseThrow(() -> new IllegalStateException("The electoral board with the given id does not exist."));
+		electoralBoardEntity.setStatus(status.name());
+		electoralBoardRepository.save(electoralBoardEntity);
+	}
+
 }

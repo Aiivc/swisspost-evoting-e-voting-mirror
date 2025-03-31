@@ -15,6 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 class QuestionSummaryTest {
 
+	private int questionPosition;
 	private String questionNumber;
 	private ImmutableList<Description> questionInfo;
 	private ImmutableList<AnswerSummary> answers;
@@ -23,6 +24,7 @@ class QuestionSummaryTest {
 	void setUp() {
 		final SummaryGenerator summaryGenerator = new SummaryGenerator();
 		final QuestionSummary questionSummary = summaryGenerator.generateQuestionSummary();
+		questionPosition = questionSummary.questionPosition();
 		questionNumber = questionSummary.questionNumber();
 		questionInfo = questionSummary.questionInfo();
 		answers = questionSummary.answers();
@@ -31,14 +33,24 @@ class QuestionSummaryTest {
 	@Test
 	@DisplayName("should create instance with valid inputs")
 	void shouldCreateInstanceWithValidInputs() {
-		assertDoesNotThrow(() -> new QuestionSummary(questionNumber, questionInfo, answers));
+		assertDoesNotThrow(() -> new QuestionSummary(questionPosition, questionNumber, questionInfo, answers));
+	}
+
+	@Test
+	@DisplayName("should throw exception when questionPosition is negative")
+	void shouldThrowExceptionWhenQuestionPositionIsNegative() {
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new QuestionSummary( -1, questionNumber, questionInfo, answers));
+
+		final String expected = "The questionPosition must be positive.";
+		assertEquals(expected, exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("should throw exception when questionNumber is blank")
 	void shouldThrowExceptionWhenQuestionNumberIsBlank() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new QuestionSummary(" ", questionInfo, answers));
+				() -> new QuestionSummary( questionPosition, " ", questionInfo, answers));
 
 		final String expected = "String to validate must not be blank.";
 		assertEquals(expected, exception.getMessage());
@@ -47,12 +59,12 @@ class QuestionSummaryTest {
 	@Test
 	@DisplayName("should throw exception when questionInfo is null")
 	void shouldThrowExceptionWhenQuestionInfoIsNull() {
-		assertThrows(NullPointerException.class, () -> new QuestionSummary(questionNumber, null, answers));
+		assertThrows(NullPointerException.class, () -> new QuestionSummary(questionPosition, questionNumber, null, answers));
 	}
 
 	@Test
 	@DisplayName("should throw exception when answers is null")
 	void shouldThrowExceptionWhenAnswersIsNull() {
-		assertThrows(NullPointerException.class, () -> new QuestionSummary(questionNumber, questionInfo, null));
+		assertThrows(NullPointerException.class, () -> new QuestionSummary(questionPosition, questionNumber, questionInfo, null));
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
 import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;

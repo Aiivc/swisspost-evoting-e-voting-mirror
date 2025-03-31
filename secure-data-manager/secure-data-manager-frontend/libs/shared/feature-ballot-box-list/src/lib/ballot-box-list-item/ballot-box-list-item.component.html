@@ -41,14 +41,14 @@
 	<td class="ps-3">
 		{{ 'ballotBoxListItem.category.' + ballotBoxCategory(ballotBox) | translate }}
 	</td>
-	<td class="fw-bold">{{ ballotBox.defaultTitle }}</td>
+	<td class="fw-bold">{{ ballotBox.description }}</td>
 	<td>
-		{{ ballotBox.dateFrom | date }}<br/>
-		{{ ballotBox.dateFrom | date: 'mediumTime' }}
+		{{ ballotBox.startTime | date }}<br/>
+		{{ ballotBox.startTime | date: 'mediumTime' }}
 	</td>
 	<td>
-		{{ ballotBox.dateTo | date }}<br/>
-		{{ ballotBox.dateTo | date: 'mediumTime' }}
+		{{ ballotBox.finishTime | date }}<br/>
+		{{ ballotBox.finishTime | date: 'mediumTime' }}
 	</td>
 	<td>
 		{{ 'ballotBoxListItem.gracePeriod' | translate: ballotBox }}
@@ -133,4 +133,15 @@
 			{{ 'ballotBoxListItem.status.decrypted' | translate }}
 		</ng-template>
 	</td>
+	@if (isResultLinkEnable) {
+		<td>
+			<button
+					(click)="showResults(ballotBox)"
+					class="btn btn-link"
+					type="button"
+			>
+				{{ 'ballotBoxListItem.results' | translate }}
+			</button>
+		</td>
+	}
 </ng-container>

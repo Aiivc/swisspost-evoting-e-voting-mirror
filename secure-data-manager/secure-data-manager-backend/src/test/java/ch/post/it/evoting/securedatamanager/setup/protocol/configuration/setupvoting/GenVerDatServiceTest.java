@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -47,7 +47,7 @@ class GenVerDatServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final int chunkSize = 3;
+	private static final int CHUNK_SIZE = 3;
 
 	private static GenVerDatService genVerDatService;
 	private static PrecomputeContext precomputeContext;
@@ -82,10 +82,10 @@ class GenVerDatServiceTest {
 
 	private static Stream<Arguments> provideNullParameters() {
 		return Stream.of(
-				Arguments.of(null, numberOfEligibleVoters, chunkSize, electionEventContextPayload, setupPublicKey, primesMappingTable),
-				Arguments.of(precomputeContext, numberOfEligibleVoters, chunkSize, null, setupPublicKey, primesMappingTable),
-				Arguments.of(precomputeContext, numberOfEligibleVoters, chunkSize, electionEventContextPayload, null, primesMappingTable),
-				Arguments.of(precomputeContext, numberOfEligibleVoters, chunkSize, electionEventContextPayload, setupPublicKey, null)
+				Arguments.of(null, numberOfEligibleVoters, CHUNK_SIZE, electionEventContextPayload, setupPublicKey, primesMappingTable),
+				Arguments.of(precomputeContext, numberOfEligibleVoters, CHUNK_SIZE, null, setupPublicKey, primesMappingTable),
+				Arguments.of(precomputeContext, numberOfEligibleVoters, CHUNK_SIZE, electionEventContextPayload, null, primesMappingTable),
+				Arguments.of(precomputeContext, numberOfEligibleVoters, CHUNK_SIZE, electionEventContextPayload, setupPublicKey, null)
 		);
 	}
 
@@ -107,7 +107,7 @@ class GenVerDatServiceTest {
 	@DisplayName("invalid number of eligible voters throws IllegalArgumentException")
 	void genVerDatWithInvalidNumberOfEligibleVotersThrows(final int invalidNumberOfEligibleVoters) {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(precomputeContext, invalidNumberOfEligibleVoters, chunkSize, electionEventContextPayload,
+				() -> genVerDatService.genVerDat(precomputeContext, invalidNumberOfEligibleVoters, CHUNK_SIZE, electionEventContextPayload,
 						setupPublicKey,
 						primesMappingTable));
 
@@ -135,7 +135,7 @@ class GenVerDatServiceTest {
 		when(anotherSetupPublicKey.getGroup()).thenReturn(GroupTestData.getDifferentGqGroup(encryptionGroup));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, chunkSize, electionEventContextPayload,
+				() -> genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, CHUNK_SIZE, electionEventContextPayload,
 						anotherSetupPublicKey, primesMappingTable));
 
 		assertEquals("The group of the setup public key must be equal to the encryption group.", Throwables.getRootCause(exception).getMessage());
@@ -148,7 +148,7 @@ class GenVerDatServiceTest {
 		when(anotherPrimesMappingTable.getEncryptionGroup()).thenReturn(GroupTestData.getDifferentGqGroup(encryptionGroup));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, chunkSize, electionEventContextPayload,
+				() -> genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, CHUNK_SIZE, electionEventContextPayload,
 						setupPublicKey, anotherPrimesMappingTable));
 
 		assertEquals("The group of the primes mapping table must be equal to the encryption group.", Throwables.getRootCause(exception).getMessage());
@@ -163,7 +163,7 @@ class GenVerDatServiceTest {
 		when(anotherElectionEventContextPayload.getEncryptionGroup()).thenReturn(encryptionGroup);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, chunkSize, anotherElectionEventContextPayload,
+				() -> genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, CHUNK_SIZE, anotherElectionEventContextPayload,
 						setupPublicKey, primesMappingTable));
 
 		assertEquals("The election event identifier must be equal to the election event identifier in the election event context payload.",
@@ -173,7 +173,7 @@ class GenVerDatServiceTest {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void genVerDatWithValidParametersDoesNotThrow() {
-		assertDoesNotThrow(() -> genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, chunkSize,
+		assertDoesNotThrow(() -> genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters, CHUNK_SIZE,
 				electionEventContextPayload, setupPublicKey, primesMappingTable));
 	}
 

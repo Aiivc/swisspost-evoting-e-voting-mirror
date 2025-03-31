@@ -6,11 +6,6 @@ package ch.post.it.evoting.securedatamanager.tally.process.collectdataverifier;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.function.Predicate;
-
-import jakarta.json.JsonArray;
-import jakarta.json.JsonObject;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -25,10 +20,9 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPaylo
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 
 @Service
@@ -37,20 +31,20 @@ public class TallyComponentFilesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentFilesService.class);
 
-	private final TallyComponentEch0222Service tallyComponentEch0222Service;
+	private final BallotBoxService ballotBoxService;
 	private final EvotingConfigService evotingConfigService;
-	private final BallotBoxRepository ballotBoxRepository;
 	private final TallyComponentVotesService tallyComponentVotesService;
+	private final TallyComponentEch0222Service tallyComponentEch0222Service;
 
 	public TallyComponentFilesService(
-			final TallyComponentEch0222Service tallyComponentEch0222Service,
+			final BallotBoxService ballotBoxService,
 			final EvotingConfigService evotingConfigService,
-			final BallotBoxRepository ballotBoxRepository,
-			final TallyComponentVotesService tallyComponentVotesService) {
-		this.tallyComponentEch0222Service = tallyComponentEch0222Service;
+			final TallyComponentVotesService tallyComponentVotesService,
+			final TallyComponentEch0222Service tallyComponentEch0222Service) {
+		this.ballotBoxService = ballotBoxService;
 		this.evotingConfigService = evotingConfigService;
-		this.ballotBoxRepository = ballotBoxRepository;
 		this.tallyComponentVotesService = tallyComponentVotesService;
+		this.tallyComponentEch0222Service = tallyComponentEch0222Service;
 	}
 
 	/**
@@ -82,29 +76,23 @@ public class TallyComponentFilesService {
 		final Configuration configuration = evotingConfigService.load();
 		final ImmutableList<AuthorizationType> allAuthorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
 
-		final JsonArray ballotBoxesJsonArray = JsonUtils.getJsonObject(ballotBoxRepository.listByElectionEvent(electionEventId))
-				.getJsonArray(JsonConstants.RESULT);
-
-		final Predicate<JsonObject> isDecrypted = bb -> BallotBoxStatus.DECRYPTED.name().equals(bb.getString(JsonConstants.STATUS));
+		final ImmutableList<BallotBox> ballotBoxes = ballotBoxService.getBallotBoxes(electionEventId);
 
 		record TallyComponentVotesTuple(String authorizationName, TallyComponentVotesPayload tallyComponentVotesPayload) {
 		}
 
-		// Ballot box default title corresponds to the authorization name.
-
-		return ballotBoxesJsonArray.stream()
+		return ballotBoxes.stream()
 				.parallel()
-				.map(JsonObject.class::cast)
-				.filter(isDecrypted)
-				.map(ballotBoxJsonObject -> {
-					final String ballotBoxId = ballotBoxJsonObject.getString(JsonConstants.ID);
+				.filter(ballotBox -> BallotBoxStatus.DECRYPTED.name().equals(ballotBox.status()))
+				.map(ballotBox -> {
+					final String ballotBoxId = ballotBox.id();
 
-					// Ballot box default title corresponds to the authorization name.
-					final String ballotBoxDefaultTitle = ballotBoxJsonObject.getString(JsonConstants.DEFAULT_TITLE);
+					// Ballot box description corresponds to the authorization name.
+					final String ballotBoxDescription = ballotBox.description();
 
 					final String authorizationName = allAuthorizations.stream().parallel()
 							.map(AuthorizationType::getAuthorizationName)
-							.filter(name -> name.equals(ballotBoxDefaultTitle))
+							.filter(name -> name.equals(ballotBoxDescription))
 							.collect(MoreCollectors.onlyElement());
 
 					return new TallyComponentVotesTuple(authorizationName, tallyComponentVotesService.load(electionEventId, ballotBoxId));

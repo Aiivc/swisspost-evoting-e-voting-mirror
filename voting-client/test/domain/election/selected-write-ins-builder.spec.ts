@@ -18,10 +18,10 @@ describe('Selected write-ins builder', function (): void {
 					listIdentification: electionInformation.emptyList.listIdentification,
 					emptyPositionIds: []
 				},
-				chosenWriteInCandidates: electionInformation.election.writeInsAllowed ?
-					// Write-in candidate chosen for the first position of all elections that allow write-ins
-					electionInformation.writeInCandidates.map((writeInCandidate, writeInIndex) => ({
-							writeInCandidateIdentification: writeInCandidate.writeInCandidateIdentification,
+				chosenWriteIns: electionInformation.election.writeInsAllowed ?
+					// Write-in chosen for the first position of all elections that allow write-ins
+					electionInformation.writeInPositions.map((writeInPosition, writeInIndex) => ({
+							writeInPositionIdentification: writeInPosition.writeInPositionIdentification,
 							writeIn: writeInIndex === 0 ? `WriteIn ${electionIndex}` : null
 						})
 					) : undefined
@@ -51,10 +51,10 @@ describe('Selected write-ins builder', function (): void {
 					listIdentification: electionInformation.emptyList.listIdentification,
 					emptyPositionIds: []
 				},
-				chosenWriteInCandidates: electionInformation.election.writeInsAllowed ?
-					// Write-in candidate chosen for the first position of all elections that allow write-ins
-					electionInformation.writeInCandidates.map(writeInCandidate => ({
-							writeInCandidateIdentification: writeInCandidate.writeInCandidateIdentification,
+				chosenWriteIns: electionInformation.election.writeInsAllowed ?
+					// Write-in chosen for the first position of all elections that allow write-ins
+					electionInformation.writeInPositions.map(writeInPosition => ({
+							writeInPositionIdentification: writeInPosition.writeInPositionIdentification,
 							writeIn: null
 						})
 					) : undefined

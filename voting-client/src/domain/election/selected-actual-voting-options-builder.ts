@@ -7,7 +7,7 @@ import {ACTUAL_VOTING_OPTION_DELIMITER} from "../voting-options-constants";
 import {PrimesMappingTable} from "./primes-mapping-table";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {getActualVotingOptions} from "../../protocol/preliminaries/voting-options/encoding/get-actual-voting-options.algorithm";
+import {getActualVotingOptions} from "../../protocol/preliminaries/electoral-model/primes-mapping-table/get-actual-voting-options.algorithm";
 
 /**
  * Gets and validates the selected actual voting options from the voter's answers.
@@ -94,8 +94,8 @@ function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: Ele
 	return ImmutableArray.from(
 		electionInformationAnswer.chosenCandidates.map((chosenCandidate, index) => {
 			const candidateChosen: boolean = chosenCandidate.candidateIdentification !== null;
-			const writeInsAllowed: boolean = electionInformationAnswer.chosenWriteInCandidates !== undefined;
-			const writeInCandidateChosen: boolean = writeInsAllowed && electionInformationAnswer.chosenWriteInCandidates[index].writeIn !== null;
+			const writeInsAllowed: boolean = electionInformationAnswer.chosenWriteIns !== undefined;
+			const writeInChosen: boolean = writeInsAllowed && electionInformationAnswer.chosenWriteIns[index].writeIn !== null;
 
 			if (candidateChosen) {
 				const candidateAccumulation: number = candidateAccumulations[chosenCandidate.candidateIdentification] ?? 0;
@@ -106,10 +106,10 @@ function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: Ele
 					+ candidateAccumulation;
 				candidateAccumulations[chosenCandidate.candidateIdentification] = candidateAccumulation + 1;
 				return actualVotingOptionCandidate;
-			} else if (writeInCandidateChosen) {
+			} else if (writeInChosen) {
 				return electionInformationAnswer.electionIdentification
 					+ ACTUAL_VOTING_OPTION_DELIMITER
-					+ electionInformationAnswer.chosenWriteInCandidates[index].writeInCandidateIdentification;
+					+ electionInformationAnswer.chosenWriteIns[index].writeInPositionIdentification;
 			} else {
 				return electionInformationAnswer.electionIdentification
 					+ ACTUAL_VOTING_OPTION_DELIMITER

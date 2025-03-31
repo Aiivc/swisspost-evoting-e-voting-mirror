@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.tools;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.tools.EncryptionDecryptionService.Mode.DECRYPT;
 import static ch.post.it.evoting.tools.EncryptionDecryptionService.Mode.ENCRYPT;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -76,7 +75,8 @@ class EncryptionDecryptionServiceTest {
 		Files.createFile(plaintextFilePath);
 
 		// create random plaintext.
-		final String randomString = random.genRandomString(ID_LENGTH, Base64Alphabet.getInstance());
+		final int randomStringLength = random.genRandomInteger(40);
+		final String randomString = random.genRandomString(randomStringLength, Base64Alphabet.getInstance());
 
 		// write random plaintext to file.
 		Files.writeString(plaintextFilePath, randomString);

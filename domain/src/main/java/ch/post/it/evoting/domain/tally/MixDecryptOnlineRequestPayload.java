@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally;
 
@@ -12,6 +12,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
@@ -20,7 +24,7 @@ public record MixDecryptOnlineRequestPayload(String electionEventId,
 											 String ballotBoxId,
 											 int nodeId,
 											 ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads,
-											 ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads) {
+											 ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads) implements HashableList {
 
 	public MixDecryptOnlineRequestPayload {
 
@@ -54,4 +58,14 @@ public record MixDecryptOnlineRequestPayload(String electionEventId,
 
 	}
 
+	@Override
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				HashableString.from(electionEventId),
+				HashableString.from(ballotBoxId),
+				HashableBigInteger.from(nodeId),
+				HashableList.from(controlComponentVotesHashPayloads),
+				HashableList.from(controlComponentShufflePayloads)
+		);
+	}
 }

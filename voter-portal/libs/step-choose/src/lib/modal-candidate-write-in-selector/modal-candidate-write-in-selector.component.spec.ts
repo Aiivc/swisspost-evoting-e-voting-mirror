@@ -45,7 +45,7 @@ describe('ModalCandidateWriteInSelectorComponent', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('should display the "Select" button when write-in-candidate is not already selected', () => {
+	it('should display the "Select" button when write-in-position is not already selected', () => {
 		expect(
 			getSelectListButton()
 				.query(By.directive(IconComponent))
@@ -58,7 +58,7 @@ describe('ModalCandidateWriteInSelectorComponent', () => {
 		).toBe('candidateselection.candidateresult.select');
 	});
 
-	it('should call selectWriteInCandidate() and close modal with no params when button is clicked', () => {
+	it('should call selectWriteIn() and close modal with no params when button is clicked', () => {
 		getSelectListButton().nativeElement.click();
 		expect(modalClose).toHaveBeenNthCalledWith(1);
 	});

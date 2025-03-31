@@ -11,6 +11,9 @@ import java.time.format.DateTimeFormatter;
  */
 public final class Constants {
 
+	// We define a dummy election event ID to test the proper deployment of the voter portal without setting up an actual election event.
+	public static final String DUMMY_ELECTION_EVENT_ID = "00000000000000000000000000000000";
+
 	public static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
@@ -18,8 +21,6 @@ public final class Constants {
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_ID = "verificationCardId";
 
 	public static final String PARAMETER_VALUE_CREDENTIAL_ID = "credentialId";
-
-	public static final String PARTIAL_VOTING_CARD_ID = "partialVotingCardId";
 
 	public static final String VOTING_CARD_ID = "votingCardId";
 

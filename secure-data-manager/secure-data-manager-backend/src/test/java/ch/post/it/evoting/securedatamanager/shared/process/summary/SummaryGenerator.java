@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -8,9 +8,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 
-import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -19,6 +19,8 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure.PreconfigureSummary;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure.VerificationCardSetSummary;
@@ -35,10 +37,10 @@ public class SummaryGenerator {
 				Language.IT.name(), "Elezione",
 				Language.RM.name(), "Votaziun"
 		);
-		final Date contestDate = Date.from(Instant.now());
+		final LocalDate contestDate = LocalDateUtils.now();
 		final String electionEventSeed = "NE_20241112_TT01";
-		final Date evotingFromDate = Date.from(Instant.now());
-		final Date evotingToDate = Date.from(Instant.now().plusSeconds(600));
+		final LocalDateTime evotingFromDate = LocalDateTimeUtils.now();
+		final LocalDateTime evotingToDate = evotingFromDate.plusSeconds(600);
 		final int gracePeriod = 900;
 		final int voterTotal = random.genRandomInteger(100) + 1;
 		final ImmutableList<String> extendedAuthenticationType = ImmutableList.of("birthDate");
@@ -108,8 +110,8 @@ public class SummaryGenerator {
 		final String authorizationId = "authorization-id";
 		final String authorizationName = "authorization name";
 		final boolean isTest = random.genRandomInteger(10) % 2 == 0;
-		final Date fromDate = Date.from(Instant.now());
-		final Date toDate = Date.from(Instant.now().plusSeconds(600));
+		final LocalDateTime fromDate = LocalDateTimeUtils.now();
+		final LocalDateTime toDate = fromDate.plusSeconds(600);
 		final long numberOfVoters = random.genRandomInteger(100) + 1;
 		final ImmutableList<AuthorizationObjectSummary> authorizationObjects = Stream.generate(this::generateAuthorizationObjectSummary)
 				.limit(random.genRandomInteger(3) + 1)
@@ -177,7 +179,7 @@ public class SummaryGenerator {
 		final String familyName = "family name";
 		final String firstName = "first name";
 		final String callName = "call name";
-		final Date dateOfBirth = Date.from(Instant.now());
+		final LocalDate dateOfBirth = LocalDateUtils.now();
 		final boolean isIncumbent = random.genRandomInteger(10) % 2 == 0;
 		final String referenceOnPosition = "01a.01";
 		final String eligibility = "explicit";
@@ -238,13 +240,14 @@ public class SummaryGenerator {
 	}
 
 	public QuestionSummary generateQuestionSummary() {
-		final String questionNumber = String.format("%d)", random.genRandomInteger(10));
+		final int questionPosition = random.genRandomInteger(10) + 1;
+		final String questionNumber = String.format("%d)", questionPosition);
 		final ImmutableList<Description> questionInfo = generateDescriptions(QuestionSummary.class.getName());
 		final ImmutableList<AnswerSummary> answers = Stream.generate(this::generateAnswerSummary)
 				.limit(random.genRandomInteger(3) + 1)
 				.collect(ImmutableList.toImmutableList());
 
-		return new QuestionSummary(questionNumber, questionInfo, answers);
+		return new QuestionSummary(questionPosition, questionNumber, questionInfo, answers);
 	}
 
 	public AnswerSummary generateAnswerSummary() {

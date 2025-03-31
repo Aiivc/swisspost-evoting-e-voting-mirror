@@ -68,8 +68,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManagerFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
@@ -82,13 +80,6 @@ import reactor.util.retry.RetryBackoffSpec;
 @Configuration
 public class SecureDataManagerConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SecureDataManagerConfig.class);
-
-	@Bean(initMethod = "createDatabase")
-	public DatabaseManager databaseManager(final DatabaseManagerFactory databaseManagerFactory,
-			@Value("${database.name}")
-			final String databaseName) {
-		return databaseManagerFactory.newDatabaseManager(databaseName);
-	}
 
 	@Bean
 	public ObjectMapper objectMapper() {

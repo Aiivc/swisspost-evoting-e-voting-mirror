@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -13,8 +13,8 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponent.process.PartialChoiceReturnCodeAllowList;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -49,14 +49,14 @@ public class CreateLCCShareAlgorithm {
 	}
 
 	/**
-	 * Generates the CCR<sub>j</sub>'s long Choice Return Codes shares.
+	 * Generates the CCR<sub>j</sub>'s long Choice Return Code shares.
 	 * <p>
 	 * By contract the context ids are verified prior to calling this method.
 	 * </p>
 	 *
 	 * @param context the {@link CreateLCCShareContext}. Not null.
 	 * @param input   the {@link CreateLCCShareInput}. Not null.
-	 * @return the CCR<sub>j</sub>'s long Choice Return Code share encapsulated in a {@link CreateLCCShareOutput}.
+	 * @return the CCR<sub>j</sub>'s long Choice Return Code shares encapsulated in a {@link CreateLCCShareOutput}.
 	 * @throws NullPointerException     if any input parameter is null.
 	 * @throws IllegalStateException    if the partial Choice Return Codes allow list does not contain all partial Choice Return Codes.
 	 * @throws IllegalArgumentException if

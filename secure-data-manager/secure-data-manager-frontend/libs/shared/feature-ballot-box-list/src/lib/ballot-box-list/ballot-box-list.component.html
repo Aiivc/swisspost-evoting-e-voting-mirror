@@ -1,7 +1,7 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<table [attr.aria-describedby]="describedById" class="table align-middle">
+<table [attr.aria-describedby]="describedById" class="ballot-boxes-table table align-middle mt-2 mb-0">
 	<thead>
 	<tr>
 		<th class="w-0" scope="col">
@@ -37,6 +37,9 @@
 		<th class="w-15" scope="col">
 			{{ 'ballotBoxList.status' | translate }}
 		</th>
+		@if (enableResultLink) {
+			<th class="w-0" scope="col"></th>
+		}
 	</tr>
 	</thead>
 	<tbody>
@@ -47,6 +50,7 @@
 			[ballotBox]="ballotBox"
 			[isSelected]="selectedBallotBoxes.has(ballotBox)"
 			[isShownWhenIdle]="showIdle"
+			[isResultLinkEnable]="enableResultLink"
 			[isCheckboxEnabled]="enableCheckbox"
 			sdm-ballot-box-list-item
 	></tr>

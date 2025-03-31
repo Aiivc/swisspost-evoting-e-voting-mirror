@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <div class="container">
 	@if (voteCastedInPreviousSession$ | async) {
@@ -64,7 +64,7 @@
 		</button>
 	</p>
 
-	<div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-4">
+	<vp-footer>
 		<button
 				(click)="quit()"
 				class="btn btn-dark btn-lg"
@@ -73,5 +73,5 @@
 		>
 			{{ 'confirm.main.quit' | translate }}
 		</button>
-	</div>
+	</vp-footer>
 </div>

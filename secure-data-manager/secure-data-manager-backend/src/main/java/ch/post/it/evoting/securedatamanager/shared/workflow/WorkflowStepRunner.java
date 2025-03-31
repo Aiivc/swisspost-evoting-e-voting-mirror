@@ -55,13 +55,13 @@ public class WorkflowStepRunner {
 	}
 
 	/**
-	 * <p>Runs a {@code workflowStep} composed of a {@code preWorkflowTask} and a list of {@code workflowTasks}. The pre-workflow task is run first
-	 * and if it succeed then the {@code workflowTasks} are run in parallel. Default actions are executed on completion of the tasks.</p>
+	 * <p>Runs a {@code workflowStep} composed of a list of {@code workflowTasks}. The {@code workflowTasks} are run in parallel. Default actions are
+	 * executed on completion of the tasks.</p>
 	 *
 	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep  the workflow step to execute. Must be non-null.
-	 * @param workflowTasks the associated tasks to execute. Must be non-null.
+	 * @param workflowTasks the associated tasks list to execute. Must be non-null.
 	 */
 	public void run(final WorkflowStep workflowStep, final ImmutableList<WorkflowTask> workflowTasks) {
 		checkNotNull(workflowStep);
@@ -72,7 +72,7 @@ public class WorkflowStepRunner {
 
 	/**
 	 * <p>Runs a {@code workflowStep} composed of a {@code preWorkflowTask} and a list of {@code workflowTasks}. The pre-workflow task is run first
-	 * and if it succeed then the {@code workflowTasks} are run in parallel. Default actions are executed on completion of the tasks.</p>
+	 * and if it succeeds then the {@code workflowTasks} are run in parallel. Default actions are executed on completion of the tasks.</p>
 	 *
 	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
@@ -95,7 +95,7 @@ public class WorkflowStepRunner {
 	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep  the workflow step to execute. Must be non-null.
-	 * @param workflowTasks the associated tasks to execute. Must be non-null.
+	 * @param workflowTasks the associated tasks list to execute. Must be non-null.
 	 */
 	public void runSequential(final WorkflowStep workflowStep, final ImmutableList<WorkflowTask> workflowTasks) {
 		checkNotNull(workflowStep);

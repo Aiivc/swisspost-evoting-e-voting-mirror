@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -73,15 +72,13 @@ class ElectionEventContextPayloadServiceTest {
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
 
-		final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
-
 		final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader = new CacheableElectionEventContextPayloadLoader(
 				electionEventContextPayloadFileRepository);
 		final CacheableAllPrimesMappingTableLoader cacheableAllPrimesMappingTableLoader = new CacheableAllPrimesMappingTableLoader(
 				cacheableElectionEventContextPayloadLoader);
 
-		electionEventContextPayloadService = new ElectionEventContextPayloadService(objectMapper, electionEventContextRepository,
-				cacheableAllPrimesMappingTableLoader, electionEventContextPayloadFileRepository, cacheableElectionEventContextPayloadLoader);
+		electionEventContextPayloadService = new ElectionEventContextPayloadService(cacheableAllPrimesMappingTableLoader,
+				electionEventContextPayloadFileRepository, cacheableElectionEventContextPayloadLoader);
 
 		electionEventContextPayloadService.save(electionEventContextPayload);
 	}
@@ -104,14 +101,13 @@ class ElectionEventContextPayloadServiceTest {
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
 					objectMapper, pathResolver);
 
-			final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 			final CacheableElectionEventContextPayloadLoader cacheableElectionEventContextPayloadLoader = new CacheableElectionEventContextPayloadLoader(
 					electionEventContextPayloadFileRepositoryTemp);
 			final CacheableAllPrimesMappingTableLoader cacheableAllPrimesMappingTableLoader = new CacheableAllPrimesMappingTableLoader(
 					cacheableElectionEventContextPayloadLoader);
 
-			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(objectMapper, electionEventContextRepository,
-					cacheableAllPrimesMappingTableLoader, electionEventContextPayloadFileRepositoryTemp, cacheableElectionEventContextPayloadLoader);
+			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(cacheableAllPrimesMappingTableLoader,
+					electionEventContextPayloadFileRepositoryTemp, cacheableElectionEventContextPayloadLoader);
 		}
 
 		@BeforeEach

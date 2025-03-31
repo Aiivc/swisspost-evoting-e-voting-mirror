@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,8 +22,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -39,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 
 @DisplayName("ExtractVCC algorithm calling extractVCC with")
@@ -46,7 +44,6 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static Hash hash;
 	private static Symmetric symmetric;
@@ -70,8 +67,9 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		shortVoteCastReturnCode = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).get(0);
 
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
 		extractVCCContext = new ExtractVCCContext(gqGroup, electionEventId, verificationCardId);
 
 		final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares = gqGroupGenerator.genRandomGqElementVector(

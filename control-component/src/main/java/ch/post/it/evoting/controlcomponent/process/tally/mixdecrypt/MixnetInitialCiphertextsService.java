@@ -12,12 +12,13 @@ import java.io.UncheckedIOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventEntity;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -27,9 +28,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.G
 
 @Service
 public class MixnetInitialCiphertextsService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(MixnetInitialCiphertextsService.class);
 
-	private static final String GROUP = "group";
+	private static final Logger LOGGER = LoggerFactory.getLogger(MixnetInitialCiphertextsService.class);
 
 	private final ObjectMapper objectMapper;
 	private final ElectionEventService electionEventService;
@@ -44,6 +44,7 @@ public class MixnetInitialCiphertextsService {
 		this.mixnetInitialCiphertextsRepository = mixnetInitialCiphertextsRepository;
 	}
 
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void save(final String electionEventId, final String ballotBoxId,
 			final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput) {
 
@@ -57,7 +58,7 @@ public class MixnetInitialCiphertextsService {
 					objectMapper.writeValueAsBytes(getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts()));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Failed to serialize mixnet initial ciphertexts. [electionEventId: %s, ballotBoxId: %s]", electionEventId,
+					String.format("Failed to serialize mix net initial ciphertexts. [electionEventId: %s, ballotBoxId: %s]", electionEventId,
 							ballotBoxId), e);
 		}
 
@@ -68,37 +69,51 @@ public class MixnetInitialCiphertextsService {
 
 		mixnetInitialCiphertextsRepository.save(mixnetInitialCiphertextsEntity);
 
-		LOGGER.debug("Mixnet initial ciphertexts entity saved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+		LOGGER.debug("Mix net initial ciphertexts entity saved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 	}
 
-	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput(final String electionEventId, final String ballotBoxId) {
+	public String getEncryptedConfirmedVotesHash(final String electionEventId, final String ballotBoxId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
+		return getMixnetInitialCiphertextsEntity(electionEventId, ballotBoxId).getEncryptedConfirmedVotesHash();
+	}
+
+	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getMixnetInitialCiphertexts(final String electionEventId, final String ballotBoxId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
+		final MixnetInitialCiphertextsEntity mixnetInitialCiphertextsEntity = getMixnetInitialCiphertextsEntity(electionEventId, ballotBoxId);
+
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+		try {
+			final ElGamalMultiRecipientCiphertext[] mixnetInitialCiphertexts = objectMapper.reader()
+					.withAttribute("group", encryptionGroup)
+					.readValue(mixnetInitialCiphertextsEntity.getMixnetInitialCiphertexts().elements(), ElGamalMultiRecipientCiphertext[].class);
+
+			LOGGER.debug("Mix net initial ciphertexts deserialized. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+
+			return GroupVector.from(ImmutableList.of(mixnetInitialCiphertexts));
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize mix net initial ciphertexts. [electionEventId: %s, ballotBoxId: %s]", electionEventId,
+							ballotBoxId), e);
+		}
+	}
+
+	private MixnetInitialCiphertextsEntity getMixnetInitialCiphertextsEntity(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
 		final MixnetInitialCiphertextsEntity mixnetInitialCiphertextsEntity = mixnetInitialCiphertextsRepository.findByElectionEventIdAndBallotBoxId(
 						electionEventId, ballotBoxId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Mixnet initial ciphertexts entity not found. [electionEventId: %s, ballotBoxId: %s]", electionEventId,
+						String.format("Mix net initial ciphertexts entity not found. [electionEventId: %s, ballotBoxId: %s]", electionEventId,
 								ballotBoxId)));
 
-		LOGGER.debug("Mixnet initial ciphertexts entity retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+		LOGGER.debug("Mix net initial ciphertexts entity retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
-		final ElGamalMultiRecipientCiphertext[] mixnetInitialCiphertexts;
-		try {
-			mixnetInitialCiphertexts = objectMapper.reader()
-					.withAttribute(GROUP, encryptionGroup)
-					.readValue(mixnetInitialCiphertextsEntity.getMixnetInitialCiphertexts().elements(), ElGamalMultiRecipientCiphertext[].class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize mixnet initial ciphertexts. [electionEventId: %s, ballotBoxId: %s]", electionEventId,
-							ballotBoxId), e);
-		}
-
-		LOGGER.debug("Mixnet initial ciphertexts entity deserialized. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
-
-		return new GetMixnetInitialCiphertextsOutput(mixnetInitialCiphertextsEntity.getEncryptedConfirmedVotesHash(),
-				GroupVector.from(ImmutableList.of(mixnetInitialCiphertexts)));
+		return mixnetInitialCiphertextsEntity;
 	}
 
 }

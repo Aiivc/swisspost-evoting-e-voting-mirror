@@ -38,23 +38,26 @@ public class MixDownloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDownloadService.class);
 
+	private final DownloadBallotBoxService downloadBallotBoxService;
 	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
-	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final BallotBoxService ballotBoxService;
 	private final MixDecryptService mixDecryptService;
+	private final WorkflowExceptionHandler workflowExceptionHandler;
 
 	public MixDownloadService(
-			final ExecutorService fixedThreadExecutorService,
+			final DownloadBallotBoxService downloadBallotBoxService,
 			final WorkflowService workflowService,
-			final WorkflowExceptionHandler workflowExceptionHandler,
 			final BallotBoxService ballotBoxService,
-			final MixDecryptService mixDecryptService) {
-		this.executorService = fixedThreadExecutorService;
+			final MixDecryptService mixDecryptService,
+			final ExecutorService fixedThreadExecutorService,
+			final WorkflowExceptionHandler workflowExceptionHandler) {
+		this.downloadBallotBoxService = downloadBallotBoxService;
 		this.workflowService = workflowService;
-		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.ballotBoxService = ballotBoxService;
 		this.mixDecryptService = mixDecryptService;
+		this.executorService = fixedThreadExecutorService;
+		this.workflowExceptionHandler = workflowExceptionHandler;
 	}
 
 	public void mixAndDownload(final String electionEventId, final ImmutableList<String> ballotBoxIds) {
@@ -86,7 +89,7 @@ public class MixDownloadService {
 
 						// Download
 						workflowService.notifyInProgress(DOWNLOAD_BALLOT_BOX, ballotBoxId);
-						mixDecryptService.download(electionEventId, ballotBoxId);
+						downloadBallotBoxService.download(electionEventId, ballotBoxId);
 						workflowService.notifyComplete(DOWNLOAD_BALLOT_BOX, ballotBoxId);
 					};
 
@@ -162,7 +165,7 @@ public class MixDownloadService {
 		}
 
 		// Update status
-		ballotBoxService.updateBallotBoxStatus(ballotBoxId, mixingStatus);
+		ballotBoxService.updateStatus(ballotBoxId, mixingStatus);
 
 		// Check if mixing failed
 		if (BallotBoxStatus.MIXING_ERROR.equals(mixingStatus)) {

@@ -82,7 +82,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		mixDecOfflineService = new MixDecOfflineService(mixDecOfflineAlgorithm, identifierValidationService, primesMappingTableAlgorithms);
 
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
-		when(ballotBoxService.getBallotBoxesId(electionEventId)).thenReturn(ImmutableList.of(ballotBoxId));
+		when(ballotBoxService.getBallotBoxIds(electionEventId)).thenReturn(ImmutableList.of(ballotBoxId));
 	}
 
 	private static Stream<Arguments> provideNullParameters() {

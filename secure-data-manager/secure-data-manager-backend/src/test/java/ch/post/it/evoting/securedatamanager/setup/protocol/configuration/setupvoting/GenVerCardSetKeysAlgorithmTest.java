@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -68,6 +68,7 @@ class GenVerCardSetKeysAlgorithmTest {
 	private static GenVerCardSetKeysInput input;
 
 	@BeforeAll
+	@SuppressWarnings("java:S117")
 	static void setup() {
 		gqGroup = GroupTestData.getLargeGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
@@ -216,6 +217,7 @@ class GenVerCardSetKeysAlgorithmTest {
 	}
 
 	@Test
+	@SuppressWarnings("java:S117")
 	@DisplayName("Schnorr proofs with too few elements throws")
 	void schnorrProofsTooFewElements() {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> tooFewElementsProofs = IntStream.range(0, ccrKeyPairs.size())

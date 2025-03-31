@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, inject, Signal} from '@angular/core';
 import {getElectionsTexts, getLoading, getVotesTexts, ReviewActions,} from '@vp/ui-state';
 import {Store} from '@ngrx/store';
-import {ProcessCancellationService} from '@vp/ui-services';
 import {ConfirmationModalConfig} from '@vp/util-types';
 import {ElectionTexts, VoteTexts} from 'electoral-model';
 import {partition} from 'rxjs';
@@ -22,7 +21,6 @@ export class ReviewComponent {
 	private readonly store = inject(Store);
 	private readonly modalService = inject(NgbModal);
 	private readonly confirmationService = inject(ConfirmationService);
-	private readonly cancelProcessService = inject(ProcessCancellationService);
 
 	protected readonly isVoteTexts = isVoteTexts;
 	protected readonly isElectionTexts = isElectionTexts;
@@ -31,10 +29,6 @@ export class ReviewComponent {
 	electionsTexts: Signal<ElectionTexts[]> =
 		this.store.selectSignal(getElectionsTexts);
 	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
-
-	confirmCancel(): void {
-		this.cancelProcessService.cancelVote();
-	}
 
 	confirmSeal(): void {
 		const sealingModalConfig: ConfirmationModalConfig = {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
@@ -34,8 +34,8 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 class TallyComponentShufflePayloadFileRepositoryTest {
 
 	private static final String FILE_NAME = "tallyComponentShufflePayload_4";
-	private static final String electionEventId = "F28493B098604663B6A6969F53F51B56";
-	private static final String ballotBoxId = "672B1B49ED0341A3BAA953D611B90B74";
+	private static final String ELECTION_EVENT_ID = "F28493B098604663B6A6969F53F51B56";
+	private static final String BALLOT_BOX_ID = "672B1B49ED0341A3BAA953D611B90B74";
 
 	private static TallyComponentShufflePayload expectedTallyComponentShufflePayload;
 	private static TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
@@ -58,7 +58,7 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 		new SecureRandom().nextBytes(randomBytes);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
-		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, verifiableShuffle,
+		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, ELECTION_EVENT_ID, BALLOT_BOX_ID, verifiableShuffle,
 				verifiablePlaintextDecryption, signature);
 
 		payloadResolver = Mockito.mock(TallyPathResolver.class);
@@ -70,11 +70,12 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 	@DisplayName("read TallyComponentShufflePayload file")
 	void readMixnetPayload() {
 		// Mock payloadResolver path and write payload
-		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotBoxId)).thenReturn(tempDir);
-		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotBoxId, expectedTallyComponentShufflePayload);
+		when(payloadResolver.resolveBallotBoxPath(ELECTION_EVENT_ID, BALLOT_BOX_ID)).thenReturn(tempDir);
+		tallyComponentShufflePayloadFileRepository.savePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, expectedTallyComponentShufflePayload);
 
 		// Read payload and check
-		final TallyComponentShufflePayload actualMixnetPayload = tallyComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotBoxId);
+		final TallyComponentShufflePayload actualMixnetPayload = tallyComponentShufflePayloadFileRepository.getPayload(ELECTION_EVENT_ID,
+				BALLOT_BOX_ID);
 
 		assertEquals(expectedTallyComponentShufflePayload, actualMixnetPayload);
 	}
@@ -83,13 +84,13 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 	@DisplayName("save TallyComponentShufflePayload file")
 	void saveMixnetPayload() {
 		// Mock payloadResolver path
-		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotBoxId)).thenReturn(tempDir);
+		when(payloadResolver.resolveBallotBoxPath(ELECTION_EVENT_ID, BALLOT_BOX_ID)).thenReturn(tempDir);
 		final Path payloadPath = tempDir.resolve(FILE_NAME + Constants.JSON);
 
 		assertFalse(Files.exists(payloadPath), "The tally component shuffle payload file should not exist at this point");
 
 		// Write payload
-		assertNotNull(tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotBoxId, expectedTallyComponentShufflePayload));
+		assertNotNull(tallyComponentShufflePayloadFileRepository.savePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, expectedTallyComponentShufflePayload));
 
 		assertTrue(Files.exists(payloadPath), "The tally component shuffle payload file should exist at this point");
 	}

@@ -7,7 +7,7 @@ import {parsePrimitivesParams} from "../../src/domain/primitives-params-parser";
 import authenticateVoterResponseJson from "../tools/data/authenticate-voter-response.json";
 import {PrimesMappingTable} from "../../src/domain/election/primes-mapping-table";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
-import {getBlankCorrectnessInformation} from "../../src/protocol/preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
+import {getBlankCorrectnessInformation} from "../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {getShortChoiceReturnCodes} from "../../src/domain/short-choice-return-code-builder";
 import {

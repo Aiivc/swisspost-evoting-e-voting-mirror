@@ -79,7 +79,7 @@ public class ControlComponentShufflePayloadFileRepository {
 			objectMapper.writeValue(filePath.toFile(), payload);
 			return filePath;
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to write the mixnet payload file", e);
+			throw new UncheckedIOException("Unable to write the mix net payload file", e);
 		}
 	}
 

@@ -26,10 +26,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;

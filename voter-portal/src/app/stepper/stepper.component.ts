@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, DestroyRef, inject, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
 import {Title} from '@angular/platform-browser';
@@ -11,6 +11,7 @@ import {startWith, Subscription} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {ConfigurationService} from '@vp/ui-services';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {VotingCardIconName} from "@vp/ui-components";
 
 @Component({
 	selector: 'vp-stepper',
@@ -25,9 +26,16 @@ export class StepperComponent implements OnInit, OnChanges {
 
 	@Input({required: true}) childRouteSnapshot!: ActivatedRouteSnapshot;
 	steps = Object.values(VotingStep);
-	currentStep: VotingStep | undefined;
+	currentStep: string | undefined;
 	currentStepIndex: number | undefined;
 	additionalFirstStep?: string;
+
+	votingStepSymbol: { [step in VotingStep]?: VotingCardIconName } = {
+		[VotingStep.StartVoting]: 'voting-card-triangle',
+		[VotingStep.Verify]: 'voting-card-diamond',
+		[VotingStep.Cast]: 'voting-card-pentagon',
+		[VotingStep.Confirm]: 'voting-card-star',
+	};
 
 	private pageTitleSubscription?: Subscription;
 
@@ -57,12 +65,7 @@ export class StepperComponent implements OnInit, OnChanges {
 		this.setFirstFocus();
 	}
 
-	private setCurrentStep(currentStep: string | undefined) {
-		this.currentStep = currentStep as VotingStep;
-		this.currentStepIndex = this.steps.findIndex(
-			(step) => step === currentStep
-		);
-	}
+	protected readonly VotingStep = VotingStep;
 
 	private setFirstFocus(): void {
 		window.requestAnimationFrame(() => {
@@ -89,5 +92,12 @@ export class StepperComponent implements OnInit, OnChanges {
 				pageTitle + (stepName ? ` - ${stepName}` : '')
 			);
 		});
+	}
+
+	private setCurrentStep(currentStep: string | undefined) {
+		this.currentStep = currentStep;
+		this.currentStepIndex = this.steps.findIndex(
+			(step) => step === currentStep
+		);
 	}
 }

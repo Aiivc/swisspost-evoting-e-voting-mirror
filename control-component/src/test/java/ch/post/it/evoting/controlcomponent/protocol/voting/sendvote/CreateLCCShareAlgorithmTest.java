@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -22,8 +22,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponent.process.PartialChoiceReturnCodeAllowList;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -80,6 +80,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		private CreateLCCShareInput input;
 
 		@BeforeEach
+		@SuppressWarnings("java:S117")
 		void setUp() {
 			boolean allDistinct;
 			GroupVector<GqElement, GqGroup> partialChoiceReturnCodes;
@@ -183,7 +184,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("long choice return codes share already generated throws IllegalArgumentException")
+		@DisplayName("long choice return code shares already generated throws IllegalArgumentException")
 		void alreadyGeneratedLongChoiceReturnCodesShare() {
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(false);

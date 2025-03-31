@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.0-RC6</version>
+		<version>1.5.0.0-RC7</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -300,7 +300,7 @@
 				<configuration>
 					<usedDependencies>
 						<!-- PROD runtime -->
-						<dependency>com.oracle.database.jdbc:ojdbc11</dependency>
+						<dependency>com.oracle.database.jdbc:ojdbc10</dependency>
 						<!-- DEV runtime -->
 						<dependency>org.postgresql:postgresql</dependency>
 						<!-- Tests runtime -->

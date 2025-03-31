@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -22,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
@@ -60,7 +61,7 @@ public class GenSetupDataAlgorithm {
 		// Context.
 		final ImmutableList<String> vcs_vector = context.getVerificationsCardSetIds();
 		// vcs_to_v_tilde_sigma_tau_vector contains the actual voting options, the semantic information and the correctness information for each vcs.
-		final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> vcs_to_v_tilde_sigma_tau_vector = context.getpTableEntrySubsetPerVerificationCardSetId();
+		final ImmutableMap<String, ImmutableList<PartialPrimesMappingTableEntry>> vcs_to_v_tilde_sigma_tau_vector = context.getpartialPTableEntriesPerVerificationCardSetId();
 		final int n_sup = context.getMaximumSupportedNumberOfVotingOptions();
 		final int psi_sup = context.getMaximumSupportedNumberOfSelections();
 		final int delta_sup = context.getMaximumSupportedNumberOfWriteInsPlusOne();
@@ -94,7 +95,7 @@ public class GenSetupDataAlgorithm {
 
 			final List<PrimesMappingTableEntry> v_p_tilde_sigma_tau = new ArrayList<>();
 			// for i in [0, n)
-			for (final PrimesMappingTableEntrySubset v_tilde_sigma_tau_i : vcs_to_v_tilde_sigma_tau_vector.get(vcs)) {
+			for (final PartialPrimesMappingTableEntry v_tilde_sigma_tau_i : vcs_to_v_tilde_sigma_tau_vector.get(vcs)) {
 
 				final PrimeGqElement p_i_tilde;
 				final String v_i = v_tilde_sigma_tau_i.actualVotingOption();

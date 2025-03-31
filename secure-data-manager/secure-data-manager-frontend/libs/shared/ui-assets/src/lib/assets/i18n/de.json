@@ -11,7 +11,9 @@
 		"confirm": "Bestätigen",
 		"save": "Speichern",
 		"delete": "Löschen",
-		"close": "Schliessen"
+		"close": "Schliessen",
+		"hide": "Verbergen",
+		"show": "Anzeigen"
 	},
 	"error": {
 		"generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support.",
@@ -400,8 +402,8 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Konfiguration des Wahl- und Abstimmungsportals",
-		"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal und geben Sie Konfigurations-, Favicon- und Logodateien an.",
+		"title": "Wahl- und Abstimmungsportal einrichten",
+		"instruction": "Bitte geben Sie die Konfigurations-, Favicon- und Logodateien an.",
 		"pageActions": {
 			"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal.",
 			"inProgress": "Konfigurations-Upload läuft...",
@@ -426,7 +428,7 @@
 	},
 	"mixAndDownload": {
 		"title": "Mischen und Herunterladen von Urnen",
-		"instruction": "Sie können Urnen mischen und herunterladen, Test- und reguläre Urnen exportieren.",
+		"instruction": "Sie können Test- und reguläre Urnen mischen und herunterladen, Test Urnen exportieren.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
 			"mixAndDownload": "Urnen mischen und herunterladen",
@@ -434,10 +436,9 @@
 			"error": "Fehler beim Mischen und Herunterladen"
 		},
 		"exportSection": {
-			"fullExportNotReady": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen gemischt und heruntergeladen. Zum vollständigen Export mischen und laden Sie bitte die verbleibenden Urnen herunter",
-			"fullExportReady": "Alle Urnen sind gemischt und heruntergeladen, bitte exportieren",
+			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen gemischt und heruntergeladen.",
+			"mixAndDownloadComplete": "Alle Urnen sind gemischt und heruntergeladen.",
 			"exportTemporary": "Partieller Export",
-			"export": "Exportieren",
 			"error": "Fehler beim Exportieren"
 		},
 		"confirmation": {
@@ -508,7 +509,16 @@
 				"TIME_OUT": "Zeitüberschreitung",
 				"CONNECTION_ERROR": "Verbindungsfehler"
 			}
-		}
+		},
+		"results": "Ergebnisse"
+	},
+	"results" : {
+		"partyVotes": "Parteistimmen",
+		"candidateVotes": "Kandidatenstimmen",
+		"additionalVotes": "Zusatzstimmen",
+		"candidateName": "Gesamtname",
+		"confirmedVotes": "Bestätigte Stimmen",
+		"eligibleVoters": "Stimmberechtigte"
 	},
 	"selectSettings": {
 		"title": "Urnengang auswählen",
@@ -561,7 +571,7 @@
 				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)",
 				"useProxy": "Proxy verwenden",
-				"proxyConfig": "Proxy-Konfiguration gemäss den üblichen Spring-Einstellungen. Ein Parameter pro Zeile.",
+				"proxyConfig": "Proxy-Konfiguration",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
@@ -574,7 +584,7 @@
 				"verifierFolder": "Ordner für Verifier-Daten",
 				"voterPortalConfigurationFolder": "Ordner für die Konfiguration des Wahl- und Abstimmungsportals",
 				"disFolder": "Ordner der DIS-Daten",
-				"password": "Verschlüsselungspasswort für SDM-Datenbank, den SDM Import/Export und das Verifier-Dataset"
+				"password": "Verschlüsselungspasswort für den SDM Import/Export und das Verifier-Dataset"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

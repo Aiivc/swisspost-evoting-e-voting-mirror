@@ -8,8 +8,8 @@ import {PrimesMappingTable} from "../../../src/domain/election/primes-mapping-ta
 import {parsePrimitivesParams} from "../../../src/domain/primitives-params-parser";
 import {
 	getBlankCorrectnessInformation
-} from "../../../src/protocol/preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
-import {getCorrectnessInformation} from "../../../src/protocol/preliminaries/voting-options/encoding/get-correctness-information.algorithm";
+} from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
+import {getCorrectnessInformation} from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-correctness-information.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 
 describe('Selected actual voting options builder', function (): void {
@@ -93,10 +93,10 @@ describe('Selected actual voting options builder', function (): void {
 						emptyPositionIdentification: emptyPosition.emptyPositionIdentification
 					}))
 				},
-				chosenWriteInCandidates: electionInformation.election.writeInsAllowed ?
-					// Write-in candidate chosen for the first position of all elections that allow write-ins
-					electionInformation.writeInCandidates.map((writeInCandidate, writeInIndex) => ({
-							writeInCandidateIdentification: writeInCandidate.writeInCandidateIdentification,
+				chosenWriteIns: electionInformation.election.writeInsAllowed ?
+					// Write-in chosen for the first position of all elections that allow write-ins
+					electionInformation.writeInPositions.map((writeInPosition, writeInIndex) => ({
+							writeInPositionIdentification: writeInPosition.writeInPositionIdentification,
 							writeIn: writeInIndex === 0 ? 'WriteIn' : null
 						})
 					) : undefined

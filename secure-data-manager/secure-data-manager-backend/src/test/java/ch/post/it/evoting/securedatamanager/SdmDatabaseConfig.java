@@ -17,12 +17,9 @@ import org.springframework.web.client.RestTemplate;
 import ch.post.it.evoting.securedatamanager.online.process.download.DownloadEncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.online.process.download.DownloadVerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.VerificationCardSetBallotBoxService;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 /**
  * MVC Configuration
@@ -43,21 +40,12 @@ public class SdmDatabaseConfig {
 
 	@Bean
 	public DownloadVerificationCardSetService verificationCardSetDownloadService(
-			final VerificationCardSetRepository verificationCardSetRepository,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
+			final VerificationCardSetService verificationCardSetService,
 			final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService,
+			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new DownloadVerificationCardSetService(false, verificationCardSetRepository, configurationEntityStatusService,
-				controlComponentCodeSharesPayloadFileRepository, downloadEncryptedLongReturnCodeSharesService,
-				setupComponentVerificationDataPayloadFileRepository);
-	}
-
-	@Bean
-	public VerificationCardSetBallotBoxService verificationCardSetGenerateBallotService(
-			final BallotBoxService ballotBoxService,
-			final VerificationCardSetRepository verificationCardSetRepository) {
-		return new VerificationCardSetBallotBoxService(ballotBoxService, verificationCardSetRepository);
+		return new DownloadVerificationCardSetService(false, verificationCardSetService, downloadEncryptedLongReturnCodeSharesService,
+				controlComponentCodeSharesPayloadFileRepository, setupComponentVerificationDataPayloadFileRepository);
 	}
 
 	@Bean

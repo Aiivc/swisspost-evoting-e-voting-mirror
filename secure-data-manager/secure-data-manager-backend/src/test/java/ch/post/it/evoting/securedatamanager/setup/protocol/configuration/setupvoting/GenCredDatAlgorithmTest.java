@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -36,7 +36,9 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -46,17 +48,22 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 /**
  * Tests of GenCredDatAlgorithm.
  */
+@SuppressWarnings("java:S116")
 @DisplayName("GenCredDatAlgorithm")
-class GenCredDatAlgorithmTest extends TestGroupSetup {
+class GenCredDatAlgorithmTest {
 
-	private static final int bound = 12;
-	private static final int maxSize = 4;
+	private static final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
+	private static final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
+	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+	private static final int BOUND = 12;
+	private static final int MAX_SIZE = 4;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
-	private final int size = srand.nextInt(bound) + 1;
+	private final int size = srand.nextInt(BOUND) + 1;
 	private final ImmutableList<String> verificationCardIds = Stream.generate(() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
 			.limit(size)
 			.collect(toImmutableList());
@@ -66,11 +73,12 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember)
 			.limit(size)
 			.collect(GroupVector.toGroupVector());
-	private final int delta_max = srand.nextInt(bound) + 1;
+	private final int delta_max = srand.nextInt(BOUND) + 1;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
-	private final int psi = srand.nextInt(bound) + 1;
+	private final int psi = srand.nextInt(BOUND) + 1;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
-	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(gqGroupGenerator::genSmallPrimeMember).limit(maxSize)
+	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
+					MAX_SIZE).stream()
 			.distinct()
 			.collect(GroupVector.toGroupVector());
 	private final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(encodedVotingOptions);
@@ -98,12 +106,14 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Test
+	@SuppressWarnings("java:S117")
 	void happyPath() {
 		final GenCredDatOutput output = genCredDatAlgorithm.genCredDat(context, input);
 
 		assertNotNull(output, "output is null");
 		assertNotNull(output.verificationCardKeystores(), "output.verificationCardKeystores() is null");
 		assertEquals(output.verificationCardKeystores().size(), context.getVerificationCardIds().size());
+		output.verificationCardKeystores().stream().forEach(VCks_id -> assertEquals(572, VCks_id.length()));
 	}
 
 	@Test

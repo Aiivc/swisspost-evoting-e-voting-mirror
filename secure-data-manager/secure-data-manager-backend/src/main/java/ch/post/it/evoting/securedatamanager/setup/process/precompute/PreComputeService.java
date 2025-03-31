@@ -13,9 +13,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.PreWorkflowTask;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
@@ -27,17 +27,17 @@ public class PreComputeService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreComputeService.class);
 
 	private final WorkflowStepRunner workflowStepRunner;
-	private final VerificationCardSetRepository verificationCardSetRepository;
+	private final VerificationCardSetService verificationCardSetService;
 	private final FixedBaseOptimizationsService fixedBaseOptimizationsService;
 	private final VerificationCardSetPreComputeService verificationCardSetPreComputeService;
 
 	public PreComputeService(
 			final WorkflowStepRunner workflowStepRunner,
-			final VerificationCardSetRepository verificationCardSetRepository,
+			final VerificationCardSetService verificationCardSetService,
 			final FixedBaseOptimizationsService fixedBaseOptimizationsService,
 			final VerificationCardSetPreComputeService verificationCardSetPreComputeService) {
 		this.workflowStepRunner = workflowStepRunner;
-		this.verificationCardSetRepository = verificationCardSetRepository;
+		this.verificationCardSetService = verificationCardSetService;
 		this.fixedBaseOptimizationsService = fixedBaseOptimizationsService;
 		this.verificationCardSetPreComputeService = verificationCardSetPreComputeService;
 	}
@@ -65,17 +65,17 @@ public class PreComputeService {
 
 		// Verification card sets pre-computation.
 		// Retrieve all verification card sets not yet pre-computed.
-		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(electionEventId,
-				Status.LOCKED);
+		final ImmutableList<VerificationCardSetEntity> verificationCardSets = verificationCardSetService.getVerificationCardSets(Status.READY);
 
-		final ImmutableList<WorkflowTask> workflowTasks = verificationCardSetIds.stream()
-				.map(verificationCardSetId ->
+		final ImmutableList<WorkflowTask> workflowTasks = verificationCardSets.stream()
+				.map(verificationCardSet ->
 						new WorkflowTask(
-								() -> performPreCompute(electionEventId, verificationCardSetId),
+								() -> performPreCompute(electionEventId, verificationCardSet.getVerificationCardSetId(),
+										verificationCardSet.getBallotBoxEntity().getBallotBoxId()),
 								() -> LOGGER.info("Pre-compute of verification card set successful. [verificationCardSetId: {}]",
-										verificationCardSetId),
+										verificationCardSet.getVerificationCardSetId()),
 								throwable -> LOGGER.error("Pre-compute of verification card set failed. [verificationCardSetId: {}]",
-										verificationCardSetId, throwable)
+										verificationCardSet.getVerificationCardSetId(), throwable)
 						)
 				)
 				.collect(toImmutableList());
@@ -88,18 +88,11 @@ public class PreComputeService {
 		fixedBaseOptimizationsService.prepareFixedBaseOptimizations(electionEventId);
 	}
 
-	private void performPreCompute(final String electionEventId, final String verificationCardSetId) {
+	private void performPreCompute(final String electionEventId, final String verificationCardSetId, final String ballotBoxId) {
 		// Construct the matching verification card set context.
-		final String ballotBoxId = verificationCardSetRepository.getBallotBoxId(verificationCardSetId);
 		final PrecomputeContext precomputeContext = new PrecomputeContext(electionEventId, ballotBoxId, verificationCardSetId);
 
-		try {
-			verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext);
-		} catch (final ResourceNotFoundException e) {
-			throw new IllegalStateException(
-					String.format("Failed to pre-compute verification card set. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
-							verificationCardSetId), e);
-		}
+		verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext);
 	}
 
 }

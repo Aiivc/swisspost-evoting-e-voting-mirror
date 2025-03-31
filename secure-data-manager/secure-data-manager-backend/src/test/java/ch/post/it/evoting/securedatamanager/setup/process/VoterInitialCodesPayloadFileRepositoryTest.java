@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -63,6 +63,7 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 		repository.save(validVoterInitialCodesPayload(), EXISTING_VERIFICATION_CARD_SET_ID);
 	}
 
+	@SuppressWarnings("java:S117")
 	private static VoterInitialCodesPayload validVoterInitialCodesPayload() {
 		final ImmutableList<String> voterIdentifications = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
 		final ImmutableList<String> UUIDs = ImmutableList.of(
@@ -78,7 +79,7 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 
 		final ImmutableList<VoterInitialCodes> voterInitialCodes = IntStream.range(0, NUMBER_OF_VOTER_INITIAL_CODES)
 				.mapToObj(i -> new VoterInitialCodes(
-				voterIdentifications.get(i), UUIDs.get(i), UUIDs.get(i), SVKs.get(i), extendedAuthenticationFactor.get(i), BCKs.get(i))
+						voterIdentifications.get(i), UUIDs.get(i), UUIDs.get(i), SVKs.get(i), extendedAuthenticationFactor.get(i), BCKs.get(i))
 				).collect(toImmutableList());
 
 		return new VoterInitialCodesPayload(EXISTING_ELECTION_EVENT_ID, EXISTING_VERIFICATION_CARD_SET_ID, voterInitialCodes);

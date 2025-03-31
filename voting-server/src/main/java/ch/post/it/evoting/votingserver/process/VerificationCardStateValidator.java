@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -19,6 +19,10 @@ public class VerificationCardStateValidator {
 			VerificationCardState.SENT,
 			VerificationCardState.CONFIRMING,
 			VerificationCardState.CONFIRMED);
+
+	private VerificationCardStateValidator() {
+		// Intentionally blank.
+	}
 
 	public static void validateVerificationCardState(final AuthenticationStep authenticationStep, final VerificationCardState verificationCardState) {
 		// Prepare error message in case of error.

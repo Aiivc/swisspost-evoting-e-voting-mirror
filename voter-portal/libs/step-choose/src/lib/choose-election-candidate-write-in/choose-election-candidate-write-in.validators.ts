@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AbstractControl, ValidationErrors, ValidatorFn} from '@angular/forms';
-import {ChosenWriteInCandidate} from 'electoral-model';
+import {ChosenWriteIn} from 'electoral-model';
 
 const WRITE_IN_MAX_LENGTH = 95;
 
@@ -16,7 +16,7 @@ export class WriteInValidators {
 	}
 
 	static allowed(
-		writeInsChosenInPrimaryElection: ChosenWriteInCandidate[] | undefined,
+		writeInsChosenInPrimaryElection: ChosenWriteIn[] | undefined,
 		implicitWriteInCandidates: string[]
 	): ValidatorFn {
 		return allowedWriteInValidator(writeInsChosenInPrimaryElection, implicitWriteInCandidates);
@@ -44,7 +44,7 @@ function writeInCharactersValidator(alphabet: string): ValidatorFn {
 }
 
 function allowedWriteInValidator(
-	writeInsChosenInPrimaryElection: ChosenWriteInCandidate[] | undefined,
+	writeInsChosenInPrimaryElection: ChosenWriteIn[] | undefined,
 	implicitWriteInCandidates: string[]
 ): ValidatorFn {
 	return (control: AbstractControl): ValidationErrors | null => {

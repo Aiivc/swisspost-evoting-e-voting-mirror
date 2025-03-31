@@ -18,17 +18,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponent.process.IdentifierValidationService;
+import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCOutput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.VerifyBallotCCRService;
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
-import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;

@@ -25,6 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
@@ -35,6 +36,8 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBo
 
 @Service
 public class MixDecryptProcessor {
+
+	private static final String PAYLOAD_NOT_INTENDED_FOR_CONTROL_COMPONENT_MESSAGE = "The payload is not intended for the current control component. [nodeId: {}, payloadNodeId: {}]";
 
 	private final ObjectMapper objectMapper;
 	private final MixDecryptService mixDecryptService;
@@ -57,10 +60,14 @@ public class MixDecryptProcessor {
 	}
 
 	public void preValidateRequest(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
+		// The first node omits the VerifyMixDecOnline algorithm, it has nothing to verify.
+		if (nodeId == ControlComponentNode.first().id()) {
+			return;
+		}
+
 		checkNotNull(mixDecryptOnlineRequestPayload);
 
-		checkState(mixDecryptOnlineRequestPayload.nodeId() == nodeId,
-				"The payload is not intended for the current control component. [nodeId: {}, payloadNodeId: {}]", nodeId,
+		checkState(mixDecryptOnlineRequestPayload.nodeId() == nodeId, PAYLOAD_NOT_INTENDED_FOR_CONTROL_COMPONENT_MESSAGE, nodeId,
 				mixDecryptOnlineRequestPayload.nodeId());
 
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
@@ -69,15 +76,14 @@ public class MixDecryptProcessor {
 		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixDecryptOnlineRequestPayload.controlComponentVotesHashPayloads();
 		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
 
-		mixDecryptService.performVerifyMixDecrypt(electionEventId, ballotBoxId, controlComponentVotesHashPayloads, controlComponentShufflePayloads);
+		mixDecryptService.performVerifyMixDecOnline(electionEventId, ballotBoxId, controlComponentVotesHashPayloads, controlComponentShufflePayloads);
 	}
 
 	@Transactional
 	public MixDecryptOnlineResponsePayload onRequest(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
 		checkNotNull(mixDecryptOnlineRequestPayload);
 
-		checkState(mixDecryptOnlineRequestPayload.nodeId() == nodeId,
-				"The payload is not intended for the current control component. [nodeId: {}, payloadNodeId: {}]", nodeId,
+		checkState(mixDecryptOnlineRequestPayload.nodeId() == nodeId, PAYLOAD_NOT_INTENDED_FOR_CONTROL_COMPONENT_MESSAGE, nodeId,
 				mixDecryptOnlineRequestPayload.nodeId());
 
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
@@ -86,20 +92,24 @@ public class MixDecryptProcessor {
 		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixDecryptOnlineRequestPayload.controlComponentVotesHashPayloads();
 		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
 
-		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId,
+		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecOnline(electionEventId, ballotBoxId,
 				controlComponentVotesHashPayloads, controlComponentShufflePayloads);
 
-		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
-		final ControlComponentShufflePayload shufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();
+		return createMixDecryptOnlineResponsePayload(mixDecryptServiceOutput, electionEventId, ballotBoxId);
+	}
 
-		controlComponentBallotBoxPayload.setSignature(getPayloadSignature(controlComponentBallotBoxPayload,
-				ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, ballotBoxId)));
+	public MixDecryptOnlineResponsePayload onReplay(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
+		checkNotNull(mixDecryptOnlineRequestPayload);
 
-		shufflePayload.setSignature(
-				getPayloadSignature(shufflePayload,
-						ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, ballotBoxId)));
+		checkState(mixDecryptOnlineRequestPayload.nodeId() == nodeId, PAYLOAD_NOT_INTENDED_FOR_CONTROL_COMPONENT_MESSAGE, nodeId,
+				mixDecryptOnlineRequestPayload.nodeId());
 
-		return new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload, shufflePayload);
+		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
+		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
+
+		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.createMixDecryptServiceOutput(electionEventId, ballotBoxId);
+
+		return createMixDecryptOnlineResponsePayload(mixDecryptServiceOutput, electionEventId, ballotBoxId);
 	}
 
 	public MixDecryptOnlineRequestPayload deserializeRequest(final ImmutableByteArray messageBytes) {
@@ -121,7 +131,7 @@ public class MixDecryptProcessor {
 
 	}
 
-	public boolean verifySignature(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
+	public boolean verifyPayloadSignature(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
 		checkNotNull(mixDecryptOnlineRequestPayload);
 
 		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(controlComponentShufflePayload -> {
@@ -190,7 +200,22 @@ public class MixDecryptProcessor {
 		return Optional.of(mixDecryptTransactionTimeout);
 	}
 
-	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
+	private MixDecryptOnlineResponsePayload createMixDecryptOnlineResponsePayload(final MixDecryptServiceOutput mixDecryptServiceOutput,
+			final String electionEventId, final String ballotBoxId) {
+		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
+		final ControlComponentShufflePayload controlComponentShufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();
+
+		controlComponentBallotBoxPayload.setSignature(generatePayloadSignature(controlComponentBallotBoxPayload,
+				ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, ballotBoxId)));
+
+		controlComponentShufflePayload.setSignature(
+				generatePayloadSignature(controlComponentShufflePayload,
+						ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, ballotBoxId)));
+
+		return new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload, controlComponentShufflePayload);
+	}
+
+	private CryptoPrimitivesSignature generatePayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 
 		try {
 			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);

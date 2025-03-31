@@ -8,9 +8,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdVal
 
 import java.util.Locale;
 
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 public class TenantService {
@@ -30,7 +30,7 @@ public class TenantService {
 
 	private String determineTenantId(final String tenantId, final String electionEventSeed) {
 		final String result;
-		if (StringUtils.isNotBlank(tenantId)) {
+		if (StringUtils.hasText(tenantId)) {
 			result = tenantId;
 		} else {
 			result = electionEventSeed.substring(0, 2).toLowerCase(Locale.ENGLISH);

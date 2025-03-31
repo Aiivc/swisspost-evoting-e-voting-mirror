@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, Input} from '@angular/core';
@@ -87,7 +87,7 @@ export class ProgressComponent {
 			this.usedMemoryPercentage = 0;
 			this.usedCpuPercentage = 0;
 
-			if (!state.startDate || !state.endDate) return;
+			if (!state.startTimestamp || !state.endTimestamp) return;
 
 			this.runTime = this.getRunTime(state);
 		});
@@ -95,8 +95,8 @@ export class ProgressComponent {
 
 	private getRunTime(state: WorkflowState): number {
 		const runTimeBase = new Date(2000, 1, 1, 0, 0, 0).getTime();
-		const endDate = state.endDate ? new Date(state.endDate) : new Date();
-		const startDate = state.startDate ? new Date(state.startDate) : endDate;
+		const endDate = state.endTimestamp ? new Date(state.endTimestamp) : new Date();
+		const startDate = state.startTimestamp ? new Date(state.startTimestamp) : endDate;
 
 		return runTimeBase + (endDate.getTime() - startDate.getTime());
 	}

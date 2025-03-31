@@ -4,7 +4,7 @@
 package ch.post.it.evoting.votingserver.process.configuration.compute;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.internal.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -38,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -52,8 +52,7 @@ import ch.post.it.evoting.votingserver.process.configuration.EncLongCodeShareRep
 @DisplayName("ComputeEncryptedLongReturnCodeSharesService calling")
 class ComputeEncryptedLongReturnCodeSharesServiceTest {
 
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final IdempotentExecutionRepository IDEMPOTENT_EXECUTION_REPOSITORY = mock(IdempotentExecutionRepository.class);
 
@@ -82,16 +81,18 @@ class ComputeEncryptedLongReturnCodeSharesServiceTest {
 	void setup() {
 		reset(encLongCodeShareRepository);
 
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
 		final int chunkId = 0;
 		chunkCount = 5;
-		final ImmutableList<String> partialChoiceReturnCodes = Stream.generate(() -> RANDOM.genRandomString(4, base64Alphabet))
+		final ImmutableList<String> partialChoiceReturnCodes = Stream.generate(
+						() -> random.genRandomString(SHORT_CHOICE_RETURN_CODE_LENGTH, base64Alphabet))
 				.limit(5)
 				.collect(toImmutableList());
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = uuidGenerator.generate();
 		final ElGamalMultiRecipientCiphertext encryptedHashedSquaredConfirmationKey = elGamalGenerator.genRandomCiphertext(1);
 		final ElGamalMultiRecipientCiphertext encryptedHashedSquaredPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(5);
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = elGamalGenerator.genRandomPublicKey(1);

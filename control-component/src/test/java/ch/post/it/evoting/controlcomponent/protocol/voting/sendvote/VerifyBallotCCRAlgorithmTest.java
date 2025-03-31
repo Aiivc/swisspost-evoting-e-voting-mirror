@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -71,6 +71,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	}
 
 	@BeforeEach
+	@SuppressWarnings("java:S117")
 	void setUp() {
 		verifyBallotCCRContextBuilder = new VerifyBallotCCRContext.Builder();
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);

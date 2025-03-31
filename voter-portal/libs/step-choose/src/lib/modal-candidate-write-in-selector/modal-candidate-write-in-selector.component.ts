@@ -12,7 +12,7 @@ import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 export class ModalCandidateWriteInSelectorComponent {
 	private readonly modal = inject(NgbActiveModal);
 
-	selectWriteInCandidate() {
+	selectWriteIn() {
 		this.modal.close();
 	}
 }

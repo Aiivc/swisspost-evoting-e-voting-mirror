@@ -10,7 +10,7 @@ import {Argon2Profile} from "crypto-primitives-ts/lib/esm/hashing/argon2_profile
 import {Argon2Service} from "crypto-primitives-ts/lib/esm/hashing/argon2_service";
 import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
 import {GetKeyContext} from "./get-key.types";
-import {getHashContext} from "../../preliminaries/voting-options/encoding/get-hash-context.algorithm";
+import {getHashContext} from "../../preliminaries/electoral-model/hashing-voting-options-context/get-hash-context.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {SymmetricService} from "crypto-primitives-ts/lib/esm/symmetric/symmetric_service";
 import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table";
@@ -89,5 +89,6 @@ export async function getKey(
 
 	const k_id: ImmutableBigInteger = byteArrayToInteger(k_id_bytes);
 
+	// Output.
 	return ZqElement.create(k_id, ZqGroup.sameOrderAs(p_q_g));
 }

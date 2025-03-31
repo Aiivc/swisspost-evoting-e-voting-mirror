@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.0-RC6</version>
+		<version>1.5.0.0-RC7</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -20,12 +20,14 @@
 	<properties>
 		<skipTests>false</skipTests>
 		<sonar.sources>src,test</sonar.sources>
+		<crypto-primitives-ts.version>1.5.0.0-RC7</crypto-primitives-ts.version>
 	</properties>
 
 	<dependencies>
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives.ts</groupId>
 			<artifactId>crypto-primitives-ts</artifactId>
+			<version>${crypto-primitives-ts.version}</version>
 			<type>zip</type>
 		</dependency>
 	</dependencies>

@@ -5,9 +5,6 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -25,53 +22,25 @@ public class ElectionEventService {
 		this.electionEventRepository = electionEventRepository;
 	}
 
-	/**
-	 * @return the election event alias based on the given id.
-	 */
-	public String getElectionEventAlias(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return electionEventRepository.getElectionEventAlias(electionEventId);
-	}
-
-	/**
-	 * @return the election event description based on the given id.
-	 */
-	public String getElectionEventDescription(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return electionEventRepository.getElectionEventDescription(electionEventId);
-	}
-
-	public LocalDateTime getDateFrom(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return LocalDateTime.parse(electionEventRepository.getDateFrom(electionEventId), DateTimeFormatter.ISO_DATE_TIME);
-	}
-
-	public LocalDateTime getDateTo(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return LocalDateTime.parse(electionEventRepository.getDateTo(electionEventId), DateTimeFormatter.ISO_DATE_TIME);
-	}
-
 	public boolean exists(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return electionEventRepository.exists(electionEventId);
+		return electionEventRepository.existsById(electionEventId);
 	}
 
 	@Cacheable(value = "electionEvent", unless="#result == null")
 	public String findElectionEventId() {
-		final ImmutableList<String> electionEventIds = electionEventRepository.listIds();
-		if (electionEventIds.isEmpty()) {
+
+		final ImmutableList<ElectionEventEntity> electionEventEntities = ImmutableList.from(electionEventRepository.findAll());
+
+		if (electionEventEntities.isEmpty()) {
 			return null;
 		}
-		if (electionEventIds.size() > 1) {
+		if (electionEventEntities.size() > 1) {
 			throw new IllegalStateException("More than one election event is available in the database.");
 		}
 
-		final String electionEventId = electionEventRepository.listIds().get(0);
+		final String electionEventId = electionEventEntities.get(0).getElectionEventId();
 		return validateUUID(electionEventId);
 	}
 

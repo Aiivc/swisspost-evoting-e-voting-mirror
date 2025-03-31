@@ -20,10 +20,9 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
@@ -41,8 +40,7 @@ public class ComputeVerificationCardSetService {
 	private final long maxRequestBodySize;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
-	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final ConfigurationEntityStatusService configurationEntityStatusService;
+	private final VerificationCardSetService verificationCardSetService;
 	private final ComputeEncryptedLongReturnCodeSharesService computeEncryptedLongReturnCodeSharesService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
@@ -51,15 +49,13 @@ public class ComputeVerificationCardSetService {
 			final long maxRequestBodySize,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec,
-			final VerificationCardSetRepository verificationCardSetRepository,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final VerificationCardSetService verificationCardSetService,
 			final ComputeEncryptedLongReturnCodeSharesService computeEncryptedLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.maxRequestBodySize = maxRequestBodySize;
 		this.retryBackoffSpec = retryBackoffSpec;
 		this.webClientFactory = webClientFactory;
-		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.configurationEntityStatusService = configurationEntityStatusService;
+		this.verificationCardSetService = verificationCardSetService;
 		this.computeEncryptedLongReturnCodeSharesService = computeEncryptedLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
@@ -110,7 +106,7 @@ public class ComputeVerificationCardSetService {
 						})
 				.doOnComplete(() -> {
 					// All chunks have been sent, update status.
-					configurationEntityStatusService.update(Status.COMPUTING.name(), verificationCardSetId, verificationCardSetRepository);
+					verificationCardSetService.updateStatus(verificationCardSetId, Status.COMPUTING);
 					LOGGER.info("Computation of verification card set started. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 							verificationCardSetId);
 				})

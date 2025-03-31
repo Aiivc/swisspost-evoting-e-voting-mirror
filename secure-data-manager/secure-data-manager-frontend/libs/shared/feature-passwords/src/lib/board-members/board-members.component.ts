@@ -6,7 +6,6 @@ import {CommonModule} from '@angular/common';
 import {Component, Input, OnChanges, OnInit} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {BoardMember} from '@sdm/shared-util-types';
-import {PolicyComponent} from '@sdm/shared-ui-components';
 import {ReactiveFormsModule} from '@angular/forms';
 
 @Component({
@@ -15,7 +14,6 @@ import {ReactiveFormsModule} from '@angular/forms';
 	imports: [
 		CommonModule,
 		TranslateModule,
-		PolicyComponent,
 		ReactiveFormsModule,
 	],
 	templateUrl: './board-members.component.html',

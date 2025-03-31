@@ -65,25 +65,25 @@ public class WhiteListService {
 		return ImmutableList.of(
 				// configuration root
 				createEntry(configurationDirectory + "elections_config\\.json",
-						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
+						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 				createEntry(configurationDirectory + "configuration-anonymized\\.xml",
-						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
+						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 
 				// election root
 				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json",
 						WorkflowStep.EXPORT_TO_SETUP_2),
 				createEntry(electionEventDirectory + "electionEventContextPayload\\.json",
-						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
+						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 				createEntry(electionEventDirectory + "setupComponentPublicKeysPayload\\.json",
-						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5),
+						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 				createEntry(electionEventDirectory + "setupComponentElectoralBoardHashesPayload\\.json",
-						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5),
+						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 
 				// ballot boxes directory
 				createEntry(ballotBoxesDirectory + "[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json",
-						WorkflowStep.EXPORT_TO_TALLY_5),
+						WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 				createEntry(ballotBoxesDirectory + "[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
-						WorkflowStep.EXPORT_TO_TALLY_5),
+						WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 
 				// verification card sets directory
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json",
@@ -93,7 +93,7 @@ public class WhiteListService {
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentLVCCAllowListPayload\\.json",
 						WorkflowStep.EXPORT_TO_ONLINE_3),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json",
-						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
+						WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json",
 						WorkflowStep.EXPORT_TO_ONLINE_4),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json",

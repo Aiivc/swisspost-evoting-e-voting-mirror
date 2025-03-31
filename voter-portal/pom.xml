@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.0-RC6</version>
+		<version>1.5.0.0-RC7</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -23,12 +23,14 @@
 		<sonar.exclusions>**/*.spec.ts,**/test-setup.ts,**/jest.config.js</sonar.exclusions>
 		<sonar.tests>src,libs</sonar.tests>
 		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
+		<voting-client.version>${project.version}</voting-client.version>
 	</properties>
 
 	<dependencies>
 		<dependency>
 			<groupId>ch.post.it.evoting</groupId>
 			<artifactId>voting-client</artifactId>
+			<version>${voting-client.version}</version>
 			<type>zip</type>
 		</dependency>
 	</dependencies>

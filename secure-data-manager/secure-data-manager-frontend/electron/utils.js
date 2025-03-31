@@ -106,7 +106,6 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 			rawSettings.properties,
 			'sdm.process.collect-data-verifier.zip-password',
 		),
-		databasePwd: getValueFromKey(rawSettings.properties, 'database.password'),
 		choiceCodeGenerationChunkSize: getValueFromKey(
 			rawSettings.properties,
 			'sdm.process.precompute.genVerDat-chunk-size',
@@ -158,10 +157,6 @@ const convertUISettingsToRawSettings = (UISettings) => {
 	rawSettings.properties.push({
 		key: 'sdm.process.collect-data-verifier.zip-password',
 		value: UISettings.verifierDatasetPwd,
-	});
-	rawSettings.properties.push({
-		key: 'database.password',
-		value: UISettings.databasePwd,
 	});
 
 	if (UISettings.mode === 'ONLINE') {

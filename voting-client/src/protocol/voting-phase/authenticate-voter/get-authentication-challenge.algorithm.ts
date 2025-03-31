@@ -8,11 +8,11 @@ import {Argon2Service} from "crypto-primitives-ts/lib/esm/hashing/argon2_service
 import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {cutToBitLength} from "crypto-primitives-ts/lib/esm/arrays";
-import {deriveCredentialId} from "../../voter-authentication/derive-credential-id.algorithm";
+import {deriveCredentialId} from "../../preliminaries/voter-authentication/derive-credential-id.algorithm";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {deriveBaseAuthenticationChallenge} from "../../voter-authentication/derive-base-authentication-challenge.algorithm";
+import {deriveBaseAuthenticationChallenge} from "../../preliminaries/voter-authentication/derive-base-authentication-challenge.algorithm";
 import {integerToByteArray, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {AuthenticationChallengeContext, AuthenticationChallengeOutput} from "./get-authentication-challenge.types";
 import {validateUUID} from "../../../domain/validations/validations";
@@ -55,8 +55,13 @@ export async function getAuthenticationChallenge(
 	const base64Service: Base64Service = new Base64Service();
 
 	// Operation.
-	const credentialID_id: string = await deriveCredentialId(ee, SVK_id);
-	const hAuth_id: string = await deriveBaseAuthenticationChallenge(ee, l_EA, SVK_id, EA_id);
+	const credentialID_id: string = await deriveCredentialId({
+		electionEventId: ee
+	}, SVK_id);
+	const hAuth_id: string = await deriveBaseAuthenticationChallenge({
+		electionEventId: ee,
+		extendedAuthenticationFactorLength: l_EA
+	}, SVK_id, EA_id);
 	const nonce: ImmutableBigInteger = new RandomService().genRandomInteger(TWO_POW_256);
 	const TS: number = getTimestamp();
 	const T: number = Math.floor(TS / 300);
@@ -66,6 +71,7 @@ export async function getAuthenticationChallenge(
 	const bhhAuth_id: ImmutableUint8Array = await argon2Service.getArgon2id(k, salt_id);
 	const hhAuth_id: string = base64Service.base64Encode(bhhAuth_id.value());
 
+	// Output.
 	return {
 		derivedVoterIdentifier: credentialID_id,
 		derivedAuthenticationChallenge: hhAuth_id,

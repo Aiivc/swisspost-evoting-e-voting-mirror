@@ -12,7 +12,6 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 import ch.post.it.evoting.domain.converters.PayloadHashConverter;
 
 @Entity

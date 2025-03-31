@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver;
 
@@ -10,6 +10,7 @@ import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.spy;
 
 import java.io.UncheckedIOException;
 import java.util.concurrent.CompletableFuture;
@@ -21,7 +22,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.StreamSupport;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 
@@ -29,7 +29,7 @@ import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Service;
 
@@ -50,6 +50,7 @@ import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 public class BroadcastIntegrationTestService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BroadcastIntegrationTestService.class);
+
 	private final LinkedBlockingQueue<String> correlationQueue = new LinkedBlockingQueue<>(20);
 
 	@Autowired
@@ -61,14 +62,12 @@ public class BroadcastIntegrationTestService {
 	@Autowired
 	private InProgressMessageRepository inProgressMessageRepository;
 
-	@SpyBean
-	private InProgressMessageService inProgressMessageService;
-
 	@Autowired
 	private ContextHolder contextHolder;
 
-	@PostConstruct
-	public void initialize() {
+	@Bean
+	public InProgressMessageService inProgressMessageService() {
+		final InProgressMessageService spy = spy(new InProgressMessageService(inProgressMessageRepository));
 		doAnswer(invocation -> {
 			final Object[] args = invocation.getArguments();
 			final String correlationId = (String) args[0];
@@ -77,7 +76,8 @@ public class BroadcastIntegrationTestService {
 			invocation.callRealMethod();
 			nodes.forEach(nodeId -> notifyRequestEvent(correlationId, nodeId));
 			return null;
-		}).when(inProgressMessageService).storeRequests(Mockito.anyString(), Mockito.any(), Mockito.anyString(), Mockito.anyString());
+		}).when(spy).storeRequests(Mockito.anyString(), Mockito.any(), Mockito.anyString(), Mockito.anyString());
+		return spy;
 	}
 
 	private void notifyRequestEvent(final String correlationId, final int nodeId) {

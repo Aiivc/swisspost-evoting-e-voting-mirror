@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
@@ -53,7 +53,7 @@ public class MixDownloadController {
 	/**
 	 * Returns the list of all ballot boxes.
 	 */
-	@GetMapping(value = "ballot-boxes", produces = "application/json")
+	@GetMapping(value = "ballotboxes", produces = "application/json")
 	public ImmutableList<BallotBox> getBallotBoxes() {
 		final String electionEventId = electionEventService.findElectionEventId();
 

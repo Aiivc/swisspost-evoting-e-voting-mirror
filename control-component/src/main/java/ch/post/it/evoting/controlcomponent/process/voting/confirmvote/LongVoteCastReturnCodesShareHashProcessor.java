@@ -20,13 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.IdentifierValidationService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareOutput;
-import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -47,11 +44,10 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	private final ObjectMapper objectMapper;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final CreateLVCCShareService createLVCCShareService;
-	private final ElectionEventStateService electionEventStateService;
 	private final IdentifierValidationService identifierValidationService;
 	private final VerificationCardStateService verificationCardStateService;
-	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
+	private final LVCCShareService lvccShareService;
+	private final LongVoteCastReturnCodesShareHashService longVoteCastReturnCodesShareHashService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -60,19 +56,17 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 			final ObjectMapper objectMapper,
 			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final CreateLVCCShareService createLVCCShareService,
-			final ElectionEventStateService electionEventStateService,
 			final IdentifierValidationService identifierValidationService,
 			final VerificationCardStateService verificationCardStateService,
-			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) {
+			final LVCCShareService lvccShareService,
+			final LongVoteCastReturnCodesShareHashService longVoteCastReturnCodesShareHashService) {
 		this.objectMapper = objectMapper;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.createLVCCShareService = createLVCCShareService;
-		this.electionEventStateService = electionEventStateService;
 		this.identifierValidationService = identifierValidationService;
 		this.verificationCardStateService = verificationCardStateService;
-		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
+		this.lvccShareService = lvccShareService;
+		this.longVoteCastReturnCodesShareHashService = longVoteCastReturnCodesShareHashService;
 	}
 
 	@Transactional
@@ -88,7 +82,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
+		lvccShareService.validateConfirmationIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
 
 		// The next confirmation attempt id is initialized to 0 and incremented for each confirmation attempt.
 		final int confirmationAttemptId = verificationCardStateService.getNextConfirmationAttemptId(verificationCardId);
@@ -101,7 +95,39 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 				String.valueOf(confirmationAttemptId));
 		LOGGER.info("Received create LVCC share hash request. [contextId: {}]", contextId);
 
-		return generateControlComponenthlVCCPayload(votingServerConfirmPayload);
+		final ConfirmationKey confirmationKey = votingServerConfirmPayload.getConfirmationKey();
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		final CreateLVCCShareOutput createLVCCShareOutput = longVoteCastReturnCodesShareHashService.performCreateLVCCShare(confirmationKey);
+
+		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload = new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId,
+				createLVCCShareOutput.hashedLongVoteCastReturnCodeShare(), confirmationKey, confirmationAttemptId);
+
+		controlComponenthlVCCSharePayload.setSignature(generatePayloadSignature(controlComponenthlVCCSharePayload));
+
+		LOGGER.info("Successfully signed Control Component hlVCC payload. [contextIds: {}]", contextIds);
+
+		return controlComponenthlVCCSharePayload;
+	}
+
+	public ControlComponenthlVCCSharePayload onReplay(final VotingServerConfirmPayload votingServerConfirmPayload) {
+		checkNotNull(votingServerConfirmPayload);
+
+		final ConfirmationKey confirmationKey = votingServerConfirmPayload.getConfirmationKey();
+		final int confirmationAttemptId = votingServerConfirmPayload.getConfirmationAttemptId();
+		final ContextIds contextIds = confirmationKey.contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		final String hashLongVoteCastReturnCodeShare = lvccShareService.getHashedLongVoteCastReturnCodeShare(confirmationKey,
+				nodeId);
+
+		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload = new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId,
+				hashLongVoteCastReturnCodeShare, confirmationKey, confirmationAttemptId);
+
+		controlComponenthlVCCSharePayload.setSignature(generatePayloadSignature(controlComponenthlVCCSharePayload));
+
+		return controlComponenthlVCCSharePayload;
 	}
 
 	public boolean verifyPayloadSignature(final VotingServerConfirmPayload votingServerConfirmPayload) {
@@ -124,37 +150,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		return isSignatureValid;
 	}
 
-	private ControlComponenthlVCCSharePayload generateControlComponenthlVCCPayload(
-			final VotingServerConfirmPayload votingServerConfirmPayload) {
-		final ConfirmationKey confirmationKey = votingServerConfirmPayload.getConfirmationKey();
-		final int confirmationAttemptId = votingServerConfirmPayload.getConfirmationAttemptId();
-		final ContextIds contextIds = confirmationKey.contextIds();
-		final String electionEventId = contextIds.electionEventId();
-		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
-
-		// Validate election event state.
-		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
-		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(contextIds.electionEventId());
-		checkState(expectedState.equals(electionEventState),
-				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
-				nodeId, expectedState, electionEventState);
-
-		final CreateLVCCShareOutput createLVCCShareOutput = createLVCCShareService.createLVCCShare(encryptionGroup, confirmationKey);
-		LOGGER.info(
-				"CreateLVCCShare algorithm successfully performed. Successfully generated the Long Vote Cast Return Codes Share. [contextIds: {}]",
-				contextIds);
-
-		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
-
-		final ControlComponenthlVCCSharePayload payload = new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId,
-				createLVCCShareOutput.hashedLongVoteCastReturnCodeShare(), confirmationKey, confirmationAttemptId);
-
-		payload.setSignature(getPayloadSignature(payload));
-		LOGGER.info("Successfully signed Control Component hlVCC payload. [contextIds: {}]", contextIds);
-		return payload;
-	}
-
-	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponenthlVCCSharePayload payload) {
+	private CryptoPrimitivesSignature generatePayloadSignature(final ControlComponenthlVCCSharePayload payload) {
 		final ContextIds contextIds = payload.getConfirmationKey().contextIds();
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, contextIds.electionEventId(),
 				contextIds.verificationCardSetId(), contextIds.verificationCardId());

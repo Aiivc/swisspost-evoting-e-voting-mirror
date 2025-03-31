@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -37,27 +37,30 @@ class ExactlyOnceCommandTest {
 		final String contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
 		final String context = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final Callable<ImmutableByteArray> callable = () -> ImmutableByteArray.of((byte) 0b0000001);
-		final ImmutableByteArray requestContent = ImmutableByteArray.of((byte) 0b0110111);
+		final ImmutableByteArray requestPayloadHash = ImmutableByteArray.of((byte) 0b0110111);
 
 		return Stream.of(
-				Arguments.of(null, contextId, context, callable, requestContent),
-				Arguments.of(correlationId, null, context, callable, requestContent),
-				Arguments.of(correlationId, contextId, null, callable, requestContent),
-				Arguments.of(correlationId, contextId, context, null, requestContent),
-				Arguments.of(correlationId, contextId, context, callable, null)
+				Arguments.of(null, contextId, context, callable, callable, requestPayloadHash),
+				Arguments.of(correlationId, null, context, callable, callable, requestPayloadHash),
+				Arguments.of(correlationId, contextId, null, callable, callable, requestPayloadHash),
+				Arguments.of(correlationId, contextId, context, null, callable, requestPayloadHash),
+				Arguments.of(correlationId, contextId, context, callable, null, requestPayloadHash),
+				Arguments.of(correlationId, contextId, context, callable, callable, null)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("nullArgumentProvider")
 	void testBuildWithNullParametersThrowsNullPointerException(final String correlationId, final String contextId, final String context,
-			final Callable<ImmutableByteArray> callable, final ImmutableByteArray requestContent) {
+			final Callable<ImmutableByteArray> callable, final Callable<ImmutableByteArray> replayCallable,
+			final ImmutableByteArray requestPayloadHash) {
 		final ExactlyOnceCommand.Builder<ImmutableByteArray> builder = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
-				.setRequestContent(requestContent);
+				.setReplayTask(replayCallable)
+				.setRequestPayloadHash(requestPayloadHash);
 
 		assertThrows(NullPointerException.class, builder::build);
 	}
@@ -69,7 +72,7 @@ class ExactlyOnceCommandTest {
 		final String context = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final Callable<ImmutableByteArray> callable = () -> ImmutableByteArray.of((byte) 0b0000001);
 		final Runnable preValidationTask = () -> {};
-		final ImmutableByteArray requestContent = ImmutableByteArray.of((byte) 0b0110111);
+		final ImmutableByteArray requestPayloadHash = ImmutableByteArray.of((byte) 0b0110111);
 		final int transactionTimeout = 60;
 
 		final ExactlyOnceCommand.Builder<ImmutableByteArray> builder = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
@@ -77,8 +80,9 @@ class ExactlyOnceCommandTest {
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
+				.setReplayTask(callable)
 				.setPreValidationTask(preValidationTask)
-				.setRequestContent(requestContent)
+				.setRequestPayloadHash(requestPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(transactionTimeout);
 		final ExactlyOnceCommand<ImmutableByteArray> exactlyOnceCommand = assertDoesNotThrow(builder::build);
@@ -86,8 +90,9 @@ class ExactlyOnceCommandTest {
 		assertEquals(contextId, exactlyOnceCommand.getContextId());
 		assertEquals(context, exactlyOnceCommand.getContext());
 		assertEquals(callable, exactlyOnceCommand.getTask());
+		assertEquals(callable, exactlyOnceCommand.getReplayTask());
 		assertEquals(preValidationTask, exactlyOnceCommand.getPreTask());
-		assertEquals(requestContent, exactlyOnceCommand.getRequestContent());
+		assertEquals(requestPayloadHash, exactlyOnceCommand.getRequestPayloadHash());
 		assertEquals(transactionTimeout, exactlyOnceCommand.getTransactionTimeout());
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {HttpClientTestingModule} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -7,12 +7,13 @@ import {RouterTestingModule} from '@angular/router/testing';
 import {provideMockStore} from '@ngrx/store/testing';
 import {ConfigurationService} from '@vp/ui-services';
 import {ExtendedFactor, VoterPortalConfig} from '@vp/util-types';
-import {MockProvider} from 'ng-mocks';
+import {MockComponent, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ReactiveFormsModule} from '@angular/forms';
 
 import {LegalTermsComponent} from './legal-terms.component';
 import {RandomElectionEventId} from "@vp/util-testing";
+import {FooterComponentComponent} from "@vp/ui-components";
 
 describe('LegalTermsComponent', () => {
 	let component: LegalTermsComponent;
@@ -45,7 +46,7 @@ describe('LegalTermsComponent', () => {
 				HttpClientTestingModule,
 				TranslateTestingModule.withTranslations({}),
 			],
-			declarations: [LegalTermsComponent],
+			declarations: [LegalTermsComponent, MockComponent(FooterComponentComponent)],
 			providers: [
 				provideMockStore({}),
 				MockProvider(ConfigurationService, voterPortalConfig),

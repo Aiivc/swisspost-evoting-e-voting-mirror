@@ -680,7 +680,7 @@
 						}
 					]
 				},
-				"writeInCandidates": [],
+				"writeInPositions": [],
 				"implicitWriteInCandidates": []
 			}
 		]
@@ -763,9 +763,9 @@
 						}
 					]
 				},
-				"writeInCandidates": [
+				"writeInPositions": [
 					{
-						"writeInCandidateIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",
+						"writeInPositionIdentification": "f71ffce9-78c9-3621-895b-aebcc0849ad1",
 						"position": 1,
 						"returnCodeWriteInDescription": {
 							"DE": "Return Code Write-In description",
@@ -1077,9 +1077,9 @@
 						}
 					]
 				},
-				"writeInCandidates": [
+				"writeInPositions": [
 					{
-						"writeInCandidateIdentification": "ce7f57f0-b888-3ed0-9bd6-698217cdfa88",
+						"writeInPositionIdentification": "ce7f57f0-b888-3ed0-9bd6-698217cdfa88",
 						"position": 1,
 						"returnCodeWriteInDescription": {
 							"DE": "Return Code Write-In description",
@@ -1089,7 +1089,7 @@
 						}
 					},
 					{
-						"writeInCandidateIdentification": "6b008d02-115a-361b-a8df-de507956729b",
+						"writeInPositionIdentification": "6b008d02-115a-361b-a8df-de507956729b",
 						"position": 2,
 						"returnCodeWriteInDescription": {
 							"DE": "Return Code Write-In description",
@@ -1099,7 +1099,7 @@
 						}
 					},
 					{
-						"writeInCandidateIdentification": "e4af76cb-5c85-3a07-a1cb-c89eec0a3af7",
+						"writeInPositionIdentification": "e4af76cb-5c85-3a07-a1cb-c89eec0a3af7",
 						"position": 3,
 						"returnCodeWriteInDescription": {
 							"DE": "Return Code Write-In description",
@@ -1109,7 +1109,7 @@
 						}
 					},
 					{
-						"writeInCandidateIdentification": "3c1d73c1-6503-3e01-bbe3-644ff10b9160",
+						"writeInPositionIdentification": "3c1d73c1-6503-3e01-bbe3-644ff10b9160",
 						"position": 4,
 						"returnCodeWriteInDescription": {
 							"DE": "Return Code Write-In description",
@@ -1119,7 +1119,7 @@
 						}
 					},
 					{
-						"writeInCandidateIdentification": "015b48e3-2a90-398a-94a2-8fd6a0ed7cb1",
+						"writeInPositionIdentification": "015b48e3-2a90-398a-94a2-8fd6a0ed7cb1",
 						"position": 5,
 						"returnCodeWriteInDescription": {
 							"DE": "Return Code Write-In description",
@@ -1257,9 +1257,9 @@
 						}
 					]
 				},
-				"writeInCandidates": [
+				"writeInPositions": [
 					{
-						"writeInCandidateIdentification": "f97317bc-ba1c-37d0-8ddd-59755e1dd4da",
+						"writeInPositionIdentification": "f97317bc-ba1c-37d0-8ddd-59755e1dd4da",
 						"position": 1,
 						"returnCodeWriteInDescription": {
 							"DE": "Return Code Write-In description",
@@ -1505,7 +1505,7 @@
 						}
 					]
 				},
-				"writeInCandidates": []
+				"writeInPositions": []
 			}
 		]
 	}

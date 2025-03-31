@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.process.Status.VCS_DOWNLOADED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.GENERATE;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -16,10 +17,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
@@ -30,21 +29,15 @@ public class GenerateService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenerateService.class);
 
 	private final WorkflowStepRunner workflowStepRunner;
-	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final VerificationCardSetBallotBoxService verificationCardSetBallotBoxService;
+	private final VerificationCardSetService verificationCardSetService;
 	private final ReturnCodesPayloadsGenerateService returnCodesPayloadsGenerateService;
 
 	public GenerateService(
 			final WorkflowStepRunner workflowStepRunner,
-			final VerificationCardSetRepository verificationCardSetRepository,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final VerificationCardSetBallotBoxService verificationCardSetBallotBoxService,
+			final VerificationCardSetService verificationCardSetService,
 			final ReturnCodesPayloadsGenerateService returnCodesPayloadsGenerateService) {
 		this.workflowStepRunner = workflowStepRunner;
-		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.verificationCardSetBallotBoxService = verificationCardSetBallotBoxService;
+		this.verificationCardSetService = verificationCardSetService;
 		this.returnCodesPayloadsGenerateService = returnCodesPayloadsGenerateService;
 	}
 
@@ -60,8 +53,7 @@ public class GenerateService {
 		LOGGER.info("Generating the verification card sets. [electionEventId: {}]", electionEventId);
 
 		// Retrieve all verification card sets not yet generated.
-		final ImmutableList<String> downloadedVerificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(
-				electionEventId, Status.VCS_DOWNLOADED);
+		final ImmutableList<String> downloadedVerificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(VCS_DOWNLOADED);
 
 		// If there is no verification card set to generate, do nothing.
 		if (!downloadedVerificationCardSetIds.isEmpty()) {
@@ -76,9 +68,6 @@ public class GenerateService {
 		final ImmutableList<WorkflowTask> generateWorkflowTasks = downloadedVerificationCardSetIds.stream()
 				.map(verificationCardSetId -> {
 					final Runnable generateTask = () -> {
-						// Update the related ballot boxes.
-						verificationCardSetBallotBoxService.updateBallotBox(electionEventId, verificationCardSetId);
-
 						// Generate the Return Codes payloads.
 						returnCodesPayloadsGenerateService.generate(electionEventId, verificationCardSetId);
 					};
@@ -94,19 +83,11 @@ public class GenerateService {
 				.collect(toImmutableList());
 
 		final Runnable completeAction = () -> {
-			final ImmutableList<String> generatedVerificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(
-					electionEventId, Status.GENERATED);
-			checkState(verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId).size() == generatedVerificationCardSetIds.size(),
+			final ImmutableList<String> generatedVerificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(Status.GENERATED);
+			final ImmutableList<String> allVerificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(electionEventId);
+			checkState(allVerificationCardSetIds.size() == generatedVerificationCardSetIds.size(),
 					"The verification card sets are not all generated. [electionEventId: %s, verificationCardSetIds: %s]", electionEventId,
 					generatedVerificationCardSetIds);
-
-			generatedVerificationCardSetIds.stream()
-					.parallel()
-					.forEach(verificationCardSetId -> {
-						configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), verificationCardSetId,
-								verificationCardSetRepository, SynchronizeStatus.PENDING);
-						LOGGER.info("Changed the status of the verification card set. [verificationCardSetId: {}]", verificationCardSetId);
-					});
 		};
 
 		workflowStepRunner.run(GENERATE, generateWorkflowTasks, completeAction);

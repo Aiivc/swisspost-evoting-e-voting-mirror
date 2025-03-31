@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,7 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -49,6 +48,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -58,6 +58,8 @@ import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
+import ch.post.it.evoting.votingserver.process.BallotBoxRepository;
+import ch.post.it.evoting.votingserver.process.BallotBoxService;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -81,8 +83,7 @@ import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 
 class VoteCastReturnCodeServiceTest {
 
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final Serializer serializer = new Serializer(objectMapper);
@@ -94,6 +95,7 @@ class VoteCastReturnCodeServiceTest {
 	private static VerificationCardRepository verificationCardRepository;
 	private static VerificationCardService verificationCardService;
 	private static WorkflowShelfService workflowShelfService;
+	private static BallotBoxService ballotBoxService;
 	private static ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 	private static MessageHandler messageHandler;
 	private static InProgressMessageService inProgressMessageService;
@@ -110,10 +112,11 @@ class VoteCastReturnCodeServiceTest {
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
-		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(objectMapper, electionEventService,
+		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);
-		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService, verificationCardStateService,
-				5);
+		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
+		ballotBoxService = spy(new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, 5, ballotBoxService);
 		signatureKeystoreService = mock(SignatureKeystore.class);
 
 		returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);
@@ -140,9 +143,11 @@ class VoteCastReturnCodeServiceTest {
 	@BeforeEach
 	void setup() throws SignatureException {
 		reset(electionEventRepository, verificationCardRepository, signatureKeystoreService, returnCodesMappingTableRepository);
-		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
@@ -154,10 +159,10 @@ class VoteCastReturnCodeServiceTest {
 
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 
-		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
+		final String ballotBoxId = uuidGenerator.generate();
+		final String credentialId = uuidGenerator.generate();
+		final String votingCardId = uuidGenerator.generate();
+		final String baseAuthenticationChallenge = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
@@ -251,7 +256,7 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
-		final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
+		final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
@@ -309,7 +314,7 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
-		final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
+		final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
 		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());
@@ -377,7 +382,7 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
-		final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
+		final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
 		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());

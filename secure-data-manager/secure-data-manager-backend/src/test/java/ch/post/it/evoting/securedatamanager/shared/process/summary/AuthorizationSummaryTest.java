@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,8 +20,8 @@ class AuthorizationSummaryTest {
 	private String authorizationId;
 	private String authorizationName;
 	private boolean isTest;
-	private Date fromDate;
-	private Date toDate;
+	private LocalDateTime fromDate;
+	private LocalDateTime toDate;
 	private long numberOfVoters;
 	private ImmutableList<AuthorizationObjectSummary> authorizationObjects;
 
@@ -116,7 +116,7 @@ class AuthorizationSummaryTest {
 				.authorizationName(authorizationName)
 				.isTest(isTest)
 				.fromDate(fromDate)
-				.toDate(Date.from(fromDate.toInstant().minusSeconds(30)))
+				.toDate(fromDate.minusSeconds(30))
 				.numberOfVoters(numberOfVoters)
 				.authorizationObjects(authorizationObjects);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);

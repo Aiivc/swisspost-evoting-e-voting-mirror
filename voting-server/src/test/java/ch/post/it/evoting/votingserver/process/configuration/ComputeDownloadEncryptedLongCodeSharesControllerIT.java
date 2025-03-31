@@ -4,13 +4,11 @@
 package ch.post.it.evoting.votingserver.process.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -34,16 +32,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.domain.reactor.Box;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -59,8 +52,6 @@ import reactor.core.publisher.Flux;
 @DisplayName("ComputeDownloadEncryptedLongCodeSharesController integration test")
 class ComputeDownloadEncryptedLongCodeSharesControllerIT extends ArtemisSupport {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static SetupComponentVerificationDataPayload requestPayload;
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	@Autowired
@@ -80,9 +71,6 @@ class ComputeDownloadEncryptedLongCodeSharesControllerIT extends ArtemisSupport 
 
 		final String electionEventId = requestPayload.getElectionEventId();
 		final String verificationCardSetId = requestPayload.getVerificationCardSetId();
-		final String randomBallotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final LocalDateTime ballotBoxStartTime = LocalDateTimeUtils.now().minusDays(1);
-		final LocalDateTime ballotBoxFinishTime = LocalDateTimeUtils.now().plusDays(1);
 		final GqGroup encryptionGroup = requestPayload.getEncryptionGroup();
 
 		// Save election event.
@@ -91,12 +79,8 @@ class ComputeDownloadEncryptedLongCodeSharesControllerIT extends ArtemisSupport 
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
 				.setElectionEventEntity(savedElectionEventEntity)
-				.setBallotBoxId(randomBallotBoxId)
-				.setGracePeriod(900)
-				.setPrimesMappingTable(new ImmutableByteArray(new byte[] { 0, 1 }))
-				.setBallotBoxStartTime(ballotBoxStartTime)
-				.setBallotBoxFinishTime(ballotBoxFinishTime)
-				.setTestBallotBox(true)
+				.setVerificationCardSetDescription("description")
+				.setVerificationCardSetAlias("alias-123")
 				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.build();
 

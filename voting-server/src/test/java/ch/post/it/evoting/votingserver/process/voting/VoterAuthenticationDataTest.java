@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,16 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class VoterAuthenticationDataTest {
-
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -31,12 +24,13 @@ class VoterAuthenticationDataTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
+		ballotBoxId = uuidGenerator.generate();
+		verificationCardId = uuidGenerator.generate();
+		votingCardId = uuidGenerator.generate();
+		credentialId = uuidGenerator.generate();
 	}
 
 	@Test

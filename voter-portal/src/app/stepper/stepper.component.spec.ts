@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -11,7 +11,8 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 import {StepperComponent} from './stepper.component';
 import {ExtendedFactor, VoterPortalConfig, VotingStep} from '@vp/util-types';
 import {ConfigurationService} from '@vp/ui-services';
-import {MockProvider} from 'ng-mocks';
+import {MockComponent, MockProvider} from 'ng-mocks';
+import {IconComponent} from "@vp/ui-components";
 
 describe('stepperComponent', () => {
 	let component: StepperComponent;
@@ -49,7 +50,7 @@ describe('stepperComponent', () => {
 				RouterTestingModule.withRoutes(routes),
 				TranslateTestingModule.withTranslations({}),
 			],
-			declarations: [StepperComponent],
+			declarations: [StepperComponent, MockComponent(IconComponent)],
 			providers: [MockProvider(ConfigurationService, voterPortalConfig)],
 		}).compileComponents();
 	});

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -9,7 +9,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -20,10 +21,10 @@ public class ConfigurationSummary {
 
 	private final String contestId;
 	private final ImmutableMap<String, String> contestDescription;
-	private final Date contestDate;
+	private final LocalDate contestDate;
 	private final String electionEventSeed;
-	private final Date evotingFromDate;
-	private final Date evotingToDate;
+	private final LocalDateTime evotingFromDate;
+	private final LocalDateTime evotingToDate;
 	private final int gracePeriod;
 	private final int voterTotal;
 	private final ImmutableList<String> extendedAuthenticationType;
@@ -51,10 +52,10 @@ public class ConfigurationSummary {
 	 */
 	private ConfigurationSummary(final String contestId,
 			final ImmutableMap<String, String> contestDescription,
-			final Date contestDate,
+			final LocalDate contestDate,
 			final String electionEventSeed,
-			final Date evotingFromDate,
-			final Date evotingToDate,
+			final LocalDateTime evotingFromDate,
+			final LocalDateTime evotingToDate,
 			final int gracePeriod,
 			final int voterTotal,
 			final ImmutableList<String> extendedAuthenticationType,
@@ -72,7 +73,7 @@ public class ConfigurationSummary {
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		checkNotNull(evotingFromDate);
 		checkNotNull(evotingToDate);
-		checkArgument(evotingFromDate.before(evotingToDate) || evotingFromDate.equals(evotingToDate),
+		checkArgument(evotingFromDate.isBefore(evotingToDate) || evotingFromDate.equals(evotingToDate),
 				"The evotingFromDate must not be after the evotingToDate.");
 		this.evotingFromDate = evotingFromDate;
 		this.evotingToDate = evotingToDate;
@@ -97,7 +98,7 @@ public class ConfigurationSummary {
 		return contestDescription;
 	}
 
-	public Date getContestDate() {
+	public LocalDate getContestDate() {
 		return contestDate;
 	}
 
@@ -105,11 +106,11 @@ public class ConfigurationSummary {
 		return electionEventSeed;
 	}
 
-	public Date getEvotingFromDate() {
+	public LocalDateTime getEvotingFromDate() {
 		return evotingFromDate;
 	}
 
-	public Date getEvotingToDate() {
+	public LocalDateTime getEvotingToDate() {
 		return evotingToDate;
 	}
 
@@ -152,10 +153,10 @@ public class ConfigurationSummary {
 	public static class Builder {
 		private String contestId;
 		private ImmutableMap<String, String> contestDescription;
-		private Date contestDate;
+		private LocalDate contestDate;
 		private String electionEventSeed;
-		private Date evotingFromDate;
-		private Date evotingToDate;
+		private LocalDateTime evotingFromDate;
+		private LocalDateTime evotingToDate;
 		private int gracePeriod;
 		private int voterTotal;
 		private ImmutableList<String> extendedAuthenticationType;
@@ -176,7 +177,7 @@ public class ConfigurationSummary {
 			return this;
 		}
 
-		public Builder withContestDate(final Date contestDate) {
+		public Builder withContestDate(final LocalDate contestDate) {
 			this.contestDate = contestDate;
 			return this;
 		}
@@ -186,12 +187,12 @@ public class ConfigurationSummary {
 			return this;
 		}
 
-		public Builder withEvotingFromDate(final Date evotingFromDate) {
+		public Builder withEvotingFromDate(final LocalDateTime evotingFromDate) {
 			this.evotingFromDate = evotingFromDate;
 			return this;
 		}
 
-		public Builder withEvotingToDate(final Date evotingToDate) {
+		public Builder withEvotingToDate(final LocalDateTime evotingToDate) {
 			this.evotingToDate = evotingToDate;
 			return this;
 		}

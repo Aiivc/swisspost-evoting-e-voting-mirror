@@ -1,12 +1,16 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-/* jshint maxlen: 6666 */
-
+import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
+import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
-import {NullPointerError} from "crypto-primitives-ts/lib/cjs/error/null_pointer_error";
-import {IllegalArgumentError} from "crypto-primitives-ts/lib/cjs/error/illegal_argument_error";
+import {BASE64_ALPHABET} from "crypto-primitives-ts/lib/esm/math/base64-alphabet";
+import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
+import {stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
+import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
 import {FailedValidationError} from "../../../src/domain/validations/failed-validation-error";
 import {
 	validateActualVotingOptions,
@@ -33,21 +37,59 @@ describe('Validations methods', function (): void {
 
 	describe('validateBase64String', function (): void {
 		test('with null argument should throw NullPointerError', function (): void {
-			expect(() => validateBase64String(null)).toThrow(new NullPointerError());
+			expect(() => validateBase64String(null))
+				.toThrow(new NullPointerError());
 		});
 
 		test('with argument of invalid size should throw an IllegalArgumentError', function (): void {
-			expect(() => validateBase64String("Aw=")).toThrow(new IllegalArgumentError());
+			const invalidSizeStrings = ['ab=', 'abcdef='];
+
+			invalidSizeStrings.forEach(invalidSizeString => {
+				expect(() => validateBase64String(invalidSizeString))
+					.toThrow(new IllegalArgumentError());
+			});
 		});
 
-		test('with argument not in alphabet should throw a FailedValidationError', function (): void {
-			expect(() => validateBase64String("Awç="))
+		test('with empty argument should throw an FailedValidationError', function (): void {
+			expect(() => validateBase64String(''))
 				.toThrow(FailedValidationError);
 		});
 
-		test('with valid argument should validate and return a base64 string', function (): void {
-			expect(() => validateBase64String(authenticateVoterResponseJson.verificationCardKeystore.verificationCardKeystore)).not.toThrow();
+		test('with arguments not in alphabet should throw a FailedValidationError', function (): void {
+			const invalidBase64Strings = ['àb==', 'àbç=', 'àbçd'];
+
+			invalidBase64Strings.forEach(invalidBase64String => {
+				expect(() => validateBase64String(invalidBase64String))
+					.toThrow(FailedValidationError);
+			});
 		});
+
+		test('with valid arguments should validate and return a base64 string', function (): void {
+			const validBase64Strings = ['ab==', 'abc=', 'abcd', 'abcdef==', 'abcdefg=', 'abcdefgh'];
+
+			validBase64Strings.forEach(validBase64String => {
+				expect(validateBase64String(validBase64String))
+					.toBe(validBase64String);
+			});
+		});
+
+		test('with 100 random arguments should validate and return a base64 string or throw', (): void => {
+			const randomService: RandomService = new RandomService();
+			const base64service: Base64Service = new Base64Service();
+			for(let i = 0; i < 100; i++) {
+				const randomInteger: ImmutableBigInteger = randomService.genRandomInteger(ImmutableBigInteger.fromNumber(100));
+				const randomString: string = randomService.genRandomString(randomInteger.intValue(), BASE64_ALPHABET);
+				const convertedToByteArray: ImmutableUint8Array = stringToByteArray(randomString);
+				const randomBase64String: string = base64service.base64Encode(convertedToByteArray.value());
+				if (randomBase64String.length === 0) {
+					expect(() => validateBase64String(randomBase64String)).toThrow(FailedValidationError);
+				} else if (randomBase64String.length % 4 === 0) {
+					expect(validateBase64String(randomBase64String)).toBe(randomBase64String);
+				}
+			}
+		});
+
+
 	});
 
 	describe('validateActualVotingOptions', function (): void {

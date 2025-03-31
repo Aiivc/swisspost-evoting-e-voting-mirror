@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
@@ -25,7 +25,7 @@ import org.junit.jupiter.api.TestInstance;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -179,13 +179,13 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("failing size checks throws IllegalArgumentException")
 		void failingSizeChecks() {
-			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys_plus1 =
+			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeysPlusOne =
 					GroupVector.of(ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey());
 
 			GenEncLongCodeSharesInput.Builder builder =
 					new GenEncLongCodeSharesInput.Builder()
 							.setReturnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
-							.setVerificationCardPublicKeys(verificationCardPublicKeys_plus1)
+							.setVerificationCardPublicKeys(verificationCardPublicKeysPlusOne)
 							.setEncryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
 							.setEncryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys);
 
@@ -193,31 +193,31 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 			String message = String.format(
 					"The vector encrypted, hashed partial Choice Return Codes is of incorrect size [size: expected: %s, actual: %s]",
-					verificationCardPublicKeys_plus1.size(), encryptedHashedPartialChoiceReturnCodes.size());
+					verificationCardPublicKeysPlusOne.size(), encryptedHashedPartialChoiceReturnCodes.size());
 			assertEquals(message, Throwables.getRootCause(exception).getMessage());
 
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes_plus1 =
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodesPlusOne =
 					elGamalGenerator.genRandomCiphertextVector(4, 1);
 
 			builder = builder.setVerificationCardPublicKeys(verificationCardPublicKeys)
-					.setEncryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes_plus1);
+					.setEncryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodesPlusOne);
 
 			exception = assertThrows(IllegalArgumentException.class, builder::build);
 
 			message = String.format("The vector encrypted, hashed partial Choice Return Codes is of incorrect size [size: expected: %S, actual: %S]",
-					verificationCardPublicKeys.size(), verificationCardPublicKeys_plus1.size());
+					verificationCardPublicKeys.size(), verificationCardPublicKeysPlusOne.size());
 			assertEquals(message, Throwables.getRootCause(exception).getMessage());
 
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys_plus1 =
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeysPlusOne =
 					elGamalGenerator.genRandomCiphertextVector(4, 1);
 
 			builder = builder.setEncryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
-					.setEncryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys_plus1);
+					.setEncryptedHashedConfirmationKeys(encryptedHashedConfirmationKeysPlusOne);
 
 			exception = assertThrows(IllegalArgumentException.class, builder::build);
 
 			message = String.format("The vector encrypted, hashed Confirmation Keys is of incorrect size [size: expected: %S, actual: %S]",
-					verificationCardPublicKeys.size(), encryptedHashedConfirmationKeys_plus1.size());
+					verificationCardPublicKeys.size(), encryptedHashedConfirmationKeysPlusOne.size());
 			assertEquals(message, Throwables.getRootCause(exception).getMessage());
 		}
 
@@ -243,7 +243,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("different group orders throws IllegalArgumentException")
 		void differentGroupOrders() {
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys_grp2 =
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeysOtherGroup =
 					otherGroupElGamalGenerator.genRandomCiphertextVector(3, 1);
 
 			final GenEncLongCodeSharesInput.Builder builder =
@@ -251,7 +251,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 							.setReturnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
 							.setVerificationCardPublicKeys(verificationCardPublicKeys)
 							.setEncryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
-							.setEncryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys_grp2);
+							.setEncryptedHashedConfirmationKeys(encryptedHashedConfirmationKeysOtherGroup);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 

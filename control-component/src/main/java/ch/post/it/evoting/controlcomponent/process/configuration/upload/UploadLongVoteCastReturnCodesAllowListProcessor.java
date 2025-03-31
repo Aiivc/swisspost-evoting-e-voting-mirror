@@ -20,10 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -86,6 +86,15 @@ public class UploadLongVoteCastReturnCodesAllowListProcessor {
 
 		LOGGER.info("Saved long vote return codes code allow list. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}]", electionEventId,
 				verificationCardSetId, nodeId);
+
+		return new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId);
+	}
+
+	public LongVoteCastReturnCodesAllowListResponsePayload onReplay(final SetupComponentLVCCAllowListPayload longVoteCastCodeAllowListPayload) {
+		checkNotNull(longVoteCastCodeAllowListPayload);
+
+		final String electionEventId = longVoteCastCodeAllowListPayload.getElectionEventId();
+		final String verificationCardSetId = longVoteCastCodeAllowListPayload.getVerificationCardSetId();
 
 		return new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId);
 	}

@@ -12,7 +12,7 @@ import {
 	EmptyPosition,
 	List,
 	TranslatableText,
-	WriteInCandidate
+	WriteInPosition
 } from 'electoral-model';
 import {RandomArray, RandomInt} from './random';
 
@@ -23,7 +23,7 @@ let emptyListPosition = 0;
 let emptyPositionPosition = 0;
 let listPosition = 0;
 let candidatePosition = 0;
-let writeInCandidatePosition = 0;
+let writeInPositionPosition = 0;
 
 export const MockElectionTexts = (): ElectionTexts => {
 	electionGroupPosition++;
@@ -44,11 +44,11 @@ export const MockElectionInformation = (options: {
 
 	const emptyList = MockEmptyList();
 
-	let writeInCandidates: WriteInCandidate[] = [];
+	let writeInPositions: WriteInPosition[] = [];
 	let implicitWriteInCandidates: string[] = [];
 	if (options.writeInsAllowed) {
-		writeInCandidatePosition = 0;
-		writeInCandidates = emptyList.emptyPositions.map(_ => MockWriteInCandidate());
+		writeInPositionPosition = 0;
+		writeInPositions = emptyList.emptyPositions.map(_ => MockWriteInPosition());
 		implicitWriteInCandidates = ['Banana Joe']
 	}
 
@@ -57,7 +57,7 @@ export const MockElectionInformation = (options: {
 		candidates: RandomArray(() => MockCandidate()),
 		lists: options.hasLists ? RandomArray(() => MockList()) : [],
 		emptyList,
-		writeInCandidates,
+		writeInPositions: writeInPositions,
 		implicitWriteInCandidates
 	};
 };
@@ -146,12 +146,12 @@ export const MockCandidate = (props: {
 	return candidate
 };
 
-export const MockWriteInCandidate = (): WriteInCandidate => {
-	writeInCandidatePosition++;
+export const MockWriteInPosition = (): WriteInPosition => {
+	writeInPositionPosition++;
 	return {
-		writeInCandidateIdentification: `writeInCandidateIdentification-${writeInCandidatePosition}`,
-		position: writeInCandidatePosition,
-		returnCodeWriteInDescription: MockTranslatableText({key: 'returnCodeWriteInDescription', position: writeInCandidatePosition}),
+		writeInPositionIdentification: `writeInPositionIdentification-${writeInPositionPosition}`,
+		position: writeInPositionPosition,
+		returnCodeWriteInDescription: MockTranslatableText({key: 'returnCodeWriteInDescription', position: writeInPositionPosition}),
 	}
 };
 

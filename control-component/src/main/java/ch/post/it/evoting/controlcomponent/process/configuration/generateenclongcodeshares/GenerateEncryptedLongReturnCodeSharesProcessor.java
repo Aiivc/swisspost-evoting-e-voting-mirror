@@ -13,7 +13,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,31 +22,22 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.domain.PCCAllowListEntryEntity;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenEncLongCodeSharesOutput;
-import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenEncLongCodeSharesService;
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
-import ch.post.it.evoting.controlcomponent.service.PCCAllowListEntryService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.process.IdentifierValidationService;
+import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryEntity;
+import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
@@ -69,10 +59,10 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 	private final PCCAllowListEntryService pccAllowListEntryService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
-	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final IdentifierValidationService identifierValidationService;
-	private final GenEncLongCodeSharesService genEncLongCodeSharesService;
+	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
+	private final GenerateEncryptedLongReturnCodeSharesService generateEncryptedLongReturnCodeSharesService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -85,10 +75,10 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 			final PCCAllowListEntryService pccAllowListEntryService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
-			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final VerificationCardSetService verificationCardSetService,
 			final IdentifierValidationService identifierValidationService,
-			final GenEncLongCodeSharesService genEncLongCodeSharesService) {
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
+			final GenerateEncryptedLongReturnCodeSharesService generateEncryptedLongReturnCodeSharesService) {
 		this.objectMapper = objectMapper;
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
@@ -96,10 +86,10 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 		this.pccAllowListEntryService = pccAllowListEntryService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
-		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.identifierValidationService = identifierValidationService;
-		this.genEncLongCodeSharesService = genEncLongCodeSharesService;
+		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
+		this.generateEncryptedLongReturnCodeSharesService = generateEncryptedLongReturnCodeSharesService;
 	}
 
 	@Transactional
@@ -146,20 +136,42 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 				electionEventId, nodeId, verificationCardSetId, numberOfEligibleVoters, savedNumberOfVerificationCards,
 				verificationCardIdsToSave.size());
 
-		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
+		final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = generateEncryptedLongReturnCodeSharesService.performGenEncLongCodeShares(
+				setupComponentVerificationDataPayload);
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
+				verificationCardSetId, chunkId, encryptionGroup, controlComponentCodeShares, nodeId);
 
-		final int numberOfVotingOptions = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId)
-				.getNumberOfVotingOptions();
-		final GenEncLongCodeSharesOutput genEncLongCodeSharesOutput = genEncLongCodeSharesService.genEncLongCodeShares(
-				setupComponentVerificationDataPayload, ccrjReturnCodesKeys, numberOfVotingOptions);
-		LOGGER.info("GenEnLongCodeShares algorithm successfully performed. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]",
+		final CryptoPrimitivesSignature controlComponentCodeSharesPayloadSignature = generatePayloadSignature(controlComponentCodeSharesPayload);
+		controlComponentCodeSharesPayload.setSignature(controlComponentCodeSharesPayloadSignature);
+		LOGGER.info(
+				"Successfully signed control component code shares payload [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]",
 				electionEventId, verificationCardSetId, nodeId, chunkId);
 
-		return toControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, encryptionGroup, setupComponentVerificationDataPayload,
-				genEncLongCodeSharesOutput);
+		return controlComponentCodeSharesPayload;
 	}
 
-	public boolean validateSignature(final SetupComponentVerificationDataPayload payload) {
+	public ControlComponentCodeSharesPayload onReplay(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+		checkNotNull(setupComponentVerificationDataPayload);
+
+		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
+		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
+
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = encryptedLongReturnCodeSharesService.getControlComponentCodeShares(
+				chunkId, verificationCardSetId);
+
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
+				verificationCardSetId, chunkId, encryptionGroup, controlComponentCodeShares, nodeId);
+
+		final CryptoPrimitivesSignature controlComponentCodeSharesPayloadSignature = generatePayloadSignature(controlComponentCodeSharesPayload);
+		controlComponentCodeSharesPayload.setSignature(controlComponentCodeSharesPayloadSignature);
+
+		return controlComponentCodeSharesPayload;
+	}
+
+	public boolean verifyPayloadSignature(final SetupComponentVerificationDataPayload payload) {
 		checkNotNull(payload);
 
 		final String electionEventId = payload.getElectionEventId();
@@ -211,48 +223,6 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 		}
 	}
 
-	private ControlComponentCodeSharesPayload toControlComponentCodeSharesPayload(final String electionEventId, final String verificationCardSetId,
-			final GqGroup gqGroup, final SetupComponentVerificationDataPayload payload, final GenEncLongCodeSharesOutput output) {
-
-		final ImmutableList<String> verificationCardIds = getVerificationCardIds(payload);
-
-		final int numberOfEligibleVoters = output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size();
-		checkArgument(verificationCardIds.size() == numberOfEligibleVoters);
-
-		final ImmutableList<ControlComponentCodeShare> returnCodeGenerationOutputs = IntStream.range(0, numberOfEligibleVoters)
-				.parallel()
-				.mapToObj(i -> {
-					final String verificationCardId = verificationCardIds.get(i);
-					final GqElement voterChoiceReturnCodeGenerationPublicKeys = output.getVoterChoiceReturnCodeGenerationPublicKeys().get(i);
-					final GqElement voterVoteCastReturnCodeGenerationPublicKeys = output.getVoterVoteCastReturnCodeGenerationPublicKeys().get(i);
-					final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedPartialChoiceReturnCodes = output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes()
-							.get(i);
-					final ExponentiationProof proofsCorrectExponentiationPartialChoiceReturnCodes = output.getProofsCorrectExponentiationPartialChoiceReturnCodes()
-							.get(i);
-					final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedConfirmationKeys = output.getExponentiatedEncryptedHashedConfirmationKeys()
-							.get(i);
-					final ExponentiationProof proofsCorrectExponentiationConfirmationKeys = output.getProofsCorrectExponentiationConfirmationKeys()
-							.get(i);
-
-					return new ControlComponentCodeShare(verificationCardId,
-							new ElGamalMultiRecipientPublicKey(GroupVector.of(voterChoiceReturnCodeGenerationPublicKeys)),
-							new ElGamalMultiRecipientPublicKey(GroupVector.of(voterVoteCastReturnCodeGenerationPublicKeys)),
-							exponentiatedEncryptedHashedPartialChoiceReturnCodes, exponentiatedEncryptedHashedConfirmationKeys,
-							proofsCorrectExponentiationPartialChoiceReturnCodes, proofsCorrectExponentiationConfirmationKeys);
-				}).collect(toImmutableList());
-
-		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
-				verificationCardSetId, payload.getChunkId(), gqGroup, returnCodeGenerationOutputs, nodeId);
-
-		final CryptoPrimitivesSignature controlComponentCodeSharesPayloadSignature = getPayloadSignature(controlComponentCodeSharesPayload);
-		controlComponentCodeSharesPayload.setSignature(controlComponentCodeSharesPayloadSignature);
-		LOGGER.info(
-				"Successfully signed control component code shares payload [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]",
-				electionEventId, verificationCardSetId, nodeId, payload.getChunkId());
-
-		return controlComponentCodeSharesPayload;
-	}
-
 	private ImmutableList<String> getVerificationCardIds(final SetupComponentVerificationDataPayload payload) {
 		final ImmutableList<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
@@ -273,7 +243,7 @@ public class GenerateEncryptedLongReturnCodeSharesProcessor {
 		return payloadAllowList;
 	}
 
-	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentCodeSharesPayload payload) {
+	private CryptoPrimitivesSignature generatePayloadSignature(final ControlComponentCodeSharesPayload payload) {
 		final String electionEventId = payload.getElectionEventId();
 		final String verificationCardSetId = payload.getVerificationCardSetId();
 

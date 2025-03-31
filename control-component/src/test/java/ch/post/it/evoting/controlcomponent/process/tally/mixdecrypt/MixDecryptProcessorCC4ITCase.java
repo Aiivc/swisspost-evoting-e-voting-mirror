@@ -36,9 +36,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.process.CcmjElectionKeysService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
-import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -54,7 +54,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 class MixDecryptProcessorCC4ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_4 = 4;
-	private static final String electionEventId = electionEventContext.electionEventId();
+	private static final String ELECTION_EVENT_ID = electionEventContext.electionEventId();
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -80,7 +80,7 @@ class MixDecryptProcessorCC4ITCase extends MixDecryptProcessorTestBase {
 			final CcmjElectionKeysService ccmjElectionKeysService) {
 
 		// Each node needs to save its ccmj election key pair.
-		ccmjElectionKeysService.save(electionEventId, getCcmjKeyPair(NODE_ID_4));
+		ccmjElectionKeysService.save(ELECTION_EVENT_ID, getSetupTallyCCMOutput(NODE_ID_4));
 	}
 
 	@Test
@@ -135,7 +135,7 @@ class MixDecryptProcessorCC4ITCase extends MixDecryptProcessorTestBase {
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 
 		verify(mixDecryptProcessor, after(5000).times(1)).onRequest(any());
-		verify(mixDecryptService).performMixDecrypt(any(), any(), any(), any());
+		verify(mixDecryptService).performMixDecOnline(any(), any(), any(), any());
 		verify(verifyMixDecOnlineService).verifyMixDecOnline(any(), any(), anyInt(), any(), any(), any());
 		verify(signatureKeystoreService, times(7)).verifySignature(any(), any(), any(), any());
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());

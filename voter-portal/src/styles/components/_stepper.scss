@@ -1,102 +1,139 @@
 /*!
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
+@use "sass:map";
 @use "sass:color";
 @use "../bootstrap-overrides" as app;
 
-$stepper-item-height: 1.8em;
-$stepper-item-margin-x: 0.5rem;
-
-@mixin stepper-item-variant($indicator-color, $label-color: app.$body-color) {
-  // Use of the same color system as for alerts for consistency
-  // See https://getbootstrap.com/docs/5.1/components/alerts/#loop
-  $background: if($indicator-color, app.shift-color($indicator-color, app.$alert-bg-scale), app.$body-bg);
-  $border: if($indicator-color, app.shift-color($indicator-color, app.$alert-border-scale), app.$border-color);
-  $color: if($indicator-color, app.shift-color($indicator-color, app.$alert-color-scale), app.$body-color);
-  @if (app.contrast-ratio($background, $color) < app.$min-contrast-ratio) {
-    $color: mix($color, app.color-contrast($background), abs(app.$alert-color-scale));
+vp-stepper {
+  @include app.media-breakpoint-down(sm) {
+    padding-block-start: map.get(app.$spacers, 4);
+    padding-inline: map.get(app.$spacers, 2);
+    max-width: 100vw;
   }
 
-  --stepper-label-color: #{$label-color};
-  --stepper-indicator-bg: #{$background};
-  --stepper-indicator-border-color: #{$border};
-  --stepper-indicator-color: #{$color};
+  @include app.media-breakpoint-up(sm) {
+    position: sticky;
+    inset-block-start: map.get(app.$spacers, 4);
+    margin-block: map.get(app.$spacers, 5);
+    padding-block: map.get(app.$spacers, 3);
+    max-width: 12rem;
+  }
 }
 
 .stepper {
-  counter-reset: step-index;
+  --stepper-indicator-size: 28px;
 
-  list-style: none;
+  @include app.list-unstyled;
   display: flex;
-  border-bottom: app.$border-width solid app.$border-color;
-  align-items: flex-end;
-  padding: 0;
-  margin: 0 0 (0.5 * $stepper-item-height);
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    background-color: app.$border-color;
+  }
+
+  @include app.media-breakpoint-down(sm) {
+    flex-direction: row;
+
+    &::before {
+      inset-inline: 0;
+      inset-block-start: calc(0.5 * var(--stepper-indicator-size));
+      height: 1px;
+      transform: translateY(-50%);
+    }
+  }
+
+  @include app.media-breakpoint-up(sm) {
+    flex-direction: column;
+    gap: map.get(app.$spacers, 4);
+
+    &::before {
+      inset-block: 0;
+      inset-inline-start: calc(0.5 * var(--stepper-indicator-size));
+      width: 1px;
+      transform: translateX(-50%);
+    }
+  }
 }
 
 .stepper-item {
-  @include stepper-item-variant($indicator-color: app.$green, $label-color: app.$text-muted);
-  counter-increment: step-index;
-  flex: 1 1 100%;
-  text-align: center;
-  margin-bottom: -0.5 * $stepper-item-height;
-  color: var(--stepper-label-color);
+  --stepper-indicator-bg: #{app.$success-bg-subtle};
+  --stepper-indicator-border: #{app.$success-border-subtle};
 
-  &:not(:first-child) {
-    margin-left: $stepper-item-margin-x;
-  }
-
-  &:not(:last-child) {
-    margin-right: $stepper-item-margin-x;
-  }
-
-  &:focus-visible {
-    outline: none;
-  }
-
-  .stepper-indicator {
-    display: block;
-    width: $stepper-item-height;
-    line-height: $stepper-item-height;
-    margin: 0.225em auto 0;
-    border-width: app.$border-width;
-    border-style: solid;
-    border-radius: 50%;
-    color: var(--stepper-indicator-color);
-    border-color: var(--stepper-indicator-border-color);
-    background-color: var(--stepper-indicator-bg);
-  }
+  display: flex;
+  color: app.$text-muted;
 
   &[aria-current] {
-    @include stepper-item-variant($indicator-color: app.$blue);
+    --stepper-indicator-bg: #{app.$info-bg-subtle};
+    --stepper-indicator-border: #{app.$success-border-subtle};
+
     font-weight: bold;
-
-    @media (forced-colors: active) {
-      --stepper-label-color: Highlight;
-      --stepper-indicator-bg: Highlight;
-      --stepper-indicator-border-color: Highlight;
-      --stepper-indicator-color: HighlightText;
-
-      forced-color-adjust: none;
-    }
+    color: app.$body-color;
   }
 
   &[aria-current] ~ & {
-    @include stepper-item-variant($indicator-color: null);
+    --stepper-indicator-bg: #{app.$white};
+    --stepper-indicator-border: #{app.$border-color-translucent};
+
+    color: app.$body-color;
+  }
+
+  &:focus-visible {
+    outline: 0;
+  }
+
+  @include app.media-breakpoint-down(sm) {
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: start;
+    flex: 1 1 100%;
+    white-space: nowrap;
+    text-indent: 200%;
+    line-height: 0;
+    overflow: hidden;
+  }
+
+  @include app.media-breakpoint-up(sm) {
+    flex-direction: row-reverse;
+    align-items: baseline;
+    justify-content: start;
   }
 }
 
-@include app.media-breakpoint-down(sm) {
-  .stepper-item {
-    // visually hide stepper item names
-    white-space: nowrap;
-    text-indent: 100%;
-    line-height: 0;
-    overflow: hidden;
+.stepper-indicator {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: var(--stepper-indicator-size);
+  width: var(--stepper-indicator-size);
+  background-color: var(--stepper-indicator-bg);
+  border: 1px solid var(--stepper-indicator-border);
+  border-radius: 50rem;
 
-    .stepper-indicator {
-      text-indent: 0;
-    }
+  @include app.media-breakpoint-down(sm) {
+    text-indent: 0;
+  }
+
+  @include app.media-breakpoint-up(sm) {
+    margin-inline-end: map.get(app.$spacers, 2);
+  }
+}
+
+.stepper-symbol {
+  --stepper-symbol-size: 14px;
+
+  flex: 0 0 auto;
+  transform: translateY(1px);
+  margin-inline-end: map.get(app.$spacers, 2);
+  width: var(--stepper-symbol-size);
+  font-size: var(--stepper-symbol-size);
+
+  @include app.media-breakpoint-down(sm) {
+    display: none;
   }
 }

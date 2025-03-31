@@ -3,7 +3,7 @@
  */
 import {AbstractControl} from '@angular/forms';
 import {WriteInValidators} from './choose-election-candidate-write-in.validators';
-import {ChosenWriteInCandidate} from 'electoral-model';
+import {ChosenWriteIn} from 'electoral-model';
 
 describe('WriteInValidators', () => {
 	describe('format', () => {
@@ -52,9 +52,9 @@ describe('WriteInValidators', () => {
 	});
 
 	describe('allowed', () => {
-		const chosenWriteIns: ChosenWriteInCandidate[] = [
-			{writeIn: 'John Doe'} as ChosenWriteInCandidate,
-			{writeIn: 'Jane Smith'} as ChosenWriteInCandidate,
+		const chosenWriteIns: ChosenWriteIn[] = [
+			{writeIn: 'John Doe'} as ChosenWriteIn,
+			{writeIn: 'Jane Smith'} as ChosenWriteIn,
 		];
 
 		it('should return null if no chosen write-ins are provided', () => {

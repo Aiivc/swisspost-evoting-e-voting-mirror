@@ -21,6 +21,7 @@ export class BallotBoxListComponent implements OnChanges {
 	@Input({required: true}) ballotBoxes!: Set<BallotBox>;
 	@Input({required: true}) describedById!: string;
 	@Input() showIdle = true;
+	@Input() enableResultLink = false;
 	@Input() enableCheckbox = true;
 	@Output() ballotBoxesSelected: EventEmitter<BallotBox[]> = new EventEmitter();
 	selectableBallotBoxes: Set<BallotBox> = new Set();
@@ -91,7 +92,9 @@ export class BallotBoxListComponent implements OnChanges {
 			if (a.test !== b.test) return a.test ? -1 : 1;
 
 			// then sort by title: alphabetical order
-			return a.defaultTitle.localeCompare(b.defaultTitle);
+			return a.description.localeCompare(b.description);
 		});
 	}
+
+	protected readonly resizeBy = resizeBy;
 }

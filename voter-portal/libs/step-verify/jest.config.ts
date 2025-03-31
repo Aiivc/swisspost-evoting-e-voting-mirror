@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 /* eslint-disable */
 export default {
-	displayName: 'new-step-verify',
+	displayName: 'step-verify',
 	preset: '../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../coverage/libs/step-verify',

@@ -24,12 +24,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestSigner;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCard;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMOutput;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -42,7 +43,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -69,7 +73,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 	private static final Random random = RandomFactory.createRandom();
 	private static final int NUMBER_OF_VERIFICATION_CARDS = 10;
 	private static final int NUMBER_OF_CONFIRMED_VOTES = 10; // Be sure to have NUMBER_OF_CONFIRMED_VOTES <= NUMBER_OF_VERIFICATION_CARDS
-	private static final int numberOfWriteInsPlusOne = 4;
+	private static final int NUMBER_OF_WRITE_INS_PLUS_ONE = 4;
 
 	protected static GqGroup gqGroup;
 	protected static String ballotBoxIdToMix;
@@ -78,7 +82,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 
 	private static ElGamalGenerator elGamalGenerator;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
-	private static ImmutableList<ElGamalMultiRecipientKeyPair> ccmjElectionKeyPairs;
+	private static ImmutableList<SetupTallyCCMOutput> setupTallyCCMOutputs;
 	private static ImmutableList<String> verificationCardIds;
 	private static ImmutableList<EncryptedVerifiableVote> confirmedVotes;
 
@@ -149,13 +153,24 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 				16);
 		gqGroup = new GqGroup(p, q, g);
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
+		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 		final int l = 4;
 
 		// Generate key pairs for each control-component.
-		ccmjElectionKeyPairs = ControlComponentNode.ids().stream()
-				.map(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
+		final GroupVector<SchnorrProof, ZqGroup> ccrjSchnorrProofs = IntStream.range(0, l)
+				.mapToObj(ignored -> new SchnorrProof(
+						zqGroupGenerator.genRandomZqElementMember(),
+						zqGroupGenerator.genRandomZqElementMember()))
+				.collect(GroupVector.toGroupVector());
+		setupTallyCCMOutputs = ControlComponentNode.ids().stream()
+				.map(nodeId -> new SetupTallyCCMOutput.Builder()
+						.setElGamalMultiRecipientKeyPair(ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
+						.setSchnorrProofs(ccrjSchnorrProofs)
+						.build())
 				.collect(toImmutableList());
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = ccmjElectionKeyPairs.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupTallyCCMOutputs.stream()
+				.map(SetupTallyCCMOutput::getCcmjElectionKeyPair)
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = ControlComponentNode.ids().stream()
@@ -163,7 +178,9 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 
-		electionEventContext = new ElectionEventContextPayloadGenerator(gqGroup).generate(l, numberOfWriteInsPlusOne, 2).getElectionEventContext();
+		final int numberOfEligibleVoters = 2;
+		electionEventContext = new ElectionEventContextPayloadGenerator(gqGroup).generate(l, NUMBER_OF_WRITE_INS_PLUS_ONE, numberOfEligibleVoters)
+				.getElectionEventContext();
 		setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(gqGroup).generate(ccrChoiceReturnCodesEncryptionPublicKeys,
 				ccmElectionPublicKeys).getSetupComponentPublicKeys();
 
@@ -179,7 +196,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 				.limit(NUMBER_OF_CONFIRMED_VOTES)
 				.map(verificationCardId -> {
 					final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-					return controlComponentBallotBoxPayloadGenerator.generateEncryptedVerifiableVote(contextIds, l, numberOfWriteInsPlusOne);
+					return controlComponentBallotBoxPayloadGenerator.generateEncryptedVerifiableVote(contextIds, l, NUMBER_OF_WRITE_INS_PLUS_ONE);
 				})
 				.collect(toImmutableList());
 		LOGGER.info("Election data generated.");
@@ -192,7 +209,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 				.collect(toImmutableMap(vote -> vote.contextIds().verificationCardId(), EncryptedVerifiableVote::encryptedVote));
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup,
-				encryptedConfirmedVotes.size(), numberOfWriteInsPlusOne, setupComponentPublicKeys.electionPublicKey());
+				encryptedConfirmedVotes.size(), NUMBER_OF_WRITE_INS_PLUS_ONE, setupComponentPublicKeys.electionPublicKey());
 		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(encryptedConfirmedVotes);
 
 		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
@@ -224,8 +241,8 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 				}).collect(toImmutableList());
 	}
 
-	protected static ElGamalMultiRecipientKeyPair getCcmjKeyPair(final int nodeId) {
-		return ccmjElectionKeyPairs.get(nodeId - 1);
+	protected static SetupTallyCCMOutput getSetupTallyCCMOutput(final int nodeId) {
+		return setupTallyCCMOutputs.get(nodeId - 1);
 	}
 
 	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId,

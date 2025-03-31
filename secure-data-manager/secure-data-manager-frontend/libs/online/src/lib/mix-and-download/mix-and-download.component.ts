@@ -12,7 +12,7 @@ import {BallotBoxListComponent} from '@sdm/shared-feature-ballot-box-list';
 import {ExportModalComponent} from '@sdm/shared-feature-data-exchange';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, WorkflowState, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
-import {filter, map, merge, Observable, switchMap, take, tap} from 'rxjs';
+import {map, merge, Observable, switchMap, tap} from 'rxjs';
 import {MixAndDownloadService} from './mix-and-download.service';
 import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 
@@ -36,8 +36,6 @@ export class MixAndDownloadComponent {
 	mixableBallotBoxes = new Set<BallotBox>();
 	exportableBallotBoxes = new Set<BallotBox>();
 	selectedBallotBoxes: BallotBox[] = [];
-	exchangeIndex = '';
-	isFullExportDone = false;
 	private ballotBoxById = new Map<BallotBox['id'], BallotBox>();
 
 	constructor(
@@ -46,15 +44,6 @@ export class MixAndDownloadComponent {
 		private readonly modalService: NgbModal,
 		private readonly activatedRoute: ActivatedRoute,
 	) {
-		this.exchangeIndex = this.activatedRoute.snapshot.data['exchangeIndex'];
-
-		this.workflowStates
-			.get(WorkflowStep.ExportToTally5)
-			.pipe(
-				filter((state) => state.status === WorkflowStatus.Complete),
-				take(1)
-			).subscribe(() => this.isFullExportDone = true);
-
 		this.mixAndDownloadStatus$ = this.workflowStates
 			.get(WorkflowStep.MixAndDownload)
 			.pipe(map((state) => state.status));
@@ -65,7 +54,6 @@ export class MixAndDownloadComponent {
 					this.registerBallotBoxes(ballotBoxes);
 				}),
 				switchMap(ballotBoxes => this.getAllDownloadedBallotBoxStates(ballotBoxes)),
-				tap((ballot) => console.log(ballot)),
 				takeUntilDestroyed()
 			)
 			.subscribe((state) => {
@@ -93,9 +81,9 @@ export class MixAndDownloadComponent {
 		});
 	}
 
-	export() {
+	exportPartial() {
 		const modalRef = this.modalService.open(ExportModalComponent);
-		modalRef.componentInstance.exchangeIndex = this.exchangeIndex;
+		modalRef.componentInstance.exchangeIndex = '50'; // Partial export exchange index
 	}
 
 	private registerBallotBoxes(ballotBoxes: BallotBox[]) {

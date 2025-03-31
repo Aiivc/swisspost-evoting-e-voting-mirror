@@ -9,7 +9,7 @@ import {
 	Candidate,
 	CandidatePosition,
 	ChosenCandidate,
-	ChosenWriteInCandidate,
+	ChosenWriteIn,
 	ElectionInformation,
 	ElectionInformationAnswers,
 	ElectionRelation,
@@ -34,7 +34,7 @@ export class ChooseElectionComponent
 	electionInformationAnswerFormGroup!: FormGroupFrom<ElectionInformationAnswers>;
 	candidatesChosenInCurrentElection: ChosenCandidate[] = [];
 	candidatesChosenInPrimaryElection?: ChosenCandidate[];
-	writeInsChosenInPrimaryElection?: ChosenWriteInCandidate[];
+	writeInsChosenInPrimaryElection?: ChosenWriteIn[];
 	referencedPrimaryElection: string | undefined;
 	nextAvailablePosition = 0;
 
@@ -95,20 +95,14 @@ export class ChooseElectionComponent
 					this.candidatesChosenInPrimaryElection =
 						this.getChosenCandidatesWithIdentification(chosenCandidates);
 				});
-			// and if the election has write-ins, update writeInsChosenInPrimaryElection with all changes in the chosenWriteInCandidates of the primary election
+			// and if the election has write-ins, update writeInsChosenInPrimaryElection with all changes in the chosenWriteIns of the primary election
 			if (this.electionInformation.election.writeInsAllowed) {
-				this.observeChosenWriteInCandidatesChanges(
+				this.observeChosenWriteInsChanges(
 					primaryElectionInformationAnswers,
 				)
 					.pipe(takeUntilDestroyed(this.destroyRef))
-					.subscribe(
-						(chosenWriteInCandidates) =>
-							(this.writeInsChosenInPrimaryElection =
-								chosenWriteInCandidates?.filter(
-									(chosenWriteInCandidate) =>
-										chosenWriteInCandidate.writeIn !== null,
-								)),
-					);
+					.subscribe(chosenWriteIns =>
+						this.writeInsChosenInPrimaryElection = chosenWriteIns?.filter(chosenWriteIn => chosenWriteIn.writeIn !== null));
 			}
 		}
 	}
@@ -224,12 +218,12 @@ export class ChooseElectionComponent
 	}
 
 	/**
-	 * Returns an observable emitting up-to-date ChosenWriteInCandidate whenever their value changes.
+	 * Returns an observable emitting up-to-date ChosenWriteIns whenever their value changes.
 	 */
-	private observeChosenWriteInCandidatesChanges(
+	private observeChosenWriteInsChanges(
 		electionInformationAnswerFormGroup: FormGroupFrom<ElectionInformationAnswers>,
-	): Observable<ChosenWriteInCandidate[] | undefined> {
-		return getRawValueObservable(electionInformationAnswerFormGroup, 'chosenWriteInCandidates').pipe(
+	): Observable<ChosenWriteIn[] | undefined> {
+		return getRawValueObservable(electionInformationAnswerFormGroup, 'chosenWriteIns').pipe(
 			debounceTime(200),
 			distinctUntilChanged(),
 		);

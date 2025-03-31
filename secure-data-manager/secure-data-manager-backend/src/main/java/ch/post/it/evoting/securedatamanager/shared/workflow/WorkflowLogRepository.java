@@ -3,38 +3,17 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
-import jakarta.annotation.PostConstruct;
+import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
-import ch.post.it.evoting.securedatamanager.shared.process.AbstractEntityRepository;
-
-/**
- * Implementation of the Ballot Repository
- */
 @Repository
-public class WorkflowLogRepository extends AbstractEntityRepository {
+@Transactional(readOnly = true)
+public interface WorkflowLogRepository extends CrudRepository<WorkflowLog, String> {
 
-	/**
-	 * Constructor
-	 *
-	 * @param databaseManager the injected database manager
-	 */
-	@Autowired
-	public WorkflowLogRepository(final DatabaseManager databaseManager) {
-		super(databaseManager);
-	}
+	List<WorkflowLog> findAll();
 
-	@PostConstruct
-	@Override
-	public void initialize() {
-		super.initialize();
-	}
-
-	@Override
-	protected String entityName() {
-		return WorkflowLog.class.getSimpleName();
-	}
 }
+

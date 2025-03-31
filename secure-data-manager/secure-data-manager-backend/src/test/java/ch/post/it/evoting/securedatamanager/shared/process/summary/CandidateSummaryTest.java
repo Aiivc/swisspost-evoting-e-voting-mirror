@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +18,7 @@ class CandidateSummaryTest {
 	private String familyName;
 	private String firstName;
 	private String callName;
-	private Date dateOfBirth;
+	private LocalDate dateOfBirth;
 	private boolean isIncumbent;
 	private String referenceOnPosition;
 	private String eligibility;

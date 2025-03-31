@@ -310,7 +310,6 @@ export class ManageSettingsComponent implements OnInit {
 			voterPortalConfigurationFolder: this.settingsForm.controls['voterPortalConfigurationFolder'].value,
 			exportPwd: this.settingsForm.controls['password'].value,
 			verifierDatasetPwd: this.settingsForm.controls['password'].value,
-			databasePwd: this.settingsForm.controls['password'].value,
 			choiceCodeGenerationChunkSize: this.settingsForm.controls['choiceCodeGenerationChunkSize'].value,
 			directTrustLocation: this.settingsForm.controls['directTrustLocation'].value,
 			directTrustPwdLocation: this.settingsForm.controls['directTrustPwdLocation'].value,

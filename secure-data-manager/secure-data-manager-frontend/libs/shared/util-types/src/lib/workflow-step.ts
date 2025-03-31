@@ -25,6 +25,7 @@ export enum WorkflowStep {
 	MixAndDownload = 'MIX_DOWNLOAD',
 	MixBallotBox = "MIX_BALLOT_BOX",
 	DownloadBallotBox = "DOWNLOAD_BALLOT_BOX",
+	ExportPartiallyToTally5 = 'EXPORT_PARTIALLY_TO_TALLY_5',
 	ExportToTally5 = 'EXPORT_TO_TALLY_5',
 	ImportFromOnline5 = 'IMPORT_FROM_ONLINE_5',
 	Decrypt = 'DECRYPT',
@@ -45,6 +46,8 @@ export class WorkflowStepUtil {
 				return WorkflowStep.ExportToOnline4;
 			case 5:
 				return WorkflowStep.ExportToTally5;
+			case 50:
+				return WorkflowStep.ExportPartiallyToTally5;
 		}
 		return WorkflowStep.ExportToOnline1;
 	}

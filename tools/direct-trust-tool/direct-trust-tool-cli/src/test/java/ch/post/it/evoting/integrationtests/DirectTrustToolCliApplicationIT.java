@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.integrationtests;
 
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.lang.String.format;
 import static java.nio.file.Files.list;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,12 +34,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.directtrusttool.backend.process.session.Phase;
 import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
@@ -62,7 +60,8 @@ public class DirectTrustToolCliApplicationIT {
 
 	@Test
 	void testHappyPath() throws IOException, InterruptedException {
-		final String sessionId = createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String sessionId = uuidGenerator.generate();
 
 		// DTT process
 		keystoreGeneration(sessionId);
@@ -213,8 +212,10 @@ public class DirectTrustToolCliApplicationIT {
 				.forEach(alias -> {
 					final Path keystorePath = keystoresPath.resolve(alias.get());
 					try {
-						final char[] password = Files.readString(keystorePath.resolve(format("integration_direct_trust_pw_%s.txt", alias.get()))).toCharArray();
-						final KeyStore keystore = KeyStore.getInstance(keystorePath.resolve(format("integration_direct_trust_keystore_%s.p12", alias.get())).toFile(), password);
+						final char[] password = Files.readString(keystorePath.resolve(format("integration_direct_trust_pw_%s.txt", alias.get())))
+								.toCharArray();
+						final KeyStore keystore = KeyStore.getInstance(
+								keystorePath.resolve(format("integration_direct_trust_keystore_%s.p12", alias.get())).toFile(), password);
 						final Alias signingAlias = alias.hasPrivateKey() ? alias : null;
 						assertTrue(KeystoreValidator.validateKeystore(keystore, signingAlias, password).isVerified());
 					} catch (final KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {

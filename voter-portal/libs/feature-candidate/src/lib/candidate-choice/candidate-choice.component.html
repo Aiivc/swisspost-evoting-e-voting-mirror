@@ -13,8 +13,8 @@
 						[position]="emptyPosition.positionOnList"
 	>
 		@if (!isAnswerUnknown) {
-			@if (writeInCandidate) {
-				{{ writeInCandidate }}
+			@if (writeIn) {
+				{{ writeIn }}
 			} @else if (candidate) {
 				{{ candidate.displayCandidateLine1 | translateText }}
 			} @else {

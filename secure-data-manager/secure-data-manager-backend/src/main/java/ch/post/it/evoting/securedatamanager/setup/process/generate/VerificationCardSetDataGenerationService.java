@@ -41,7 +41,7 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -52,11 +52,11 @@ public class VerificationCardSetDataGenerationService {
 	private final GenCMTableService genCMTableService;
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventService electionEventService;
-	private final VerificationCardSetRepository verificationCardSetRepository;
+	private final VerificationCardSetService verificationCardSetService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final CombineEncLongCodeSharesService combineEncLongCodeSharesService;
-	private final ControlComponentCodeSharesPayloadService controlComponentCodeSharesPayloadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final ControlComponentCodeSharesPayloadService controlComponentCodeSharesPayloadService;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
@@ -65,21 +65,21 @@ public class VerificationCardSetDataGenerationService {
 			final GenCMTableService genCMTableService,
 			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventService electionEventService,
-			final VerificationCardSetRepository verificationCardSetRepository,
+			final VerificationCardSetService verificationCardSetService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final CombineEncLongCodeSharesService combineEncLongCodeSharesService,
-			final ControlComponentCodeSharesPayloadService controlComponentCodeSharesPayloadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final ControlComponentCodeSharesPayloadService controlComponentCodeSharesPayloadService,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.genCMTableService = genCMTableService;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventService = electionEventService;
-		this.verificationCardSetRepository = verificationCardSetRepository;
+		this.verificationCardSetService = verificationCardSetService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.combineEncLongCodeSharesService = combineEncLongCodeSharesService;
-		this.controlComponentCodeSharesPayloadService = controlComponentCodeSharesPayloadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.controlComponentCodeSharesPayloadService = controlComponentCodeSharesPayloadService;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
@@ -98,7 +98,7 @@ public class VerificationCardSetDataGenerationService {
 		validateUUID(verificationCardSetId);
 		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
 				electionEventId);
-		checkArgument(verificationCardSetRepository.exists(electionEventId, verificationCardSetId),
+		checkArgument(verificationCardSetService.exists(verificationCardSetId),
 				"The given verification card set ID does not belong to the given election event ID. [verificationCardSetId: %s, electionEventId: %s]",
 				verificationCardSetId, electionEventId);
 

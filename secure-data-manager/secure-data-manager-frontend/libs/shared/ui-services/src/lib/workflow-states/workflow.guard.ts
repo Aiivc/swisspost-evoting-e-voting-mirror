@@ -26,11 +26,14 @@ export const workflowGuard: CanActivateChildFn = (childRoute, routerState) => {
 
 			// allow navigation to an empty URL (i.e. goodbye page) if all steps are completed
 			const isUrlEmpty = !childRoute.url.length;
-			const allStepsCompleted = isUrlEmpty && stateList.every(({status}) => status === WorkflowStatus.Complete);
+			const allStepsCompleted = isUrlEmpty && stateList
+				.filter(({optional}) => !optional)
+				.every(({status}) => status === WorkflowStatus.Complete);
 			if (allStepsCompleted) return true;
 
 			// redirect to the current step (i.e. ready, in progress or in error) otherwise
-			const currentStepState = stateList.find(({status}) => status !== WorkflowStatus.Idle && status !== WorkflowStatus.Complete);
+			const currentStepState = stateList
+				.find(({optional, status}) => !optional && status !== WorkflowStatus.Idle && status !== WorkflowStatus.Complete);
 			const linkToIdleStep = currentStepState && routingService.getLinkTo(currentStepState.step);
 			if (linkToIdleStep) return router.createUrlTree(linkToIdleStep);
 

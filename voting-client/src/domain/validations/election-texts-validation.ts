@@ -13,7 +13,7 @@ import {
 	EmptyPosition,
 	List,
 	ReferencedElectionInformation,
-	WriteInCandidate
+	WriteInPosition
 } from "../electoral-model";
 import {validateTranslatableText, validateXsToken} from "./validations";
 
@@ -41,11 +41,11 @@ function validateElectionInformation(electionInformation: ElectionInformation): 
 	checkNotNull(electionInformation.lists).forEach(list => validateList(list));
 	const numberOfMandates: number = electionInformation.election.numberOfMandates;
 	validateEmptyList(electionInformation.emptyList, numberOfMandates);
-	checkNotNull(electionInformation.writeInCandidates).forEach(writeInCandidate => validateWriteInCandidate(writeInCandidate));
-	if (electionInformation.writeInCandidates.length > 0) {
-		checkArgument(electionInformation.election.writeInsAllowed, "The election must have writeInCandidates since it allows write-ins.");
-		checkArgument(electionInformation.writeInCandidates.length === numberOfMandates,
-			"The size of the write-in candidates list must be equal to the number of mandates.");
+	checkNotNull(electionInformation.writeInPositions).forEach(writeInPosition => validateWriteInPosition(writeInPosition));
+	if (electionInformation.writeInPositions.length > 0) {
+		checkArgument(electionInformation.election.writeInsAllowed, "The election must have write-in positions since it allows write-ins.");
+		checkArgument(electionInformation.writeInPositions.length === numberOfMandates,
+			"The size of the write-in positions list must be equal to the number of mandates.");
 	}
 	return electionInformation;
 }
@@ -118,12 +118,12 @@ function validateEmptyList(emptyList: EmptyList, numberOfMandates: number): Empt
 	return emptyList;
 }
 
-function validateWriteInCandidate(writeInCandidate: WriteInCandidate): WriteInCandidate {
-	checkNotNull(writeInCandidate);
-	validateXsToken(writeInCandidate.writeInCandidateIdentification);
-	checkArgument(writeInCandidate.position >= 0, "The position must be positive.");
-	validateTranslatableText(writeInCandidate.returnCodeWriteInDescription);
-	return writeInCandidate;
+function validateWriteInPosition(writeInPosition: WriteInPosition): WriteInPosition {
+	checkNotNull(writeInPosition);
+	validateXsToken(writeInPosition.writeInPositionIdentification);
+	checkArgument(writeInPosition.position >= 0, "The position must be positive.");
+	validateTranslatableText(writeInPosition.returnCodeWriteInDescription);
+	return writeInPosition;
 }
 
 function validateReferencedElectionInformation(referenceElectionInformation: ReferencedElectionInformation): ReferencedElectionInformation {

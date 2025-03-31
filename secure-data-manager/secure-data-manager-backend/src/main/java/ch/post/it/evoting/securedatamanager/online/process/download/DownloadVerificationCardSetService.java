@@ -16,10 +16,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 /**
  * This is an application service that manages verification card sets.
@@ -31,25 +30,22 @@ public class DownloadVerificationCardSetService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DownloadVerificationCardSetService.class);
 
 	private final boolean deleteControlComponentCodeShares;
-	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository;
+	private final VerificationCardSetService verificationCardSetService;
 	private final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService;
+	private final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public DownloadVerificationCardSetService(
 			@Value("${sdm.process.download.delete}")
 			final boolean deleteControlComponentCodeShares,
-			final VerificationCardSetRepository verificationCardSetRepository,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
+			final VerificationCardSetService verificationCardSetService,
 			final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService,
+			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.deleteControlComponentCodeShares = deleteControlComponentCodeShares;
-		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.controlComponentCodeSharesPayloadFileRepository = controlComponentCodeSharesPayloadFileRepository;
+		this.verificationCardSetService = verificationCardSetService;
 		this.downloadEncryptedLongReturnCodeSharesService = downloadEncryptedLongReturnCodeSharesService;
+		this.controlComponentCodeSharesPayloadFileRepository = controlComponentCodeSharesPayloadFileRepository;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
@@ -92,7 +88,8 @@ public class DownloadVerificationCardSetService {
 					LOGGER.debug("Download of all chunks completed. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 							verificationCardSetId);
 
-					configurationEntityStatusService.update(VCS_DOWNLOADED.name(), verificationCardSetId, verificationCardSetRepository);
+					verificationCardSetService.updateStatus(verificationCardSetId, VCS_DOWNLOADED);
+
 					LOGGER.debug("Verification card set updated. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 							verificationCardSetId);
 				})

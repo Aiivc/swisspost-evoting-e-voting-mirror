@@ -177,6 +177,7 @@
 							{
 								"answerIdentification": "65113930-4472-3aac-9cfd-162f501c78f5",
 								"answerPosition": 1,
+								"hiddenAnswer": false,
 								"answerInformation": {
 									"DE": "Initiative",
 									"FR": "Initiative",
@@ -187,6 +188,7 @@
 							{
 								"answerIdentification": "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
 								"answerPosition": 2,
+								"hiddenAnswer": false,
 								"answerInformation": {
 									"DE": "Gegenentwurf",
 									"FR": "Contre-projet",

@@ -6,31 +6,27 @@ package ch.post.it.evoting.domain.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptionGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 public class ControlComponentShufflePayloadGenerator {
 
 	private static final Hash hash = createHash();
-	private static final Random random = createRandom();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private final GqGroup encryptionGroup;
 
@@ -43,8 +39,8 @@ public class ControlComponentShufflePayloadGenerator {
 	}
 
 	public ImmutableList<ControlComponentShufflePayload> generate() {
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = uuidGenerator.generate();
+		final String ballotBoxId = uuidGenerator.generate();
 		final int numberOfMixedVotes = 10;
 		final int numberOfWriteInsPlusOne = 1;
 
@@ -68,8 +64,8 @@ public class ControlComponentShufflePayloadGenerator {
 	}
 
 	public ControlComponentShufflePayload generate(final int nodeId, final int numberOfMixedVotes, final int numberOfWriteInsPlusOne) {
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = uuidGenerator.generate();
+		final String ballotBoxId = uuidGenerator.generate();
 
 		return generate(electionEventId, ballotBoxId, nodeId, numberOfMixedVotes, numberOfWriteInsPlusOne);
 	}

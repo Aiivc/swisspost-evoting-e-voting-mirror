@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
@@ -25,6 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
+@SuppressWarnings("java:S116")
 @DisplayName("a GenEncLongCodeSharesOutput built with")
 class GenEncLongCodeSharesOutputTest extends TestGroupSetup {
 
@@ -186,6 +187,7 @@ class GenEncLongCodeSharesOutputTest extends TestGroupSetup {
 	}
 
 	@Test
+	@SuppressWarnings("java:S117")
 	@DisplayName("inconsistentVectorsSize throws IllegalArgumentException")
 	void inconsistentVectorsSize() {
 		final GroupVector<GqElement, GqGroup> Kc_j_id_1 = Stream.generate(generator2::getGenerator)
@@ -258,6 +260,7 @@ class GenEncLongCodeSharesOutputTest extends TestGroupSetup {
 	}
 
 	@Test
+	@SuppressWarnings("java:S117")
 	@DisplayName("different group orders throws IllegalArgumentException")
 	void differentGroupOrders() {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id_q1 = otherGroupElGamalGenerator.genRandomCiphertextVector(

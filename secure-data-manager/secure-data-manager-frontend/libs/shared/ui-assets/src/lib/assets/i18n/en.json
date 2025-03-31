@@ -11,7 +11,9 @@
 		"confirm": "Confirm",
 		"save": "Save",
 		"delete": "Delete",
-		"close": "Close"
+		"close": "Close",
+		"hide": "Hide",
+		"show": "Show"
 	},
 	"error": {
 		"generic": "Something went wrong. Please contact support.",
@@ -50,7 +52,7 @@
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Export [4]",
 		"IMPORT_FROM_SETUP_4": "Import [4]",
-		"CONFIGURE_VOTER_PORTAL": "Configuration of the voter portal",
+		"CONFIGURE_VOTER_PORTAL": "Configure voter portal",
 		"UPLOAD_CONFIGURATION_2": "Upload Configuration 2",
 		"MIX_DOWNLOAD": "Mix & Download",
 		"EXPORT_TO_TALLY_5": "Export [5]",
@@ -400,8 +402,8 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Configuration of the voter portal",
-		"instruction": "Please configure the voter portal, giving configuration, favicon and logo files.",
+		"title": "Configure Voter Portal",
+		"instruction": "Please provide the voter portal configuration, favicon and logo files.",
 		"pageActions": {
 			"instruction": "Please configure the voter portal.",
 			"inProgress": "Configuration upload in progress...",
@@ -426,7 +428,7 @@
 	},
 	"mixAndDownload": {
 		"title": "Mixing and Downloading Ballot Box(es)",
-		"instruction": "You are able to mix and download, export test and regular ballot boxes.",
+		"instruction": "You are able to mix and download test and regular ballot boxes, export test ballot boxes.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Please select ballot boxes to mix and download",
 			"mixAndDownload": "Mix and Download Ballot Boxes",
@@ -434,10 +436,9 @@
 			"error": "Mixing and downloading has failed."
 		},
 		"exportSection": {
-			"fullExportNotReady": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> ballot boxes mixed and downloaded. For full export please mix and download remaining ballot boxes.",
-			"fullExportReady": "All ballot boxes are mixed and downloaded, please export.",
+			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> ballot boxes mixed and downloaded.",
+			"mixAndDownloadComplete": "All ballot boxes are mixed and downloaded.",
 			"exportTemporary": "Partial Export",
-			"export": "Export",
 			"error": "Export has failed."
 		},
 		"confirmation": {
@@ -508,7 +509,16 @@
 				"TIME_OUT": "Timed out",
 				"CONNECTION_ERROR": "Connection error"
 			}
-		}
+		},
+		"results": "Results"
+	},
+	"results" : {
+		"partyVotes": "Party votes",
+		"candidateVotes": "Candidate votes",
+		"additionalVotes": "Additional votes",
+		"candidateName": "Name",
+		"confirmedVotes": "Confirmed votes",
+		"eligibleVoters": "Eligible voters"
 	},
 	"selectSettings": {
 		"title": "Select election event",
@@ -557,7 +567,7 @@
 				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
 				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)",
 				"useProxy": "Use a proxy",
-				"proxyConfig": "Proxy configuration according to standard Spring settings. One parameter per line.",
+				"proxyConfig": "Proxy configuration.",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
@@ -570,7 +580,7 @@
 				"verifierFolder": "Verifier data folder",
 				"voterPortalConfigurationFolder": "Voter Portal configuration folder",
 				"disFolder": "DIS data folder",
-				"password": "Encryption password for database, SDM import/export and verifier dataset"
+				"password": "Encryption password for SDM import/export and verifier dataset"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

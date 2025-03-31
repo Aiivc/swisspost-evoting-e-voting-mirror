@@ -26,12 +26,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventEntity;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -48,7 +48,7 @@ class LongVoteCastReturnCodeShareServiceTest {
 	@Mock
 	private BallotBoxService ballotBoxService;
 	@InjectMocks
-	private LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
+	private LVCCShareService lvccShareService;
 
 	@Nested
 	class validateConfirmationIsAllowed {
@@ -87,7 +87,7 @@ class LongVoteCastReturnCodeShareServiceTest {
 			when(ballotBoxEntity.isMixed()).thenReturn(false);
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 
-			assertDoesNotThrow(() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime));
+			assertDoesNotThrow(() -> lvccShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime));
 		}
 
 		@Test
@@ -96,7 +96,7 @@ class LongVoteCastReturnCodeShareServiceTest {
 			when(ballotBoxEntity.isMixed()).thenReturn(false);
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 
-			assertDoesNotThrow(() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime));
+			assertDoesNotThrow(() -> lvccShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime));
 		}
 
 		@Test
@@ -106,7 +106,7 @@ class LongVoteCastReturnCodeShareServiceTest {
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime.minusSeconds(1)));
+					() -> lvccShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime.minusSeconds(1)));
 
 			final String errorMessage = String.format(
 					"Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, startTime: %s, finishTime: %s, gracePeriod: %s]",
@@ -121,7 +121,7 @@ class LongVoteCastReturnCodeShareServiceTest {
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
+					() -> lvccShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
 							() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1)));
 
 			final String errorMessage = String.format(
@@ -137,7 +137,7 @@ class LongVoteCastReturnCodeShareServiceTest {
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> currentTime));
+					() -> lvccShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> currentTime));
 
 			final String errorMessage = String.format(
 					"Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",

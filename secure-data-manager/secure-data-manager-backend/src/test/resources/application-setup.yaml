@@ -4,10 +4,10 @@
 sdm:
   path:
     workspace: ${sdm.base.path}/_EE_${sdm.election-event-seed}/SDM-workspace
-    export: ${sdm.base.path}/_EE_${sdm.election-event-seed}/SDM-Output
-    print: ${sdm.base.path}/_EE_${sdm.election-event-seed}/Print-Output
-    verifier: ${sdm.base.path}/_EE_${sdm.election-event-seed}/VERIFIER-Output
     external-configuration: ${sdm.base.path}/_EE_${sdm.election-event-seed}/DIS-output
+    export: ${dc.sticks.base.path}/_EE_${sdm.election-event-seed}/SDM-Output
+    print: ${dc.sticks.base.path}/_EE_${sdm.election-event-seed}/Print-Output
+    verifier: ${dc.sticks.base.path}/_EE_${sdm.election-event-seed}/VERIFIER-Output
   process:
     data-exchange:
       zip-password: ${sdm.password}

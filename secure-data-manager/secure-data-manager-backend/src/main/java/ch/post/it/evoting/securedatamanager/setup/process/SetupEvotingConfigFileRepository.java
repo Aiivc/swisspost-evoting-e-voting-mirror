@@ -77,10 +77,10 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 	}
 
 	/**
-	 * Loads the canton config and validates it against the related XSD. The canton config is located in the {@value EVOTING_CONFIG_XML} file and the
+	 * Loads the canton config. The canton config is located in the {@value EVOTING_CONFIG_XML} file and the
 	 * related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
-	 * If the evoting-config file or the related XSD does not exist this method returns an empty Optional.
+	 * If the evoting-config file this method returns an empty Optional.
 	 * <p>
 	 * This method also validates the signature of the loaded file.
 	 *
@@ -100,7 +100,7 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 			return Optional.empty();
 		}
 
-		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		final Configuration configuration = readWithoutSchemaValidation(xmlFilePath, Configuration.class);
 
 		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid. [electionEventId: %s]",
 				electionEventId);

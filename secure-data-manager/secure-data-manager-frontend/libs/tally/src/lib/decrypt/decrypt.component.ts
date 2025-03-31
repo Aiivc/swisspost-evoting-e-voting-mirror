@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
-import {Component, OnInit} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
@@ -35,12 +35,12 @@ export class DecryptComponent implements OnInit {
 	selectedBallotBoxes: BallotBox[] = [];
 	ballotBoxById = new Map<BallotBox['id'], BallotBox>();
 
-	constructor(
-		private readonly workflowStates: WorkflowStateService,
-		private readonly decryptService: DecryptService,
-		private readonly router: Router,
-		private readonly route: ActivatedRoute,
-	) {
+	private readonly router = inject(Router);
+	private readonly route = inject(ActivatedRoute);
+	private readonly decryptService = inject(DecryptService);
+	private readonly workflowStates = inject(WorkflowStateService);
+
+	constructor() {
 		this.decryptStatus$ = this.workflowStates.get(WorkflowStep.Decrypt).pipe(
 			map((state) => state.status),
 			startWith(WorkflowStatus.Ready),

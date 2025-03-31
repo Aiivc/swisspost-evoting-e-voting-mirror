@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -20,7 +21,6 @@ import org.springframework.test.context.ContextConfiguration;
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -55,15 +55,19 @@ class CommandServiceIT {
 				.build();
 
 		final SecureRandom secureRandom = new SecureRandom();
-		final byte[] requestPayloadBytes = new byte[10];
+		final byte[] requestPayloadHashBytes = new byte[10];
+		secureRandom.nextBytes(requestPayloadHashBytes);
+		final byte[] responsePayloadHashBytes = new byte[10];
+		secureRandom.nextBytes(responsePayloadHashBytes);
+		final byte[] responsePayloadBytes = new byte[10];
+		secureRandom.nextBytes(responsePayloadBytes);
 
-		secureRandom.nextBytes(requestPayloadBytes);
+		final ImmutableByteArray requestPayloadHash = new ImmutableByteArray(requestPayloadHashBytes);
+		final ImmutableByteArray responsePayloadHash = new ImmutableByteArray(responsePayloadHashBytes);
+		final ImmutableByteArray responsePayload = new ImmutableByteArray(responsePayloadBytes);
 
-		final ImmutableByteArray requestPayload = new ImmutableByteArray(requestPayloadBytes);
-		final ImmutableByteArray responsePayload = ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3);
-
-		commandService.save(commandIdOneNodeOne, requestPayload, LocalDateTimeUtils.now(), responsePayload, LocalDateTimeUtils.now());
-		commandService.save(commandIdOneNodeTwo, requestPayload, LocalDateTimeUtils.now(), responsePayload, LocalDateTimeUtils.now());
+		commandService.save(commandIdOneNodeOne, requestPayloadHash, Instant.now(), responsePayloadHash, responsePayload, Instant.now());
+		commandService.save(commandIdOneNodeTwo, requestPayloadHash, Instant.now(), responsePayloadHash, responsePayload, Instant.now());
 	}
 
 	@Test

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {CommonModule} from '@angular/common';
@@ -12,6 +12,8 @@ import {ClearableInputComponent} from './clearable-input/clearable-input.compone
 import {ContestAccordionComponent} from './contest-accordion/contest-accordion.component';
 import {IconComponent} from './icon/icon.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
+import {FooterComponentComponent} from './footer/footer.component';
+import {RouterLink} from "@angular/router";
 
 @NgModule({
 	imports: [
@@ -20,18 +22,22 @@ import {UiDirectivesModule} from '@vp/ui-directives';
 		TranslateModule,
 		UiDirectivesModule,
 		UiPipesModule,
+		RouterLink,
 	],
 	declarations: [
 		IconComponent,
 		BackendErrorComponent,
 		ContestAccordionComponent,
 		ClearableInputComponent,
+		FooterComponentComponent,
 	],
 	exports: [
 		IconComponent,
 		BackendErrorComponent,
 		ContestAccordionComponent,
 		ClearableInputComponent,
+		FooterComponentComponent,
 	],
 })
-export class UiComponentsModule {}
+export class UiComponentsModule {
+}

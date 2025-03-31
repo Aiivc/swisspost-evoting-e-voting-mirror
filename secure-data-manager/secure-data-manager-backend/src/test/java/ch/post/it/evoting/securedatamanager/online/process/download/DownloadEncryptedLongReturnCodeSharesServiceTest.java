@@ -4,25 +4,19 @@
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.nio.file.Files.exists;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import java.io.StringReader;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
 import java.util.stream.IntStream;
-
-import jakarta.json.Json;
-import jakarta.json.JsonReader;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,19 +25,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.VerificationCardSetServiceTestSpringConfig;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 import reactor.core.publisher.Flux;
 
@@ -59,22 +46,14 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 	@Autowired
 	private DownloadVerificationCardSetService downloadVerificationCardSetService;
 	@Autowired
-	private VerificationCardSetRepository verificationCardSetRepositoryMock;
-	@Autowired
 	private PathResolver pathResolver;
-	@Autowired
-	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
 	@Autowired
 	private DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService;
 	@Autowired
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	@Test
-	void download() throws ResourceNotFoundException, URISyntaxException {
-		try (final JsonReader jsonReader = Json.createReader(new StringReader(getVerificationCardSet()))) {
-			when(verificationCardSetRepositoryMock.getVerificationCardSetJson(any(), any())).thenReturn(jsonReader.readObject());
-		}
-
+	void download() throws URISyntaxException {
 		final Path basePath = Paths.get(
 				Objects.requireNonNull(DownloadEncryptedLongReturnCodeSharesServiceTest.class.getClassLoader().getResource(PRECOMPUTED_VALUES_PATH))
 						.toURI());
@@ -87,7 +66,6 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 		).collect(toImmutableList());
 
 		when(pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(verificationCardSetPath);
-		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 		when(setupComponentVerificationDataPayloadFileRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
 		when(downloadEncryptedLongReturnCodeSharesService.download(anyString(), anyString(), anyInt())).thenReturn(
 				Flux.fromIterable(payloads).parallel());
@@ -102,27 +80,4 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 						Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + ".2" + Constants.JSON))));
 
 	}
-
-	private String getVerificationCardSet() {
-		final Random random = RandomFactory.createRandom();
-		final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		return """
-				{
-				  "id": "%s",
-				  "defaultTitle": "Default Verification Card Set Title",
-				  "defaultDescription": "Default Verification Card Set Description",
-				  "alias": "Default VCS Alias",
-				  "numberOfEligibleVoters": 10,
-				  "electionEvent": {
-				    "id": "%s"
-				  },
-				  "ballotBox": {
-				    "id": "%s"
-				  },
-				  "status": "%s"
-				}
-				""".formatted(VERIFICATION_CARD_SET_ID, ELECTION_EVENT_ID, ballotBoxId, Status.COMPUTED.name());
-	}
-
 }

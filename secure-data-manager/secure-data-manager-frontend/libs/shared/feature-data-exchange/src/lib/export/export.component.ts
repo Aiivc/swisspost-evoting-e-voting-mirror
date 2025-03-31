@@ -72,6 +72,7 @@ export class ExportComponent {
 			case '2':
 				return 'assets/online-setup.gif';
 			case '5':
+			case '50':
 				return 'assets/online-tally.gif';
 			default:
 				console.error('Exchange index is out of range. [exchangeIndex=' + this.exchangeIndex + ']');

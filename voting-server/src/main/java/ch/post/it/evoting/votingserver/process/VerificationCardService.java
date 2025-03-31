@@ -37,20 +37,20 @@ public class VerificationCardService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
 	private static final String UPDATED_STATE_MESSAGE = "Updated state. [verificationCardId: {}, state: {}]";
 	private final VerificationCardRepository verificationCardRepository;
-	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 	private final int votingCardLimitNumber;
+	private final BallotBoxService ballotBoxService;
 
 	public VerificationCardService(
 			final VerificationCardRepository verificationCardRepository,
-			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService,
 			@Value("${voting-card.limit.number}")
-			final int votingCardLimitNumber) {
+			final int votingCardLimitNumber,
+			final BallotBoxService ballotBoxService) {
 		this.verificationCardRepository = verificationCardRepository;
-		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
 		this.votingCardLimitNumber = votingCardLimitNumber;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	@Transactional
@@ -381,7 +381,7 @@ public class VerificationCardService {
 		validateUUID(verificationCardId);
 
 		final VerificationCardSetEntity verificationCardSetEntity = getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity();
-		return verificationCardSetService.getPrimesMappingTable(verificationCardSetEntity.getVerificationCardSetId());
+		return ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetEntity.getVerificationCardSetId());
 	}
 
 	private String getVerificationCardIdByCredentialId(final String credentialId) {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -11,16 +11,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
+import ch.post.it.evoting.controlcomponent.process.CcmjElectionKeysService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
 
 @Service
 public class MixDecOnlineService {
@@ -46,8 +44,10 @@ public class MixDecOnlineService {
 	 * @param numberOfWriteInsPlusOne           the number of write-ins plus one. Must be in range [1, delta<sub>sup</sub>].
 	 * @param ccmElectionPublicKeys             the CCM election public keys. Must be non-null.
 	 * @param electoralBoardPublicKey           the electoral board public key. Must be non-null.
-	 * @param getMixnetInitialCiphertextsOutput the output of the algorithm GetMixnetInitialCiphertexts. Must be non-null.
-	 * @param precedingVerifiableDecryptions    the preceding verifiable decryptions. Must be non-null.
+	 * @param encryptedConfirmedVotesHash       the hash of the encrypted, confirmed votes done in GetMixnetInitialCiphertexts algorithm. Must be
+	 *                                          non-null.
+	 * @param partiallyDecryptedVotes           the partially decrypted votes. If nodeId=1, then it's the mix net initial ciphertexts. Otherwise, it
+	 *                                          is the partially decrypted votes from the previous node. Must be non-null.
 	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if the control component votes hash payloads are not valid.
 	 */
@@ -56,26 +56,19 @@ public class MixDecOnlineService {
 			final int numberOfWriteInsPlusOne,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
-			final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput,
-			final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptions) {
+			final String encryptedConfirmedVotesHash,
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes) {
 		checkNotNull(controlComponentVotesHashPayloads);
 		checkNotNull(encryptionGroup);
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
-		checkNotNull(getMixnetInitialCiphertextsOutput);
-		checkNotNull(precedingVerifiableDecryptions);
+		checkNotNull(encryptedConfirmedVotesHash);
+		checkNotNull(partiallyDecryptedVotes);
 
 		final String electionEventId = controlComponentVotesHashPayloads.get(0).getElectionEventId();
 		final String ballotBoxId = controlComponentVotesHashPayloads.get(0).getBallotBoxId();
 
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes = nodeId == 1
-				? getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts()
-				: precedingVerifiableDecryptions.get(precedingVerifiableDecryptions.size() - 1).getCiphertexts();
-
-		final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey = ccmjElectionKeysService.getCcmjElectionKeyPair(electionEventId)
-				.getPrivateKey();
-
-		final String encryptedConfirmedVotesHash = getMixnetInitialCiphertextsOutput.encryptedConfirmedVotesHash();
+		final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey = ccmjElectionKeysService.getCcmjElectionKeyPair(electionEventId).getPrivateKey();
 
 		final ImmutableList<String> encryptedConfirmedVotesHashes = controlComponentVotesHashPayloads.stream()
 				.map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash)

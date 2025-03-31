@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -29,6 +29,8 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 @Component
@@ -41,6 +43,7 @@ public class MessageHandler {
 	private final JmsTemplate jmsTemplate;
 	private final ContextHolder contextHolder;
 	private final int defaultTransactionTimeout;
+	private final Hash hash;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -51,12 +54,14 @@ public class MessageHandler {
 			final JmsTemplate jmsTemplate,
 			final ContextHolder contextHolder,
 			@Value("${spring.transaction.default-timeout}")
-			final int defaultTransactionTimeout) {
+			final int defaultTransactionTimeout,
+			final Hash hash) {
 		this.configurations = configurations;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.jmsTemplate = jmsTemplate;
 		this.defaultTransactionTimeout = defaultTransactionTimeout;
 		this.contextHolder = contextHolder;
+		this.hash = hash;
 	}
 
 	@JmsListener(
@@ -64,7 +69,7 @@ public class MessageHandler {
 			concurrency = "${jms.listener.concurrency}",
 			containerFactory = "customFactory"
 	)
-	public <T, U> void onMessage(final Message message) throws JMSException {
+	public <T extends Hashable, U extends Hashable> void onMessage(final Message message) throws JMSException {
 		try {
 			final ImmutableByteArray messageBody = new ImmutableByteArray(checkNotNull(message).getBody(byte[].class));
 			contextHolder.setTenantId(checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
@@ -76,34 +81,37 @@ public class MessageHandler {
 			@SuppressWarnings("unchecked")
 			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
 
-			final T payload = configuration.requestDeserializer().apply(messageBody);
+			final T requestPayload = configuration.requestDeserializer().apply(messageBody);
+			final ImmutableByteArray requestPayloadHash = hash.recursiveHash(requestPayload);
 
-			checkState(configuration.signatureValidator().apply(payload),
+			checkState(configuration.signatureValidator().apply(requestPayload),
 					"The signature is not valid. [requestMessageType: %s, correlationId: %s, nodeId: %s]", requestMessageType, correlationId, nodeId);
 
-			final String contextId = configuration.contextIdExtractor().apply(payload);
+			final String contextId = configuration.contextIdExtractor().apply(requestPayload);
 			final Context context = configuration.context();
 			final Consumer<T> preValidationTask = configuration.preValidationTask();
-		final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
+			final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
+			final Function<T, U> replayTask = configuration.replayTask();
 			final Function<U, ImmutableByteArray> responseSerializer = configuration.responseSerializer();
-		final int transactionTimeout = configuration.transactionTimeout().orElse(defaultTransactionTimeout);
+			final int transactionTimeout = configuration.transactionTimeout().orElse(defaultTransactionTimeout);
 
-			// Exactly once process the payload.
+			// Exactly once process the request payload.
 			final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
 					.setCorrelationId(correlationId)
 					.setContextId(contextId)
 					.setContext(context.toString())
-					.setPreValidationTask(() -> preValidationTask.accept(payload))
-				.setTask(() -> exactlyOnceTask.apply(payload))
+					.setPreValidationTask(() -> preValidationTask.accept(requestPayload))
+					.setTask(() -> exactlyOnceTask.apply(requestPayload))
+					.setReplayTask(() -> replayTask.apply(requestPayload))
 					.setSerializer(responseSerializer)
-					.setRequestContent(messageBody)
-				.setTransactionTimeout(transactionTimeout)
+					.setRequestPayloadHash(requestPayloadHash)
+					.setTransactionTimeout(transactionTimeout)
 					.build();
 
-			final ImmutableByteArray responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+			final ImmutableByteArray responsePayload = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 			final String responseMessageTypeName = configuration.responseType.getName();
 
-			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responseAsBytes.elements(), jmsMessage -> {
+			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responsePayload.elements(), jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
 				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, responseMessageTypeName);
 				jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
@@ -112,8 +120,7 @@ public class MessageHandler {
 
 			LOGGER.info("Response sent. [requestMessageType: {}, responseMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType,
 					responseMessageTypeName, correlationId, nodeId);
-		}
-		finally {
+		} finally {
 			contextHolder.clear();
 		}
 	}
@@ -138,6 +145,7 @@ public class MessageHandler {
 			Context context,
 			Consumer<T> preValidationTask,
 			Function<T, U> exactlyOnceTask,
+			Function<T, U> replayTask,
 			Function<T, String> contextIdExtractor,
 			Function<ImmutableByteArray, T> requestDeserializer,
 			Class<U> responseType,
@@ -145,11 +153,11 @@ public class MessageHandler {
 			Optional<Integer> transactionTimeout) {
 
 		public Configuration(final Class<T> requestType, final Function<T, Boolean> signatureValidator, final Context context,
-				final Function<T, U> exactlyOnceTask,
-				final Function<T, String> contextIdExtractor, final Function<ImmutableByteArray, T> requestDeserializer, final Class<U> responseType,
+				final Function<T, U> exactlyOnceTask, final Function<T, U> replayTask, final Function<T, String> contextIdExtractor,
+				final Function<ImmutableByteArray, T> requestDeserializer, final Class<U> responseType,
 				final Function<U, ImmutableByteArray> responseSerializer) {
-			this(requestType, signatureValidator, context, ignored -> {}, exactlyOnceTask, contextIdExtractor, requestDeserializer, responseType,
-					responseSerializer, Optional.empty());
+			this(requestType, signatureValidator, context, ignored -> {}, exactlyOnceTask, replayTask, contextIdExtractor,
+					requestDeserializer, responseType, responseSerializer, Optional.empty());
 		}
 	}
 

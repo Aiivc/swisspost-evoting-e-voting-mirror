@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -21,13 +21,14 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
@@ -123,8 +124,7 @@ public class SummaryService {
 				.members(ImmutableList.from(electoralBoard.getElectoralBoardMembers().getElectoralBoardMemberName()))
 				.build();
 
-		final AuthorizationsType authorizationsType = configuration.getAuthorizations();
-		final ImmutableList<AuthorizationType> authorizations = ImmutableList.from(authorizationsType.getAuthorization());
+		final ImmutableList<AuthorizationType> authorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
 		final ImmutableList<AuthorizationSummary> authorizationsList = authorizations.stream()
 				.map(authorizationType -> getAuthorizationSummary(authorizationType, configuration.getRegister()))
 				.collect(toImmutableList());
@@ -138,10 +138,10 @@ public class SummaryService {
 		ConfigurationSummary.Builder configurationSummaryBuilder = new ConfigurationSummary.Builder()
 				.withContestId(contestIdentification)
 				.withContestDescription(contestDescription)
-				.withContestDate(contestDate.toGregorianCalendar().getTime())
+				.withContestDate(LocalDateUtils.fromXMLGregorianCalendar(contestDate))
 				.withElectionEventSeed(electionEventSeed)
-				.withEvotingFromDate(evotingFromDate.toGregorianCalendar().getTime())
-				.withEvotingToDate(evotingToDate.toGregorianCalendar().getTime())
+				.withEvotingFromDate(LocalDateTimeUtils.fromXMLGregorianCalendar(evotingFromDate))
+				.withEvotingToDate(LocalDateTimeUtils.fromXMLGregorianCalendar(evotingToDate))
 				.withGracePeriod(authorizations.get(0).getAuthorizationGracePeriod())
 				.withVoterTotal(voterTotal)
 				.withExtendedAuthenticationType(extendedAuthenticationType)
@@ -194,8 +194,8 @@ public class SummaryService {
 				.authorizationId(authorizationType.getAuthorizationIdentification())
 				.authorizationName(authorizationType.getAuthorizationName())
 				.isTest(authorizationType.isAuthorizationTest())
-				.fromDate(authorizationType.getAuthorizationFromDate().toGregorianCalendar().getTime())
-				.toDate(authorizationType.getAuthorizationToDate().toGregorianCalendar().getTime())
+				.fromDate(LocalDateTimeUtils.fromXMLGregorianCalendar(authorizationType.getAuthorizationFromDate()))
+				.toDate(LocalDateTimeUtils.fromXMLGregorianCalendar(authorizationType.getAuthorizationToDate()))
 				.numberOfVoters(voterCount)
 				.authorizationObjects(authorizationObjectList)
 				.build();
@@ -227,7 +227,7 @@ public class SummaryService {
 						.familyName(candidateInformationType.getFamilyName())
 						.firstName(candidateInformationType.getFirstName())
 						.callName(candidateInformationType.getCallName())
-						.dateOfBirth(candidateInformationType.getDateOfBirth().toGregorianCalendar().getTime())
+						.dateOfBirth(LocalDateUtils.fromXMLGregorianCalendar(candidateInformationType.getDateOfBirth()))
 						.isIncumbent(candidateInformationType.getIncumbent().isIncumbent())
 						.referenceOnPosition(candidateInformationType.getReferenceOnPosition())
 						.eligibility(candidateInformationType.getEligibility().value())
@@ -311,7 +311,7 @@ public class SummaryService {
 			final ImmutableList<Description> questionInfo = getQuestionInfo(standardBallot.getBallotQuestion());
 			final ImmutableList<AnswerSummary> answerList = getAnswerSummaries(standardBallot.getAnswer());
 
-			questions.add(new QuestionSummary(standardBallot.getQuestionNumber(), questionInfo, answerList));
+			questions.add(new QuestionSummary(1, standardBallot.getQuestionNumber(), questionInfo, answerList));
 		}
 
 		final VariantBallotType variantBallot = ballotType.getVariantBallot();
@@ -320,7 +320,8 @@ public class SummaryService {
 				final ImmutableList<Description> questionInfo = getQuestionInfo(standardQuestionType.getBallotQuestion());
 				final ImmutableList<AnswerSummary> answerList = getAnswerSummaries(standardQuestionType.getAnswer());
 
-				questions.add(new QuestionSummary(standardQuestionType.getQuestionNumber(), questionInfo, answerList));
+				questions.add(new QuestionSummary(standardQuestionType.getQuestionPosition(), standardQuestionType.getQuestionNumber(), questionInfo,
+						answerList));
 			});
 			variantBallot.getTieBreakQuestion().forEach(tieBreakQuestionType -> {
 				final ImmutableList<Description> questionInfo = getQuestionInfo(tieBreakQuestionType.getBallotQuestion());
@@ -335,7 +336,8 @@ public class SummaryService {
 						})
 						.collect(toImmutableList());
 
-				questions.add(new QuestionSummary(tieBreakQuestionType.getQuestionNumber(), questionInfo, answerList));
+				questions.add(new QuestionSummary(tieBreakQuestionType.getQuestionPosition(), tieBreakQuestionType.getQuestionNumber(), questionInfo,
+						answerList));
 			});
 		}
 

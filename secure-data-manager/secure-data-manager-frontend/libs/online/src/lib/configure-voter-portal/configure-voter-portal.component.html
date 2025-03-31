@@ -66,7 +66,7 @@
 	<sdm-progress [displayMetrics]="false"/>
 </sdm-page-title>
 
-<div *ngIf="workflowStepStatus === WorkflowStatus.Complete" class="card mb-3">
+<div *ngIf="workflowStepStatus === WorkflowStatus.Complete" class="card mb-2">
 	<div class="card-header">
 		{{ 'upload.voterPortalUrlSection.title' | translate }}
 	</div>
@@ -112,62 +112,68 @@
 			<div class="col-9">{{ voterPortalConfig.sourcePath }}</div>
 		</div>
 
-		<div class="row mb-3">
-			<div class="col-3">{{ 'configureVoterPortal.config' | translate }}</div>
-			<div class="col-3">
-				<i [ngClass]="{
-				'bi-exclamation-triangle-fill text-warning' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotSynchronized,
-				'bi-check-circle text-success' : voterPortalConfig.state?.config === voterPortalConfigStatus.Synchronized,
-				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotFound || voterPortalConfig.state?.config === voterPortalConfigStatus.Invalid
-				}"
-				   aria-hidden="true" class="bi"></i>
-				{{ 'configureVoterPortal.state.' + voterPortalConfig.state?.config | translate }}
-				@if (voterPortalConfig.state?.configInvalidMessage) {
-					: {{ voterPortalConfig.state?.configInvalidMessage }}
-				}
-			</div>
+		@if (voterPortalConfig.state?.config; as config) {
+			<div class="row mb-3">
+				<div class="col-3">{{ 'configureVoterPortal.config' | translate }}</div>
+				<div class="col-3">
+					<i [ngClass]="{
+					'bi-exclamation-triangle-fill text-warning' : config === voterPortalConfigStatus.NotSynchronized,
+					'bi-check-circle text-success' : config === voterPortalConfigStatus.Synchronized,
+					'bi-x-circle-fill text-danger' : config === voterPortalConfigStatus.NotFound || config === voterPortalConfigStatus.Invalid
+					}"
+					   aria-hidden="true" class="bi"></i>
+					{{ 'configureVoterPortal.state.' + config | translate }}
+					@if (voterPortalConfig.state?.configInvalidMessage; as configInvalidMessage) {
+						: {{ voterPortalConfig.state?.configInvalidMessage }}
+					}
+				</div>
 
-			<div class="col-6">
-				@if (voterPortalConfig.payload?.config) {
-					<textarea readonly class="form-control" rows="5">{{ voterPortalConfigJson }}</textarea>
-				}
+				<div class="col-6">
+					@if (voterPortalConfig.payload?.config) {
+						<textarea readonly class="form-control" rows="5">{{ voterPortalConfigJson }}</textarea>
+					}
+				</div>
 			</div>
-		</div>
-		<hr>
-		<div class="row mb-3">
-			<div class="col-3">{{ 'configureVoterPortal.favicon' | translate }}</div>
-			<div class="col-3">
-				<i [ngClass]="{
-				'bi-exclamation-triangle-fill text-warning' : voterPortalConfig.state?.favicon === voterPortalConfigStatus.NotSynchronized,
-				'bi-check-circle text-success' : voterPortalConfig.state?.favicon === voterPortalConfigStatus.Synchronized,
-				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.favicon === voterPortalConfigStatus.NotFound
+		}
+		@if (voterPortalConfig.state?.favicon; as favicon) {
+			<hr>
+			<div class="row mb-3">
+				<div class="col-3">{{ 'configureVoterPortal.favicon' | translate }}</div>
+				<div class="col-3">
+					<i [ngClass]="{
+					'bi-exclamation-triangle-fill text-warning' : favicon === voterPortalConfigStatus.NotSynchronized,
+					'bi-check-circle text-success' : favicon === voterPortalConfigStatus.Synchronized,
+					'bi-x-circle-fill text-danger' : favicon === voterPortalConfigStatus.NotFound
+					}"
+					   aria-hidden="true" class="bi"></i>
+					{{ 'configureVoterPortal.state.' + favicon | translate }}
+				</div>
+				<div class="col-6">
+					<img src="data:image/*;base64,{{this.voterPortalConfig.payload?.favicon}}"
+						 alt="the actual favicon"
+						 style="max-height: 100px; max-width: 100px"/>
+				</div>
+			</div>
+		}
+		@if (voterPortalConfig.state?.logo; as logo) {
+			<hr>
+			<div class="row mb-3">
+				<div class="col-3">{{ 'configureVoterPortal.logo' | translate }}</div>
+				<div class="col-3">
+					<i [ngClass]="{
+				'bi-exclamation-triangle-fill text-warning' : logo === voterPortalConfigStatus.NotSynchronized,
+				'bi-check-circle text-success' : logo === voterPortalConfigStatus.Synchronized,
+				'bi-x-circle-fill text-danger' : logo === voterPortalConfigStatus.NotFound
 				}"
-				   aria-hidden="true" class="bi"></i>
-				{{ 'configureVoterPortal.state.' + voterPortalConfig.state?.favicon | translate }}
+					   aria-hidden="true" class="bi"></i>
+					{{ 'configureVoterPortal.state.' + logo | translate }}
+				</div>
+				<div class="col-6">
+					<img src="data:image/*;base64,{{this.voterPortalConfig.payload?.logo}}"
+						 alt="the actual logo"
+						 style="max-height: 100px; max-width: 100px"/>
+				</div>
 			</div>
-			<div class="col-6">
-				<img src="data:image/*;base64,{{this.voterPortalConfig.payload?.favicon}}"
-					 alt="the actual favicon"
-					 style="max-height: 100px; max-width: 100px"/>
-			</div>
-		</div>
-		<hr>
-		<div class="row mb-3">
-			<div class="col-3">{{ 'configureVoterPortal.logo' | translate }}</div>
-			<div class="col-3">
-				<i [ngClass]="{
-				'bi-exclamation-triangle-fill text-warning' : voterPortalConfig.state?.logo === voterPortalConfigStatus.NotSynchronized,
-				'bi-check-circle text-success' : voterPortalConfig.state?.logo === voterPortalConfigStatus.Synchronized,
-				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.logo === voterPortalConfigStatus.NotFound
-				}"
-				   aria-hidden="true" class="bi"></i>
-				{{ 'configureVoterPortal.state.' + voterPortalConfig.state?.logo | translate }}
-			</div>
-			<div class="col-6">
-				<img src="data:image/*;base64,{{this.voterPortalConfig.payload?.logo}}"
-					 alt="the actual logo"
-					 style="max-height: 100px; max-width: 100px"/>
-			</div>
-		</div>
+		}
 	</div>
 </div>

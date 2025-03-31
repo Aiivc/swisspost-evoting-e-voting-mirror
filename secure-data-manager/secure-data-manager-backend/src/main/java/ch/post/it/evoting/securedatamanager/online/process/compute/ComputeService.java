@@ -26,10 +26,9 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
@@ -42,29 +41,26 @@ public class ComputeService {
 
 	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
-	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final WebClientFactory webClientFactory;
-	private final VerificationCardSetRepository verificationCardSetRepository;
+	private final WorkflowExceptionHandler workflowExceptionHandler;
+	private final VerificationCardSetService verificationCardSetService;
 	private final ComputeVerificationCardSetService computeVerificationCardSetService;
-	private final ConfigurationEntityStatusService configurationEntityStatusService;
-
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public ComputeService(
-			final ExecutorService fixedThreadExecutorService,
 			final WorkflowService workflowService,
-			final WorkflowExceptionHandler workflowExceptionHandler,
 			final WebClientFactory webClientFactory,
-			final VerificationCardSetRepository verificationCardSetRepository,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final ExecutorService fixedThreadExecutorService,
+			final WorkflowExceptionHandler workflowExceptionHandler,
+			final VerificationCardSetService verificationCardSetService,
 			final ComputeVerificationCardSetService computeVerificationCardSetService,
-			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		this.executorService = fixedThreadExecutorService;
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository
+	) {
 		this.workflowService = workflowService;
-		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.webClientFactory = webClientFactory;
-		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.configurationEntityStatusService = configurationEntityStatusService;
+		this.executorService = fixedThreadExecutorService;
+		this.workflowExceptionHandler = workflowExceptionHandler;
+		this.verificationCardSetService = verificationCardSetService;
 		this.computeVerificationCardSetService = computeVerificationCardSetService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
@@ -74,11 +70,9 @@ public class ComputeService {
 
 		LOGGER.info("Computing the verification card sets. [electionEventId: {}]", electionEventId);
 
-		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId);
-		final ImmutableList<String> precomputedVerificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(
-				electionEventId, Status.PRECOMPUTED);
-		final ImmutableList<String> computingVerificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(
-				electionEventId, Status.COMPUTING);
+		final ImmutableList<String> verificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(electionEventId);
+		final ImmutableList<String> precomputedVerificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(Status.PRECOMPUTED);
+		final ImmutableList<String> computingVerificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(Status.COMPUTING);
 
 		// Notify the workflow that the computation is in progress.
 		workflowService.notifyInProgress(COMPUTE);
@@ -113,8 +107,8 @@ public class ComputeService {
 
 		CompletableFuture.allOf(computationFutures.toArray(new CompletableFuture[] {}))
 				.thenRun(() -> {
-					final ImmutableList<String> computedVerificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(
-							electionEventId, Status.COMPUTED);
+					final ImmutableList<String> computedVerificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(
+							Status.COMPUTED);
 					if (computedVerificationCardSetIds.size() == verificationCardSetIds.size()) {
 						workflowService.notifyComplete(COMPUTE);
 						LOGGER.info("The verification card sets has been successfully computed. [electionEventId: {}]", electionEventId);
@@ -174,7 +168,7 @@ public class ComputeService {
 
 		// Update status
 		checkState(computingStatus != null);
-		configurationEntityStatusService.update(computingStatus.name(), verificationCardSetId, verificationCardSetRepository);
+		verificationCardSetService.updateStatus(verificationCardSetId, computingStatus);
 
 		if (ComputingStatus.COMPUTING_ERROR.equals(computingStatus)) {
 			throw new IllegalStateException(String.format("Computation failed. [electionEventId: %s, verificationCardSetId:%s]", electionEventId,

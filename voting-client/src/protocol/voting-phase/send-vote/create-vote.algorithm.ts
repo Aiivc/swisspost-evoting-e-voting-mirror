@@ -1,18 +1,18 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 
-import {getPsi} from "../../preliminaries/voting-options/encoding/get-psi.algorithm";
+import {getPsi} from "../../preliminaries/electoral-model/primes-mapping-table/get-psi.algorithm";
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
-import {getDelta} from "../../preliminaries/voting-options/encoding/get-delta.algorithm";
+import {getDelta} from "../../preliminaries/electoral-model/primes-mapping-table/get-delta.algorithm";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
-import {encodeWriteIns} from "../../preliminaries/write-ins/encode-write-ins.algorithm";
-import {getHashContext} from "../../preliminaries/voting-options/encoding/get-hash-context.algorithm";
+import {encodeWriteIns} from "../../preliminaries/write-ins/creating-vote-with-write-ins/encode-write-ins.algorithm";
+import {getHashContext} from "../../preliminaries/electoral-model/hashing-voting-options-context/get-hash-context.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {LATIN_ALPHABET} from "../../../domain/latin-alphabet";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
@@ -22,17 +22,17 @@ import {ExponentiationProof} from "crypto-primitives-ts/lib/esm/zeroknowledgepro
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {PlaintextEqualityProof} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/plaintext_equality_proof";
 import {CreateVoteContext, Vote} from "./create-vote.types";
-import {getEncodedVotingOptions} from "../../preliminaries/voting-options/encoding/get-encoded-voting-options.algorithm";
-import {getCorrectnessInformation} from "../../preliminaries/voting-options/encoding/get-correctness-information.algorithm";
+import {getEncodedVotingOptions} from "../../preliminaries/electoral-model/primes-mapping-table/get-encoded-voting-options.algorithm";
+import {getCorrectnessInformation} from "../../preliminaries/electoral-model/primes-mapping-table/get-correctness-information.algorithm";
 import {ZeroKnowledgeProofService} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/zero_knowledge_proof_service";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {ElGamalMultiRecipientMessage} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_message";
-import {getBlankCorrectnessInformation} from "../../preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
+import {getBlankCorrectnessInformation} from "../../preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {MAXIMUM_WRITE_IN_OPTION_LENGTH} from "../../../domain/voting-options-constants";
 import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
 import {validateActualVotingOptions, validateUUID} from "../../../domain/validations/validations";
-import {getActualVotingOptions} from "../../preliminaries/voting-options/encoding/get-actual-voting-options.algorithm";
+import {getActualVotingOptions} from "../../preliminaries/electoral-model/primes-mapping-table/get-actual-voting-options.algorithm";
 
 const l_w: number = MAXIMUM_WRITE_IN_OPTION_LENGTH;
 
@@ -96,13 +96,13 @@ export function createVote(
 	checkArgument(s_id_hat.every(s_i_hat => s_i_hat.length < l_w), "All selected write-in options must be strictly smaller than l_w.")
 
 	// Operation.
-	const p_id_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);
+	const p_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);
 
 	const w_id: GroupVector<GqElement, GqGroup> = encodeWriteIns({encryptionGroup: p_q_g, numberOfAllowedWriteInsPlusOne: delta}, s_id_hat);
 
 	const identity: GqElement = p_q_g.identity;
 	const reducer = (product: GqElement, currentValue: PrimeGqElement | GqElement) => product.multiply(currentValue);
-	const rho: GqElement = p_id_hat.elements.reduce(reducer, identity);
+	const rho: GqElement = p_hat.elements.reduce(reducer, identity);
 
 	const r_value: ImmutableBigInteger = randomService.genRandomInteger(q);
 	const r: ZqElement = ZqElement.create(r_value, ZqGroup.sameOrderAs(p_q_g));
@@ -111,7 +111,7 @@ export function createVote(
 
 	const pCC_id_vector: GqElement[] = [];
 	for (let i = 0; i < psi; i++) {
-		pCC_id_vector[i] = p_id_hat.elements[i].exponentiate(k_id);
+		pCC_id_vector[i] = p_hat.elements[i].exponentiate(k_id);
 	}
 
 	const pCC_id: ElGamalMultiRecipientMessage = new ElGamalMultiRecipientMessage(pCC_id_vector);
@@ -143,6 +143,7 @@ export function createVote(
 	const randomness: GroupVector<ZqElement, ZqGroup> = GroupVector.of(r.multiply(k_id), r_prime);
 	const pi_EqEnc: PlaintextEqualityProof = zeroKnowledgeProofService.genPlaintextEqualityProof(E1_tilde, E2_tilde, EL_pk.get(0), pk_CCR_tilde, randomness, i_aux);
 
+	// Output.
 	return {
 		encryptedVote: E1,
 		encryptedPartialChoiceReturnCodes: E2,

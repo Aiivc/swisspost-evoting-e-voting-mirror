@@ -34,15 +34,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestSigner;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCard;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareOutput;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -81,6 +81,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 	private ObjectMapper objectMapper;
 
 	@BeforeAll
+	@SuppressWarnings("java:S117")
 	static void setUpAll(
 			@Autowired
 			final ElectionEventService electionEventService,
@@ -97,7 +98,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 			@Autowired
 			final VerificationCardStateService verificationCardStateService,
 			@Autowired
-			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) throws IOException, SignatureException {
+			final LVCCShareService lvccShareService) throws IOException, SignatureException {
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
@@ -157,7 +158,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
 		final GqElement longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
 		final CreateLVCCShareOutput createLVCCShareOutput = new CreateLVCCShareOutput(longVoteCastReturnCodeShare, "hash", 1);
-		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
+		lvccShareService.save(confirmationKey, createLVCCShareOutput);
 
 		final int confirmationAttemptId = 0;
 

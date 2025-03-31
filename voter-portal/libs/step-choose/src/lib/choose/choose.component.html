@@ -1,73 +1,62 @@
 <!--
-~ (c) Copyright 2024 Swiss Post Ltd.
--->
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
 <div class="container position-relative">
-  @if (voterAnswersFormGroup().invalid && chooseForm.submitted) {
-    <div class="sticky-top pt-1">
-      <div
-        class="alert alert-warning"
-        role="alert"
-        >
-        <p class="mb-0">{{ 'choose.main.validation.top' | translate }}</p>
-      </div>
-	</div>
-  }
+	@if (voterAnswersFormGroup().invalid && chooseForm.submitted) {
+		<div class="sticky-top pt-1">
+			<div
+					class="alert alert-warning"
+					role="alert"
+			>
+				<p class="mb-0">{{ 'choose.main.validation.top' | translate }}</p>
+			</div>
+		</div>
+	}
 
-  <h1 class="mt-5">{{ 'choose.main.title' | translate }}</h1>
-  <p class="lead mt-2">
-    {{ 'choose.main.expandcontesthelp' | translate }}
-  </p>
+	<h1 class="mt-5">{{ 'choose.main.title' | translate }}</h1>
+	<p class="lead mt-2">
+		{{ 'choose.main.expandcontesthelp' | translate }}
+	</p>
 
-  <form
-    #chooseForm="ngForm"
-    (ngSubmit)="review()"
-    [formGroup]="voterAnswersFormGroup()"
-    autocomplete="off"
-    class="mt-5"
-    novalidate
-    spellcheck="false"
-    >
-    @for (
-      texts of votesTexts()
-      | concat: electionsTexts()
-      | sortBy: 'votePosition/electionGroupPosition';
-      track $index
-      ) {
-      <div class="ballot-group my-5">
-        @if (isVoteTexts(texts) && texts; as voteTexts) {
-          <section
-            formArrayName="voteAnswers"
-            >
-            <vp-choose-vote
-              [voteTexts]="voteTexts"
-              [formSubmitted]="chooseForm.submitted"
-              />
-          </section>
-        }
+	<form
+		#chooseForm="ngForm"
+		(ngSubmit)="review()"
+		[formGroup]="voterAnswersFormGroup()"
+		autocomplete="off"
+		class="mt-5"
+		novalidate
+		spellcheck="false"
+	>
+		@for (texts of votesTexts()
+			| concat: electionsTexts()
+			| sortBy: 'votePosition/electionGroupPosition';
+			track $index) {
+			<div class="ballot-group my-5">
+				@if (isVoteTexts(texts) && texts; as voteTexts) {
+					<section
+							formArrayName="voteAnswers"
+					>
+						<vp-choose-vote
+								[voteTexts]="voteTexts"
+								[formSubmitted]="chooseForm.submitted"
+						/>
+					</section>
+				}
 
-        @if (isElectionTexts(texts) && texts; as electionTexts) {
-          <section
-            formArrayName="electionAnswers"
-            >
-            <vp-choose-election-group [electionTexts]="electionTexts" />
-          </section>
-        }
-      </div>
-    }
+				@if (isElectionTexts(texts) && texts; as electionTexts) {
+					<section
+							formArrayName="electionAnswers"
+					>
+						<vp-choose-election-group [electionTexts]="electionTexts"/>
+					</section>
+				}
+			</div>
+		}
 
-    <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-4">
-      <button class="btn btn-dark btn-lg" type="submit">
-        {{ 'choose.main.continuetoreview' | translate }}
-      </button>
-
-      <button
-        (click)="confirmCancel()"
-        class="btn btn-link btn-lg"
-        type="button"
-        >
-        <vp-icon name="x-lg"></vp-icon>
-        <span>{{ 'common.cancelprocess' | translate }}</span>
-      </button>
-    </div>
-  </form>
+		<vp-footer [hasCancelButton]="true">
+			<button class="btn btn-dark btn-lg" type="submit">
+				{{ 'choose.main.continuetoreview' | translate }}
+			</button>
+		</vp-footer>
+	</form>
 </div>

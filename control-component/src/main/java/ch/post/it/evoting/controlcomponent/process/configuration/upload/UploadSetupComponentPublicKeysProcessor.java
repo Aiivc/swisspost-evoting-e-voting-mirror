@@ -20,13 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -107,6 +107,14 @@ public class UploadSetupComponentPublicKeysProcessor {
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 
 		return createSetupComponentPublicKeysResponse(electionEventId, setupComponentPublicKeys);
+	}
+
+	public SetupComponentPublicKeysResponsePayload onReplay(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+		checkNotNull(setupComponentPublicKeysPayload);
+
+		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
+
+		return new SetupComponentPublicKeysResponsePayload(nodeId, electionEventId);
 	}
 
 	public boolean verifyPayloadSignature(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {

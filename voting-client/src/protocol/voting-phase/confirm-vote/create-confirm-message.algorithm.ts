@@ -47,6 +47,8 @@ export function createConfirmMessage(
 
 	// Operation.
 	const hBCK_id: GqElement = hashService.hashAndSquare(stringToInteger(BCK_id), p_q_g);
+
+	// Output.
 	// CK_id
 	return hBCK_id.exponentiate(k_id);
 }

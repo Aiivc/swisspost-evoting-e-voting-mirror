@@ -4,24 +4,16 @@
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
-
-import jakarta.json.Json;
-import jakarta.json.JsonArray;
-import jakarta.json.JsonObject;
-import jakarta.json.JsonObjectBuilder;
+import static ch.post.it.evoting.securedatamanager.shared.process.Status.GENERATED;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 /**
  * Service which will upload the information related to the verification card sets.
@@ -32,20 +24,21 @@ public class UploadVerificationCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadVerificationCardSetService.class);
 
-	private final VerificationCardSetRepository verificationCardSetRepository;
+	private final VerificationCardSetService verificationCardSetService;
 	private final UploadReturnCodesMappingTableService uploadReturnCodesMappingTableService;
-	private final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService;
 	private final UploadVoterAuthenticationDataService uploadVoterAuthenticationDataService;
+	private final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService;
 
 	public UploadVerificationCardSetService(
-			final VerificationCardSetRepository verificationCardSetRepository,
+			final VerificationCardSetService verificationCardSetService,
 			final UploadReturnCodesMappingTableService uploadReturnCodesMappingTableService,
-			final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService,
-			final UploadVoterAuthenticationDataService uploadVoterAuthenticationDataService) {
-		this.verificationCardSetRepository = verificationCardSetRepository;
+			final UploadVoterAuthenticationDataService uploadVoterAuthenticationDataService,
+			final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService
+	) {
+		this.verificationCardSetService = verificationCardSetService;
 		this.uploadReturnCodesMappingTableService = uploadReturnCodesMappingTableService;
-		this.uploadLongVoteCastReturnCodesAllowListService = uploadLongVoteCastReturnCodesAllowListService;
 		this.uploadVoterAuthenticationDataService = uploadVoterAuthenticationDataService;
+		this.uploadLongVoteCastReturnCodesAllowListService = uploadLongVoteCastReturnCodesAllowListService;
 	}
 
 	/**
@@ -59,22 +52,9 @@ public class UploadVerificationCardSetService {
 	public void upload(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final ImmutableMap<String, Object> verificationCardSetsParams = ImmutableMap.of(
-				JsonConstants.STATUS, Status.SIGNED.name(),
-				JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString(),
-				JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId
-		);
+		final ImmutableList<String> verificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(GENERATED);
 
-		final String verificationCardSetDocuments = verificationCardSetRepository.list(verificationCardSetsParams);
-		final JsonArray verificationCardSets = JsonUtils.getJsonObject(verificationCardSetDocuments).getJsonArray(JsonConstants.RESULT);
-
-		for (int i = 0; i < verificationCardSets.size(); i++) {
-			final JsonObject verificationCardSetInArray = verificationCardSets.getJsonObject(i);
-
-			checkArgument(electionEventId.equals(verificationCardSetInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID)));
-
-			final String verificationCardSetId = verificationCardSetInArray.getString(JsonConstants.ID);
-
+		verificationCardSetIds.forEach(verificationCardSetId -> {
 			LOGGER.debug("Uploading voter authentication... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 					verificationCardSetId);
 			uploadVoterAuthenticationDataService.upload(electionEventId, verificationCardSetId);
@@ -87,17 +67,11 @@ public class UploadVerificationCardSetService {
 					verificationCardSetId);
 			uploadLongVoteCastReturnCodesAllowListService.upload(electionEventId, verificationCardSetId);
 
+			verificationCardSetService.updateStatus(verificationCardSetId, Status.UPLOADED);
+
 			LOGGER.info("The voting card and verification card sets where successfully uploaded. [electionEventId: {}, verificationCardSetId: {}]",
 					electionEventId, verificationCardSetId);
-
-			final JsonObjectBuilder builder = Json.createObjectBuilder();
-			builder.add(JsonConstants.ID, verificationCardSetId);
-			builder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
-			builder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
-
-			verificationCardSetRepository.update(builder.build().toString());
-			LOGGER.info("Changed the state of the verification card set. [verificationCardSetId: {}]", verificationCardSetId);
-		}
+		});
 	}
 
 }

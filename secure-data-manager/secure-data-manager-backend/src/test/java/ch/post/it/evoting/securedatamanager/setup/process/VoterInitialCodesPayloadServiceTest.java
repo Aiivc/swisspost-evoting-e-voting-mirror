@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -70,6 +70,7 @@ class VoterInitialCodesPayloadServiceTest {
 		voterInitialCodesPayloadService = new VoterInitialCodesPayloadService(voterInitialCodesPayloadFileRepository);
 	}
 
+	@SuppressWarnings("java:S117")
 	private static VoterInitialCodesPayload validVoterInitialCodesPayload() {
 		final ImmutableList<String> voterIdentifications = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
 		final ImmutableList<String> UUIDs = ImmutableList.of(

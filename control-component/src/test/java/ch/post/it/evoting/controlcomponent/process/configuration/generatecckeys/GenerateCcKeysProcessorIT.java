@@ -11,7 +11,6 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -36,7 +35,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -103,8 +105,8 @@ class GenerateCcKeysProcessorIT extends ArtemisSupport {
 	}
 
 	@Test
-	@DisplayName("an identical command sent twice sends previous response")
-	void identicalCommandTwice() throws JMSException {
+	@DisplayName("an identical command sent twice sends previously computed response")
+	void identicalCommandTwice() throws JMSException, IOException {
 		// Send to request queue the ElectionContextPayload for the first time.
 		final String correlationId = UUID.randomUUID().toString();
 		multicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, electionContextPayloadBytes, jmsMessage -> {
@@ -131,7 +133,18 @@ class GenerateCcKeysProcessorIT extends ArtemisSupport {
 		assertNotNull(secondResponseMessage);
 		assertEquals(correlationId, firstResponseMessage.getJMSCorrelationID());
 		assertEquals(correlationId, secondResponseMessage.getJMSCorrelationID());
-		assertArrayEquals(secondResponseMessage.getBody(byte[].class), firstResponseMessage.getBody(byte[].class));
+
+		final ControlComponentPublicKeysPayload firstResponse = objectMapper.reader()
+				.withAttribute("group", electionEventContextPayload.getEncryptionGroup())
+				.readValue(firstResponseMessage.getBody(byte[].class), ControlComponentPublicKeysPayload.class);
+		final ControlComponentPublicKeysPayload secondResponse = objectMapper.reader()
+				.withAttribute("group", electionEventContextPayload.getEncryptionGroup())
+				.readValue(secondResponseMessage.getBody(byte[].class), ControlComponentPublicKeysPayload.class);
+
+		// It's expected that the signature of the payloads differ as the signature contains the timestamp.
+		// This is why we check the hash equality and not the message body equality.
+		final Hash hash = HashFactory.createHash();
+		assertEquals(hash.recursiveHash(secondResponse), hash.recursiveHash(firstResponse));
 	}
 
 	@Test

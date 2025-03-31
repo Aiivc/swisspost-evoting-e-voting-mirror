@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.0-RC6</version>
+		<version>1.5.0.0-RC7</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -17,7 +17,7 @@
 	<artifactId>xml-signature</artifactId>
 
 	<properties>
-		<logback.version>1.5.16</logback.version>
+		<logback.version>1.5.17</logback.version>
 	</properties>
 
 	<dependencies>
@@ -121,6 +121,44 @@
 
 	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>copy-resources</id>
+						<phase>generate-test-resources</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/data-integration-service</directory>
+									<includes>
+										<include>configuration-anonymized.xml</include>
+									</includes>
+								</resource>
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/secure-data-manager-setup
+									</directory>
+									<includes>
+										<include>evoting-print*.xml</include>
+									</includes>
+								</resource>
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata</directory>
+									<includes>
+										<include>direct-trust/canton/*</include>
+										<include>direct-trust/verifier/*</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>

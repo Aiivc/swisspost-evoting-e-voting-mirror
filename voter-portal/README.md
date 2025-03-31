@@ -62,10 +62,12 @@ as [DNSSEC](https://www.nic.ch/security/dnssec/)
 The Voter Portal requires specific configuration keys for proper initialization.
 
 These configuration values are stored in a JSON file, which is uploaded to the Voting Server through the Secure Data Manager during the setup phase.
+
 Along with this file, the canton logo and favicon are also uploaded. The Voter Portal retrieves this configuration using the election event ID during
 the voting phase.
 
 This configuration file should contain various parameters described below.
+
 
 ### Extended authentication factor (mandatory)
 
@@ -79,7 +81,7 @@ with `dob` or `yob`.
 
 ```json5
 {
-	"identification": "dob"
+  "identification": "dob"
 }
 ```
 
@@ -127,13 +129,14 @@ Note: The duration should be equal to or smaller than the `responseCompletion.de
 The translations are customizable with the `translatePlaceholders` key.
 All the values are mandatory, if a value is not defined for an election event please fill it an empty string `""`.
 
-| Legal terms node key                                                     | Data type     | Description                                                                                                   |
-|--------------------------------------------------------------------------|---------------|---------------------------------------------------------------------------------------------------------------|
-| \<lang\>                                                                 | `Placeholder` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a of `Placeholder`.                            |
-| Placeholder.logo_title                                                   | `string`      | Title of the logo.                                                                                            |
-| Placeholder.voting_card_1<br/>to Placeholder.voting_card_6               | `string`      | These placeholders define canton-specific variations of the term 'Voting Card'.                               |
-| Placeholder.support                                                      | `string`      | The contact address for voter support.                                                                        |
-| Placeholder.voting_card_remark_1<br/>to Placeholder.voting_card_remark_3 | `string`      | Placeholders designated for clarifications specific to each canton about the availability of voting material. |
+| Legal terms node key                 | Data type     | Description                                                                                                                                     |
+|--------------------------------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| {lang}                               | `Placeholder` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a `Placeholder`.                                                                 |
+| `Placeholder`.logo_title             | `string`      | Title of the logo.                                                                                                                              |
+| `Placeholder`.voting_card_{n}        | `string`      | These placeholders define canton-specific variations of the term 'Voting Card'. <br/>{n} must be between 1 and 6.                               |
+| `Placeholder`.support                | `string`      | The contact address for voter support.                                                                                                          |
+| `Placeholder`.voting_card_remark_{n} | `string`      | Placeholders designated for clarifications specific to each canton about the availability of voting material. <br/>{n} must be between 1 and 3. |
+
 
 ```json5
 {
@@ -179,9 +182,9 @@ The logo and the favicon are uploaded to the Voting Server via the Secure Data M
 | logoHeight            | `{desktop:number, mobile: number}` | Height of the logo in pixels.                                                                                               |
 | reverse (optional)    | `boolean`                          | If `true` the header is reversed, the logo appears on the right. Default is `false`.                                        |
 | background (optional) | `string`                           | CSS background definition (i.e. `linear-gradient(180deg,#f7f7f7 0,#ebebeb)`). Default is `none`.                            |
-| bars (optional)       | `bar[]`                            | A `bar` represents a line displayed below the navigation bar. It has a `height` and a `color` properties. Default is empty. |
-| bar.height            | `{desktop:number, mobile: number}` | Height of the bar in pixels.                                                                                                |
-| bar.color             | `string`                           | Hexadecimal color value (i.e. `#000000`)                                                                                    |
+| bars (optional)       | `Bar[]`                            | A `Bar` represents a line displayed below the navigation bar. It has a `height` and a `color` properties. Default is empty. |
+| `Bar`.height          | `{desktop:number, mobile: number}` | Height of the bar in pixels.                                                                                                |
+| `Bar`.color           | `string`                           | Hexadecimal color value (i.e. `#000000`)                                                                                    |
 
 ```json5
 {
@@ -212,15 +215,15 @@ legal terms are added before the default legal terms.
 
 Here are the customizable keys in the `additionalLegalTerms` node.
 
-| Legal terms node key          | Data type            | Description                                                                                                                                                                |
-|-------------------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| \<lang\>                      | `LegalTerm`          | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a `LegalTerm`.                                                                                              |
-| LegalTerm.stepper             | `string`             | Label of the legal terms step.                                                                                                                                             |
-| LegalTerm.mainTitle           | `string`             | Title of the legal terms.                                                                                                                                                  |
-| LegalTerm.sections            | `LegalTermSection[]` | An array of LegalTermSection.                                                                                                                                              |
-| LegalTermSection.sectionTitle | `string`             | Title of the legal terms section.                                                                                                                                          |
-| LegalTermSection.terms        | `string[]`           | Array of legal terms for the section. Each term is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
-| LegalTermSection.confirm      | `string`             | Label of the legal terms confirmation checkbox for the section.                                                                                                            |
+| Legal terms node key            | Data type            | Description                                                                                                                                                                |
+|---------------------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| {lang}                          | `LegalTerm`          | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains a `LegalTerm`.                                                                                              |
+| `LegalTerm`.stepper             | `string`             | Label of the legal terms step.                                                                                                                                             |
+| `LegalTerm`.mainTitle           | `string`             | Title of the legal terms.                                                                                                                                                  |
+| `LegalTerm`.sections            | `LegalTermSection[]` | An array of LegalTermSection.                                                                                                                                              |
+| `LegalTermSection`.sectionTitle | `string`             | Title of the legal terms section.                                                                                                                                          |
+| `LegalTermSection`.terms        | `string[]`           | Array of legal terms for the section. Each term is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
+| `LegalTermSection`.confirm      | `string`             | Label of the legal terms confirmation checkbox for the section.                                                                                                            |
 
 ```json5
 {
@@ -258,48 +261,47 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 
 ### Additional FAQs (optional)
 
-By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections
-are added the top of the FAQ sections list in the order defined in this configuration.
+By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections are added the top of the FAQ sections list in the order defined in this configuration.
 
 Here are the customizable keys in the `additionalFAQs` node.
 
-| Legal terms node key       | Data type             | Description                                                                                                                                                                      |
-|----------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| \<lang\>                   | `FAQSectionContent[]` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains an array of `FAQSectionContent`.                                                                                  |
-| FAQSectionContent.faqTitle | `string`              | Title of the additional FAQ section.                                                                                                                                             |
-| FAQSectionContent.content  | `string[]`            | Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
+| Legal terms node key         | Data type             | Description                                                                                                                                                                      |
+|------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| {lang}                       | `FAQSectionContent[]` | The language must be any of [`de`, `fr`, `it`, `rm`]. Contains an array of `FAQSectionContent`.                                                                                  |
+| `FAQSectionContent`.faqTitle | `string`              | Title of the additional FAQ section.                                                                                                                                             |
+| `FAQSectionContent`.content  | `string[]`            | Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of [Markdown](https://www.markdownguide.org/). |
 
 ```json5
 {
-	"additionalFAQs": {
-		"de": [
-			{
-				"faqTitle": "FAQ Title 1",
-				"content": [
-					"For example, you can write **bold** or *italic*.",
-					"And add a second paragraph with a [link](https://www.your-website.com)",
-					" - Also use bullet point. \n - With a second bullet point."
-				]
-			},
-			{
-				"faqTitle": "FAQ Title 2",
-				"content": [
-					"For example, you can write **bold** or *italic*.",
-					"And add a second paragraph with a [link](https://www.your-website.com)"
-				]
-			},
-			...
-		],
-		"fr": [
-			...
-		],
-		"it": [
-			...
-		],
-		"rm": [
-			...
-		],
-	}
+  "additionalFAQs": {
+    "de": [
+      {
+        "faqTitle": "FAQ Title 1",
+        "content": [
+          "For example, you can write **bold** or *italic*.",
+          "And add a second paragraph with a [link](https://www.your-website.com)",
+          " - Also use bullet point. \n - With a second bullet point."
+        ]
+      },
+      {
+        "faqTitle": "FAQ Title 2",
+        "content": [
+          "For example, you can write **bold** or *italic*.",
+          "And add a second paragraph with a [link](https://www.your-website.com)"
+        ]
+      },
+      ...
+    ],
+    "fr": [
+      ...
+    ],
+    "it": [
+      ...
+    ],
+    "rm": [
+      ...
+    ],
+  }
 }
 ```
 

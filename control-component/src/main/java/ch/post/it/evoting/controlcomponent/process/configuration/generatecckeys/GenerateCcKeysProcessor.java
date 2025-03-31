@@ -19,8 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -79,15 +79,30 @@ public class GenerateCcKeysProcessor {
 		LOGGER.info("Saved election event context. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		// Generate ccrj and ccmj keys.
-		final ControlComponentPublicKeys controlComponentPublicKeys = generateCcKeysService.generateCcKeys(encryptionGroup, electionEventId,
+		final ControlComponentPublicKeys controlComponentPublicKeys = generateCcKeysService.performGenKeysCCR(encryptionGroup, electionEventId,
 				electionEventContext);
 
 		// Create and sign payload.
 		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionGroup,
 				electionEventId, controlComponentPublicKeys);
-		controlComponentPublicKeysPayload.setSignature(generateResponsePayloadSignature(controlComponentPublicKeysPayload));
+		controlComponentPublicKeysPayload.setSignature(generatePayloadSignature(controlComponentPublicKeysPayload));
 
 		LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
+
+		return controlComponentPublicKeysPayload;
+	}
+
+	public ControlComponentPublicKeysPayload onReplay(final ElectionEventContextPayload electionEventContextPayload) {
+		checkNotNull(electionEventContextPayload);
+
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+
+		final ControlComponentPublicKeys controlComponentPublicKeys = generateCcKeysService.getCcKeys(electionEventId);
+
+		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionGroup,
+				electionEventId, controlComponentPublicKeys);
+		controlComponentPublicKeysPayload.setSignature(generatePayloadSignature(controlComponentPublicKeysPayload));
 
 		return controlComponentPublicKeysPayload;
 	}
@@ -135,7 +150,7 @@ public class GenerateCcKeysProcessor {
 		return isSignatureValid;
 	}
 
-	private CryptoPrimitivesSignature generateResponsePayloadSignature(final ControlComponentPublicKeysPayload payload) {
+	private CryptoPrimitivesSignature generatePayloadSignature(final ControlComponentPublicKeysPayload payload) {
 		final String electionEventId = payload.getElectionEventId();
 
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPublicKeys(nodeId, electionEventId);

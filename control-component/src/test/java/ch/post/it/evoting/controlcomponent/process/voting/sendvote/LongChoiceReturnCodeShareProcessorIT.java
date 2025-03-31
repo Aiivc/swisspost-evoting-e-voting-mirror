@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
@@ -51,25 +52,25 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
-import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.domain.PCCAllowListEntryEntity;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
+import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryEntity;
+import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryService;
+import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCard;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCROutput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCContext;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCAlgorithm;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCInput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCOutput;
-import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponent.service.PCCAllowListEntryService;
-import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -104,6 +105,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
@@ -136,10 +138,11 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
-	private static final int numberOfVotingOptions = 10;
-	private static final int numberOfVoters = 5;
-	private static final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
-	private static final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+	private static final int NUMBER_OF_VOTING_OPTIONS = 10;
+	private static final int NUMBER_OF_VOTERS = 5;
+	private static final int DELTA_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
@@ -185,7 +188,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@BeforeEach
 	void setUp() {
 		reset(signatureKeystoreService, decryptPCCService);
-		voteData = prepareVote(numberOfVoters);
+		voteData = prepareVote(NUMBER_OF_VOTERS);
 	}
 
 	@AfterEach
@@ -220,7 +223,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@DisplayName("a request with duplicated partial choice return codes writes to dead letter queue")
 	void duplicatePartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
-				numberOfVotingOptions - 1);
+				NUMBER_OF_VOTING_OPTIONS - 1);
 		final GroupVector<GqElement, GqGroup> pCC = partialChoiceReturnCodes.append(partialChoiceReturnCodes.getFirst());
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_NO, Q2_YES, B
@@ -251,7 +254,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@DisplayName("a request with too few partial choice return codes writes to dead letter queue")
 	void tooFewPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
-				numberOfVotingOptions - 1);
+				NUMBER_OF_VOTING_OPTIONS - 1);
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_EMPTY, Q2_YES, A
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 2, 3, 6).elements();
@@ -281,7 +284,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@DisplayName("a request with too many partial choice return codes writes to dead letter queue")
 	void tooManyPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
-				numberOfVotingOptions + 1);
+				NUMBER_OF_VOTING_OPTIONS + 1);
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_YES, Q2_EMPTY, A
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 5, 6).elements();
@@ -349,7 +352,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	 */
 	private VoteData prepareVote(final int numberOfVoters) {
 		// GenKeysCCR
-		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(psi_sup))
+		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(PSI_SUP))
 				.limit(ControlComponentNode.ids().size())
 				.collect(toImmutableList());
 
@@ -430,7 +433,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Stream.generate(
-						() -> elGamalGenerator.genRandomKeyPair(delta_sup))
+						() -> elGamalGenerator.genRandomKeyPair(DELTA_SUP))
 				.limit(ControlComponentNode.ids().size())
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
@@ -457,9 +460,12 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 
 		final String electionEventId = contextIds.electionEventId();
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
-		final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, zqGroupGenerator.genRandomZqElementMember(),
-				ccrEncryptionKeyPairs.get(0));
-		ccrjReturnCodesKeysService.save(ccrjReturnCodesKeys);
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = IntStream.range(0, ccrEncryptionKeyPairs.get(0).size())
+				.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
+				.collect(toGroupVector());
+		final GenKeysCCROutput genKeysCCROutput = new GenKeysCCROutput(ccrEncryptionKeyPairs.get(0), zqGroupGenerator.genRandomZqElementMember(),
+				schnorrProofs);
+		ccrjReturnCodesKeysService.save(electionEventId, genKeysCCROutput);
 
 		return new ImmutableByteArray(objectMapper.writeValueAsBytes(combinedControlComponentPartialDecryptPayload));
 	}
@@ -477,6 +483,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	 * @param ee                 the election event id.
 	 * @return the verification data, containing verification card ids, partial choice return codes, pcc allow list, and verification card secret keys
 	 */
+	@SuppressWarnings("java:S117")
 	private VerificationData genPcc(final Random random, final int N_E, final GroupVector<PrimeGqElement, GqGroup> p_tilde,
 			final PrimesMappingTable primesMappingTable, final String ee) {
 		final Hash hash = HashFactory.createHash();
@@ -538,6 +545,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	 * @param primesMappingTable           pTable, the primes mapping table.
 	 * @return the {@link EncryptedVerifiableVote}
 	 */
+	@SuppressWarnings("java:S117")
 	private EncryptedVerifiableVote createVote(final ContextIds contextIds,
 			final GroupVector<PrimeGqElement, GqGroup> selectedVotingOptions, final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs, final ZqElement verificationCardSetSecretKey,

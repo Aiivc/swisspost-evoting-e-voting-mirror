@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
@@ -23,20 +22,17 @@ public class UploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadService.class);
 
-	private final BallotBoxService ballotBoxService;
-	private final UploadVerificationCardSetService uploadVerificationCardSetService;
-	private final UploadElectoralBoardService uploadElectoralBoardService;
 	private final WorkflowStepRunner workflowStepRunner;
+	private final UploadElectoralBoardService uploadElectoralBoardService;
+	private final UploadVerificationCardSetService uploadVerificationCardSetService;
 
 	public UploadService(
-			final BallotBoxService ballotBoxService,
-			final UploadVerificationCardSetService uploadVerificationCardSetService,
+			final WorkflowStepRunner workflowStepRunner,
 			final UploadElectoralBoardService uploadElectoralBoardService,
-			final WorkflowStepRunner workflowStepRunner) {
-		this.ballotBoxService = ballotBoxService;
-		this.uploadVerificationCardSetService = uploadVerificationCardSetService;
-		this.uploadElectoralBoardService = uploadElectoralBoardService;
+			final UploadVerificationCardSetService uploadVerificationCardSetService) {
 		this.workflowStepRunner = workflowStepRunner;
+		this.uploadElectoralBoardService = uploadElectoralBoardService;
+		this.uploadVerificationCardSetService = uploadVerificationCardSetService;
 	}
 
 	public void upload(final String electionEventId, final WorkflowStep uploadConfigurationStep) {
@@ -58,7 +54,6 @@ public class UploadService {
 		if (uploadConfigurationStep.equals(UPLOAD_CONFIGURATION_1)) {
 			uploadVerificationCardSetService.upload(electionEventId);
 		} else {
-			ballotBoxService.updateStatuses(electionEventId);
 			uploadElectoralBoardService.upload(electionEventId);
 		}
 	}

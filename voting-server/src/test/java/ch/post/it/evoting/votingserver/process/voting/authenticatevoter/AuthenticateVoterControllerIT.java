@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,7 +39,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -50,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -76,8 +75,9 @@ import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyA
 class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+
 	private String electionEventId;
 	private String credentialId;
 	private AuthenticateVoterPayload authenticateVoterPayload;
@@ -110,8 +110,8 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	void setup() {
 		reset(identifierValidationService, verifyAuthenticationChallengeService, authenticateVoterService);
 
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		credentialId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
+		credentialId = uuidGenerator.generate();
 
 		authenticateVoterPayload = authenticateVoterPayload();
 
@@ -262,12 +262,14 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 				ImmutableList.of("1111", "2222", "3333", "4444"), "55555555");
 
 		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId,
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet), random.genRandomString(ID_LENGTH, base16Alphabet), credentialId);
+				uuidGenerator.generate(),
+				uuidGenerator.generate(),
+				uuidGenerator.generate(),
+				uuidGenerator.generate(),
+				credentialId);
 
-		final VerificationCardKeystore verificationCardKeystore = new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(4, base64Alphabet));
+		final VerificationCardKeystore verificationCardKeystore = new VerificationCardKeystore(uuidGenerator.generate(),
+				"%s=".formatted(random.genRandomString(571, base64Alphabet)));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(gqGroup, elGamalGenerator.genRandomPublicKey(1),

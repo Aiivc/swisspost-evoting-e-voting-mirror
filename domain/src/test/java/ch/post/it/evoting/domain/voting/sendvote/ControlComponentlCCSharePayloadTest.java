@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.security.SecureRandom;
@@ -18,26 +17,21 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @DisplayName("A ControlComponentlCCSharePayload")
 class ControlComponentlCCSharePayloadTest extends MapperSetUp {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
 	private static final int NODE_ID = 1;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
@@ -55,7 +49,8 @@ class ControlComponentlCCSharePayloadTest extends MapperSetUp {
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
 		// Create payload.
-		final LongChoiceReturnCodeShare payload = new LongChoiceReturnCodeShare(electionEventId, verificationCardSetId, verificationCardId, NODE_ID,
+		final LongChoiceReturnCodeShare payload = new LongChoiceReturnCodeShare(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID,
+				NODE_ID,
 				longChoiceCodes);
 
 		controlComponentLCCSharePayload = new ControlComponentlCCSharePayload(gqGroup, payload, signature);
@@ -67,9 +62,9 @@ class ControlComponentlCCSharePayloadTest extends MapperSetUp {
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 
 		final ObjectNode payloadNode = mapper.createObjectNode();
-		payloadNode.put("electionEventId", electionEventId);
-		payloadNode.put("verificationCardSetId", verificationCardSetId);
-		payloadNode.put("verificationCardId", verificationCardId);
+		payloadNode.put("electionEventId", ELECTION_EVENT_ID);
+		payloadNode.put("verificationCardSetId", VERIFICATION_CARD_SET_ID);
+		payloadNode.put("verificationCardId", VERIFICATION_CARD_ID);
 		payloadNode.put("nodeId", NODE_ID);
 
 		final ArrayNode electionPublicKeyNode = SerializationUtils.createGqGroupVectorNode(longChoiceCodes);
@@ -82,7 +77,7 @@ class ControlComponentlCCSharePayloadTest extends MapperSetUp {
 	}
 
 	@Test
-	@DisplayName("longChoiceReturnCodesShare has same GqGroup order as the encryptionGroup")
+	@DisplayName("longChoiceReturnCodeShares has same GqGroup order as the encryptionGroup")
 	void checkGroups() {
 		assertEquals(controlComponentLCCSharePayload.getLongChoiceReturnCodeShare().longChoiceReturnCodeShare().getGroup(),
 				controlComponentLCCSharePayload.getEncryptionGroup());

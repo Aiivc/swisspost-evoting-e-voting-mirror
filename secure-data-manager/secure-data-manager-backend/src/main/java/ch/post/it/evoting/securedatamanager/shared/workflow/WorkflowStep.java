@@ -32,6 +32,7 @@ public enum WorkflowStep {
 	MIX_DOWNLOAD(SERVER_MODE_ONLINE),
 	MIX_BALLOT_BOX(SERVER_MODE_ONLINE),
 	DOWNLOAD_BALLOT_BOX(SERVER_MODE_ONLINE),
+	EXPORT_PARTIALLY_TO_TALLY_5(SERVER_MODE_ONLINE),
 	EXPORT_TO_TALLY_5(SERVER_MODE_ONLINE),
 	IMPORT_FROM_ONLINE_5(SERVER_MODE_TALLY),
 	DECRYPT(SERVER_MODE_TALLY),
@@ -56,6 +57,7 @@ public enum WorkflowStep {
 			case 3 -> EXPORT_TO_ONLINE_3;
 			case 4 -> EXPORT_TO_ONLINE_4;
 			case 5 -> EXPORT_TO_TALLY_5;
+			case 50 -> EXPORT_PARTIALLY_TO_TALLY_5;
 			default -> null;
 		};
 	}
@@ -84,7 +86,11 @@ public enum WorkflowStep {
 		return this.equals(MIX_DOWNLOAD) || this.equals(DECRYPT);
 	}
 
+	public boolean isOptional() {
+		return this.equals(EXPORT_PARTIALLY_TO_TALLY_5);
+	}
+
 	private static void validateExchangeIndex(final int exchangeIndex) {
-		checkArgument(exchangeIndex >= 1 && exchangeIndex <= 5, "ExchangeIndex value must be between 1 and 5");
+		checkArgument((exchangeIndex >= 1 && exchangeIndex <= 5) || exchangeIndex == 50, "ExchangeIndex value must be between 1 and 5, or 50");
 	}
 }

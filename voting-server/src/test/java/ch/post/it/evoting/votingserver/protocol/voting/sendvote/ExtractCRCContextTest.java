@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,21 +17,16 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("ExtractCRCContext constructed with")
 class ExtractCRCContextTest {
 
-	private static final Random random = RandomFactory.createRandom();
 	private static final SecureRandom secureRandom = new SecureRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private String verificationCardId;
@@ -42,8 +36,10 @@ class ExtractCRCContextTest {
 	@BeforeEach
 	void setUp() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardId = uuidGenerator.generate();
 
 		final int psi = secureRandom.nextInt(1, 5);
 		blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);

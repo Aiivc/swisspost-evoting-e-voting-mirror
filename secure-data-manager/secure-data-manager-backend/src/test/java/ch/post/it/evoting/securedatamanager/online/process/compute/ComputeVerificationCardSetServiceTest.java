@@ -39,10 +39,8 @@ import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloa
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -59,10 +57,7 @@ class ComputeVerificationCardSetServiceTest {
 	private ExecutorService executorService = Executors.newFixedThreadPool(10);
 
 	@Mock
-	private VerificationCardSetRepository verificationCardSetRepositoryMock;
-
-	@Mock
-	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
+	private VerificationCardSetService verificationCardSetServiceMock;
 
 	@Mock
 	private ComputeEncryptedLongReturnCodeSharesService computeEncryptedLongReturnCodeSharesServiceMock;
@@ -87,7 +82,7 @@ class ComputeVerificationCardSetServiceTest {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		computeVerificationCardSetService = new ComputeVerificationCardSetService(26214400, webClientFactoryMock, retryBackoffSpecMock,
-				verificationCardSetRepositoryMock, configurationEntityStatusServiceMock, computeEncryptedLongReturnCodeSharesServiceMock,
+				verificationCardSetServiceMock, computeEncryptedLongReturnCodeSharesServiceMock,
 				setupComponentVerificationDataPayloadFileRepositoryMock);
 	}
 
@@ -111,7 +106,6 @@ class ComputeVerificationCardSetServiceTest {
 		assertDoesNotThrow(
 				() -> computeVerificationCardSetService.compute(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet)));
 		verify(computeEncryptedLongReturnCodeSharesServiceMock, times(1)).compute(eq(electionEventId), anyString(), any());
-		verify(configurationEntityStatusServiceMock, times(1)).update(eq(Status.COMPUTING.name()), anyString(), any());
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })

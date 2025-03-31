@@ -9,7 +9,7 @@ import {
 	ChosenAnswer,
 	ChosenCandidate,
 	ChosenList,
-	ChosenWriteInCandidate,
+	ChosenWriteIn,
 	ElectionAnswers,
 	ElectionInformation,
 	ElectionInformationAnswers,
@@ -132,8 +132,8 @@ export class ChooseFormService {
 
 		if (electionInformation.election.writeInsAllowed) {
 			electionInformationAnswerFormGroup.addControl(
-				'chosenWriteInCandidates',
-				this.fb.array<FormGroupFrom<ChosenWriteInCandidate>>([]),
+				'chosenWriteIns',
+				this.fb.array<FormGroupFrom<ChosenWriteIn>>([]),
 			);
 		}
 
@@ -188,31 +188,31 @@ export class ChooseFormService {
 		return chosenCandidateFormGroup;
 	}
 
-	createChosenWriteInCandidateFormGroup(
+	createChosenWriteInFormGroup(
 		electionInformation: ElectionInformation,
 		candidatePosition: number,
-	): FormGroupFrom<ChosenWriteInCandidate> | undefined {
-		const writeInCandidate = electionInformation.writeInCandidates.find(
-			(writeInCandidate) => {
-				return writeInCandidate.position === candidatePosition;
+	): FormGroupFrom<ChosenWriteIn> | undefined {
+		const writeInPosition = electionInformation.writeInPositions.find(
+			(writeInPosition) => {
+				return writeInPosition.position === candidatePosition;
 			},
 		);
 
-		if (!writeInCandidate) return;
+		if (!writeInPosition) return;
 
-		const chosenWriteInCandidateFormGroup =
-			this.fb.nonNullable.group<ChosenWriteInCandidate>({
-				writeInCandidateIdentification:
-				writeInCandidate.writeInCandidateIdentification,
+		const chosenWriteInFormGroup =
+			this.fb.nonNullable.group<ChosenWriteIn>({
+				writeInPositionIdentification:
+				writeInPosition.writeInPositionIdentification,
 				writeIn: null,
 			});
 
-		const chosenWriteInCandidatesFormArray =
-			this.controlContainer?.control?.get('chosenWriteInCandidates');
-		if (chosenWriteInCandidatesFormArray instanceof FormArray) {
-			chosenWriteInCandidatesFormArray.push(chosenWriteInCandidateFormGroup);
+		const chosenWriteInFormArray =
+			this.controlContainer?.control?.get('chosenWriteIns');
+		if (chosenWriteInFormArray instanceof FormArray) {
+			chosenWriteInFormArray.push(chosenWriteInFormGroup);
 		}
 
-		return chosenWriteInCandidateFormGroup;
+		return chosenWriteInFormGroup;
 	}
 }

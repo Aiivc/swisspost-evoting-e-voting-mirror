@@ -80,13 +80,14 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataService;
-import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxEntity;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 @ExtendWith(MockitoExtension.class)
 class VerificationCardSetPreComputationPersistenceServiceTest {
@@ -137,7 +138,7 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 	@Mock
 	private SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
 	@Mock
-	private VerificationCardSetRepository verificationCardSetRepository;
+	private VerificationCardSetService verificationCardSetService;
 
 	private VerificationCardSetPreComputationPersistenceService verificationCardSetPrecomputationPersistenceService;
 
@@ -149,8 +150,8 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 				VOTING_CARD_ID_SUFFIX,
 				electionEventService,
 				evotingConfigService,
-				verificationCardSetRepository,
 				signatureKeystoreService,
+				verificationCardSetService,
 				voterInitialCodesPayloadService,
 				getVoterAuthenticationDataService,
 				electionEventContextPayloadService,
@@ -197,7 +198,6 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 			doNothing().when(verificationCardSecretKeyPayloadService).save(any());
 			doNothing().when(voterInitialCodesPayloadService).save(any(), any());
 			doNothing().when(setupComponentVoterAuthenticationPayloadService).save(any());
-			when(verificationCardSetRepository.getVerificationCardSetAlias(verificationCardSetId)).thenReturn("vcs_" + AUTHORIZATION_ID);
 		}
 
 		@Test
@@ -219,30 +219,13 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 							random.genRandomString(ID_LENGTH, base16Alphabet),
 							random.genRandomString(ID_LENGTH, base16Alphabet),
 							random.genRandomString(ID_LENGTH, base16Alphabet)));
-			final String ballotBoxesByElectionEvent = """
-					{
-					  "%s": [
-					    {
-					      "id": "%s",
-					      "defaultTitle": "Ballot Box Title",
-					      "defaultDescription": "Ballot Box Description",
-					      "alias": "vcs_%s",
-					      "dateFrom": "12/12/2012",
-					      "dateTo": "14/12/2012",
-					      "electionEvent": {
-					        "id": "%s"
-					      },
-					      "electoralBoard": {
-					       "id": "hhhbd34dcf6e4de4b771a92fa38abhhh"
-					      }
-					    }
-					  ]
-					}
-					""".formatted(JsonConstants.RESULT, BALLOT_BOX_ID, AUTHORIZATION_ID, electionEventId);
+
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(BALLOT_BOX_ID, null, "Ballot Box Description", null, null, 1, false);
+			when(verificationCardSetService.getVerificationCardSet(verificationCardSetId)).thenReturn(
+					new VerificationCardSetEntity(verificationCardSetId, null, ballotBoxEntity, "", "", "vcs_" + AUTHORIZATION_ID, 1, null));
 
 			assertDoesNotThrow(
-					() -> verificationCardSetPrecomputationPersistenceService.persistPreComputationPayloads(precomputeContext, genVerDatOutputs,
-							ballotBoxesByElectionEvent));
+					() -> verificationCardSetPrecomputationPersistenceService.persistPreComputationPayloads(precomputeContext, genVerDatOutputs));
 
 			verify(setupComponentVerificationDataPayloadFileRepository, times(genVerDatOutputs.size())).store(any());
 			verify(verificationCardSecretKeyPayloadService).save(any());

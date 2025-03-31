@@ -19,9 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -120,6 +120,8 @@ public class PartialDecryptProcessor {
 
 	@Transactional
 	public ControlComponentPartialDecryptPayload onRequest(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
+		checkNotNull(votingServerEncryptedVotePayload);
+
 		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
 
@@ -144,14 +146,31 @@ public class PartialDecryptProcessor {
 		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
 				new ControlComponentPartialDecryptPayload(encryptionGroup, partiallyDecryptedEncryptedPCC);
 
-		controlComponentPartialDecryptPayload.setSignature(getPayloadSignature(controlComponentPartialDecryptPayload));
+		controlComponentPartialDecryptPayload.setSignature(generatePayloadSignature(controlComponentPartialDecryptPayload));
 
 		LOGGER.info("Successfully signed control component partial decrypt payload. [contextIds: {}, nodeId: {}]", contextIds, nodeId);
 
 		return controlComponentPartialDecryptPayload;
 	}
 
-	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentPartialDecryptPayload payload) {
+	public ControlComponentPartialDecryptPayload onReplay(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
+		checkNotNull(votingServerEncryptedVotePayload);
+
+		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
+		final GqGroup encryptionGroup = encryptedVerifiableVote.encryptedVote().getGroup();
+
+		final String verificationCardId = encryptedVerifiableVote.contextIds().verificationCardId();
+		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = partiallyDecryptedPCCService.get(verificationCardId);
+
+		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
+				new ControlComponentPartialDecryptPayload(encryptionGroup, partiallyDecryptedEncryptedPCC);
+
+		controlComponentPartialDecryptPayload.setSignature(generatePayloadSignature(controlComponentPartialDecryptPayload));
+
+		return controlComponentPartialDecryptPayload;
+	}
+
+	private CryptoPrimitivesSignature generatePayloadSignature(final ControlComponentPartialDecryptPayload payload) {
 		final ContextIds contextIds = payload.getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();

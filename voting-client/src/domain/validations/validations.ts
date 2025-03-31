@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
@@ -17,7 +17,7 @@ import {
 } from "../voting-options-constants";
 import {TranslatableText} from "../electoral-model";
 
-const BASE64_REGEX: string = "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$";
+const BASE64_REGEX: string = "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{4})$";
 const BASE16_ALPHABET: string = "a-fA-F0-9";
 
 /**

@@ -1,21 +1,14 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { PolicyComponent } from '@sdm/shared-ui-components';
-import { BoardMembersComponent } from '../board-members/board-members.component';
-import { PasswordAbstractComponent } from '../password-abstract.component';
-import { PasswordValidators } from './password.validators';
-import { NgbProgressbar } from '@ng-bootstrap/ng-bootstrap';
+import {CommonModule} from '@angular/common';
+import {Component} from '@angular/core';
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators,} from '@angular/forms';
+import {TranslateModule} from '@ngx-translate/core';
+import {PolicyComponent} from '@sdm/shared-ui-components';
+import {BoardMembersComponent} from '../board-members/board-members.component';
+import {PasswordAbstractComponent} from '../password-abstract.component';
+import {PasswordValidators} from './password.validators';
 
 @Component({
   selector: 'sdm-password-creation',
@@ -25,8 +18,7 @@ import { NgbProgressbar } from '@ng-bootstrap/ng-bootstrap';
     ReactiveFormsModule,
     TranslateModule,
     BoardMembersComponent,
-    PolicyComponent,
-    NgbProgressbar,
+    PolicyComponent
   ],
   templateUrl: './password-creation.component.html',
 })

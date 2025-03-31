@@ -26,7 +26,7 @@ const MockChooseFormService = {
 			candidateListIdentification: new FormControl(),
 		}),
 	),
-	createWriteInCandidateAnswer: jest.fn().mockReturnValue(
+	createWriteInAnswer: jest.fn().mockReturnValue(
 		new FormGroup({
 			writeIn: new FormControl(),
 		}),
@@ -50,8 +50,8 @@ describe('ChooseElectionCandidateComponent', () => {
 		candidateIdentification: 'test-implicitly-eligible-candidate-id',
 		eligibility: Eligibility.IMPLICIT,
 	} as Candidate;
-	const writeInCandidate = {
-		writeInCandidateIdentification: 'test-write-in-id',
+	const writeInPosition = {
+		writeInPositionIdentification: 'test-write-in-id',
 		position: emptyPosition.positionOnList,
 	};
 	const modalRef = {
@@ -105,7 +105,7 @@ describe('ChooseElectionCandidateComponent', () => {
 				implicitlyEligibleCandidate,
 			],
 			lists: [],
-			writeInCandidates: [writeInCandidate],
+			writeInPositions: [writeInPosition],
 		} as unknown as ElectionInformation;
 
 		fixture.detectChanges();
@@ -132,17 +132,17 @@ describe('ChooseElectionCandidateComponent', () => {
 		expect(component.chosenCandidate).toBeUndefined();
 	});
 
-	it('should not initialize writeInCandidateAnswer form group', () => {
-		expect(component.chosenWriteInCandidateFormGroup).toBeUndefined();
+	it('should not initialize writeInAnswer form group', () => {
+		expect(component.chosenWriteInFormGroup).toBeUndefined();
 	});
 
-	it('should initialize writeInCandidateAnswer form group when writeInsAllowed is true', () => {
+	it('should initialize writeInAnswer form group when writeInsAllowed is true', () => {
 		allowWriteIns();
 
-		expect(component.chosenWriteInCandidateFormGroup).toBeDefined();
-		expect(component.chosenWriteInCandidateFormGroup?.value).toEqual({
-			writeInCandidateIdentification:
-			writeInCandidate.writeInCandidateIdentification,
+		expect(component.chosenWriteInFormGroup).toBeDefined();
+		expect(component.chosenWriteInFormGroup?.value).toEqual({
+			writeInPositionIdentification:
+			writeInPosition.writeInPositionIdentification,
 			writeIn: null,
 		});
 	});
@@ -311,7 +311,7 @@ describe('ChooseElectionCandidateComponent', () => {
 					component.chosenCandidateFormGroup.value.candidateIdentification,
 				).toBe(candidate.candidateIdentification);
 				expect(
-					component.chosenWriteInCandidateFormGroup?.value.writeIn,
+					component.chosenWriteInFormGroup?.value.writeIn,
 				).toBeNull();
 			});
 
@@ -322,7 +322,7 @@ describe('ChooseElectionCandidateComponent', () => {
 				});
 				selectionButton.nativeElement.click();
 
-				expect(component.chosenWriteInCandidateFormGroup?.value.writeIn).toBe(
+				expect(component.chosenWriteInFormGroup?.value.writeIn).toBe(
 					'',
 				);
 				expect(
@@ -367,14 +367,14 @@ describe('ChooseElectionCandidateComponent', () => {
 					expect(deletionButton).toBeTruthy();
 				});
 
-				it('should reset both chosenCandidateAnswer and writeInCandidateAnswer when the deletion button is clicked', () => {
+				it('should reset both chosenCandidateAnswer and writeInAnswer when the deletion button is clicked', () => {
 					deletionButton.nativeElement.click();
 
 					expect(
 						component.chosenCandidateFormGroup.value.candidateIdentification,
 					).toBeNull();
 					expect(
-						component.chosenWriteInCandidateFormGroup?.value.writeIn,
+						component.chosenWriteInFormGroup?.value.writeIn,
 					).toBeNull();
 				});
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -8,7 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -19,20 +19,20 @@ public class AuthorizationSummary {
 	private final String authorizationId;
 	private final String authorizationName;
 	private final boolean isTest;
-	private final Date fromDate;
-	private final Date toDate;
+	private final LocalDateTime fromDate;
+	private final LocalDateTime toDate;
 	private final long numberOfVoters;
 	private final ImmutableList<AuthorizationObjectSummary> authorizationObjects;
 
 	private AuthorizationSummary(final String authorizationId, final String authorizationName, final boolean isTest,
-			final Date fromDate, final Date toDate, final long numberOfVoters,
+			final LocalDateTime fromDate, final LocalDateTime toDate, final long numberOfVoters,
 			final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
 		this.authorizationId = validateXsToken(authorizationId);
 		this.authorizationName = validateNonBlankUCS(authorizationName);
 		this.isTest = isTest;
 		checkNotNull(fromDate);
 		checkNotNull(toDate);
-		checkArgument(fromDate.before(toDate) || fromDate.equals(toDate), "The fromDate must not be after the toDate.");
+		checkArgument(fromDate.isBefore(toDate) || fromDate.equals(toDate), "The fromDate must not be after the toDate.");
 		this.fromDate = fromDate;
 		this.toDate = toDate;
 		checkArgument(numberOfVoters > 0, "The number of voters must be strictly positive.");
@@ -53,11 +53,11 @@ public class AuthorizationSummary {
 		return isTest;
 	}
 
-	public Date getFromDate() {
+	public LocalDateTime getFromDate() {
 		return fromDate;
 	}
 
-	public Date getToDate() {
+	public LocalDateTime getToDate() {
 		return toDate;
 	}
 
@@ -74,8 +74,8 @@ public class AuthorizationSummary {
 		private String authorizationId;
 		private String authorizationName;
 		private boolean isTest;
-		private Date fromDate;
-		private Date toDate;
+		private LocalDateTime fromDate;
+		private LocalDateTime toDate;
 		private long numberOfVoters;
 		private ImmutableList<AuthorizationObjectSummary> authorizationObjects;
 
@@ -94,12 +94,12 @@ public class AuthorizationSummary {
 			return this;
 		}
 
-		public Builder fromDate(final Date fromDate) {
+		public Builder fromDate(final LocalDateTime fromDate) {
 			this.fromDate = fromDate;
 			return this;
 		}
 
-		public Builder toDate(final Date toDate) {
+		public Builder toDate(final LocalDateTime toDate) {
 			this.toDate = toDate;
 			return this;
 		}

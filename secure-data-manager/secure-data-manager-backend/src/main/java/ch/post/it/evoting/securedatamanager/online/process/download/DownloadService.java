@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
@@ -27,18 +27,18 @@ public class DownloadService {
 
 	private final boolean sequential;
 	private final WorkflowStepRunner workflowStepRunner;
-	private final VerificationCardSetRepository verificationCardSetRepository;
+	private final VerificationCardSetService verificationCardSetService;
 	private final DownloadVerificationCardSetService downloadVerificationCardSetService;
 
 	public DownloadService(
 			@Value("${sdm.process.download.sequential}")
 			final boolean sequential,
 			final WorkflowStepRunner workflowStepRunner,
-			final VerificationCardSetRepository verificationCardSetRepository,
+			final VerificationCardSetService verificationCardSetService,
 			final DownloadVerificationCardSetService downloadVerificationCardSetService) {
 		this.sequential = sequential;
 		this.workflowStepRunner = workflowStepRunner;
-		this.verificationCardSetRepository = verificationCardSetRepository;
+		this.verificationCardSetService = verificationCardSetService;
 		this.downloadVerificationCardSetService = downloadVerificationCardSetService;
 	}
 
@@ -47,10 +47,9 @@ public class DownloadService {
 
 		LOGGER.debug("Downloading verification card sets... [electionEventId: {}]", electionEventId);
 
-		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(electionEventId,
-				Status.COMPUTED);
+		final ImmutableList<String> computedVerificationCardSetIds = verificationCardSetService.getVerificationCardSetIds(Status.COMPUTED);
 
-		final ImmutableList<WorkflowTask> workflowTasks = verificationCardSetIds.stream()
+		final ImmutableList<WorkflowTask> workflowTasks = computedVerificationCardSetIds.stream()
 				.map(verificationCardSetId ->
 						new WorkflowTask(
 								() -> downloadVerificationCardSetService.download(electionEventId, verificationCardSetId),

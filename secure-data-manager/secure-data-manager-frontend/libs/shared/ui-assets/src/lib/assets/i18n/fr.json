@@ -11,7 +11,9 @@
 		"confirm": "Confirmer",
 		"save": "Enregistrer",
 		"delete": "Supprimer",
-		"close": "Fermer"
+		"close": "Fermer",
+		"hide": "Masquer",
+		"show": "Afficher"
 	},
 	"error": {
 		"generic": "Quelque chose s'est mal passé. Contactez le support.",
@@ -50,7 +52,7 @@
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Exporter [4]",
 		"IMPORT_FROM_SETUP_4": "Importer [4]",
-		"CONFIGURE_VOTER_PORTAL": "Configuration du portail de vote",
+		"CONFIGURE_VOTER_PORTAL": "Configurer le portail de vote",
 		"UPLOAD_CONFIGURATION_2": "Transférer la configuration 2",
 		"MIX_DOWNLOAD": "Mélanger et télécharger",
 		"EXPORT_TO_TALLY_5": "Exporter [5]",
@@ -400,7 +402,7 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Configuration du portail de vote",
+		"title": "Configurer le portail de vote",
 		"instruction": "Veuillez configurer le portail de vote en fournissant les fichiers de configuration, favicon et logo.",
 		"pageActions": {
 			"instruction": "Veuillez configurer le portail de vote.",
@@ -426,7 +428,7 @@
 	},
 	"mixAndDownload": {
 		"title": "Mélange et téléchargement des urnes",
-		"instruction": "Vous pouvez mélanger et télécharger, exporter des urnes de test et régulières.",
+		"instruction": "Vous pouvez mélanger et télécharger des urnes de test et régulières, exporter des urnes de test.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Veuillez sélectionner les urnes à mélanger et à télécharger",
 			"mixAndDownload": "Mélanger et télécharger les urnes",
@@ -434,10 +436,9 @@
 			"error": "Le mélange et le téléchargement ont échoué."
 		},
 		"exportSection": {
-			"fullExportNotReady": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes mélangées et téléchargées. Pour une exportation complète, veuillez mélanger et télécharger les urnes restantes",
-			"fullExportReady": "Toutes les urnes sont mélangées et téléchargées, veuillez exporter",
+			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes mélangées et téléchargées.",
+			"mixAndDownloadComplete": "Toutes les urnes sont mélangées et téléchargées.",
 			"exportTemporary": "Exportation partielle",
-			"export": "Exporter",
 			"error": "L'exportation a échoué."
 		},
 		"confirmation": {
@@ -487,7 +488,8 @@
 		"grace": "Période de grâce",
 		"id": "Identifiant de l'urne",
 		"status": "Statut",
-		"selectAll": "Sélectionner toutes les urnes disponibles."
+		"selectAll": "Sélectionner toutes les urnes disponibles.",
+		"results": "Résultats"
 	},
 	"ballotBoxListItem": {
 		"select": "Sélectionnez les urnes : {{name}}.",
@@ -508,7 +510,16 @@
 				"TIME_OUT": "Temps écoulé",
 				"CONNECTION_ERROR": "Erreur de connexion"
 			}
-		}
+		},
+		"results": "Résultats"
+	},
+	"results" : {
+		"partyVotes": "Suffrages de parti",
+		"candidateVotes": "Suffrages nominatifs",
+		"additionalVotes": "Suffrages complémentaires",
+		"candidateName": "Nom",
+		"confirmedVotes": "Votes confirmés",
+		"eligibleVoters": "Électeurs éligibles"
 	},
 	"selectSettings": {
 		"title": "Sélectionner un scrutin",
@@ -557,7 +568,7 @@
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
 				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)",
 				"useProxy": "Utiliser un proxy",
-				"proxyConfig": "Proxy configuration according to standard Spring settings. One parameter per line.",
+				"proxyConfig": "Configuration du proxy",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
@@ -570,7 +581,7 @@
 				"verifierFolder": "Dossier des données du Verifier",
 				"voterPortalConfigurationFolder": "Dossier de configuration du portail de vote",
 				"disFolder": "Dossier des données du DIS",
-				"password": "Mot de passe de chiffrement pour la base de données, l'import/export SDM et les datasets du Verifier"
+				"password": "Mot de passe de chiffrement pour l'import/export SDM et les datasets du Verifier"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AfterViewInit, Component, computed, inject, Signal,} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {FormGroupFrom} from '@vp/util-types';
 import {ChooseActions, getAnswers, getElectionsTexts, getVotesTexts,} from '@vp/ui-state';
-import {ProcessCancellationService} from '@vp/ui-services';
 import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
 import {take} from 'rxjs/operators';
 import {ChooseFormService} from '../choose-form.service';
@@ -20,7 +19,6 @@ import {ElectionTexts, VoterAnswers, VoteTexts} from 'electoral-model';
 export class ChooseComponent implements AfterViewInit {
 	private readonly store = inject(Store);
 	private readonly chooseFormService = inject(ChooseFormService);
-	private readonly cancelProcessService = inject(ProcessCancellationService);
 
 	protected readonly isVoteTexts = isVoteTexts;
 	protected readonly isElectionTexts = isElectionTexts;
@@ -57,9 +55,5 @@ export class ChooseComponent implements AfterViewInit {
 				voterAnswers: this.voterAnswersFormGroup().value as VoterAnswers,
 			}),
 		);
-	}
-
-	confirmCancel(): void {
-		this.cancelProcessService.cancelVote();
 	}
 }

@@ -4,7 +4,7 @@
 sdm:
   path:
     workspace: ${sdm.base.path}/_EE_${sdm.election-event-seed}/SDM-workspace
-    verifier: ${sdm.base.path}/_EE_${sdm.election-event-seed}/VERIFIER-Output
+    verifier: ${dc.sticks.base.path}/_EE_${sdm.election-event-seed}/VERIFIER-Output
 
   process:
     data-exchange:
@@ -30,4 +30,4 @@ direct-trust:
 
 logging:
   level:
-   root: info
+    root: info

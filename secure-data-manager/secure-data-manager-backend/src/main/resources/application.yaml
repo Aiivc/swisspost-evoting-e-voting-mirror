@@ -26,6 +26,20 @@ spring:
         # Defines the minimum Duration in milliseconds for the first backoff. Default is 5000.
         min-backoff: 5000
 
+  # Database
+  datasource:
+    url: jdbc:sqlite:${sdm.path.workspace}/sqlite.db
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1  # SQLite allows only 1 write at a time.
+      minimum-idle: 0
+      idle-timeout: 60000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
 # Enables exposing metrics of the Actuator.
 management:
   endpoints:
@@ -56,14 +70,6 @@ logging:
       max-file-size: 100MB
       max-history: 0
       file-name-pattern: ${LOG_FILE}.%d{yyyy-MM-dd}.%i.log
-
-# Database
-database:
-  type: plocal
-  path: ${sdm.path.workspace}
-  name: database
-  # Defines the password of the OrientDB database. Default is empty and must be set (min 12 chars with lower, upper and digits)
-  password:
 
 # Defines the URL of the voter-portal.
 voter-portal:

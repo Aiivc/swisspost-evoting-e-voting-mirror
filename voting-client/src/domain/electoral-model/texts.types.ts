@@ -41,7 +41,6 @@ export interface TieBreakQuestion extends QuestionBase<TieBreakAnswer> {
 }
 
 export interface TieBreakAnswer extends AnswerBase {
-	hiddenAnswer?: boolean;
 }
 
 export interface BallotBase {
@@ -59,6 +58,7 @@ export interface QuestionBase<TAnswer extends AnswerBase> {
 export interface AnswerBase {
 	answerIdentification: string;
 	answerPosition: number;
+	hiddenAnswer: boolean;
 	answerInformation: TranslatableText;
 }
 
@@ -74,7 +74,7 @@ export interface ElectionInformation {
 	candidates: Candidate[];
 	lists: List[];
 	emptyList: EmptyList;
-	writeInCandidates: WriteInCandidate[];
+	writeInPositions: WriteInPosition[];
 	implicitWriteInCandidates: string[] | null;
 }
 
@@ -136,8 +136,8 @@ export interface EmptyPosition {
 	emptyPositionText: TranslatableText;
 }
 
-export interface WriteInCandidate {
-	writeInCandidateIdentification: string;
+export interface WriteInPosition {
+	writeInPositionIdentification: string;
 	position: number;
 	returnCodeWriteInDescription: TranslatableText;
 }

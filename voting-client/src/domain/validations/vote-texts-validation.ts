@@ -103,7 +103,6 @@ function validateTieBreakAnswer(tieBreakAnswer: TieBreakAnswer): TieBreakAnswer 
 	checkNotNull(tieBreakAnswer);
 	validateXsToken(tieBreakAnswer.answerIdentification);
 	checkArgument(tieBreakAnswer.answerPosition >= 0, "The answer position must be positive.");
-	checkArgument(tieBreakAnswer.hiddenAnswer === undefined || tieBreakAnswer.hiddenAnswer, "The hidden answer must be either undefined or true.");
 	validateTranslatableText(tieBreakAnswer.answerInformation);
 	return tieBreakAnswer;
 }

@@ -4,7 +4,6 @@
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,10 +21,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("ConfirmVoteAgreementContext with")
@@ -42,14 +41,13 @@ class ConfirmVoteAgreementContextTest {
 
 	@BeforeEach
 	void setup() {
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
+		verificationCardId = uuidGenerator.generate();
+
 		random = RandomFactory.createRandom();
 		base64Alphabet = Base64Alphabet.getInstance();
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-
 		final int numberOfEligibleVoters = random.genRandomInteger(15) + 1;
 		longVoteCastReturnCodesAllowList = IntStream.range(0, numberOfEligibleVoters)
 				.mapToObj(i -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))

@@ -6,7 +6,7 @@ import {FormControl, ValidatorFn} from '@angular/forms';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/feature-faq';
 import {FAQSection} from '@vp/util-types';
-import {ChosenWriteInCandidate, ElectionInformation, EmptyPosition} from 'electoral-model';
+import {ChosenWriteIn, ElectionInformation, EmptyPosition} from 'electoral-model';
 import {WriteInValidators} from './choose-election-candidate-write-in.validators';
 import {getDefinedWriteInAlphabet} from '@vp/ui-state';
 import {take} from 'rxjs/operators';
@@ -25,7 +25,7 @@ export class ChooseElectionCandidateWriteInComponent
 	@Input({required: true}) emptyPosition!: EmptyPosition;
 	@Input({required: true}) writeInControl!: FormControl;
 	@Input({required: true}) writeInsChosenInPrimaryElection!:
-		| ChosenWriteInCandidate[]
+		| ChosenWriteIn[]
 		| undefined;
 
 	initialWriteIn = '';

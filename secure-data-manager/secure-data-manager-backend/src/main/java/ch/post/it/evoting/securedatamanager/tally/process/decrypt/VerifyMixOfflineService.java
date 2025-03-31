@@ -109,14 +109,14 @@ public class VerifyMixOfflineService {
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = loadSetupComponentPublicKeysPayload(electionEventId);
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 
-		// Read mixnet payloads and verify mixnet payloads signatures.
+		// Read mix net payloads and verify mix net payloads signatures.
 		final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = loadControlComponentBallotBoxPayloads(
 				electionEventId,
 				ballotBoxId);
 		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = loadControlComponentShufflePayloads(electionEventId,
 				ballotBoxId);
 
-		// Verify mixnet payloads consistency.
+		// Verify mix net payloads consistency.
 		final GqGroup encryptionGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 		verifyConsistency(encryptionGroup, controlComponentBallotBoxPayloads, controlComponentShufflePayloads);
 
@@ -287,7 +287,7 @@ public class VerifyMixOfflineService {
 
 		final CryptoPrimitivesSignature signature = payload.getSignature();
 
-		checkState(signature != null, "The signature of the mixnet payload is null. %s", contextMessage);
+		checkState(signature != null, "The signature of the mix net payload is null. %s", contextMessage);
 
 		final boolean isSignatureValid;
 		try {

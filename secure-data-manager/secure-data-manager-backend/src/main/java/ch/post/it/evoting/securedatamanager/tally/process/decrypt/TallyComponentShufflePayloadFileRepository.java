@@ -42,7 +42,7 @@ public class TallyComponentShufflePayloadFileRepository {
 	}
 
 	/**
-	 * Gets the mixnet payload stored on the filesystem for the given election and ballot box ids.
+	 * Gets the mix net payload stored on the filesystem for the given election and ballot box ids.
 	 *
 	 * @param electionEventId valid election event id. Must be non-null.
 	 * @param ballotBoxId     valid ballot box id. Must be non-null.
@@ -65,7 +65,7 @@ public class TallyComponentShufflePayloadFileRepository {
 	}
 
 	/**
-	 * Saves the mixnet payload to the filesystem for the given election and ballot box ids combination.
+	 * Saves the mix net payload to the filesystem for the given election and ballot box ids combination.
 	 *
 	 * @param electionEventId valid election event id. Must be non-null.
 	 * @param ballotBoxId     valid ballot box id. Must be non-null.
@@ -85,7 +85,7 @@ public class TallyComponentShufflePayloadFileRepository {
 			objectMapper.writeValue(filePath.toFile(), payload);
 			return filePath;
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to write the mixnet payload file", e);
+			throw new UncheckedIOException("Unable to write the mix net payload file", e);
 		}
 	}
 

@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
-import {Component, DestroyRef, EventEmitter, HostBinding, Input, OnChanges, Output, SimpleChanges,} from '@angular/core';
+import {Component, DestroyRef, EventEmitter, HostBinding, inject, Input, OnChanges, Output, SimpleChanges,} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute} from '@angular/router';
@@ -10,6 +10,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, BallotBoxCategory, WorkflowExceptionCode, WorkflowState, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
 import {combineLatest, map, pipe, startWith} from 'rxjs';
+import {ResultsModalService} from "@sdm/shared-feature-results";
 
 @Component({
 	// should be a selector for proper table display
@@ -29,6 +30,7 @@ export class BallotBoxListItemComponent implements OnChanges {
 	indicatorClass = '';
 	@Input({required: true}) ballotBox!: BallotBox;
 	@Input({required: true}) isShownWhenIdle!: boolean;
+	@Input({required: true}) isResultLinkEnable!: boolean;
 	@Input({required: true}) isCheckboxEnabled!: boolean;
 	@Input() isSelected?: boolean;
 	@Output() selectedChange = new EventEmitter<boolean>();
@@ -38,11 +40,12 @@ export class BallotBoxListItemComponent implements OnChanges {
 	protected readonly WorkflowExceptionCode = WorkflowExceptionCode;
 	private currentStep?: WorkflowStep;
 
-	constructor(
-		private readonly workflowStates: WorkflowStateService,
-		private readonly destroyRef: DestroyRef,
-		private readonly route: ActivatedRoute,
-	) {
+	private readonly resultsModalService = inject(ResultsModalService);
+	private readonly workflowStates= inject(WorkflowStateService);
+	private readonly destroyRef = inject(DestroyRef);
+	private readonly route= inject(ActivatedRoute);
+
+	constructor() {
 		this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
 			this.currentStep = data['workflowStep'];
 		});
@@ -118,6 +121,13 @@ export class BallotBoxListItemComponent implements OnChanges {
 
 	ballotBoxCategory(ballotBox: BallotBox): string {
 		return ballotBox.test ? BallotBoxCategory.Test : BallotBoxCategory.Regular;
+	}
+
+	showResults(ballotBox: BallotBox): void {
+		if (!this.isResultLinkEnable) {
+			return;
+		}
+		this.resultsModalService.showResults(ballotBox.id);
 	}
 
 	private getStatePipe() {

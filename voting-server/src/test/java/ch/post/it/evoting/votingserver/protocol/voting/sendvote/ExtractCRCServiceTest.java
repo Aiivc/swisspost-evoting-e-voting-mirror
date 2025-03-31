@@ -6,7 +6,6 @@ package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,8 +26,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -39,6 +36,7 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -54,7 +52,6 @@ import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTableSup
 class ExtractCRCServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static ExtractCRCService extractCRCService;
 	private static ContextIds contextIds;
@@ -71,11 +68,8 @@ class ExtractCRCServiceTest {
 		extractCRCService = new ExtractCRCService(extractCRCAlgorithm, electionEventService, verificationCardService, identifierValidationService,
 				primesMappingTableAlgorithms, returnCodesMappingTableSupplier);
 
-		contextIds = new ContextIds(
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet)
-		);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		contextIds = new ContextIds(uuidGenerator.generate(), uuidGenerator.generate(), uuidGenerator.generate());
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(1);
 		final int numberOfSelections = primesMappingTableAlgorithms.getPsi(primesMappingTable);

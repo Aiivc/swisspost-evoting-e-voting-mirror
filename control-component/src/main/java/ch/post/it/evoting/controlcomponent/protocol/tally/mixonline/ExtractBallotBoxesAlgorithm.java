@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -9,12 +9,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.service.CombinedPartiallyDecryptedPCCService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponent.service.HashedLVCCSharesService;
-import ch.post.it.evoting.controlcomponent.service.LVCCAllowListEntryService;
-import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
+import ch.post.it.evoting.controlcomponent.process.CombinedPartiallyDecryptedPCCService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponent.process.HashedLVCCSharesService;
+import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryService;
+import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;

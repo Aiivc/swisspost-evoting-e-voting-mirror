@@ -5,7 +5,6 @@
 package ch.post.it.evoting.domain.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,8 +25,6 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -35,18 +32,19 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 class VoterReturnCodesPayloadTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static ObjectNode rootNode;
 
 	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String electionEventId = uuidGenerator.generate();
+	private final String verificationCardSetId = uuidGenerator.generate();
 
 	private VoterReturnCodesPayload payload;
 
@@ -59,8 +57,8 @@ class VoterReturnCodesPayloadTest {
 		final List<VoterReturnCodes> voterReturnCodesList = new ArrayList<>();
 
 		for (int i = 0; i < voterReturnCodesSize; i++) {
-			final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			final String voteCastReturnCode = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardId = uuidGenerator.generate();
+			final String voteCastReturnCode = uuidGenerator.generate();
 			final GroupVector<PrimeGqElement, GqGroup> primesGqElements =
 					PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, primeSize);
 

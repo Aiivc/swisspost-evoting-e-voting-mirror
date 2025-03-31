@@ -12,7 +12,7 @@ sdm-page-title {
   z-index: base.$zindex-sticky;
   background-color: base.$body-bg;
   padding-block-start: map.get(base.$spacers, 5);
-  margin-block-end: map.get(base.$spacers, 3);
+  margin-block-end: map.get(base.$spacers, 4);
 
   &::after {
     content: "";
@@ -29,5 +29,9 @@ sdm-page-title {
 
   &:not(.sticky)::after {
     opacity: 0;
+  }
+
+  .instructions:not(:last-child) {
+    margin-block-end: map.get(base.$spacers, 4);
   }
 }

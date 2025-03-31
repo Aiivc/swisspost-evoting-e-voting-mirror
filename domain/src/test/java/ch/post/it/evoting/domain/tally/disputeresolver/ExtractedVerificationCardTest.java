@@ -1,11 +1,10 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally.disputeresolver;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.stream.IntStream;
@@ -36,7 +35,6 @@ class ExtractedVerificationCardTest extends TestGroupSetup {
 	private final Random random = RandomFactory.createRandom();
 	private final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	private String verificationCardId;
 	private GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> exponentiatedGammas;
 	private GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> exponentiationProofs;
 	private ElGamalMultiRecipientCiphertext encryptedVote;
@@ -46,7 +44,6 @@ class ExtractedVerificationCardTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		exponentiatedGammas = ControlComponentNode.ids().stream()
 				.map(i -> gqGroupGenerator.genRandomGqElementVector(NUM_ELEMENTS))
 				.collect(toGroupVector());

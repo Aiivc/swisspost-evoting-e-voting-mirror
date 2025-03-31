@@ -34,29 +34,26 @@ public class ElectoralBoardConstitutionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConstitutionService.class);
 
-	private final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
-	private final GenVerCardSetKeysService genVerCardSetKeysService;
 	private final SetupTallyEBService setupTallyEBService;
-	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
-	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
 	private final ElectionEventService electionEventService;
+	private final GenVerCardSetKeysService genVerCardSetKeysService;
+	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
+	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
 
 	public ElectoralBoardConstitutionService(
-			final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
-			final GenVerCardSetKeysService genVerCardSetKeysService,
-			final SetupTallyEBService setupTallyEBService,
-			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
-			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
-			final ElectionEventService electionEventService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
-		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
-		this.genVerCardSetKeysService = genVerCardSetKeysService;
+			final SetupTallyEBService setupTallyEBService, final ElectionEventService electionEventService,
+			final GenVerCardSetKeysService genVerCardSetKeysService, final ElectoralBoardPersistenceService electoralBoardPersistenceService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService, final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
+			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService) {
 		this.setupTallyEBService = setupTallyEBService;
-		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
-		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
 		this.electionEventService = electionEventService;
+		this.genVerCardSetKeysService = genVerCardSetKeysService;
+		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
+		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
 	}
 
 	/**

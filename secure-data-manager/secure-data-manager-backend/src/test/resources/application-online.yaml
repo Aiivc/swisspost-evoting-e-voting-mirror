@@ -4,7 +4,8 @@
 sdm:
   path:
     workspace: ${sdm.base.path}/_EE_${sdm.election-event-seed}/SDM-workspace
-    export: ${sdm.base.path}/_EE_${sdm.election-event-seed}/SDM-Output
+    export: ${dc.sticks.base.path}/_EE_${sdm.election-event-seed}/SDM-Output
+    voter-portal-configuration: ${sdm.base.path}/voter-portal-configuration
 
   process:
     data-exchange:

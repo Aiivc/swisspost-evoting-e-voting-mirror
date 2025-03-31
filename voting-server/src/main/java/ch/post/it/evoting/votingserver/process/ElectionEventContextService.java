@@ -38,16 +38,19 @@ public class ElectionEventContextService {
 
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
+	private final BallotBoxService ballotBoxService;
 	private final ElectionEventContextRepository electionEventContextRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public ElectionEventContextService(
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
+			final BallotBoxService ballotBoxService,
 			final ElectionEventContextRepository electionEventContextRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
+		this.ballotBoxService = ballotBoxService;
 		this.electionEventContextRepository = electionEventContextRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
@@ -75,7 +78,6 @@ public class ElectionEventContextService {
 
 		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
 
-		// Save election event context.
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
 		LOGGER.info("Election event context successfully saved. [electionEventId: {}, alias: {}, startTime: {}, finishTime: {}]",
 				electionEventId,
@@ -83,9 +85,9 @@ public class ElectionEventContextService {
 				electionEventContext.startTime().format(PATTERN_FORMATTER_DATE_TIME),
 				electionEventContext.finishTime().format(PATTERN_FORMATTER_DATE_TIME));
 
-		// Save verification card sets.
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
+		ballotBoxService.saveAllFromContexts(verificationCardSetContexts);
 	}
 
 	public VotesElectionsTexts getVerificationCardSetTexts(final String electionEventId, final String verificationCardSetId) {

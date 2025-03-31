@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
+import java.util.Arrays;
 import java.util.Objects;
 
 import javax.xml.datatype.XMLGregorianCalendar;
@@ -39,7 +40,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0222Factory;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesFileRepository;
@@ -56,7 +58,7 @@ class TallyComponentFilesServiceTest {
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	private static final TallyPathResolver pathResolverMock = mock(TallyPathResolver.class);
-	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
+	private static final BallotBoxService ballotBoxServiceMock = mock(BallotBoxService.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreMock = mock(SignatureKeystore.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 
@@ -79,13 +81,13 @@ class TallyComponentFilesServiceTest {
 		when(pathResolverMock.resolveConfigurationPath()).thenReturn(testFolderPath);
 		when(pathResolverMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(tempDir);
 
-		final ImmutableList<String> ballotBoxes = ImmutableList.of(
+		final ImmutableList<String> ballotBoxIds = ImmutableList.of(
 				"045080AF50A328FAF010AE2C7BD08F02",
 				"B7E6A5D66D85CD7877DC7128C1AD0302",
 				"8F65FE8AFC20D39D499DC28ADCAF1D6C",
 				"3994EC8660A19856E544161C10A3BA81");
 
-		ballotBoxes.forEach(
+		ballotBoxIds.forEach(
 				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox)).thenReturn(
 						testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBox)));
 
@@ -101,14 +103,15 @@ class TallyComponentFilesServiceTest {
 		final TallyComponentVotesService tallyComponentVotesService = new TallyComponentVotesService(
 				new TallyComponentVotesFileRepository(pathResolverMock, DomainObjectMapper.getNewInstance()));
 
-		when(ballotBoxRepositoryMock.listByElectionEvent(ELECTION_EVENT_ID)).thenReturn(Files.readString(testFolderPath.resolve("ballotBoxes.json")));
+		when(ballotBoxServiceMock.getBallotBoxes(ELECTION_EVENT_ID)).thenReturn(getBallotBoxes());
 
-		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentEch0222Service, evotingConfigService,
-				ballotBoxRepositoryMock, tallyComponentVotesService);
+		tallyComponentFilesService = new TallyComponentFilesService(ballotBoxServiceMock, evotingConfigService, tallyComponentVotesService,
+				tallyComponentEch0222Service);
 	}
 
 	@Test
 	void happyPath() {
+
 		assertDoesNotThrow(() -> tallyComponentFilesService.generate(ELECTION_EVENT_ID));
 
 		assertTrue(sameEch0222());
@@ -133,6 +136,13 @@ class TallyComponentFilesServiceTest {
 		final Hashable hashableECH0222XMLRegenerated = HashableEch0222Factory.fromDelivery(regenerated);
 
 		return Objects.equals(hash.recursiveHash(hashableECH0222XML), hash.recursiveHash(hashableECH0222XMLRegenerated));
+	}
+
+	private static ImmutableList<BallotBox> getBallotBoxes() throws IOException {
+		final String bb = Files.readString(testFolderPath.resolve("ballotBoxes.json"));
+		final BallotBox[] ballotBoxes = objectMapper.readValue(bb, BallotBox[].class);
+		return ImmutableList.from(Arrays.asList(ballotBoxes));
+
 	}
 
 }

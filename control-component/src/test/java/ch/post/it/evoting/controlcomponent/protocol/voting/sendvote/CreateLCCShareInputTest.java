@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
+import ch.post.it.evoting.controlcomponent.process.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -51,6 +51,7 @@ class CreateLCCShareInputTest extends TestGroupSetup {
 	private ZqElement ccrjReturnCodesGenerationSecretKey;
 
 	@BeforeEach
+	@SuppressWarnings("java:S117")
 	void setup() {
 		final SecureRandom secureRandom = new SecureRandom();
 		final int psi = secureRandom.nextInt(1, 5);

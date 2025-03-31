@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
@@ -46,20 +45,16 @@ import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatService;
-import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 @ExtendWith(MockitoExtension.class)
 class VerificationCardSetPreComputeServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final ImmutableList<String> BALLOT_ALIAS_LIST = ImmutableList.of("BE-CH-1|BE-MU-10001 + BE-CT-1|BE-MU-10001");
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String BALLOT_BOX_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -78,15 +73,11 @@ class VerificationCardSetPreComputeServiceTest {
 	@Mock
 	private ElectionEventService electionEventService;
 	@Mock
-	private BallotBoxService ballotBoxService;
-	@Mock
 	private ElectionEventContextPayloadService electionEventContextPayloadService;
 	@Mock
-	private ConfigurationEntityStatusService configurationEntityStatusService;
+	private VerificationCardSetService verificationCardSetService;
 	@Mock
 	private VerificationCardSetPreComputationPersistenceService verificationCardSetPrecomputationPersistenceService;
-	@Mock
-	private VerificationCardSetRepository verificationCardSetRepository;
 	@Mock
 	private SetupKeyPairService setupKeyPairService;
 
@@ -108,18 +99,19 @@ class VerificationCardSetPreComputeServiceTest {
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, RandomFactory.createRandom());
 		when(setupKeyPairService.load(any())).thenReturn(keyPair);
 
-		verificationCardSetPreComputeService = new VerificationCardSetPreComputeService(ballotBoxService, genVerDatService, setupKeyPairService,
-				electionEventService, verificationCardSetRepository, configurationEntityStatusService, electionEventContextPayloadService,
+		verificationCardSetPreComputeService = new VerificationCardSetPreComputeService(genVerDatService, setupKeyPairService,
+				electionEventService, verificationCardSetService, electionEventContextPayloadService,
 				verificationCardSetPrecomputationPersistenceService, 100);
 	}
 
 	@Test
-	void precompute() throws ResourceNotFoundException {
-
-		setUpService();
+	void precompute() {
 
 		when(electionEventService.exists(ELECTION_EVENT_ID)).thenReturn(true);
-		doReturn(null).when(configurationEntityStatusService).update(any(), any(), any());
+
+		when(verificationCardSetService.getVerificationCardSet(VERIFICATION_CARD_SET_ID)).thenReturn(new VerificationCardSetEntity(
+				VERIFICATION_CARD_SET_ID, null, null, "", "", "", 10, null
+		));
 
 		when(electionEventContextPayloadService.loadEncryptionGroup(any())).thenReturn(gqGroup);
 
@@ -141,36 +133,10 @@ class VerificationCardSetPreComputeServiceTest {
 								random.genRandomString(ID_LENGTH, base16Alphabet),
 								random.genRandomString(ID_LENGTH, base16Alphabet))));
 
-		doNothing().when(verificationCardSetPrecomputationPersistenceService).persistPreComputationPayloads(any(), any(), any());
+		doNothing().when(verificationCardSetPrecomputationPersistenceService).persistPreComputationPayloads(any(), any());
 
 		final PrecomputeContext precomputeContext = new PrecomputeContext(ELECTION_EVENT_ID, BALLOT_BOX_ID, VERIFICATION_CARD_SET_ID);
 		assertDoesNotThrow(() -> verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext));
-	}
-
-	private void setUpService() throws ResourceNotFoundException {
-		final String ballotBox = """
-				{
-				  "%s": [
-				    {
-				      "id": "%s",
-				      "defaultTitle": "Ballot Box Title",
-				      "defaultDescription": "Ballot Box Description",
-				      "alias": "%s",
-				      "dateFrom": "12/12/2012",
-				      "dateTo": "14/12/2012",
-				      "electionEvent": {
-				        "id": "314BD34DCF6E4DE4B771A92FA3849D3D"
-				      },
-				      "electoralBoard": {
-				        "id": "hhhbd34dcf6e4de4b771a92fa38abhhh"
-				      }
-				    }
-				  ]
-				}
-				""".formatted(JsonConstants.RESULT, BALLOT_BOX_ID, BALLOT_ALIAS_LIST.get(0));
-
-		when(ballotBoxService.listByElectionEvent(any())).thenReturn(ballotBox);
-		when(verificationCardSetRepository.getNumberOfEligibleVoters(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(10);
 	}
 
 	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {

@@ -2,18 +2,18 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <ng-container *ngIf="workflowState$ && (workflowState$ | async) as workflowState">
-	<div *ngIf="workflowState.startDate" class="alert alert-light mt-2">
+	<div *ngIf="workflowState.startTimestamp" class="alert alert-light mt-2">
 		<div class="row">
 			<div class="col-3 d-flex align-items-center gap-2 text-nowrap">
 				<i aria-hidden="true" class="bi bi-stopwatch fs-5"></i>
 				{{ runTime | date:"H'h' mm'm' ss's'" }}
 			</div>
 			<div class="col-9">
-				<span *ngIf="workflowState.startDate;">{{ workflowState.startDate | date:'medium' }}</span>
-				<span *ngIf="workflowState.endDate;"> - {{ workflowState.endDate | date:'medium' }}</span>
+				<span *ngIf="workflowState.startTimestamp;">{{ workflowState.startTimestamp | date:'medium' }}</span>
+				<span *ngIf="workflowState.endTimestamp;"> - {{ workflowState.endTimestamp | date:'medium' }}</span>
 			</div>
 		</div>
-		<ng-container *ngIf="displayMetrics && workflowState.startDate && !workflowState.endDate">
+		<ng-container *ngIf="displayMetrics && workflowState.startTimestamp && !workflowState.endTimestamp">
 			<div class="row mt-1">
 				<div class="col-3 d-flex align-items-center gap-2">
 					<i aria-hidden="true" class="bi bi-cpu fs-5"></i>

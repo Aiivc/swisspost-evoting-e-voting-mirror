@@ -134,8 +134,9 @@ public class SetupComponentVerificationCardKeystoreService {
 		final boolean beforeElectionEnd = currentTime.isBefore(electionEndTime) || currentTime.isEqual(electionEndTime);
 
 		checkState(afterElectionStart && beforeElectionEnd,
-				"Cannot load verification card keystore outside the opened election time window. [electionEventId: %s, verificationCardId: %s, "
-						+ "startTime: %s, finishTime: %s]", electionEventId, verificationCardSetId, electionStartTime, electionEndTime);
+				"Cannot load verification card keystore outside the opened election time window. [electionEventId: %s, verificationCardSetId: %s, "
+						+ "verificationCardId: %s, startTime: %s, finishTime: %s]", electionEventId, verificationCardSetId, verificationCardId,
+				electionStartTime, electionEndTime);
 
 		final SetupComponentVerificationCardKeystoreEntity entity = load(electionEventId, verificationCardId);
 

@@ -6,8 +6,6 @@ package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
@@ -76,7 +74,7 @@ public class PreConfigureService {
 	public ConfigurationSummary previewConfigurationSummary() {
 		LOGGER.debug("Previewing the configuration summary...");
 
-		final Configuration configuration = loadExternalEvotingConfig();
+		final Configuration configuration = loadExternalConfiguration(false);
 
 		return summaryService.getConfigurationSummary(configuration);
 	}
@@ -89,7 +87,7 @@ public class PreConfigureService {
 		LOGGER.debug("Preconfiguring the election event...");
 
 		final PreWorkflowTask<Void> preWorkflowTask = new PreWorkflowTask<>(() -> {
-			copyEvotingConfig();
+			copyConfiguration();
 			return null;
 		});
 
@@ -103,10 +101,10 @@ public class PreConfigureService {
 	}
 
 	/**
-	 * Copy the evoting-config file from the external to the internal path.
+	 * Copy the configuration file from the external to the internal path.
 	 */
-	private void copyEvotingConfig() {
-		final Configuration configuration = loadExternalEvotingConfig();
+	private void copyConfiguration() {
+		final Configuration configuration = loadExternalConfiguration(true);
 
 		evotingConfigService.save(configuration);
 		LOGGER.info("Successfully copied the evoting-config file.");
@@ -122,24 +120,21 @@ public class PreConfigureService {
 	 */
 	private void performPreconfigure() {
 		final String electionEventId;
-		try {
-			LOGGER.debug("Creating the elections_config file...");
-			electionEventId = preConfigureRepository.createElectionsConfig();
-			LOGGER.info("Successfully created the elections_config. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Creating the database entities...");
+		electionEventId = preConfigureRepository.createElectionsConfig();
+		LOGGER.info("Successfully created the database entities. [electionEventId: {}]", electionEventId);
 
-			LOGGER.debug("Reading and saving configuration from elections_config file...");
-			preConfigureRepository.loadElectionEventInDatabase();
-			LOGGER.info("Successfully saved the elections_config. [electionEventId: {}]", electionEventId);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
-
-		LOGGER.debug("Creating the election event...");
+		LOGGER.debug("Creating the election event context...");
 		electionEventConfigService.create(electionEventId);
-		LOGGER.info("Successfully created the election event. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Successfully created the election event context. [electionEventId: {}]", electionEventId);
 	}
 
-	private Configuration loadExternalEvotingConfig() {
+	/**
+	 * Load the external configuration file from the external configuration path.
+	 * @param schemaValidation whether to validate the schema of the configuration-anonymized file.
+	 * @return the configuration.
+	 */
+	private Configuration loadExternalConfiguration(final boolean schemaValidation) {
 		final Path externalConfigurationPath = pathResolver.resolveExternalConfigurationPath();
 
 		if (!Files.exists(externalConfigurationPath)) {
@@ -147,7 +142,13 @@ public class PreConfigureService {
 					String.format("The configuration-anonymized file does not exist. [path: %s]", externalConfigurationPath));
 		}
 
-		final Configuration configuration = xmlFileRepository.read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		final Configuration configuration;
+		if (schemaValidation) {
+			configuration = xmlFileRepository.read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		} else {
+			configuration = xmlFileRepository.readWithoutSchemaValidation(externalConfigurationPath, Configuration.class);
+		}
+
 		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
 
 		return configuration;

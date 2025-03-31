@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -7,7 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 public class CandidateSummary {
 
@@ -15,13 +15,13 @@ public class CandidateSummary {
 	private final String familyName;
 	private final String firstName;
 	private final String callName;
-	private final Date dateOfBirth;
+	private final LocalDate dateOfBirth;
 	private final boolean isIncumbent;
 	private final String referenceOnPosition;
 	private final String eligibility;
 
-	private CandidateSummary(final String candidateId, final String familyName, final String firstName, final String callName, final Date dateOfBirth,
-			final boolean isIncumbent, final String referenceOnPosition, final String eligibility) {
+	private CandidateSummary(final String candidateId, final String familyName, final String firstName, final String callName,
+			final LocalDate dateOfBirth, final boolean isIncumbent, final String referenceOnPosition, final String eligibility) {
 		this.candidateId = validateXsToken(candidateId);
 		this.familyName = validateNonBlankUCS(familyName);
 		this.firstName = validateNonBlankUCS(firstName);
@@ -48,7 +48,7 @@ public class CandidateSummary {
 		return callName;
 	}
 
-	public Date getDateOfBirth() {
+	public LocalDate getDateOfBirth() {
 		return dateOfBirth;
 	}
 
@@ -70,7 +70,7 @@ public class CandidateSummary {
 		private String familyName;
 		private String firstName;
 		private String callName;
-		private Date dateOfBirth;
+		private LocalDate dateOfBirth;
 		private boolean isIncumbent;
 		private String referenceOnPosition;
 		private String eligibility;
@@ -95,7 +95,7 @@ public class CandidateSummary {
 			return this;
 		}
 
-		public Builder dateOfBirth(final Date dateOfBirth) {
+		public Builder dateOfBirth(final LocalDate dateOfBirth) {
 			this.dateOfBirth = dateOfBirth;
 			return this;
 		}

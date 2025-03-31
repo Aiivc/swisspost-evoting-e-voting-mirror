@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -22,19 +21,19 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class SetupComponentCMTablePayloadTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	CryptoPrimitivesSignature signature;
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -43,8 +42,9 @@ class SetupComponentCMTablePayloadTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
+
 		chunkId = SECURE_RANDOM.nextInt(100);
 		returnCodesMappingTable = ImmutableMap.emptyMap();
 		signature = new CryptoPrimitivesSignature(
@@ -52,8 +52,8 @@ class SetupComponentCMTablePayloadTest {
 	}
 
 	private static Stream<Arguments> nullArgumentProvider() {
-		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
 		final int chunkId = SECURE_RANDOM.nextInt(100);
 		final ImmutableMap<String, String> returnCodesMappingTable = ImmutableMap.emptyMap();
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(

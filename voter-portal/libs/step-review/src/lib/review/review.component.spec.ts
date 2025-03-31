@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
@@ -15,7 +15,6 @@ import {ConcatPipe, SortByPipe} from '@vp/ui-pipes';
 import {mockConcat, mockSortBy} from '@vp/util-testing';
 import {ConfirmationService} from '@vp/ui-confirmation';
 import {of} from 'rxjs';
-import {ProcessCancellationService} from '@vp/ui-services';
 import {NgbModal, NgbModalRef} from '@ng-bootstrap/ng-bootstrap';
 import {UiDirectivesModule} from '@vp/ui-directives';
 
@@ -23,7 +22,6 @@ describe('ReviewComponent', () => {
 	let component: ReviewComponent;
 	let fixture: ComponentFixture<ReviewComponent>;
 	let confirmationService: ConfirmationService;
-	let processCancellationService: ProcessCancellationService;
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
@@ -44,7 +42,6 @@ describe('ReviewComponent', () => {
 					selectSignal: <K>() => signal(<K>null) as Signal<K>,
 				}),
 				MockProvider(ConfirmationService, {confirm: () => of(true)}),
-				MockProvider(ProcessCancellationService),
 				MockProvider(NgbModal, {
 					open: () => ({shown: of(null)}) as unknown as NgbModalRef,
 				}),
@@ -52,7 +49,6 @@ describe('ReviewComponent', () => {
 		}).compileComponents();
 
 		confirmationService = TestBed.inject(ConfirmationService);
-		processCancellationService = TestBed.inject(ProcessCancellationService);
 		fixture = TestBed.createComponent(ReviewComponent);
 		component = fixture.componentInstance;
 		fixture.detectChanges();
@@ -85,17 +81,6 @@ describe('ReviewComponent', () => {
 			fixture.detectChanges();
 
 			expect(confirmationService.confirm).toBeCalled();
-		});
-
-		it('should call confirmCancel on cancel-button click', () => {
-			jest.spyOn(processCancellationService, 'cancelVote');
-			const buttonElement = fixture.debugElement.query(
-				By.css('#btn_cancel'),
-			).nativeElement;
-			buttonElement.click();
-			fixture.detectChanges();
-
-			expect(processCancellationService.cancelVote).toBeCalled();
 		});
 	});
 });

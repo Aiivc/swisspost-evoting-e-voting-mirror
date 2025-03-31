@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -16,24 +16,18 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class VerificationCardSetServiceTest {
 
-	private static ObjectMapper objectMapper;
 	private static ElectionEventRepository electionEventRepository;
 	private static VerificationCardSetRepository verificationCardSetRepository;
 	private static VerificationCardSetService verificationCardSetService;
@@ -46,15 +40,14 @@ class VerificationCardSetServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		objectMapper = DomainObjectMapper.getNewInstance();
 		electionEventRepository = mock(ElectionEventRepository.class);
 		electionEventService = spy(new ElectionEventService(electionEventRepository));
 		verificationCardSetRepository = mock(VerificationCardSetRepository.class);
-		verificationCardSetService = new VerificationCardSetService(objectMapper, electionEventService, verificationCardSetRepository);
+		verificationCardSetService = new VerificationCardSetService(electionEventService, verificationCardSetRepository);
 	}
 
 	@BeforeEach
-	void setup() throws JsonProcessingException {
+	void setup() {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		encryptionGroup = electionEventContextPayload.getEncryptionGroup();
@@ -67,13 +60,9 @@ class VerificationCardSetServiceTest {
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetDescription("description")
+				.setVerificationCardSetAlias("alias-123")
 				.setElectionEventEntity(new ElectionEventEntity(electionEventId, encryptionGroup))
-				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
-				.setGracePeriod(verificationCardSetContext.getGracePeriod())
-				.setPrimesMappingTable(new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCardSetContext.getPrimesMappingTable())))
-				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
-				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
 				.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 				.build();
 	}
@@ -108,7 +97,7 @@ class VerificationCardSetServiceTest {
 	}
 
 	@Test
-	void getVerificationCardSetEntityWhenEntityPresentReturns() {
+	void getVerificationCardSetEntityWhenPresentReturns() {
 		doReturn(Optional.of(verificationCardSetEntity)).when(verificationCardSetRepository)
 				.findById(verificationCardSetEntity.getVerificationCardSetId());
 
@@ -118,7 +107,7 @@ class VerificationCardSetServiceTest {
 	}
 
 	@Test
-	void getVerificationCardSetEntityWhenEntityNotPresentThrows() {
+	void getVerificationCardSetEntityWhenNotPresentThrows() {
 		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		doReturn(Optional.empty()).when(verificationCardSetRepository).findById(verificationCardSetId);
@@ -128,17 +117,5 @@ class VerificationCardSetServiceTest {
 
 		final String expectedErrorMessage = String.format("Verification card set not found. [verificationCardSetId: %s]", verificationCardSetId);
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	void getPrimesMappingTableWhenEntityPresentReturns() {
-		doReturn(Optional.of(verificationCardSetEntity)).when(verificationCardSetRepository)
-				.findById(verificationCardSetEntity.getVerificationCardSetId());
-		doReturn(encryptionGroup).when(electionEventService)
-				.getEncryptionGroup(verificationCardSetEntity.getElectionEventEntity().getElectionEventId());
-
-		final PrimesMappingTable returnedPrimesMappingTable = assertDoesNotThrow(
-				() -> verificationCardSetService.getPrimesMappingTable(verificationCardSetEntity.getVerificationCardSetId()));
-		assertEquals(verificationCardSetContexts.getFirst().getPrimesMappingTable(), returnedPrimesMappingTable);
 	}
 }

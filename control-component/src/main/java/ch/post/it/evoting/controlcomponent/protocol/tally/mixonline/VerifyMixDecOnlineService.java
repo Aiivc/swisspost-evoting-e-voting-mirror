@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
+import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -21,7 +21,6 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
 
 @Service
 public class VerifyMixDecOnlineService {
@@ -43,12 +42,12 @@ public class VerifyMixDecOnlineService {
 	/**
 	 * Invokes the VerifyMixDecOnline algorithm.
 	 *
-	 * @param controlComponentShufflePayloads   the control component shuffle payloads. Must be non-null.
-	 * @param encryptionGroup                   the encryption group. Must be non-null.
-	 * @param numberOfWriteInsPlusOne           the number of write-ins plus one. Must be in range [1, delta<sub>sup</sub>].
-	 * @param ccmElectionPublicKeys             the CCM election public keys. Must be non-null.
-	 * @param electoralBoardPublicKey           the electoral board public key. Must be non-null.
-	 * @param getMixnetInitialCiphertextsOutput the output of the algorithm GetMixnetInitialCiphertexts. Must be non-null.
+	 * @param controlComponentShufflePayloads the control component shuffle payloads. Must be non-null.
+	 * @param encryptionGroup                 the encryption group. Must be non-null.
+	 * @param numberOfWriteInsPlusOne         the number of write-ins plus one. Must be in range [1, delta<sub>sup</sub>].
+	 * @param ccmElectionPublicKeys           the CCM election public keys. Must be non-null.
+	 * @param electoralBoardPublicKey         the electoral board public key. Must be non-null.
+	 * @param mixnetInitialCiphertexts        the mix net initial ciphertexts retrieved in GetMixnetInitialCiphertexts algorithm. Must be non-null.
 	 * @throws NullPointerException if any parameter is null.
 	 */
 	public boolean verifyMixDecOnline(final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads,
@@ -56,19 +55,17 @@ public class VerifyMixDecOnlineService {
 			final int numberOfWriteInsPlusOne,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
-			final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput) {
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> mixnetInitialCiphertexts) {
 		checkNotNull(controlComponentShufflePayloads);
 		checkNotNull(encryptionGroup);
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
-		checkNotNull(getMixnetInitialCiphertextsOutput);
+		checkNotNull(mixnetInitialCiphertexts);
 
 		final String electionEventId = controlComponentShufflePayloads.get(0).getElectionEventId();
 		final String ballotBoxId = controlComponentShufflePayloads.get(0).getBallotBoxId();
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
-
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts();
 
 		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getVerifiableShuffle)
@@ -80,7 +77,7 @@ public class VerifyMixDecOnlineService {
 		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(encryptionGroup, nodeId, electionEventId,
 				ballotBoxId, numberOfWriteInsPlusOne, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
 
-		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
+		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(mixnetInitialCiphertexts, precedingVerifiableShuffledVotes,
 				precedingVerifiableDecryptions);
 
 		LOGGER.debug("Performing VerifyMixDecOnline algorithm... [electionEventId: {}, ballotBoxId: {}, nodeId: {}]", electionEventId, ballotBoxId,

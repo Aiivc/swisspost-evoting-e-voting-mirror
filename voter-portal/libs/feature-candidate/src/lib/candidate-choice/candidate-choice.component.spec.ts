@@ -54,22 +54,22 @@ describe('CandidateChoiceComponent', () => {
 		setElectionInformationAnswers();
 		expect(component.isPositionEmpty).toBe(true);
 
-		component.writeInCandidate = RandomString();
+		component.writeIn = RandomString();
 		expect(component.isPositionEmpty).toBe(false);
 
-		component.writeInCandidate = undefined;
+		component.writeIn = undefined;
 		component.candidate = MockCandidate();
 		expect(component.isPositionEmpty).toBe(false);
 	});
 
-	it('should initialize writeInCandidate in ngAfterContentInit', () => {
+	it('should initialize writeIn in ngAfterContentInit', () => {
 		const positionOnList = component.emptyPosition.positionOnList;
 		const writeIns = RandomArray(i => `writeIn-${i}`, positionOnList, positionOnList);
-		setElectionInformationAnswers({chosenWriteInCandidates: writeIns.map(writeIn => ({writeIn}))});
+		setElectionInformationAnswers({chosenWriteIns: writeIns.map(writeIn => ({writeIn}))});
 
 		component.ngAfterContentInit();
 
-		expect(component.writeInCandidate).toEqual(writeIns[positionOnList - 1]);
+		expect(component.writeIn).toEqual(writeIns[positionOnList - 1]);
 		expect(component.candidate).toBeUndefined();
 	});
 
@@ -81,13 +81,13 @@ describe('CandidateChoiceComponent', () => {
 		component.ngAfterContentInit();
 
 		expect(component.candidate).toEqual(candidates[positionOnList - 1]);
-		expect(component.writeInCandidate).toBeUndefined();
+		expect(component.writeIn).toBeUndefined();
 		expect(component.isPositionEmpty).toBe(false);
 	});
 
 	it('should render render no title content when isAnswerUnknown is true', () => {
 		component.candidate = MockCandidate();
-		component.writeInCandidate = RandomString();
+		component.writeIn = RandomString();
 
 		fixture.detectChanges();
 
@@ -114,18 +114,18 @@ describe('CandidateChoiceComponent', () => {
 			expect(candidateTitleElement.textContent).toContain(displayCandidateLine1);
 		});
 
-		it('should render write-in candidate when available', () => {
-			component.writeInCandidate = RandomString();
+		it('should render write-in when available', () => {
+			component.writeIn = RandomString();
 
 			fixture.detectChanges();
 
 			const candidateTitleElement = fixture.nativeElement.querySelector('vp-candidate-title');
-			expect(candidateTitleElement.textContent).toContain(component.writeInCandidate);
+			expect(candidateTitleElement.textContent).toContain(component.writeIn);
 		});
 
-		it('should render empty position text when no candidate or write-in candidate', () => {
+		it('should render empty position text when no candidate or write-in', () => {
 			component.candidate = undefined;
-			component.writeInCandidate = undefined;
+			component.writeIn = undefined;
 
 			fixture.detectChanges();
 

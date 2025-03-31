@@ -28,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
@@ -41,6 +42,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final Hash hashService = HashFactory.createHash();
 
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -73,11 +75,11 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 
 		final ImmutableList<VerificationCardKeystore> verificationCardKeystores = ImmutableList.of(
 				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
-						"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
+						"%s=".formatted(random.genRandomString(571, base64Alphabet))),
 				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
-						"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMg=="),
+						"%s=".formatted(random.genRandomString(571, base64Alphabet))),
 				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
-						"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMw==")
+						"%s=".formatted(random.genRandomString(571, base64Alphabet)))
 		);
 
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(

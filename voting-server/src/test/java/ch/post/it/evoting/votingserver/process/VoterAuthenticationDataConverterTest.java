@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -13,18 +13,17 @@ import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 @DisplayName("VoterAuthenticationDataConverter calling")
 class VoterAuthenticationDataConverterTest {
 
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final VoterAuthenticationDataConverter converter = new VoterAuthenticationDataConverter(DomainObjectMapper.getNewInstance());
 
@@ -32,13 +31,15 @@ class VoterAuthenticationDataConverterTest {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
+		final String ballotBoxId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
+		final String votingCardId = uuidGenerator.generate();
+		final String credentialId = uuidGenerator.generate();
+
+		final String baseAuthenticationChallenge = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId,
 				verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 	}

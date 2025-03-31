@@ -382,18 +382,18 @@ public class VotingCardListMapper {
 		return configurationElectionInformationType.getWriteInPosition().stream().parallel()
 				.sorted(Comparator.comparing(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType::getPosition))
 				.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType::getWriteInPositionIdentification)
-				.map(writeInCandidateIdentification -> {
-					final String writeInAlias = getWriteInPositionActualVotingOption(electionIdentification, writeInCandidateIdentification);
+				.map(writeInPositionIdentification -> {
+					final String writeInAlias = getWriteInPositionActualVotingOption(electionIdentification, writeInPositionIdentification);
 					checkState(allWriteInAliases.contains(writeInAlias),
-							"At least one write-in candidate does not have an alias. [writeInAliasNotFound: %s]", writeInAlias);
+							"At least one write-in position does not have an alias. [writeInAliasNotFound: %s]", writeInAlias);
 
 					final String choiceCode = getChoiceCodeFromActualVotingOption(writeInAlias, primesMappingTable,
 							encodedVotingOptionToChoiceCodeMap)
 							.orElseThrow(() -> new IllegalStateException(
-									String.format("The write-in candidate does not have a corresponding a choice code. [writeInAlias: %s]",
+									String.format("The write-in position does not have a corresponding a choice code. [writeInAlias: %s]",
 											writeInAlias)));
 					return new WriteInPositionType()
-							.withWriteInPositionIdentification(writeInCandidateIdentification)
+							.withWriteInPositionIdentification(writeInPositionIdentification)
 							.withChoiceReturnCode(choiceCode);
 				})
 				.toList();

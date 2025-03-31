@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,11 +30,8 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -44,6 +40,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePa
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -62,8 +59,6 @@ import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCSer
 import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 
 class VoteCastReturnCodeServiceIT extends ArtemisSupport {
-
-	private static final Random RANDOM = RandomFactory.createRandom();
 
 	private static GqGroup encryptionGroup;
 	private static ConfirmationKey confirmationKey;
@@ -96,10 +91,13 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	static void setUpAll() {
 		encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		verificationCardId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
+		verificationCardId = uuidGenerator.generate();
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 	}
 

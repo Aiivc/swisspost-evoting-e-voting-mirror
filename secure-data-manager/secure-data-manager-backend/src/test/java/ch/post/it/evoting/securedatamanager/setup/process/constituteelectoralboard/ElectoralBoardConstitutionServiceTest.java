@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -47,7 +47,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.domain.generators.ControlComponentPublicKeysPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
@@ -116,8 +115,6 @@ class ElectoralBoardConstitutionServiceTest {
 		when(controlComponentPublicKeysConfigServiceMock.loadOrderByNodeId(electionEventId)).thenReturn(controlComponentPublicKeysList);
 
 		final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
-		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTimeUtils.now());
-		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTimeUtils.now());
 		when(electionEventServiceMock.exists(electionEventId)).thenReturn(true);
 
 		final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
@@ -171,10 +168,11 @@ class ElectoralBoardConstitutionServiceTest {
 		final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm = new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(),
 				new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock));
 		final GenVerCardSetKeysService genVerCardSetKeysService = new GenVerCardSetKeysService(genVerCardSetKeysAlgorithm);
-		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
-				genVerCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
-				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class), electionEventServiceMock,
-				electionEventContextPayloadService);
+		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(setupTallyEBService, electionEventServiceMock,
+				genVerCardSetKeysService, electoralBoardPersistenceService, electionEventContextPayloadService,
+				controlComponentPublicKeysConfigServiceMock,
+				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class)
+		);
 	}
 
 	@Test

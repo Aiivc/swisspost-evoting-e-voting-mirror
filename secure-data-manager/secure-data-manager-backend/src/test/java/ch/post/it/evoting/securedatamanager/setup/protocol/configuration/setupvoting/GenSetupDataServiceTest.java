@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -8,7 +8,6 @@ import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createE
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -36,7 +35,8 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 @DisplayName("genSetupData called with")
 class GenSetupDataServiceTest {
@@ -54,9 +54,9 @@ class GenSetupDataServiceTest {
 				createElGamal());
 		final GenSetupDataAlgorithm genSetupDataAlgorithm = new GenSetupDataAlgorithm(random, new PrimesMappingTableAlgorithms(),
 				getElectionEventEncryptionParametersAlgorithm);
-		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
+		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
 
-		final URI uri = GenSetupDataAlgorithm.class.getClassLoader().getResource("testdata/election-events/Post_E2E_DEV/D1/data-integration-service/configuration-anonymized.xml").toURI();
+		final URI uri = GenSetupDataAlgorithm.class.getResource("/configuration-anonymized.xml").toURI();
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
@@ -64,24 +64,21 @@ class GenSetupDataServiceTest {
 		final EvotingConfigService evotingConfigService = mock(EvotingConfigService.class);
 		when(evotingConfigService.load()).thenReturn(configuration);
 
-		genSetupDataService = new GenSetupDataService(evotingConfigService, genSetupDataAlgorithm, verificationCardSetRepository);
+		genSetupDataService = new GenSetupDataService(evotingConfigService, genSetupDataAlgorithm, verificationCardSetService);
 
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		seed = "NE_20231124_TT05";
-
-		final ImmutableList<String> verificationCardSetIds = IntStream.range(0, 4)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.collect(toImmutableList());
-		when(verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId)).thenReturn(verificationCardSetIds);
-
-		when(verificationCardSetRepository.getBallotBoxId(anyString())).thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet));
 
 		final ImmutableList<String> domainsOfInfluence = Stream.concat(
 						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 				.collect(toImmutableList());
-		verificationCardSetIds.forEach(verificationCardSetId ->
-				when(verificationCardSetRepository.getVerificationCardSetDomainsOfInfluence(verificationCardSetId)).thenReturn(domainsOfInfluence));
+		final ImmutableList<VerificationCardSetEntity> verificationCardSetIds = IntStream.range(0, 4)
+				.mapToObj(i -> new VerificationCardSetEntity(random.genRandomString(ID_LENGTH, base16Alphabet), null, null, "", "", "", 1,
+						domainsOfInfluence))
+				.collect(toImmutableList());
+
+		when(verificationCardSetService.getVerificationCardSets(electionEventId)).thenReturn(verificationCardSetIds);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {

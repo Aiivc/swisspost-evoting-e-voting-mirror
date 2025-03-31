@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -29,7 +29,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -82,6 +82,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Nested
+	@SuppressWarnings("java:S117")
 	@DisplayName("calling partialDecryptPCC with")
 	class PartialDecryptPCCTest {
 
@@ -235,6 +236,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Nested
+	@SuppressWarnings("java:S117")
 	@DisplayName("PartialDecryptPCCInput.Builder with")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class BuilderTest {

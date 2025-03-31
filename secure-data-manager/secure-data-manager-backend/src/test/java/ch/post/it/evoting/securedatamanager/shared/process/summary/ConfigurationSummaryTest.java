@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -7,7 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,10 +22,10 @@ class ConfigurationSummaryTest {
 
 	private String contestId;
 	private ImmutableMap<String, String> contestDescription;
-	private Date contestDate;
+	private LocalDate contestDate;
 	private String electionEventSeed;
-	private Date evotingFromDate;
-	private Date evotingToDate;
+	private LocalDateTime evotingFromDate;
+	private LocalDateTime evotingToDate;
 	private int gracePeriod;
 	private int voterTotal;
 	private ImmutableList<String> extendedAuthenticationType;
@@ -239,7 +240,7 @@ class ConfigurationSummaryTest {
 				.withContestDescription(contestDescription)
 				.withContestDate(contestDate)
 				.withElectionEventSeed(electionEventSeed)
-				.withEvotingFromDate(new Date(evotingToDate.getTime() + 1000))
+				.withEvotingFromDate(evotingToDate.plusSeconds(1))
 				.withEvotingToDate(evotingToDate)
 				.withGracePeriod(gracePeriod)
 				.withVoterTotal(voterTotal)

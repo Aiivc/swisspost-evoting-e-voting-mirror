@@ -52,8 +52,8 @@ class TallyComponentVoteFileRepositoryTest {
 	private final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8)));
 
-	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private ImmutableList<ImmutableList<String>> actualSelectedVotingOptions;
+	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
+	private ImmutableList<ImmutableList<String>> decodedVotes;
 
 	private TallyComponentVotesPayload tallyComponentVotesPayload;
 
@@ -70,21 +70,21 @@ class TallyComponentVoteFileRepositoryTest {
 		final GroupVector<PrimeGqElement, GqGroup> primeGroupMembers =
 				PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
 
-		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
-		actualSelectedVotingOptions = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
+		decryptedVotes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
+		decodedVotes = decryptedVotes.stream()
+				.map(decryptedVote -> decryptedVote.stream()
 						.map(v -> "124124aa|154153")
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 
-		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = votes.stream()
+		final ImmutableList<ImmutableList<String>> decodedWriteIns = decryptedVotes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
 						.map(v -> "James Bond")
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 
-		tallyComponentVotesPayload = new TallyComponentVotesPayload(votes.getGroup(), electionEventId, ballotBoxId, votes,
-				actualSelectedVotingOptions, decodedWriteInVotes, signature);
+		tallyComponentVotesPayload = new TallyComponentVotesPayload(decryptedVotes.getGroup(), electionEventId, ballotBoxId, decryptedVotes,
+				decodedVotes, decodedWriteIns, signature);
 	}
 
 	@Test
@@ -105,9 +105,9 @@ class TallyComponentVoteFileRepositoryTest {
 		assertAll(
 				() -> assertEquals(electionEventId, payload.getElectionEventId()),
 				() -> assertEquals(ballotBoxId, payload.getBallotBoxId()),
-				() -> assertEquals(votes.getGroup(), payload.getEncryptionGroup()),
-				() -> assertEquals(votes.size(), payload.getVotes().size()),
-				() -> assertEquals(actualSelectedVotingOptions, payload.getActualSelectedVotingOptions()),
+				() -> assertEquals(decryptedVotes.getGroup(), payload.getEncryptionGroup()),
+				() -> assertEquals(decryptedVotes.size(), payload.getDecryptedVotes().size()),
+				() -> assertEquals(decodedVotes, payload.getDecodedVotes()),
 				() -> assertEquals(signature, payload.getSignature())
 		);
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormArray, FormGroup, ReactiveFormsModule} from '@angular/forms';
@@ -11,8 +11,7 @@ import {ConcatPipe, SortByPipe} from '@vp/ui-pipes';
 import {By} from '@angular/platform-browser';
 import {mockConcat, MockElectionTexts, mockSortBy, MockStoreProvider, MockVoteTexts, RandomArray,} from '@vp/util-testing';
 import {ElectionTexts, VoteTexts} from 'electoral-model';
-import {IconComponent} from '@vp/ui-components';
-import {ProcessCancellationService} from '@vp/ui-services';
+import {FooterComponentComponent, IconComponent} from '@vp/ui-components';
 import {TranslateModule} from '@ngx-translate/core';
 import {ChooseFormService} from '../choose-form.service';
 
@@ -49,13 +48,13 @@ describe('ChooseComponent', () => {
 				MockComponent(ChooseVoteComponent),
 				MockComponent(ChooseElectionGroupComponent),
 				MockComponent(IconComponent),
+				MockComponent(FooterComponentComponent),
 				MockPipe(SortByPipe, mockSortBy),
 				MockPipe(ConcatPipe, mockConcat),
 			],
 			imports: [ReactiveFormsModule, MockModule(TranslateModule)],
 			providers: [
 				MockStoreProvider(initialState),
-				MockProvider(ProcessCancellationService),
 			],
 		})
 			.overrideComponent(ChooseComponent, {

@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -25,13 +24,9 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -40,16 +35,17 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @DisplayName("A ControlComponentPartialDecryptPayload")
 class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
 	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
@@ -66,7 +62,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 
 		// Create payload.
-		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 		exponentiatedGammas = gqGroupGenerator.genRandomGqElementVector(2);
 		exponentiationProofs = Stream.generate(
 						() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
@@ -93,9 +89,9 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 			payloadNode.set("encryptionGroup", encryptionGroupNode);
 
 			final ObjectNode contextIdsNode = mapper.createObjectNode();
-			contextIdsNode.put("electionEventId", electionEventId);
-			contextIdsNode.put("verificationCardSetId", verificationCardSetId);
-			contextIdsNode.put("verificationCardId", verificationCardId);
+			contextIdsNode.put("electionEventId", ELECTION_EVENT_ID);
+			contextIdsNode.put("verificationCardSetId", VERIFICATION_CARD_SET_ID);
+			contextIdsNode.put("verificationCardId", VERIFICATION_CARD_ID);
 
 			final ObjectNode partiallyDecryptedEncryptedPCCNode = mapper.createObjectNode();
 			final ArrayNode exponentiationProofsNode = SerializationUtils.createExponentiationProofsNode(exponentiationProofs);
@@ -189,8 +185,8 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		final ImmutableList<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 3)
 				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
 				.collect(toImmutableList());
-		final String otherVerificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final ContextIds otherContextIds = new ContextIds(electionEventId, verificationCardSetId, otherVerificationCardId);
+		final String otherVerificationCardId = uuidGenerator.generate();
+		final ContextIds otherContextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, otherVerificationCardId);
 
 		final ImmutableList<ControlComponentPartialDecryptPayload> inconsistent = payloads.append(
 				buildPayload(otherContextIds, 4, exponentiatedGammas, exponentiationProofs, gqGroup));

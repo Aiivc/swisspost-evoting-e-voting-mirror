@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.process.Status.GENERATED;
 
 import java.security.SignatureException;
 import java.util.ArrayList;
@@ -41,10 +42,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -52,30 +51,27 @@ public class ReturnCodesPayloadsGenerateService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesPayloadsGenerateService.class);
 
-	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService;
-	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
-	private final int chunkSize;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final VerificationCardSetService verificationCardSetService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
+	private final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService;
+	private final int chunkSize;
 
 	public ReturnCodesPayloadsGenerateService(
-			final VerificationCardSetRepository verificationCardSetRepository,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final VerificationCardSetService verificationCardSetService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService,
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
+			final VerificationCardSetDataGenerationService verificationCardSetDataGenerationService,
 			@Value("${sdm.process.generate.CMTable-chunk-size}")
-			final int chunkSize,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
-		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.configurationEntityStatusService = configurationEntityStatusService;
+			final int chunkSize) {
+		this.signatureKeystoreService = signatureKeystoreService;
+		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.verificationCardSetDataGenerationService = verificationCardSetDataGenerationService;
 		this.returnCodesPayloadsPersistenceService = returnCodesPayloadsPersistenceService;
 		this.chunkSize = chunkSize;
-		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -121,7 +117,7 @@ public class ReturnCodesPayloadsGenerateService {
 		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, verificationCardSetId: {}]",
 				returnCodesGenerationOutput.getElectionEventId(), verificationCardSetId);
 
-		configurationEntityStatusService.update(Status.GENERATED.name(), verificationCardSetId, verificationCardSetRepository);
+		verificationCardSetService.updateStatus(verificationCardSetId, GENERATED);
 		LOGGER.info("Verification card set is generated. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 	}
 

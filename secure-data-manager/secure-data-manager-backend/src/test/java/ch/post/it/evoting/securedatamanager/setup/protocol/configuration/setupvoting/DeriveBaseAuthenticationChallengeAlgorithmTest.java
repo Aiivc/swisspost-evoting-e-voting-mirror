@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -45,9 +45,11 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	private static final Hash hash = HashFactory.createHash();
 	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
-	private static final int extendedAuthenticationFactorLength = 4;
+	private static final int EXTENDED_AUTHENTICATION_FACTOR_LENGTH = 4;
+
 	private static DeriveBaseAuthenticationChallengeAlgorithm algorithm;
 	private static EvotingConfigService evotingConfigService;
+
 	private String electionEventId;
 	private String startVotingKey;
 	private String extendedAuthenticationFactor;
@@ -69,15 +71,15 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@DisplayName("with null arguments throws a NullPointerException")
 	void deriveBaseAuthenticationChallengeWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(null, extendedAuthenticationFactorLength, startVotingKey,
+				() -> algorithm.deriveBaseAuthenticationChallenge(null, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, startVotingKey,
 						extendedAuthenticationFactor
 				));
 		assertThrows(NullPointerException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, null,
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, null,
 						extendedAuthenticationFactor
 				));
 		assertThrows(NullPointerException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, startVotingKey, null));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, startVotingKey, null));
 	}
 
 	@Test
@@ -85,7 +87,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithInvalidElectionEventIdThrows() {
 		final String invalidElectionEventId = electionEventId + "$";
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(invalidElectionEventId, extendedAuthenticationFactorLength, startVotingKey,
+				() -> algorithm.deriveBaseAuthenticationChallenge(invalidElectionEventId, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, startVotingKey,
 						extendedAuthenticationFactor
 				));
 	}
@@ -95,7 +97,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithInvalidStartVotingKeyThrows() {
 		final String invalidStartVotingKey = startVotingKey.toUpperCase(Locale.ENGLISH);
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, invalidStartVotingKey,
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, invalidStartVotingKey,
 						extendedAuthenticationFactor
 				));
 	}
@@ -105,13 +107,13 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithStartVotingKeyWrongSizeThrows() {
 		final String tooLongStartVotingKey = startVotingKey + "a";
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, tooLongStartVotingKey,
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, tooLongStartVotingKey,
 						extendedAuthenticationFactor
 				));
 
 		final String tooShortStartVotingKey = startVotingKey.substring(1);
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, tooShortStartVotingKey,
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, tooShortStartVotingKey,
 						extendedAuthenticationFactor
 				));
 	}
@@ -123,7 +125,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 
 		final String invalidExtendedAuthenticationFactor = "a" + extendedAuthenticationFactor.substring(1);
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, startVotingKey,
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, startVotingKey,
 						invalidExtendedAuthenticationFactor
 				));
 		assertEquals("The extended authentication factor must be a digit of correct size.", exception.getMessage());
@@ -136,7 +138,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 
 		final String invalidExtendedAuthenticationFactor = extendedAuthenticationFactor + "1";
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, startVotingKey,
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, EXTENDED_AUTHENTICATION_FACTOR_LENGTH, startVotingKey,
 						invalidExtendedAuthenticationFactor
 				));
 		assertEquals("The extended authentication factor must be a digit of correct size.", exception.getMessage());
@@ -160,7 +162,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 
 		final String shortExtendedAuthenticationFactor = extendedAuthenticationFactor.substring(4);
 		assertDoesNotThrow(() -> deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(electionEventId,
-				extendedAuthenticationFactorLength, startVotingKey,
+				EXTENDED_AUTHENTICATION_FACTOR_LENGTH, startVotingKey,
 				shortExtendedAuthenticationFactor));
 	}
 

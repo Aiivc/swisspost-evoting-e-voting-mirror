@@ -17,9 +17,9 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthentication
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.process.BallotBoxEntity;
 import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
-import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateValidator;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
@@ -103,23 +103,25 @@ public class VerifyAuthenticationChallengeService {
 	}
 
 	private void validateBallotBoxTime(final AuthenticationStep authenticationStep, final String credentialId) {
-		final VerificationCardSetEntity verificationCardSetEntity = verificationCardService.getVerificationCardSetEntity(credentialId);
+		final BallotBoxEntity ballotBoxEntity = verificationCardService
+				.getVerificationCardSetEntity(credentialId)
+				.getBallotBox();
 
 		final LocalDateTime now = LocalDateTimeUtils.now();
-		final LocalDateTime ballotBoxStartTime = verificationCardSetEntity.getBallotBoxStartTime();
+		final LocalDateTime ballotBoxStartTime = ballotBoxEntity.getBallotBoxStartTime();
 		// The voter can still vote and confirm during the grace period window after the ballot box is closed.
-		LocalDateTime ballotBoxFinishTime = verificationCardSetEntity.getBallotBoxFinishTime();
+		LocalDateTime ballotBoxFinishTime = ballotBoxEntity.getBallotBoxFinishTime();
 		if (AuthenticationStep.SEND_VOTE.equals(authenticationStep) || AuthenticationStep.CONFIRM_VOTE.equals(authenticationStep)) {
-			ballotBoxFinishTime = ballotBoxFinishTime.plusSeconds(verificationCardSetEntity.getGracePeriod());
+			ballotBoxFinishTime = ballotBoxFinishTime.plusSeconds(ballotBoxEntity.getGracePeriod());
 		}
 
 		if (now.isBefore(ballotBoxStartTime)) {
 			final String errorMessage = String.format("The ballot box is not open yet. [step: %s, credentialId: %s, ballotBoxId: %s]",
-					authenticationStep, credentialId, verificationCardSetEntity.getBallotBoxId());
+					authenticationStep, credentialId, ballotBoxEntity.getBallotBoxId());
 			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.BALLOT_BOX_NOT_STARTED, errorMessage);
 		} else if (now.isAfter(ballotBoxFinishTime)) {
 			final String errorMessage = String.format("The ballot box is closed. [step: %s, credentialId: %s, ballotBoxId: %s]", authenticationStep,
-					credentialId, verificationCardSetEntity.getBallotBoxId());
+					credentialId, ballotBoxEntity.getBallotBoxId());
 			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.BALLOT_BOX_ENDED, errorMessage);
 		}
 	}

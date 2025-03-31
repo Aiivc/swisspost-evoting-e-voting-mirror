@@ -137,7 +137,7 @@ public class ChoiceReturnCodesService {
 		final String newCorrelationId = messageHandler.generateCorrelationId();
 		workflowShelfService.pushToShelf(newCorrelationId, contextShelf);
 
-		// Ask the control components to compute the Long Choice Return Codes shares. The DecryptPCC will be done at same time by the CCs.
+		// Ask the control components to compute the long Choice Return Code shares. The DecryptPCC will be done at same time by the CCs.
 		messageHandler.sendMessage(combinedPCCPayloads, newCorrelationId);
 	}
 

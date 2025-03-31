@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -41,7 +42,8 @@ class SuccessfulAuthenticationAttemptsConverterTest {
 
 	@BeforeEach
 	void setup() {
-		final ImmutableList<String> successfulAuthenticationChallenges = Stream.generate(() -> RANDOM.genRandomString(44, base64Alphabet))
+		final ImmutableList<String> successfulAuthenticationChallenges = Stream.generate(
+						() -> RANDOM.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 				.limit(5)
 				.collect(toImmutableList());
 		attempts = new SuccessfulAuthenticationAttempts(successfulAuthenticationChallenges);

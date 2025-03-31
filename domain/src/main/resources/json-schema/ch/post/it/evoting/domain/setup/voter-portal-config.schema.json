@@ -150,16 +150,28 @@
 			"type": "object",
 			"properties": {
 				"de": {
-					"$ref": "#/$defs/faqSectionContent"
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/faqSectionContent"
+					}
 				},
 				"fr": {
-					"$ref": "#/$defs/faqSectionContent"
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/faqSectionContent"
+					}
 				},
 				"it": {
-					"$ref": "#/$defs/faqSectionContent"
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/faqSectionContent"
+					}
 				},
 				"rm": {
-					"$ref": "#/$defs/faqSectionContent"
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/faqSectionContent"
+					}
 				}
 			},
 			"required": [

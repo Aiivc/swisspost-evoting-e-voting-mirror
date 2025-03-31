@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {NgModule} from '@angular/core';
 import {PreloadAllModules, RouterModule, Routes} from '@angular/router';
@@ -8,12 +8,13 @@ import {FinalizationPageComponent} from "./finalization-page/finalization-page.c
 import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
 import {BackAction, RouteData, VotingStep} from "@vp/util-types";
 import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/ui-guards";
-import {ChooseComponent} from "@vp/new-step-choose";
+import {ChooseComponent} from "@vp/step-choose";
 import {ConfirmComponent} from "@vp/step-confirm";
 import {LegalTermsComponent} from "@vp/step-legal-terms";
-import {ReviewComponent} from "@vp/new-step-review";
+import {ReviewComponent} from "@vp/step-review";
 import {StartVotingComponent} from "@vp/step-start-voting";
-import {VerifyComponent} from "@vp/new-step-verify";
+import {VerifyComponent} from "@vp/step-verify";
+import {CastComponent} from "../../libs/step-cast/src/lib/cast/cast.component";
 
 export const routes: Routes = [
 	{
@@ -72,10 +73,18 @@ export const routes: Routes = [
 			{
 				path: VotingStep.Verify,
 				data: {
-					reachableSteps: [],
+					reachableSteps: [VotingStep.Cast],
 					backAction: BackAction.ShowLeaveProcessDialog,
 				} as RouteData,
 				component: VerifyComponent,
+			},
+			{
+				path: VotingStep.Cast,
+				data: {
+					reachableSteps: [VotingStep.Verify],
+					backAction: BackAction.ShowLeaveProcessDialog,
+				} as RouteData,
+				component: CastComponent,
 			},
 			{
 				path: VotingStep.Confirm,

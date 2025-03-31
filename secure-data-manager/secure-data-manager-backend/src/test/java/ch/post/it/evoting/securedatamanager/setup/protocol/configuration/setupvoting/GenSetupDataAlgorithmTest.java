@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -26,12 +26,13 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
+import ch.post.it.evoting.evotinglibraries.xml.primesmappingtable.PartialPrimesMappingTableEntryBuilder;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
-import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.PrimesMappingTableEntrySubsetBuilder;
 
 /**
  * Tests of GenSetupDataAlgorithm.
@@ -39,7 +40,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.PrimesMap
 @DisplayName("GenSetupDataAlgorithm")
 class GenSetupDataAlgorithmTest {
 
-	private static ImmutableList<PrimesMappingTableEntrySubset> primesMappingTableEntrySubsets;
+	private static ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries;
 	private final Random random = RandomFactory.createRandom();
 	private final GenSetupDataAlgorithm genSetupDataAlgorithm = new GenSetupDataAlgorithm(random,
 			new PrimesMappingTableAlgorithms(), new GetElectionEventEncryptionParametersAlgorithm(ElGamalFactory.createElGamal()));
@@ -47,7 +48,7 @@ class GenSetupDataAlgorithmTest {
 
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException {
-		final URI uri = GenSetupDataAlgorithm.class.getClassLoader().getResource("testdata/election-events/Post_E2E_DEV/D1/data-integration-service/configuration-anonymized.xml").toURI();
+		final URI uri = GenSetupDataAlgorithm.class.getResource("/configuration-anonymized.xml").toURI();
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
@@ -57,13 +58,13 @@ class GenSetupDataAlgorithmTest {
 						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 				.collect(toImmutableList());
-		primesMappingTableEntrySubsets = PrimesMappingTableEntrySubsetBuilder.create(configuration, domainsOfInfluence);
+		partialPrimesMappingTableEntries = PartialPrimesMappingTableEntryBuilder.create(configuration, domainsOfInfluence);
 	}
 
 	@BeforeEach
 	void setUp() {
-		final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationMap = ImmutableMap.of(
-				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()), primesMappingTableEntrySubsets
+		final ImmutableMap<String, ImmutableList<PartialPrimesMappingTableEntry>> optionsInformationMap = ImmutableMap.of(
+				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()), partialPrimesMappingTableEntries
 		);
 
 		context = new GenSetupDataContext(optionsInformationMap);

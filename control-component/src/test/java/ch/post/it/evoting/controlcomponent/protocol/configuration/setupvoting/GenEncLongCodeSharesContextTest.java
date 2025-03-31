@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
@@ -143,7 +143,7 @@ class GenEncLongCodeSharesContextTest {
 
 	@Test
 	@DisplayName("null verification card ids throws NullPointerException")
-	void nullVERIFICATION_CARD_IDS() {
+	void nullVerificationCardIds() {
 		final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)
 				.setNodeId(NODE_ID)
@@ -157,8 +157,8 @@ class GenEncLongCodeSharesContextTest {
 
 	@Test
 	@DisplayName("non unique verification card ids throws IllegalArgumentException")
-	void nonUniqueVERIFICATION_CARD_IDS() {
-		final ImmutableList<String> VERIFICATION_CARD_IDSWithDuplicates = ImmutableList.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(1),
+	void nonUniqueVerificationCardIds() {
+		final ImmutableList<String> verificationCardIdsWithDuplicates = ImmutableList.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(1),
 				VERIFICATION_CARD_IDS.get(0));
 
 		final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
@@ -166,7 +166,7 @@ class GenEncLongCodeSharesContextTest {
 				.setNodeId(NODE_ID)
 				.setElectionEventId(ELECTION_EVENT_ID)
 				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
-				.setVerificationCardIds(VERIFICATION_CARD_IDSWithDuplicates)
+				.setVerificationCardIds(verificationCardIdsWithDuplicates)
 				.setNumberOfVotingOptions(numberOfVotingOptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);

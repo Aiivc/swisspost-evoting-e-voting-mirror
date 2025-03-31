@@ -11,7 +11,9 @@
 		"confirm": "Conferma",
 		"save": "Salvare",
 		"delete": "Eliminare",
-		"close": "Chiudi"
+		"close": "Chiudi",
+		"hide": "Nascondi",
+		"show": "Mostra"
 	},
 	"error": {
 		"generic": "Qualcosa è andato storto. Contattare il supporto.",
@@ -50,7 +52,7 @@
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Esporta [4]",
 		"IMPORT_FROM_SETUP_4": "Importa [4]",
-		"CONFIGURE_VOTER_PORTAL": "Configurazione del portale di voto",
+		"CONFIGURE_VOTER_PORTAL": "Configura il portale di voto",
 		"UPLOAD_CONFIGURATION_2": "Carica configurazione 2",
 		"MIX_DOWNLOAD": "Miscela e scarica",
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
@@ -399,7 +401,7 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Configurazione del portale di voto",
+		"title": "Configura il portale di voto",
 		"instruction": "Si prega di configurare il portale di voto fornendo i file di configurazione, favicon e logo.",
 		"pageActions": {
 			"instruction": "Si prega di configurare il portale di voto.",
@@ -425,7 +427,7 @@
 	},
 	"mixAndDownload": {
 		"title": "Miscelazione e Scaricamento Cabina/e Elettorale/i",
-		"instruction": "È possibile miscelare e scaricare, esportare cabine elettorali di test e regolari.",
+		"instruction": "È possibile miscelare e scaricare cabine elettorali di test e regolari, esportare cabine elettorali di test.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
 			"mixAndDownload": "Miscela e Scarica Cabine Elettorali",
@@ -433,10 +435,9 @@
 			"error": "La miscelazione e il download non sono riusciti."
 		},
 		"exportSection": {
-			"fullExportNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne mescolate e scaricate. Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali rimanenti",
-			"fullExportReady": "Tutte le cabine elettorali sono state miscelate e scaricate, si prega di esportare",
+			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne mescolate e scaricate.",
+			"mixAndDownloadComplete": "Tutte le cabine elettorali sono state miscelate e scaricate",
 			"exportTemporary": "Esportazione parziale",
-			"export": "Esporta",
 			"error": "L'esportazione non è riuscita."
 		},
 		"confirmation": {
@@ -507,7 +508,16 @@
 				"TIME_OUT": "Timeout",
 				"CONNECTION_ERROR": "Errore di connessione"
 			}
-		}
+		},
+		"results": "Risultati"
+	},
+	"results" : {
+		"partyVotes": "Suffragi di partito",
+		"candidateVotes": "Suffragi personali",
+		"additionalVotes": "Suffragi di complemento",
+		"candidateName": "Nome",
+		"confirmedVotes": "Voti confermati",
+		"eligibleVoters": "Elettori aventi diritto"
 	},
 	"selectSettings": {
 		"title": "Seleziona evento elettorale",
@@ -556,7 +566,7 @@
 				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
 				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)",
 				"useProxy": "Utilizare un proxy",
-				"proxyConfig": "Configurazione del proxy secondo i parametri standard di Spring. Un parametro per riga.",
+				"proxyConfig": "Configurazione del proxy",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
@@ -569,7 +579,7 @@
 				"verifierFolder": "Cartella dei Dati del Verifier",
 				"voterPortalConfigurationFolder": "Cartella della Configurazione del Portale di Voto",
 				"disFolder": "Cartella dei Dati del DIS",
-				"password": "Password di cifratura per database, import/export SDM e insieme di dati del Verifier"
+				"password": "Password di cifratura per import/export SDM e insieme di dati del Verifier"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

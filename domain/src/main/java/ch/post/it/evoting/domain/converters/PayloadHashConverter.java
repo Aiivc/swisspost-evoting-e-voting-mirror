@@ -8,11 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-import com.google.common.base.Preconditions;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 
 @Converter

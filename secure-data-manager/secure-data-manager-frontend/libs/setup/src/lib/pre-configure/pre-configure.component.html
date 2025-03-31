@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 
 <sdm-page-title
@@ -79,7 +79,7 @@
 		<!-- Pre-configuration error -->
 		<ng-container *ngIf="configurationSummary" onError>
 			<p *ngIf="!pageActionsComponent.hasErrorFeedback">
-				{{ 'preConfigure.pageActions.error.default' | translate }}
+				{{ 'preConfigure.pageActions.error.DEFAULT' | translate }}
 			</p>
 			<p *ngIf="pageActionsComponent.hasErrorFeedback">
 				{{ 'preConfigure.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
@@ -101,7 +101,7 @@
 
 <ev-summary *ngIf="configurationSummary" [headingLevel]="2" [summary]="configurationSummary"></ev-summary>
 
-<div *ngIf="configurationSummary && workflowStatus !== WorkflowStatus.Complete" class="list-group mt-3">
+<div *ngIf="configurationSummary && workflowStatus !== WorkflowStatus.Complete" class="list-group mt-2">
 	<div class="list-group-item list-group-item-info">
 		<div class="form-check">
 			<input

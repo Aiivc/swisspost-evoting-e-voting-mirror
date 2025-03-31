@@ -129,6 +129,14 @@ export const appRoutes: SdmRoute[] = [
 				title: 'mixAndDownload.title',
 				data: {
 					workflowStep: WorkflowStep.MixAndDownload,
+				},
+			},
+			{
+				path: 'export-5',
+				component: ExportComponent,
+				title: 'dataExchange.export.title.5',
+				data: {
+					workflowStep: WorkflowStep.ExportToTally5,
 					exchangeIndex: '5',
 				},
 			},

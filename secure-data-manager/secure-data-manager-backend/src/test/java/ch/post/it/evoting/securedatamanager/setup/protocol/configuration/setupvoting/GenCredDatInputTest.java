@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -32,13 +32,14 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 
 class GenCredDatInputTest {
 
-	private final static int bound = 12;
+	private static final int BOUND = 12;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final ZqGroup zqGroup = GroupTestData.getZqGroup();
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-	private final int size = srand.nextInt(bound) + 1;
+	private final int size = srand.nextInt(BOUND) + 1;
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
 	private final ImmutableList<String> startVotingKeys = Stream.generate(ElectionSetupUtils::genStartVotingKey)

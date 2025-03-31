@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -19,9 +18,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -29,10 +26,11 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final int NODE_ID = 1;
-	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
+
 	private static LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload;
 	private static ObjectNode rootNode;
 
@@ -40,14 +38,14 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
-		longVoteCastReturnCodesAllowListResponsePayload = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, electionEventId,
-				verificationCardSetId);
+		longVoteCastReturnCodesAllowListResponsePayload = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, ELECTION_EVENT_ID,
+				VERIFICATION_CARD_SET_ID);
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
 		rootNode.set("nodeId", mapper.readTree(mapper.writeValueAsString(NODE_ID)));
-		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(electionEventId)));
-		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(verificationCardSetId)));
+		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(ELECTION_EVENT_ID)));
+		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(VERIFICATION_CARD_SET_ID)));
 	}
 
 	@Test
@@ -64,8 +62,8 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 				LongVoteCastReturnCodesAllowListResponsePayload.class);
 		assertEquals(longVoteCastReturnCodesAllowListResponsePayload, deserializedPayload);
 		assertEquals(NODE_ID, longVoteCastReturnCodesAllowListResponsePayload.nodeId());
-		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.electionEventId());
-		assertEquals(verificationCardSetId, longVoteCastReturnCodesAllowListResponsePayload.verificationCardSetId());
+		assertEquals(ELECTION_EVENT_ID, longVoteCastReturnCodesAllowListResponsePayload.electionEventId());
+		assertEquals(VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowListResponsePayload.verificationCardSetId());
 	}
 
 	@Test
@@ -82,22 +80,22 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 	void testInvalidElectionEventContext() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, null, verificationCardSetId)),
+						() -> new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, null, VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, "invalidElectionEventId", verificationCardSetId)),
+						() -> new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, "invalidElectionEventId", VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(NullPointerException.class,
-						() -> new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, electionEventId, null)),
+						() -> new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, ELECTION_EVENT_ID, null)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, electionEventId, "invalidVerificationCardSetId")));
+						() -> new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, ELECTION_EVENT_ID, "invalidVerificationCardSetId")));
 	}
 
 	@Test
 	@DisplayName("equals give expected result")
 	void testEquality() {
-		final LongVoteCastReturnCodesAllowListResponsePayload same = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, electionEventId,
-				verificationCardSetId);
+		final LongVoteCastReturnCodesAllowListResponsePayload same = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, ELECTION_EVENT_ID,
+				VERIFICATION_CARD_SET_ID);
 		final LongVoteCastReturnCodesAllowListResponsePayload different = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID,
-				RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet), verificationCardSetId);
+				uuidGenerator.generate(), VERIFICATION_CARD_SET_ID);
 
 		assertAll(
 				() -> assertEquals(longVoteCastReturnCodesAllowListResponsePayload, longVoteCastReturnCodesAllowListResponsePayload),

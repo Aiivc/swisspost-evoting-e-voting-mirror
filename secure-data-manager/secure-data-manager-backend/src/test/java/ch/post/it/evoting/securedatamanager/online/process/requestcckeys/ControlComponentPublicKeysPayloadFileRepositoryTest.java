@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
@@ -44,11 +44,13 @@ import ch.post.it.evoting.securedatamanager.online.process.OnlinePathResolver;
 
 @DisplayName("ControlComponentPublicKeysPayloadFileRepository")
 class ControlComponentPublicKeysPayloadFileRepositoryTest {
+
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	public static final String NON_EXISTING_ELECTIOn_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String ELECTION_EVENT_ID = "314BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final int NODE_ID = 1;
 	private static final int NON_EXISTING_NODE_ID = 5;
+
 	private static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
 	private static ElGamalGenerator elGamalGenerator;
@@ -140,7 +142,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for non existing payload returns false")
 		void nonExistingPayload() {
-			assertFalse(controlComponentPublicKeysPayloadFileRepository.existsById(NON_EXISTING_ELECTIOn_EVENT_ID, NODE_ID));
+			assertFalse(controlComponentPublicKeysPayloadFileRepository.existsById(NON_EXISTING_ELECTION_EVENT_ID, NODE_ID));
 		}
 
 	}

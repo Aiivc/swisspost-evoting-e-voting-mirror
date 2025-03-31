@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -32,8 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -51,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -61,7 +59,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 @DisplayName("SendVoteAgreementAlgorithm with")
 class SendVoteAgreementAlgorithmTest {
 
-	private static Random random;
 	private static ZeroKnowledgeProof zeroKnowledgeProof;
 	private static GetHashContextAlgorithm getHashContextAlgorithm;
 	private static int numberOfSelections;
@@ -75,7 +72,7 @@ class SendVoteAgreementAlgorithmTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		random = RandomFactory.createRandom();
+		final Random random = RandomFactory.createRandom();
 		zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		final Hash hash = HashFactory.createHash();
@@ -175,10 +172,10 @@ class SendVoteAgreementAlgorithmTest {
 			final ImmutableList<ElGamalMultiRecipientKeyPair> ccrChoiceReturnCodesEncryptionKeyPairs) {
 		final GqGroup encryptionGroup = ccrChoiceReturnCodesEncryptionKeyPairs.get(0).getGroup();
 
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
 
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(encryptionGroup);
 		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(2);
@@ -259,6 +256,7 @@ class SendVoteAgreementAlgorithmTest {
 				.build();
 	}
 
+	@SuppressWarnings("java:S117")
 	private static GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> getValidCcrExponentiationProofs(
 			final SendVoteAgreementContext context,
 			final int numberOfSelections, final ImmutableList<ElGamalMultiRecipientKeyPair> ccrChoiceReturnCodesEncryptionKeyPairs,

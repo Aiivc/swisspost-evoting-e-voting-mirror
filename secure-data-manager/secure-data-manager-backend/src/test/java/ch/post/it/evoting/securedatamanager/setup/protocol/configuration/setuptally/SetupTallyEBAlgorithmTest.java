@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
@@ -197,6 +197,7 @@ class SetupTallyEBAlgorithmTest {
 		);
 	}
 
+	@SuppressWarnings("java:S117")
 	private static GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs(final int nodeId,
 			final ElGamalMultiRecipientKeyPair elGamalMultiRecipientKeyPair) {
 

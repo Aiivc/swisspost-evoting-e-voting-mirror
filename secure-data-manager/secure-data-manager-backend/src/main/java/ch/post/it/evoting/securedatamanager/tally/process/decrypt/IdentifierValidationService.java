@@ -45,7 +45,7 @@ public class IdentifierValidationService {
 		validateUUID(ballotBoxId);
 		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
 				electionEventId);
-		checkArgument(ballotBoxService.getBallotBoxesId(electionEventId).contains(ballotBoxId),
+		checkArgument(ballotBoxService.getBallotBoxIds(electionEventId).contains(ballotBoxId),
 				"The given ballot box ID does not belong to the given election event ID. [ballotBoxId: %s, electionEventId: %s]", ballotBoxId,
 				electionEventId);
 	}

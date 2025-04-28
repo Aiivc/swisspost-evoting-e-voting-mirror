@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,12 +21,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
@@ -37,8 +33,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("ElectionEventContextPayloadFileRepository")
 class ElectionEventContextPayloadFileRepositoryTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static ObjectMapper objectMapper;
 	private static String electionEventId;
 	private static String unsignedElectionEventId;
@@ -130,7 +125,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for non existing election event context payload returns false")
 		void nonExistingElectionEventContext() {
-			final String nonExistingElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String nonExistingElectionEventId = uuidGenerator.generate();
 			assertFalse(electionEventContextPayloadFileRepository.existsById(nonExistingElectionEventId));
 		}
 
@@ -150,7 +145,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for non existing election event context payload return empty optional")
 		void nonExistingElectionEventContext() {
-			final String nonExistingElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String nonExistingElectionEventId = uuidGenerator.generate();
 			assertFalse(electionEventContextPayloadFileRepository.findById(nonExistingElectionEventId).isPresent());
 		}
 

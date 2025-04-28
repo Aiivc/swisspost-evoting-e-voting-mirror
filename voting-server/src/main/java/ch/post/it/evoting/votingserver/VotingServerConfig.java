@@ -4,7 +4,7 @@
 package ch.post.it.evoting.votingserver;
 
 import java.time.Duration;
-import java.util.Optional;
+import java.util.Map;
 
 import jakarta.jms.ConnectionFactory;
 
@@ -56,10 +56,10 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.CBORObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantRoutingDataSource;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantRoutingSignatureKeystore;
@@ -69,6 +69,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 import ch.post.it.evoting.votingserver.messaging.MessageErrorHandler;
 
 import io.rsocket.frame.decoder.PayloadDecoder;
+import reactor.core.publisher.Hooks;
 
 @Configuration
 @EnableJpaRepositories
@@ -236,7 +237,7 @@ public class VotingServerConfig {
 
 	@Bean
 	public ContextHolder contextHolder(final TenantService tenantService) {
-		return new ContextHolder(Optional.of(tenantService));
+		return new ContextHolder(Map.of(ContextHolder.TENANT_ID, tenantService::existTenant), Hooks::enableAutomaticContextPropagation);
 	}
 
 	@Bean

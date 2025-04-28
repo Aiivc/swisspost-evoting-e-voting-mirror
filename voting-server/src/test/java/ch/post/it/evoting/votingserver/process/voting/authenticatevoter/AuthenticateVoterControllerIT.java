@@ -49,13 +49,13 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;

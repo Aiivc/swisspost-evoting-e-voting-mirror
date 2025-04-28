@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Candidate, ChosenCandidate, Eligibility} from 'electoral-model';
+import {Candidate, ChosenCandidate, Eligibility} from 'e-voting-libraries-ui-kit';
 
 export function isEligible(candidate: Candidate, candidatesChosenInPrimaryElection: Array<ChosenCandidate> | undefined) {
 	if (!candidatesChosenInPrimaryElection || candidate.eligibility !== Eligibility.EXPLICIT) {

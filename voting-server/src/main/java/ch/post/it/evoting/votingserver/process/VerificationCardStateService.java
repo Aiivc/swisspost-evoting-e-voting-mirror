@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -92,11 +92,6 @@ public class VerificationCardStateService {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
-		final VerificationCardState verificationCardState = verificationCardStateEntity.getState();
-
-		checkState(VerificationCardState.CONFIRMING.equals(verificationCardState),
-				"The current state does not allow to get confirmation attempts. [verificationCardId: %s, verificationCardState: %s]",
-				verificationCardId, verificationCardState);
 
 		return verificationCardStateEntity.getConfirmationAttempts();
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
@@ -30,6 +30,7 @@ import {RouterModule} from "@angular/router";
 		UiDirectivesModule,
 	],
 	declarations: [StartVotingComponent, ExtendedFactorComponent],
-	providers: [provideNgxMask({ validation: false })],
+	providers: [provideNgxMask({validation: false})],
 })
-export class StartVotingModule {}
+export class StartVotingModule {
+}

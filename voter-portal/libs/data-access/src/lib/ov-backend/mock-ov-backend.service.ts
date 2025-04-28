@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {RandomInt} from '@vp/util-testing';
 import {
@@ -17,8 +17,7 @@ import {BackendService} from '@vp/data-access';
 import * as mockVoteTexts from './mock-vote-texts.json';
 import * as mockElectionTexts from './mock-election-texts.json';
 import * as mockVoterPortalConfig from './mock-voter-portal-config.json';
-import {isStandardBallot, isVoteTexts} from "@vp/util-helpers";
-import {ElectionTexts, Texts, VoterAnswers, VoteTexts} from 'electoral-model';
+import {ElectionTexts, isVariantBallot, isVoteTexts, Texts, VoterAnswers, VoteTexts} from 'e-voting-libraries-ui-kit';
 
 function generateId(length: number) {
 	return Array.from({length}, () => RandomInt(10)).join('');
@@ -45,12 +44,7 @@ class MockOvBackendService implements BackendService {
 		texts.forEach(text => {
 			if (isVoteTexts(text)) {
 				text.ballots.forEach(ballot => {
-					if (isStandardBallot(ballot)) {
-						shortChoiceReturnCodes.push({
-							questionIdentification: ballot.questionIdentification,
-							shortChoiceReturnCode: generateId(4)
-						});
-					} else {
+					if (isVariantBallot(ballot)) {
 						ballot.standardQuestions.forEach(question =>
 							shortChoiceReturnCodes.push({
 								questionIdentification: question.questionIdentification,
@@ -61,6 +55,12 @@ class MockOvBackendService implements BackendService {
 								questionIdentification: question.questionIdentification,
 								shortChoiceReturnCode: generateId(4)
 							}));
+
+					} else {
+						shortChoiceReturnCodes.push({
+							questionIdentification: ballot.questionIdentification,
+							shortChoiceReturnCode: generateId(4)
+						});
 					}
 				});
 			} else {

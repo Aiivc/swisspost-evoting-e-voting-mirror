@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Component, inject, Input} from '@angular/core';
-import {Candidate} from 'electoral-model';
+import {Candidate} from 'e-voting-libraries-ui-kit';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({

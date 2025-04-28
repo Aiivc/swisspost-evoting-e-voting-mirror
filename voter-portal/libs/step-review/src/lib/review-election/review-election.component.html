@@ -1,40 +1,19 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<vp-contest-accordion
-	[title]="electionInformation.election.electionDescription | translateText"
->
-	<div
-		class="election-wrapper"
-		id="election-wrapper-{{
-			electionInformation.election.electionIdentification
-		}}"
-	>
-		<div class="election">
-			@if (electionInformation.lists.length > 0) {
-				<vp-list-choice
-					[headingLevel]="3"
-					[electionInformation]="electionInformation"
-					[electionInformationAnswers]="electionInformationAnswers"
-				/>
-			}
-
-			<ul class="candidates list-unstyled">
-				@for (
-					emptyPosition of electionInformation.emptyList.emptyPositions
-						| sortBy: 'positionOnList';
-					track $index
-				) {
-					<li>
-						<vp-candidate-choice
-							[headingLevel]="candidateHeadingLevel"
-							[electionInformation]="electionInformation"
-							[electionInformationAnswers]="electionInformationAnswers"
-							[emptyPosition]="emptyPosition"
-						/>
-					</li>
-				}
-			</ul>
-		</div>
-	</div>
-</vp-contest-accordion>
+<vp-accordion-election [electionInformation]="electionInformation">
+	<ng-template #listTemplate>
+		<vp-answer-list
+				[electionInformationAnswers]="electionInformationAnswers"
+				[electionInformation]="electionInformation"
+		/>
+	</ng-template>
+	<ng-template #candidateTemplate let-emptyPosition="emptyPosition">
+		<vp-answer-candidate
+				[electionInformationAnswers]="electionInformationAnswers"
+				[electionInformation]="electionInformation"
+				[emptyPosition]="emptyPosition"
+				[headingLevel]="5"
+		/>
+	</ng-template>
+</vp-accordion-election>

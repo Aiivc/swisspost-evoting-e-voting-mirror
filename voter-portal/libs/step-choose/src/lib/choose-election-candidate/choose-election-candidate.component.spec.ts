@@ -1,23 +1,21 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, fakeAsync, TestBed, tick,} from '@angular/core/testing';
 import {ChooseElectionCandidateComponent} from './choose-election-candidate.component';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
-import {TranslateTextPipe, UiPipesModule} from '@vp/ui-pipes';
-import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, EmptyPosition} from 'electoral-model';
+import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, EmptyPosition, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {DebugElement, DestroyRef, SimpleChange} from '@angular/core';
 import {ChooseElectionComponent} from '../choose-election/choose-election.component';
 import {ChooseFormService} from '../choose-form.service';
 import {TranslateModule} from '@ngx-translate/core';
-import {UiComponentsModule} from '@vp/ui-components';
+import {AnswerComponent, UiComponentsModule} from '@vp/ui-components';
 import {UiDirectivesModule} from '@vp/ui-directives';
 import {NgbModal, NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {By} from '@angular/platform-browser';
 import {ModalCandidateComponent} from '../modal-candidate/modal-candidate.component';
 import {ChooseElectionCandidateWriteInComponent} from '../choose-election-candidate-write-in/choose-election-candidate-write-in.component';
-import {CandidateContainerComponent, CandidateTitleComponent,} from '@vp/feature-candidate';
 
 const MockChooseFormService = {
 	createChosenCandidateFormGroup: jest.fn().mockReturnValue(
@@ -65,15 +63,13 @@ describe('ChooseElectionCandidateComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				ChooseElectionCandidateComponent,
-				MockComponent(CandidateContainerComponent),
-				MockComponent(CandidateTitleComponent),
+				MockComponent(AnswerComponent),
 				MockComponent(ChooseElectionCandidateWriteInComponent),
 				MockPipe(TranslateTextPipe),
 			],
 			imports: [
 				MockModule(ReactiveFormsModule),
 				MockModule(TranslateModule),
-				MockModule(UiPipesModule),
 				MockModule(UiComponentsModule),
 				MockModule(UiDirectivesModule),
 				MockModule(NgbModule),
@@ -330,17 +326,13 @@ describe('ChooseElectionCandidateComponent', () => {
 				).toBeNull();
 			});
 
-			it('should show the selection feedback when the modal result resolves until the selection button blurs', () => {
+			it('should show the selection feedback when the modal result resolves', () => {
 				expect(getSelectionFeedback()).toBeNull();
 
 				selectionButton.nativeElement.focus();
 				selectionButton.nativeElement.click();
 				fixture.detectChanges();
 				expect(getSelectionFeedback()).toBeTruthy();
-
-				selectionButton.nativeElement.blur();
-				fixture.detectChanges();
-				expect(getSelectionFeedback()).toBeNull();
 			});
 		});
 

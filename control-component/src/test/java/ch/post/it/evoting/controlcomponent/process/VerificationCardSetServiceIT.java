@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,12 +22,12 @@ import org.springframework.test.context.ContextConfiguration;
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @SpringBootTest
@@ -35,11 +35,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @ActiveProfiles("test")
 @DisplayName("A verificationCardSetService")
 class VerificationCardSetServiceIT {
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
+	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
 
 	@Autowired
 	private VerificationCardSetService verificationCardSetService;
@@ -106,7 +105,7 @@ class VerificationCardSetServiceIT {
 	@DisplayName("setting a long vote cast return codes allow list with non-matching verification card set ids throws.")
 	@Test
 	void nonMatchingVerificationCardSetThrows() {
-		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = uuidGenerator.generate();
 		final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
@@ -120,8 +119,9 @@ class VerificationCardSetServiceIT {
 	@DisplayName("setting a long vote cast return codes allow list on a verification card set already containing throws.")
 	@Test
 	void alreadyExistsInputValidationTest() {
+		final Random random = RandomFactory.createRandom();
 		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-		final String longVoteCastReturnCode = random.genRandomString(48, base64Alphabet);
+		final String longVoteCastReturnCode = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.of(longVoteCastReturnCode);
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList);
 

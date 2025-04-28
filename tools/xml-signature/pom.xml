@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.0-RC7</version>
+		<version>1.5.0.0-RC8</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -17,7 +17,7 @@
 	<artifactId>xml-signature</artifactId>
 
 	<properties>
-		<logback.version>1.5.17</logback.version>
+		<logback.version>1.5.18</logback.version>
 	</properties>
 
 	<dependencies>
@@ -35,6 +35,10 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>e-voting-libraries-domain</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-protocol-algorithms</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
@@ -151,6 +155,7 @@
 									<directory>${project.parent.build.testOutputDirectory}/testdata</directory>
 									<includes>
 										<include>direct-trust/canton/*</include>
+										<include>direct-trust/secure-data-manager-setup/*</include>
 										<include>direct-trust/verifier/*</include>
 									</includes>
 								</resource>

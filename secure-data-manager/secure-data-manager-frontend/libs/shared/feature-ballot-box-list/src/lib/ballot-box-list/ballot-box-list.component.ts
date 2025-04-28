@@ -21,7 +21,6 @@ export class BallotBoxListComponent implements OnChanges {
 	@Input({required: true}) ballotBoxes!: Set<BallotBox>;
 	@Input({required: true}) describedById!: string;
 	@Input() showIdle = true;
-	@Input() enableResultLink = false;
 	@Input() enableCheckbox = true;
 	@Output() ballotBoxesSelected: EventEmitter<BallotBox[]> = new EventEmitter();
 	selectableBallotBoxes: Set<BallotBox> = new Set();

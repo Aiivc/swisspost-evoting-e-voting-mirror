@@ -5,16 +5,16 @@
 	<vp-header/>
 }
 
-<div class="container-fluid">
-	<div class="row">
-		<div class="col-sm-3 d-flex flex-column align-items-center">
-			<vp-stepper [childRouteSnapshot]="childRouteSnapshot" [class.invisible]="showHeaderOnly || noHeader"/>
-		</div>
-		<main class="col-sm-9 col-lg-7  col-xl-6" id="main" tabindex="-1">
-			@if (showHeaderOnly || noHeader) {
-				<vp-compatibility-check/>
-			}
-			<router-outlet/>
-		</main>
+@if (showHeaderOnly || noHeader) {
+	<vp-compatibility-check/>
+}
+
+<div class="container-lg grid px-0 px-sm-3 py-3 py-md-5" style="--ev-columns: 5; --ev-gap: 1.5rem 3rem">
+	<div class="g-col-5 g-col-md-1 py-3">
+		<vp-stepper [childRouteSnapshot]="childRouteSnapshot" [class.invisible]="showHeaderOnly || noHeader"/>
 	</div>
+
+	<main class="g-col-5 g-col-md-4 g-col-xl-3 bg-white rounded shadow p-3 p-sm-4 h-content" id="main" tabindex="-1">
+		<router-outlet/>
+	</main>
 </div>

@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,16 +23,14 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup {
 
@@ -44,11 +41,10 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 
 	@BeforeEach
 	void setUp() {
-		final Random random = RandomFactory.createRandom();
-		final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
 		final int numberOfEligibleVoters = 5;
-		final ImmutableList<String> verificationCardIds = Stream.generate(() -> random.genRandomString(ID_LENGTH, base16Alphabet))
+		final ImmutableList<String> verificationCardIds = Stream.generate(uuidGenerator::generate)
 				.limit(numberOfEligibleVoters)
 				.collect(toImmutableList());
 		final int numberOfVotingOptions = 3;

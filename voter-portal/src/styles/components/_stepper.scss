@@ -6,37 +6,40 @@
 @use "sass:color";
 @use "../bootstrap-overrides" as app;
 
+$breakpoint: md;
+
+:root {
+  --stepper-indicator-size: 28px;
+  --stepper-indicator-bg: #{app.$blue-100};
+  --stepper-indicator-border: #{app.$black};
+}
+
 vp-stepper {
-  @include app.media-breakpoint-down(sm) {
-    padding-block-start: map.get(app.$spacers, 4);
-    padding-inline: map.get(app.$spacers, 2);
+  @include app.media-breakpoint-down($breakpoint) {
     max-width: 100vw;
   }
 
-  @include app.media-breakpoint-up(sm) {
+  @include app.media-breakpoint-up($breakpoint) {
     position: sticky;
-    inset-block-start: map.get(app.$spacers, 4);
-    margin-block: map.get(app.$spacers, 5);
-    padding-block: map.get(app.$spacers, 3);
-    max-width: 12rem;
+    inset-block-start: map.get(app.$spacers, 3);
+    margin-block: map.get(app.$spacers, 3);
   }
 }
 
 .stepper {
-  --stepper-indicator-size: 28px;
-
   @include app.list-unstyled;
   display: flex;
   position: relative;
+  margin: 0;
 
   &::before {
     content: "";
     position: absolute;
     z-index: -1;
-    background-color: app.$border-color;
+    background-color: app.$border-color-translucent;
   }
 
-  @include app.media-breakpoint-down(sm) {
+  @include app.media-breakpoint-down($breakpoint) {
     flex-direction: row;
 
     &::before {
@@ -47,7 +50,7 @@ vp-stepper {
     }
   }
 
-  @include app.media-breakpoint-up(sm) {
+  @include app.media-breakpoint-up($breakpoint) {
     flex-direction: column;
     gap: map.get(app.$spacers, 4);
 
@@ -61,23 +64,22 @@ vp-stepper {
 }
 
 .stepper-item {
-  --stepper-indicator-bg: #{app.$success-bg-subtle};
-  --stepper-indicator-border: #{app.$success-border-subtle};
-
   display: flex;
   color: app.$text-muted;
 
-  &[aria-current] {
-    --stepper-indicator-bg: #{app.$info-bg-subtle};
-    --stepper-indicator-border: #{app.$success-border-subtle};
+  &:not([aria-current], [aria-current] ~ *) {
+    --stepper-indicator-bg: #{app.$green-100};
+    --stepper-indicator-border: #{app.$green-200};
+  }
 
+  &[aria-current] {
     font-weight: bold;
     color: app.$body-color;
   }
 
   &[aria-current] ~ & {
     --stepper-indicator-bg: #{app.$white};
-    --stepper-indicator-border: #{app.$border-color-translucent};
+    --stepper-indicator-border: #{app.$border-color};
 
     color: app.$body-color;
   }
@@ -86,7 +88,7 @@ vp-stepper {
     outline: 0;
   }
 
-  @include app.media-breakpoint-down(sm) {
+  @include app.media-breakpoint-down($breakpoint) {
     flex-direction: column-reverse;
     align-items: center;
     justify-content: start;
@@ -97,7 +99,7 @@ vp-stepper {
     overflow: hidden;
   }
 
-  @include app.media-breakpoint-up(sm) {
+  @include app.media-breakpoint-up($breakpoint) {
     flex-direction: row-reverse;
     align-items: baseline;
     justify-content: start;
@@ -115,11 +117,11 @@ vp-stepper {
   border: 1px solid var(--stepper-indicator-border);
   border-radius: 50rem;
 
-  @include app.media-breakpoint-down(sm) {
+  @include app.media-breakpoint-down($breakpoint) {
     text-indent: 0;
   }
 
-  @include app.media-breakpoint-up(sm) {
+  @include app.media-breakpoint-up($breakpoint) {
     margin-inline-end: map.get(app.$spacers, 2);
   }
 }
@@ -133,7 +135,7 @@ vp-stepper {
   width: var(--stepper-symbol-size);
   font-size: var(--stepper-symbol-size);
 
-  @include app.media-breakpoint-down(sm) {
+  @include app.media-breakpoint-down($breakpoint) {
     display: none;
   }
 }

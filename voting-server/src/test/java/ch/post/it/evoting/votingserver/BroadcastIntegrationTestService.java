@@ -39,7 +39,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageRepository;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 

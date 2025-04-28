@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -20,10 +19,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -34,7 +33,7 @@ class BallotBoxesReportTest {
 	private static final int COUNT_UPPER_BOUND = 10;
 	private static final int BALLOT_BOXES_UPPER_BOUND = 10;
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Base16Alphabet BASE_16_ALPHABET = Base16Alphabet.getInstance();
+	private static final UUIDGenerator UUID_GENERATOR = UUIDGenerator.getInstance();
 	private static final ObjectMapper OBJECT_MAPPER = DomainObjectMapper.getNewInstance();
 
 	private ObjectNode rootNode;
@@ -43,13 +42,13 @@ class BallotBoxesReportTest {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, BASE_16_ALPHABET);
+		electionEventId = UUID_GENERATOR.generate();
 		final int nbrBallotBoxes = RANDOM.genRandomInteger(BALLOT_BOXES_UPPER_BOUND) + 1;
 
 		final ImmutableList<BallotBoxInformation> ballotBoxesInformation = IntStream.range(0, nbrBallotBoxes)
 				.mapToObj(i -> {
 					final String name = RANDOM.genRandomString(NAME_LENGTH, LatinAlphabet.getInstance());
-					final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, BASE_16_ALPHABET);
+					final String verificationCardSetId = UUID_GENERATOR.generate();
 					final boolean isTest = RANDOM.genRandomInteger(1) < 0.5;
 					final int countICH = RANDOM.genRandomInteger(COUNT_UPPER_BOUND);
 					final int countACH = RANDOM.genRandomInteger(COUNT_UPPER_BOUND);

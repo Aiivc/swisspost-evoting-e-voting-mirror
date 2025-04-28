@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,24 +27,23 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A VoterInitialCodesPayloadService")
 class VoterInitialCodesPayloadServiceTest {
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String EXISTING_ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String EXISTING_VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
 	private static final String INVALID_ID = "invalidId";
 	private static final int NUMBER_OF_VOTER_INITIAL_CODES = 3;
 
@@ -74,9 +72,9 @@ class VoterInitialCodesPayloadServiceTest {
 	private static VoterInitialCodesPayload validVoterInitialCodesPayload() {
 		final ImmutableList<String> voterIdentifications = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
 		final ImmutableList<String> UUIDs = ImmutableList.of(
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet));
+				uuidGenerator.generate(),
+				uuidGenerator.generate(),
+				uuidGenerator.generate());
 		final ImmutableList<String> SVKs = ImmutableList.of(
 				ElectionSetupUtils.genStartVotingKey(),
 				ElectionSetupUtils.genStartVotingKey(),

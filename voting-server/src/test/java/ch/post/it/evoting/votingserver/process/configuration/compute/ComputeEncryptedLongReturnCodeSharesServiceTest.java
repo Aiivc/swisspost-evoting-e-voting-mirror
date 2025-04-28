@@ -69,8 +69,9 @@ class ComputeEncryptedLongReturnCodeSharesServiceTest {
 	static void setupAll() {
 		messageHandler = mock(MessageHandler.class);
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(IDEMPOTENT_EXECUTION_REPOSITORY,
-				HashService.getInstance());
+		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(HashService.getInstance(),
+				IDEMPOTENT_EXECUTION_REPOSITORY
+		);
 		encLongCodeShareRepository = mock(EncLongCodeShareRepository.class);
 		final QueuedComputeChunkIdsService queuedComputeChunkIdsService = Mockito.mock(QueuedComputeChunkIdsService.class);
 		computeEncryptedLongReturnCodeSharesService = new ComputeEncryptedLongReturnCodeSharesService(messageHandler, idempotenceService,

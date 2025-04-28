@@ -6,7 +6,7 @@ package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 

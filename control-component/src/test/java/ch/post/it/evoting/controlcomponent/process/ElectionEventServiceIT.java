@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.process;
 
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
@@ -25,13 +24,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
@@ -39,8 +35,7 @@ import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHold
 @DisplayName("ElectionEventService")
 class ElectionEventServiceIT {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private String electionEventId;
 	private GqGroup encryptionGroup;
@@ -58,7 +53,7 @@ class ElectionEventServiceIT {
 	void setUp() {
 		contextHolder.setTenantId(TEST_TENANT_ID);
 
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
 		encryptionGroup = GroupTestData.getGqGroup();
 
 		reset(electionEventRepository);
@@ -119,7 +114,7 @@ class ElectionEventServiceIT {
 		@Test
 		@DisplayName("non existent election throws IllegalStateException")
 		void nonExistentElection() {
-			final String nonExistentId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String nonExistentId = uuidGenerator.generate();
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventService.getEncryptionGroup(nonExistentId));

@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,15 +27,12 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -51,8 +47,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedSing
 @DisplayName("combineEncLongCodeShares called with")
 class CombineEncLongCodeSharesServiceTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static CombineEncLongCodeSharesService combineEncLongCodeSharesService;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ElectionEventContextPayload electionEventContextPayloadMock;
@@ -99,7 +94,7 @@ class CombineEncLongCodeSharesServiceTest {
 	void setUp() {
 		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 		final int chunkId = 1;
-		final ImmutableList<String> verificationCardIds = Stream.generate(() -> random.genRandomString(ID_LENGTH, base16Alphabet))
+		final ImmutableList<String> verificationCardIds = Stream.generate(uuidGenerator::generate)
 				.limit(verificationCardSetContext.getNumberOfEligibleVoters())
 				.collect(ImmutableList.toImmutableList());
 		final int numberOfVotingOptions = verificationCardSetContext.getNumberOfVotingOptions();
@@ -160,7 +155,7 @@ class CombineEncLongCodeSharesServiceTest {
 	@Test
 	@DisplayName("encrypted node long return code shares chunk of other election event throws IllegalArgumentException")
 	void combineEncLongCodeSharesWithOtherElectionEventChunkThrows() {
-		final String otherElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String otherElectionEventId = uuidGenerator.generate();
 		final EncryptedNodeLongReturnCodeSharesChunk nonConsistentChunk = encryptedNodeLongReturnCodeSharesChunkBuilder
 				.setElectionEventId(otherElectionEventId)
 				.build();
@@ -178,7 +173,7 @@ class CombineEncLongCodeSharesServiceTest {
 	@Test
 	@DisplayName("encrypted node long return code shares chunk of other verification card set throws IllegalArgumentException")
 	void combineEncLongCodeSharesWithOtherVerificationCardSetChunkThrows() {
-		final String otherVerificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String otherVerificationCardSetId = uuidGenerator.generate();
 		final EncryptedNodeLongReturnCodeSharesChunk nonConsistentChunk = encryptedNodeLongReturnCodeSharesChunkBuilder
 				.setVerificationCardSetId(otherVerificationCardSetId)
 				.build();
@@ -196,7 +191,7 @@ class CombineEncLongCodeSharesServiceTest {
 	@Test
 	@DisplayName("non existent verification card set id throws IllegalArgumentException")
 	void combineEncLongCodeSharesWithNonExistentVerificationCardSetIdThrows() {
-		final String nonExistentVerificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String nonExistentVerificationCardSetId = uuidGenerator.generate();
 		final EncryptedNodeLongReturnCodeSharesChunk nonExistentVerificationCardSetIdChunk = encryptedNodeLongReturnCodeSharesChunkBuilder
 				.setVerificationCardSetId(nonExistentVerificationCardSetId)
 				.build();

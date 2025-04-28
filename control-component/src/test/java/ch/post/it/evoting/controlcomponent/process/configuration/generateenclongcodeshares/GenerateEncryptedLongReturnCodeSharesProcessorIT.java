@@ -10,7 +10,6 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -52,10 +51,8 @@ import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.Ge
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -64,6 +61,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -72,6 +70,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @DisplayName("GenerateEncryptedLongReturnCodeSharesProcessor consuming")
 class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
+
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static final int NUMBER_OF_ELIGIBLE_VOTERS = 3;
 	private static final int NUMBER_OF_VOTING_OPTIONS = 25;
@@ -142,7 +142,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save ballot box.
-		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		final String ballotBoxId = uuidGenerator.generate();
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(NUMBER_OF_VOTING_OPTIONS);
 		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTimeUtils.now().minusDays(1), LocalDateTimeUtils.now().plusDays(3), true,
 				32, 900,
@@ -224,7 +224,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save ballot box.
-		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		final String ballotBoxId = uuidGenerator.generate();
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(NUMBER_OF_VOTING_OPTIONS);
 		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTimeUtils.now().minusDays(1), LocalDateTimeUtils.now().plusDays(3), true,
 				32, 900, primesMappingTable);

@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TOO_SMALL_CHUNK_SIZE_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,13 +26,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -46,7 +44,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.precompute.PrecomputeC
 class GenVerDatServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final int CHUNK_SIZE = 3;
 
 	private static GenVerDatService genVerDatService;
@@ -158,7 +156,7 @@ class GenVerDatServiceTest {
 	void genVerDatWithNonMatchingElectionEventIdThrows() {
 		final ElectionEventContextPayload anotherElectionEventContextPayload = mock(ElectionEventContextPayload.class);
 		final ElectionEventContext anotherElectionEventContext = mock(ElectionEventContext.class);
-		when(anotherElectionEventContext.electionEventId()).thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet));
+		when(anotherElectionEventContext.electionEventId()).thenReturn(uuidGenerator.generate());
 		when(anotherElectionEventContextPayload.getElectionEventContext()).thenReturn(anotherElectionEventContext);
 		when(anotherElectionEventContextPayload.getEncryptionGroup()).thenReturn(encryptionGroup);
 

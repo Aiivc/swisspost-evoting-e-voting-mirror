@@ -33,13 +33,13 @@ describe('TranslateCompilerService', () => {
 		beforeEach(() => {
 			store = TestBed.inject(MockStore);
 
-			lang = RandomItem(['de', 'fr', 'it', 'en']);
+			lang = RandomItem(['DE', 'FR', 'IT', 'EN']);
 			mockPlaceholder = RandomString();
 
 			setPlaceholders();
 		});
 
-		function setPlaceholders(placeholders = {[lang]: {placeholder: mockPlaceholder}}) {
+		function setPlaceholders(placeholders = {placeholder: {[lang]: mockPlaceholder}}) {
 			setState(store, {
 				config: {
 					translatePlaceholders: placeholders

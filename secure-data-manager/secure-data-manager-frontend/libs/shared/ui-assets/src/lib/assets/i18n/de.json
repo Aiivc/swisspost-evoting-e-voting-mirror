@@ -512,14 +512,6 @@
 		},
 		"results": "Ergebnisse"
 	},
-	"results" : {
-		"partyVotes": "Parteistimmen",
-		"candidateVotes": "Kandidatenstimmen",
-		"additionalVotes": "Zusatzstimmen",
-		"candidateName": "Gesamtname",
-		"confirmedVotes": "Bestätigte Stimmen",
-		"eligibleVoters": "Stimmberechtigte"
-	},
 	"selectSettings": {
 		"title": "Urnengang auswählen",
 		"instruction": "Bitte wählen Sie Ihre Einstellungen unten aus.",

@@ -8,7 +8,6 @@ import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createE
 import static ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory.createMixnet;
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,8 +26,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -37,6 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -53,7 +51,7 @@ import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierVali
 class VerifyMixDecOfflineServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static VerifyMixDecOfflineService verifyMixDecOfflineService;
 	private static String electionEventId;
@@ -208,7 +206,7 @@ class VerifyMixDecOfflineServiceTest {
 						new ControlComponentShufflePayload(
 								controlComponentShufflePayload.getEncryptionGroup(),
 								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
-										random.genRandomString(ID_LENGTH, base16Alphabet) :
+										uuidGenerator.generate() :
 										controlComponentShufflePayload.getElectionEventId(),
 								controlComponentShufflePayload.getBallotBoxId(),
 								controlComponentShufflePayload.getNodeId(),
@@ -233,7 +231,7 @@ class VerifyMixDecOfflineServiceTest {
 								controlComponentShufflePayload.getEncryptionGroup(),
 								controlComponentShufflePayload.getElectionEventId(),
 								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
-										random.genRandomString(ID_LENGTH, base16Alphabet) :
+										uuidGenerator.generate() :
 										controlComponentShufflePayload.getBallotBoxId(),
 								controlComponentShufflePayload.getNodeId(),
 								controlComponentShufflePayload.getVerifiableShuffle(),

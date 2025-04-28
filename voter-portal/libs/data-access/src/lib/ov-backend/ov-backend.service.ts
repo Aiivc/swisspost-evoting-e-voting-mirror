@@ -4,7 +4,7 @@
 import {Injectable} from '@angular/core';
 import {AuthenticateVoterResponse, BackendError, OvApi, ShortChoiceReturnCode, Voter, VoterPortalConfig} from '@vp/util-types';
 import {BackendService} from '@vp/data-access';
-import {VoterAnswers} from 'electoral-model';
+import {VoterAnswers} from 'e-voting-libraries-ui-kit';
 
 declare global {
 	const OvApi: () => OvApi;

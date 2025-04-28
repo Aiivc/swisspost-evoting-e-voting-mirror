@@ -1,7 +1,19 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {AfterContentInit, Component, DestroyRef, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges,} from '@angular/core';
+import {
+	AfterContentInit,
+	Component,
+	DestroyRef,
+	ElementRef,
+	EventEmitter,
+	inject,
+	Input,
+	OnChanges,
+	Output,
+	SimpleChanges,
+	ViewChild,
+} from '@angular/core';
 import {FormGroupFrom} from '@vp/util-types';
 import {
 	Candidate,
@@ -12,7 +24,7 @@ import {
 	EmptyPosition,
 	TranslatableText,
 	WriteInPosition,
-} from 'electoral-model';
+} from 'e-voting-libraries-ui-kit';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ChooseFormService} from '../choose-form.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
@@ -28,6 +40,7 @@ import {FormControl} from '@angular/forms';
 })
 export class ChooseElectionCandidateComponent
 	implements AfterContentInit, OnChanges {
+	@ViewChild('clearButton') clearButton?: ElementRef<HTMLButtonElement>;
 	@Input({required: true}) electionInformation!: ElectionInformation;
 	@Input({required: true}) emptyPosition!: EmptyPosition;
 	@Input({required: true}) nextAvailablePosition!: number;
@@ -59,6 +72,10 @@ export class ChooseElectionCandidateComponent
 
 	get positionOnList(): number {
 		return this.emptyPosition.positionOnList;
+	}
+
+	get numberOfMandates(): number {
+		return this.electionInformation.election.numberOfMandates;
 	}
 
 	get electionIdentification(): string {
@@ -181,6 +198,11 @@ export class ChooseElectionCandidateComponent
 	accumulateCandidate() {
 		this.candidateAccumulated.emit(this.chosenCandidate);
 		this.isFeedbackShown = {accumulation: true};
+
+		setTimeout(() => {
+			if (!this.isMaximumAccumulationReached || !this.clearButton) return;
+			this.clearButton.nativeElement.focus();
+		});
 	}
 
 	unselectCandidate() {

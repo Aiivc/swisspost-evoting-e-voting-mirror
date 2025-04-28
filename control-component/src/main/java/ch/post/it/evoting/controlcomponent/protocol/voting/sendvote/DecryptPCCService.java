@@ -8,6 +8,7 @@ import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Comparator;
 import java.util.Map;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.extractedelectionevent.ExtractElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -33,6 +35,8 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 @Service
 public class DecryptPCCService {
@@ -40,18 +44,24 @@ public class DecryptPCCService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DecryptPCCService.class);
 
 	private final DecryptPCCAlgorithm decryptPCCAlgorithm;
+	private final ExtractElectionEventService extractElectionEventService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	public DecryptPCCService(final DecryptPCCAlgorithm decryptPCCAlgorithm,
+			final ExtractElectionEventService extractElectionEventService,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
-			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
+		this.extractElectionEventService = extractElectionEventService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
@@ -90,12 +100,15 @@ public class DecryptPCCService {
 	private DecryptPCCContext buildDecryptPCCContext(final GqGroup encryptionGroup, final PrimesMappingTable primesMappingTable,
 			final ContextIds contextIds) {
 		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeysService.getChoiceReturnCodesEncryptionPublicKey(
-				electionEventId);
+		final int numberOfSelections = primesMappingTableAlgorithms.getPsi(primesMappingTable);
+		final int numberOfWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
+
+		final ExtractedElectionEvent extractedElectionEvent = extractElectionEventService.extractElectionEvent(electionEventId);
+		checkState(extractedElectionEvent.encryptionGroup().equals(encryptionGroup),
+				"The group of the extracted election event must be equal to the encryption group.");
+
 		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = setupComponentPublicKeysService.getCombinedControlComponentPublicKeys(
 				electionEventId);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrjEncryptionPublicKeys = combinedControlComponentPublicKeys.stream()
@@ -104,14 +117,11 @@ public class DecryptPCCService {
 				.collect(GroupVector.toGroupVector());
 
 		return new DecryptPCCContext.Builder()
-				.setEncryptionGroup(encryptionGroup)
 				.setNodeId(nodeId)
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardId(verificationCardId)
-				.setPrimesMappingTable(primesMappingTable)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+				.setNumberOfSelections(numberOfSelections)
+				.setNumberOfWriteInsPlusOne(numberOfWriteInsPlusOne)
+				.setExtractedElectionEvent(extractedElectionEvent)
 				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrjEncryptionPublicKeys)
 				.build();
 	}

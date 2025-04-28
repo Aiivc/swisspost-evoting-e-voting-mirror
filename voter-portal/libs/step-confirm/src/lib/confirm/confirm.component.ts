@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, inject} from '@angular/core';
 import {Store} from '@ngrx/store';
@@ -7,6 +7,8 @@ import {FAQService} from '@vp/feature-faq';
 import {ConfirmActions, getDefinedVoteCastReturnCode, getVoteCastedInPreviousSession,} from '@vp/ui-state';
 import {FAQSection} from '@vp/util-types';
 import {map} from 'rxjs/operators';
+import {ModalInvalidCodesComponent} from "@vp/ui-components";
+import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 
 @Component({
 	selector: 'vp-confirm',
@@ -16,6 +18,7 @@ import {map} from 'rxjs/operators';
 export class ConfirmComponent {
 	private readonly store = inject(Store);
 	private readonly faqService = inject(FAQService);
+	private readonly modalService = inject(NgbModal);
 
 	readonly FAQSection = FAQSection;
 
@@ -36,6 +39,14 @@ export class ConfirmComponent {
 		return new RegExp(/^\d{8}$/).test(voteCastReturnCode)
 			? `${voteCastReturnCode.slice(0, 4)} ${voteCastReturnCode.slice(4)}`
 			: null;
+	}
+
+	openInvalidCodesModal() {
+		const modalRef = this.modalService.open(ModalInvalidCodesComponent, {size: 'lg'});
+		Object.assign(modalRef.componentInstance, {
+			text: 'confirm.main.dogeneratedcodesmatch',
+			buttonLabel: 'confirm.main.help.codesdonotmatch',
+		})
 	}
 
 	quit() {

@@ -14,7 +14,7 @@ import {
 	TieBreakQuestion,
 	VariantBallot,
 	VoteTexts
-} from "../electoral-model";
+} from "e-voting-libraries-ui-kit";
 import {validateNonBlankUCS, validateTranslatableText, validateXsToken} from "./validations";
 
 /**

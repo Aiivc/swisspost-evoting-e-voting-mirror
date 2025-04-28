@@ -38,7 +38,7 @@ import org.testcontainers.utility.MountableFile;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 
@@ -48,7 +48,6 @@ import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class ArtemisSupport {
 
-	protected static final String DEAD_LETTER_QUEUE = "DLA.voting-server";
 	protected static final String CONTROL_COMPONENT_QUEUE_1 = CONTROL_COMPONENT_QUEUE + "1";
 	protected static final String CONTROL_COMPONENT_QUEUE_2 = CONTROL_COMPONENT_QUEUE + "2";
 	protected static final String CONTROL_COMPONENT_QUEUE_3 = CONTROL_COMPONENT_QUEUE + "3";

@@ -3,7 +3,7 @@
  */
 import {AfterContentInit, Component, DestroyRef, EventEmitter, inject, Input, Output,} from '@angular/core';
 import {ConfirmationModalConfig, FormGroupFrom} from '@vp/util-types';
-import {ChosenList, ElectionInformation, List} from 'electoral-model';
+import {ChosenList, ElectionInformation, List} from 'e-voting-libraries-ui-kit';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ChooseFormService} from '../choose-form.service';
 import {filter} from 'rxjs/operators';

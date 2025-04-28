@@ -5,13 +5,12 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ModalListComponent} from './modal-list.component';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
 import {ClearableInputComponent, IconComponent} from '@vp/ui-components';
-import {SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
 import {MockElectionInformation, MockList, mockSortBy, mockTranslateText, RandomItem,} from '@vp/util-testing';
 import {TranslatePipe} from '@ngx-translate/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {DestroyRef} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {List} from 'electoral-model';
+import {List, SortByPipe, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {ModalListSelectorComponent} from '../modal-list-selector/modal-list-selector.component';
 
 describe('ModalListComponent', () => {

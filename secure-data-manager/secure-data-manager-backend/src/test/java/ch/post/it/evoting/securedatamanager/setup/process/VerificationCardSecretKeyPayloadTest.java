@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,29 +21,24 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A VerificationCardSecretKey")
 class VerificationCardSecretKeyPayloadTest {
 
-	private static final int LENGTH = ID_LENGTH;
 	private static final int BOUND = 12;
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final SecureRandom srand = new SecureRandom();
 	private static final int SIZE = srand.nextInt(BOUND) + 1;
-	private static final String ELECTION_EVENT_ID = random.genRandomString(LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_ID = random.genRandomString(LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
 
 	private static VerificationCardSecretKeyPayload verificationCardSecretKeyPayload;
 	private static ObjectNode rootNode;
@@ -99,7 +93,7 @@ class VerificationCardSecretKeyPayloadTest {
 	class CheckConstructor extends TestGroupSetup {
 		private final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
 				new VerificationCardSecretKey(VERIFICATION_CARD_ID,
-				elGamalGenerator.genRandomPrivateKey(SIZE)));
+						elGamalGenerator.genRandomPrivateKey(SIZE)));
 
 		@Test
 		@DisplayName("any null input throws a NullPointerException.")

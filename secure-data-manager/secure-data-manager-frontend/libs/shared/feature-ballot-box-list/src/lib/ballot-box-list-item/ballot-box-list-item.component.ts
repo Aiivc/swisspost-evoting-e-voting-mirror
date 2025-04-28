@@ -30,7 +30,6 @@ export class BallotBoxListItemComponent implements OnChanges {
 	indicatorClass = '';
 	@Input({required: true}) ballotBox!: BallotBox;
 	@Input({required: true}) isShownWhenIdle!: boolean;
-	@Input({required: true}) isResultLinkEnable!: boolean;
 	@Input({required: true}) isCheckboxEnabled!: boolean;
 	@Input() isSelected?: boolean;
 	@Output() selectedChange = new EventEmitter<boolean>();
@@ -119,15 +118,15 @@ export class BallotBoxListItemComponent implements OnChanges {
 			});
 	}
 
-	ballotBoxCategory(ballotBox: BallotBox): string {
-		return ballotBox.test ? BallotBoxCategory.Test : BallotBoxCategory.Regular;
+	ballotBoxCategory(): string {
+		return this.ballotBox.test ? BallotBoxCategory.Test : BallotBoxCategory.Regular;
 	}
 
-	showResults(ballotBox: BallotBox): void {
-		if (!this.isResultLinkEnable) {
+	showResults(): void {
+		if (this.decryptionStatus !== WorkflowStatus.Complete) {
 			return;
 		}
-		this.resultsModalService.showResults(ballotBox.id);
+		this.resultsModalService.showResults(this.ballotBox.id);
 	}
 
 	private getStatePipe() {

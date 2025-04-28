@@ -1,16 +1,17 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
 import {getSelectedActualVotingOptions} from "../../../src/domain/election/selected-actual-voting-options-builder";
-import {Ballot, ElectionAnswers, ElectionTexts, StandardBallot, VoteAnswers, VoterAnswers, VoteTexts} from "../../../src/domain/electoral-model";
+import {Ballot, ElectionAnswers, ElectionTexts, StandardBallot, VoteAnswers, VoterAnswers, VoteTexts} from "e-voting-libraries-ui-kit";
 import {PrimesMappingTable} from "../../../src/domain/election/primes-mapping-table";
 import {parsePrimitivesParams} from "../../../src/domain/primitives-params-parser";
 import {
-	getBlankCorrectnessInformation
+getBlankCorrectnessInformation
 } from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
 import {getCorrectnessInformation} from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-correctness-information.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+
+import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
 
 describe('Selected actual voting options builder', function (): void {
 	const voterAnswers: VoterAnswers = {

@@ -19,15 +19,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 class ExactlyOnceCommandTest {
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final Alphabet base32Alphabet = Base32Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
@@ -35,7 +35,7 @@ class ExactlyOnceCommandTest {
 		final String correlationId = random.genRandomString(ID_LENGTH, base64Alphabet);
 
 		final String contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
-		final String context = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String context = uuidGenerator.generate();
 		final Callable<ImmutableByteArray> callable = () -> ImmutableByteArray.of((byte) 0b0000001);
 		final ImmutableByteArray requestPayloadHash = ImmutableByteArray.of((byte) 0b0110111);
 
@@ -69,7 +69,7 @@ class ExactlyOnceCommandTest {
 	void testBuildWithValidParametersDoesNotThrow() {
 		final String correlationId = random.genRandomString(ID_LENGTH, base64Alphabet);
 		final String contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
-		final String context = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String context = uuidGenerator.generate();
 		final Callable<ImmutableByteArray> callable = () -> ImmutableByteArray.of((byte) 0b0000001);
 		final Runnable preValidationTask = () -> {};
 		final ImmutableByteArray requestPayloadHash = ImmutableByteArray.of((byte) 0b0110111);

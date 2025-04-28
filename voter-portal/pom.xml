@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.0-RC7</version>
+		<version>1.5.0.0-RC8</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -27,6 +27,12 @@
 	</properties>
 
 	<dependencies>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-ui</artifactId>
+			<version>${e-voting-libraries.version}</version>
+			<type>zip</type>
+		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting</groupId>
 			<artifactId>voting-client</artifactId>
@@ -89,6 +95,20 @@
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
 					<execution>
+						<id>unpack-e-voting-libraries-ui-kit</id>
+						<goals>
+							<goal>unpack-dependencies</goal>
+						</goals>
+						<phase>generate-sources</phase>
+						<configuration>
+							<outputDirectory>${project.basedir}/vendor/e-voting-libraries-ui-kit</outputDirectory>
+							<includeGroupIds>ch.post.it.evoting.evotinglibraries</includeGroupIds>
+							<includeArtifactIds>e-voting-libraries-ui</includeArtifactIds>
+							<excludeTransitive>true</excludeTransitive>
+							<excludeTypes>pom</excludeTypes>
+						</configuration>
+					</execution>
+					<execution>
 						<id>unpack-voting-client</id>
 						<goals>
 							<goal>unpack-dependencies</goal>
@@ -100,6 +120,60 @@
 							<includeArtifactIds>voting-client</includeArtifactIds>
 							<excludeTransitive>true</excludeTransitive>
 							<excludeTypes>pom</excludeTypes>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<!-- Run npm commands -->
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>npm ci (generate-resources)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>generate-resources</phase>
+						<configuration>
+							<environmentVariables>
+								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
+							</environmentVariables>
+							<executable>npm</executable>
+							<arguments>
+								<argument>ci</argument>
+								<argument>--fund=false</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>npm run compile (compile)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>compile</phase>
+						<configuration>
+							<executable>npm</executable>
+							<arguments>
+								<argument>run</argument>
+								<argument>build:without-cache</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>npm run test (test)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>test</phase>
+						<configuration>
+							<executable>npm</executable>
+							<arguments>
+								<argument>run</argument>
+								<argument>test:jest</argument>
+							</arguments>
+							<skip>${skipTests}</skip>
 						</configuration>
 					</execution>
 				</executions>
@@ -143,60 +217,6 @@
 							<goal>single</goal>
 						</goals>
 						<phase>package</phase>
-					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
-				<!-- Run npm commands -->
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>exec-maven-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>npm ci (initialize)</id>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-						<phase>initialize</phase>
-						<configuration>
-							<environmentVariables>
-								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
-							</environmentVariables>
-							<executable>npm</executable>
-							<arguments>
-								<argument>ci</argument>
-								<argument>--fund=false</argument>
-							</arguments>
-						</configuration>
-					</execution>
-					<execution>
-						<id>npm run compile (compile)</id>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-						<phase>compile</phase>
-						<configuration>
-							<executable>npm</executable>
-							<arguments>
-								<argument>run</argument>
-								<argument>build:without-cache</argument>
-							</arguments>
-						</configuration>
-					</execution>
-					<execution>
-						<id>npm run test (test)</id>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-						<phase>test</phase>
-						<configuration>
-							<executable>npm</executable>
-							<arguments>
-								<argument>run</argument>
-								<argument>test:jest</argument>
-							</arguments>
-							<skip>${skipTests}</skip>
-						</configuration>
 					</execution>
 				</executions>
 			</plugin>

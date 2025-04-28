@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {LocationStrategy} from '@angular/common';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -113,7 +113,7 @@ describe('AppComponent', () => {
 	});
 
 	it('should dispatch a language selected action when a language is set in the query params', () => {
-		const lang = RandomItem(['de', 'fr', 'it', 'en']);
+		const lang = RandomItem(['DE', 'FR', 'IT', 'EN']);
 		const dispatchSpy = jest.spyOn(store, 'dispatch');
 
 		app.ngOnInit();

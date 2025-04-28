@@ -8,7 +8,6 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -37,8 +36,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -49,7 +46,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -59,7 +58,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHa
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
@@ -68,9 +66,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.G
 public class MixDecryptProcessorTestBase extends ArtemisSupport {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptProcessorTestBase.class);
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Map<Integer, MixDecryptResponse> responseMessages = new HashMap<>();
-	private static final Random random = RandomFactory.createRandom();
 	private static final int NUMBER_OF_VERIFICATION_CARDS = 10;
 	private static final int NUMBER_OF_CONFIRMED_VOTES = 10; // Be sure to have NUMBER_OF_CONFIRMED_VOTES <= NUMBER_OF_VERIFICATION_CARDS
 	private static final int NUMBER_OF_WRITE_INS_PLUS_ONE = 4;
@@ -158,6 +154,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 		final int l = 4;
 
 		// Generate key pairs for each control-component.
+		final Random random = RandomFactory.createRandom();
 		final GroupVector<SchnorrProof, ZqGroup> ccrjSchnorrProofs = IntStream.range(0, l)
 				.mapToObj(ignored -> new SchnorrProof(
 						zqGroupGenerator.genRandomZqElementMember(),
@@ -184,8 +181,9 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 		setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(gqGroup).generate(ccrChoiceReturnCodesEncryptionPublicKeys,
 				ccmElectionPublicKeys).getSetupComponentPublicKeys();
 
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		verificationCardIds = IntStream.range(0, NUMBER_OF_VERIFICATION_CARDS)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.mapToObj(i -> uuidGenerator.generate())
 				.collect(toImmutableList());
 
 		final String electionEventId = electionEventContext.electionEventId();

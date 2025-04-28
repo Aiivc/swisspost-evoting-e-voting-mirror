@@ -512,14 +512,6 @@
 		},
 		"results": "Results"
 	},
-	"results" : {
-		"partyVotes": "Party votes",
-		"candidateVotes": "Candidate votes",
-		"additionalVotes": "Additional votes",
-		"candidateName": "Name",
-		"confirmedVotes": "Confirmed votes",
-		"eligibleVoters": "Eligible voters"
-	},
 	"selectSettings": {
 		"title": "Select election event",
 		"instruction": "Please select your settings below.",

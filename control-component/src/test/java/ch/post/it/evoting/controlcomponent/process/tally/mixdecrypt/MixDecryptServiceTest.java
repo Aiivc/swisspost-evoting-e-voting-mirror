@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,13 +38,11 @@ import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 
 @ExtendWith(MockitoExtension.class)
@@ -62,8 +59,8 @@ class MixDecryptServiceTest {
 
 	@Nested
 	class ValidateMixIsAllowed {
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		private static final String ANY_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		private static final String ANY_ID = uuidGenerator.generate();
 		private static final int GRACE_PERIOD = 3600;
 		private BallotBoxEntity ballotBoxEntity;
 

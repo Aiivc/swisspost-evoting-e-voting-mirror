@@ -5,7 +5,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ModalCandidateSelectorEnabledComponent} from './modal-candidate-selector-enabled.component';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
 import {TranslatePipe} from '@ngx-translate/core';
-import {TranslateTextPipe} from '@vp/ui-pipes';
+import {TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {MockCandidate} from '@vp/util-testing';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {IconComponent} from '@vp/ui-components';

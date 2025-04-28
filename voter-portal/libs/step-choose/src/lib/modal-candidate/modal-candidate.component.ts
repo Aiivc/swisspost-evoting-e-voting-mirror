@@ -2,10 +2,9 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, DestroyRef, inject, Input, OnChanges, SimpleChanges,} from '@angular/core';
-import {TranslateTextPipe} from '@vp/ui-pipes';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {FormControl, FormGroup} from '@angular/forms';
-import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, List} from 'electoral-model';
+import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, List, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 
 @Component({

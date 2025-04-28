@@ -1,28 +1,32 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 
-<vp-question-container>
-	<vp-question-title [headingLevel]="4" [question]="question" />
+<h5
+		[innerHTML]="question.ballotQuestion.question | translateText | markdown: { allowLinks: false, allowBlock: false }"
+		class="d-inline-block fs-inherit mb-2"
+>This content will be replaced.</h5>
 
-	@if (chosenAnswer) {
-		<p class="word-break h5 fw-bold mb-0">
-			<span>{{ chosenAnswer.answerInformation | translateText }}</span>
+@if (shortChoiceReturnCode) {
+	<vp-answer [isActive]="!chosenAnswer || !isEmptyAnswer">
+		@if (chosenAnswer) {
+			<p data-test="answer-text" class="word-break w-100 mb-0">
+				{{ chosenAnswer.answerInformation | translateText }}
 
-			@if (isEmptyAnswer(chosenAnswer)) {
-				<span class="visually-hidden">{{
-					'common.screenreader.nooptionselected' | translate
-				}}</span>
-			}
-		</p>
-	}
+				@if (isEmptyAnswer) {
+					<span class="visually-hidden">
+						{{ 'common.screenreader.nooptionselected' | translate }}
+					</span>
+				}
+			</p>
+		}
 
-	@if (shortChoiceReturnCode) {
-		<p secondColumn class="word-break ps-3 h4 mb-0">
-			<span class="visually-hidden">{{
-				'verify.main.yourchoicecode' | translate
-			}}</span>
+		<p class="word-break w-100 mb-0 fw-bold d-flex align-items-center gap-2">
+			<vp-icon name="voting-card-diamond"/>
+			<span class="visually-hidden">
+					{{ 'verify.main.yourchoicecode' | translate }}
+				</span>
 			{{ shortChoiceReturnCode }}
 		</p>
-	}
-</vp-question-container>
+	</vp-answer>
+}

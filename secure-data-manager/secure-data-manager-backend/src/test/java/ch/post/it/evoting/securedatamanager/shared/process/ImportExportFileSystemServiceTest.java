@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOXES;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
@@ -40,10 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
@@ -52,16 +48,15 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
 class ImportExportFileSystemServiceTest {
 
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final String ELECTION_EVENT_SEED = "NE_20231124_TT05";
-	private final Random random = RandomFactory.createRandom();
-	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String electionEventId = uuidGenerator.generate();
 	private final ImmutableList<String> verificationCardSetIds = ImmutableList.of(
-			random.genRandomString(ID_LENGTH, base16Alphabet),
-			random.genRandomString(ID_LENGTH, base16Alphabet));
+			uuidGenerator.generate(),
+			uuidGenerator.generate());
 	private final ImmutableList<String> ballotBoxIds = ImmutableList.of(
-			random.genRandomString(ID_LENGTH, base16Alphabet),
-			random.genRandomString(ID_LENGTH, base16Alphabet));
+			uuidGenerator.generate(),
+			uuidGenerator.generate());
 
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path workspace;

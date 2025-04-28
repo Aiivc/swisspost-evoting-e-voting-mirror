@@ -83,7 +83,7 @@ class ElectoralBoardHashesPayloadTest {
 
 	@Test
 	@DisplayName("constructed with invalid fields throws an exception")
-	void testInvalidElectionEventContext() {
+	void testInvalidElectoralBoardHashes() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
 						() -> new ElectoralBoardHashesPayload(null, hashes)),

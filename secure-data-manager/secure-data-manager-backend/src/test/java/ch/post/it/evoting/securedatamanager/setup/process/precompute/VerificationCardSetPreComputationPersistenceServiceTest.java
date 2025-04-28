@@ -50,8 +50,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -61,6 +59,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -93,10 +92,10 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetSe
 class VerificationCardSetPreComputationPersistenceServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final String AUTHORIZATION_ID = "9997c020-cc5c-33b4-b7ff-0696c2d36092";
-	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String BALLOT_BOX_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
+	private static final String BALLOT_BOX_ID = uuidGenerator.generate();
 	private static final String VOTING_CARD_ID_SUFFIX = "A13ECA37FA";
 
 	private static final BigInteger P = new BigInteger(
@@ -204,21 +203,21 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 		void persistPrecomputationPayloads() {
 			final PrecomputeContext precomputeContext = new PrecomputeContext(electionEventId, BALLOT_BOX_ID, verificationCardSetId);
 			final ImmutableList<GenVerDatOutput> genVerDatOutputs = ImmutableList.of(getGenVerDatOutput(
-							random.genRandomString(ID_LENGTH, base16Alphabet),
-							random.genRandomString(ID_LENGTH, base16Alphabet),
-							random.genRandomString(ID_LENGTH, base16Alphabet)),
+							uuidGenerator.generate(),
+							uuidGenerator.generate(),
+							uuidGenerator.generate()),
 					getGenVerDatOutput(
-							random.genRandomString(ID_LENGTH, base16Alphabet),
-							random.genRandomString(ID_LENGTH, base16Alphabet),
-							random.genRandomString(ID_LENGTH, base16Alphabet)),
+							uuidGenerator.generate(),
+							uuidGenerator.generate(),
+							uuidGenerator.generate()),
 					getGenVerDatOutput(
-							random.genRandomString(ID_LENGTH, base16Alphabet),
-							random.genRandomString(ID_LENGTH, base16Alphabet),
-							random.genRandomString(ID_LENGTH, base16Alphabet)),
+							uuidGenerator.generate(),
+							uuidGenerator.generate(),
+							uuidGenerator.generate()),
 					getGenVerDatOutput(
-							random.genRandomString(ID_LENGTH, base16Alphabet),
-							random.genRandomString(ID_LENGTH, base16Alphabet),
-							random.genRandomString(ID_LENGTH, base16Alphabet)));
+							uuidGenerator.generate(),
+							uuidGenerator.generate(),
+							uuidGenerator.generate()));
 
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(BALLOT_BOX_ID, null, "Ballot Box Description", null, null, 1, false);
 			when(verificationCardSetService.getVerificationCardSet(verificationCardSetId)).thenReturn(

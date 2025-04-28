@@ -4,7 +4,6 @@
 
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,14 +29,11 @@ import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 @ExtendWith(MockitoExtension.class)
 class PartialDecryptServiceTest {
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private VerificationCardService verificationCardService;
@@ -48,7 +44,8 @@ class PartialDecryptServiceTest {
 
 	@Nested
 	class ValidateVoteIsAllowed {
-		private static final String ANY_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		private static final String ANY_ID = uuidGenerator.generate();
 		private static final int GRACE_PERIOD = 3600;
 		private BallotBoxEntity ballotBoxEntity;
 

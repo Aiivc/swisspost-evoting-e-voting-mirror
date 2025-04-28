@@ -5,10 +5,9 @@ import {AfterViewInit, Component, computed, inject, Signal,} from '@angular/core
 import {Store} from '@ngrx/store';
 import {FormGroupFrom} from '@vp/util-types';
 import {ChooseActions, getAnswers, getElectionsTexts, getVotesTexts,} from '@vp/ui-state';
-import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
 import {take} from 'rxjs/operators';
 import {ChooseFormService} from '../choose-form.service';
-import {ElectionTexts, VoterAnswers, VoteTexts} from 'electoral-model';
+import {ElectionTexts, isElectionTexts, isVoteTexts, VoterAnswers, VoteTexts} from 'e-voting-libraries-ui-kit';
 
 @Component({
 	selector: 'vp-choose',

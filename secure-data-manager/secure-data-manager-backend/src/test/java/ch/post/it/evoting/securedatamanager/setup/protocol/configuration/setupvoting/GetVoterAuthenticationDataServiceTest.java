@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_DATE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTORS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,11 +28,11 @@ import com.google.common.base.Throwables;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
@@ -78,8 +77,9 @@ class GetVoterAuthenticationDataServiceTest {
 				.mapToObj(ignored -> String.join("", random.genUniqueDecimalStrings(4, 2)))
 				.collect(toImmutableList());
 
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		when(getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(any(), any())).thenReturn(new GetVoterAuthenticationDataOutput(
-				ImmutableList.of(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())),
+				ImmutableList.of(uuidGenerator.generate()),
 				ImmutableList.of(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance())))
 		);
 	}

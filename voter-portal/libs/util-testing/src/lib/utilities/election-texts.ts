@@ -13,7 +13,7 @@ import {
 	List,
 	TranslatableText,
 	WriteInPosition
-} from 'electoral-model';
+} from 'e-voting-libraries-ui-kit';
 import {RandomArray, RandomInt} from './random';
 
 let electionGroupPosition = 0;

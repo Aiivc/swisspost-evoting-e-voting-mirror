@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 export * from './lib/shared-testing.module';
 
@@ -13,5 +13,6 @@ export * from './lib/utilities/forms';
 export * from './lib/utilities/start-voting-key';
 export * from './lib/utilities/store';
 export * from './lib/utilities/vote-texts';
+export * from './lib/utilities/voter-answers';
 
 export * from './lib/mock-pipe-transforms';

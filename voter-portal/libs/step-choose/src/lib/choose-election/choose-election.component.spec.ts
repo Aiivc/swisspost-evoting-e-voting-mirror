@@ -1,19 +1,18 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ControlContainer, FormArray, FormControl, FormGroup, ReactiveFormsModule,} from '@angular/forms';
 import {By} from '@angular/platform-browser';
 import {TranslateModule} from '@ngx-translate/core';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
-import {SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
+import {Candidate, ElectionInformationAnswers, ElectionRelation, SortByPipe, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {FAQSection} from '@vp/util-types';
-import {Candidate, ElectionInformationAnswers, ElectionRelation, List} from 'electoral-model';
 import {MockElectionInformation, mockSortBy} from '@vp/util-testing';
 import {ChooseElectionListComponent} from '../choose-election-list/choose-election-list.component';
 import {ChooseElectionCandidateComponent} from '../choose-election-candidate/choose-election-candidate.component';
 import {ChooseElectionComponent} from './choose-election.component';
-import {ContestAccordionComponent, IconComponent} from '@vp/ui-components';
+import {AccordionElectionComponent, IconComponent} from '@vp/ui-components';
 import {FAQService} from '@vp/feature-faq';
 import {DestroyRef} from '@angular/core';
 import {ChooseFormService} from '../choose-form.service';
@@ -41,7 +40,7 @@ describe('ChooseElectionComponent', () => {
 				ChooseElectionComponent,
 				MockComponent(ChooseElectionListComponent),
 				MockComponent(ChooseElectionCandidateComponent),
-				MockComponent(ContestAccordionComponent),
+				MockComponent(AccordionElectionComponent),
 				MockComponent(IconComponent),
 				MockPipe(TranslateTextPipe),
 				MockPipe(SortByPipe, mockSortBy),
@@ -77,41 +76,8 @@ describe('ChooseElectionComponent', () => {
 		fixture.detectChanges();
 	});
 
-	describe('rendering', () => {
-		it('should create', () => {
-			expect(component).toBeTruthy();
-		});
-
-		it('should render a vp-choose-election-list component when there are lists', () => {
-			component.electionInformation.lists = [
-				{listIdentification: 'test-list-id'} as List,
-			];
-
-			fixture.detectChanges();
-
-			expect(
-				fixture.debugElement.query(By.css('vp-choose-election-list')),
-			).toBeTruthy();
-		});
-
-		it('should not render a vp-choose-election-list component when there are no lists', () => {
-			component.electionInformation.lists = [];
-
-			fixture.detectChanges();
-
-			expect(
-				fixture.debugElement.query(By.css('vp-choose-election-list')),
-			).toBeNull();
-		});
-
-		it('should render the correct number of vp-choose-election-candidate components', () => {
-			const chooseElectionCandidateComponents = fixture.debugElement.queryAll(
-				By.css('vp-choose-election-candidate'),
-			);
-			expect(chooseElectionCandidateComponents.length).toBe(
-				component.electionInformation.emptyList.emptyPositions.length,
-			);
-		});
+	it('should create', () => {
+		expect(component).toBeTruthy();
 	});
 
 	describe('instructions', () => {
@@ -210,12 +176,7 @@ describe('ChooseElectionComponent', () => {
 		it('should accumulate candidate at on the nextAvailablePosition', () => {
 			selectCandidateOnFirstPosition();
 
-			const candidateComponent = fixture.debugElement.query(
-				By.css('vp-choose-election-candidate'),
-			).componentInstance as ChooseElectionCandidateComponent;
-			candidateComponent.candidateAccumulated.emit(
-				mockCandidate as Candidate,
-			);
+			component.accumulateCandidate(mockCandidate as Candidate);
 
 			const nextAvailablePositionControl =
 				component.electionInformationAnswerFormGroup.controls.chosenCandidates.at(

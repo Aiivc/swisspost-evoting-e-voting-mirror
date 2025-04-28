@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -25,12 +24,12 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -42,13 +41,13 @@ import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerific
 class SetupComponentVerificationCardKeystoresPayloadServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final Hash hash = HashFactory.createHash();
 
-	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String MISSING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String MISSING_ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
 	private static final String INVALID_ID = "invalidId";
 
 	private static SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
@@ -78,12 +77,12 @@ class SetupComponentVerificationCardKeystoresPayloadServiceTest {
 
 		// Create payload.
 		final ImmutableList<VerificationCardKeystore> verificationCardKeystores = ImmutableList.of(
-				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
-						"%s=".formatted(RandomFactory.createRandom().genRandomString(571, base64Alphabet))),
-				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
-						"%s=".formatted(RandomFactory.createRandom().genRandomString(571, base64Alphabet))),
-				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
-						"%s=".formatted(RandomFactory.createRandom().genRandomString(571, base64Alphabet)))
+				new VerificationCardKeystore(uuidGenerator.generate(),
+						"%s=".formatted(random.genRandomString(571, base64Alphabet))),
+				new VerificationCardKeystore(uuidGenerator.generate(),
+						"%s=".formatted(random.genRandomString(571, base64Alphabet))),
+				new VerificationCardKeystore(uuidGenerator.generate(),
+						"%s=".formatted(random.genRandomString(571, base64Alphabet)))
 		);
 
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(

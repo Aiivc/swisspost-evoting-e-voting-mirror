@@ -9,11 +9,11 @@ import {ConfigurationService} from '@vp/ui-services';
 import {ExtendedFactor, VoterPortalConfig} from '@vp/util-types';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
-import {ReactiveFormsModule} from '@angular/forms';
+import {FormsModule} from '@angular/forms';
 
 import {LegalTermsComponent} from './legal-terms.component';
 import {RandomElectionEventId} from "@vp/util-testing";
-import {FooterComponentComponent} from "@vp/ui-components";
+import {AnswerComponent, FooterComponentComponent, IconComponent} from "@vp/ui-components";
 
 describe('LegalTermsComponent', () => {
 	let component: LegalTermsComponent;
@@ -41,12 +41,17 @@ describe('LegalTermsComponent', () => {
 
 		await TestBed.configureTestingModule({
 			imports: [
-				ReactiveFormsModule,
+				FormsModule,
 				RouterTestingModule,
 				HttpClientTestingModule,
 				TranslateTestingModule.withTranslations({}),
 			],
-			declarations: [LegalTermsComponent, MockComponent(FooterComponentComponent)],
+			declarations: [
+				LegalTermsComponent,
+				MockComponent(AnswerComponent),
+				MockComponent(IconComponent),
+				MockComponent(FooterComponentComponent),
+			],
 			providers: [
 				provideMockStore({}),
 				MockProvider(ConfigurationService, voterPortalConfig),

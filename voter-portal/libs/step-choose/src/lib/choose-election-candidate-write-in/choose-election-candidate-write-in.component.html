@@ -1,38 +1,46 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<input
-	#writeIn
-	(keydown.enter)="preventFormSubmission()"
-	(ngModelChange)="setWriteIn(writeIn.value)"
-	[attr.aria-label]="
+<div class="row gx-2 align-items-center">
+	<div class="col">
+		<input
+			#writeIn
+			(keydown.enter)="preventFormSubmission()"
+			(ngModelChange)="setWriteIn(writeIn.value)"
+			[attr.aria-label]="
 		'listandcandidates.writein.label.screenreader'
 			| translate: { position: positionOnList }
 	"
-	[ngModel]="initialWriteIn"
-	[placeholder]="'listandcandidates.writein.placeholder' | translate"
-	aria-labelledby="writeIn--invalid-characters writeIn--invalid-format"
-	class="form-control"
-	id="candidate-{{ positionOnList }}-election-{{
+			[ngModel]="initialWriteIn"
+			[placeholder]="'listandcandidates.writein.placeholder' | translate"
+			aria-labelledby="writeIn--invalid-characters writeIn--invalid-format"
+			class="form-control"
+			id="candidate-{{ positionOnList }}-election-{{
 		electionIdentification
 	}}-write-in"
-	required
-	type="text"
-/>
+			required
+			type="text"
+		/>
+	</div>
+	<div class="col">
+		<ng-content/>
+	</div>
+</div>
+
 
 @if (writeInControl.errors?.['incorrectCharacters']) {
 	<div
-		class="alert alert-warning mt-3 d-flex align-items-center gap-2"
-		id="writeIn--invalid-characters"
+			class="alert alert-warning mt-3"
+			id="writeIn--invalid-characters"
 	>
 		<p class="mb-0">
 			{{ 'listandcandidates.writein.invalidcharacters' | translate }}
 		</p>
-		<button (click)="showWriteInsFAQ()" class="btn btn-link" type="button">
+		<button (click)="showWriteInsFAQ()" class="btn btn-link align-with-text" type="button">
 			<vp-icon name="question-circle"></vp-icon>
 			<span>{{
-				'listandcandidates.writein.invalidcharacters.seevalidones' | translate
-			}}</span>
+					'listandcandidates.writein.invalidcharacters.seevalidones' | translate
+				}}</span>
 		</button>
 	</div>
 } @else if (writeInControl.errors?.['incorrectFormat']) {
@@ -41,14 +49,14 @@
 			{{ 'listandcandidates.writein.invalidformat' | translate }}
 		</p>
 		<button
-			(click)="showWriteInsFAQ()"
-			class="btn btn-link align-with-text"
-			type="button"
+				(click)="showWriteInsFAQ()"
+				class="btn btn-link align-with-text"
+				type="button"
 		>
 			<vp-icon name="question-circle"></vp-icon>
 			<span>{{
-				'listandcandidates.instructions.howtousewriteins' | translate
-			}}</span>
+					'listandcandidates.instructions.howtousewriteins' | translate
+				}}</span>
 		</button>
 	</div>
 } @else if (writeInControl.errors?.['notSelectedInPrimary']) {
@@ -62,14 +70,14 @@
 			}
 		</p>
 		<button
-			(click)="showWriteInsFAQ()"
-			class="btn btn-link align-with-text"
-			type="button"
+				(click)="showWriteInsFAQ()"
+				class="btn btn-link align-with-text"
+				type="button"
 		>
 			<vp-icon name="question-circle"></vp-icon>
 			<span>{{
-				'listandcandidates.instructions.howtousewriteins' | translate
-			}}</span>
+					'listandcandidates.instructions.howtousewriteins' | translate
+				}}</span>
 		</button>
 	</div>
 }

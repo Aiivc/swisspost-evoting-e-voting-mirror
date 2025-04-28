@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -24,19 +23,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("GenCMTableContest built with")
 class GenCMTableContextTest extends TestGroupSetup {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final int MAXIMUM_NUMBER_OF_VOTING_OPTIONS = 10;
 
@@ -97,7 +92,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 
 		// Too many.
 		final ImmutableList<String> tooManyCorrectnessInformation = IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.mapToObj(i -> uuidGenerator.generate())
 				.collect(toImmutableList());
 		final GenCMTableContext.Builder tooManyBuilder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
@@ -131,15 +126,15 @@ class GenCMTableContextTest extends TestGroupSetup {
 	}
 
 	private static void initializeParameters() {
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
 		final int N_e = secureRandom.nextInt(1, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 		verificationCardIds = IntStream.range(0, N_e)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.mapToObj(i -> uuidGenerator.generate())
 				.collect(toImmutableList());
 
 		final int n = secureRandom.nextInt(1, 5);
 		correctnessInformation = IntStream.range(0, n)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.mapToObj(i -> uuidGenerator.generate())
 				.collect(toImmutableList());
 	}
 

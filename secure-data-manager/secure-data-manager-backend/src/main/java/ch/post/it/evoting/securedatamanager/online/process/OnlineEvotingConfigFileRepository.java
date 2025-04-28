@@ -32,6 +32,7 @@ public class OnlineEvotingConfigFileRepository extends EvotingConfigFileReposito
 	public OnlineEvotingConfigFileRepository(
 			final PathResolver pathResolver,
 			final ElectionEventService electionEventService) {
+		super(null, null);
 		this.pathResolver = pathResolver;
 		this.electionEventService = electionEventService;
 	}

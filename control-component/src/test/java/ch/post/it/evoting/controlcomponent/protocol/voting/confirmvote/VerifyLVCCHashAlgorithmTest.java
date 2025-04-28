@@ -6,7 +6,6 @@ package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,7 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
@@ -37,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 /**
  * Tests of VerifyLVCCHashAlgorithm.
@@ -45,7 +44,6 @@ import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 class VerifyLVCCHashAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private static final int NODE_ID = 1;
@@ -72,9 +70,12 @@ class VerifyLVCCHashAlgorithmTest {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 				.limit(ControlComponentNode.ids().size() - 1)
 				.collect(toImmutableList());
-		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		verificationCardId = uuidGenerator.generate();
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
+
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		context = new LVCCHashContext(encryptionGroup, NODE_ID, electionEventId, verificationCardSetId, verificationCardId);
 		final String longVoteCastCode = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);

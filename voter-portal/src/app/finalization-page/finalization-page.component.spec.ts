@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
@@ -16,10 +16,10 @@ describe('FinalizationPageComponent', () => {
 			imports: [
 				UiComponentsModule,
 				TranslateTestingModule.withTranslations({
-					fr: {
+					FR: {
 						'finalization.clearbrowsercacherecommanded': 'Message with <strong>bold</strong> text.'
 					}
-				}).withDefaultLanguage('fr'),
+				}).withDefaultLanguage('FR'),
 			],
 			declarations: [FinalizationPageComponent],
 		}).compileComponents();

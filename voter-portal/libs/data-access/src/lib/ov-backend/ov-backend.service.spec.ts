@@ -4,7 +4,7 @@
 import {TestBed} from '@angular/core/testing';
 import {BackendError, OvApi, Voter, VoterPortalConfig} from '@vp/util-types';
 import {OvBackendService} from './ov-backend.service';
-import {VoterAnswers} from 'electoral-model';
+import {VoterAnswers} from 'e-voting-libraries-ui-kit';
 
 const mockVoter: Voter = {
 	startVotingKey: '',

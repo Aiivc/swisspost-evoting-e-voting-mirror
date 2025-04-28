@@ -89,6 +89,11 @@ public class VerifyAuthenticationChallengeService {
 
 		final VerifyAuthenticationChallengeOutput output = verifyAuthenticationChallengeAlgorithm.verifyAuthenticationChallenge(context, input);
 
+		// The verificationCardStateEntity has been accessed at the start of this method, and modified in a new transaction (propagation=REQUIRES_NEW)
+		// in the verifyAuthenticationChallengeAlgorithm method. Here we manually refresh it to ensure any subsequent operation needing the
+		// verificationCardStateEntity will work with the updated version.
+		verificationCardService.refreshVerificationCardStateEntity(credentialId);
+
 		final VerifyAuthenticationChallengeStatus status = output.getStatus();
 
 		if (!VerifyAuthenticationChallengeStatus.SUCCESS.equals(status)) {

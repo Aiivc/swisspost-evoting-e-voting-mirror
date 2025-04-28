@@ -3,7 +3,7 @@
 	"author": "Swiss Post Ltd.",
 	"license": "(c) Copyright 2024 Swiss Post Ltd.",
 	"private": true,
-	"version": "1.5.0-0-RC7",
+	"version": "1.5.0-0-RC8",
 	"scripts": {
 		"build": "npx webpack --config webpack.config.js",
 		"test": "jest --runInBand --coverage --colors --logHeapUsage"
@@ -13,14 +13,15 @@
 		"src"
 	],
 	"dependencies": {
-		"crypto-primitives-ts": "file:vendor/crypto-primitives-ts"
+		"crypto-primitives-ts": "file:vendor/crypto-primitives-ts",
+		"e-voting-libraries-ui-kit": "file:vendor/e-voting-libraries-ui-kit"
 	},
 	"devDependencies": {
 		"@types/jest": "29.5.14",
-		"ts-jest": "29.2.5",
-		"ts-loader": "9.5.1",
-		"typescript": "5.7.3",
-		"webpack": "5.97.1",
+		"ts-jest": "29.3.1",
+		"ts-loader": "9.5.2",
+		"typescript": "5.8.3",
+		"webpack": "5.99.5",
 		"webpack-cli": "6.0.1"
 	},
 	"browser": {

@@ -40,7 +40,7 @@ import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)

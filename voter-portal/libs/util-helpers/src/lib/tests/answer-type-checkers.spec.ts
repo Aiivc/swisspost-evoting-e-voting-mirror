@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AnswerType, StandardAnswer, TieBreakAnswer} from 'electoral-model';
+import {AnswerType, StandardAnswer, TieBreakAnswer} from 'e-voting-libraries-ui-kit';
 import {isEmptyAnswer} from '@vp/util-helpers';
 
 const nonEmptyStandardAnswer = {

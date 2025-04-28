@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,8 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -42,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFac
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatService;
@@ -54,10 +52,10 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetSe
 class VerificationCardSetPreComputeServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String BALLOT_BOX_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
+	private static final String BALLOT_BOX_ID = uuidGenerator.generate();
 
 	private static final BigInteger P = new BigInteger(
 			"4688924687101842747043789622943639451238379583421515083490992727662966887592566806385937818968022125389969548661587837554751555551125316712096348517237427873704786293289327916804886782297937842786976257115026543950184245775805780806466220397371589271121288423507399259602000829340247207828163695625078614543895796426520749021726851028889703185286047412971103954221566262244551464311742715148749253272752397456639673970809661134301137187709504653404337846916552289737947354931132013578668381751783880929044628310827581093820299384525520498865891279620245835238216578248104372858793870818677470303875907983918128169426975079981824932085456362035949171853839641915630629131160070262536188292899390408699336228786000874475423989873636678599713537438189405718684830889918695758274995475275472436678812224043372657209577592652124268309300980776740510688847875393810499063675510899395946989871928027318991345508642195522561212328039");
@@ -117,21 +115,21 @@ class VerificationCardSetPreComputeServiceTest {
 
 		when(genVerDatService.genVerDat(any(), anyInt(), anyInt(), any(), any(), any())).thenReturn(
 				ImmutableList.of(getGenVerDatOutput(
-								random.genRandomString(ID_LENGTH, base16Alphabet),
-								random.genRandomString(ID_LENGTH, base16Alphabet),
-								random.genRandomString(ID_LENGTH, base16Alphabet)),
+								uuidGenerator.generate(),
+								uuidGenerator.generate(),
+								uuidGenerator.generate()),
 						getGenVerDatOutput(
-								random.genRandomString(ID_LENGTH, base16Alphabet),
-								random.genRandomString(ID_LENGTH, base16Alphabet),
-								random.genRandomString(ID_LENGTH, base16Alphabet)),
+								uuidGenerator.generate(),
+								uuidGenerator.generate(),
+								uuidGenerator.generate()),
 						getGenVerDatOutput(
-								random.genRandomString(ID_LENGTH, base16Alphabet),
-								random.genRandomString(ID_LENGTH, base16Alphabet),
-								random.genRandomString(ID_LENGTH, base16Alphabet)),
+								uuidGenerator.generate(),
+								uuidGenerator.generate(),
+								uuidGenerator.generate()),
 						getGenVerDatOutput(
-								random.genRandomString(ID_LENGTH, base16Alphabet),
-								random.genRandomString(ID_LENGTH, base16Alphabet),
-								random.genRandomString(ID_LENGTH, base16Alphabet))));
+								uuidGenerator.generate(),
+								uuidGenerator.generate(),
+								uuidGenerator.generate())));
 
 		doNothing().when(verificationCardSetPrecomputationPersistenceService).persistPreComputationPayloads(any(), any());
 

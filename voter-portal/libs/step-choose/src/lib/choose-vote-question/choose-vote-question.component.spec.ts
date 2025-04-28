@@ -1,14 +1,12 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ChooseVoteQuestionComponent} from './choose-vote-question.component';
-import {QuestionBase, StandardAnswer, TieBreakAnswer} from 'electoral-model';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
-import {SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
-import {QuestionContainerComponent, QuestionTitleComponent,} from '@vp/feature-question';
-import {IconComponent} from '@vp/ui-components';
+import {MarkdownPipe, QuestionBase, SortByPipe, StandardAnswer, TieBreakAnswer, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
+import {AnswerComponent, IconComponent} from '@vp/ui-components';
 import {TranslateModule} from '@ngx-translate/core';
 import {ChooseElectionComponent} from '../choose-election/choose-election.component';
 import {ChooseFormService} from '../choose-form.service';
@@ -34,10 +32,9 @@ describe('ChooseVoteQuestionComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				ChooseVoteQuestionComponent,
-				MockComponent(QuestionContainerComponent),
-				MockComponent(QuestionTitleComponent),
-				MockComponent(QuestionTitleComponent),
+				MockComponent(AnswerComponent),
 				MockComponent(IconComponent),
+				MockPipe(MarkdownPipe),
 				MockPipe(SortByPipe),
 				MockPipe(TranslateTextPipe),
 			],

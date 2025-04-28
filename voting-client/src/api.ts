@@ -6,7 +6,7 @@ import {WorkerWrapper} from "./worker-wrapper";
 import {SendVoteResponse} from "./domain/send-vote.types";
 import {ConfirmVoteResponse} from "./domain/confirm-vote.types";
 import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
-import {VoterAnswers} from "./domain/electoral-model";
+import {VoterAnswers} from "e-voting-libraries-ui-kit";
 
 /**
  * Provides an API to the Voter-Portal to communicate with the Voting-Server for all the voting phases described in the protocol.

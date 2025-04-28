@@ -111,6 +111,7 @@ export const routes: Routes = [
 			preloadingStrategy: PreloadAllModules,
 			useHash: true,
 			anchorScrolling: 'enabled',
+			scrollPositionRestoration: 'top',
 			onSameUrlNavigation: 'reload',
 		}),
 	],

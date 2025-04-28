@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -21,16 +20,13 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 
@@ -40,8 +36,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 @DisplayName("MixDecOfflineAlgorithm calling mixDecOffline with")
 class MixDecOfflineAlgorithmTest {
 
-	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
 
@@ -67,8 +61,10 @@ class MixDecOfflineAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		ballotBoxId = uuidGenerator.generate();
+
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		mixDecOfflineContext = new MixDecOfflineContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)

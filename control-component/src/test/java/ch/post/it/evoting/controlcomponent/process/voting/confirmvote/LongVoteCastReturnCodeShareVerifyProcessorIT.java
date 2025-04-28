@@ -12,7 +12,6 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -49,7 +48,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -62,6 +60,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequest
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -69,9 +68,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEven
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
-
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload;
 	private static ContextIds contextIds;
@@ -115,13 +111,17 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		// Create verification card.
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String verificationCardId = uuidGenerator.generate();
+
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		// Save allow list.
+		final Random random = RandomFactory.createRandom();
 		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 		final String hashedLongVoteCastReturnCode = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		final ImmutableList<String> otherCCRsHashedLongVoteCastReturnCodes = ImmutableList.of(

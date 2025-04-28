@@ -1,11 +1,11 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_AUTHENTICATION_ATTEMPTS;
-import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_AUTHENTICATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.votingserver.process.VerificationCardStateValidator.validateVerificationCardState;
@@ -15,6 +15,9 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +43,9 @@ public class VerificationCardService {
 	private final VerificationCardStateService verificationCardStateService;
 	private final int votingCardLimitNumber;
 	private final BallotBoxService ballotBoxService;
+
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	public VerificationCardService(
 			final VerificationCardRepository verificationCardRepository,
@@ -83,6 +89,27 @@ public class VerificationCardService {
 		return verificationCardRepository.findByCredentialId(credentialId)
 				.orElseThrow(
 						() -> new IllegalStateException(String.format("Verification card not found. [credentialId: %s]", credentialId)));
+	}
+
+	/**
+	 * Manually refresh the entity in the entityManager context. This is typically done in the following scenario:
+	 * <p>
+	 *   <ol>
+	 *     <li>Fetch an entity.</li>
+	 *     <li>Another new transaction (REQUIRES_NEW) modifies the entity.</li>
+	 *     <li>The entity is used from the first fetch</li>
+	 *   </ol>
+	 * <p>
+	 * Without manually freshing the entityManager context, the step 3. would not see the changes made by step 2.
+	 *
+	 * @param credentialId the credentialId of the verification card. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if {@code credentialId} is null.
+	 * @throws FailedValidationException if {@code credentialId} is not a valid UUID.
+	 */
+	@Transactional
+	public void refreshVerificationCardStateEntity(final String credentialId) {
+		validateUUID(credentialId);
+		entityManager.refresh(getVerificationCardEntityByCredentialId(credentialId).getVerificationCardStateEntity());
 	}
 
 	@Transactional // Required due to the lazy loading of entities.

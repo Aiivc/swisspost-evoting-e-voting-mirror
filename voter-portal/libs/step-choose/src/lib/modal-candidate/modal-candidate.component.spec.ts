@@ -5,13 +5,12 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ModalCandidateComponent} from './modal-candidate.component';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
 import {ClearableInputComponent, IconComponent} from '@vp/ui-components';
-import {TranslateTextPipe} from '@vp/ui-pipes';
 import {MockCandidate, MockElectionInformation, mockTranslateText, RandomBetween, RandomItem,} from '@vp/util-testing';
 import {TranslatePipe} from '@ngx-translate/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {DestroyRef, SimpleChange} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {CandidatePosition, Eligibility, List} from 'electoral-model';
+import {CandidatePosition, Eligibility, List, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {ModalCandidateSelectorComponent} from '../modal-candidate-selector/modal-candidate-selector.component';
 
 describe('ModalCandidateComponent', () => {

@@ -155,7 +155,7 @@ public class VotingCardManagerController {
 	 *
 	 * @return The list of all election events.
 	 */
-	@GetMapping(value = "electionevents/overview", produces = "application/json")
+	@GetMapping(value = "electionevents/", produces = "application/json")
 	@ResponseStatus(HttpStatus.OK)
 	public ImmutableList<ElectionEventDTO> getAllElectionEvents(){
 		return electionEventContextService.retrieveAll();

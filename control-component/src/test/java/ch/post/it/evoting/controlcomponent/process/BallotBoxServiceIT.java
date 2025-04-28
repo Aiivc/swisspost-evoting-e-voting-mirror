@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.process;
 
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -25,28 +24,24 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 @SpringBootTest
 @ActiveProfiles("test")
 @DisplayName("BallotBoxService")
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 class BallotBoxServiceIT {
-	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final SecureRandom RANDOM = new SecureRandom();
+
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final String BAD_ID = "Bad Id";
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static PrimesMappingTable primesMappingTable;
 
 	@Autowired
@@ -83,11 +78,16 @@ class BallotBoxServiceIT {
 	@BeforeEach
 	void setup() {
 		contextHolder.setTenantId(TEST_TENANT_ID);
-		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
-		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		ballotBoxId = uuidGenerator.generate();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
+
 		encryptionGroup = primesMappingTable.getEncryptionGroup();
-		testBallotBox = RANDOM.nextBoolean();
+
+		testBallotBox = SECURE_RANDOM.nextBoolean();
+
 		ballotBoxStartTime = LocalDateTimeUtils.now().minusDays(1);
 		ballotBoxFinishTime = LocalDateTimeUtils.now().plusDays(5);
 		gracePeriod = 900;

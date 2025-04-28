@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,14 +28,11 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
@@ -45,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
@@ -73,8 +70,6 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 	@DisplayName("calling createLCCShare with")
 	class CreateLCCShareTest {
 
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
 		private String verificationCardId;
 		private CreateLCCShareContext context;
 		private CreateLCCShareInput input;
@@ -91,9 +86,10 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			}
 			while (!allDistinct);
 
-			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-			final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+			final String electionEventId = uuidGenerator.generate();
+			final String verificationCardSetId = uuidGenerator.generate();
+			verificationCardId = uuidGenerator.generate();
 
 			final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 			final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);

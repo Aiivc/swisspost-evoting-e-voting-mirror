@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, inject, Input} from '@angular/core';
 import {FormGroupFrom} from '@vp/util-types';
-import {VoteAnswers, VoteTexts} from 'electoral-model';
-import {isVariantBallot} from '@vp/util-helpers';
+import {VoteAnswers, VoteTexts} from 'e-voting-libraries-ui-kit';
 import {ChooseFormService} from '../choose-form.service';
 
 @Component({
@@ -14,17 +13,12 @@ import {ChooseFormService} from '../choose-form.service';
 	standalone: false
 })
 export class ChooseVoteComponent implements AfterContentInit {
-	@Input({required: true}) voteTexts!: VoteTexts;
-	@Input({required: true}) formSubmitted!: boolean;
-
-	voteAnswer!: FormGroupFrom<VoteAnswers>;
-
-	protected readonly isVariantBallot = isVariantBallot;
 	private readonly chooseFormService = inject(ChooseFormService);
 
+	@Input({required: true}) voteTexts!: VoteTexts;
+	voteAnswer!: FormGroupFrom<VoteAnswers>;
+
 	ngAfterContentInit() {
-		this.voteAnswer = this.chooseFormService.createVoteAnswersFormGroup(
-			this.voteTexts,
-		);
+		this.voteAnswer = this.chooseFormService.createVoteAnswersFormGroup(this.voteTexts);
 	}
 }

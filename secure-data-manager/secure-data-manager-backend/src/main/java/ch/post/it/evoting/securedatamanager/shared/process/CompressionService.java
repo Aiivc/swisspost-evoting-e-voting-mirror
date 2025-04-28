@@ -21,7 +21,6 @@ import static java.nio.file.attribute.AclEntryPermission.WRITE_NAMED_ATTRS;
 import static java.nio.file.attribute.AclEntryType.ALLOW;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -130,7 +129,7 @@ public class CompressionService {
 						LOGGER.info("Directories created.[path: {}]", directoryLocation);
 					}
 
-					try (final FileOutputStream fileOutputStream = new FileOutputStream(fileLocation.toFile())) {
+					try (final OutputStream fileOutputStream = Files.newOutputStream(fileLocation)) {
 						zipInputStream.transferTo(fileOutputStream);
 					}
 

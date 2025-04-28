@@ -5,7 +5,6 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {NgbAccordionModule, NgbActiveModal, NgbModal,} from '@ng-bootstrap/ng-bootstrap';
 import {TranslationListDirective} from '@vp/ui-directives';
-import {MarkdownPipe} from '@vp/ui-pipes';
 import {ConfigurationService} from '@vp/ui-services';
 import {RandomElectionEventId, RandomKey} from '@vp/util-testing';
 import {ExtendedFactor, FAQSection, VoterPortalConfig} from '@vp/util-types';
@@ -13,6 +12,7 @@ import {MockDirective, MockPipe, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {FAQModalComponent} from '@vp/feature-faq';
+import {MarkdownPipe} from "e-voting-libraries-ui-kit";
 
 describe('FAQModalComponent', () => {
 	let component: FAQModalComponent;
@@ -21,6 +21,7 @@ describe('FAQModalComponent', () => {
 	let voterPortalConfig: VoterPortalConfig;
 
 	beforeEach(async () => {
+		dismiss = jest.fn();
 		voterPortalConfig = {
 			identification: ExtendedFactor.YearOfBirth,
 			contestsCapabilities: {

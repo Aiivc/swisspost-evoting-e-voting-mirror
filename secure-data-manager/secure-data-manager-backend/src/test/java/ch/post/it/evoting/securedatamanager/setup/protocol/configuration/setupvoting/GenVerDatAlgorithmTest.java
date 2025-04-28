@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,8 +18,6 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -28,6 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
@@ -40,7 +38,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 class GenVerDatAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static ElGamalGenerator elGamalGenerator;
 	private static GenVerDatAlgorithm genVerDatAlgorithm;
 	private static GenVerDatContext context;
@@ -53,7 +51,7 @@ class GenVerDatAlgorithmTest {
 	@BeforeAll
 	static void setup() {
 		gqGroup = GroupTestData.getGroupP59();
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int numberOfEligibleVoters = 2;
 		maximumNumberOfVotingOptions = 3;
@@ -121,13 +119,14 @@ class GenVerDatAlgorithmTest {
 	@DisplayName("with valid input generates valid output")
 	void validInputGeneratesValidOutput() {
 		final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String otherElectionEventId = uuidGenerator.generate();
 		final int numberOfEligibleVoters = random.genRandomInteger(8) + 3;
-		final int maximumNumberOfVotingOptions = random.genRandomInteger(116) + 5;
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(largeGqGroup).generate(maximumNumberOfVotingOptions);
-		final GenVerDatContext genVerDatContext = new GenVerDatContext(largeGqGroup, electionEventId, numberOfEligibleVoters, primesMappingTable,
-				maximumNumberOfVotingOptions);
-		final ElGamalMultiRecipientPublicKey setupPublicKey = new ElGamalGenerator(largeGqGroup).genRandomPublicKey(maximumNumberOfVotingOptions);
-		assertDoesNotThrow(() -> genVerDatAlgorithm.genVerDat(genVerDatContext, setupPublicKey));
+		final int otherMaximumNumberOfVotingOptions = random.genRandomInteger(116) + 5;
+		final PrimesMappingTable otherPrimesMappingTable = new PrimesMappingTableGenerator(largeGqGroup).generate(otherMaximumNumberOfVotingOptions);
+		final GenVerDatContext genVerDatContext = new GenVerDatContext(largeGqGroup, otherElectionEventId, numberOfEligibleVoters,
+				otherPrimesMappingTable, otherMaximumNumberOfVotingOptions);
+		final ElGamalMultiRecipientPublicKey otherSetupPublicKey = new ElGamalGenerator(largeGqGroup).genRandomPublicKey(
+				otherMaximumNumberOfVotingOptions);
+		assertDoesNotThrow(() -> genVerDatAlgorithm.genVerDat(genVerDatContext, otherSetupPublicKey));
 	}
 }

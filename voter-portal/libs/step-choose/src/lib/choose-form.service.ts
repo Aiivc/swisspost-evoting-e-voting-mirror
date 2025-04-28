@@ -19,7 +19,7 @@ import {
 	VoteAnswers,
 	VoterAnswers,
 	VoteTexts,
-} from 'electoral-model';
+} from 'e-voting-libraries-ui-kit';
 
 @Injectable()
 export class ChooseFormService {

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ElectionInformationAnswers, VoterAnswers} from "../electoral-model";
+import {ElectionInformationAnswers, VoterAnswers} from "e-voting-libraries-ui-kit";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {ACTUAL_VOTING_OPTION_DELIMITER} from "../voting-options-constants";
 import {PrimesMappingTable} from "./primes-mapping-table";

@@ -26,8 +26,9 @@ class UploadSetupComponentPublicKeysControllerTest {
 
 	private static final SetupComponentPublicKeysService SETUP_COMPONENT_PUBLIC_KEYS_SERVICE = mock(SetupComponentPublicKeysService.class);
 	private static final IdempotentExecutionRepository IDEMPOTENT_EXECUTION_REPOSITORY = mock(IdempotentExecutionRepository.class);
-	private static final IdempotenceService<IdempotenceContext> IDEMPOTENCE_SERVICE = new IdempotenceService<>(IDEMPOTENT_EXECUTION_REPOSITORY,
-			HashService.getInstance());
+	private static final IdempotenceService<IdempotenceContext> IDEMPOTENCE_SERVICE = new IdempotenceService<>(HashService.getInstance(),
+			IDEMPOTENT_EXECUTION_REPOSITORY
+	);
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static String electionEventId;
 	private static UploadSetupComponentPublicKeysController uploadSetupComponentPublicKeysController;

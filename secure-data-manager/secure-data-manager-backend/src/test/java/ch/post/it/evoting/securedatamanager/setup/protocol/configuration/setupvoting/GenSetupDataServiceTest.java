@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -25,10 +24,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
@@ -42,7 +40,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetSe
 class GenSetupDataServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static GenSetupDataService genSetupDataService;
 	private static String electionEventId;
@@ -66,7 +63,8 @@ class GenSetupDataServiceTest {
 
 		genSetupDataService = new GenSetupDataService(evotingConfigService, genSetupDataAlgorithm, verificationCardSetService);
 
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
 		seed = "NE_20231124_TT05";
 
 		final ImmutableList<String> domainsOfInfluence = Stream.concat(
@@ -74,7 +72,7 @@ class GenSetupDataServiceTest {
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 				.collect(toImmutableList());
 		final ImmutableList<VerificationCardSetEntity> verificationCardSetIds = IntStream.range(0, 4)
-				.mapToObj(i -> new VerificationCardSetEntity(random.genRandomString(ID_LENGTH, base16Alphabet), null, null, "", "", "", 1,
+				.mapToObj(i -> new VerificationCardSetEntity(uuidGenerator.generate(), null, null, "", "", "", 1,
 						domainsOfInfluence))
 				.collect(toImmutableList());
 

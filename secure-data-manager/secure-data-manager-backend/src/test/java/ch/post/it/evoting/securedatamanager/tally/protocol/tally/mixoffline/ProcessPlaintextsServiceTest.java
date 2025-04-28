@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.stream.Stream;
@@ -16,17 +15,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -44,8 +40,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 @DisplayName("processPlaintexts called with")
 class ProcessPlaintextsServiceTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static ProcessPlaintextsService processPlaintextsService;
 	private static String electionEventId;
@@ -64,8 +59,8 @@ class ProcessPlaintextsServiceTest {
 				decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
 		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm);
 
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
+		ballotBoxId = uuidGenerator.generate();
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 		primesMappingTable = primesMappingTableGenerator.generate();
 
@@ -121,7 +116,7 @@ class ProcessPlaintextsServiceTest {
 	@DisplayName("different election payload throws IllegalArgumentException")
 	void processPlaintextsWithDifferentElectionPayloadThrows() {
 		final TallyComponentShufflePayload differentElectionPayload = new TallyComponentShufflePayload(
-				tallyComponentShufflePayload.getEncryptionGroup(), random.genRandomString(ID_LENGTH, base16Alphabet), ballotBoxId,
+				tallyComponentShufflePayload.getEncryptionGroup(), uuidGenerator.generate(), ballotBoxId,
 				tallyComponentShufflePayload.getVerifiableShuffle(), tallyComponentShufflePayload.getVerifiablePlaintextDecryption());
 
 		assertThrows(IllegalArgumentException.class,
@@ -132,7 +127,7 @@ class ProcessPlaintextsServiceTest {
 	@DisplayName("different ballot box payload throws IllegalArgumentException")
 	void processPlaintextsWithDifferentBallotBoxPayloadThrows() {
 		final TallyComponentShufflePayload differentBallotBoxPayload = new TallyComponentShufflePayload(
-				tallyComponentShufflePayload.getEncryptionGroup(), electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet),
+				tallyComponentShufflePayload.getEncryptionGroup(), electionEventId, uuidGenerator.generate(),
 				tallyComponentShufflePayload.getVerifiableShuffle(), tallyComponentShufflePayload.getVerifiablePlaintextDecryption());
 
 		assertThrows(IllegalArgumentException.class,

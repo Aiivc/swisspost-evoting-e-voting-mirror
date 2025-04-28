@@ -26,23 +26,21 @@
 		</div>
 	</div>
 	<div class="col-sm-4 col-lg-3">
-		@if (
-			isEligible &&
-			!isSelectedOnCurrentPosition &&
-			!hasReachedMaximumAccumulation
-		) {
+		@if (isEligible &&
+		!isSelectedOnCurrentPosition &&
+		!hasReachedMaximumAccumulation) {
 			<vp-modal-candidate-selector-enabled
-				class="d-flex flex-column"
-				[candidate]="candidate"
-				[isAlreadySelected]="candidateAccumulation > 0"
+					class="d-flex flex-column"
+					[candidate]="candidate"
+					[isAlreadySelected]="candidateAccumulation > 0"
 			/>
 		} @else {
 			<vp-modal-candidate-selector-disabled
-				class="d-flex flex-column"
-				[isEligible]="isEligible"
-				[isSelectedOnCurrentPosition]="isSelectedOnCurrentPosition"
-				[hasReachedMaximumAccumulation]="hasReachedMaximumAccumulation"
-				[maximumAccumulation]="
+					class="d-flex flex-column"
+					[isEligible]="isEligible"
+					[isSelectedOnCurrentPosition]="isSelectedOnCurrentPosition"
+					[hasReachedMaximumAccumulation]="hasReachedMaximumAccumulation"
+					[maximumAccumulation]="
 					electionInformation.election.candidateAccumulation
 				"
 			/>

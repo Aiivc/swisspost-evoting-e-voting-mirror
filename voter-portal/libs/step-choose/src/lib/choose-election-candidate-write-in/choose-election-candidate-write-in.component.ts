@@ -6,7 +6,7 @@ import {FormControl, ValidatorFn} from '@angular/forms';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/feature-faq';
 import {FAQSection} from '@vp/util-types';
-import {ChosenWriteIn, ElectionInformation, EmptyPosition} from 'electoral-model';
+import {ChosenWriteIn, ElectionInformation, EmptyPosition} from 'e-voting-libraries-ui-kit';
 import {WriteInValidators} from './choose-election-candidate-write-in.validators';
 import {getDefinedWriteInAlphabet} from '@vp/ui-state';
 import {take} from 'rxjs/operators';

@@ -4,8 +4,7 @@
 import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
 import {FormControl, FormGroup} from '@angular/forms';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {Candidate, List} from 'electoral-model';
-import {TranslateTextPipe} from '@vp/ui-pipes';
+import {Candidate, List, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 
 @Component({

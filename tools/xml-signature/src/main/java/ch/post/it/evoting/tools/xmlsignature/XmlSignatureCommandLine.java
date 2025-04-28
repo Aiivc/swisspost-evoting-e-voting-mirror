@@ -56,17 +56,10 @@ public class XmlSignatureCommandLine {
 			final SupportedFileType fileType = SupportedFileType.valueOf(args[0]);
 			final Action action = Action.valueOf(args[1]);
 			final Path filePath = Path.of(args[2]);
-
-			final SignatureGeneration signatureGeneration = getSignatureGeneration(keystoreRepository,
-					Action.VERIFY.equals(action) ? null : fileType.getSigningAlias());
-			final SignatureVerification signatureVerification = getSignatureVerification(keystoreRepository);
-
-			final XmlSigner<?> xmlSigner = fileType.getSignerClass()
-					.getDeclaredConstructor(SignatureGeneration.class, SignatureVerification.class)
-					.newInstance(signatureGeneration, signatureVerification);
+			final XmlSigner xmlSigner = new XmlSigner();
 
 			// Apply action by signer.
-			final Result result = action.apply(xmlSigner, filePath);
+			final Result result = action.apply(xmlSigner, filePath, keystoreRepository, fileType.getSigningAlias());
 
 			result.logAsJson();
 

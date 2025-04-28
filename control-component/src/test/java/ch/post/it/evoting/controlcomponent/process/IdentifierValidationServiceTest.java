@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -21,19 +20,15 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("IdentifierValidationService calling")
 class IdentifierValidationServiceTest {
 
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static VerificationCardService verificationCardService;
 	private static VerificationCardSetService verificationCardSetService;
@@ -54,9 +49,10 @@ class IdentifierValidationServiceTest {
 	void setup() {
 		reset(verificationCardService);
 		reset(verificationCardSetService);
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 	}
 
@@ -70,7 +66,7 @@ class IdentifierValidationServiceTest {
 	@DisplayName("validateContextIds with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
 		final String verificationCardId = contextIds.verificationCardId();
-		final String differentElectionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String differentElectionEventId = uuidGenerator.generate();
 		final VerificationCardEntity verificationCardEntity = generateVerificationCardEntity(differentElectionEventId, verificationCardSetId,
 				verificationCardId);
 		doReturn(verificationCardEntity).when(verificationCardService).getVerificationCardEntity(verificationCardId);
@@ -86,7 +82,7 @@ class IdentifierValidationServiceTest {
 	@DisplayName("validateContextIds with inconsistent verification card set id and verification card id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentVerificationCardSetIdAndVerificationCardIdThrows() {
 		final String verificationCardId = contextIds.verificationCardId();
-		final String differentVerificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String differentVerificationCardSetId = uuidGenerator.generate();
 		final VerificationCardEntity verificationCardEntity = generateVerificationCardEntity(electionEventId, differentVerificationCardSetId,
 				verificationCardId);
 		doReturn(verificationCardEntity).when(verificationCardService).getVerificationCardEntity(verificationCardId);
@@ -131,7 +127,7 @@ class IdentifierValidationServiceTest {
 				.build();
 		when(verificationCardSetService.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
-		final String differentElectionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String differentElectionEventId = uuidGenerator.generate();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> identifierValidationService.validateIds(differentElectionEventId, verificationCardSetId));
 		final String expectedErrorMessage = String.format(

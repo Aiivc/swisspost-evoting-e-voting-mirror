@@ -513,14 +513,6 @@
 		},
 		"results": "Résultats"
 	},
-	"results" : {
-		"partyVotes": "Suffrages de parti",
-		"candidateVotes": "Suffrages nominatifs",
-		"additionalVotes": "Suffrages complémentaires",
-		"candidateName": "Nom",
-		"confirmedVotes": "Votes confirmés",
-		"eligibleVoters": "Électeurs éligibles"
-	},
 	"selectSettings": {
 		"title": "Sélectionner un scrutin",
 		"instruction": "Veuillez sélectionner vos paramètres ci-dessous.",

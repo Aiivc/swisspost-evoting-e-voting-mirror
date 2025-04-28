@@ -15,7 +15,7 @@ import {
 	ElectionRelation,
 	List,
 	ReferencedElectionInformation,
-} from 'electoral-model';
+} from 'e-voting-libraries-ui-kit';
 import {FAQService} from '@vp/feature-faq';
 import {ChooseFormService} from '../choose-form.service';
 import {debounceTime, distinctUntilChanged, Observable} from 'rxjs';

@@ -1,0 +1,15 @@
+/*!
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
+@use "sass:map";
+@use "../bootstrap-overrides" as app;
+
+.footer-nav {
+  .btn-link {
+    padding-inline: map.get(app.$spacers, 2);
+
+    &:not(#cancel-process) {
+      margin-inline: map.get(app.$spacers, 2);
+    }
+  }
+}

@@ -1,45 +1,55 @@
 <!--
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<div class="container position-relative">
-	<h1 class="mt-5">{{ 'cast.main.enterverificationcode' | translate }}</h1>
-	<p class="lead mt-2">
-		{{ 'cast.main.entercodeandcast' | translate }}
-	</p>
+<h1 class="mb-4 fs-inherit d-flex align-items-center">
+	<span aria-hidden="true" class="stepper-indicator">6</span>
+	{{ 'cast.main.enterverificationcode' | translate }}
+</h1>
 
-	<form
-		#keyForm="ngForm"
-		(ngSubmit)="cast()"
-		[formGroup]="confirmationKeyForm"
-		autocomplete="off"
-		novalidate
-		spellcheck="false"
-	>
-		<div class="card my-5">
-			<div class="card-header">
-				<h2 class="card-title h4">
-					<label class="d-flex align-items-center gap-3" for="confirmationKey">
-						<vp-icon
-								class="voting-card-symbol"
-								name="voting-card-pentagon"
-						></vp-icon>
-						<span>{{ 'cast.confirmationkey.label' | translate }}</span>
-					</label>
-				</h2>
+<vp-backenderror
+		[exclude]="[
+			ErrorMessage.ConfirmationKeyIncorrect,
+			ErrorMessage.ConfirmationKeyInvalid,
+			ErrorMessage.ConfirmationAttemptsExceeded,
+		]"
+		class="sticky-top pt-1"
+></vp-backenderror>
 
-				<button
-						(click)="showFAQ(FAQSection.WhatIsConfirmationKey)"
-						class="btn btn-link"
-						id="show-faq-whatis-confirmationkey-link"
-						type="button"
-				>
-					<vp-icon name="question-circle"></vp-icon>
-					<span>{{ 'cast.confirmationkey.help' | translate }}</span>
-				</button>
-			</div>
+<h2>
+	{{ 'cast.main.entercodeandcast' | translate }}
+</h2>
 
-			<div class="card-body">
-				<vp-clearable-input buttonLabel="cast.confirmationkey.clear">
+<form
+	#keyForm="ngForm"
+	(ngSubmit)="cast()"
+	[formGroup]="confirmationKeyForm"
+	autocomplete="off"
+	novalidate
+	spellcheck="false"
+>
+
+	<div class="section-title">
+		<h3 class="m-0">
+			<label class="d-flex align-items-center gap-3" for="confirmationKey">
+				<vp-icon
+						class="voting-card-symbol"
+						name="voting-card-pentagon"
+				></vp-icon>
+				<span>{{ 'cast.confirmationkey.label' | translate }}</span>
+			</label>
+		</h3>
+		<button
+				(click)="showFAQ(FAQSection.WhatIsConfirmationKey)"
+				class="btn btn-link"
+				id="show-faq-whatis-confirmationkey-link"
+				type="button"
+		>
+			<vp-icon name="question-circle"></vp-icon>
+			<span>{{ 'cast.confirmationkey.help' | translate }}</span>
+		</button>
+	</div>
+
+	<vp-clearable-input buttonLabel="cast.confirmationkey.clear">
           <textarea
 			  #confirmationKeyInput
 			  [class.is-invalid]="
@@ -49,91 +59,88 @@
 						"
 			  [formControl]="confirmationKey"
 			  aria-describedby="confirmation-key-required confirmation-key-invalid confirmation-key-incorrect"
-			  class="form-control form-control-lg form-control-monospace"
+			  class="form-control form-control-monospace"
 			  id="confirmationKey"
 			  mask="0000 0000 0"
 			  required
 			  vpMultilineInput
 		  ></textarea>
-				</vp-clearable-input>
+	</vp-clearable-input>
 
-				@if (confirmationKey?.invalid &&
-				keyForm.submitted &&
-				!confirmationKeyInvalidBackendError.error &&
-				!confirmationKeyIncorrectBackendError.error) {
-					<p
-							class="alert alert-warning mt-3"
-							id="confirmation-key-required"
-					>
-						{{ 'cast.confirmationkey.required' | translate }}
-					</p>
-				}
+	@if (confirmationKey?.invalid &&
+	keyForm.submitted &&
+	!confirmationKeyInvalidBackendError.error &&
+	!confirmationKeyIncorrectBackendError.error) {
+		<p
+				class="alert alert-warning mt-3"
+				id="confirmation-key-required"
+		>
+			{{ 'cast.confirmationkey.required' | translate }}
+		</p>
+	}
 
-				<vp-backenderror
-					#confirmationKeyInvalidBackendError
-					[includeOnly]="[
+	<vp-backenderror
+		#confirmationKeyInvalidBackendError
+		[includeOnly]="[
 						ErrorMessage.ConfirmationKeyInvalid,
 						ErrorMessage.ConfirmationAttemptsExceeded,
 					]"
-					alertId="confirmation-key-invalid"
-					class="mt-3"
-				></vp-backenderror>
+		alertId="confirmation-key-invalid"
+		class="mt-3"
+	></vp-backenderror>
 
-				<vp-backenderror
-					#confirmationKeyIncorrectBackendError
-					[includeOnly]="[ErrorMessage.ConfirmationKeyIncorrect]"
-					alertId="confirmation-key-incorrect"
-					class="mt-3"
-				></vp-backenderror>
-			</div>
-		</div>
+	<vp-backenderror
+		#confirmationKeyIncorrectBackendError
+		[includeOnly]="[ErrorMessage.ConfirmationKeyIncorrect]"
+		alertId="confirmation-key-incorrect"
+		class="mt-3"
+	></vp-backenderror>
 
-		<div
-				class="alert alert-primary d-flex align-items-start gap-3"
-				id="cast-main-warning-voteiscast"
-		>
-			<vp-icon name="info-circle-fill"></vp-icon>
-			<div>
-				<p
-						*vpTranslationList="
+	<div
+			class="alert alert-primary d-flex align-items-start gap-3 my-4 my-sm-5"
+			id="cast-main-warning-voteiscast"
+	>
+		<vp-icon name="info-circle-fill"></vp-icon>
+		<div>
+			<p
+					*vpTranslationList="
 					'cast.main.warning.voteiscast';
 					key as infoParagraph
 				"
-						[innerHTML]="infoParagraph | translate"
-				></p>
-			</div>
+					[innerHTML]="infoParagraph | translate"
+			></p>
 		</div>
+	</div>
 
-		<vp-footer [hasCancelButton]="true">
-			<section aria-live="polite" class="visually-hidden">
-				@if (isLoading()) {
-					<p>{{ 'common.loadingnextpage' | translate }}</p>
-				}
-			</section>
+	<vp-footer [hasCancelButton]="true">
+		<section aria-live="polite" class="visually-hidden">
+			@if (isLoading()) {
+				<p>{{ 'common.loadingnextpage' | translate }}</p>
+			}
+		</section>
 
-			<button
-					[disabled]="isLoading()"
-					aria-describedby="cast-main-warning-voteiscast"
-					class="btn btn-dark btn-lg"
-					id="btn_confirm_vote"
-					type="submit"
-			>
-				{{ 'cast.main.castvote' | translate }}
+		<button
+				[disabled]="isLoading()"
+				aria-describedby="cast-main-warning-voteiscast"
+				class="btn btn-dark"
+				id="btn_confirm_vote"
+				type="submit"
+		>
+			@if (isLoading()) {
+				<output
+						aria-hidden="true"
+						class="spinner-border spinner-border-sm"
+				></output>
+			}
+			{{ 'cast.main.castvote' | translate }}
+			<vp-icon name="download"/>
+		</button>
 
-				@if (isLoading()) {
-					<output
-							aria-hidden="true"
-							class="spinner-border spinner-border-sm"
-					></output>
-				}
-			</button>
-
-			<button
-					[routerLink]="['/verify']"
-					class="btn btn-link btn-lg"
-			>
-				{{ 'common.back' | translate }}
-			</button>
-		</vp-footer>
-	</form>
-</div>
+		<button
+				[routerLink]="['/verify']"
+				class="btn btn-link"
+		>
+			{{ 'common.back' | translate }}
+		</button>
+	</vp-footer>
+</form>

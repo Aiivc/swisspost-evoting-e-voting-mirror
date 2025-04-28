@@ -5,18 +5,18 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {signal, Signal} from '@angular/core';
 import {ReviewComponent} from './review.component';
-import {ReviewVoteComponent} from '../review-vote/review-vote.component';
 import {ReviewElectionGroupComponent} from '../review-election-group/review-election-group.component';
 import {Store} from '@ngrx/store';
 import {By} from '@angular/platform-browser';
-import {UiComponentsModule} from '@vp/ui-components';
+import {AccordionVoteComponent, UiComponentsModule} from '@vp/ui-components';
 import {TranslateModule} from '@ngx-translate/core';
-import {ConcatPipe, SortByPipe} from '@vp/ui-pipes';
+import {ConcatPipe, SortByPipe} from 'e-voting-libraries-ui-kit';
 import {mockConcat, mockSortBy} from '@vp/util-testing';
 import {ConfirmationService} from '@vp/ui-confirmation';
 import {of} from 'rxjs';
 import {NgbModal, NgbModalRef} from '@ng-bootstrap/ng-bootstrap';
 import {UiDirectivesModule} from '@vp/ui-directives';
+import {ReviewVoteQuestionComponent} from "../review-vote-question/review-vote-question.component";
 
 describe('ReviewComponent', () => {
 	let component: ReviewComponent;
@@ -27,7 +27,8 @@ describe('ReviewComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				ReviewComponent,
-				MockComponent(ReviewVoteComponent),
+				MockComponent(AccordionVoteComponent),
+				MockComponent(ReviewVoteQuestionComponent),
 				MockComponent(ReviewElectionGroupComponent),
 				MockPipe(SortByPipe, mockSortBy),
 				MockPipe(ConcatPipe, mockConcat),

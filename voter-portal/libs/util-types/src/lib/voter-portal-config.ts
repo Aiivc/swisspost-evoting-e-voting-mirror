@@ -1,7 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
+import {TranslatableText} from 'e-voting-libraries-ui-kit';
 import {ExtendedFactor} from './extended-factor';
 
 export interface VoterPortalConfig {
@@ -47,33 +48,25 @@ export interface HeaderConfig {
 	bars?: HeaderBarConfig[];
 }
 
-// Supported languages
-type ForAllLanguages<T = unknown> = {
-	[lang in 'de' | 'fr' | 'it' | 'rm' | 'en']: T;
-};
-
 // Translate placeholders
-export type TranslatePlaceholders = ForAllLanguages<Record<string, string>>;
+export type TranslatePlaceholders = Record<string, TranslatableText>;
 
 // Additional legal terms
-export interface LegalTerms {
-	stepper: string;
-	mainTitle: string;
+export interface AdditionalLegalTerms {
+	mainTitle: TranslatableText;
 	sections: LegalTermSection[];
 }
 
 export interface LegalTermSection {
-	sectionTitle: string;
-	terms: string[];
-	confirm: string;
+	sectionTitle: TranslatableText;
+	terms: TranslatableText[];
+	confirm: TranslatableText;
 }
-
-export type AdditionalLegalTerms = ForAllLanguages<LegalTerms>;
 
 // Additional FAQs
 export interface FAQSectionContent {
-	faqTitle: string;
-	content: string[];
+	faqTitle: TranslatableText;
+	content: TranslatableText[];
 }
 
-export type AdditionalFAQs = ForAllLanguages<FAQSectionContent[]>;
+export type AdditionalFAQs = FAQSectionContent[];

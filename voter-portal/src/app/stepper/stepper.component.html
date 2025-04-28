@@ -15,7 +15,11 @@
 			>
 					<span>
             <span class="visually-hidden">{{ 'stepper.stepindex' | translate: {index: i + 1} }}</span>
-						{{ i === 0 && additionalFirstStep ? additionalFirstStep : ('stepper.' + step | translate) }}
+						@if (i === 0 && configuration.additionalLegalTerms) {
+							{{ configuration.additionalLegalTerms.mainTitle | translateText }}
+						} @else {
+							{{ 'stepper.' + step | translate }}
+						}
           </span>
 
 				<span class="stepper-symbol">

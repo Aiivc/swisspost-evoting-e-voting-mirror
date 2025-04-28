@@ -14,66 +14,7 @@
 	</div>
 
 	<div class="modal-body">
-		<div class="d-inline border border-1 rounded py-0 px-2 bg-light float-end">
-			<div class="text-center">{{ ballotBoxResults.numberOfVotes }} / {{ ballotBoxResults.numberOfEligibleVoters }}</div>
-			{{ 'results.confirmedVotes' | translate }} / {{ 'results.eligibleVoters' | translate }}
-		</div>
-		<div class="clearfix"></div>
-
-		<div ngbAccordion class="mt-3">
-			@for (texts of ballotBoxResults.voteTexts
-				| concat: ballotBoxResults.electionTexts
-				| sortBy: 'votePosition/electionGroupPosition';
-				track $index) {
-
-				@if (isVoteTexts(texts) && texts; as voteTexts) {
-					<div ngbAccordionItem [collapsed]="true">
-						<h2 ngbAccordionHeader id="{{ voteTexts.voteIdentification }}-header">
-							<button ngbAccordionButton class="ps-3">
-								{{ voteTexts.voteDescription | translateText }}
-							</button>
-						</h2>
-						<div ngbAccordionCollapse id="{{ voteTexts.voteIdentification }}-content">
-							<div ngbAccordionBody class="p-3">
-								<ng-template>
-									<sdm-results-vote [voteTexts]="voteTexts" [votesResults]="ballotBoxResults.votesResults"/>
-								</ng-template>
-							</div>
-						</div>
-					</div>
-				}
-
-				@if (isElectionTexts(texts) && texts; as electionTexts) {
-					@for (electionInformation of electionTexts.electionsInformation
-						| sortBy: 'election.electionPosition';
-						track electionInformation) {
-						<div ngbAccordionItem [collapsed]="true">
-							<h2 ngbAccordionHeader id="{{ electionInformation.election.electionIdentification }}-header">
-								<button ngbAccordionButton class="ps-3">
-									{{ electionInformation.election.electionDescription | translateText }}
-								</button>
-							</h2>
-							<div ngbAccordionCollapse id="{{ electionInformation.election.electionIdentification }}-content">
-
-								<div ngbAccordionBody class="p-0">
-									<ng-template>
-										@if (electionInformation.lists.length > 0) {
-											<sdm-results-election-list [electionInformation]="electionInformation"
-																	   [electionsResults]="ballotBoxResults.electionsResults"/>
-										} @else {
-											<sdm-results-election [electionInformation]="electionInformation"
-																  [electionsResults]="ballotBoxResults.electionsResults"
-																  [writeInResults]="ballotBoxResults.writeInsResults"/>
-										}
-									</ng-template>
-								</div>
-
-							</div>
-						</div>
-					}
-				}
-			}
-		</div>
+		<ev-results [ballotBoxResults]="ballotBoxResults"/>
 	</div>
 </ng-container>
 

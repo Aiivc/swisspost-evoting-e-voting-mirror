@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {SharedState} from '@vp/util-types';
-import {AnswerType, ElectionTexts, Eligibility, VoteTexts} from 'electoral-model';
+import {AnswerType, ElectionTexts, Eligibility, VoteTexts} from 'e-voting-libraries-ui-kit';
 import * as SharedStateSelectors from '@vp/ui-state';
 import {initialState} from '@vp/ui-state';
 

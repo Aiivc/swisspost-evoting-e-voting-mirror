@@ -5,7 +5,7 @@ import {inject, Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {HttpClient} from "@angular/common/http";
 import {environment} from "@sdm/shared-ui-config";
-import {BallotBoxResults} from "@sdm/shared-util-types";
+import {BallotBoxResults} from "e-voting-libraries-ui-kit";
 
 @Injectable({
 	providedIn: 'root'

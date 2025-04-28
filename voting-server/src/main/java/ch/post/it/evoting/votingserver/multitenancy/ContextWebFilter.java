@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.multitenancy;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder.TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
-import static ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder.TENANT_ID;
 import static ch.post.it.evoting.votingserver.process.Constants.DUMMY_ELECTION_EVENT_ID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.lang.String.format;
@@ -30,8 +30,8 @@ import org.springframework.web.server.WebFilterChain;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 

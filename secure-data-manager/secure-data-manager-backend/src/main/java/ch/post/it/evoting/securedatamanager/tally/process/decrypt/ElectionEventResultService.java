@@ -50,7 +50,7 @@ public class ElectionEventResultService {
 		// Election event context payload.
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 
-		// Tally component votes payload.
+		// Tally component votes' payload.
 		final TallyComponentVotesPayload tallyComponentVotesPayload = tallyComponentVotesService.load(electionEventId, ballotBoxId);
 
 		// Check if the ballot box is decrypted.

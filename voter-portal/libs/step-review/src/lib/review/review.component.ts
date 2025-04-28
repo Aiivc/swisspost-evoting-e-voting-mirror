@@ -5,12 +5,11 @@ import {Component, inject, Signal} from '@angular/core';
 import {getElectionsTexts, getLoading, getVotesTexts, ReviewActions,} from '@vp/ui-state';
 import {Store} from '@ngrx/store';
 import {ConfirmationModalConfig} from '@vp/util-types';
-import {ElectionTexts, VoteTexts} from 'electoral-model';
+import {ElectionTexts, isElectionTexts, isVoteTexts, VoteTexts} from 'e-voting-libraries-ui-kit';
 import {partition} from 'rxjs';
 import {ConfirmationService} from '@vp/ui-confirmation';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {SendVoteModalComponent} from '../send-vote-modal/send-vote-modal.component';
-import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
 
 @Component({
 	selector: 'vp-review',

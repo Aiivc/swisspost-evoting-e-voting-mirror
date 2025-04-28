@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,15 +21,12 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -44,9 +40,6 @@ import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierVali
 @DisplayName("mixDecOffline called with")
 class MixDecOfflineServiceTest extends TestGroupSetup {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
 	private static String electionEventId;
 	private static String ballotBoxId;
 	private static PrimesMappingTable primesMappingTable;
@@ -56,8 +49,10 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpSuite() {
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		ballotBoxId = uuidGenerator.generate();
+
 		primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(1);
 		electoralBoardPasswords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
 				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));

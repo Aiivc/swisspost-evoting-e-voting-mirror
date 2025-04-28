@@ -6,7 +6,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {ReviewElectionComponent} from '../review-election/review-election.component';
 import {ControlContainer, FormArray, FormBuilder, ReactiveFormsModule,} from '@angular/forms';
-import {SortByPipe} from '@vp/ui-pipes';
+import {SortByPipe} from 'e-voting-libraries-ui-kit';
 import {By} from '@angular/platform-browser';
 import {MockElectionTexts, mockSortBy} from '@vp/util-testing';
 

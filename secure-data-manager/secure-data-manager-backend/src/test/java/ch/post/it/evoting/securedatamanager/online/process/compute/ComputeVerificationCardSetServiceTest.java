@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.compute;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,12 +29,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -49,8 +45,7 @@ import reactor.util.retry.RetryBackoffSpec;
 @ExtendWith(MockitoExtension.class)
 class ComputeVerificationCardSetServiceTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	@Spy
 	// Injected in the service.
@@ -79,7 +74,7 @@ class ComputeVerificationCardSetServiceTest {
 
 	@BeforeEach
 	void beforeEach() {
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
 
 		computeVerificationCardSetService = new ComputeVerificationCardSetService(26214400, webClientFactoryMock, retryBackoffSpecMock,
 				verificationCardSetServiceMock, computeEncryptedLongReturnCodeSharesServiceMock,
@@ -104,7 +99,7 @@ class ComputeVerificationCardSetServiceTest {
 				.then(p -> setupComponentVerificationDataPayloadGenerator.generate(electionEventId, p.getArgument(1), 4));
 
 		assertDoesNotThrow(
-				() -> computeVerificationCardSetService.compute(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet)));
+				() -> computeVerificationCardSetService.compute(electionEventId, uuidGenerator.generate()));
 		verify(computeEncryptedLongReturnCodeSharesServiceMock, times(1)).compute(eq(electionEventId), anyString(), any());
 	}
 

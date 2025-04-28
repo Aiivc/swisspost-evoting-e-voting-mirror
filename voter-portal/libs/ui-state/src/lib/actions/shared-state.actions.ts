@@ -3,7 +3,7 @@
  */
 import {createActionGroup, emptyProps, props} from '@ngrx/store';
 import {BackendError, ShortChoiceReturnCode, Voter, VoterPortalConfig} from '@vp/util-types';
-import {ElectionTexts, VoterAnswers, VoteTexts} from 'electoral-model';
+import {ElectionTexts, VoterAnswers, VoteTexts} from 'e-voting-libraries-ui-kit';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',

@@ -4,18 +4,18 @@
 <div class="modal-header">
 	<h1 class="h4 modal-title">{{ 'candidateselection.title' | translate }}</h1>
 	<button
-		(click)="activeModal.dismiss()"
-		[attr.aria-label]="'common.close' | translate"
-		class="btn-close"
-		type="button"
+			(click)="activeModal.dismiss()"
+			[attr.aria-label]="'common.close' | translate"
+			class="btn-close"
+			type="button"
 	></button>
 </div>
 
 <div class="modal-body">
 	<form
-		(submit)="displayCandidateLine1.setValue(searchInput.value)"
-		aria-controls="resultCount"
-		spellcheck="false"
+			(submit)="displayCandidateLine1.setValue(searchInput.value)"
+			aria-controls="resultCount"
+			spellcheck="false"
 	>
 		<h2 class="no-styling">
 			<label class="form-label" for="candidate-search--term">
@@ -35,17 +35,17 @@
 				/>
 			</vp-clearable-input>
 			<button
-				class="btn btn-outline-dark"
-				id="candidate-search--submit"
-				type="submit"
+					class="btn btn-outline-dark"
+					id="candidate-search--submit"
+					type="submit"
 			>
 				<vp-icon name="search"></vp-icon>
 				<span class="d-none d-sm-inline">{{
-					'candidateselection.namefilter.search' | translate
-				}}</span>
+						'candidateselection.namefilter.search' | translate
+					}}</span>
 				<span class="d-sm-none visually-hidden">{{
-					'candidateselection.namefilter.search' | translate
-				}}</span>
+						'candidateselection.namefilter.search' | translate
+					}}</span>
 			</button>
 		</div>
 
@@ -58,9 +58,9 @@
 						</label>
 					</h2>
 					<select
-						class="form-select"
-						formControlName="listIdentification"
-						id="candidate-filter--list"
+							class="form-select"
+							formControlName="listIdentification"
+							id="candidate-filter--list"
 					>
 						<option [ngValue]="null">
 							{{ 'candidateselection.listfilter.alllists' | translate }}
@@ -77,16 +77,16 @@
 			@if (electionInformation.election.candidateAccumulation > 1) {
 				<div class="form-check form-switch mb-3">
 					<input
-						class="form-check-input"
-						formControlName="onlyCandidatesChosenInCurrentElection"
-						id="candidate-filter--selected"
-						role="switch"
-						type="checkbox"
+							class="form-check-input"
+							formControlName="onlyCandidatesChosenInCurrentElection"
+							id="candidate-filter--selected"
+							role="switch"
+							type="checkbox"
 					/>
 					<h2 class="no-styling">
 						<label class="form-check-label" for="candidate-filter--selected">{{
-							'candidateselection.selectedonlyfilter' | translate
-						}}</label>
+								'candidateselection.selectedonlyfilter' | translate
+							}}</label>
 					</h2>
 				</div>
 			}
@@ -94,10 +94,10 @@
 	</form>
 
 	<p
-		[class.visually-hidden]="electionInformation.election.writeInsAllowed"
-		aria-live="polite"
-		class="small fst-italic mb-0"
-		id="resultCount"
+			[class.visually-hidden]="electionInformation.election.writeInsAllowed"
+			aria-live="polite"
+			class="small fst-italic mb-0"
+			id="resultCount"
 	>
 		@if (!displayCandidateLine1.value) {
 			{{
@@ -123,22 +123,20 @@
 	</h2>
 
 	<ul class="list-group list-group-flush mt-3">
-		@for (
-			candidate of filteredCandidates;
-			track candidate.candidateIdentification
-		) {
+		@for (candidate of filteredCandidates;
+			track candidate.candidateIdentification) {
 			<li class="list-group-item">
 				<vp-modal-candidate-selector
-					[electionInformation]="electionInformation"
-					[candidate]="candidate"
-					[isSelectedOnCurrentPosition]="
+						[electionInformation]="electionInformation"
+						[candidate]="candidate"
+						[isSelectedOnCurrentPosition]="
 						candidate.candidateIdentification ===
 						chosenCandidate?.candidateIdentification
 					"
-					[candidatesChosenInCurrentElection]="
+						[candidatesChosenInCurrentElection]="
 						candidatesChosenInCurrentElection
 					"
-					[candidatesChosenInPrimaryElection]="
+						[candidatesChosenInPrimaryElection]="
 						candidatesChosenInPrimaryElection
 					"
 				/>
@@ -149,7 +147,7 @@
 	@if (electionInformation.election.writeInsAllowed) {
 		<div class="list-group list-group-flush border-top border-2 mt-3 pt-3">
 			<div class="list-group-item">
-				<vp-modal-candidate-write-in-selector />
+				<vp-modal-candidate-write-in-selector/>
 			</div>
 		</div>
 	}

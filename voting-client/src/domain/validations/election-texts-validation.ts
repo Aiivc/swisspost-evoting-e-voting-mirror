@@ -14,7 +14,7 @@ import {
 	List,
 	ReferencedElectionInformation,
 	WriteInPosition
-} from "../electoral-model";
+} from "e-voting-libraries-ui-kit";
 import {validateTranslatableText, validateXsToken} from "./validations";
 
 /**

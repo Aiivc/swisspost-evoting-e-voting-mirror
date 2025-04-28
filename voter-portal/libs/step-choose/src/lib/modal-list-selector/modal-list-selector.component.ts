@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Component, inject, Input, OnInit} from '@angular/core';
-import {Candidate, CandidatePosition, List, TranslatableText} from 'electoral-model';
+import {Candidate, CandidatePosition, List, TranslatableText} from 'e-voting-libraries-ui-kit';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 
 interface ListCandidate {

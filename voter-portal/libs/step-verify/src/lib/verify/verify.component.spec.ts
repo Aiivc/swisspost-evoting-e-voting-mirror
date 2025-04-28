@@ -4,11 +4,10 @@
 import {VerifyComponent} from './verify.component';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
-import {VerifyVoteComponent} from '../verify-vote/verify-vote.component';
 import {VerifyElectionGroupComponent} from '../verify-election-group/verify-election-group.component';
-import {ConcatPipe, SortByPipe} from '@vp/ui-pipes';
+import {ConcatPipe, SortByPipe} from 'e-voting-libraries-ui-kit';
 import {mockConcat, mockSortBy, MockStoreProvider, setState,} from '@vp/util-testing';
-import {UiComponentsModule} from '@vp/ui-components';
+import {AccordionVoteComponent, ModalInvalidCodesComponent, UiComponentsModule} from '@vp/ui-components';
 import {DebugElement} from '@angular/core';
 import {By} from '@angular/platform-browser';
 import {MockStore} from '@ngrx/store/testing';
@@ -16,7 +15,7 @@ import {FAQService} from '@vp/feature-faq';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {FAQSection} from "@vp/util-types";
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {ModalInvalidCodesComponent} from "../modal-invalid-codes/modal-invalid-codes.component";
+import {VerifyVoteQuestionComponent} from "../verify-vote-question/verify-vote-question.component";
 
 describe('VerifyComponent', () => {
 	let component: VerifyComponent;
@@ -29,7 +28,8 @@ describe('VerifyComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				VerifyComponent,
-				MockComponent(VerifyVoteComponent),
+				MockComponent(AccordionVoteComponent),
+				MockComponent(VerifyVoteQuestionComponent),
 				MockComponent(VerifyElectionGroupComponent),
 				MockPipe(SortByPipe, mockSortBy),
 				MockPipe(ConcatPipe, mockConcat),

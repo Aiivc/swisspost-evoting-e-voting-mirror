@@ -1,77 +1,85 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormGroup, ReactiveFormsModule} from '@angular/forms';
-import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
+import {ControlContainer, FormArray, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {MockProvider} from 'ng-mocks';
 import {ChooseVoteComponent} from './choose-vote.component';
-import {ChooseVoteQuestionComponent} from '../choose-vote-question/choose-vote-question.component';
-import {ConcatPipe, SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
-import {StandardBallot, VariantBallot, VoteTexts} from 'electoral-model';
 import {By} from '@angular/platform-browser';
-import {mockConcat, mockSortBy, mockTranslateText} from '@vp/util-testing';
-import {DebugElement} from '@angular/core';
-import {ContestAccordionComponent} from '@vp/ui-components';
-import {ChooseElectionComponent} from '../choose-election/choose-election.component';
+import {StandardQuestion, VoteTexts} from "e-voting-libraries-ui-kit";
 import {ChooseFormService} from '../choose-form.service';
+import {MockStandardQuestion, MockVoteTexts, RandomString} from "@vp/util-testing";
+import {Component, ContentChild, inject, Input, TemplateRef} from "@angular/core";
+import {CommonModule} from "@angular/common";
 
-const MockChooseFormService = {
-	createVoteAnswersFormGroup: jest.fn().mockReturnValue(new FormGroup({})),
-};
+@Component({
+	selector: 'vp-accordion-vote',
+	template: `
+		<ng-container *ngTemplateOutlet="t; context: {question, ballotIdentification}"/>
+	`,
+	standalone: false
+})
+class MockAccordionVoteComponent {
+	@ContentChild(TemplateRef) t!: TemplateRef<{ question: object, ballotIdentification: string }>;
+	question = MockStandardQuestion();
+	ballotIdentification = RandomString();
+
+	@Input() formGroup?: FormGroup;
+	@Input() voteTexts?: VoteTexts;
+}
+
+@Component({
+	selector: 'vp-choose-vote-question',
+	template: `<input type="text" [formControl]="formControl"/>`,
+	standalone: false
+})
+class MockVoteQuestionComponent {
+	formControl = new FormControl();
+	@Input() question?: StandardQuestion;
+	@Input() ballotIdentification?: string;
+	@Input() voteIdentification?: string;
+	private readonly controlContainer = inject(ControlContainer);
+
+	constructor() {
+		const parentControl = this.controlContainer.control as FormArray;
+		parentControl.push(this.formControl);
+	}
+}
 
 describe('ChooseVoteComponent', () => {
 	let component: ChooseVoteComponent;
 	let fixture: ComponentFixture<ChooseVoteComponent>;
-	let accordionComponent: DebugElement;
-
-	const variantBallot = {
-		ballotIdentification: 'test-variant-ballot-id',
-		standardQuestions: [{questionPosition: 1}, {questionPosition: 2}],
-		tieBreakQuestions: [],
-	} as unknown as VariantBallot;
-
-	const standardBallot = {
-		ballotIdentification: 'test-standard-ballot-id',
-		questionPosition: 3,
-	} as unknown as StandardBallot;
+	let voteAnswer: FormGroup;
+	let chooseFormService: ChooseFormService;
 
 	beforeEach(async () => {
+		voteAnswer = new FormGroup({
+			chosenAnswers: new FormArray([])
+		});
+		chooseFormService = {
+			createVoteAnswersFormGroup: jest.fn().mockReturnValue(voteAnswer),
+		} as unknown as ChooseFormService;
+
 		await TestBed.configureTestingModule({
 			declarations: [
 				ChooseVoteComponent,
-				MockComponent(ContestAccordionComponent),
-				MockComponent(ChooseVoteQuestionComponent),
-				MockPipe(TranslateTextPipe, mockTranslateText),
-				MockPipe(SortByPipe, mockSortBy),
-				MockPipe(ConcatPipe, mockConcat),
+				MockAccordionVoteComponent,
+				MockVoteQuestionComponent,
 			],
-			imports: [ReactiveFormsModule],
-		})
-			.overrideComponent(ChooseElectionComponent, {
-				set: {
-					providers: [MockProvider(ChooseFormService, MockChooseFormService)],
-				},
-			})
-			.compileComponents();
+			imports: [
+				CommonModule,
+				ReactiveFormsModule,
+			],
+		}).overrideComponent(ChooseVoteComponent, {
+			set: {
+				providers: [MockProvider(ChooseFormService, chooseFormService)],
+			},
+		}).compileComponents();
 
 		fixture = TestBed.createComponent(ChooseVoteComponent);
 		component = fixture.componentInstance;
 
-		accordionComponent = fixture.debugElement.query(
-			By.css('vp-contest-accordion'),
-		);
-
-		component.voteTexts = {
-			votePosition: 1,
-			voteIdentification: 'test-vote-id',
-			voteDescription: {
-				DE: 'DE: vote description',
-				FR: 'FR: vote description',
-				IT: 'IT: vote description',
-				RM: 'RM: vote description',
-			},
-			ballots: [variantBallot, standardBallot],
-		} as unknown as VoteTexts;
+		component.voteTexts = MockVoteTexts();
 
 		fixture.detectChanges();
 	});
@@ -80,20 +88,27 @@ describe('ChooseVoteComponent', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('should render the correct number of vp-choose-vote-question components', () => {
-		const chooseVoteQuestionComponents = fixture.debugElement.queryAll(
-			By.css('vp-choose-vote-question'),
-		);
-		expect(chooseVoteQuestionComponents.length).toBe(3);
+	it('should create the voteAnswer form group', () => {
+		expect(chooseFormService.createVoteAnswersFormGroup).toHaveBeenCalledTimes(1);
+		expect(component.voteAnswer).toEqual(voteAnswer);
 	});
 
-	it('should pass the provided vote description as the title of the accordion component', () => {
-		expect(accordionComponent.componentInstance.title).toContain(
-			component.voteTexts.voteDescription.DE,
-		);
+	it('should render a vote accordion with the correct input', () => {
+		const voteAccordion = fixture.debugElement.query(By.css('vp-accordion-vote'));
+		expect(voteAccordion.componentInstance.voteTexts).toEqual(component.voteTexts);
+		expect(voteAccordion.componentInstance.formGroup).toEqual(component.voteAnswer);
 	});
 
-	it('should not pass a subtitle to the accordion component', () => {
-		expect(accordionComponent.componentInstance.subtitle).toBeFalsy();
+	it('should render a vote question with the correct input', () => {
+		const {question, ballotIdentification} = fixture.debugElement.query(By.css('vp-accordion-vote')).componentInstance;
+		const voteQuestion = fixture.debugElement.query(By.css('vp-choose-vote-question'));
+		expect(voteQuestion.componentInstance.question).toEqual(question);
+		expect(voteQuestion.componentInstance.ballotIdentification).toEqual(ballotIdentification);
+		expect(voteQuestion.componentInstance.voteIdentification).toEqual(component.voteTexts.voteIdentification);
+	});
+
+	it('should add the form control from the vote question to the voteAnswer', () => {
+		const {formControl} = fixture.debugElement.query(By.css('vp-choose-vote-question')).componentInstance;
+		expect(component.voteAnswer.controls.chosenAnswers.controls).toContain(formControl);
 	});
 });

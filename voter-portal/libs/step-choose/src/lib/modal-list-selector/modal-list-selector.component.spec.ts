@@ -5,7 +5,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ModalListSelectorComponent} from './modal-list-selector.component';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {TranslatePipe} from '@ngx-translate/core';
-import {SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
+import {SortByPipe, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {MockList, mockSortBy, mockTranslateText} from '@vp/util-testing';
 import {NgbActiveModal, NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
 import {IconComponent} from '@vp/ui-components';

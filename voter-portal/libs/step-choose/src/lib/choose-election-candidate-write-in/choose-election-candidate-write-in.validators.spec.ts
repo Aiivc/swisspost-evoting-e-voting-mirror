@@ -3,7 +3,7 @@
  */
 import {AbstractControl} from '@angular/forms';
 import {WriteInValidators} from './choose-election-candidate-write-in.validators';
-import {ChosenWriteIn} from 'electoral-model';
+import {ChosenWriteIn} from 'e-voting-libraries-ui-kit';
 
 describe('WriteInValidators', () => {
 	describe('format', () => {

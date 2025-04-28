@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,10 +28,8 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -42,6 +39,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKey
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.domain.generators.SetupComponentTallyDataPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
@@ -59,8 +57,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetSe
 @DisplayName("SetupComponentVerificationCardKeystoresPayloadGenerationService")
 class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private static GqGroup gqGroup;
@@ -79,8 +75,9 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
 		numberOfEligibleVoters = 10;
 
 		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator().generate()
@@ -192,8 +189,9 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			final ImmutableList<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 
 			final GenCredDatOutput genCredDatOutput =
-					new GenCredDatOutput(Stream.generate(() -> "%s=".formatted(RandomFactory.createRandom().genRandomString(571, base64Alphabet))).limit(
-							numberOfEligibleVoters).collect(toImmutableList()));
+					new GenCredDatOutput(
+							Stream.generate(() -> "%s=".formatted(RandomFactory.createRandom().genRandomString(571, base64Alphabet))).limit(
+									numberOfEligibleVoters).collect(toImmutableList()));
 
 			// Services mocks:
 			when(electionEventService.exists(electionEventId)).thenReturn(true);

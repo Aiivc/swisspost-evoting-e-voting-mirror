@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.multitenancy;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder.TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder.TENANT_ID;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 
 import reactor.core.publisher.Flux;

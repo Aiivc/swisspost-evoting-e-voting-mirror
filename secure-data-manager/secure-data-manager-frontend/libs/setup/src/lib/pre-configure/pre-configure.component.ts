@@ -5,13 +5,11 @@ import {CommonModule} from '@angular/common';
 import {Component, DestroyRef} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslateModule} from '@ngx-translate/core';
-import {NextButtonComponent, PageActionsComponent, PageTitleComponent, PolicyComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 import {WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
-import {NgxMaskDirective} from 'ngx-mask';
 import {PreConfigureService} from './pre-configure.service';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {SummaryService, WorkflowStateService} from '@sdm/shared-ui-services';
-import {MarkdownPipe} from 'ngx-markdown';
 import {catchError, EMPTY, switchMap} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {Summary, SummaryComponent} from "e-voting-libraries-ui-kit";
@@ -22,11 +20,8 @@ import {Summary, SummaryComponent} from "e-voting-libraries-ui-kit";
 	imports: [
 		CommonModule,
 		TranslateModule,
-		NgxMaskDirective,
-		PolicyComponent,
 		PageActionsComponent,
 		ProgressComponent,
-		MarkdownPipe,
 		FormsModule,
 		SummaryComponent,
 		TranslateModule,

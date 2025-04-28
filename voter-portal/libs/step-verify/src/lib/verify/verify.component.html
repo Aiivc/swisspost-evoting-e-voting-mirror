@@ -1,90 +1,87 @@
 <!--
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<div class="container position-relative">
-	<vp-backenderror
-			[exclude]="[
-			ErrorMessage.ConfirmationKeyIncorrect,
-			ErrorMessage.ConfirmationKeyInvalid,
-			ErrorMessage.ConfirmationAttemptsExceeded,
-		]"
-			class="sticky-top pt-1"
-	></vp-backenderror>
+<h1 class="mb-4 fs-inherit d-flex align-items-center">
+	<span aria-hidden="true" class="stepper-indicator">5</span>
+	{{ 'verify.main.verifyverificationcodes' | translate }}
+</h1>
 
-	@if (sentButNotCast()) {
-		<p
-				class="alert alert-warning"
-				id="warningSentButNotCast"
-				role="alert"
-		>
-			{{ 'verify.warning.abandonedprocess' | translate }}
-		</p>
-	}
-
-	<h1 class="mt-5">{{ 'verify.main.verifyverificationcodes' | translate }}</h1>
-	<p class="lead mt-2">
-		{{ 'verify.main.checkcodesagainstvotingcard' | translate }}
+@if (sentButNotCast()) {
+	<p
+			class="alert alert-warning"
+			id="warningSentButNotCast"
+			role="alert"
+	>
+		{{ 'verify.warning.abandonedprocess' | translate }}
 	</p>
+}
 
-	<div class="card my-5">
-		<div class="card-header">
-			<h2 class="card-title gap-3 h4">
-				<vp-icon
-						class="voting-card-symbol"
-						name="voting-card-diamond"
-				></vp-icon>
-				<span>{{ 'verify.main.choicecodes' | translate }}</span>
-			</h2>
-			<button
-					(click)="showFAQ(FAQSection.WhatAreChoiceReturnCodes)"
-					class="btn btn-link"
-					id="show-faq-choice-codes-link"
-					type="button"
-			>
-				<vp-icon name="question-circle"></vp-icon>
-				<span>{{ 'verify.main.choicecodes.help' | translate }}</span>
-			</button>
-		</div>
-		<div class="card-body">
-			@for (texts of votesTexts()
-				| concat: electionsTexts()
-				| sortBy: 'votePosition/electionGroupPosition';
-				track $index) {
-				<div class="ballot-group" [class.mt-5]="$index !== 0">
-					@if (isVoteTexts(texts) && texts; as voteTexts) {
-						<section>
-							<vp-verify-vote [voteTexts]="voteTexts"/>
-						</section>
-					}
+<h2>
+	{{ 'verify.main.checkcodes' | translate }}
+</h2>
+<p>
+	{{ 'verify.main.checkagainstvotingcard' | translate }}
+</p>
 
-					@if (isElectionTexts(texts) && texts; as electionTexts) {
-						<section>
-							<vp-verify-election-group [electionTexts]="electionTexts"/>
-						</section>
-					}
-				</div>
-			}
-		</div>
-	</div>
-
-	<vp-footer [hasCancelButton]="true">
-		<button
-				routerLink="/cast"
-				class="btn btn-dark btn-lg"
-				type="button"
-		>
-			<vp-icon name="check-circle"></vp-icon>
-			<span>{{ 'verify.main.codesmatch' | translate }}</span>
-		</button>
-
-		<button
-				(click)="openInvalidCodesModal()"
-				id="invalid-codes"
-				class="btn btn-outline-danger btn-lg"
-				type="button"
-		>
-			<vp-icon name="dash-circle"></vp-icon>
-			<span>{{ 'verify.main.codesdonotmatch' | translate }}</span>
-		</button>
-	</vp-footer>
+<div class="section-title">
+	<vp-icon
+			class="voting-card-symbol"
+			name="voting-card-diamond"
+	></vp-icon>
+	<h3 class="flex-fill m-0">{{ 'verify.main.choicecodes' | translate }}</h3>
+	<button
+			(click)="showFAQ(FAQSection.WhatAreChoiceReturnCodes)"
+			class="btn btn-link"
+			id="show-faq-choice-codes-link"
+			type="button"
+	>
+		<vp-icon name="question-circle"></vp-icon>
+		<span>{{ 'verify.main.choicecodes.help' | translate }}</span>
+	</button>
 </div>
+
+@for (texts of votesTexts()
+	| concat: electionsTexts()
+	| sortBy: 'votePosition/electionGroupPosition';
+	track $index) {
+	<div class="ballot-group my-4 my-sm-5">
+		@if (isVoteTexts(texts) && texts; as voteTexts) {
+			<vp-accordion-vote [voteTexts]="voteTexts" [headingLevel]="4">
+				<ng-template let-ballotIdentification="ballotIdentification" let-question="question">
+					<vp-verify-vote-question
+							[voteIdentification]="voteTexts.voteIdentification"
+							[ballotIdentification]="ballotIdentification"
+							[question]="question"
+					/>
+				</ng-template>
+			</vp-accordion-vote>
+		}
+
+		@if (isElectionTexts(texts) && texts; as electionTexts) {
+			<section>
+				<vp-verify-election-group [electionTexts]="electionTexts" class="d-flex flex-column gap-5"/>
+			</section>
+		}
+	</div>
+}
+
+<vp-footer [hasCancelButton]="true">
+	<button
+			class="btn btn-dark flex-grow-1"
+			routerLink="/cast"
+			type="button"
+	>
+		<vp-icon name="check-circle"></vp-icon>
+		<span>{{ 'verify.main.codesmatch' | translate }}</span>
+	</button>
+
+	<button
+			(click)="openInvalidCodesModal()"
+			class="btn btn-outline-danger flex-grow-1"
+			id="invalid-codes"
+			type="button"
+	>
+		<vp-icon name="dash-circle"></vp-icon>
+		<span>{{ 'verify.main.codesdonotmatch' | translate }}</span>
+	</button>
+</vp-footer>

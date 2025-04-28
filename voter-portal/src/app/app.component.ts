@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {LocationStrategy} from '@angular/common';
 import {AfterViewInit, Component, HostListener, inject, OnInit, ViewChild} from '@angular/core';
@@ -57,8 +57,8 @@ export class AppComponent implements OnInit, AfterViewInit {
 
 		this.route.queryParamMap
 			.pipe(
-				map(params => params.get('lang')),
-				filter((lang): lang is string => lang !== null)
+				map(params => params.get('lang')?.toUpperCase()),
+				filter((lang): lang is string => !!lang)
 			)
 			.subscribe(lang => {
 				this.store.dispatch(LanguageSelectorActions.languageSelected({lang}));

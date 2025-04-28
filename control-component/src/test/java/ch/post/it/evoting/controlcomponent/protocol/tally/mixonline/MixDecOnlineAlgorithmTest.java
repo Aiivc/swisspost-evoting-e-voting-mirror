@@ -5,7 +5,6 @@ package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,17 +31,14 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ControlComponentVotesHashPayloadGenerator;
 
@@ -52,10 +48,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ControlCompo
 @DisplayName("mixDecOnline with")
 class MixDecOnlineAlgorithmTest {
 
-	private static final SecureRandom RANDOM = new SecureRandom();
-	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private BallotBoxService ballotBoxService;
 	private ElGamalGenerator elGamalGenerator;
@@ -75,11 +69,12 @@ class MixDecOnlineAlgorithmTest {
 	void setup() {
 		elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 
-		n = RANDOM.nextInt(4) + 2;
-		l = RANDOM.nextInt(5) + 1;
-		deltaMax = l + RANDOM.nextInt(5);
+		n = SECURE_RANDOM.nextInt(4) + 2;
+		l = SECURE_RANDOM.nextInt(5) + 1;
+		deltaMax = l + SECURE_RANDOM.nextInt(5);
 		deltaSup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
-		nodeId = RANDOM.nextInt(ControlComponentNode.ids().size()) + 1;
+		nodeId = SECURE_RANDOM.nextInt(ControlComponentNode.ids().size()) + 1;
+
 		ballotBoxService = mock(BallotBoxService.class);
 		mixDecOnlineAlgorithm = new MixDecOnlineAlgorithm(ballotBoxService, ElGamalFactory.createElGamal(), MixnetFactory.createMixnet(),
 				ZeroKnowledgeProofFactory.createZeroKnowledgeProof());
@@ -221,8 +216,10 @@ class MixDecOnlineAlgorithmTest {
 	}
 
 	private MixDecOnlineContext generateMixDecryptContext(final int numberAllowedWriteInsPlusOne) {
-		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
-		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
+		final String ballotBoxId = uuidGenerator.generate();
+
 		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(deltaMax))
 				.limit(ControlComponentNode.ids().size())

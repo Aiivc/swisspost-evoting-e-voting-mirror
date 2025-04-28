@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import { Locale } from './locale';
-import {TranslatableText} from "./electoral-model";
+import {TranslatableText} from "e-voting-libraries-ui-kit";
 
 
 export interface Environment {

@@ -1,14 +1,13 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, DestroyRef, inject, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
+import {Component, DestroyRef, inject, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {Title} from '@angular/platform-browser';
 import {ActivatedRouteSnapshot} from '@angular/router';
 import {concatLatestFrom} from '@ngrx/operators';
 import {TranslateService} from '@ngx-translate/core';
-import {AdditionalLegalTerms, VotingStep} from '@vp/util-types';
-import {startWith, Subscription} from 'rxjs';
-import {map} from 'rxjs/operators';
+import {VotingStep} from '@vp/util-types';
+import {Subscription} from 'rxjs';
 import {ConfigurationService} from '@vp/ui-services';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {VotingCardIconName} from "@vp/ui-components";
@@ -18,17 +17,16 @@ import {VotingCardIconName} from "@vp/ui-components";
 	templateUrl: './stepper.component.html',
 	standalone: false
 })
-export class StepperComponent implements OnInit, OnChanges {
+export class StepperComponent implements OnChanges {
 	private readonly translate = inject(TranslateService);
 	private readonly titleService = inject(Title);
-	private readonly configuration = inject(ConfigurationService);
 	private readonly destroyRef = inject(DestroyRef);
+	protected readonly configuration = inject(ConfigurationService);
 
 	@Input({required: true}) childRouteSnapshot!: ActivatedRouteSnapshot;
 	steps = Object.values(VotingStep);
 	currentStep: string | undefined;
 	currentStepIndex: number | undefined;
-	additionalFirstStep?: string;
 
 	votingStepSymbol: { [step in VotingStep]?: VotingCardIconName } = {
 		[VotingStep.StartVoting]: 'voting-card-triangle',
@@ -38,24 +36,6 @@ export class StepperComponent implements OnInit, OnChanges {
 	};
 
 	private pageTitleSubscription?: Subscription;
-
-	ngOnInit() {
-		this.translate.onLangChange
-			.pipe(
-				startWith({lang: this.translate.currentLang}),
-				map(({lang}) => {
-					const {additionalLegalTerms} = this.configuration;
-					return (
-						additionalLegalTerms &&
-						additionalLegalTerms[lang as keyof AdditionalLegalTerms]
-					);
-				}),
-				takeUntilDestroyed(this.destroyRef)
-			)
-			.subscribe((additionalLegalTerms) => {
-				this.additionalFirstStep = additionalLegalTerms?.stepper;
-			});
-	}
 
 	ngOnChanges(changes: SimpleChanges) {
 		const currentStep = this?.childRouteSnapshot?.url[0] ? this.childRouteSnapshot?.url[0].path : undefined;

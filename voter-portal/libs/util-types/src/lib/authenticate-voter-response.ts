@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ElectionTexts, VoteTexts} from 'electoral-model';
+import {ElectionTexts, VoteTexts} from 'e-voting-libraries-ui-kit';
 import {ShortChoiceReturnCode} from './short-choice-return-code';
 
 export type AuthenticateVoterResponse =

@@ -25,6 +25,10 @@ public class XmlSignatureCommandLineUtils {
 	public static final String CONFIGURATION_ANONYMIZED_XML = "configuration-anonymized.xml";
 	public static final String EVOTING_PRINT_XML = "evoting-print.xml";
 	public static final Pattern EVOTING_PRINT_PATTERN = Pattern.compile("evoting-print_.*\\.xml");
+	public static final String SDM_KEYSTORE_PATH = "direct-trust/secure-data-manager-setup/local_direct_trust_keystore_sdm_config.p12";
+	public static final String SDM_KEYSTORE_PASSWORD_PATH = "direct-trust/secure-data-manager-setup/local_direct_trust_pw_sdm_config.txt";
+	public static final String CANTON_KEYSTORE_PATH = "direct-trust/canton/local_direct_trust_keystore_canton.p12";
+	public static final String CANTON_KEYSTORE_PASSWORD_PATH = "direct-trust/canton/local_direct_trust_pw_canton.txt";
 
 	// ////////////////////////////////////
 	//
@@ -46,6 +50,22 @@ public class XmlSignatureCommandLineUtils {
 
 	private XmlSignatureCommandLineUtils() {
 		// Intentionally left blank.
+	}
+
+	public static Path getKeystorePath(final String keystorePath) {
+		try {
+			return Paths.get(Objects.requireNonNull(XmlSignatureCommandLineUtils.class.getResource("/" + keystorePath)).toURI());
+		} catch (final URISyntaxException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	public static Path getKeystorePasswordPath(final String keystorePasswordPath) {
+		try {
+			return Paths.get(Objects.requireNonNull(XmlSignatureCommandLineUtils.class.getResource("/" + keystorePasswordPath)).toURI());
+		} catch (final URISyntaxException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	public static Path getConfigurationAnonymizedPath() {

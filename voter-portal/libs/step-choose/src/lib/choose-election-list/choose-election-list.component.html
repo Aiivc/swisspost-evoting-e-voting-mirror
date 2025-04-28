@@ -1,69 +1,75 @@
 <!--
-~ (c) Copyright 2024 Swiss Post Ltd.
--->
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
 
-<vp-list-container>
-  <vp-list-title [headingLevel]="3">
-    @if (chosenList) {
-      {{ chosenList.displayListLine1 | translateText }}
-    } @else {
-      <em>{{
-        electionInformation.emptyList.listDescription | translateText
-      }}</em>
-    }
-  </vp-list-title>
+<vp-answer [isActive]="!!chosenList">
+	<div class="row gx-2 align-items-center">
+		<div class="col">
+			<p class="mb-0 fs-inherit">
+				<span class="visually-hidden">{{ 'listandcandidates.selectedlist' | translate }}</span>
 
-  @if (chosenList) {
-    <ul class="list--details list-unstyled text-dark text-opacity-75 mb-0">
-      @if (chosenList.displayListLine2) {
-        <li>{{ chosenList.displayListLine2 | translateText }}<br /></li>
-      }
-      @if (chosenList.displayListLine3) {
-        <li>{{ chosenList.displayListLine3 | translateText }}<br /></li>
-      }
-      @if (chosenList.displayListLine4) {
-        <li>{{ chosenList.displayListLine4 | translateText }}<br /></li>
-      }
-      @if (chosenList.displayListLine5) {
-        <li>{{ chosenList.displayListLine5 | translateText }}</li>
-      }
-    </ul>
-  }
+				@if (chosenList) {
+					{{ chosenList.displayListLine1 | translateText }}
+				} @else {
+					{{ electionInformation.emptyList.listDescription | translateText }}
+				}
+			</p>
 
-  <div secondColumn class="d-flex flex-column align-items-end gap-2">
-    <button
-      (click)="openListSelectionModal()"
-      class="btn btn-outline-dark w-100"
-      type="button"
-      >
-      @if (chosenList) {
-        <span>{{ 'listandcandidates.change' | translate }}</span>
-        <span class="visually-hidden">
-          {{ 'listandcandidates.currentlistis' | translate }}
-          {{ chosenList.displayListLine1 | translateText }}
-        </span>
-      } @else {
-        <span aria-hidden="true">{{
-          'listandcandidates.choose' | translate
-        }}</span>
-        <span class="visually-hidden">{{
-          'listandcandidates.chooselist.screenreader' | translate
-        }}</span>
-      }
-    </button>
-    @if (chosenList) {
-      <button
-        (click)="clearList()"
-        class="btn btn-link"
-        type="button"
-        >
-        <vp-icon name="x-lg"></vp-icon>
-        <span>{{ 'listandcandidates.list.clear' | translate }}</span>
-        <span class="visually-hidden">
-          {{ 'listandcandidates.currentlistis' | translate }}
-          {{ chosenList.displayListLine1 | translateText }}
-        </span>
-      </button>
-    }
-  </div>
-</vp-list-container>
+			@if (chosenList) {
+				<ul class="list--details list-unstyled mb-0 fs-small">
+					@if (chosenList.displayListLine2) {
+						<li>{{ chosenList.displayListLine2 | translateText }}<br/></li>
+					}
+					@if (chosenList.displayListLine3) {
+						<li>{{ chosenList.displayListLine3 | translateText }}<br/></li>
+					}
+					@if (chosenList.displayListLine4) {
+						<li>{{ chosenList.displayListLine4 | translateText }}<br/></li>
+					}
+					@if (chosenList.displayListLine5) {
+						<li>{{ chosenList.displayListLine5 | translateText }}</li>
+					}
+				</ul>
+			}
+		</div>
+
+		<div class="col d-flex align-items-center justify-content-end gap-3">
+			<button
+					(click)="openListSelectionModal()"
+					[ngClass]="chosenList ? 'btn-link' : 'btn-outline-dark w-100'"
+					class="btn"
+					type="button"
+			>
+				@if (chosenList) {
+					<vp-icon name="pencil-fill"/>
+					<span>{{ 'listandcandidates.change' | translate }}</span>
+					<span class="visually-hidden">
+          				{{ 'listandcandidates.currentlistis' | translate }}
+						{{ chosenList.displayListLine1 | translateText }}
+        			</span>
+				} @else {
+					<span aria-hidden="true">
+						{{ 'listandcandidates.choose' | translate }}
+					</span>
+					<span class="visually-hidden">
+						{{ 'listandcandidates.chooselist.screenreader' | translate }}
+					</span>
+				}
+			</button>
+			@if (chosenList) {
+				<button
+						(click)="clearList()"
+						class="btn btn-link"
+						type="button"
+				>
+					<vp-icon name="x-lg"></vp-icon>
+					<span>{{ 'listandcandidates.list.clear' | translate }}</span>
+					<span class="visually-hidden">
+						{{ 'listandcandidates.currentlistis' | translate }}
+						{{ chosenList.displayListLine1 | translateText }}
+					</span>
+				</button>
+			}
+		</div>
+	</div>
+</vp-answer>

@@ -52,6 +52,7 @@ import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
@@ -257,6 +258,11 @@ public class SecureDataManagerConfig {
 	@Bean
 	ExecutorService singleThreadExecutorService() {
 		return Executors.newSingleThreadExecutor();
+	}
+
+	@Bean
+	XMLSignatureService xmlSignatureService() {
+		return new XMLSignatureService();
 	}
 
 	@Bean

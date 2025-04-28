@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -8,7 +8,6 @@ import {MockStore} from '@ngrx/store/testing';
 import {FAQService} from '@vp/feature-faq';
 import {UiComponentsModule} from '@vp/ui-components';
 import {ProcessCancellationService} from '@vp/ui-services';
-import {FAQSection} from '@vp/util-types';
 import {MockModule, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ConfirmComponent} from './confirm.component';
@@ -92,30 +91,6 @@ describe('ConfirmComponent', () => {
 			quitButtonElement.click();
 
 			expect(store.dispatch).toHaveBeenCalledWith(ConfirmActions.endClicked());
-		});
-	});
-
-	describe('help buttons', () => {
-		const clickHelpButton = (helpButtonId: string) => {
-			jest.spyOn(faqService, 'showFAQ');
-			const faqButtonElement = fixture.debugElement.query(
-				By.css(`#${helpButtonId}`)
-			).nativeElement;
-			faqButtonElement.click();
-		};
-
-		it('should call showFAQ on click on show-faq-vcrt-link', () => {
-			clickHelpButton('show-faq-vcrt-link');
-			expect(faqService.showFAQ).toBeCalledWith(
-				FAQSection.WhatIsVoteCastReturnCode
-			);
-		});
-
-		it('should call showFAQ on click on show-faq-vcrt-link', () => {
-			clickHelpButton('show-faq-codes-do-not-match-link');
-			expect(faqService.showFAQ).toBeCalledWith(
-				FAQSection.WhatIfCodesDoNotMatch
-			);
 		});
 	});
 });

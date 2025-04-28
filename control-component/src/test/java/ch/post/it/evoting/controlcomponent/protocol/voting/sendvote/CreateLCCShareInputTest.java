@@ -23,27 +23,21 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 @DisplayName("Construct CreateLCCShareInput with")
 class CreateLCCShareInputTest extends TestGroupSetup {
 
 	private static final Hash hash = spy(HashFactory.createHash());
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 
 	private PartialChoiceReturnCodeAllowList pCCAllowList;
@@ -66,10 +60,12 @@ class CreateLCCShareInputTest extends TestGroupSetup {
 					.allMatch(ConcurrentHashMap.newKeySet()::add);
 		}
 		while (!allDistinct);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		final ImmutableList<String> allowList = partialChoiceReturnCodes.stream()
 				.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
-				.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(RANDOM.genRandomString(Constants.ID_LENGTH, base16Alphabet)),
-						HashableString.from(RANDOM.genRandomString(Constants.ID_LENGTH, base16Alphabet))))
+				.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(uuidGenerator.generate()),
+						HashableString.from(uuidGenerator.generate())))
 				.map(base64::base64Encode)
 				.collect(toImmutableList());
 		pCCAllowList = allowList::contains;

@@ -98,87 +98,116 @@
 		"translatePlaceholders": {
 			"type": "object",
 			"properties": {
-				"de": {
-					"$ref": "#/$defs/placeholder"
+				"logo_title": {
+					"$ref": "#/$defs/text"
 				},
-				"fr": {
-					"$ref": "#/$defs/placeholder"
+				"voting_card_1": {
+					"$ref": "#/$defs/text"
 				},
-				"it": {
-					"$ref": "#/$defs/placeholder"
+				"voting_card_2": {
+					"$ref": "#/$defs/text"
 				},
-				"rm": {
-					"$ref": "#/$defs/placeholder"
+				"voting_card_3": {
+					"$ref": "#/$defs/text"
 				},
-				"en": {
-					"$ref": "#/$defs/placeholder"
+				"voting_card_4": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_5": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_6": {
+					"$ref": "#/$defs/text"
+				},
+				"support": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_remark_1": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_remark_2": {
+					"$ref": "#/$defs/text"
+				},
+				"voting_card_remark_3": {
+					"$ref": "#/$defs/text"
 				}
 			},
 			"required": [
-				"de",
-				"fr",
-				"it",
-				"rm"
+				"logo_title",
+				"voting_card_1",
+				"voting_card_2",
+				"voting_card_3",
+				"voting_card_4",
+				"voting_card_5",
+				"voting_card_6",
+				"support",
+				"voting_card_remark_1",
+				"voting_card_remark_2",
+				"voting_card_remark_3"
 			],
-			"description": "The translations of the placeholders in the voter portal"
+			"description": "The translations of the placeholders in the voter portal."
 		},
 		"additionalLegalTerms": {
 			"type": "object",
 			"properties": {
-				"de": {
-					"$ref": "#/$defs/legalTerms"
+				"mainTitle": {
+					"$ref": "#/$defs/text"
 				},
-				"fr": {
-					"$ref": "#/$defs/legalTerms"
-				},
-				"it": {
-					"$ref": "#/$defs/legalTerms"
-				},
-				"rm": {
-					"$ref": "#/$defs/legalTerms"
+				"sections": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"sectionTitle": {
+								"$ref": "#/$defs/text"
+							},
+							"terms": {
+								"type": "array",
+								"items": {
+									"$ref": "#/$defs/text"
+								},
+								"minItems": 1,
+								"description": "Array of legal terms for the section. Each term is displayed on a new line and can optionally be supplemented with the help of Markdown."
+							},
+							"confirm": {
+								"$ref": "#/$defs/text"
+							}
+						},
+						"required": [
+							"sectionTitle",
+							"terms",
+							"confirm"
+						],
+						"description": "A section of the legal terms containing a title, the terms and a confirm text"
+					},
+					"minItems": 1,
+					"description": "The sections of the legal terms."
 				}
 			},
 			"required": [
-				"de",
-				"fr",
-				"it",
-				"rm"
+				"mainTitle",
+				"sections"
 			],
-			"description": "The translations of the legal terms in the voter portal"
+			"description": "The legal terms of the landing page."
 		},
 		"additionalFAQs": {
 			"type": "object",
 			"properties": {
-				"de": {
-					"type": "array",
-					"items": {
-						"$ref": "#/$defs/faqSectionContent"
-					}
+				"faqTitle": {
+					"$ref": "#/$defs/text"
 				},
-				"fr": {
+				"content": {
 					"type": "array",
 					"items": {
-						"$ref": "#/$defs/faqSectionContent"
-					}
-				},
-				"it": {
-					"type": "array",
-					"items": {
-						"$ref": "#/$defs/faqSectionContent"
-					}
-				},
-				"rm": {
-					"type": "array",
-					"items": {
-						"$ref": "#/$defs/faqSectionContent"
-					}
+						"$ref": "#/$defs/text"
+					},
+					"minItems": 1,
+					"description": "Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of Markdown"
 				}
 			},
 			"required": [
-				"de",
-				"fr",
-				"it",
-				"rm"
+				"faqTitle",
+				"content"
 			],
 			"description": "Additional FAQ sections to add to the Help page. These additional FAQ sections are added at the top of the FAQ sections list in the order defined in this configuration."
 		}
@@ -191,6 +220,38 @@
 	],
 	"additionalProperties": false,
 	"$defs": {
+		"text": {
+			"type": "object",
+			"properties": {
+				"DE": {
+					"type": "string",
+					"description": "The text in German."
+				},
+				"FR": {
+					"type": "string",
+					"description": "The text in French."
+				},
+				"IT": {
+					"type": "string",
+					"description": "The text in Italian."
+				},
+				"RM": {
+					"type": "string",
+					"description": "The text in Rumantsch."
+				},
+				"EN": {
+					"type": "string",
+					"description": "The text in English."
+				}
+			},
+			"required": [
+				"DE",
+				"FR",
+				"IT",
+				"RM"
+			],
+			"description": "The text in all official languages."
+		},
 		"height": {
 			"type": "object",
 			"properties": {
@@ -210,144 +271,6 @@
 				"mobile"
 			],
 			"description": "The height in pixels."
-		},
-		"placeholder": {
-			"type": "object",
-			"properties": {
-				"logo_title": {
-					"type": "string",
-					"description": "The title of the logo."
-				},
-				"voting_card_1": {
-					"type": "string",
-					"description": "The canton specific term for 'voting-card'."
-				},
-				"voting_card_2": {
-					"type": "string",
-					"description": "The canton specific term for (on) 'the voting card'."
-				},
-				"voting_card_3": {
-					"type": "string",
-					"description": "The canton specific term for 'this voting-card'."
-				},
-				"voting_card_4": {
-					"type": "string",
-					"description": "The canton specific term for 'the voting-card'."
-				},
-				"voting_card_5": {
-					"type": "string",
-					"description": "The canton specific term for 'your voting-card'."
-				},
-				"voting_card_6": {
-					"type": "string",
-					"description": "The canton specific term for the card containing the codes."
-				},
-				"support": {
-					"type": "string",
-					"description": "The contact address for voter support."
-				},
-				"voting_card_remark_1": {
-					"type": "string",
-					"description": "Canton specific information about voting material."
-				},
-				"voting_card_remark_2": {
-					"type": "string",
-					"description": "Canton specific information about where to get the voting material."
-				},
-				"voting_card_remark_3": {
-					"type": "string",
-					"description": "Canton specific information about the confirmation code and cancelling the e-voting process."
-				}
-			},
-			"required": [
-				"logo_title",
-				"voting_card_1",
-				"voting_card_2",
-				"voting_card_3",
-				"voting_card_4",
-				"voting_card_5",
-				"voting_card_6",
-				"support",
-				"voting_card_remark_1",
-				"voting_card_remark_2",
-				"voting_card_remark_3"
-			],
-			"description": "The placeholders to be translated."
-		},
-		"legalTerms": {
-			"type": "object",
-			"properties": {
-				"stepper": {
-					"type": "string",
-					"description": "The label of the legal terms step."
-				},
-				"mainTitle": {
-					"type": "string",
-					"description": "The title of the legal terms."
-				},
-				"sections": {
-					"type": "array",
-					"items": {
-						"type": "object",
-						"properties": {
-							"sectionTitle": {
-								"type": "string",
-								"description": "The title of the legal terms section."
-							},
-							"terms": {
-								"type": "array",
-								"items": {
-									"type": "string",
-									"description": "A line of the terms in a section."
-								},
-								"minItems": 1,
-								"description": "Array of legal terms for the section. Each term is displayed on a new line and can optionally be supplemented with the help of Markdown."
-							},
-							"confirm": {
-								"type": "string",
-								"description": "The label of the legal terms confirmation checkbox for the section."
-							}
-						},
-						"required": [
-							"sectionTitle",
-							"terms",
-							"confirm"
-						],
-						"description": "A section of the legal terms containing a title, the terms and a confirm text"
-					},
-					"minItems": 1,
-					"description": "The sections of the legal terms."
-				}
-			},
-			"required": [
-				"stepper",
-				"mainTitle",
-				"sections"
-			],
-			"description": "The legal terms of the landing page."
-		},
-		"faqSectionContent": {
-			"type": "object",
-			"properties": {
-				"faqTitle": {
-					"type": "string",
-					"description": "The title of the FAQ section."
-				},
-				"content": {
-					"type": "array",
-					"items": {
-						"type": "string",
-						"description": "A line of the FAQ content."
-					},
-					"minItems": 1,
-					"description": "Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of Markdown"
-				}
-			},
-			"required": [
-				"faqTitle",
-				"content"
-			],
-			"description": "The content of a FAQ section."
 		}
 	}
 }

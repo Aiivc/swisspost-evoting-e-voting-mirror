@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -35,16 +34,13 @@ import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -53,8 +49,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("PartiallyDecryptedPCCService calling")
 class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	@Spy
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -77,9 +72,9 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String electionEventId = uuidGenerator.generate();
+			final String verificationCardSetId = uuidGenerator.generate();
+			final String verificationCardId = uuidGenerator.generate();
 			contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 			final GroupVector<GqElement, GqGroup> exponentiatedGammas = gqGroupGenerator.genRandomGqElementVector(1);
@@ -137,7 +132,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardId = uuidGenerator.generate();
 		}
 
 		@Test
@@ -161,8 +156,8 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("deserialization failing throws UncheckIOException")
 		void deserializationFailingThrows() {
-			final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardSetId = uuidGenerator.generate();
+			final String electionEventId = uuidGenerator.generate();
 			final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, gqGroup);
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 					.setVerificationCardSetId(verificationCardSetId)

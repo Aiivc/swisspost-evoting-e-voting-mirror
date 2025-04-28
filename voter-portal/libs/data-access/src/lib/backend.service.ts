@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AuthenticateVoterResponse, ShortChoiceReturnCode, Voter, VoterPortalConfig} from '@vp/util-types';
-import {VoterAnswers} from 'electoral-model';
+import {VoterAnswers} from 'e-voting-libraries-ui-kit';
 
 export abstract class BackendService {
 	/**

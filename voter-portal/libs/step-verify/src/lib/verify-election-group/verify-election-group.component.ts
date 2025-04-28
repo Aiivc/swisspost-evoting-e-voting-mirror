@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {ElectionTexts} from 'electoral-model';
+import {ElectionTexts} from 'e-voting-libraries-ui-kit';
 
 @Component({
 	selector: 'vp-verify-election-group',

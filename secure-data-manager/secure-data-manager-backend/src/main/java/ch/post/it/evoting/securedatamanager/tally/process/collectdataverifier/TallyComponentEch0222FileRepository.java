@@ -11,39 +11,38 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPON
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PipedInputStream;
+import java.io.PipedOutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.SignatureException;
-import java.util.List;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.UnrecoverableKeyException;
+import java.security.cert.CertificateException;
 import java.util.Optional;
-
-import jakarta.xml.bind.JAXBElement;
-
-import javax.xml.namespace.QName;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
-import org.w3c.dom.Element;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.MoreCollectors;
-
-import ch.ech.xmlns.ech_0155._4.ExtensionType;
 import ch.ech.xmlns.ech_0222._1.Delivery;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
-import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0222Factory;
+import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Repository
@@ -53,19 +52,19 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222FileRepository.class);
 
 	private final PathResolver pathResolver;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final ObjectMapper objectMapper;
+	private final KeystoreRepository keystoreRepository;
+	private final XMLSignatureService xmlSignatureService;
 	private final String filename;
 
 	public TallyComponentEch0222FileRepository(
 			final PathResolver pathResolver,
-			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ObjectMapper objectMapper,
+			final KeystoreRepository keystoreRepository,
+			final XMLSignatureService xmlSignatureService,
 			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
 		this.pathResolver = pathResolver;
-		this.signatureKeystoreService = signatureKeystoreService;
-		this.objectMapper = objectMapper;
+		this.keystoreRepository = keystoreRepository;
+		this.xmlSignatureService = xmlSignatureService;
 		this.filename = String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, validateSeed(electionEventSeed));
 	}
 
@@ -82,37 +81,42 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		checkNotNull(delivery);
 		validateUUID(electionEventId);
 
-		LOGGER.debug("Signing tally component eCH-0222... [electionEventId: {}]", electionEventId);
-
-		final ImmutableByteArray signature = getSignature(delivery, electionEventId);
-
-		try {
-			final String signatureWithQuotes = objectMapper.writeValueAsString(signature);
-			delivery.getRawDataDelivery().setExtension(new ExtensionType()
-					.withAny(List.of(new JAXBElement<>(new QName("signature"), String.class,
-							signatureWithQuotes.substring(1, signatureWithQuotes.length() - 1)))));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Could not serialize signature.", e);
-		}
-
-		LOGGER.debug("Tally component eCH-0222 successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
-				electionEventId);
-
 		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
 
-		write(delivery, TALLY_COMPONENT_ECH_0222, xmlFilePath);
+		try (final PipedOutputStream eCH0222OutputStream = new PipedOutputStream();
+				final PipedInputStream eCH0222InputStream = new PipedInputStream(eCH0222OutputStream)) {
+			final Thread t = new Thread(() -> {
+				write(eCH0222OutputStream, delivery, TALLY_COMPONENT_ECH_0222);
+				try {
+					eCH0222OutputStream.close();
+				} catch (final IOException e) {
+					throw new UncheckedIOException("Unable to finish writing to eCH-0222", e);
+				}
+			});
+			t.start();
+
+			LOGGER.debug("Signing tally component eCH-0222... [electionEventId: {}]", electionEventId);
+			try (final OutputStream signedEch0222Output = Files.newOutputStream(xmlFilePath)) {
+				xmlSignatureService.genXMLSignature(eCH0222InputStream, signedEch0222Output, getSigningKey(), "eCH-0222:rawDataDelivery", "eCH-0222:extension");
+				LOGGER.debug("Tally component eCH-0222 successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
+						electionEventId);
+			}
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Could not save tally component eCH-0222 file.", e);
+
+		}
 
 		LOGGER.debug("File successfully saved. [filename: {}, electionEventId: {}]", filename, electionEventId);
 	}
 
-	private ImmutableByteArray getSignature(final Delivery delivery, final String electionEventId) {
-		final Hashable hashable = HashableEch0222Factory.fromDelivery(delivery);
-		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentEch0222();
-
-		try {
-			return signatureKeystoreService.generateSignature(hashable, additionalContextData);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not sign tally component eCH-0222. [electionEventId: %s]", electionEventId));
+	private PrivateKey getSigningKey() {
+		try (final InputStream keystoreIn = keystoreRepository.getKeyStore()) {
+			final char[] keystorePassword = keystoreRepository.getKeystorePassword();
+			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
+			keyStore.load(keystoreIn, keystorePassword);
+			return (PrivateKey) keyStore.getKey(Alias.SDM_TALLY.get(), keystorePassword);
+		} catch (final KeyStoreException | CertificateException | NoSuchAlgorithmException | IOException | UnrecoverableKeyException e) {
+			throw new IllegalStateException("Could not load signing key.", e);
 		}
 	}
 
@@ -132,7 +136,7 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws IllegalStateException     if the signature is invalid, or it could not be verified.
 	 */
-	public Optional<Delivery> load(final String electionEventId) {
+	Optional<Delivery> load(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		LOGGER.debug("Loading file... [filename: {}, electionEventId: {}]", filename, electionEventId);
@@ -144,45 +148,34 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 			return Optional.empty();
 		}
 
+		checkState(isSignatureValid(xmlFilePath));
+
 		final Delivery delivery = read(xmlFilePath, XsdConstants.TALLY_COMPONENT_ECH_0222, Delivery.class);
 
-		checkState(isSignatureValid(delivery, electionEventId));
 
 		LOGGER.debug("File successfully loaded [path: {}, electionEventId: {}].", filename, electionEventId);
 
 		return Optional.of(delivery);
 	}
 
-	private boolean isSignatureValid(final Delivery delivery, final String electionEventId) {
-
-		final ExtensionType extension = delivery.getRawDataDelivery().getExtension();
-
-		checkState(extension != null, "The tally component eCH-0222 file does not contain the expected extension.");
-
-		final Element signatureElement = extension.getAny().stream()
-				.map(Element.class::cast)
-				.filter(element -> element.getTagName().equals("signature"))
-				.collect(MoreCollectors.onlyElement());
-
-		final String signatureContent = signatureElement.getTextContent();
-
-		checkState(signatureContent != null, "The signature of the tally component eCH-0222 file is null.");
-		checkState(!signatureContent.isBlank(), "The signature of the tally component eCH-0222 file is blank.");
-
-		final ImmutableByteArray signature;
-		try {
-			signature = objectMapper.readValue(String.format("\"%s\"", signatureContent), ImmutableByteArray.class);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Could not deserialize signature.", e);
+	private boolean isSignatureValid(final Path deliveryPath) {
+		try (final FileInputStream deliveryIn = new FileInputStream(deliveryPath.toFile())) {
+			final PublicKey signatureVerificationKey = loadSignatureVerificationKey();
+			return xmlSignatureService.verifyXMLSignature(deliveryIn, signatureVerificationKey);
+		} catch (final FileNotFoundException e) {
+			throw new IllegalStateException("Unable to verify eCH-0222 signature.", e);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
 		}
+	}
 
-		final Hashable hashable = HashableEch0222Factory.fromDelivery(delivery);
-		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentEch0222();
-		try {
-			return signatureKeystoreService.verifySignature(Alias.SDM_TALLY, hashable, additionalContextData, signature);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(
-					String.format("Unable to verify tally component eCH-0222 signature. [electionEventId: %s]", electionEventId), e);
+	private PublicKey loadSignatureVerificationKey() {
+		try (final InputStream keyStoreStream = keystoreRepository.getKeyStore()) {
+			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
+			keyStore.load(keyStoreStream, keystoreRepository.getKeystorePassword());
+			return keyStore.getCertificate(Alias.SDM_TALLY.get()).getPublicKey();
+		} catch (final KeyStoreException | CertificateException | NoSuchAlgorithmException | IOException e) {
+			throw new IllegalStateException("Could not load keystore", e);
 		}
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
@@ -9,16 +9,19 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.math.BigInteger;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 import javax.sql.DataSource;
 
@@ -43,17 +46,18 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
-import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
+import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
-import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.process.voting.CredentialIdNotFoundException;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
@@ -61,77 +65,78 @@ import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyA
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
 @WebFluxTest(value = ConfirmVoteController.class)
+@MockitoBean(types = {
+		ContextHolder.class,
+		TenantService.class,
+		ConfirmVoteService.class,
+		IdempotenceService.class,
+		TenantLookupService.class,
+		VerificationCardService.class,
+		IdentifierValidationService.class,
+		VerifyAuthenticationChallengeService.class
+})
 class ConfirmVoteControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
-	private String electionEventId;
-	private String verificationCardSetId;
 	private String credentialId;
-	private String verificationCardId;
 	private ContextIds contextIds;
 	private ConfirmVotePayload confirmVotePayload;
+	private String targetUrl;
 
 	@Autowired
 	private WebTestClient webTestClient;
 
-	@MockitoBean
+	@Autowired
+	private IdempotenceService<IdempotenceContext> idempotenceService;
+
+	@Autowired
 	private IdentifierValidationService identifierValidationService;
 
-	@MockitoBean
+	@Autowired
 	private VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
-	@MockitoBean
-	private VoteCastReturnCodeService voteCastReturnCodeService;
-
-	@MockitoBean
-	private ContextHolder contextHolder;
-
-	@MockitoBean
+	@Autowired
 	private TenantLookupService tenantLookupService;
 
-	@MockitoBean
-	private TenantService tenantService;
+	@Autowired
+	private ConfirmVoteService confirmVoteService;
 
 	@BeforeEach
 	void setup() {
-		reset(identifierValidationService, verifyAuthenticationChallengeService, voteCastReturnCodeService);
-
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
-		verificationCardSetId = uuidGenerator.generate();
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
 		credentialId = uuidGenerator.generate();
-		verificationCardId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-
 		confirmVotePayload = confirmVotePayload();
+
+		targetUrl = String.format(
+				"/api/v1/processor/voting/confirmvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
+				electionEventId, verificationCardSetId, credentialId, verificationCardId);
 
 		when(tenantLookupService.lookupTenantFromElectionEventId(electionEventId))
 				.thenReturn(Optional.of(new Tenant(TenantConstants.TEST_TENANT_ID, mock(DataSource.class), mock(KeystoreRepository.class))));
+
+		doNothing()
+				.when(identifierValidationService)
+				.validateContextIdsAndCredentialId(contextIds, credentialId);
+		when(confirmVoteService.getShortVoteCastReturnCode(contextIds, credentialId))
+				.thenReturn(CompletableFuture.completedFuture("123456"));
 	}
 
 	@Test
 	@DisplayName("returns 200 with correct response body")
 	void happyPath() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
-
-		doNothing()
-				.when(verifyAuthenticationChallengeService)
-				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, confirmVotePayload.authenticationChallenge());
-
 		final String shortVoteCastReturnCode = "55555555";
+		final CompletableFuture<String> future = CompletableFuture.completedFuture(shortVoteCastReturnCode);
 
-		final ResponseCompletionCompletableFuture<String> future = new ResponseCompletionCompletableFuture<>(2000);
-		future.complete(shortVoteCastReturnCode);
-
-		when(voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey()))
-				.thenReturn(future);
-
-		final String targetUrl = String.format(
-				"/api/v1/processor/voting/confirmvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
-				electionEventId, verificationCardSetId, credentialId, verificationCardId);
+		doReturn(future)
+				.when(idempotenceService)
+				.execute(eq(IdempotenceContext.CONFIRM_VOTE), any(), any(), any(), any());
 
 		// Request payload.
 		final byte[] confirmVotePayloadBytes = objectMapper.writeValueAsBytes(confirmVotePayload);
@@ -150,15 +155,9 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when verification of authentication challenge fails")
 	void verifyAuthenticationChallengeFails() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
-
 		doThrow(new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, 3, "errorMessage"))
-				.when(verifyAuthenticationChallengeService)
-				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, confirmVotePayload.authenticationChallenge());
-
-		final String targetUrl = String.format(
-				"/api/v1/processor/voting/confirmvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
-				electionEventId, verificationCardSetId, credentialId, verificationCardId);
+				.when(idempotenceService)
+				.execute(eq(IdempotenceContext.CONFIRM_VOTE), any(), any(), any(), any());
 
 		// Request payload.
 		final byte[] confirmVotePayloadBytes = objectMapper.writeValueAsBytes(confirmVotePayload);
@@ -191,15 +190,9 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when verification corresponding to credential id is not found")
 	void credentialIdNotFound() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
-
 		doThrow(new CredentialIdNotFoundException("Not found"))
-				.when(verifyAuthenticationChallengeService)
-				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, confirmVotePayload.authenticationChallenge());
-
-		final String targetUrl = String.format(
-				"/api/v1/processor/voting/confirmvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
-				electionEventId, verificationCardSetId, credentialId, verificationCardId);
+				.when(idempotenceService)
+				.execute(eq(IdempotenceContext.CONFIRM_VOTE), any(), any(), any(), any());
 
 		// Request payload.
 		final byte[] confirmVotePayloadBytes = objectMapper.writeValueAsBytes(confirmVotePayload);
@@ -219,16 +212,9 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when confirmation key is invalid")
 	void invalidConfirmationKey() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
-
 		doThrow(new ConfirmationKeyInvalidException("Invalid confirmation key.", 4))
-				.when(verifyAuthenticationChallengeService)
-				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, confirmVotePayload.authenticationChallenge());
-
-		final String targetUrl = String.format(
-				"/api/v1/processor/voting/confirmvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
-				electionEventId, verificationCardSetId, credentialId, verificationCardId);
-
+				.when(idempotenceService)
+				.execute(eq(IdempotenceContext.CONFIRM_VOTE), any(), any(), any(), any());
 		// Request payload.
 		final byte[] confirmVotePayloadBytes = objectMapper.writeValueAsBytes(confirmVotePayload);
 

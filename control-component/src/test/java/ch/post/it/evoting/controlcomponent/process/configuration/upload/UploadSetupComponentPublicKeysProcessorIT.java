@@ -11,7 +11,6 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -45,13 +44,10 @@ import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCard;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -99,14 +95,13 @@ class UploadSetupComponentPublicKeysProcessorIT extends ArtemisSupport {
 		electionEventContextService.save(electionEventContext);
 
 		// Save verification cards.
-		final Random random = RandomFactory.createRandom();
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		verificationCardService.saveAll(electionEventContext.verificationCardSetContexts().stream()
 				.flatMap(verificationCardSetContext ->
 						IntStream.range(0, verificationCardSetContext.getNumberOfEligibleVoters())
 								.mapToObj(i -> new VerificationCard(
-										random.genRandomString(ID_LENGTH, base16Alphabet),
+										uuidGenerator.generate(),
 										verificationCardSetContext.getVerificationCardSetId(),
 										elGamalGenerator.genRandomPublicKey(10)))
 				).collect(toImmutableList())

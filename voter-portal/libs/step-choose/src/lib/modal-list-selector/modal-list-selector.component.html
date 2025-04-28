@@ -8,13 +8,13 @@
 		</h3>
 
 		<button
-			(click)="collapse.toggle()"
-			[attr.aria-expanded]="!areDetailsCollapsed"
-			class="btn btn-sm btn-link align-with-text mt-1"
-			type="button"
+				(click)="collapse.toggle()"
+				[attr.aria-expanded]="!areDetailsCollapsed"
+				class="btn btn-sm btn-link align-with-text mt-1"
+				type="button"
 		>
 			<vp-icon
-				[name]="areDetailsCollapsed ? 'chevron-down' : 'chevron-up'"
+					[name]="areDetailsCollapsed ? 'chevron-down' : 'chevron-up'"
 			></vp-icon>
 			<span>{{ 'listselection.listresult.details' | translate }}</span>
 		</button>
@@ -22,15 +22,15 @@
 
 	<div class="col-sm-3">
 		<button
-			(click)="selectList()"
-			class="btn btn-outline-dark w-100"
-			id="select-list"
-			type="button"
+				(click)="selectList()"
+				class="btn btn-outline-dark w-100"
+				id="select-list"
+				type="button"
 		>
 			<vp-icon name="check2"></vp-icon>
 			<span aria-hidden="true">{{
-				'listselection.listresult.select' | translate
-			}}</span>
+					'listselection.listresult.select' | translate
+				}}</span>
 			<span class="visually-hidden">
 				{{ 'listselection.listresult.select.screenreader' | translate }}
 				{{ list.displayListLine1 | translateText }}
@@ -42,10 +42,8 @@
 <div #collapse="ngbCollapse" [(ngbCollapse)]="areDetailsCollapsed">
 	<div class="card card-body">
 		<ul class="list-unstyled m-0">
-			@for (
-				listCandidate of listCandidates | sortBy: 'positionOnList';
-				track $index
-			) {
+			@for (listCandidate of listCandidates | sortBy: 'positionOnList';
+				track $index) {
 				<li>{{ listCandidate.displayCandidateLine1 | translateText }}</li>
 			}
 			@if (list.displayListLine2) {

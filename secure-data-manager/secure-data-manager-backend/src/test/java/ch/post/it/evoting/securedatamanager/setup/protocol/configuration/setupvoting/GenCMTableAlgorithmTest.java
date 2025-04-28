@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,8 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -41,12 +38,12 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 @DisplayName("GenCMTableAlgorithm calling genCMTable with")
 class GenCMTableAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static GenCMTableAlgorithm genCMTableAlgorithm;
 
@@ -68,13 +65,14 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		final int n = randomService.genRandomInteger(1, 5);
 
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
 		final ImmutableList<String> correctnessInformation = IntStream.range(0, n)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.mapToObj(i -> uuidGenerator.generate())
 				.collect(toImmutableList());
 		final int N_e = randomService.genRandomInteger(1, 10);
 		final ImmutableList<String> verificationCardIds = IntStream.range(0, N_e)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.mapToObj(i -> uuidGenerator.generate())
 				.collect(toImmutableList());
 
 		genCMTableContext = new GenCMTableContext.Builder()

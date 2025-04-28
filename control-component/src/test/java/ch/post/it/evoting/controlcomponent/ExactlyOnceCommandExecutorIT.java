@@ -52,12 +52,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
@@ -68,7 +68,6 @@ class ExactlyOnceCommandExecutorIT {
 	private static final String BAD_INPUT_ID = "Bad input";
 	private static final Hash hash = HashFactory.createHash();
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base32Alphabet = Base32Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final Runnable PRE_VALIDATION_NO_OP_TASK = () -> {};
@@ -95,7 +94,9 @@ class ExactlyOnceCommandExecutorIT {
 		correlationId = random.genRandomString(ID_LENGTH, base64Alphabet);
 
 		contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
-		context = random.genRandomString(ID_LENGTH, base16Alphabet);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		context = uuidGenerator.generate();
 
 		contextHolder.setTenantId(TEST_TENANT_ID);
 	}

@@ -1,0 +1,27 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/domain/tally/disputeresolver/ExtractedEncryptedVote.schema.json",
+	"title": "Extracted Encrypted Vote",
+	"description": "An extracted encrypted vote.",
+	"type": "object",
+	"properties": {
+		"encryptedVote": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The product of the selected, encoded voting options and, if elections with write-ins are present, the encoded write-in contents; encrypted with the election public key. A ciphertext with 1 gamma and delta phi elements, where delta - 1 is the number of write-in options of the verification card set. Corresponds to E1 in the specification."
+		},
+		"exponentiatedEncryptedVote": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The encrypted vote exponentiated to the verification card secret key. A ciphertext with 1 gamma and 1 phi element. Corresponds to E1_tilde in the specification."
+		},
+		"encryptedPartialChoiceReturnCodes": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The verification card's encrypted partial Choice Return Codes.  A ciphertext with 1 gamma and psi phi elements, where psi is the number of selections of the verification card set. Corresponds to E2 in the specification."
+		}
+	},
+	"required": [
+		"encryptedVote",
+		"exponentiatedEncryptedVote",
+		"encryptedPartialChoiceReturnCodes"
+	],
+	"additionalProperties": false
+}

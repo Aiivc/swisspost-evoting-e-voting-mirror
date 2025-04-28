@@ -4,12 +4,11 @@
 import {Component, inject, Signal} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {ErrorStatus, FAQSection} from '@vp/util-types';
-import {ElectionTexts, VoteTexts} from 'electoral-model';
+import {ElectionTexts, isElectionTexts, isVoteTexts, VoteTexts} from 'e-voting-libraries-ui-kit';
 import {getElectionsTexts, getLoading, getSentButNotCast, getVotesTexts} from '@vp/ui-state';
-import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
 import {FAQService} from '@vp/feature-faq';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {ModalInvalidCodesComponent} from "../modal-invalid-codes/modal-invalid-codes.component";
+import {ModalInvalidCodesComponent} from "@vp/ui-components";
 
 @Component({
 	selector: 'vp-verify',
@@ -34,7 +33,11 @@ export class VerifyComponent {
 	sentButNotCast: Signal<boolean> = this.store.selectSignal(getSentButNotCast);
 
 	openInvalidCodesModal() {
-		this.modalService.open(ModalInvalidCodesComponent, {size: 'lg'});
+		const modalRef = this.modalService.open(ModalInvalidCodesComponent, {size: 'lg'});
+		Object.assign(modalRef.componentInstance, {
+			text: 'verify.codesdonotmatch.docodesmatch',
+			buttonLabel: 'verify.codesdonotmatch.help',
+		})
 	}
 
 	showFAQ(section: FAQSection): void {

@@ -15,7 +15,7 @@ import {
 	CORRECTNESS_INFORMATION_LIST_PREFIX,
 	MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH
 } from "../voting-options-constants";
-import {TranslatableText} from "../electoral-model";
+import {TranslatableText} from "e-voting-libraries-ui-kit";
 
 const BASE64_REGEX: string = "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{4})$";
 const BASE16_ALPHABET: string = "a-fA-F0-9";

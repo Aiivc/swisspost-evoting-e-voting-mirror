@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, inject, Input} from '@angular/core';
-import {ElectionInformation, ElectionInformationAnswers} from 'electoral-model';
+import {ElectionInformation, ElectionInformationAnswers} from 'e-voting-libraries-ui-kit';
 import {Store} from '@ngrx/store';
 import {getElectionInformationAnswer} from '@vp/ui-state';
 
@@ -18,10 +18,6 @@ export class ReviewElectionComponent implements AfterContentInit {
 	electionInformationAnswers?: ElectionInformationAnswers;
 
 	private readonly store = inject(Store);
-
-	get candidateHeadingLevel(): number {
-		return this.electionInformation.lists.length === 0 ? 3 : 4;
-	}
 
 	ngAfterContentInit(): void {
 		this.electionInformationAnswers = this.store.selectSignal(

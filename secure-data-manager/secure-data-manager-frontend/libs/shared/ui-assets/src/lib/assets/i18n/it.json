@@ -511,14 +511,6 @@
 		},
 		"results": "Risultati"
 	},
-	"results" : {
-		"partyVotes": "Suffragi di partito",
-		"candidateVotes": "Suffragi personali",
-		"additionalVotes": "Suffragi di complemento",
-		"candidateName": "Nome",
-		"confirmedVotes": "Voti confermati",
-		"eligibleVoters": "Elettori aventi diritto"
-	},
 	"selectSettings": {
 		"title": "Seleziona evento elettorale",
 		"instruction": "Si prega di selezionare le impostazioni di seguito.",

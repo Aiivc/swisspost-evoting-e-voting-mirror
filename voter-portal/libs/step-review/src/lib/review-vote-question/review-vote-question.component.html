@@ -1,18 +1,19 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<vp-question-container>
-	<vp-question-title [headingLevel]="3" [question]="question" />
+<h4
+		[innerHTML]="question.ballotQuestion.question | translateText | markdown: { allowLinks: false, allowBlock: false }"
+		class="d-inline-block fs-inherit mb-2"
+>This content will be replaced.</h4>
 
-	@if (chosenAnswer) {
-		<p secondColumn class="word-break h4 mb-0">
-			{{ chosenAnswer.answerInformation | translateText }}
+@if (chosenAnswer) {
+	<vp-answer [isActive]="!isEmptyAnswer">
+		{{ chosenAnswer.answerInformation | translateText }}
 
-			@if (isEmptyAnswer(chosenAnswer)) {
-				<span class="visually-hidden">{{
-					'common.screenreader.nooptionselected' | translate
-				}}</span>
-			}
-		</p>
-	}
-</vp-question-container>
+		@if (isEmptyAnswer) {
+			<span class="visually-hidden">
+				{{ 'common.screenreader.nooptionselected' | translate }}
+			</span>
+		}
+	</vp-answer>
+}

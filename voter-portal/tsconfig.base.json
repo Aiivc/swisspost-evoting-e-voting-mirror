@@ -22,17 +22,8 @@
 			"@vp/data-access": [
 				"libs/data-access/src/index.ts"
 			],
-			"@vp/feature-candidate": [
-				"libs/feature-candidate/src/index.ts"
-			],
 			"@vp/feature-faq": [
 				"libs/feature-faq/src/index.ts"
-			],
-			"@vp/feature-list": [
-				"libs/feature-list/src/index.ts"
-			],
-			"@vp/feature-question": [
-				"libs/feature-question/src/index.ts"
 			],
 			"@vp/step-cast": [
 				"libs/step-cast/src/index.ts"
@@ -66,9 +57,6 @@
 			],
 			"@vp/ui-guards": [
 				"libs/ui-guards/src/index.ts"
-			],
-			"@vp/ui-pipes": [
-				"libs/ui-pipes/src/index.ts"
 			],
 			"@vp/ui-services": [
 				"libs/ui-services/src/index.ts"

@@ -4,7 +4,6 @@
 
 import {parsePrimitivesParams} from "../../src/domain/primitives-params-parser";
 
-import authenticateVoterResponseJson from "../tools/data/authenticate-voter-response.json";
 import {PrimesMappingTable} from "../../src/domain/election/primes-mapping-table";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {getBlankCorrectnessInformation} from "../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
@@ -15,6 +14,8 @@ import {
 	CORRECTNESS_INFORMATION_DELIMITER,
 	CORRECTNESS_INFORMATION_LIST_PREFIX
 } from "../../src/domain/voting-options-constants";
+
+import authenticateVoterResponseJson from "../tools/data/authenticate-voter-response.json";
 
 describe("Short choice return code builder", function (): void {
 	let primesMappingTable: PrimesMappingTable;

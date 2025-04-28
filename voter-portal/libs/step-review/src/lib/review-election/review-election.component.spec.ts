@@ -1,130 +1,89 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
-import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
-import {SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
-import {ElectionInformation, ElectionInformationAnswers} from 'electoral-model';
-import {MockElectionInformation, MockElectionTexts, mockSortBy, RandomInt,} from '@vp/util-testing';
+import {MockComponent, MockProvider} from 'ng-mocks';
+import {ElectionInformation, ElectionInformationAnswers} from 'e-voting-libraries-ui-kit';
+import {MockElectionInformation, MockElectionInformationAnswers, MockEmptyPosition, RandomString,} from '@vp/util-testing';
 import {ReviewElectionComponent} from './review-election.component';
-import {ContestAccordionComponent, IconComponent} from '@vp/ui-components';
 import {TranslateTestingModule} from 'ngx-translate-testing';
-import {CandidateChoiceComponent} from '@vp/feature-candidate';
-import {ListChoiceComponent} from '@vp/feature-list';
+import {AnswerCandidateComponent, AnswerListComponent} from '@vp/ui-components';
 import {Store} from '@ngrx/store';
-import {Signal, signal} from '@angular/core';
+import {Component, ContentChildren, Input, signal, TemplateRef} from '@angular/core';
+import {By} from "@angular/platform-browser";
+
+@Component({
+	selector: 'vp-accordion-election',
+	template: `
+		@for (t of templates; track $index) {
+			<ng-container *ngTemplateOutlet="t; context: {emptyPosition} "/>
+		}
+	`,
+	standalone: false
+})
+class MockAccordionElectionComponent {
+	@ContentChildren(TemplateRef) templates: TemplateRef<any>[] = [];
+	emptyPosition = MockEmptyPosition();
+
+	@Input() electionInformation?: ElectionInformation;
+}
 
 describe('ReviewElectionComponent', () => {
 	let component: ReviewElectionComponent;
 	let fixture: ComponentFixture<ReviewElectionComponent>;
-
-	const electionInformation: ElectionInformation = MockElectionInformation({
-		hasLists: true,
-	});
-	const electionInformationAnswers: ElectionInformationAnswers = {
-		electionIdentification: electionInformation.election.electionIdentification,
-		chosenCandidates: electionInformation.emptyList.emptyPositions.map(() => ({
-			candidateIdentification: null,
-		})),
-		emptyListIds: {
-			listIdentification: electionInformation.emptyList.listIdentification,
-			emptyPositionIds: electionInformation.emptyList.emptyPositions.map(
-				(emptyPosition) => ({
-					emptyPositionIdentification:
-					emptyPosition.emptyPositionIdentification,
-				}),
-			),
-		},
-	} as ElectionInformationAnswers;
+	let electionInformationAnswers: ElectionInformationAnswers;
+	let store: Store;
 
 	beforeEach(async () => {
+		electionInformationAnswers = MockElectionInformationAnswers();
+		store = {
+			selectSignal: jest.fn().mockReturnValue(signal(electionInformationAnswers)),
+		} as unknown as Store
+
 		await TestBed.configureTestingModule({
 			declarations: [
 				ReviewElectionComponent,
-				MockComponent(ListChoiceComponent),
-				MockComponent(CandidateChoiceComponent),
-				MockComponent(ContestAccordionComponent),
-				MockComponent(IconComponent),
-				MockPipe(TranslateTextPipe),
-				MockPipe(SortByPipe, mockSortBy),
+				MockAccordionElectionComponent,
+				MockComponent(AnswerListComponent),
+				MockComponent(AnswerCandidateComponent),
 			],
 			imports: [TranslateTestingModule.withTranslations({})],
-			providers: [
-				MockProvider(Store, {
-					selectSignal: <K>() =>
-						signal(<K>electionInformationAnswers) as Signal<K>,
-				}),
-			],
+			providers: [MockProvider(Store, store)],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(ReviewElectionComponent);
 		component = fixture.componentInstance;
 
-		component.electionGroupIdentification =
-			MockElectionTexts().electionGroupIdentification;
-		component.electionInformation = electionInformation;
+		component.electionGroupIdentification = RandomString();
+		component.electionInformation = MockElectionInformation();
 
 		fixture.detectChanges();
 	});
 
-	function getReviewList() {
-		return fixture.debugElement.query(By.directive(ListChoiceComponent));
-	}
-
-	function getReviewCandidates() {
-		return fixture.debugElement.queryAll(
-			By.directive(CandidateChoiceComponent),
-		);
-	}
-
-	it('should render a ListChoiceComponent when there is lists for the election', () => {
-		expect(getReviewList()).toBeTruthy();
+	it('should get the electionInformationAnswers form the store', () => {
+		expect(store.selectSignal).toHaveBeenCalledTimes(1);
+		expect(component.electionInformationAnswers).toEqual(electionInformationAnswers);
 	});
 
-	it('should pass the correct inputs to the ListChoiceComponent', () => {
-		const list = getReviewList();
-		expect(list.componentInstance.headingLevel).toEqual(3);
-		expect(list.componentInstance.electionInformation).toEqual(
-			component.electionInformation,
-		);
-		expect(list.componentInstance.electionInformationAnswers).toEqual(
-			component.electionInformationAnswers,
-		);
+	it('should render an election accordion with the correct inputs', () => {
+		const electionAccordion = fixture.debugElement.query(By.css('vp-accordion-election'));
+		expect(electionAccordion).toBeTruthy();
+		expect(electionAccordion.componentInstance.electionInformation).toEqual(component.electionInformation);
 	});
 
-	it('should not render a ListChoiceComponent when there is not lists for the election', () => {
-		component.electionInformation.lists = [];
-
-		fixture.detectChanges();
-
-		expect(getReviewList()).toBeNull();
+	it('should pass expected inputs to the list component', () => {
+		const listChoice = fixture.debugElement.query(By.css('vp-answer-list'));
+		expect(listChoice).toBeTruthy();
+		expect(listChoice.componentInstance.electionInformation).toEqual(component.electionInformation);
+		expect(listChoice.componentInstance.electionInformationAnswers).toEqual(electionInformationAnswers);
 	});
 
-	it('should render a CandidateChoiceComponent for each position', () => {
-		expect(getReviewCandidates().length).toBe(
-			component.electionInformation.emptyList.emptyPositions.length,
-		);
-	});
-
-	it('should pass the correct inputs to the CandidateChoiceComponent', () => {
-		const emptyPositionIndex = RandomInt(
-			component.electionInformation.emptyList.emptyPositions.length,
-		);
-		const emptyPosition =
-			component.electionInformation.emptyList.emptyPositions[
-				emptyPositionIndex
-				];
-		const candidateComponent = getReviewCandidates().at(emptyPositionIndex);
-
-		expect(candidateComponent?.componentInstance.emptyPosition).toEqual(
-			emptyPosition,
-		);
-		expect(candidateComponent?.componentInstance.electionInformation).toEqual(
-			component.electionInformation,
-		);
-		expect(
-			candidateComponent?.componentInstance.electionInformationAnswers,
-		).toEqual(component.electionInformationAnswers);
+	it('should pass expected inputs to the candidate component', () => {
+		const {emptyPosition} = fixture.debugElement.query(By.css('vp-accordion-election')).componentInstance;
+		const candidateChoice = fixture.debugElement.query(By.css('vp-answer-candidate'));
+		expect(candidateChoice).toBeTruthy();
+		expect(candidateChoice.componentInstance.electionInformation).toEqual(component.electionInformation);
+		expect(candidateChoice.componentInstance.electionInformationAnswers).toEqual(electionInformationAnswers);
+		expect(candidateChoice.componentInstance.emptyPosition).toEqual(emptyPosition);
 	});
 });

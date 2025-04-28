@@ -8,22 +8,16 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
-import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableCantonConfigFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.ConfigurationSummary;
@@ -43,7 +37,6 @@ public class PreConfigureService {
 	private final WorkflowStepRunner workflowStepRunner;
 	private final EvotingConfigService evotingConfigService;
 	private final PreConfigureRepository preConfigureRepository;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final XmlFileRepository<Configuration> xmlFileRepository;
 	private final ElectionEventConfigService electionEventConfigService;
 
@@ -53,16 +46,14 @@ public class PreConfigureService {
 			final WorkflowStepRunner workflowStepRunner,
 			final EvotingConfigService evotingConfigService,
 			final PreConfigureRepository preConfigureRepository,
-			final SignatureKeystore<Alias> signatureKeystoreService,
 			final XmlFileRepository<Configuration> xmlFileRepository,
 			final ElectionEventConfigService electionEventConfigService) {
 		this.pathResolver = pathResolver;
 		this.summaryService = summaryService;
-		this.evotingConfigService = evotingConfigService;
 		this.xmlFileRepository = xmlFileRepository;
 		this.workflowStepRunner = workflowStepRunner;
+		this.evotingConfigService = evotingConfigService;
 		this.preConfigureRepository = preConfigureRepository;
-		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventConfigService = electionEventConfigService;
 	}
 
@@ -104,9 +95,10 @@ public class PreConfigureService {
 	 * Copy the configuration file from the external to the internal path.
 	 */
 	private void copyConfiguration() {
-		final Configuration configuration = loadExternalConfiguration(true);
+		final Path externalConfigurationPath = pathResolver.resolveExternalConfigurationPath();
+		final Path configurationPath = pathResolver.resolveConfigurationPath().resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
 
-		evotingConfigService.save(configuration);
+		evotingConfigService.copy(externalConfigurationPath, configurationPath);
 		LOGGER.info("Successfully copied the evoting-config file.");
 	}
 
@@ -131,6 +123,7 @@ public class PreConfigureService {
 
 	/**
 	 * Load the external configuration file from the external configuration path.
+	 *
 	 * @param schemaValidation whether to validate the schema of the configuration-anonymized file.
 	 * @return the configuration.
 	 */
@@ -142,6 +135,8 @@ public class PreConfigureService {
 					String.format("The configuration-anonymized file does not exist. [path: %s]", externalConfigurationPath));
 		}
 
+		checkState(evotingConfigService.isSignatureValid(externalConfigurationPath), "The signature of the configuration-anonymized is not valid.");
+
 		final Configuration configuration;
 		if (schemaValidation) {
 			configuration = xmlFileRepository.read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
@@ -149,20 +144,7 @@ public class PreConfigureService {
 			configuration = xmlFileRepository.readWithoutSchemaValidation(externalConfigurationPath, Configuration.class);
 		}
 
-		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
-
 		return configuration;
-	}
-
-	private boolean isSignatureValid(final Configuration configuration) {
-		final ImmutableByteArray signature = new ImmutableByteArray(configuration.getSignature());
-		final Hashable hashable = HashableCantonConfigFactory.fromConfiguration(configuration);
-		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
-		try {
-			return signatureKeystoreService.verifySignature(Alias.CANTON, hashable, additionalContextData, signature);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException("Unable to verify evoting-config signature.", e);
-		}
 	}
 
 }

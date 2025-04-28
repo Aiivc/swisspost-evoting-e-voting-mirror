@@ -39,7 +39,7 @@
 	</td>
 
 	<td class="ps-3">
-		{{ 'ballotBoxListItem.category.' + ballotBoxCategory(ballotBox) | translate }}
+		{{ 'ballotBoxListItem.category.' + ballotBoxCategory() | translate }}
 	</td>
 	<td class="fw-bold">{{ ballotBox.description }}</td>
 	<td>
@@ -121,7 +121,7 @@
 
 		<ng-template #mixedAndDownloaded>
 			{{
-			'ballotBoxListItem.status.mixedAndDownloaded' | translate
+				'ballotBoxListItem.status.mixedAndDownloaded' | translate
 			}}
 		</ng-template>
 
@@ -133,15 +133,15 @@
 			{{ 'ballotBoxListItem.status.decrypted' | translate }}
 		</ng-template>
 	</td>
-	@if (isResultLinkEnable) {
-		<td>
+	<td>
+		@if (decryptionStatus === WorkflowStatus.Complete) {
 			<button
-					(click)="showResults(ballotBox)"
+					(click)="showResults()"
 					class="btn btn-link"
 					type="button"
 			>
 				{{ 'ballotBoxListItem.results' | translate }}
 			</button>
-		</td>
-	}
+		}
+	</td>
 </ng-container>

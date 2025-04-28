@@ -6,9 +6,18 @@ package ch.post.it.evoting.securedatamanager.tally.process.collectdataverifier;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.SignatureException;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.PublicKey;
+import java.security.cert.CertificateException;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -16,15 +25,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
-import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableCantonConfigFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
+import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -38,15 +44,15 @@ public class TallyEvotingConfigFileRepository extends EvotingConfigFileRepositor
 
 	private final PathResolver pathResolver;
 	private final ElectionEventService electionEventService;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public TallyEvotingConfigFileRepository(
 			final PathResolver pathResolver,
 			final ElectionEventService electionEventService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final KeystoreRepository keystoreRepository,
+			final XMLSignatureService xmlSignatureService) {
+		super(keystoreRepository, xmlSignatureService);
 		this.pathResolver = pathResolver;
 		this.electionEventService = electionEventService;
-		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	@Override
@@ -80,25 +86,13 @@ public class TallyEvotingConfigFileRepository extends EvotingConfigFileRepositor
 			return Optional.empty();
 		}
 
-		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		checkState(isSignatureValid(xmlFilePath), "The signature of the configuration-anonymized is not valid.");
 
-		checkState(isSignatureValid(configuration, electionEventId), "The signature of the configuration-anonymized is not valid.");
+		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 
 		LOGGER.debug("File successfully loaded. [electionEventId: {}, file: {}]", electionEventId, EVOTING_CONFIG_XML);
 
 		return Optional.of(configuration);
-	}
-
-	private boolean isSignatureValid(final Configuration configuration, final String electionEventId) {
-		final ImmutableByteArray signature = new ImmutableByteArray(configuration.getSignature());
-		final Hashable hashable = HashableCantonConfigFactory.fromConfiguration(configuration);
-		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
-		try {
-			return signatureKeystoreService.verifySignature(Alias.CANTON, hashable, additionalContextData, signature);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Unable to verify canton config signature. [electionEventId: %s]", electionEventId),
-					e);
-		}
 	}
 
 }

@@ -6,7 +6,7 @@ import {Store} from '@ngrx/store';
 import {ErrorStatus, FAQSection} from '@vp/util-types';
 import {getBackendError, getLoading, VerifyActions,} from '@vp/ui-state';
 import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
-import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
+import {isElectionTexts, isVoteTexts} from 'e-voting-libraries-ui-kit';
 import {take} from 'rxjs/operators';
 import {FAQService} from '@vp/feature-faq';
 import {TranslateService} from '@ngx-translate/core';

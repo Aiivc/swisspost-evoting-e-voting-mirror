@@ -20,7 +20,7 @@ import {
 	serializeImmutableBigInteger,
 	serializePlaintextEqualityProof
 } from "../domain/primitives-serializer";
-import {VoterAnswers} from "../domain/electoral-model";
+import {VoterAnswers} from "e-voting-libraries-ui-kit";
 import {getSelectedActualVotingOptions} from "../domain/election/selected-actual-voting-options-builder";
 import {PrimesMappingTable} from "../domain/election/primes-mapping-table";
 import {getSelectedWriteIns} from "../domain/election/selected-write-ins-builder";

@@ -42,11 +42,12 @@ describe('ConfigurationService', () => {
 				}
 			},
 			translatePlaceholders: {
-				de: {placeholder: RandomString()},
-				fr: {placeholder: RandomString()},
-				it: {placeholder: RandomString()},
-				rm: {placeholder: RandomString()},
-				en: {placeholder: RandomString()},
+				placeholder: {
+					DE: RandomString(),
+					FR: RandomString(),
+					IT: RandomString(),
+					RM: RandomString(),
+				},
 			},
 			favicon: RandomString(),
 		};

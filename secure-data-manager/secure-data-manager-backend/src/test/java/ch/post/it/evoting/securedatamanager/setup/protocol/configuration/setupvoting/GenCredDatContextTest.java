@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,11 +18,8 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -33,9 +29,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 	private static final int BOUND = 12;
 	private static final int START = 21;
 	private static final int DIFFERENT_START = 41;
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int deltaMax = srand.nextInt(BOUND) + 1;
 	private final int psiMax = srand.nextInt(BOUND) + 1;
@@ -49,12 +43,13 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
 		verificationCardIds = ImmutableList.of(
-				rand.genRandomString(ID_LENGTH, base16Alphabet),
-				rand.genRandomString(ID_LENGTH, base16Alphabet),
-				rand.genRandomString(ID_LENGTH, base16Alphabet)
+				uuidGenerator.generate(),
+				uuidGenerator.generate(),
+				uuidGenerator.generate()
 		);
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(deltaMax);

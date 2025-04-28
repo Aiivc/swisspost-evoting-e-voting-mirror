@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_AUTHENTICATION_ATTEMPTS;
-import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_AUTHENTICATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;

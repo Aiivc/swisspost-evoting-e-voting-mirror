@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
@@ -13,6 +13,11 @@ import java.math.BigInteger;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -25,7 +30,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 public record AuthenticationChallenge(String derivedVoterIdentifier, String derivedAuthenticationChallenge,
 									  @JsonSerialize(using = BigIntegerSerializer.class)
 									  @JsonDeserialize(using = BigIntegerDeserializer.class)
-									  BigInteger authenticationNonce) {
+									  BigInteger authenticationNonce) implements HashableList {
 
 	private static final int l_HB64 = 44;
 
@@ -48,4 +53,12 @@ public record AuthenticationChallenge(String derivedVoterIdentifier, String deri
 		checkArgument(authenticationNonce.compareTo(TWO_POW_256) < 0);
 	}
 
+	@Override
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				HashableString.from(derivedVoterIdentifier),
+				HashableString.from(derivedAuthenticationChallenge),
+				HashableBigInteger.from(authenticationNonce)
+		);
+	}
 }

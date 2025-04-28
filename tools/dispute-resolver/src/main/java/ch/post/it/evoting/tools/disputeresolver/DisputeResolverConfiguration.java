@@ -12,6 +12,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.extractedelectionevent.GetHashExtractedElectionEventAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
@@ -42,5 +43,10 @@ public class DisputeResolverConfiguration {
 	GetHashContextAlgorithm getHashContextAlgorithm(final Base64 base64, final Hash hash,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		return new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
+	}
+
+	@Bean
+	GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm(final Base64 base64, final Hash hash) {
+		return new GetHashExtractedElectionEventAlgorithm(base64, hash);
 	}
 }

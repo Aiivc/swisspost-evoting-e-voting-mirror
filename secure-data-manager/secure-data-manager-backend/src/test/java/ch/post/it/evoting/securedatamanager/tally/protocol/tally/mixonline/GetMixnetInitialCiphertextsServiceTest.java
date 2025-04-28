@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,14 +25,11 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -48,8 +44,7 @@ import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierVali
 @DisplayName("getMixnetInitialCiphertexts called with")
 class GetMixnetInitialCiphertextsServiceTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
 	private static String electionEventId;
@@ -172,7 +167,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@DisplayName("different election event id payloads throws IllegalArgumentException")
 	void getMixnetInitialCiphertextsWithDifferentElectionEventIdPayloadsThrows() {
 		final ImmutableList<ControlComponentBallotBoxPayload> ballotBoxPayloads = controlComponentBallotBoxPayloadGenerator.generate(
-				random.genRandomString(ID_LENGTH, base16Alphabet), verificationCardSetContext.getBallotBoxId(), psi, delta);
+				uuidGenerator.generate(), verificationCardSetContext.getBallotBoxId(), psi, delta);
 		final ControlComponentBallotBoxPayload otherElectionEventIdPayload = ballotBoxPayloads.get(ballotBoxPayloads.size() - 1);
 
 		final ImmutableList<ControlComponentBallotBoxPayload> differentElectionEventIdControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
@@ -199,7 +194,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 								controlComponentBallotBoxPayload.getEncryptionGroup(),
 								controlComponentBallotBoxPayload.getElectionEventId(),
 								controlComponentBallotBoxPayload.getNodeId() == ControlComponentNode.last().id() ?
-										random.genRandomString(ID_LENGTH, base16Alphabet) :
+										uuidGenerator.generate() :
 										controlComponentBallotBoxPayload.getBallotBoxId(),
 								controlComponentBallotBoxPayload.getNodeId(),
 								controlComponentBallotBoxPayload.getConfirmedEncryptedVotes()))

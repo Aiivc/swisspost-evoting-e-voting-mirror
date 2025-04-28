@@ -4,7 +4,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ModalCandidateSelectorComponent} from './modal-candidate-selector.component';
 import {MockComponent, MockPipe} from 'ng-mocks';
-import {TranslateTextPipe} from '@vp/ui-pipes';
+import {TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {ModalCandidateSelectorEnabledComponent} from '../modal-candidate-selector-enabled/modal-candidate-selector-enabled.component';
 import {ModalCandidateSelectorDisabledComponent} from '../modal-candidate-selector-disabled/modal-candidate-selector-disabled.component';
 import {MockElectionInformation, RandomBetween, RandomInt, RandomItem,} from '@vp/util-testing';

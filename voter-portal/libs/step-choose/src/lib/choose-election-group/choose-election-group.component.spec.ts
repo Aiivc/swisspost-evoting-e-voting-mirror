@@ -6,11 +6,10 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {ChooseElectionComponent} from '../choose-election/choose-election.component';
 import {FormGroup, ReactiveFormsModule} from '@angular/forms';
-import {SortByPipe} from '@vp/ui-pipes';
-import {ElectionTexts} from 'electoral-model';
 import {By} from '@angular/platform-browser';
 import {mockSortBy} from '@vp/util-testing';
 import {ChooseFormService} from '../choose-form.service';
+import {ElectionTexts, SortByPipe} from "e-voting-libraries-ui-kit";
 
 const MockChooseFormService = {
 	createElectionAnswersFormGroup: jest.fn().mockReturnValue(new FormGroup({})),

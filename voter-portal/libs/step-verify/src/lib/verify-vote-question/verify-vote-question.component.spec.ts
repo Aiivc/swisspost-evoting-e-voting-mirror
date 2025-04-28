@@ -1,16 +1,15 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {VerifyVoteQuestionComponent} from './verify-vote-question.component';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {QuestionBase, StandardAnswer, TieBreakAnswer} from 'electoral-model';
+import {MarkdownPipe, QuestionBase, StandardAnswer, TieBreakAnswer, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
-import {MarkdownPipe, TranslateTextPipe} from '@vp/ui-pipes';
 import {MockStandardAnswer, MockStandardQuestion, mockTranslateText,} from '@vp/util-testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
-import {QuestionContainerComponent, QuestionTitleComponent,} from '@vp/feature-question';
 import {Store} from '@ngrx/store';
 import {Signal, signal} from '@angular/core';
+import {AnswerComponent, IconComponent} from "@vp/ui-components";
 
 describe('VerifyVoteQuestionComponent', () => {
 	type TestAnswerType = StandardAnswer | TieBreakAnswer;
@@ -25,8 +24,8 @@ describe('VerifyVoteQuestionComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				VerifyVoteQuestionComponent,
-				MockComponent(QuestionContainerComponent),
-				MockComponent(QuestionTitleComponent),
+				MockComponent(AnswerComponent),
+				MockComponent(IconComponent),
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(MarkdownPipe),
 			],
@@ -41,6 +40,7 @@ describe('VerifyVoteQuestionComponent', () => {
 		fixture = TestBed.createComponent(VerifyVoteQuestionComponent);
 		component = fixture.componentInstance;
 
+		component.shortChoiceReturnCode = '1234';
 		component.question = MockStandardQuestion();
 
 		fixture.detectChanges();
@@ -53,6 +53,7 @@ describe('VerifyVoteQuestionComponent', () => {
 	});
 
 	it('should show translated answer information within the question component', () => {
+		component.shortChoiceReturnCode = '1234';
 		component.chosenAnswer = MockStandardAnswer();
 		fixture.detectChanges();
 
@@ -71,7 +72,9 @@ describe('VerifyVoteQuestionComponent', () => {
 	});
 
 	it('should show screenreader message "common.screenreader.nooptionselected" if empty answer is selected', () => {
+		component.shortChoiceReturnCode = '1234';
 		component.chosenAnswer = MockStandardAnswer({isEmptyAnswer: true});
+		component.isEmptyAnswer = true;
 		fixture.detectChanges();
 
 		expect(fixture.debugElement.nativeElement.textContent).toContain(

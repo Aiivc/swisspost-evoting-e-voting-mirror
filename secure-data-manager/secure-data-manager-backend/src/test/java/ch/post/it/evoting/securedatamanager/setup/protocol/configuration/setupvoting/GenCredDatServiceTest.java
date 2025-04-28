@@ -9,7 +9,6 @@ import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
 import static ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory.createSymmetric;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -27,7 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -38,6 +36,7 @@ import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.domain.generators.SetupComponentTallyDataPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -54,7 +53,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecret
 class GenCredDatServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static GenCredDatService genCredDatService;
 	private static ElGamalMultiRecipientPublicKey electionPublicKey;
@@ -145,8 +144,8 @@ class GenCredDatServiceTest {
 	private static VoterInitialCodes generateVoterInitialCodes() {
 		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 		final String voterIdentification = random.genRandomString(50, base64Alphabet);
-		final String votingCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
 		final String startVotingKey = ElectionSetupUtils.genStartVotingKey();
 		final String extendedAuthenticationFactor = String.join("", random.genUniqueDecimalStrings(4, 2));
 		final String ballotCastingKey = random.genUniqueDecimalStrings(BCK_LENGTH, 1).get(0);

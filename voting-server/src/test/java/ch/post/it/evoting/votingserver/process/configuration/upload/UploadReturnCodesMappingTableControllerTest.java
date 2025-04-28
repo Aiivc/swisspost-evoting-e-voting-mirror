@@ -56,8 +56,9 @@ class UploadReturnCodesMappingTableControllerTest {
 		signatureKeystoreService = mock(SignatureKeystore.class);
 		idempotentExecutionRepository = mock(IdempotentExecutionRepository.class);
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(idempotentExecutionRepository,
-				HashService.getInstance());
+		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(HashService.getInstance(),
+				idempotentExecutionRepository
+		);
 		returnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		uploadReturnCodesMappingTableController = new UploadReturnCodesMappingTableController(
 				signatureKeystoreService, returnCodesMappingTableService, idempotenceService);

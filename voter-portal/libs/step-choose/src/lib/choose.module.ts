@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {UiPipesModule} from '@vp/ui-pipes';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {ChooseComponent} from './choose/choose.component';
 import {ChooseElectionGroupComponent} from './choose-election-group/choose-election-group.component';
@@ -12,7 +11,6 @@ import {ChooseElectionListComponent} from './choose-election-list/choose-electio
 import {ChooseElectionCandidateComponent} from './choose-election-candidate/choose-election-candidate.component';
 import {ChooseVoteComponent} from './choose-vote/choose-vote.component';
 import {ChooseVoteQuestionComponent} from './choose-vote-question/choose-vote-question.component';
-import {QuestionModule} from '@vp/feature-question';
 import {UiComponentsModule} from '@vp/ui-components';
 import {TranslateModule} from '@ngx-translate/core';
 import {UiDirectivesModule} from '@vp/ui-directives';
@@ -25,22 +23,21 @@ import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
 import {ModalListComponent} from './modal-list/modal-list.component';
 import {ModalCandidateWriteInSelectorComponent} from './modal-candidate-write-in-selector/modal-candidate-write-in-selector.component';
 import {ChooseElectionCandidateWriteInComponent} from './choose-election-candidate-write-in/choose-election-candidate-write-in.component';
-import {CandidateModule} from '@vp/feature-candidate';
-import {ListModule} from '@vp/feature-list';
+import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
 	imports: [
 		CommonModule,
 		ReactiveFormsModule,
-		UiPipesModule,
-		QuestionModule,
 		UiComponentsModule,
 		TranslateModule,
 		UiDirectivesModule,
 		FormsModule,
 		NgbCollapseModule,
-		CandidateModule,
-		ListModule,
+		TranslateTextPipe,
+		SortByPipe,
+		MarkdownPipe,
+		ConcatPipe,
 	],
 	declarations: [
 		ChooseComponent,

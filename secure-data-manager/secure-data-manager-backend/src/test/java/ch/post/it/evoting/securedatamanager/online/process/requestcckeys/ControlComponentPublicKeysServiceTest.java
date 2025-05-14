@@ -41,9 +41,9 @@ import ch.post.it.evoting.securedatamanager.online.process.OnlinePathResolver;
 @DisplayName("A ControlComponentPublicKeysService")
 class ControlComponentPublicKeysServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "314BD34DCF6E4DE4B771A92FA3849D3D";
-	private static final String WRONG_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
-	private static final String NOT_ENOUGH_ELECTION_EVENT_ID = "614BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String NOT_ENOUGH_ELECTION_EVENT_ID = "614bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ID = "invalidId";
 	private static final int NODE_ID = 1;
 
@@ -59,7 +59,7 @@ class ControlComponentPublicKeysServiceTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
-		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""), Path.of(""));
+		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""));
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -81,7 +81,7 @@ class ControlComponentPublicKeysServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""), Path.of(""));
+			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""));
 			final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(
 					objectMapper, pathResolver);
 

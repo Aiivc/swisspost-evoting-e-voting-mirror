@@ -9,7 +9,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -45,8 +46,8 @@ public record VoterInitialCodes(String voterIdentification,
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<Hashable> toHashableForm() {
+		return List.of(
 				HashableString.from(voterIdentification()),
 				HashableString.from(votingCardId()),
 				HashableString.from(verificationCardId()),

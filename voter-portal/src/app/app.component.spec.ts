@@ -1,22 +1,18 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {LocationStrategy} from '@angular/common';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {RouterTestingModule} from '@angular/router/testing';
-import {MockStore} from '@ngrx/store/testing';
+import {MockStore, provideMockStore} from '@ngrx/store/testing';
 import {ProcessCancellationService} from '@vp/ui-services';
-import {LanguageSelectorActions, SharedActions} from '@vp/ui-state';
+import {SHARED_FEATURE_KEY, SharedActions} from '@vp/ui-state';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {AppComponent} from './app.component';
 import {HeaderComponent} from './header/header.component';
 import {StepperComponent} from './stepper/stepper.component';
-import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
-import {MockStoreProvider, RandomItem, setState} from "@vp/util-testing";
-import {ActivatedRoute} from "@angular/router";
-import {BehaviorSubject} from "rxjs";
 
 describe('AppComponent', () => {
 	let fixture: ComponentFixture<AppComponent>;
@@ -24,11 +20,7 @@ describe('AppComponent', () => {
 	let store: MockStore;
 	let popStateCallback: () => void;
 
-	let queryParamMap: BehaviorSubject<Map<any, any>>;
-
 	beforeEach(async () => {
-		queryParamMap = new BehaviorSubject(new Map());
-
 		const onPopState = jest
 			.fn()
 			.mockImplementation((callback) => (popStateCallback = callback));
@@ -42,13 +34,11 @@ describe('AppComponent', () => {
 				AppComponent,
 				MockComponent(HeaderComponent),
 				MockComponent(StepperComponent),
-				MockComponent(CompatibilityCheckComponent),
 			],
 			providers: [
-				MockStoreProvider(),
+				provideMockStore({ initialState: { [SHARED_FEATURE_KEY]: {} } }),
 				MockProvider(ProcessCancellationService),
-				MockProvider(LocationStrategy, {onPopState}),
-				MockProvider(ActivatedRoute, {queryParamMap} as unknown as ActivatedRoute)
+				MockProvider(LocationStrategy, { onPopState }),
 			],
 		}).compileComponents();
 	});
@@ -58,6 +48,10 @@ describe('AppComponent', () => {
 		app = fixture.componentInstance;
 		store = TestBed.inject(MockStore);
 	});
+
+	function setState(newState: object) {
+		store.setState({ [SHARED_FEATURE_KEY]: newState });
+	}
 
 	describe('store registration', () => {
 		it('should not register a store in the window object if "Cypress" is undefined', () => {
@@ -96,7 +90,7 @@ describe('AppComponent', () => {
 		it('should dispatch a logout action on init when the user is authenticated', () => {
 			const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-			setState(store, {isAuthenticated: true});
+			setState({ isAuthenticated: true });
 			app.ngOnInit();
 
 			expect(dispatchSpy).toHaveBeenCalledWith(SharedActions.loggedOut());
@@ -106,21 +100,9 @@ describe('AppComponent', () => {
 	it('should not dispatch a logout action on init when the user is not authenticated ', () => {
 		const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-		setState(store, {isAuthenticated: false});
+		setState({ isAuthenticated: false });
 		app.ngOnInit();
 
 		expect(dispatchSpy).not.toHaveBeenCalledWith(SharedActions.loggedOut());
-	});
-
-	it('should dispatch a language selected action when a language is set in the query params', () => {
-		const lang = RandomItem(['DE', 'FR', 'IT', 'EN']);
-		const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-		app.ngOnInit();
-		queryParamMap.next(new Map().set('lang', lang));
-
-		expect(dispatchSpy).toHaveBeenCalledWith(
-			LanguageSelectorActions.languageSelected({lang})
-		);
 	});
 });

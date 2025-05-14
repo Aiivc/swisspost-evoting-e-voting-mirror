@@ -3,17 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ExtendedAuthenticationFactorValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -55,15 +54,16 @@ public class GetVoterAuthenticationDataAlgorithm {
 		final int l_EA = context.extendedAuthenticationFactorLength();
 
 		// Input.
-		final ImmutableList<String> SVK = input.startVotingKeys();
-		final ImmutableList<String> EA = input.extendedAuthenticationFactors();
+		final List<String> SVK = input.startVotingKeys();
+		final List<String> EA = input.extendedAuthenticationFactors();
 
 		// Cross-checks.
 		EA.stream().parallel().forEach(extendedAuthenticationFactor -> validate(extendedAuthenticationFactor, l_EA));
 		checkArgument(SVK.size() == N_E, "There must be as many start voting key as number of eligible voters. [N_E: %s]", N_E);
 
 		// Operation.
-		final ImmutableList<VoterAuthenticationData> voterAuthenticationData = IntStream.range(0, N_E).parallel()
+		final List<VoterAuthenticationData> voterAuthenticationData = IntStream.range(0, N_E)
+				.parallel()
 				.mapToObj(id -> {
 					final String SVK_id = SVK.get(id);
 					final String credentialID_id = deriveCredentialIdAlgorithm.deriveCredentialId(ee, SVK_id);
@@ -72,15 +72,17 @@ public class GetVoterAuthenticationDataAlgorithm {
 					final String hAuth_id = deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(ee, l_EA, SVK_id, EA_id);
 
 					return new VoterAuthenticationData(credentialID_id, hAuth_id);
-				}).collect(toImmutableList());
+				}).toList();
 
-		final ImmutableList<String> credentialID = voterAuthenticationData.stream()
+		final List<String> credentialID = voterAuthenticationData.stream()
+				.parallel()
 				.map(VoterAuthenticationData::credentialID_id)
-				.collect(toImmutableList());
+				.toList();
 
-		final ImmutableList<String> hAuth = voterAuthenticationData.stream()
+		final List<String> hAuth = voterAuthenticationData.stream()
+				.parallel()
 				.map(VoterAuthenticationData::hAuth_id)
-				.collect(toImmutableList());
+				.toList();
 
 		return new GetVoterAuthenticationDataOutput(credentialID, hAuth);
 	}

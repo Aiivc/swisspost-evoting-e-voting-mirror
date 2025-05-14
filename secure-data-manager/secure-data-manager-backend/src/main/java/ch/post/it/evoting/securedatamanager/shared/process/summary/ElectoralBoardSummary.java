@@ -3,29 +3,20 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
 
 public class ElectoralBoardSummary {
 
 	private final String electoralBoardId;
 	private final String electoralBoardName;
 	private final String electoralBoardDescription;
-	private final ImmutableList<String> members;
 
 	private boolean constituted;
 
-	private ElectoralBoardSummary(final String electoralBoardId, final String electoralBoardName, final String electoralBoardDescription,
-			final ImmutableList<String> members) {
-		this.electoralBoardId = validateXsToken(electoralBoardId);
-		this.electoralBoardName = validateNonBlankUCS(electoralBoardName);
-		this.electoralBoardDescription = validateNonBlankUCS(electoralBoardDescription);
-		checkArgument(!checkNotNull(members).isEmpty(), "The electoral board summary members must not be empty.");
-		this.members = members;
+	private ElectoralBoardSummary(final String electoralBoardId, final String electoralBoardName, final String electoralBoardDescription, List<String> members) {
+		this.electoralBoardId = electoralBoardId;
+		this.electoralBoardName = electoralBoardName;
+		this.electoralBoardDescription = electoralBoardDescription;
 	}
 
 	public String getElectoralBoardId() {
@@ -38,10 +29,6 @@ public class ElectoralBoardSummary {
 
 	public String getElectoralBoardDescription() {
 		return electoralBoardDescription;
-	}
-
-	public ImmutableList<String> getMembers() {
-		return members;
 	}
 
 	public boolean isConstituted() {
@@ -57,24 +44,24 @@ public class ElectoralBoardSummary {
 		private String electoralBoardId;
 		private String electoralBoardName;
 		private String electoralBoardDescription;
-		private ImmutableList<String> members;
+		private List<String> members;
 
-		public Builder electoralBoardId(final String electoralBoardId) {
+		public Builder electoralBoardId(String electoralBoardId) {
 			this.electoralBoardId = electoralBoardId;
 			return this;
 		}
 
-		public Builder electoralBoardName(final String electoralBoardName) {
+		public Builder electoralBoardName(String electoralBoardName) {
 			this.electoralBoardName = electoralBoardName;
 			return this;
 		}
 
-		public Builder electoralBoardDescription(final String electoralBoardDescription) {
+		public Builder electoralBoardDescription(String electoralBoardDescription) {
 			this.electoralBoardDescription = electoralBoardDescription;
 			return this;
 		}
 
-		public Builder members(final ImmutableList<String> members) {
+		public Builder members(List<String> members) {
 			this.members = members;
 			return this;
 		}

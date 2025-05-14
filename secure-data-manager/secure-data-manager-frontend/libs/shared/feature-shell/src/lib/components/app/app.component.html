@@ -1,20 +1,22 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 
-<div class="vh-100 d-flex flex-column overflow-hidden">
+<div class="vh-100 d-flex flex-column">
 	<sdm-header></sdm-header>
 
-	<div class="flex-fill overflow-hidden d-flex">
-		<aside *ngIf="workflowEnabled" class="flex-shrink-0 min-vw-15 py-3 bg-light">
-			<sdm-stepper [activatedRouteSnapshot]="activatedRouteSnapshot"></sdm-stepper>
-		</aside>
-		<main class="flex-fill overflow-x-hidden overflow-y-auto">
-			<div class="row justify-content-center">
-				<div class="col-12 col-lg-10 col-xxl-10 pb-5">
-					<router-outlet #routerOutlet (activate)="registerRoute()" id="main-router-outlet"></router-outlet>
+	<div class="flex-fill overflow-hidden">
+		<div class="row h-100">
+			<aside *ngIf="workflowEnabled" class="col-auto min-vw-15 py-3 bg-light">
+				<sdm-stepper [activatedRouteSnapshot]="activatedRouteSnapshot"></sdm-stepper>
+			</aside>
+			<main class="col pt-5 h-100 overflow-y-auto">
+				<div class="row justify-content-center h-100">
+					<div class="col-12 col-lg-10 col-xxl-10 h-100">
+						<router-outlet #routerOutlet (activate)="registerRoute()" id="main-router-outlet"></router-outlet>
+					</div>
 				</div>
-			</div>
-		</main>
+			</main>
+		</div>
 	</div>
 </div>

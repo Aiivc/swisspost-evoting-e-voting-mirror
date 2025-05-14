@@ -11,7 +11,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 
 @Configuration
 public class FileCryptorConfiguration {
@@ -27,8 +27,8 @@ public class FileCryptorConfiguration {
 	}
 
 	@Bean
-	StreamableSymmetricEncryptionDecryptionService streamableSymmetricEncryptionDecryptionService(final Random random, final Argon2 argon2) {
-		return new StreamableSymmetricEncryptionDecryptionService(random, argon2);
+	StreamedEncryptionDecryptionService streamedEncryptionDecryptionService(final Random random, final Argon2 argon2) {
+		return new StreamedEncryptionDecryptionService(random, argon2);
 	}
 
 }

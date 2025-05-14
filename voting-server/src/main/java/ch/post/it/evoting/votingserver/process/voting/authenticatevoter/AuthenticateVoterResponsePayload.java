@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
+import ch.post.it.evoting.votingserver.process.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.process.voting.VoterAuthenticationData;
 
@@ -28,11 +28,11 @@ import ch.post.it.evoting.votingserver.process.voting.VoterAuthenticationData;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record AuthenticateVoterResponsePayload(VerificationCardState verificationCardState,
-											   VoterMaterial voterMaterial,
-											   VoterAuthenticationData voterAuthenticationData,
-											   VerificationCardKeystore verificationCardKeystore,
-											   VotingClientPublicKeys votingClientPublicKeys,
-											   PrimesMappingTable primesMappingTable) {
+										VoterMaterial voterMaterial,
+										VoterAuthenticationData voterAuthenticationData,
+										VerificationCardKeystore verificationCardKeystore,
+										VotingClientPublicKeys votingClientPublicKeys,
+										PrimesMappingTable primesMappingTable) {
 
 	/**
 	 * @throws NullPointerException if {@code verificationCardState} or {@code voterMaterial} is null, or if any other is null when the state is

@@ -1,44 +1,29 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {PageNotFoundComponent} from './page-not-found.component';
-import {UiComponentsModule} from "@vp/ui-components";
-import {provideMockStore} from "@ngrx/store/testing";
 
 describe('PageNotFoundComponent', () => {
-	let component: PageNotFoundComponent;
 	let fixture: ComponentFixture<PageNotFoundComponent>;
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [
-				UiComponentsModule,
-				TranslateTestingModule.withTranslations({
-					FR: {
-						'pagenotfound.explanation': 'Message with <strong>bold</strong> text.'
-					}
-				}).withDefaultLanguage('FR'),
-			],
+			imports: [TranslateTestingModule.withTranslations({})],
 			declarations: [PageNotFoundComponent],
-			providers: [provideMockStore({initialState: {}})],
 		}).compileComponents();
 	});
 
 	beforeEach(() => {
 		fixture = TestBed.createComponent(PageNotFoundComponent);
-		component = fixture.componentInstance;
 		fixture.detectChanges();
 	});
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
-
-	it('should show explanation message', () => {
-		const strongText: HTMLElement = fixture.nativeElement.querySelector('#explanation > strong');
-		expect(strongText).toBeTruthy();
+	it('should show message incorrecturl', () => {
+		expect(fixture.nativeElement.textContent).toContain(
+			'pagenotfound.incorrecturl'
+		);
 	});
 });

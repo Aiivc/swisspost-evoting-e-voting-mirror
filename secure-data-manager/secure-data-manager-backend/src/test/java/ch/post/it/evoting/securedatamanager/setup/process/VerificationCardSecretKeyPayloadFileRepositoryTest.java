@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,19 +23,22 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 @DisplayName("A VerificationCardSecretKeyFileRepository")
 class VerificationCardSecretKeyPayloadFileRepositoryTest {
-	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = uuidGenerator.generate();
-	private static final String EXISTING_ELECTION_EVENT_ID = uuidGenerator.generate();
-	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
-	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 	private static ObjectMapper objectMapper;
 	private static VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepository;
@@ -58,7 +63,7 @@ class VerificationCardSecretKeyPayloadFileRepositoryTest {
 
 	private static VerificationCardSecretKeyPayload validVerificationCardSecretKeyPayload(final String electionEventId,
 			final String verificationCardSetId, final String verificationCardId) {
-		final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
+		final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(
 				new VerificationCardSecretKey(verificationCardId, SerializationUtils.getPrivateKey()));
 		return new VerificationCardSecretKeyPayload(SerializationUtils.getGqGroup(), electionEventId, verificationCardSetId,
 				verificationCardSecretKeys);

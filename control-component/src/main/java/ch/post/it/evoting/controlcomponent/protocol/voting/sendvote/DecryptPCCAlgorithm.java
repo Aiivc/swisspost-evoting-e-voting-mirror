@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -16,8 +16,6 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -26,8 +24,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.extractedelectionevent.GetHashExtractedElectionEventAlgorithm;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Implements the DecryptPCC algorithm.
@@ -36,13 +35,14 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.ext
 public class DecryptPCCAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+	private final GetHashContextAlgorithm getHashContextAlgorithm;
 
-	public DecryptPCCAlgorithm(
-			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm) {
+	public DecryptPCCAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof, final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
+			final GetHashContextAlgorithm getHashContextAlgorithm) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
-		this.getHashExtractedElectionEventAlgorithm = getHashExtractedElectionEventAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
+		this.getHashContextAlgorithm = getHashContextAlgorithm;
 	}
 
 	/**
@@ -59,7 +59,7 @@ public class DecryptPCCAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the context's encryption group is different from the input's group.</li>
-	 *                                      <li>the other CCRs' choice return codes encryption keys are missing.</li>
+     *                                      <li>the other CCRs' choice return codes encryption keys are missing.</li>
 	 *                                      <li>The encrypted partial Choice Return Codes size is not equal to &psi;.</li>
 	 *                                      <li>The encrypted vote size is not equal to &delta;.</li>
 	 *                                  </ul>
@@ -74,13 +74,16 @@ public class DecryptPCCAlgorithm {
 				"The context and input must have the same group.");
 
 		// Context.
-		final ImmutableList<Integer> j_hat = context.getOtherNodeIds();
-		final String vc_id = context.getVerificationCardId();
-		final int psi = context.getNumberOfSelections();
-		final int delta = context.getNumberOfWriteInsPlusOne();
-		final ExtractedElectionEvent eee = context.getExtractedElectionEvent();
 		final GqGroup p_q_g = context.getEncryptionGroup();
-		final GqElement g = p_q_g.getGenerator();
+		final List<Integer> j_hat = context.getOtherNodeIds();
+		final String ee = context.getElectionEventId();
+		final String vcs = context.getVerificationCardSetId();
+		final String vc_id = context.getVerificationCardId();
+		final PrimesMappingTable pTable = context.getPrimesMappingTable();
+		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
+		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
+		final ElGamalMultiRecipientPublicKey EL_pk = context.getElectionPublicKey();
+		final ElGamalMultiRecipientPublicKey pk_CCR = context.getChoiceReturnCodesEncryptionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CCR_j_hat = context.getOtherCcrChoiceReturnCodesEncryptionKeys()
 				.orElseThrow(() -> new IllegalArgumentException("The other CCR's choice return codes encryption keys are missing."));
 
@@ -107,13 +110,13 @@ public class DecryptPCCAlgorithm {
 			final GqElement Phi_1_0_k_id = E1_tilde.get(0);
 			final GqElement gamma_1 = E1.getGamma();
 			final GqElement gamma_2 = E2.getGamma();
-			final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
-					Stream.of("PartialDecryptPCC", vc_id, getHashExtractedElectionEventAlgorithm.getHashExtractedElectionEvent(eee)),
+			final List<String> i_aux = Streams.concat(
+					Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 					Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
 					Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 					Stream.of(integerToString(BigInteger.valueOf(k)))
-			).collect(toImmutableList()));
+			).toList();
 
 			final ElGamalMultiRecipientPublicKey pk_CCR_k = pk_CCR_j_hat.get(index);
 
@@ -121,6 +124,7 @@ public class DecryptPCCAlgorithm {
 
 			final GroupVector<ExponentiationProof, ZqGroup> pi_decPCC_k = pi_decPCC_j_hat.get(index);
 
+			final GqElement g = p_q_g.getGenerator();
 			if (IntStream.range(0, psi).parallel().anyMatch(i ->
 					!zeroKnowledgeProof.verifyExponentiation(GroupVector.of(g, gamma_2), GroupVector.of(pk_CCR_k.get(i), d_k.get(i)),
 							pi_decPCC_k.get(i), i_aux))) {

@@ -1,5 +1,18 @@
 # Changelog
 
+## Release 1.4.5
+
+Release 1.4.5 incorporates the following improvements:
+
+* Ensure in the algorithm GenCredDat that the verification card keystore is of constant size, by ensuring constant length of the plaintext representing k_id before encryption, using padding of the plaintext when necessary. This resolves [Gitlab issue #66](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/66).
+* Improve the validation of the verification card keystore.
+* Added a plain HTML fallback message to `index.html` for users with JavaScript disabled.  
+* Made minor improvements to wording and phrasing across supported languages.  
+* Adjusted border padding in the Voter Portal for a cleaner interface.  
+* Added configurable proxy settings in the Secure Data Manager.  
+* Various small improvements and bug fixes.
+* Updated dependencies and third-party libraries.
+
 ## Patch 1.4.4.4
 
 Patches 1.4.4.1 - 1.4.4.3 were technical internal patches to fix the build reproducibility and are hence omitted in the change log.

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {registerLocaleData} from '@angular/common';
 import {HttpClient, HttpClientModule} from '@angular/common/http';
@@ -8,11 +8,11 @@ import localeEnGB from '@angular/common/locales/en-GB';
 import localeFrCH from '@angular/common/locales/fr-CH';
 import localeItCH from '@angular/common/locales/it-CH';
 import localeRm from '@angular/common/locales/rm';
-import {NgModule} from '@angular/core';
+import {APP_INITIALIZER, NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 import {NgbCollapseModule, NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n,} from '@ng-bootstrap/ng-bootstrap';
 import {EffectsModule} from '@ngrx/effects';
-import {Store, StoreModule} from '@ngrx/store';
+import {StoreModule} from '@ngrx/store';
 import {StoreDevtoolsModule} from '@ngrx/store-devtools';
 import {TranslateCompiler, TranslateLoader, TranslateModule,} from '@ngx-translate/core';
 import {TranslateHttpLoader} from '@ngx-translate/http-loader';
@@ -24,25 +24,20 @@ import {ReviewModule} from '@vp/step-review';
 import {StartVotingModule} from '@vp/step-start-voting';
 import {VerifyModule} from '@vp/step-verify';
 import {UiComponentsModule} from '@vp/ui-components';
-import {SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n, SwpTranslateCompiler,} from '@vp/ui-services';
+import {ConfigurationService, SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n, SwpTranslateCompiler,} from '@vp/ui-services';
 import {metaReducers} from '@vp/ui-state';
 import {AppRoutingModule} from './app-routing.module';
 
 import {AppComponent} from './app.component';
 import {HeaderComponent} from './header/header.component';
 import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
-import {FinalizationPageComponent} from "./finalization-page/finalization-page.component";
 import {StepperComponent} from './stepper/stepper.component';
-import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
-import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
-import {CastModule} from "@vp/step-cast";
-import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
-registerLocaleData(localeDeCH, 'DE');
-registerLocaleData(localeItCH, 'IT');
-registerLocaleData(localeFrCH, 'FR');
-registerLocaleData(localeRm, 'RM');
-registerLocaleData(localeEnGB, 'EN');
+registerLocaleData(localeDeCH, 'de');
+registerLocaleData(localeItCH, 'it');
+registerLocaleData(localeFrCH, 'fr');
+registerLocaleData(localeRm, 'rm');
+registerLocaleData(localeEnGB, 'en');
 
 export function HttpLoaderFactory(http: HttpClient) {
 	return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -53,10 +48,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 		AppComponent,
 		HeaderComponent,
 		StepperComponent,
-		CompatibilityCheckComponent,
 		PageNotFoundComponent,
-		InitializationPageComponent,
-		FinalizationPageComponent,
 	],
 	imports: [
 		BrowserModule,
@@ -77,7 +69,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 			defaultLanguage:
 				environment.availableLanguages
 					.map((l) => l.id)
-					.find((l) => navigator.language.includes(l.toLowerCase())) ?? environment.defaultLang,
+					.find((l) => navigator.language.includes(l)) || 'de',
 			loader: {
 				provide: TranslateLoader,
 				useFactory: HttpLoaderFactory,
@@ -86,7 +78,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 			compiler: {
 				provide: TranslateCompiler,
 				useClass: SwpTranslateCompiler,
-				deps: [Store],
+				deps: [ConfigurationService],
 			},
 		}),
 		LegalTermsModule,
@@ -94,20 +86,23 @@ export function HttpLoaderFactory(http: HttpClient) {
 		ChooseModule,
 		ReviewModule,
 		VerifyModule,
-		CastModule,
 		ConfirmModule,
 		NgbCollapseModule,
 		UiComponentsModule,
-		AppRoutingModule,
-		TranslateTextPipe,
-		// keep after all page modules for correct rooting
+		AppRoutingModule, // keep after all page modules for correct rooting
 	],
 	providers: [
-		{provide: NgbDateAdapter, useClass: SwpDateAdapter},
-		{provide: NgbDateParserFormatter, useClass: SwpDateParserFormatter},
-		{provide: NgbDatepickerI18n, useClass: SwpDatepickerI18n},
+		{
+			provide: APP_INITIALIZER,
+			useFactory: (configService: ConfigurationService) => () =>
+				configService.fetchPortalConfiguration(),
+			deps: [ConfigurationService],
+			multi: true,
+		},
+		{ provide: NgbDateAdapter, useClass: SwpDateAdapter },
+		{ provide: NgbDateParserFormatter, useClass: SwpDateParserFormatter },
+		{ provide: NgbDatepickerI18n, useClass: SwpDatepickerI18n },
 	],
 	bootstrap: [AppComponent],
 })
-export class AppModule {
-}
+export class AppModule {}

@@ -1,6 +1,3 @@
-#
-# (c) Copyright 2024 Swiss Post Ltd.
-#
 spring:
   datasource:
     hikari:
@@ -8,7 +5,7 @@ spring:
       maximum-pool-size: 20
       idle-timeout: 60000
   flyway:
-    enabled: true
+    locations: filesystem:src/test/resources/db/migration/
   artemis:
     password: artemis
     user: artemis
@@ -16,15 +13,9 @@ spring:
   jms:
     template:
       receive-timeout: 5000
-
-
-multitenancy:
-  tenants:
-    test:
-      datasource:
-        url: ${SPRING_DATASOURCE_URL}
-        username: ${SPRING_DATASOURCE_USERNAME}
-        password: ${SPRING_DATASOURCE_PASSWORD}
-      direct-trust:
-        keystore-location: ${DIRECT_TRUST_KEYSTORE_LOCATION}
-        password-location: ${DIRECT_TRUST_KEYSTORE_PASSWORD_LOCATION}
+  quartz:
+    properties:
+      org:
+        quartz:
+          jobStore:
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate

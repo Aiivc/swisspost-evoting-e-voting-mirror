@@ -1,7 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {inject, Injectable} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {environment} from '@vp/data-access';
 import {
 	AdditionalFAQs,
 	AdditionalLegalTerms,
@@ -12,37 +14,29 @@ import {
 	TranslatePlaceholders,
 	VoterPortalConfig,
 } from '@vp/util-types';
-import {Store} from "@ngrx/store";
-import {getConfig} from "@vp/ui-state";
-import {TranslateService} from "@ngx-translate/core";
+import {firstValueFrom} from 'rxjs';
+import {tap} from 'rxjs/operators';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class ConfigurationService implements VoterPortalConfig {
-	private readonly store = inject(Store);
-	private readonly translate = inject(TranslateService);
-
-	electionEventId!: string;
 	identification!: ExtendedFactor;
 	contestsCapabilities!: ContestsCapabilities;
 	requestTimeout!: RequestTimeout;
-	header?: HeaderConfig;
+	header!: HeaderConfig;
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
-	favicon?: string;
 
-	constructor() {
-		this.store.select(getConfig).subscribe((config) => {
-			Object.assign(this, config);
+	constructor(private readonly http: HttpClient) {
+	}
 
-			// if the current translation is already loaded, recompile it with the new placeholders
-			const {currentLang, translations, compiler} = this.translate;
-			if (currentLang in translations) {
-				const compiledTranslations = compiler.compileTranslations(translations, currentLang);
-				this.translate.setTranslation(currentLang, compiledTranslations[currentLang], false);
-			}
-		});
+	fetchPortalConfiguration(): Promise<VoterPortalConfig> {
+		const voterPortalConfig$ = this.http
+			.get<VoterPortalConfig>(environment.voterPortalConfig)
+			.pipe(tap((configuration) => Object.assign(this, configuration)));
+
+		return firstValueFrom(voterPortalConfig$);
 	}
 }

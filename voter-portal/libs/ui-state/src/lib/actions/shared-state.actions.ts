@@ -2,29 +2,21 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {createActionGroup, emptyProps, props} from '@ngrx/store';
-import {BackendError, ShortChoiceReturnCode, Voter, VoterPortalConfig} from '@vp/util-types';
-import {ElectionTexts, VoterAnswers, VoteTexts} from 'e-voting-libraries-ui-kit';
+import {BackendConfig, BackendError, Ballot, BallotUserData, Voter,} from '@vp/util-types';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
 	events: {
-		'Language Selected': props<{ lang: string }>(),
-	},
-});
-
-export const InitializationActions = createActionGroup({
-	source: 'Initialization Page',
-	events: {
-		'Initialization Loading': props<{ electionEventId: string }>(),
-		'Initialization Loaded': props<{ config: VoterPortalConfig }>(),
-		'Initialization Failed': props<{ error: BackendError }>(),
+		'Language Clicked': props<{ lang: string }>(),
+		'Ballot Translated': props<{ ballot: Ballot }>(),
+		'Ballot Translation Failed': props<{ error: BackendError }>(),
 	},
 });
 
 export const LegalTermsActions = createActionGroup({
 	source: 'Legal Terms Page',
 	events: {
-		'Agree Clicked': emptyProps(),
+		'Agree Clicked': props<{ config: BackendConfig }>(),
 	},
 });
 
@@ -32,16 +24,10 @@ export const StartVotingActions = createActionGroup({
 	source: 'Start Voting Page',
 	events: {
 		'Start Clicked': props<{ voter: Voter }>(),
-		'Texts Loaded': props<{
-			votesTexts: VoteTexts[] | undefined,
-			electionsTexts: ElectionTexts[] | undefined,
-			writeInAlphabet: string
-		}>(),
-		'Short Choice Return Codes Loaded': props<{
-			shortChoiceReturnCodes: ShortChoiceReturnCode[];
-			votesTexts: VoteTexts[] | undefined;
-			electionsTexts: ElectionTexts[] | undefined;
-			writeInAlphabet: string;
+		'Ballot Loaded': props<{ ballot: Ballot }>(),
+		'Choice Return Codes Loaded': props<{
+			choiceReturnCodes: string[];
+			ballot: Ballot;
 		}>(),
 		'Vote Cast Return Code Loaded': props<{ voteCastReturnCode: string }>(),
 		'Authentication Failed': props<{ error: BackendError }>(),
@@ -51,7 +37,8 @@ export const StartVotingActions = createActionGroup({
 export const ChooseActions = createActionGroup({
 	source: 'Choose Page',
 	events: {
-		'Review Clicked': props<{ voterAnswers: VoterAnswers }>(),
+		'User Data Changes': props<{ ballotUserData: BallotUserData }>(),
+		'Review Clicked': emptyProps(),
 	},
 });
 
@@ -60,7 +47,7 @@ export const ReviewActions = createActionGroup({
 	events: {
 		'Seal Vote Clicked': emptyProps(),
 		'Seal Vote Canceled': emptyProps(),
-		'Sealed Vote Loaded': props<{ shortChoiceReturnCodes: ShortChoiceReturnCode[] }>(),
+		'Sealed Vote Loaded': props<{ choiceReturnCodes: string[] }>(),
 		'Sealed Vote Load Failed': props<{ error: BackendError }>(),
 	},
 });
@@ -71,13 +58,6 @@ export const VerifyActions = createActionGroup({
 		'Cast Vote Clicked': props<{ confirmationKey: string }>(),
 		'Cast Vote Loaded': props<{ voteCastReturnCode: string }>(),
 		'Cast Vote Load Failed': props<{ error: BackendError }>(),
-	},
-});
-
-export const ConfirmActions = createActionGroup({
-	source: 'Confirm Page',
-	events: {
-		'End Clicked': emptyProps(),
 	},
 });
 

@@ -3,14 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -18,14 +20,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -38,12 +40,12 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 @DisplayName("GenCMTableAlgorithm calling genCMTable with")
 class GenCMTableAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static GenCMTableAlgorithm genCMTableAlgorithm;
 
@@ -65,15 +67,14 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		final int n = randomService.genRandomInteger(1, 5);
 
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		final String electionEventId = uuidGenerator.generate();
-		final ImmutableList<String> correctnessInformation = IntStream.range(0, n)
-				.mapToObj(i -> uuidGenerator.generate())
-				.collect(toImmutableList());
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final List<String> correctnessInformation = IntStream.range(0, n)
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.toList();
 		final int N_e = randomService.genRandomInteger(1, 10);
-		final ImmutableList<String> verificationCardIds = IntStream.range(0, N_e)
-				.mapToObj(i -> uuidGenerator.generate())
-				.collect(toImmutableList());
+		final List<String> verificationCardIds = IntStream.range(0, N_e)
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.toList();
 
 		genCMTableContext = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
@@ -142,11 +143,9 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("valid parameters correctly orders the CMTable by keys")
 	void genCMTableOrdersCMTable() {
-		final ImmutableMap<String, String> cmTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).returnCodesMappingTable();
-		final Set<Map.Entry<String, String>> cmTableEntrySet = cmTable.asMap().entrySet();
-		final ImmutableList<String> cmTableKeys = cmTableEntrySet.stream().map(Map.Entry::getKey).collect(toImmutableList());
-		final ImmutableList<String> sortedCmTableKeys = cmTableEntrySet.stream().map(Map.Entry::getKey).sorted().collect(toImmutableList());
+		final Set<String> keySetCMTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).returnCodesMappingTable().keySet();
+		final List<String> sortedKeyListCMTable = keySetCMTable.stream().sorted().collect(Collectors.toList());
 
-		assertEquals(sortedCmTableKeys, cmTableKeys);
+		assertEquals(sortedKeyListCMTable, new ArrayList<>(keySetCMTable));
 	}
 }

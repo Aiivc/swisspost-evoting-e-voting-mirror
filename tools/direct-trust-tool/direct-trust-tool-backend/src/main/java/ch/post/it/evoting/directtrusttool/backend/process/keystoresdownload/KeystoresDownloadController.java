@@ -4,16 +4,17 @@
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
-import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Base64;
+import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 
 @RestController
@@ -32,19 +33,19 @@ public class KeystoresDownloadController {
 	public KeystoresDownloadDto downloadKeystores(
 			@PathVariable
 			final String sessionId) {
-		validateSessionId(sessionId);
+		validateUUID(sessionId);
 		return new KeystoresDownloadDto(
 				nameService.getArchiveName(sessionId),
-				new String(Base64.getEncoder().encode(keystoresDownloadService.downloadKeystores(sessionId).elements()))
+				new String(Base64.getEncoder().encode(keystoresDownloadService.downloadKeystores(sessionId)))
 		);
 	}
 
 	@GetMapping(value = "fingerprints/{sessionId}", produces = "application/json")
-	public ImmutableMap<String, String> getFingerprints(
+	public Map<String, String> getFingerprints(
 			@PathVariable
 			final String sessionId
 	) {
-		validateSessionId(sessionId);
+		validateUUID(sessionId);
 		return keystoresDownloadService.extractFingerprints(sessionId);
 	}
 }

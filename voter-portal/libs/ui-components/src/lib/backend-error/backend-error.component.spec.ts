@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {HttpClientTestingModule} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -18,7 +18,7 @@ describe('BackendErrorComponent', () => {
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
 			imports: [
-				TranslateTestingModule.withTranslations({}).withDefaultLanguage('FR'),
+				TranslateTestingModule.withTranslations({}).withDefaultLanguage('fr'),
 				HttpClientTestingModule,
 			],
 			declarations: [

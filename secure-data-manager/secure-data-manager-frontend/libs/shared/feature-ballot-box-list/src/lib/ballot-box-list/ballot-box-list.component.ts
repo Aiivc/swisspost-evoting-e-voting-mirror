@@ -91,9 +91,7 @@ export class BallotBoxListComponent implements OnChanges {
 			if (a.test !== b.test) return a.test ? -1 : 1;
 
 			// then sort by title: alphabetical order
-			return a.description.localeCompare(b.description);
+			return a.defaultTitle.localeCompare(b.defaultTitle);
 		});
 	}
-
-	protected readonly resizeBy = resizeBy;
 }

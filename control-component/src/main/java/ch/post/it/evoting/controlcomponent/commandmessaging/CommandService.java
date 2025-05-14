@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.commandmessaging;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class CommandService {
 
 	private final CommandRepository commandRepository;
@@ -22,28 +22,27 @@ public class CommandService {
 		this.commandRepository = commandRepository;
 	}
 
-	public CommandEntity save(final CommandId commandId, final ImmutableByteArray requestPayloadHash, final Instant requestTimestamp,
-			final ImmutableByteArray responsePayloadHash, final ImmutableByteArray responsePayload, final Instant responseTimestamp) {
+	public CommandEntity save(final CommandId commandId, final byte[] requestPayload, final LocalDateTime requestDateTime,
+			final byte[] responsePayload,
+			final LocalDateTime responseDateTime) {
 		checkNotNull(commandId);
-		checkNotNull(requestPayloadHash);
-		checkNotNull(responsePayloadHash);
+		checkNotNull(requestPayload);
 		checkNotNull(responsePayload);
 
 		final CommandEntity commandEntity = CommandEntity.builder()
 				.commandId(commandId)
-				.requestPayloadHash(requestPayloadHash)
-				.requestTimestamp(requestTimestamp)
-				.responsePayloadHash(responsePayloadHash)
+				.requestPayload(requestPayload)
+				.requestDateTime(requestDateTime)
 				.responsePayload(responsePayload)
-				.responseTimestamp(responseTimestamp)
+				.responseDateTime(responseDateTime)
 				.build();
 		return commandRepository.save(commandEntity);
 	}
 
-	public ImmutableList<CommandEntity> findAllCommandsWithCorrelationId(final String correlationId) {
+	public List<CommandEntity> findAllCommandsWithCorrelationId(final String correlationId) {
 		checkNotNull(correlationId);
 
-		return ImmutableList.from(commandRepository.findAllByCorrelationId(correlationId));
+		return commandRepository.findAllByCorrelationId(correlationId);
 	}
 
 	public Optional<CommandEntity> findIdenticalCommand(final CommandId commandId) {
@@ -52,13 +51,13 @@ public class CommandService {
 		return commandRepository.findById(commandId);
 	}
 
-	public ImmutableList<CommandEntity> findSemanticallyIdenticalCommand(final CommandId commandId) {
+	public List<CommandEntity> findSemanticallyIdenticalCommand(final CommandId commandId) {
 		checkNotNull(commandId);
 
 		final String contextId = commandId.getContextId();
 		final String context = commandId.getContext();
 		final Integer nodeId = commandId.getNodeId();
 
-		return ImmutableList.from(commandRepository.findAllByContextIdAndContextAndNodeId(contextId, context, nodeId));
+		return commandRepository.findAllByContextIdAndContextAndNodeId(contextId, context, nodeId);
 	}
 }

@@ -1,18 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {Routes} from '@angular/router';
 import {RouterTestingModule} from '@angular/router/testing';
-import {RandomElectionEventId, RandomKey} from '@vp/util-testing';
+import {RandomKey} from '@vp/util-testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {StepperComponent} from './stepper.component';
 import {ExtendedFactor, VoterPortalConfig, VotingStep} from '@vp/util-types';
 import {ConfigurationService} from '@vp/ui-services';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {IconComponent} from "@vp/ui-components";
+import {MockProvider} from 'ng-mocks';
 
 describe('stepperComponent', () => {
 	let component: StepperComponent;
@@ -33,11 +32,9 @@ describe('stepperComponent', () => {
 				confirmVote: 120000
 			},
 			header: {
-				logo: '',
+				logoPath: {desktop: '', mobile: ''},
 				logoHeight: {desktop: 0, mobile: 0},
 			},
-			electionEventId: RandomElectionEventId(),
-			favicon: ''
 		};
 
 		routes = Object.values(VotingStep).map((step) => ({
@@ -50,7 +47,7 @@ describe('stepperComponent', () => {
 				RouterTestingModule.withRoutes(routes),
 				TranslateTestingModule.withTranslations({}),
 			],
-			declarations: [StepperComponent, MockComponent(IconComponent)],
+			declarations: [StepperComponent],
 			providers: [MockProvider(ConfigurationService, voterPortalConfig)],
 		}).compileComponents();
 	});

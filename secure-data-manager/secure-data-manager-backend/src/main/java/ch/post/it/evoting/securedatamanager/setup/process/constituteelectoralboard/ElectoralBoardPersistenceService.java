@@ -8,14 +8,15 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.security.SignatureException;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -68,10 +69,10 @@ public class ElectoralBoardPersistenceService {
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws IllegalStateException     if any hash is empty.
 	 */
-	public void persist(final String electionEventId, final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys,
+	public void persist(final String electionEventId, final List<ControlComponentPublicKeys> controlComponentPublicKeys,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
-			final ImmutableList<ImmutableByteArray> electoralBoardMembersHashes) {
+			final List<byte[]> electoralBoardMembersHashes) {
 
 		validateUUID(electionEventId);
 		checkNotNull(controlComponentPublicKeys);
@@ -79,11 +80,11 @@ public class ElectoralBoardPersistenceService {
 		checkNotNull(electionPublicKey);
 		checkNotNull(electoralBoardPublicKey);
 		checkNotNull(electoralBoardSchnorrProofs);
-		checkNotNull(electoralBoardMembersHashes);
-		electoralBoardMembersHashes.forEach(hash -> checkArgument(!hash.isEmpty()));
+		final List<byte[]> immutableHashes = List.copyOf(checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
+		immutableHashes.forEach(Preconditions::checkNotNull);
+		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
 
-		final ElectoralBoardHashesPayload electoralBoardHashesPayload = createElectoralBoardHashesPayload(electionEventId,
-				electoralBoardMembersHashes);
+		final ElectoralBoardHashesPayload electoralBoardHashesPayload = createElectoralBoardHashesPayload(electionEventId, immutableHashes);
 		electoralBoardHashesPayloadService.save(electoralBoardHashesPayload);
 
 		LOGGER.info("Electoral board hashes payload successfully persisted. [electionEventId: {}]", electionEventId);
@@ -97,8 +98,7 @@ public class ElectoralBoardPersistenceService {
 		LOGGER.info("Election event context payload successfully persisted. [electionEventId: {}]", electionEventId);
 	}
 
-	private ElectoralBoardHashesPayload createElectoralBoardHashesPayload(final String electionEventId,
-			final ImmutableList<ImmutableByteArray> immutableHashes) {
+	private ElectoralBoardHashesPayload createElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> immutableHashes) {
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload = new ElectoralBoardHashesPayload(electionEventId, immutableHashes);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentElectoralBoardHashes(electionEventId);
@@ -125,7 +125,7 @@ public class ElectoralBoardPersistenceService {
 
 	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 		try {
-			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

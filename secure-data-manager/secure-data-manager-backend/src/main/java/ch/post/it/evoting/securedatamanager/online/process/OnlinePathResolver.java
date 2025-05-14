@@ -22,26 +22,19 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 public class OnlinePathResolver extends PathResolver {
 
 	private final Path output;
-	private final Path voterPortalConfiguration;
 
 	public OnlinePathResolver(
-			@Value("${sdm.path.workspace}")
+			@Value("${sdm.workspace}")
 			final Path workspace,
-			@Value("${sdm.path.export}")
-			final Path output,
-			@Value("${sdm.path.voter-portal-configuration}")
-			final Path voterPortalConfiguration) throws IOException {
+			@Value("${sdm.output.folder.path}")
+			final Path output) throws IOException {
 		super(workspace);
 
 		checkNotNull(output, "The output path is required.");
-		checkNotNull(voterPortalConfiguration, "The voter portal configuration path is required.");
 
 		this.output = output.toRealPath(LinkOption.NOFOLLOW_LINKS);
-		this.voterPortalConfiguration = voterPortalConfiguration.toRealPath(LinkOption.NOFOLLOW_LINKS);
 
 		checkArgument(Files.isDirectory(this.output), "The given output path is not a directory. [path: %s]", this.output);
-		checkArgument(Files.isDirectory(this.voterPortalConfiguration),
-				"The given voter portal configuration path is not a directory. [path: %s]", this.voterPortalConfiguration);
 	}
 
 	@Override
@@ -65,8 +58,15 @@ public class OnlinePathResolver extends PathResolver {
 	}
 
 	@Override
-	public Path resolveVoterPortalConfigurationPath() {
-		return voterPortalConfiguration;
+	public Path resolveVotingCardSetPath(final String electionEventId, final String votingCardSetId) {
+		throw new UnsupportedOperationException(
+				"The voting card set path is not available in the online SDM. [electionEventId: %s, votingCardSetId: %s]".formatted(electionEventId,
+						votingCardSetId));
 	}
 
+	@Override
+	public Path resolveVotingCardSetsPath(final String electionEventId) {
+		throw new UnsupportedOperationException(
+				"The voting card set paths are not available in the online SDM. [electionEventId: %s]".formatted(electionEventId));
+	}
 }

@@ -12,8 +12,8 @@ import {environment} from '@vp/data-access';
 import {FAQService} from '@vp/feature-faq';
 import {UiComponentsModule} from '@vp/ui-components';
 import {ConfigurationService} from '@vp/ui-services';
-import {LanguageSelectorActions} from '@vp/ui-state';
-import {RandomArray, RandomElectionEventId, RandomItem, setState} from '@vp/util-testing';
+import {LanguageSelectorActions, SHARED_FEATURE_KEY} from '@vp/ui-state';
+import {RandomArray, RandomItem} from '@vp/util-testing';
 import {ExtendedFactor, Language, VoterPortalConfig} from '@vp/util-types';
 import {MockModule, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
@@ -38,7 +38,6 @@ describe('HeaderComponent', () => {
 
 	beforeEach(async () => {
 		voterPortalConfig = {
-			electionEventId: RandomElectionEventId(),
 			identification: ExtendedFactor.YearOfBirth,
 			contestsCapabilities: {
 				writeIns: true,
@@ -49,10 +48,9 @@ describe('HeaderComponent', () => {
 				confirmVote: 120000
 			},
 			header: {
-				logo: '',
+				logoPath: {desktop: '', mobile: ''},
 				logoHeight: {desktop: 0, mobile: 0},
 			},
-			favicon: ''
 		};
 		await TestBed.configureTestingModule({
 			imports: [
@@ -119,7 +117,9 @@ describe('HeaderComponent', () => {
 		});
 
 		function setConfigLanguage(language?: Language) {
-			if (language?.id) setState(store, {currentLanguage: language.id as string});
+			store.setState({
+				[SHARED_FEATURE_KEY]: {config: {lang: language?.id}},
+			});
 		}
 
 		it('should show as all languages configured in the environment', () => {
@@ -181,7 +181,7 @@ describe('HeaderComponent', () => {
 
 				expect(dispatchSpy).toHaveBeenNthCalledWith(
 					1,
-					LanguageSelectorActions.languageSelected({lang: newLanguage.id})
+					LanguageSelectorActions.languageClicked({lang: newLanguage.id})
 				);
 			});
 

@@ -1,16 +1,18 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.controlcomponent.process.LongVoteCastReturnCodesAllowList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import ch.post.it.evoting.controlcomponent.domain.LongVoteCastReturnCodesAllowList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
@@ -18,20 +20,20 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *
  * <ul>
  *     <li>L<sub>lVCC</sub>, the long Vote Case Return Codes allow list. Not null and not empty.</li>
- *     <li>hlVCC<sub>j,id</sub>, the CCRj's hashed long Vote Cast Return Code share. Not null.</li>
- *     <li>(hlVCC<sub>j&#770;_1,id</sub>, hlVCC<sub>j&#770;_2,id</sub>, hlVCC<sub>j&#770;_3,id</sub>), the other CCRj's hashed long Vote Cast Return Code shares. Not null.</li>
+ *     <li>hlVCC<sub>id,j</sub>, the CCRj's hashed long Vote Cast Return Code share. Not null.</li>
+ *     <li>(hlVCC<sub>id, j&#770;_1</sub>, hlVCC<sub>id, j&#770;_2</sub>, hlVCC<sub>id, j&#770;_3</sub>), the other CCRj's hashed long Vote Cast Return Code shares. Not null.</li>
  * </ul>
  */
 public class VerifyLVCCHashInput {
 
 	private final LongVoteCastReturnCodesAllowList longVoteCastReturnCodesAllowList;
 	private final String ccrjHashedLongVoteCastReturnCode;
-	private final ImmutableList<String> otherCCRsHashedLongVoteCastReturnCodes;
+	private final List<String> otherCCRsHashedLongVoteCastReturnCodes;
 
 	private VerifyLVCCHashInput(
 			final LongVoteCastReturnCodesAllowList longVoteCastReturnCodesAllowList,
 			final String ccrjHashedLongVoteCastReturnCode,
-			final ImmutableList<String> otherCCRsHashedLongVoteCastReturnCodes) {
+			final List<String> otherCCRsHashedLongVoteCastReturnCodes) {
 		this.longVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList;
 		this.ccrjHashedLongVoteCastReturnCode = ccrjHashedLongVoteCastReturnCode;
 		this.otherCCRsHashedLongVoteCastReturnCodes = otherCCRsHashedLongVoteCastReturnCodes;
@@ -45,14 +47,14 @@ public class VerifyLVCCHashInput {
 		return ccrjHashedLongVoteCastReturnCode;
 	}
 
-	public ImmutableList<String> getOtherCCRsHashedLongVoteCastReturnCodes() {
-		return otherCCRsHashedLongVoteCastReturnCodes;
+	public List<String> getOtherCCRsHashedLongVoteCastReturnCodes() {
+		return List.copyOf(otherCCRsHashedLongVoteCastReturnCodes);
 	}
 
 	public static class Builder {
 		private LongVoteCastReturnCodesAllowList longVoteCastReturnCodesAllowList;
 		private String ccrjHashedLongVoteCastReturnCode;
-		private ImmutableList<String> otherCCRsHashedLongVoteCastReturnCodes;
+		private List<String> otherCCRsHashedLongVoteCastReturnCodes;
 
 		public Builder setLongVoteCastReturnCodesAllowList(final LongVoteCastReturnCodesAllowList longVoteCastReturnCodesAllowList) {
 			this.longVoteCastReturnCodesAllowList = checkNotNull(longVoteCastReturnCodesAllowList);
@@ -64,8 +66,8 @@ public class VerifyLVCCHashInput {
 			return this;
 		}
 
-		public Builder setOtherCCRsHashedLongVoteCastReturnCodes(final ImmutableList<String> otherCCRsHashedLongVoteCastReturnCodes) {
-			this.otherCCRsHashedLongVoteCastReturnCodes = otherCCRsHashedLongVoteCastReturnCodes;
+		public Builder setOtherCCRsHashedLongVoteCastReturnCodes(final List<String> otherCCRsHashedLongVoteCastReturnCodes) {
+			this.otherCCRsHashedLongVoteCastReturnCodes = List.copyOf(checkNotNull(otherCCRsHashedLongVoteCastReturnCodes));
 			return this;
 		}
 
@@ -75,7 +77,7 @@ public class VerifyLVCCHashInput {
 			checkNotNull(otherCCRsHashedLongVoteCastReturnCodes);
 
 			// Size checks.
-			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == ControlComponentNode.ids().size() - 1,
+			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == NODE_IDS.size() - 1,
 					"The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.");
 			final int l_HB64 = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 			checkArgument(ccrjHashedLongVoteCastReturnCode.length() == l_HB64,
@@ -83,7 +85,7 @@ public class VerifyLVCCHashInput {
 							+ "the Long Vote Cast Return Codes allow list elements must be equal to l_HB64. [l_HB64: %s]", l_HB64);
 
 			// Cross-size checks.
-			checkArgument(otherCCRsHashedLongVoteCastReturnCodes.stream().map(String::length).distinct().count() == 1,
+			checkArgument(otherCCRsHashedLongVoteCastReturnCodes.stream().map(String::length).collect(Collectors.toSet()).size() == 1,
 					"The length of all the other CCRj hashed long Vote Cast Return Code shares must be equal.");
 
 			// Base64 checks.

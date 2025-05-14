@@ -1,51 +1,91 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, DestroyRef, inject, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Title} from '@angular/platform-browser';
-import {ActivatedRouteSnapshot} from '@angular/router';
-import {concatLatestFrom} from '@ngrx/operators';
+import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
+import {concatLatestFrom} from '@ngrx/effects';
 import {TranslateService} from '@ngx-translate/core';
-import {VotingStep} from '@vp/util-types';
-import {Subscription} from 'rxjs';
+import {AdditionalLegalTerms, VotingStep} from '@vp/util-types';
+import {startWith, Subject} from 'rxjs';
+import {filter, map, switchMap, takeUntil} from 'rxjs/operators';
 import {ConfigurationService} from '@vp/ui-services';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {VotingCardIconName} from "@vp/ui-components";
 
 @Component({
 	selector: 'vp-stepper',
 	templateUrl: './stepper.component.html',
-	standalone: false
 })
-export class StepperComponent implements OnChanges {
-	private readonly translate = inject(TranslateService);
-	private readonly titleService = inject(Title);
-	private readonly destroyRef = inject(DestroyRef);
-	protected readonly configuration = inject(ConfigurationService);
-
-	@Input({required: true}) childRouteSnapshot!: ActivatedRouteSnapshot;
+export class StepperComponent implements OnInit, OnDestroy {
 	steps = Object.values(VotingStep);
-	currentStep: string | undefined;
+	currentStep: VotingStep | undefined;
 	currentStepIndex: number | undefined;
+	additionalFirstStep?: string;
+	destroy$ = new Subject<void>();
 
-	votingStepSymbol: { [step in VotingStep]?: VotingCardIconName } = {
-		[VotingStep.StartVoting]: 'voting-card-triangle',
-		[VotingStep.Verify]: 'voting-card-diamond',
-		[VotingStep.Cast]: 'voting-card-pentagon',
-		[VotingStep.Confirm]: 'voting-card-star',
-	};
+	constructor(
+		private readonly router: Router,
+		private readonly activatedRoute: ActivatedRoute,
+		private readonly translate: TranslateService,
+		private readonly titleService: Title,
+		private readonly configuration: ConfigurationService
+	) {}
 
-	private pageTitleSubscription?: Subscription;
+	ngOnInit() {
+		this.translate.onLangChange
+			.pipe(
+				startWith({ lang: this.translate.currentLang }),
+				map(({ lang }) => {
+					const { additionalLegalTerms } = this.configuration;
+					return (
+						additionalLegalTerms &&
+						additionalLegalTerms[lang as keyof AdditionalLegalTerms]
+					);
+				}),
+				takeUntil(this.destroy$)
+			)
+			.subscribe((additionalLegalTerms) => {
+				this.additionalFirstStep = additionalLegalTerms?.stepper;
+			});
 
-	ngOnChanges(changes: SimpleChanges) {
-		const currentStep = this?.childRouteSnapshot?.url[0] ? this.childRouteSnapshot?.url[0].path : undefined;
+		const currentStepChanges$ = this.router.events.pipe(
+			filter((routerEvent) => routerEvent instanceof NavigationEnd),
+			map(() => {
+				const currentRoute = this.activatedRoute.snapshot.firstChild;
+				return currentRoute ? currentRoute.url[0].path : undefined;
+			})
+		);
 
-		this.setCurrentStep(currentStep);
-		this.setPageTitle(currentStep);
-		this.setFirstFocus();
+		currentStepChanges$
+			.pipe(takeUntil(this.destroy$))
+			.subscribe((currentStep) => {
+				this.currentStep = currentStep as VotingStep;
+				this.currentStepIndex = this.steps.findIndex(
+					(step) => step === currentStep
+				);
+
+				this.setFirstFocus();
+			});
+
+		currentStepChanges$
+			.pipe(
+				filter((currentStep): currentStep is string => !!currentStep),
+				switchMap((currentStep) =>
+					this.translate.stream(`stepper.${currentStep}`)
+				),
+				concatLatestFrom(() => this.translate.get('common.pageTitle')),
+				takeUntil(this.destroy$)
+			)
+			.subscribe(([stepName, pageTitle]) => {
+				this.titleService.setTitle(
+					pageTitle + (stepName ? ` - ${stepName}` : '')
+				);
+			});
 	}
 
-	protected readonly VotingStep = VotingStep;
+	ngOnDestroy() {
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
 
 	private setFirstFocus(): void {
 		window.requestAnimationFrame(() => {
@@ -57,27 +97,5 @@ export class StepperComponent implements OnChanges {
 				stepper.focus();
 			}
 		});
-	}
-
-	private setPageTitle(currentStep: string | undefined) {
-		if (!currentStep) return;
-
-		if (this.pageTitleSubscription) this.pageTitleSubscription.unsubscribe();
-
-		this.pageTitleSubscription = this.translate.stream(`stepper.${currentStep}`).pipe(
-			concatLatestFrom(() => this.translate.get('common.pageTitle')),
-			takeUntilDestroyed(this.destroyRef)
-		).subscribe(([stepName, pageTitle]) => {
-			this.titleService.setTitle(
-				pageTitle + (stepName ? ` - ${stepName}` : '')
-			);
-		});
-	}
-
-	private setCurrentStep(currentStep: string | undefined) {
-		this.currentStep = currentStep;
-		this.currentStepIndex = this.steps.findIndex(
-			(step) => step === currentStep
-		);
 	}
 }

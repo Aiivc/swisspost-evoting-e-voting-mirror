@@ -5,7 +5,7 @@ import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {SessionService} from '../session/session.service';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
-import {API_BASE_PATH, EvotingComponents} from '../app.module';
+import {API_BASE_PATH} from '../app.module';
 import {HttpClient} from '@angular/common/http';
 import {switchMap} from 'rxjs';
 
@@ -52,9 +52,7 @@ export class KeystoresDownloadComponent {
     if (!this.fingerprints) {
       return [['-', '']];
     }
-    return Object.entries(this.fingerprints)
-      .map(value => [EvotingComponents[value[0].toUpperCase()].label, value[1]])
-      .sort();
+    return Object.entries(this.fingerprints).sort();
   }
 }
 

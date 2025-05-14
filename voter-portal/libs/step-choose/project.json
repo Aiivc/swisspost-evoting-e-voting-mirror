@@ -3,10 +3,10 @@
 	"$schema": "../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/step-choose/src",
 	"prefix": "vp",
-	"projectType": "library",
 	"tags": [
 		"type:step"
 	],
+	"projectType": "library",
 	"targets": {
 		"test": {
 			"executor": "@nx/jest:jest",
@@ -14,11 +14,27 @@
 				"{workspaceRoot}/coverage/{projectRoot}"
 			],
 			"options": {
-				"jestConfig": "libs/step-choose/jest.config.ts"
+				"jestConfig": "libs/step-choose/jest.config.ts",
+				"passWithNoTests": true
+			},
+			"configurations": {
+				"ci": {
+					"ci": true,
+					"codeCoverage": true
+				}
 			}
 		},
 		"lint": {
-			"executor": "@nx/eslint:lint"
+			"executor": "@nx/eslint:lint",
+			"outputs": [
+				"{options.outputFile}"
+			],
+			"options": {
+				"lintFilePatterns": [
+					"libs/step-choose/**/*.ts",
+					"libs/step-choose/**/*.html"
+				]
+			}
 		}
 	}
 }

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -14,6 +14,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,9 +24,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -36,7 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -50,6 +50,7 @@ import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyA
 class SendVoteControllerTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
 
@@ -72,11 +73,10 @@ class SendVoteControllerTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
-		verificationCardSetId = uuidGenerator.generate();
-		credentialId = uuidGenerator.generate();
-		verificationCardId = uuidGenerator.generate();
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		credentialId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		// Create payload.
 		sendVotePayload = createSendVotePayload(verificationCardSetId, verificationCardId);
@@ -91,10 +91,10 @@ class SendVoteControllerTest extends TestGroupSetup {
 	@Test
 	@DisplayName("retrieveShortChoiceReturnCodes with valid parameters and happy path")
 	void retrieveShortChoiceReturnCodesHappyPath() {
-		final SendVoteResponsePayload shotChoiceReturnCodes = new SendVoteResponsePayload(ImmutableList.of("1234"));
+		final SendVoteResponsePayload shotChoiceReturnCodes = new SendVoteResponsePayload(List.of("1234"));
 
 		/* Expectations */
-		final ResponseCompletionCompletableFuture<ImmutableList<String>> future = new ResponseCompletionCompletableFuture<>(120);
+		final ResponseCompletionCompletableFuture<List<String>> future = new ResponseCompletionCompletableFuture<>(120);
 		future.complete(shotChoiceReturnCodes.shortChoiceReturnCodes());
 		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class)))
 				.thenReturn(future);
@@ -143,7 +143,7 @@ class SendVoteControllerTest extends TestGroupSetup {
 	}
 
 	private static SendVotePayload createSendVotePayload(final String verificationCardSetId, final String verificationCardId) {
-		final String derivedAuthenticationChallenge = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
+		final String derivedAuthenticationChallenge = random.genRandomString(44, base64Alphabet);
 		final BigInteger authenticationNonce = random.genRandomInteger(new BigInteger(TWO_POW_256));
 
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);

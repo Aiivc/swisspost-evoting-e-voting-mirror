@@ -25,22 +25,19 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.utility.MountableFile;
 
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.google.common.base.Throwables;
-
-import ch.post.it.evoting.domain.multitenancy.TenantConstants;
-import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -76,19 +73,12 @@ public abstract class ArtemisSupport {
 	@Autowired
 	@Qualifier("dlqListenerJmsTemplate")
 	protected JmsTemplate dlqListenerJmsTemplate;
-	@Autowired
-	protected ContextHolder contextHolder;
-	@MockitoSpyBean
+
+	@SpyBean
 	private MessageErrorHandler errorHandler;
+
 	@Captor
 	private ArgumentCaptor<Throwable> throwableCaptor;
-
-	@BeforeAll
-	static void initializeTenant(
-			@Autowired
-			final ContextHolder contextHolder) {
-		contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
-	}
 
 	@BeforeAll
 	static void startContainer() {

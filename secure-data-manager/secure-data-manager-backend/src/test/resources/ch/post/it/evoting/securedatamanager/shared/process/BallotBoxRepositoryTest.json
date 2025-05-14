@@ -1,8 +1,8 @@
 [
 	{
-		"id": "03BBC588D0B04D9BBFE60DF81B94943E",
+		"id": "03bbc588d0b04d9bbfe60df81b94943e",
 		"electoralBoard": {
-			"id": "331279FEBBB0423298D44EE58702D581"
+			"id": "331279febbb0423298d44ee58702d581"
 		},
 		"defaultTitle": "ABIDJAN",
 		"defaultDescription": "ABIDJAN",
@@ -10,7 +10,10 @@
 		"dateFrom": "2016-10-13T10:00:00Z",
 		"dateTo": "2026-11-05T09:00:00Z",
 		"electionEvent": {
-			"id": "101549C5A4A04C7B88A0CB9BE8AB3DF6"
+			"id": "101549c5a4a04c7b88a0cb9be8ab3df6"
+		},
+		"ballot": {
+			"id": "6db73a32b0ec4f72b259ed5b70945267"
 		},
 		"test": true,
 		"status": "LOCKED",
@@ -20,9 +23,9 @@
 		"ballotAlias": "351"
 	},
 	{
-		"id": "EB6ED778B44C463F8B54C95E846DFE49",
+		"id": "eb6ed778b44c463f8b54c95e846dfe49",
 		"electoralBoard": {
-			"id": "331279FEBBB0423298D44EE58702D581"
+			"id": "331279febbb0423298d44ee58702d581"
 		},
 		"defaultTitle": "ABOU DABI",
 		"defaultDescription": "ABOU DABI",
@@ -30,7 +33,10 @@
 		"dateFrom": "2016-10-13T10:00:00Z",
 		"dateTo": "2026-11-05T09:00:00Z",
 		"electionEvent": {
-			"id": "101549C5A4A04C7B88A0CB9BE8AB3DF6"
+			"id": "101549c5a4a04c7b88a0cb9be8ab3df6"
+		},
+		"ballot": {
+			"id": "bf411ab6bc76483dbed6dd9684a50592"
 		},
 		"test": true,
 		"status": "LOCKED",
@@ -42,7 +48,7 @@
 	{
 		"id": "116f8a5468e64b88aeb393a4cefee46c",
 		"electoralBoard": {
-			"id": "331279FEBBB0423298D44EE58702D582"
+			"id": "331279febbb0423298d44ee58702d582"
 		},
 		"defaultTitle": "ABUJA",
 		"defaultDescription": "ABUJA",
@@ -50,7 +56,10 @@
 		"dateFrom": "2016-10-13T10:00:00Z",
 		"dateTo": "2026-11-05T09:00:00Z",
 		"electionEvent": {
-			"id": "101549C5A4A04C7B88A0CB9BE8AB3DF7"
+			"id": "101549c5a4a04c7b88a0cb9be8ab3df7"
+		},
+		"ballot": {
+			"id": "bf411ab6bc76483dbed6dd9684a50592"
 		},
 		"test": true,
 		"status": "LOCKED",

@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {TestBed} from '@angular/core/testing';
-import {MockStoreProvider, RandomItem, RandomString, setState} from '@vp/util-testing';
-import {MockStore} from "@ngrx/store/testing";
-import {VoterPortalConfig} from "@vp/util-types";
+import {RandomItem, RandomString} from '@vp/util-testing';
+import {MockProvider} from 'ng-mocks';
+import {ConfigurationService} from '../configuration/configuration.service';
 
 import {SwpTranslateCompiler} from './translate-compiler.service';
 
@@ -13,7 +13,7 @@ describe('TranslateCompilerService', () => {
 
 	beforeEach(() => {
 		TestBed.configureTestingModule({
-			providers: [SwpTranslateCompiler, MockStoreProvider()],
+			providers: [SwpTranslateCompiler, MockProvider(ConfigurationService)],
 		});
 		service = TestBed.inject(SwpTranslateCompiler);
 	});
@@ -27,32 +27,25 @@ describe('TranslateCompilerService', () => {
 
 	describe('compileTranslations', () => {
 		let lang: string;
-		let store: MockStore;
 		let mockPlaceholder: string;
+		let configurationService: ConfigurationService;
 
 		beforeEach(() => {
-			store = TestBed.inject(MockStore);
+			configurationService = TestBed.inject(ConfigurationService);
 
-			lang = RandomItem(['DE', 'FR', 'IT', 'EN']);
-			mockPlaceholder = RandomString();
-
-			setPlaceholders();
+			lang = RandomItem(['de', 'fr', 'it', 'en']);
+			mockPlaceholder = RandomString(10);
+			configurationService.translatePlaceholders = {
+				[lang]: { placeholder: mockPlaceholder },
+			} as any;
 		});
 
-		function setPlaceholders(placeholders = {placeholder: {[lang]: mockPlaceholder}}) {
-			setState(store, {
-				config: {
-					translatePlaceholders: placeholders
-				} as unknown as VoterPortalConfig
-			});
-		}
-
 		it('should return the translations as-is if no placeholder is found for current language', () => {
-			const translations = {mockTranslation: 'mockTranslation'};
+			const translations = { mockTranslation: 'mockTranslation' };
 
-			setPlaceholders(undefined);
+			configurationService.translatePlaceholders = undefined;
 
-			expect(service.compileTranslations(translations, lang)).toEqual(
+			expect(service.compileTranslations(translations, lang)).toBe(
 				translations
 			);
 		});

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
 
-public record ElectoralBoard(String id, String alias, ImmutableList<BoardMember> members) {
+public record ElectoralBoard(String id, String alias, List<BoardMember> members) {
 }

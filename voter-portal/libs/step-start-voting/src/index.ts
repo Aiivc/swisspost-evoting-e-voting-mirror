@@ -3,4 +3,3 @@
  */
 
 export * from './lib/start-voting.module';
-export * from './lib/start-voting/start-voting.component';

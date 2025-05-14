@@ -39,16 +39,16 @@
 	</td>
 
 	<td class="ps-3">
-		{{ 'ballotBoxListItem.category.' + ballotBoxCategory() | translate }}
+		{{ 'ballotBoxListItem.category.' + ballotBoxCategory(ballotBox) | translate }}
 	</td>
-	<td class="fw-bold">{{ ballotBox.description }}</td>
+	<td class="fw-bold">{{ ballotBox.defaultTitle }}</td>
 	<td>
-		{{ ballotBox.startTime | date }}<br/>
-		{{ ballotBox.startTime | date: 'mediumTime' }}
+		{{ ballotBox.dateFrom | date }}<br/>
+		{{ ballotBox.dateFrom | date: 'mediumTime' }}
 	</td>
 	<td>
-		{{ ballotBox.finishTime | date }}<br/>
-		{{ ballotBox.finishTime | date: 'mediumTime' }}
+		{{ ballotBox.dateTo | date }}<br/>
+		{{ ballotBox.dateTo | date: 'mediumTime' }}
 	</td>
 	<td>
 		{{ 'ballotBoxListItem.gracePeriod' | translate: ballotBox }}
@@ -121,7 +121,7 @@
 
 		<ng-template #mixedAndDownloaded>
 			{{
-				'ballotBoxListItem.status.mixedAndDownloaded' | translate
+			'ballotBoxListItem.status.mixedAndDownloaded' | translate
 			}}
 		</ng-template>
 
@@ -132,16 +132,5 @@
 		<ng-template #decrypted>
 			{{ 'ballotBoxListItem.status.decrypted' | translate }}
 		</ng-template>
-	</td>
-	<td>
-		@if (decryptionStatus === WorkflowStatus.Complete) {
-			<button
-					(click)="showResults()"
-					class="btn btn-link"
-					type="button"
-			>
-				{{ 'ballotBoxListItem.results' | translate }}
-			</button>
-		}
 	</td>
 </ng-container>

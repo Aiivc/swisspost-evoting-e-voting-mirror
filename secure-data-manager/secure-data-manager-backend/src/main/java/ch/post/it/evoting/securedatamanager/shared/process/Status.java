@@ -7,16 +7,19 @@ package ch.post.it.evoting.securedatamanager.shared.process;
  * Defines a set of status for entities.
  */
 public enum Status {
-	READY(1),
-	PRECOMPUTING(2), // Still needed?
-	PRECOMPUTED(3),
+	LOCKED(1),
+	READY(2),
+	APPROVED(3),
+	PRECOMPUTING(4),
+	PRECOMPUTED(5),
 
-	COMPUTING(4),
-	COMPUTED(5),
-	VCS_DOWNLOADED(6),
-	GENERATED(7),
-	CONSTITUTED(8),
-	UPLOADED(9);
+	COMPUTING(6),
+	COMPUTED(7),
+	VCS_DOWNLOADED(8),
+	GENERATED(10),
+	CONSTITUTED(11),
+	SIGNED(12),
+	UPDATED(13);
 
 	private final int index;
 
@@ -25,12 +28,12 @@ public enum Status {
 	}
 
 	/**
-	 * Returns whether this status is after a given one.
+	 * Returns whether this status is before a given one.
 	 *
 	 * @param other the other status
-	 * @return is after.
+	 * @return is before.
 	 */
-	public boolean isAfter(final Status other) {
-		return index > other.index;
+	public boolean isBefore(final Status other) {
+		return index < other.index;
 	}
 }

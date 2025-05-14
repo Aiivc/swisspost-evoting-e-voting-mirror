@@ -1,22 +1,20 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Directive, Input, TemplateRef, ViewContainerRef, inject} from '@angular/core';
+import {Directive, Input, TemplateRef, ViewContainerRef} from '@angular/core';
 
 @Directive({
 	selector: '[vpTranslationList]',
-	standalone: false
 })
 export class TranslationListTestingDirective {
-	private readonly templateRef = inject<TemplateRef<{
-		key: string;
-	}>>(TemplateRef);
-	private readonly viewContainer = inject(ViewContainerRef);
-
+	constructor(
+		private readonly templateRef: TemplateRef<{ key: string }>,
+		private readonly viewContainer: ViewContainerRef
+	) {}
 
 	@Input() set vpTranslationList(key: string | undefined) {
 		if (key) {
-			this.viewContainer.createEmbeddedView(this.templateRef, {key});
+			this.viewContainer.createEmbeddedView(this.templateRef, { key });
 		}
 	}
 }

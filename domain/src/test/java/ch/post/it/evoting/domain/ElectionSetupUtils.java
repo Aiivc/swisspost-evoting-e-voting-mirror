@@ -3,13 +3,12 @@
  */
 package ch.post.it.evoting.domain;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -22,10 +21,10 @@ public class ElectionSetupUtils {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	public static ImmutableList<String> genBlankCorrectnessInformation(final int psi) {
+	public static List<String> genBlankCorrectnessInformation(final int psi) {
 		return IntStream.range(0, psi)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.collect(toImmutableList());
+				.toList();
 	}
 
 	public static String genStartVotingKey() {

@@ -1,50 +1,55 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
+<h1 class="h2 fw-medium mb-3">
+	{{ 'dataCollection.title.' + mode | translate }}
+</h1>
+<p class="mb-4">
+	{{ 'dataCollection.instruction' | translate }}
+</p>
 
-<sdm-page-title
-		[instructions]="'dataCollection.instruction' | translate"
-		[title]="'dataCollection.title.' + mode | translate"
->
-	<sdm-page-actions #pageActionsComponent>
-		<i aria-hidden="true" class="bi bi-file-earmark-zip" onReady></i>
-		<p onError>
-			{{ 'dataCollection.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
-		</p>
-		<p onReady>
-			{{ 'dataCollection.pageActions.instruction' | translate }}
-		</p>
-		<ng-container [ngTemplateOutlet]="collectButton" onReady></ng-container>
-		<ng-container *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="collectButton" onError></ng-container>
-		<ng-template #collectButton>
-			<button (click)="collect()" class="btn btn-primary" type="button">
-				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-				{{ 'dataCollection.pageActions.collect' | translate }}
-			</button>
-		</ng-template>
 
-		<div class="spinner" onProgress>
-			<span aria-hidden="true" class="spinner-border"></span>
-			<span class="visually-hidden" role="status">{{
-					'common.loading' | translate
-				}}</span>
-		</div>
-		<p onProgress>
-			{{ 'dataCollection.pageActions.inProgress' | translate }}
-		</p>
-
-		<i aria-hidden="true" class="bi bi-check-circle text-success" onComplete></i>
-		<p onComplete>
-			{{ 'dataCollection.pageActions.complete' | translate }}
-		</p>
-		<button (click)="collect()" class="btn btn-link" onComplete type="button">
+<sdm-page-actions #pageActionsComponent>
+	<i aria-hidden="true" class="bi bi-file-earmark-zip" onReady></i>
+	<p onError>
+		{{ 'dataCollection.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
+	</p>
+	<p onReady>
+		{{ 'dataCollection.pageActions.instruction' | translate }}
+	</p>
+	<ng-container onReady [ngTemplateOutlet]="collectButton"></ng-container>
+	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="collectButton"></ng-container>
+	<ng-template #collectButton>
+		<button (click)="collect()" class="btn btn-primary" type="button">
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 			{{ 'dataCollection.pageActions.collect' | translate }}
 		</button>
-		<sdm-next-button onComplete></sdm-next-button>
-	</sdm-page-actions>
+	</ng-template>
 
-	<sdm-progress [displayMetrics]="false"/>
-</sdm-page-title>
+	<div class="spinner" onProgress>
+		<span aria-hidden="true" class="spinner-border"></span>
+		<span class="visually-hidden" role="status">{{
+			'common.loading' | translate
+			}}</span>
+	</div>
+	<p onProgress>
+		{{ 'dataCollection.pageActions.inProgress' | translate }}
+	</p>
+
+	<i aria-hidden="true" class="bi bi-check-circle text-success" onComplete></i>
+	<p onComplete>
+		{{ 'dataCollection.pageActions.complete' | translate }}
+	</p>
+	<button (click)="collect()" class="btn btn-link" onComplete type="button">
+		{{ 'dataCollection.pageActions.collect' | translate }}
+	</button>
+	<button *ngIf="!hideNextButton" class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
+		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+		{{ 'common.next' | translate }}
+	</button>
+</sdm-page-actions>
+
+<sdm-progress [displayMetrics]="false"/>
 
 <div class="card mb-5">
 	<div class="card-header">

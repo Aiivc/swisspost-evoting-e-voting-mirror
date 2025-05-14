@@ -15,7 +15,6 @@ export enum ErrorStatus {
 	VoteInvalid = 'VOTE_INVALID',
 	TimestampMisaligned = 'TIMESTAMP_MISALIGNMENT',
 	AuthenticationChallengeError = 'AUTHENTICATION_CHALLENGE_ERROR',
-	VotingClientTimeError = 'VOTING_CLIENT_TIME_ERROR',
 
 	// only in the voter portal
 	ConnectionError = 'CONNECTION_ERROR',

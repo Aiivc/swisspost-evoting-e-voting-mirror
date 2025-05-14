@@ -6,14 +6,11 @@ package ch.post.it.evoting.domain.tally;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 
 public record MixDecryptOnlineResponsePayload(ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
-											  ControlComponentShufflePayload controlComponentShufflePayload) implements HashableList {
+											  ControlComponentShufflePayload controlComponentShufflePayload) {
 
 	public MixDecryptOnlineResponsePayload {
 		checkNotNull(controlComponentBallotBoxPayload);
@@ -30,8 +27,4 @@ public record MixDecryptOnlineResponsePayload(ControlComponentBallotBoxPayload c
 
 	}
 
-	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(controlComponentBallotBoxPayload, controlComponentShufflePayload);
-	}
 }

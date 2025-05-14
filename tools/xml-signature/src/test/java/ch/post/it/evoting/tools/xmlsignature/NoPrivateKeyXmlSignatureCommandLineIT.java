@@ -1,15 +1,15 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.xmlsignature;
 
-import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils.CONFIGURATION_ANONYMIZED_INVALID_SIGNATURE_XML_PATH;
-import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils.ERROR_LOG_PREFIX;
-import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils.EVOTING_PRINT_INVALID_SIGNATURE_XML_PATH;
-import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils.FAILURE_LOG_PREFIX;
-import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils.SUCCESS_LOG_PREFIX;
-import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils.getConfigurationAnonymizedPath;
-import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils.getEvotingPrintPath;
+import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineConstants.CONFIGURATION_ANONYMIZED_INVALID_SIGNATURE_XML_PATH;
+import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineConstants.CONFIGURATION_ANONYMIZED_XML_PATH;
+import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineConstants.ERROR_LOG_PREFIX;
+import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineConstants.EVOTING_PRINT_INVALID_SIGNATURE_XML_PATH;
+import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineConstants.EVOTING_PRINT_XML_PATH;
+import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineConstants.FAILURE_LOG_PREFIX;
+import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineConstants.SUCCESS_LOG_PREFIX;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URISyntaxException;
@@ -29,15 +29,13 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
 @SpringBootTest(properties = {
-		"direct-trust.keystore.location=target/test-classes/direct-trust/verifier/local_direct_trust_keystore_verifier.p12",
-		"direct-trust.password.location=target/test-classes/direct-trust/verifier/local_direct_trust_pw_verifier.txt"
+		"direct.trust.keystore.location=src/test/resources/direct-trust/verifier/signing_keystore_verifier.p12",
+		"direct.trust.keystore.password.location=src/test/resources/direct-trust/verifier/signing_pw_verifier.txt"
 })
 @DisplayName("XmlSignatureCommandLine with keystore without private key calling")
 class NoPrivateKeyXmlSignatureCommandLineIT {
 
 	private static final Logger LOGGER = (Logger) LoggerFactory.getLogger(XmlSignatureCommandLine.class);
-	private static final Path CONFIGURATION_ANONYMIZED_PATH = getConfigurationAnonymizedPath();
-	private static final Path EVOTING_PRINT_PATH = getEvotingPrintPath();
 
 	@Autowired
 	private XmlSignatureCommandLine xmlSignatureCommandLine;
@@ -53,8 +51,10 @@ class NoPrivateKeyXmlSignatureCommandLineIT {
 
 	@Test
 	@DisplayName("sign logs error")
-	void signWithKeystoreWithoutSigningAliasLogsError() {
-		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.SIGN.name(), CONFIGURATION_ANONYMIZED_PATH.toString());
+	void signWithKeystoreWithoutSigningAliasLogsError() throws URISyntaxException {
+		final Path filePath = Paths.get(Objects.requireNonNull(this.getClass().getResource(CONFIGURATION_ANONYMIZED_XML_PATH)).toURI());
+
+		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.SIGN.name(), filePath.toString());
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)
 				.anyMatch(message -> message.startsWith(ERROR_LOG_PREFIX)));
@@ -62,8 +62,10 @@ class NoPrivateKeyXmlSignatureCommandLineIT {
 
 	@Test
 	@DisplayName("verify with valid configuration-anonymized signature logs success")
-	void verifyValidConfigurationAnonymizedSignatureLogsSuccess() {
-		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.VERIFY.name(), CONFIGURATION_ANONYMIZED_PATH.toString());
+	void verifyValidConfigurationAnonymizedSignatureLogsSuccess() throws URISyntaxException {
+		final Path filePath = Paths.get(Objects.requireNonNull(this.getClass().getResource(CONFIGURATION_ANONYMIZED_XML_PATH)).toURI());
+
+		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.VERIFY.name(), filePath.toString());
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)
 				.anyMatch(message -> message.startsWith(SUCCESS_LOG_PREFIX)));
@@ -71,8 +73,10 @@ class NoPrivateKeyXmlSignatureCommandLineIT {
 
 	@Test
 	@DisplayName("verify with valid evoting-print signature logs success")
-	void verifyValidEvotingPrintLogsSuccess() {
-		xmlSignatureCommandLine.run(SupportedFileType.PRINT.name(), Action.VERIFY.name(), EVOTING_PRINT_PATH.toString());
+	void verifyValidEvotingPrintLogsSuccess() throws URISyntaxException {
+		final Path filePath = Paths.get(Objects.requireNonNull(this.getClass().getResource(EVOTING_PRINT_XML_PATH)).toURI());
+
+		xmlSignatureCommandLine.run(SupportedFileType.PRINT.name(), Action.VERIFY.name(), filePath.toString());
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)
 				.anyMatch(message -> message.startsWith(SUCCESS_LOG_PREFIX)));

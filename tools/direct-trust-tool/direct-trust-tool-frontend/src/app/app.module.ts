@@ -47,8 +47,7 @@ export const EvotingComponents: { [char: string]: EvotingComponent } = {
   CONTROL_COMPONENT_3: {key: "CONTROL_COMPONENT_3", label: "Control component 3", hasKey: true},
   CONTROL_COMPONENT_4: {key: "CONTROL_COMPONENT_4", label: "Control component 4", hasKey: true},
   PRINTING_COMPONENT: {key: "PRINTING_COMPONENT", label: "Printing component", hasKey: true},
-  VERIFIER: {key: "VERIFIER", label: "Verifier", hasKey: false},
-  DISPUTE_RESOLVER: {key: "DISPUTE_RESOLVER", label: "Dispute resolver", hasKey: true},
+  VERIFIER: {key: "VERIFIER", label: "Verifier", hasKey: true},
 }
 
 export enum Phase {

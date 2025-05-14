@@ -3,9 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
-import static ch.post.it.evoting.domain.voting.JsonSchemaConstants.CONTROL_COMPONENT_LVCC_SHARE_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
-
 import java.io.IOException;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -25,7 +22,7 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 	public ControlComponentlVCCSharePayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_LVCC_SHARE_PAYLOAD_SCHEMA);
+		final JsonNode node = mapper.readTree(parser);
 
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
@@ -45,17 +42,17 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 				mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class) : null;
 
 		final boolean isVerified = node.get("isVerified").asBoolean();
-		final LongVoteCastReturnCodeShare share = isVerified ?
+		final LongVoteCastReturnCodesShare share = isVerified ?
 				mapper.reader().withAttribute("group", encryptionGroup)
-						.readValue(node.get("longVoteCastReturnCodeShare"), LongVoteCastReturnCodeShare.class) :
+						.readValue(node.get("longVoteCastReturnCodesShare"), LongVoteCastReturnCodesShare.class) :
 				null;
 
 		if (hasSignature) {
 			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-					verificationCardId, nodeId, encryptionGroup, share, confirmationKey, isVerified, signature);
+					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
 		} else {
 			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-					verificationCardId, nodeId, encryptionGroup, share, confirmationKey, isVerified);
+					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey);
 		}
 	}
 }

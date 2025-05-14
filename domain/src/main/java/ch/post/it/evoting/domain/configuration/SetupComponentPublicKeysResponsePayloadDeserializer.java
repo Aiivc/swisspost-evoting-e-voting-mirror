@@ -15,7 +15,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 public class SetupComponentPublicKeysResponsePayloadDeserializer extends JsonDeserializer<SetupComponentPublicKeysResponsePayload> {
 	@Override
-	public SetupComponentPublicKeysResponsePayload deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
+	public SetupComponentPublicKeysResponsePayload deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 		final JsonNode node = mapper.readTree(jsonParser);

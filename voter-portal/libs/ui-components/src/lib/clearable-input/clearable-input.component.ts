@@ -1,22 +1,21 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AfterViewInit, Component, ElementRef, Input, OnDestroy, inject} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, Input, OnDestroy,} from '@angular/core';
 
 @Component({
 	selector: 'vp-clearable-input',
 	templateUrl: './clearable-input.component.html',
-	standalone: false
 })
 export class ClearableInputComponent implements AfterViewInit, OnDestroy {
-	private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-
 	@Input() buttonLabel = 'common.clear';
 	clearableInput: HTMLInputElement | undefined;
 	clearButton: HTMLButtonElement | undefined | null;
 	isButtonShown = false;
 	inputSizeObserver = new ResizeObserver(() => this.adaptButtonToInput());
 	inputMutationObserver = new MutationObserver(() => this.adaptButtonToInput());
+
+	constructor(private readonly elementRef: ElementRef<HTMLElement>) {}
 
 	ngAfterViewInit() {
 		this.clearButton =

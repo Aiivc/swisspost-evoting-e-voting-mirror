@@ -6,18 +6,25 @@ package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
+import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableCantonConfigFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.ConfigurationSummary;
@@ -37,6 +44,7 @@ public class PreConfigureService {
 	private final WorkflowStepRunner workflowStepRunner;
 	private final EvotingConfigService evotingConfigService;
 	private final PreConfigureRepository preConfigureRepository;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final XmlFileRepository<Configuration> xmlFileRepository;
 	private final ElectionEventConfigService electionEventConfigService;
 
@@ -46,14 +54,16 @@ public class PreConfigureService {
 			final WorkflowStepRunner workflowStepRunner,
 			final EvotingConfigService evotingConfigService,
 			final PreConfigureRepository preConfigureRepository,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final XmlFileRepository<Configuration> xmlFileRepository,
 			final ElectionEventConfigService electionEventConfigService) {
 		this.pathResolver = pathResolver;
 		this.summaryService = summaryService;
+		this.evotingConfigService = evotingConfigService;
 		this.xmlFileRepository = xmlFileRepository;
 		this.workflowStepRunner = workflowStepRunner;
-		this.evotingConfigService = evotingConfigService;
 		this.preConfigureRepository = preConfigureRepository;
+		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventConfigService = electionEventConfigService;
 	}
 
@@ -65,7 +75,7 @@ public class PreConfigureService {
 	public ConfigurationSummary previewConfigurationSummary() {
 		LOGGER.debug("Previewing the configuration summary...");
 
-		final Configuration configuration = loadExternalConfiguration(false);
+		final Configuration configuration = loadExternalEvotingConfig();
 
 		return summaryService.getConfigurationSummary(configuration);
 	}
@@ -78,7 +88,7 @@ public class PreConfigureService {
 		LOGGER.debug("Preconfiguring the election event...");
 
 		final PreWorkflowTask<Void> preWorkflowTask = new PreWorkflowTask<>(() -> {
-			copyConfiguration();
+			copyEvotingConfig();
 			return null;
 		});
 
@@ -92,13 +102,12 @@ public class PreConfigureService {
 	}
 
 	/**
-	 * Copy the configuration file from the external to the internal path.
+	 * Copy the evoting-config file from the external to the internal path.
 	 */
-	private void copyConfiguration() {
-		final Path externalConfigurationPath = pathResolver.resolveExternalConfigurationPath();
-		final Path configurationPath = pathResolver.resolveConfigurationPath().resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
+	private void copyEvotingConfig() {
+		final Configuration configuration = loadExternalEvotingConfig();
 
-		evotingConfigService.copy(externalConfigurationPath, configurationPath);
+		evotingConfigService.save(configuration);
 		LOGGER.info("Successfully copied the evoting-config file.");
 	}
 
@@ -112,22 +121,24 @@ public class PreConfigureService {
 	 */
 	private void performPreconfigure() {
 		final String electionEventId;
-		LOGGER.debug("Creating the database entities...");
-		electionEventId = preConfigureRepository.createElectionsConfig();
-		LOGGER.info("Successfully created the database entities. [electionEventId: {}]", electionEventId);
+		try {
+			LOGGER.debug("Creating the elections_config file...");
+			electionEventId = preConfigureRepository.createElectionsConfig();
+			LOGGER.info("Successfully created the elections_config. [electionEventId: {}]", electionEventId);
 
-		LOGGER.debug("Creating the election event context...");
+			LOGGER.debug("Reading and saving configuration from elections_config file...");
+			preConfigureRepository.loadElectionEventInDatabase();
+			LOGGER.info("Successfully saved the elections_config. [electionEventId: {}]", electionEventId);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
+
+		LOGGER.debug("Creating the election event...");
 		electionEventConfigService.create(electionEventId);
-		LOGGER.info("Successfully created the election event context. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Successfully created the election event. [electionEventId: {}]", electionEventId);
 	}
 
-	/**
-	 * Load the external configuration file from the external configuration path.
-	 *
-	 * @param schemaValidation whether to validate the schema of the configuration-anonymized file.
-	 * @return the configuration.
-	 */
-	private Configuration loadExternalConfiguration(final boolean schemaValidation) {
+	private Configuration loadExternalEvotingConfig() {
 		final Path externalConfigurationPath = pathResolver.resolveExternalConfigurationPath();
 
 		if (!Files.exists(externalConfigurationPath)) {
@@ -135,16 +146,21 @@ public class PreConfigureService {
 					String.format("The configuration-anonymized file does not exist. [path: %s]", externalConfigurationPath));
 		}
 
-		checkState(evotingConfigService.isSignatureValid(externalConfigurationPath), "The signature of the configuration-anonymized is not valid.");
-
-		final Configuration configuration;
-		if (schemaValidation) {
-			configuration = xmlFileRepository.read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
-		} else {
-			configuration = xmlFileRepository.readWithoutSchemaValidation(externalConfigurationPath, Configuration.class);
-		}
+		final Configuration configuration = xmlFileRepository.read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
 
 		return configuration;
+	}
+
+	private boolean isSignatureValid(final Configuration configuration) {
+		final byte[] signature = configuration.getSignature();
+		final Hashable hashable = HashableCantonConfigFactory.fromConfiguration(configuration);
+		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
+		try {
+			return signatureKeystoreService.verifySignature(Alias.CANTON, hashable, additionalContextData, signature);
+		} catch (final SignatureException e) {
+			throw new IllegalStateException("Unable to verify evoting-config signature.", e);
+		}
 	}
 
 }

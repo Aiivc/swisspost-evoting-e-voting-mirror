@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
@@ -8,9 +8,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -26,9 +23,9 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
  */
 @JsonDeserialize(using = ConfirmVotePayloadDeserializer.class)
 public record ConfirmVotePayload(ContextIds contextIds,
-								 GqGroup encryptionGroup,
-								 GqElement confirmationKey,
-								 AuthenticationChallenge authenticationChallenge) implements HashableList {
+						  GqGroup encryptionGroup,
+						  GqElement confirmationKey,
+						  AuthenticationChallenge authenticationChallenge) {
 
 	/**
 	 * @throws NullPointerException     if any parameter is null.
@@ -43,16 +40,4 @@ public record ConfirmVotePayload(ContextIds contextIds,
 		checkArgument(encryptionGroup.equals(confirmationKey.getGroup()), "The encryption group must match the confirmation key's group.");
 	}
 
-	/**
-	 * Intentionally ignore the {@code authenticationChallenge} in order to allow the idempotency service to ignore the nonce part which changes at
-	 * each new request (outside of time window).
-	 */
-	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
-				contextIds,
-				encryptionGroup,
-				confirmationKey
-		);
-	}
 }

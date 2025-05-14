@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.NONE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.valueOf;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
@@ -21,6 +20,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
@@ -29,21 +29,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 public class WorkflowService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowService.class);
+	private SseEmitter emitter;
 
 	private final BallotBoxService ballotBoxService;
 	private final WorkflowLogService workflowLogService;
 	private final ElectionEventService electionEventService;
 	private final ServerMode serverMode;
-
-	private SseEmitter emitter;
 
 	public WorkflowService(
 			final BallotBoxService ballotBoxService,
@@ -77,8 +74,9 @@ public class WorkflowService {
 	 *
 	 * @return workflow state list.
 	 */
-	public ImmutableList<WorkflowState> getWorkflowStateList() {
-		final ImmutableList<WorkflowLog> workflowLogs = workflowLogService.findLogs();
+	public List<WorkflowState> getWorkflowStateList() {
+		final ServerMode serverMode = this.serverMode;
+		final List<WorkflowLog> workflowLogs = workflowLogService.findLogs();
 
 		// To get first step at READY state, initial value is true.
 		final AtomicBoolean readiness = new AtomicBoolean(true);
@@ -95,7 +93,7 @@ public class WorkflowService {
 						if (electionEventId != null) {
 							return ballotBoxService.getBallotBoxes(electionEventId).stream()
 									.map(ballotBox -> {
-										readiness.set(getChildStepReadiness(workflowStep, ballotBox.id(), workflowLogs));
+										readiness.set(getChildStepReadiness(workflowStep, ballotBox.id()));
 										return buildState(workflowStep, ballotBox.id(), workflowLogs, readiness);
 									});
 						} else {
@@ -104,63 +102,68 @@ public class WorkflowService {
 					} else {
 						return Stream.of(buildState(workflowStep, "", workflowLogs, readiness));
 					}
-				}).collect(toImmutableList());
+				}).toList();
 	}
 
-	private WorkflowState buildState(final WorkflowStep workflowStep, final String contextId, final ImmutableList<WorkflowLog> workflowLogs,
+	public WorkflowStep getCurrentWorkflowStep() {
+		return getWorkflowStateList().stream()
+				.filter(workflowState -> workflowState.status().equals(READY) || workflowState.status().equals(IN_PROGRESS))
+				.map(WorkflowState::step)
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("Cannot determine the current workflow step."));
+	}
+
+	private WorkflowState buildState(final WorkflowStep workflowStep, final String contextId, final List<WorkflowLog> workflowLogs,
 			final AtomicBoolean readiness) {
 
 		// Look up for start log
 		final WorkflowLog startLog = workflowLogs.stream()
-				.filter(workflowLog -> workflowLog.getWorkflowStep().equals(workflowStep.name()))
-				.filter(workflowLog -> workflowLog.getContextId().equals(contextId))
-				.filter(workflowLog -> IN_PROGRESS.name().equals(workflowLog.getStatus()))
-				.max(Comparator.comparing(WorkflowLog::getTimestamp))
+				.filter(workflowLog -> workflowLog.workflowStep().equals(workflowStep.name()))
+				.filter(workflowLog -> workflowLog.contextId().equals(contextId))
+				.filter(workflowLog -> IN_PROGRESS.name().equals(workflowLog.status()))
+				.max(Comparator.comparing(WorkflowLog::logDate))
 				.orElse(null);
 
 		if (startLog == null) {
 			// No start log for current step, decides if state is READY or IDLE based on readiness.
 			if (readiness.get()) {
-				// Optional steps should not interfere with the readiness of the next step.
-				// In case of optional step we forward the readiness.
-				readiness.set(workflowStep.isOptional());
-				return new WorkflowState(workflowStep, null, null, READY, contextId, NONE, workflowStep.isOptional());
+				readiness.set(false);
+				return new WorkflowState(workflowStep, null, null, READY, contextId, NONE);
 			} else {
-				return new WorkflowState(workflowStep, null, null, IDLE, contextId, NONE, workflowStep.isOptional());
+				return new WorkflowState(workflowStep, null, null, IDLE, contextId, NONE);
 			}
 		}
 
 		// Start log exists, look up for end log
 		final WorkflowLog endLog = workflowLogs.stream()
-				.filter(workflowLog -> workflowLog.getWorkflowStep().equals(workflowStep.name()))
-				.filter(workflowLog -> workflowLog.getContextId().equals(contextId))
-				.filter(workflowLog -> COMPLETE.name().equals(workflowLog.getStatus())
-						|| ERROR.name().equals(workflowLog.getStatus())
-						|| (READY.name().equals(workflowLog.getStatus()) && workflowStep.isFractionable()))
-				.max(Comparator.comparing(WorkflowLog::getTimestamp))
+				.filter(workflowLog -> workflowLog.workflowStep().equals(workflowStep.name()))
+				.filter(workflowLog -> workflowLog.contextId().equals(contextId))
+				.filter(workflowLog -> COMPLETE.name().equals(workflowLog.status())
+						|| ERROR.name().equals(workflowLog.status())
+						|| (READY.name().equals(workflowLog.status()) && workflowStep.isFractionable()))
+				.max(Comparator.comparing(WorkflowLog::logDate))
 				.orElse(null);
 
-		if (endLog != null && !endLog.getTimestamp().isBefore(startLog.getTimestamp())) {
-			// End log exists and after start log (or at the same time), returns COMPLETE, ERROR or READY state.
+		if (endLog != null && endLog.logDate().isAfter(startLog.logDate())) {
+			// End log exists and is after start log, returns COMPLETE, ERROR or READY state.
 			// READY state is when forcing parent to go IN_PROGRESS->READY when not all children are COMPLETE.
 
 			// ERROR.
-			if (ERROR.name().equals(endLog.getStatus())) {
-				return new WorkflowState(workflowStep, startLog.getTimestamp(), endLog.getTimestamp(), ERROR, startLog.getContextId(),
-						valueOf(endLog.getExceptionCode()), workflowStep.isOptional());
+			if (ERROR.name().equals(endLog.status())) {
+				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), ERROR, startLog.contextId(),
+						valueOf(endLog.exceptionCode()));
 			}
 			// Next step will be READY.
-			if (COMPLETE.name().equals(endLog.getStatus())) {
+			if (COMPLETE.name().equals(endLog.status())) {
 				readiness.set(true);
 			}
 			// COMPLETE or READY.
-			return new WorkflowState(workflowStep, startLog.getTimestamp(), endLog.getTimestamp(), WorkflowStatus.valueOf(endLog.getStatus()),
-					startLog.getContextId(), NONE, workflowStep.isOptional());
+			return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
+					startLog.contextId(), NONE);
 		} else {
 			// End log not exists, returns IN_PROGRESS state
 			readiness.set(false);
-			return new WorkflowState(workflowStep, startLog.getTimestamp(), null, IN_PROGRESS, startLog.getContextId(), NONE,
-					workflowStep.isOptional());
+			return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId(), NONE);
 		}
 	}
 
@@ -177,8 +180,6 @@ public class WorkflowService {
 		// Notify subscribers.
 		final WorkflowState workflowState = this.getState(step, contextId);
 		checkState(Objects.nonNull(workflowState), "Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId);
-		checkState(workflowState.status().equals(status), "Invalid workflow status. [step: %s, status: %s, workflowState.status: %s, contextId: %s]",
-				step, status, workflowState.status(), contextId);
 		this.sendMessage(workflowState);
 	}
 
@@ -187,11 +188,16 @@ public class WorkflowService {
 	}
 
 	public void notifyInProgress(final WorkflowStep step, final String contextId) {
+		if (isStepInProgress(step)) {
+			LOGGER.debug("Step is already in progress. [step: {}, contextId: {}]", step, contextId);
+			return;
+		}
 		notify(step, IN_PROGRESS, contextId, NONE);
 	}
 
 	public void notifyInProgress(final WorkflowStep step) {
 		notifyInProgress(step, "");
+
 	}
 
 	public void notifyComplete(final WorkflowStep step, final String contextId) {
@@ -212,6 +218,10 @@ public class WorkflowService {
 
 	public boolean isStepComplete(final WorkflowStep step) {
 		return stepHasStatus(step, WorkflowStatus.COMPLETE);
+	}
+
+	public boolean isStepReady(final WorkflowStep step) {
+		return stepHasStatus(step, WorkflowStatus.READY);
 	}
 
 	public boolean isStepInProgress(final WorkflowStep step) {
@@ -249,36 +259,31 @@ public class WorkflowService {
 		}
 	}
 
-	private boolean getChildStepReadiness(final WorkflowStep workflowStep, final String contextId, final ImmutableList<WorkflowLog> workflowLogs) {
+	private boolean getChildStepReadiness(final WorkflowStep workflowStep, final String contextId) {
 		return switch (workflowStep) {
 			case MIX_BALLOT_BOX -> isBallotBoxMixable(contextId);
-			case DOWNLOAD_BALLOT_BOX -> hasCompleteLog(MIX_BALLOT_BOX, contextId, workflowLogs);
-			case DECRYPT_BALLOT_BOX -> hasCompleteLog(DOWNLOAD_BALLOT_BOX, contextId, workflowLogs);
+			case DOWNLOAD_BALLOT_BOX -> hasCompleteLog(MIX_BALLOT_BOX, contextId);
+			case DECRYPT_BALLOT_BOX -> hasCompleteLog(DOWNLOAD_BALLOT_BOX, contextId);
 			default -> false;
 		};
 	}
 
 	private boolean isBallotBoxMixable(final String ballotBoxId) {
-		final String electionEventId = electionEventService.findElectionEventId();
-		return ballotBoxService.getBallotBoxes(electionEventId).stream()
-				.filter(bb -> bb.id().equals(ballotBoxId))
-				.findFirst()
-				.map(ballotBox -> {
-					final boolean isTestBallotBox = ballotBox.test();
-					final LocalDateTime ballotBoxFinishDate = ballotBox.finishTime();
-					final int gracePeriod = ballotBox.gracePeriod();
-					final boolean afterGracePeriod = LocalDateTimeUtils.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
+		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
+		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
+		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
+		final boolean afterGracePeriod = LocalDateTime.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
 
-					return isTestBallotBox || afterGracePeriod;
-				})
-				.orElse(false);
+		return isTestBallotBox || afterGracePeriod;
 	}
 
-	private boolean hasCompleteLog(final WorkflowStep workflowStep, final String contextId, final ImmutableList<WorkflowLog> workflowLogs) {
-		return workflowLogs.stream()
-				.filter(workflowLog -> workflowStep.name().equals(workflowLog.getWorkflowStep()))
-				.filter(workflowLog -> COMPLETE.name().equals(workflowLog.getStatus()))
-				.anyMatch(workflowLog -> workflowLog.getContextId().equals(contextId));
+	private boolean hasCompleteLog(final WorkflowStep workflowStep, final String contextId) {
+		final WorkflowLog complete = workflowLogService.findLogs(workflowStep).stream()
+				.filter(workflowLog -> COMPLETE.name().equals(workflowLog.status()))
+				.filter(workflowLog -> workflowLog.contextId().equals(contextId))
+				.findFirst()
+				.orElse(null);
+		return complete != null;
 	}
 
 }

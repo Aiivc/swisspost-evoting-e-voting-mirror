@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -33,9 +33,9 @@ describe('ExtendedFactorComponent', () => {
 			imports: [
 				FormsModule,
 				ReactiveFormsModule,
-				TranslateTestingModule.withTranslations('FR', {
-					datepicker: {placeholder: 'dd.mm.yyyy'},
-				}).withDefaultLanguage('FR'),
+				TranslateTestingModule.withTranslations('fr', {
+					datepicker: { placeholder: 'dd.mm.yyyy' },
+				}).withDefaultLanguage('fr'),
 				MockModule(UiComponentsModule),
 				MockModule(NgbDatepickerModule),
 				NgxMaskDirective,

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -7,15 +7,15 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToStr
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
+import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -57,7 +57,6 @@ public class MixDecOnlineAlgorithm {
 	 * @return the output of the mixing and decryption of the ciphertexts.
 	 */
 	@SuppressWarnings("java:S117")
-	@Transactional
 	public MixDecOnlineOutput mixDecOnline(final MixDecOnlineContext context, final MixDecOnlineInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
@@ -105,7 +104,7 @@ public class MixDecOnlineAlgorithm {
 				Streams.concat(EL_pk_vector.subList(j - 1, EL_pk_vector.size()).stream(), Stream.of(EB_pk))
 						.collect(GroupVector.toGroupVector()));
 
-		final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ee, bb, "MixDecOnline", integerToString(j));
+		final List<String> i_aux = Arrays.asList(ee, bb, "MixDecOnline", integerToString(j));
 
 		final VerifiableShuffle c_mix_j_pi_mix_j = mixnet.genVerifiableShuffle(c_dec_j_minus_one, EL_pk_bar);
 

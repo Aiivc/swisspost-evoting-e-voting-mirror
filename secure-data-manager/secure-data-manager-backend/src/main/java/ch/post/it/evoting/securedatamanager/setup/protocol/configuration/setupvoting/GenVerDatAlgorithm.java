@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInteger;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
@@ -13,14 +12,15 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.google.common.annotations.VisibleForTesting;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -123,10 +123,10 @@ public class GenVerDatAlgorithm {
 		}
 
 		// Operation.
-		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, ImmutableList.emptyList());
-		final ImmutableList<String> tau = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, ImmutableList.emptyList());
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, List.of());
+		final List<String> tau = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, List.of());
 
-		final ImmutableList<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
+		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
 					final String vc_id = random.genRandomString(l_ID, A_base16);
 					final String SVK_id = random.genRandomString(l_SVK, A_u32);
@@ -143,10 +143,11 @@ public class GenVerDatAlgorithm {
 						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), p_q_g);
 
 						final String ci = tau.get(k);
-						final ImmutableByteArray lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
+						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(ci));
 
 						L_pCC_id.add(base64.base64Encode(lpCC_id_k));
+
 						hpCC_id_elements.add(hpCC_id_k);
 					}
 					final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(GroupVector.from(hpCC_id_elements));
@@ -174,34 +175,22 @@ public class GenVerDatAlgorithm {
 
 					return new VerificationData(vc_id, SVK_id, K_id_k_id, L_pCC_id, BCK_id, c_pCC_id, c_ck_id);
 				})
-				.collect(toImmutableList());
+				.toList();
 
-		final ImmutableList<String> L_pCC = verificationData.stream()
-				.flatMap(v -> v.L_pCC_id.stream())
-				.sorted() // Lexicographic ordering of the list. Corresponds to the operation LpCC <- Order(LpCC).
-				.collect(toImmutableList());
+		List<String> L_pCC = verificationData.stream().flatMap(v -> v.L_pCC_id.stream()).toList();
+		L_pCC = order(new ArrayList<>(L_pCC));
 
 		// Outputs.
-		final ImmutableList<String> vc = verificationData.stream()
-				.map(VerificationData::vc_id)
-				.collect(toImmutableList());
-		final ImmutableList<String> SVK = verificationData.stream()
-				.map(VerificationData::SVK_id)
-				.collect(toImmutableList());
-		final ImmutableList<String> BCK = verificationData.stream()
-				.map(VerificationData::BCK_id)
-				.collect(toImmutableList());
-		final ImmutableList<ElGamalMultiRecipientCiphertext> c_pCC = verificationData.stream()
-				.map(VerificationData::c_pCC_id)
-				.collect(toImmutableList());
-		final ImmutableList<ElGamalMultiRecipientCiphertext> c_ck = verificationData.stream()
-				.map(VerificationData::c_ck_id)
-				.collect(toImmutableList());
+		final List<String> vc = verificationData.stream().map(VerificationData::vc_id).toList();
+		final List<String> SVK = verificationData.stream().map(VerificationData::SVK_id).toList();
+		final List<String> BCK = verificationData.stream().map(VerificationData::BCK_id).toList();
+		final List<ElGamalMultiRecipientCiphertext> c_pCC = verificationData.stream().map(VerificationData::c_pCC_id)
+				.toList();
+		final List<ElGamalMultiRecipientCiphertext> c_ck = verificationData.stream().map(VerificationData::c_ck_id)
+				.toList();
 
 		// The object regroups the public and secret keys of the verification card key pair
-		final ImmutableList<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = verificationData.stream()
-				.map(VerificationData::keyPair_id)
-				.collect(toImmutableList());
+		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = verificationData.stream().map(VerificationData::keyPair_id).toList();
 
 		return new GenVerDatOutput.Builder()
 				.setVerificationCardIds(vc)
@@ -212,6 +201,19 @@ public class GenVerDatAlgorithm {
 				.setEncryptedHashedPartialChoiceReturnCodes(GroupVector.from(c_pCC))
 				.setEncryptedHashedConfirmationKeys(GroupVector.from(c_ck))
 				.build();
+	}
+
+	/**
+	 * Orders a list of strings lexicographically.
+	 *
+	 * @param toOrder the list to order.
+	 * @return the lexicographically ordered list of strings.
+	 */
+	@VisibleForTesting
+	protected List<String> order(final List<String> toOrder) {
+		Collections.sort(toOrder);
+
+		return toOrder;
 	}
 
 }

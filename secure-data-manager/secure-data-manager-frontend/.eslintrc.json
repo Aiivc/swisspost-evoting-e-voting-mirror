@@ -52,13 +52,21 @@
                 "sourceTag": "type:app",
                 "onlyDependOnLibsWithTags": [
                   "type:feature",
+                  "type:process",
+                  "type:util"
+                ]
+              },
+              {
+                "sourceTag": "type:process",
+                "onlyDependOnLibsWithTags": [
+                  "type:feature",
+                  "type:ui",
                   "type:util"
                 ]
               },
               {
                 "sourceTag": "type:feature",
                 "onlyDependOnLibsWithTags": [
-                  "type:feature",
                   "type:ui",
                   "type:util"
                 ]

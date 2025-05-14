@@ -1,19 +1,18 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Directive, ElementRef, Input, OnDestroy, OnInit, inject} from '@angular/core';
+import {Directive, ElementRef, Input, OnDestroy, OnInit} from '@angular/core';
 
 @Directive({
 	// Extends the basic HTML aria-describedby attribute
 	// eslint-disable-next-line @angular-eslint/directive-selector
 	selector: '[aria-describedby]',
-	standalone: false
 })
 export class ConditionallyDescribedByDirective implements OnInit, OnDestroy {
-	private el = inject<ElementRef<HTMLElement>>(ElementRef);
-
 	@Input('aria-describedby') ariaDescribedby: string | undefined;
 	observer = new MutationObserver(() => this.updateAriaDescribedBy());
+
+	constructor(private el: ElementRef<HTMLElement>) {}
 
 	get isLabelValid(): boolean {
 		return !!this.ariaDescribedby && !!this.ariaDescribedby.trim().length;
@@ -31,7 +30,7 @@ export class ConditionallyDescribedByDirective implements OnInit, OnDestroy {
 
 	public ngOnInit(): void {
 		if (this.isLabelValid) {
-			this.observer.observe(document, {subtree: true, childList: true});
+			this.observer.observe(document, { subtree: true, childList: true });
 		}
 	}
 

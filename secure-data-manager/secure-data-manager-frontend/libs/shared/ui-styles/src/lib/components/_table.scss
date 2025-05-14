@@ -1,12 +1,10 @@
-/*!
- * (c) Copyright 2025 Swiss Post Ltd.
- */
 @use 'sass:map';
 @use '../base';
 
-.ballot-boxes-table.table {
+.table {
   border-collapse: separate;
   border-spacing: 0 map.get(base.$spacers, 2);
+  margin-block-start: -1 * map.get(base.$spacers, 2);
 
   > thead > * > * {
     padding-block-start: map.get(base.$spacers, 2);
@@ -19,11 +17,11 @@
     border-top-width: var(--bs-border-width);
 
     &:first-child {
-      border-left-width: var(--bs-border-width);
+        border-left-width: var(--bs-border-width);
     }
 
     &:last-child {
-      border-right-width: var(--bs-border-width);
+        border-right-width: var(--bs-border-width);
     }
   }
 }

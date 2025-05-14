@@ -1,27 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
-import {ReactiveFormsModule} from '@angular/forms';
-import {RouterLink} from '@angular/router';
 import {NgbAccordionModule} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
-import {UiDirectivesModule} from '@vp/ui-directives';
+import {UiPipesModule} from '@vp/ui-pipes';
 import {BackendErrorComponent} from './backend-error/backend-error.component';
 import {ClearableInputComponent} from './clearable-input/clearable-input.component';
-import {FooterComponentComponent} from './footer/footer.component';
+import {ContestAccordionComponent} from './contest-accordion/contest-accordion.component';
 import {IconComponent} from './icon/icon.component';
-import {AnswerComponent} from './answer/answer.component';
-import {AccordionVoteComponent} from './accordion-vote/accordion-vote.component';
-import {AccordionElectionComponent} from './accordion-election/accordion-election.component';
-import {AccordionComponent} from './accordion/accordion.component';
-import {DynamicHeadingComponent} from './dynamic-heading/dynamic-heading.component';
-import {AnswerCandidateComponent} from "./answer-candidate/answer-candidate.component";
-import {AnswerListComponent} from "./answer-list/answer-list.component";
-import {ModalInvalidCodesComponent} from "./modal-invalid-codes/modal-invalid-codes.component";
-import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
+import {UiDirectivesModule} from '@vp/ui-directives';
 
 @NgModule({
 	imports: [
@@ -29,39 +19,19 @@ import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-
 		NgbAccordionModule,
 		TranslateModule,
 		UiDirectivesModule,
-		RouterLink,
-		ReactiveFormsModule,
-		TranslateTextPipe,
-		MarkdownPipe,
-		SortByPipe,
-		ConcatPipe,
+		UiPipesModule,
 	],
 	declarations: [
 		IconComponent,
 		BackendErrorComponent,
+		ContestAccordionComponent,
 		ClearableInputComponent,
-		FooterComponentComponent,
-		AnswerComponent,
-		AnswerCandidateComponent,
-		AnswerListComponent,
-		AccordionComponent,
-		AccordionVoteComponent,
-		AccordionElectionComponent,
-		DynamicHeadingComponent,
-		ModalInvalidCodesComponent,
 	],
 	exports: [
 		IconComponent,
 		BackendErrorComponent,
+		ContestAccordionComponent,
 		ClearableInputComponent,
-		FooterComponentComponent,
-		AnswerComponent,
-		AnswerCandidateComponent,
-		AnswerListComponent,
-		AccordionVoteComponent,
-		AccordionElectionComponent,
-		ModalInvalidCodesComponent,
 	],
 })
-export class UiComponentsModule {
-}
+export class UiComponentsModule {}

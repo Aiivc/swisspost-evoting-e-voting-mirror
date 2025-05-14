@@ -4,6 +4,7 @@
 package ch.post.it.evoting.domain.voting.confirmvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,20 +21,24 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @DisplayName("VotingServerConfirmPayload")
 class VotingServerConfirmPayloadTest extends MapperSetUp {
 
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
 
@@ -44,10 +49,9 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 	@BeforeEach
 	void setup() {
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		final String electionEventId = uuidGenerator.generate();
-		final String verificationCardSetId = uuidGenerator.generate();
-		final String verificationCardId = uuidGenerator.generate();
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		encryptionGroup = GroupTestData.getGqGroup();
@@ -55,13 +59,13 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 		confirmationKey = new ConfirmationKey(contextIds, element);
 
-		final int confirmationAttemptId = 0;
+		final int unsuccessfulConfirmationAttemptCount = 0;
 
 		// Generate random bytes for signature content and create payload signature.
 		SECURE_RANDOM.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
-		votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey, confirmationAttemptId, signature);
+		votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
 
 		// Create expected json
 		rootNode = mapper.createObjectNode();
@@ -79,7 +83,7 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 		confirmationKeyNode.put("element", bigIntegerToBase64(confirmationKey.element().getValue()));
 		rootNode.set("confirmationKey", confirmationKeyNode);
 
-		rootNode.put("confirmationAttemptId", 0);
+		rootNode.put("unsuccessfulConfirmationAttemptCount", 0);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);
@@ -88,18 +92,18 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	@Test
 	@DisplayName("construction with null parameters throws a NullPointerException")
 	void constructWithNullParametersThrows() {
-		final int confirmationAttemptId = 0;
-		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(null, confirmationKey, confirmationAttemptId));
-		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(encryptionGroup, null, confirmationAttemptId));
+		final int unsuccessfulConfirmationAttemptCount = 0;
+		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(null, confirmationKey, unsuccessfulConfirmationAttemptCount));
+		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(encryptionGroup, null, unsuccessfulConfirmationAttemptCount));
 	}
 
 	@Test
 	@DisplayName("construction with confirmation key element not from encryption group throws IllegalArgumentException")
 	void constructWithConfirmationKeyNotInEncryptionGroupThrows() {
-		final int confirmationAttemptId = 0;
+		final int unsuccessfulConfirmationAttemptCount = 0;
 		final GqGroup differentEncryptionGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VotingServerConfirmPayload(differentEncryptionGroup, confirmationKey, confirmationAttemptId));
+				() -> new VotingServerConfirmPayload(differentEncryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount));
 		assertEquals("The confirmation key must be in the encryption group", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -130,18 +134,19 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	@Test
 	@DisplayName("equals returns expected value")
 	void testEquals() {
-		final int confirmationAttemptId = 0;
+		final int unsuccessfulConfirmationAttemptCount = 0;
+		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		final GqElement element1 = gqGroupGenerator.genMember();
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final ConfirmationKey confirmationKey1 = new ConfirmationKey(contextIds, element1);
-		final VotingServerConfirmPayload payload1 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, confirmationAttemptId);
 
+		final VotingServerConfirmPayload payload1 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, unsuccessfulConfirmationAttemptCount);
 		final GqElement element2 = gqGroupGenerator.otherElement(element1);
 		final ConfirmationKey confirmationKey2 = new ConfirmationKey(contextIds, element2);
-		final VotingServerConfirmPayload payload2 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey2, confirmationAttemptId);
+		final VotingServerConfirmPayload payload2 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey2, unsuccessfulConfirmationAttemptCount);
 
-		final VotingServerConfirmPayload payload3 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, confirmationAttemptId);
+		final VotingServerConfirmPayload payload3 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, unsuccessfulConfirmationAttemptCount);
 
 		assertNotEquals(null, payload1);
 		assertNotEquals(payload1, payload2);
@@ -151,9 +156,9 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	@Test
 	@DisplayName("hashCode of equal VotingServerConfirmPayloads is equal")
 	void testHashCode() {
-		final int confirmationAttemptId = 0;
+		final int unsuccessfulConfirmationAttemptCount = 0;
 		final VotingServerConfirmPayload payload = new VotingServerConfirmPayload(votingServerConfirmPayload.getEncryptionGroup(), confirmationKey,
-				confirmationAttemptId, votingServerConfirmPayload.getSignature());
+				unsuccessfulConfirmationAttemptCount, votingServerConfirmPayload.getSignature());
 
 		assertEquals(votingServerConfirmPayload.hashCode(), payload.hashCode());
 	}

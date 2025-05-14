@@ -1,20 +1,9 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
-@if (!noHeader) {
-	<vp-header/>
-}
 
-@if (showHeaderOnly || noHeader) {
-	<vp-compatibility-check/>
-}
-
-<div class="container-lg grid px-0 px-sm-3 py-3 py-md-5" style="--ev-columns: 5; --ev-gap: 1.5rem 3rem">
-	<div class="g-col-5 g-col-md-1 py-3">
-		<vp-stepper [childRouteSnapshot]="childRouteSnapshot" [class.invisible]="showHeaderOnly || noHeader"/>
-	</div>
-
-	<main class="g-col-5 g-col-md-4 g-col-xl-3 bg-white rounded shadow p-3 p-sm-4 h-content" id="main" tabindex="-1">
-		<router-outlet/>
-	</main>
-</div>
+<vp-header></vp-header>
+<vp-stepper></vp-stepper>
+<main id="main" tabindex="-1">
+	<router-outlet></router-outlet>
+</main>

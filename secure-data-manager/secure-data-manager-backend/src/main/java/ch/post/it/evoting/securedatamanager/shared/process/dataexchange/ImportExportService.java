@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
@@ -28,6 +28,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -38,57 +39,54 @@ import org.springframework.util.FileSystemUtils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 @Service
 public class ImportExportService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportService.class);
-	private static final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
+	private static final byte[] ASSOCIATED_DATA = new byte[] {};
 	private static final String FILE_NAME_PATTERN = "export-[%s]-%s-%s.sdm"; // export-[StepNumber]-{Seed}-{timestamp].sdm
-	private static final String FILE_NAME_PARTIAL_PATTERN = "export-partial-[%s]-%s-%s.sdm"; // export-partial-[StepNumber]-{Seed}-{timestamp].sdm
 
 	private final String electionEventSeed;
-	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
-	private final ElectionEventService electionEventService;
-	private final ImportExportDatabaseService importExportDatabaseService;
+	private final ImportExportOrientDbService importExportOrientDbService;
 	private final ImportExportFileSystemService importExportFileSystemService;
-	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService;
+	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
 	private final char[] importExportZipPassword;
+	private final ObjectMapper objectMapper;
+	private final ElectionEventRepository electionEventRepository;
 
 	public ImportExportService(
-			final ObjectMapper objectMapper,
+			@Value("${sdm.election.event.seed}")
+			final String electionEventSeed,
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
-			final ElectionEventService electionEventService,
-			final ImportExportDatabaseService importExportDatabaseService,
+			final ImportExportOrientDbService importExportOrientDbService,
 			final ImportExportFileSystemService importExportFileSystemService,
-			final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService,
-			@Value("${sdm.election-event-seed}")
-			final String electionEventSeed,
-			@Value("${sdm.process.data-exchange.zip-password}")
-			final char[] importExportZipPassword) {
-		this.objectMapper = objectMapper;
+			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
+			@Value("${import.export.zip.password}")
+			final char[] importExportZipPassword,
+			final ObjectMapper objectMapper,
+			final ElectionEventRepository electionEventRepository) {
+		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
-		this.electionEventService = electionEventService;
-		this.importExportDatabaseService = importExportDatabaseService;
+		this.importExportOrientDbService = importExportOrientDbService;
 		this.importExportFileSystemService = importExportFileSystemService;
-		this.symmetricEncryptionDecryptionService = symmetricEncryptionDecryptionService;
-
-		this.electionEventSeed = validateSeed(electionEventSeed);
+		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
 		this.importExportZipPassword = PasswordValidation.validate(importExportZipPassword, "import export zip", StandardCharsets.ISO_8859_1);
+		this.objectMapper = objectMapper;
+		this.electionEventRepository = electionEventRepository;
 	}
 
 	public void importElectionEventData(final int exchangeIndex, final Path importPath) {
@@ -96,8 +94,9 @@ public class ImportExportService {
 		checkArgument(Files.exists(importPath), "The import file does not exist.");
 
 		try (final InputStream inputStream = Files.newInputStream(importPath);
-				final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream, importExportZipPassword,
+				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword,
 						ASSOCIATED_DATA)) {
+
 			final Path unzipDirectory = unzip(decryptedStream);
 
 			final ImportExportManifest manifest = readManifest(unzipDirectory);
@@ -113,8 +112,9 @@ public class ImportExportService {
 					WorkflowStep.getImportStep(exchangeIndex), importStepFromManifest);
 
 			// Check if the election event matches the current election event
-			final String electionEventId = this.electionEventService.findElectionEventId();
-			if (electionEventId != null) {
+			final List<String> electionEventIds = this.electionEventRepository.listIds();
+			if (!electionEventIds.isEmpty()) {
+				final String electionEventId = electionEventIds.getFirst();
 				checkState(electionEventId.equals(manifest.electionEventId()),
 						IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE + ". [electionEventId: %s, manifestElectionEventId: %s]",
 						electionEventId, manifest.electionEventId());
@@ -125,7 +125,7 @@ public class ImportExportService {
 					IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE + ". [electionEventSeed: %s, manifestElectionEventSeed: %s]",
 					electionEventSeed, manifest.electionEventSeed());
 
-			importDatabase(unzipDirectory);
+			importOrientDb(unzipDirectory);
 			importExportFileSystemService.importFileSystem(unzipDirectory);
 
 			deleteDirectory(unzipDirectory);
@@ -139,13 +139,11 @@ public class ImportExportService {
 
 		final Path zipDirectory = createTemporaryDirectory();
 
-		final int convertedExchangeIndex = convertExchangeIndex(exchangeIndex);
-
-		createManifest(electionEventId, convertedExchangeIndex, zipDirectory);
-		LOGGER.debug("Manifest created. [electionEventId: {}, exchangeIndex: {}]", electionEventId, convertedExchangeIndex);
+		createManifest(electionEventId, exchangeIndex, zipDirectory);
+		LOGGER.debug("Manifest created. [electionEventId: {}, exchangeIndex: {}]", electionEventId, exchangeIndex);
 
 		try {
-			exportDatabase(zipDirectory, electionEventId);
+			exportOrientDb(zipDirectory, electionEventId);
 			importExportFileSystemService.exportFileSystem(electionEventId, zipDirectory, exchangeIndex);
 
 			final String electionEventExportFilename = getExportFilename(exchangeIndex, true);
@@ -162,7 +160,7 @@ public class ImportExportService {
 					}
 				});
 				t.start();
-				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
+				streamedEncryptionDecryptionService.encrypt(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);
@@ -174,18 +172,13 @@ public class ImportExportService {
 	public String getExportFilename(final int exchangeIndex, final boolean withExportTime) {
 		final String exportTime;
 		if (withExportTime) {
-			final LocalDateTime timestamp = LocalDateTimeUtils.now();
+			final LocalDateTime timestamp = LocalDateTime.now();
 			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
 			exportTime = timestamp.format(timeFormatter);
 		} else {
 			exportTime = "*";
 		}
 
-		// The exchange index 50 is used for partial exports. It is converted to 5.
-		if (exchangeIndex == 50) {
-			final int convertedExchangeIndex = convertExchangeIndex(exchangeIndex);
-			return String.format(FILE_NAME_PARTIAL_PATTERN, convertedExchangeIndex, electionEventSeed, exportTime);
-		}
 		return String.format(FILE_NAME_PATTERN, exchangeIndex, electionEventSeed, exportTime);
 	}
 
@@ -225,12 +218,12 @@ public class ImportExportService {
 		}
 	}
 
-	private void importDatabase(final Path directory) {
+	private void importOrientDb(final Path directory) {
 		try {
 			final Path dbDump = directory.resolve(Constants.DBDUMP_FILE_NAME);
-			importExportDatabaseService.importDatabase(dbDump);
+			importExportOrientDbService.importOrientDb(dbDump);
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Cannot import database.", e);
+			throw new UncheckedIOException("Cannot import orient DB.", e);
 		}
 	}
 
@@ -246,16 +239,12 @@ public class ImportExportService {
 		}
 	}
 
-	private void exportDatabase(final Path directory, final String electionEventId) {
-		final Path dbDump = directory.resolve(Constants.DBDUMP_FILE_NAME);
-		importExportDatabaseService.exportDatabase(dbDump, electionEventId);
-	}
-
-	private int convertExchangeIndex(final int exchangeIndex) {
-		// The exchange index 50 is used for partial exports. It is converted to 5.
-		if (exchangeIndex == 50) {
-			return 5;
+	private void exportOrientDb(final Path directory, final String electionEventId) {
+		try {
+			final Path dbDump = directory.resolve(Constants.DBDUMP_FILE_NAME);
+			importExportOrientDbService.exportOrientDb(dbDump, electionEventId);
+		} catch (final IOException | ResourceNotFoundException e) {
+			throw new IllegalStateException("Cannot export orient DB.", e);
 		}
-		return exchangeIndex;
 	}
 }

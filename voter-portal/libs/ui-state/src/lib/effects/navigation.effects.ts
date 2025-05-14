@@ -1,68 +1,41 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {inject, Injectable} from '@angular/core';
-import {Router} from '@angular/router';
-import {Actions, createEffect, ofType} from '@ngrx/effects';
-import {tap} from 'rxjs/operators';
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { tap } from 'rxjs/operators';
 import {
 	ChooseActions,
-	ConfirmActions,
-	InitializationActions,
 	LegalTermsActions,
 	ReviewActions,
 	SharedActions,
 	StartVotingActions,
 	VerifyActions,
-} from '@vp/ui-state';
+} from '../actions/shared-state.actions';
 
 @Injectable()
 export class NavigationEffects {
-	private readonly actions$ = inject(Actions);
-	private readonly router = inject(Router);
-
-	navigateToError$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(InitializationActions.initializationFailed),
-				tap(() => {
-					void this.router.navigate([''])
-				})
-			),
-		{dispatch: false}
-	);
-
-	navigateToLegalTerms$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(InitializationActions.initializationLoaded),
-				tap(() => {
-					void this.router.navigate(['/legal-terms'])
-				})
-			),
-		{dispatch: false}
-	);
-
 	navigateToStartVoting$ = createEffect(
 		() =>
 			this.actions$.pipe(
 				ofType(SharedActions.loggedOut, LegalTermsActions.agreeClicked),
 				tap(() => {
-					void this.router.navigate(['/start-voting'])
+					this.router.navigate(['/start-voting']).then((_) => {});
 				})
 			),
-		{dispatch: false}
+		{ dispatch: false }
 	);
 
 	navigateToChoose$ = createEffect(
 		() =>
 			this.actions$.pipe(
-				ofType(StartVotingActions.textsLoaded, ReviewActions.sealVoteCanceled),
+				ofType(StartVotingActions.ballotLoaded, ReviewActions.sealVoteCanceled),
 				tap(() => {
-					void this.router.navigate(['/choose'])
+					this.router.navigate(['/choose']).then((_) => {});
 				})
 			),
-		{dispatch: false}
+		{ dispatch: false }
 	);
 
 	navigateToReview$ = createEffect(
@@ -70,10 +43,10 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(ChooseActions.reviewClicked),
 				tap(() => {
-					void this.router.navigate(['/review'])
+					this.router.navigate(['/review']).then((_) => {});
 				})
 			),
-		{dispatch: false}
+		{ dispatch: false }
 	);
 
 	navigateToVerify$ = createEffect(
@@ -81,13 +54,13 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(
 					ReviewActions.sealedVoteLoaded,
-					StartVotingActions.shortChoiceReturnCodesLoaded
+					StartVotingActions.choiceReturnCodesLoaded
 				),
 				tap(() => {
-					void this.router.navigate(['/verify'])
+					this.router.navigate(['/verify']).then((_) => {});
 				})
 			),
-		{dispatch: false}
+		{ dispatch: false }
 	);
 
 	navigateToConfirm$ = createEffect(
@@ -98,20 +71,14 @@ export class NavigationEffects {
 					StartVotingActions.voteCastReturnCodeLoaded
 				),
 				tap(() => {
-					void this.router.navigate(['/confirm'])
+					this.router.navigate(['/confirm']).then((_) => {});
 				})
 			),
-		{dispatch: false}
+		{ dispatch: false }
 	);
 
-	navigateToFinalization$ = createEffect(
-		() =>
-			this.actions$.pipe(
-				ofType(ConfirmActions.endClicked),
-				tap(() => {
-					void this.router.navigate(['/end']);
-				})
-			),
-		{dispatch: false}
-	);
+	constructor(
+		private readonly actions$: Actions,
+		private readonly router: Router
+	) {}
 }

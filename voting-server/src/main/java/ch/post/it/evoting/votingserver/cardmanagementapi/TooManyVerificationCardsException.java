@@ -10,4 +10,5 @@ public class TooManyVerificationCardsException extends RuntimeException {
 	public TooManyVerificationCardsException(final String message) {
 		super(message);
 	}
+
 }

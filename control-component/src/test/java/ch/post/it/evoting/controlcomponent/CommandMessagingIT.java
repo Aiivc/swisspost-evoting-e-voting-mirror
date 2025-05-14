@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -9,7 +9,7 @@ import static org.springframework.transaction.TransactionDefinition.ISOLATION_SE
 import static org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW;
 
 import java.security.SecureRandom;
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +24,6 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -54,19 +53,12 @@ class CommandMessagingIT {
 				.nodeId(1)
 				.build();
 
-		final byte[] requestPayloadHashBytes = new byte[10];
-		secureRandom.nextBytes(requestPayloadHashBytes);
-		final Instant requestTimestamp = Instant.now();
-		final byte[] responsePayloadHashBytes = new byte[10];
-		secureRandom.nextBytes(responsePayloadHashBytes);
-		final byte[] responsePayloadBytes = new byte[10];
-		secureRandom.nextBytes(responsePayloadBytes);
-
-		final ImmutableByteArray requestPayloadHash = new ImmutableByteArray(requestPayloadHashBytes);
-		final ImmutableByteArray responsePayloadHash = new ImmutableByteArray(responsePayloadHashBytes);
-		final ImmutableByteArray responsePayload = new ImmutableByteArray(responsePayloadBytes);
-
-		final Instant responseTimestamp = Instant.now();
+		final byte[] requestPayload = new byte[10];
+		secureRandom.nextBytes(requestPayload);
+		final LocalDateTime requestDateTime = LocalDateTime.now();
+		final byte[] responsePayload = new byte[10];
+		secureRandom.nextBytes(responsePayload);
+		final LocalDateTime responseDateTime = LocalDateTime.now();
 
 		final TransactionTemplate outerTransactionTemplate = new TransactionTemplate(transactionManager);
 		outerTransactionTemplate.setIsolationLevel(ISOLATION_SERIALIZABLE);
@@ -77,11 +69,10 @@ class CommandMessagingIT {
 
 		final DataIntegrityViolationException exception = assertThrows(DataIntegrityViolationException.class,
 				() -> outerTransactionTemplate.executeWithoutResult(outerStatus -> {
-					commandService.save(commandId1, requestPayloadHash, requestTimestamp, responsePayloadHash, responsePayload, responseTimestamp);
+					commandService.save(commandId1, requestPayload, requestDateTime, responsePayload, responseDateTime);
 
 					innerTransactionTemplate.executeWithoutResult(innerStatus ->
-							commandService.save(commandId2, requestPayloadHash, requestTimestamp, responsePayloadHash, responsePayload,
-									responseTimestamp));
+							commandService.save(commandId2, requestPayload, requestDateTime, responsePayload, responseDateTime));
 				}));
 
 		assertTrue(Throwables.getRootCause(exception).getMessage().contains("ERROR: duplicate key value violates unique constraint \"command_uk\""));

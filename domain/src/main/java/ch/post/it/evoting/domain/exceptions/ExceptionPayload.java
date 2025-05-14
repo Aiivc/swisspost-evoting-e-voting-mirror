@@ -3,16 +3,15 @@
  */
 package ch.post.it.evoting.domain.exceptions;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 public record ExceptionPayload(String correlationId, int nodeId, Throwable throwable) {
 
 	public ExceptionPayload {
 		checkNotNull(correlationId);
-		checkArgument(ControlComponentNode.ids().contains(nodeId));
+		checkArgument(NODE_IDS.contains(nodeId));
 		checkNotNull(throwable);
 	}
 }

@@ -3,11 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
 
 /**
  * Summary of the election group.
@@ -17,14 +13,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
  * @param authorizations           the list of authorizations.
  * @param elections                the list of elections.
  */
-public record ElectionGroupSummary(String electionGroupId, ImmutableList<Description> electionGroupDescription, int electionGroupPosition,
-								   ImmutableList<AuthorizationSummary> authorizations, ImmutableList<ElectionSummary> elections) {
+public record ElectionGroupSummary(String electionGroupId, List<Description> electionGroupDescription, int electionGroupPosition,
+								   List<AuthorizationSummary> authorizations, List<ElectionSummary> elections) {
 
-	public ElectionGroupSummary {
-		validateXsToken(electionGroupId);
-		checkNotNull(electionGroupDescription);
-		checkArgument(electionGroupPosition >= 1, "The election group position must be strictly positive.");
-		checkNotNull(authorizations);
-		checkNotNull(elections);
-	}
 }

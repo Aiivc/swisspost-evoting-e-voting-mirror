@@ -30,8 +30,8 @@ import ch.post.it.evoting.tools.xmlsignature.keystore.KeystoreRepository;
 public class XmlSignatureCommandLine {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(XmlSignatureCommandLine.class);
-	private static final String USAGE_TEXT = "Usage : java -Ddirect-trust.keystore.location=<direct-trust-keystoreFile> "
-			+ "-Ddirect-trust.password.location=<direct-trust-passFile> -jar xml-signature.jar <"
+	private static final String USAGE_TEXT = "Usage : java -Ddirect.trust.keystore.location=<direct-trust-keystoreFile> "
+			+ "-Ddirect.trust.keystore.password.location=<direct-trust-passFile> -jar xml-signature.jar <"
 			+ String.join("|", Arrays.stream(SupportedFileType.values()).map(SupportedFileType::name).toList())
 			+ "> <"
 			+ String.join("|", Arrays.stream(Action.values()).map(Action::name).toList())
@@ -56,10 +56,17 @@ public class XmlSignatureCommandLine {
 			final SupportedFileType fileType = SupportedFileType.valueOf(args[0]);
 			final Action action = Action.valueOf(args[1]);
 			final Path filePath = Path.of(args[2]);
-			final XmlSigner xmlSigner = new XmlSigner();
+
+			final SignatureGeneration signatureGeneration = getSignatureGeneration(keystoreRepository,
+					Action.VERIFY.equals(action) ? null : fileType.getSigningAlias());
+			final SignatureVerification signatureVerification = getSignatureVerification(keystoreRepository);
+
+			final XmlSigner<?> xmlSigner = fileType.getSignerClass()
+					.getDeclaredConstructor(SignatureGeneration.class, SignatureVerification.class)
+					.newInstance(signatureGeneration, signatureVerification);
 
 			// Apply action by signer.
-			final Result result = action.apply(xmlSigner, filePath, keystoreRepository, fileType.getSigningAlias());
+			final Result result = action.apply(xmlSigner, filePath);
 
 			result.logAsJson();
 

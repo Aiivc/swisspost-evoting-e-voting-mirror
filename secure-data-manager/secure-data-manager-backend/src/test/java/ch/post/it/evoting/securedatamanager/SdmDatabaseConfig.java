@@ -14,12 +14,16 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.web.client.RestTemplate;
 
-import ch.post.it.evoting.securedatamanager.online.process.download.DownloadEncryptedLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.online.process.download.DownloadVerificationCardSetService;
+import ch.post.it.evoting.securedatamanager.online.process.download.EncryptedLongReturnCodeSharesDownloadService;
+import ch.post.it.evoting.securedatamanager.online.process.download.VotingCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.VotingCardSetGenerateBallotService;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 /**
  * MVC Configuration
@@ -30,7 +34,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetSe
 @Profile("test")
 public class SdmDatabaseConfig {
 
-	@Value("${sdm.path.workspace}")
+	@Value("${sdm.workspace}")
 	private String workspace;
 
 	@Bean
@@ -39,13 +43,30 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public DownloadVerificationCardSetService verificationCardSetDownloadService(
-			final VerificationCardSetService verificationCardSetService,
-			final DownloadEncryptedLongReturnCodeSharesService downloadEncryptedLongReturnCodeSharesService,
-			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
+	public VotingCardSetDownloadService votingCardSetDownloadService(
+			final VotingCardSetRepository votingCardSetRepository,
+			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
+			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new DownloadVerificationCardSetService(false, verificationCardSetService, downloadEncryptedLongReturnCodeSharesService,
-				controlComponentCodeSharesPayloadFileRepository, setupComponentVerificationDataPayloadFileRepository);
+		return new VotingCardSetDownloadService(false, votingCardSetRepository, configurationEntityStatusService,
+				nodeContributionsResponsesFileRepository, encryptedLongReturnCodeSharesDownloadService,
+				setupComponentVerificationDataPayloadFileRepository);
+	}
+
+	@Bean
+	public VotingCardSetGenerateBallotService votingCardSetGenerateBallotService(
+			final BallotBoxRepository ballotBoxRepository,
+			final VotingCardSetRepository votingCardSetRepository,
+			final BallotDataGeneratorService ballotDataGeneratorService,
+			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		return new VotingCardSetGenerateBallotService(ballotBoxRepository, votingCardSetRepository, ballotDataGeneratorService,
+				configurationEntityStatusService);
+	}
+
+	@Bean
+	public BallotDataGeneratorService getBallotDataGeneratorService() {
+		return mock(BallotDataGeneratorService.class);
 	}
 
 	@Bean
@@ -59,7 +80,7 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	DownloadEncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesDownloadService() {
-		return mock(DownloadEncryptedLongReturnCodeSharesService.class);
+	EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService() {
+		return mock(EncryptedLongReturnCodeSharesDownloadService.class);
 	}
 }

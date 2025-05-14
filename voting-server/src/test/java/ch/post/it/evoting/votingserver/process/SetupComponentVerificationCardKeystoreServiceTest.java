@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,24 +29,21 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 @DisplayName("SetupComponentVerificationCardKeystoreService")
 @ExtendWith(MockitoExtension.class)
 class SetupComponentVerificationCardKeystoreServiceTest {
-	private static final Random random = RandomFactory.createRandom();
-	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static final String DUMMY_KEYSTORE = "%s=".formatted(random.genRandomString(571, base64Alphabet));
+	private static final String DUMMY_UUID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String DUMMY_KEYSTORE = "%s=".formatted(RandomFactory.createRandom().genRandomString(571, base64Alphabet));
 
+	private final ObjectMapper objectMapper = new ObjectMapper();
 	private SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository;
 	private ElectionEventContextService electionEventContextService;
 	private SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
@@ -70,18 +68,13 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 	void loadVerificationCardKeystoreDoesNotThrowIfInValidPeriod(final LocalDateTime now, final LocalDateTime start, final LocalDateTime finish)
 			throws JsonProcessingException {
 		setupCommonMocks(start, finish);
-		final String electionEventId = uuidGenerator.generate();
-		final String verificationCardSetId = uuidGenerator.generate();
-		final String verificationCardId = uuidGenerator.generate();
 
 		final var setupComponentVerificationCardKeystoreEntity = new SetupComponentVerificationCardKeystoreEntity(
-				new VerificationCardEntity(),
-				new ImmutableByteArray(objectMapper.writeValueAsBytes(new VerificationCardKeystore(verificationCardId, DUMMY_KEYSTORE))));
+				new VerificationCardEntity(), objectMapper.writeValueAsBytes(new VerificationCardKeystore(DUMMY_UUID, DUMMY_KEYSTORE)));
 		when(setupComponentVerificationCardKeystoreRepository.findById(any())).thenReturn(Optional.of(setupComponentVerificationCardKeystoreEntity));
 
 		assertDoesNotThrow(
-				() -> setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(electionEventId, verificationCardSetId,
-						verificationCardId, () -> now));
+				() -> setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(DUMMY_UUID, DUMMY_UUID, DUMMY_UUID, () -> now));
 	}
 
 	public static Stream<Arguments> loadVerificationCardKeystoreDoesNotThrowIfInValidPeriodProvider() {
@@ -96,17 +89,13 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 	@MethodSource("loadVerificationCardKeystoreThrowsIfInInvalidPeriodProvider")
 	void loadVerificationCardKeystoreThrowsIfInInvalidPeriod(final LocalDateTime now, final LocalDateTime start, final LocalDateTime finish) {
 		setupCommonMocks(start, finish);
-		final String electionEventId = uuidGenerator.generate();
-		final String verificationCardSetId = uuidGenerator.generate();
-		final String verificationCardId = uuidGenerator.generate();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-				() -> setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(electionEventId, verificationCardSetId,
-						verificationCardId, () -> now));
+				() -> setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(DUMMY_UUID, DUMMY_UUID, DUMMY_UUID, () -> now));
 
 		final String errorMessage = String.format(
-				"Cannot load verification card keystore outside the opened election time window. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s, startTime: %s, finishTime: %s]",
-				electionEventId, verificationCardSetId, verificationCardId, start, finish);
+				"Cannot load verification card keystore outside the opened election time window. [electionEventId: %s, verificationCardId: %s, startTime: %s, finishTime: %s]",
+				DUMMY_UUID, DUMMY_UUID, start, finish);
 		assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 	}
 

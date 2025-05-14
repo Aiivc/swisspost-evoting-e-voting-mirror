@@ -3,12 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.REQUEST_CC_KEYS;
 import static com.google.common.base.Preconditions.checkState;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,14 +18,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
@@ -57,26 +57,26 @@ public class RequestCcKeysService {
 	}
 
 	/**
-	 * Uploads the election event context and requests the Control Components public keys for an election event based on the given id.
+	 * Uploads the election event context and requests the Control Components keys for an election event based on the given id.
 	 *
-	 * @param electionEventId identifies the election event for which the Control Component public keys are requested.
+	 * @param electionEventId identifies the election event for which Control Components keys are requested.
 	 */
-	public void requestCcKeys(final String electionEventId) {
+	public void requestCCKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final WorkflowTask workflowTask = new WorkflowTask(
-				() -> performRequestCcKeys(electionEventId),
-				() -> LOGGER.info("Control Component public keys requested successfully. [electionEventId: {}]", electionEventId),
-				throwable -> LOGGER.error("Control Component public keys request failed. [electionEventId: {}]", electionEventId, throwable)
+				() -> performRequestCCKeys(electionEventId),
+				() -> LOGGER.info("Control Components keys requested successfully. [electionEventId: {}]", electionEventId),
+				throwable -> LOGGER.error("Control Components keys request failed. [electionEventId: {}]", electionEventId, throwable)
 		);
 
 		workflowStepRunner.run(REQUEST_CC_KEYS, workflowTask);
 	}
 
-	void performRequestCcKeys(final String electionEventId) {
-		// Upload the Election Event Context and get the Control Component public keys.
+	void performRequestCCKeys(final String electionEventId) {
+		// Upload the Election Event Context
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
+		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
 						String.format(UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE + "[electionEventId: %s]",
 								electionEventId))
 				.post()
@@ -87,29 +87,29 @@ public class RequestCcKeysService {
 				.retrieve()
 				.bodyToFlux(ControlComponentPublicKeysPayload.class)
 				.retryWhen(retryBackoffSpec)
-				.collect(toImmutableList())
+				.collectList()
 				.block();
 
 		checkState(controlComponentPublicKeysPayloads != null,
-				"Response of the request for the Control Component public keys body is null. [electionEventId: %s]",
+				"Response of the request for the Control Components keys body is null. [electionEventId: %s]",
 				electionEventId);
 		LOGGER.info(
-				"Successfully uploaded the election event context payload and retrieved Control Component public keys payloads. [electionEventId: {}]",
+				"Successfully uploaded the election event context payload and retrieved control component public keys payloads. [electionEventId: {}]",
 				electionEventId);
 
-		// Check the consistency of the Control component public keys.
-		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentNode.ids().size(),
-				"There number of Control Component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
-				controlComponentPublicKeysPayloads.size(), ControlComponentNode.ids().size(), electionEventId);
+		// Check the consistency of the Control component public keys
+		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentConstants.NODE_IDS.size(),
+				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
+				controlComponentPublicKeysPayloads.size(), ControlComponentConstants.NODE_IDS.size(), electionEventId);
 
-		final ImmutableSet<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
+		final Set<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.map(ControlComponentPublicKeys::nodeId)
-				.collect(toImmutableSet());
+				.collect(Collectors.toSet());
 
-		checkState(payloadNodeIds.equals(ControlComponentNode.ids()),
-				"The Control Component public keys payloads node ids do not match the expected node ids. [received: %s, expected: %s, electionEventId: %s]",
-				payloadNodeIds, ControlComponentNode.ids(), electionEventId);
+		checkState(payloadNodeIds.equals(ControlComponentConstants.NODE_IDS),
+				"The control component public keys payloads node ids do not match the expected node ids. [received: %s, expected: %s, electionEventId: %s]",
+				payloadNodeIds, ControlComponentConstants.NODE_IDS, electionEventId);
 
 		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getElectionEventId().equals(electionEventId),
 				"The controlComponentPublicKeysPayload's election event id must correspond to the election event id of the request"));
@@ -117,7 +117,7 @@ public class RequestCcKeysService {
 		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getEncryptionGroup().equals(encryptionGroup),
 				"The controlComponentPublicKeysPayload's group must correspond to the group stored by the secure-data-manager."));
 
-		// Persists the Control Component public keys.
+		// Persists the Control component public keys
 		controlComponentPublicKeysPayloads.forEach(controlComponentPublicKeysService::save);
 	}
 

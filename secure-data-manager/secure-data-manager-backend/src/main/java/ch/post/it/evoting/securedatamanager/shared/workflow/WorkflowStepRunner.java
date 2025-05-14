@@ -3,8 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.COMPUTE;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -12,8 +14,6 @@ import java.util.concurrent.ExecutorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @Service
 public class WorkflowStepRunner {
@@ -42,7 +42,7 @@ public class WorkflowStepRunner {
 	/**
 	 * <p>Runs a {@code workflowStep} composed of a single {@code workflowTask}. Default actions are executed on completion of the task.</p>
 	 *
-	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep the workflow step to execute. Must be non-null.
 	 * @param workflowTask the associated task to execute. Must be non-null.
@@ -51,19 +51,19 @@ public class WorkflowStepRunner {
 		checkNotNull(workflowStep);
 		checkNotNull(workflowTask);
 
-		run(workflowStep, null, ImmutableList.of(workflowTask), EMPTY_ACTION, EMPTY_ACTION, EMPTY_ACTION, fixedThreadExecutorService);
+		run(workflowStep, null, List.of(workflowTask), EMPTY_ACTION, EMPTY_ACTION, EMPTY_ACTION, fixedThreadExecutorService);
 	}
 
 	/**
-	 * <p>Runs a {@code workflowStep} composed of a list of {@code workflowTasks}. The {@code workflowTasks} are run in parallel. Default actions are
-	 * executed on completion of the tasks.</p>
+	 * <p>Runs a {@code workflowStep} composed of a {@code preWorkflowTask} and a list of {@code workflowTasks}. The pre-workflow task is run first
+	 * and if it succeed then the {@code workflowTasks} are run in parallel. Default actions are executed on completion of the tasks.</p>
 	 *
-	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep  the workflow step to execute. Must be non-null.
-	 * @param workflowTasks the associated tasks list to execute. Must be non-null.
+	 * @param workflowTasks the associated tasks to execute. Must be non-null.
 	 */
-	public void run(final WorkflowStep workflowStep, final ImmutableList<WorkflowTask> workflowTasks) {
+	public void run(final WorkflowStep workflowStep, final List<WorkflowTask> workflowTasks) {
 		checkNotNull(workflowStep);
 		checkNotNull(workflowTasks);
 
@@ -72,15 +72,15 @@ public class WorkflowStepRunner {
 
 	/**
 	 * <p>Runs a {@code workflowStep} composed of a {@code preWorkflowTask} and a list of {@code workflowTasks}. The pre-workflow task is run first
-	 * and if it succeeds then the {@code workflowTasks} are run in parallel. Default actions are executed on completion of the tasks.</p>
+	 * and if it succeed then the {@code workflowTasks} are run in parallel. Default actions are executed on completion of the tasks.</p>
 	 *
-	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep    the workflow step to execute. Must be non-null.
 	 * @param preWorkflowTask a task to be executed before the workflow tasks.
 	 * @param workflowTasks   the associated tasks to execute. Must be non-null.
 	 */
-	public void run(final WorkflowStep workflowStep, final PreWorkflowTask<?> preWorkflowTask, final ImmutableList<WorkflowTask> workflowTasks) {
+	public void run(final WorkflowStep workflowStep, final PreWorkflowTask<?> preWorkflowTask, final List<WorkflowTask> workflowTasks) {
 		checkNotNull(workflowStep);
 		checkNotNull(preWorkflowTask);
 		checkNotNull(workflowTasks);
@@ -92,12 +92,12 @@ public class WorkflowStepRunner {
 	 * <p>Runs a {@code workflowStep} composed of a list of {@code workflowTasks}. The tasks are run sequentially. Default actions are executed on
 	 * completion of the tasks.</p>
 	 *
-	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep  the workflow step to execute. Must be non-null.
-	 * @param workflowTasks the associated tasks list to execute. Must be non-null.
+	 * @param workflowTasks the associated tasks to execute. Must be non-null.
 	 */
-	public void runSequential(final WorkflowStep workflowStep, final ImmutableList<WorkflowTask> workflowTasks) {
+	public void runSequential(final WorkflowStep workflowStep, final List<WorkflowTask> workflowTasks) {
 		checkNotNull(workflowStep);
 		checkNotNull(workflowTasks);
 
@@ -108,7 +108,7 @@ public class WorkflowStepRunner {
 	 * <p>Runs a {@code workflowStep} composed of a single {@code workflowTask}. Default actions are executed in case of success, failure and
 	 * completion.</p>
 	 *
-	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep the workflow step to execute. Must be non-null.
 	 * @param workflowTask the associated task to execute. Must be non-null.
@@ -117,14 +117,14 @@ public class WorkflowStepRunner {
 		checkNotNull(workflowStep);
 		checkNotNull(workflowTask);
 
-		run(workflowStep, preWorkflowTask, ImmutableList.of(workflowTask), EMPTY_ACTION, EMPTY_ACTION, EMPTY_ACTION, fixedThreadExecutorService);
+		run(workflowStep, preWorkflowTask, List.of(workflowTask), EMPTY_ACTION, EMPTY_ACTION, EMPTY_ACTION, fixedThreadExecutorService);
 	}
 
 	/**
 	 * <p>Runs a {@code workflowStep} composed of a single {@code workflowTask}. Default actions are executed in case of success and failure, while
 	 * {@code completeAction} is executed on completion.</p>
 	 *
-	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep   the workflow step to execute. Must be non-null.
 	 * @param workflowTask   the associated task to execute. Must be non-null.
@@ -136,19 +136,19 @@ public class WorkflowStepRunner {
 		checkNotNull(workflowTask);
 		checkNotNull(completeAction);
 
-		run(workflowStep, preWorkflowTask, ImmutableList.of(workflowTask), EMPTY_ACTION, EMPTY_ACTION, completeAction, fixedThreadExecutorService);
+		run(workflowStep, preWorkflowTask, List.of(workflowTask), EMPTY_ACTION, EMPTY_ACTION, completeAction, fixedThreadExecutorService);
 	}
 
 	/**
 	 * <p>Runs a {@code workflowStep} composed of a a list of {@code workflowTasks}. Default actions are executed in case of success and failure,
 	 * while {@code completeAction} is executed on completion.</p>
 	 *
-	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep  the workflow step to execute. Must be non-null.
 	 * @param workflowTasks the associated tasks to execute. Must be non-null.
 	 */
-	public void run(final WorkflowStep workflowStep, final ImmutableList<WorkflowTask> workflowTasks, final Runnable completeAction) {
+	public void run(final WorkflowStep workflowStep, final List<WorkflowTask> workflowTasks, final Runnable completeAction) {
 		checkNotNull(workflowStep);
 		checkNotNull(workflowTasks);
 
@@ -159,14 +159,14 @@ public class WorkflowStepRunner {
 	 * <p>Runs a {@code workflowStep} composed of a a list of {@code workflowTasks}. {@code successAction} is executed on successful completion of
 	 * the tasks, {@code failureAction} on failed completion of the tasks and a default action on completion regardless of result.</p>
 	 *
-	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, ImmutableList, Runnable, Runnable, Runnable, ExecutorService)}.
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep  the workflow step to execute. Must be non-null.
 	 * @param workflowTasks the associated tasks to execute. Must be non-null.
 	 * @param successAction the action to be executed in case of success of all tasks. Must be non-null.
 	 * @param failureAction the action to be executed in case after failure of any task. Must be non-null.
 	 */
-	public void run(final WorkflowStep workflowStep, final ImmutableList<WorkflowTask> workflowTasks, final Runnable successAction,
+	public void run(final WorkflowStep workflowStep, final List<WorkflowTask> workflowTasks, final Runnable successAction,
 			final Runnable failureAction) {
 
 		checkNotNull(workflowStep);
@@ -198,7 +198,7 @@ public class WorkflowStepRunner {
 	 * @param completeAction  the action to be executed on completion of all tasks.
 	 * @param executorService the executor service to run the tasks.
 	 */
-	private void run(final WorkflowStep workflowStep, final PreWorkflowTask<?> preWorkflowTask, final ImmutableList<WorkflowTask> workflowTasks,
+	private void run(final WorkflowStep workflowStep, final PreWorkflowTask<?> preWorkflowTask, final List<WorkflowTask> workflowTasks,
 			final Runnable successAction, final Runnable failureAction, final Runnable completeAction, final ExecutorService executorService) {
 
 		LOGGER.debug("Starting the workflow step [{}]...", workflowStep.name());

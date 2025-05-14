@@ -15,17 +15,16 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTE
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_STEP_NOT_EXIST_MESSAGE;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.MIX_BALLOT_BOX_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.PAYLOAD_SIGNATURE_IS_INVALID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.BAD_SDM_OUTPUT_FOLDER_PATH;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.BALLOT_BOX_NOT_CLOSED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CHECK_ZIP_PASSWORD;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONFIGURATION_ANONYMIZED_MISSING;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONFIGURE_VOTER_PORTAL_INVALID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONNECTION_ERROR;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.DEFAULT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT;
@@ -37,6 +36,7 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExcep
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.OUTPUT_FOLDER_MISSING;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.TIME_OUT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.USB_DIRECTORY_NOT_EXIST;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.VOTER_PORTAL_NOT_ENABLED;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -59,8 +59,8 @@ public class WorkflowExceptionHandler {
 		return switch (step) {
 			// case PRE_CONFIGURE is treated in default
 			case PRE_COMPUTE -> handlePreComputeException(toCheck);
-			case EXPORT_TO_ONLINE_1, EXPORT_TO_SETUP_2, EXPORT_TO_ONLINE_3, EXPORT_TO_ONLINE_4, EXPORT_TO_TALLY_5, COLLECT_DATA_VERIFIER_SETUP,
-				 COLLECT_DATA_VERIFIER_TALLY -> handleExportException(toCheck);
+			case EXPORT_TO_ONLINE_1, EXPORT_TO_SETUP_2, EXPORT_TO_ONLINE_3, EXPORT_TO_ONLINE_4, EXPORT_TO_TALLY_5, SETUP_DATA_COLLECTION,
+					TALLY_DATA_COLLECTION -> handleExportException(toCheck);
 			case IMPORT_FROM_SETUP_1, IMPORT_FROM_ONLINE_2, IMPORT_FROM_SETUP_3, IMPORT_FROM_SETUP_4, IMPORT_FROM_ONLINE_5 ->
 					handleImportException(toCheck);
 			case REQUEST_CC_KEYS -> handleConnectionException(toCheck, UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE);
@@ -68,21 +68,12 @@ public class WorkflowExceptionHandler {
 			case DOWNLOAD, DOWNLOAD_BALLOT_BOX -> handleConnectionException(toCheck, DOWNLOAD_UNSUCCESSFUL_MESSAGE);
 			// case GENERATE treated in default
 			case GENERATE_PRINT_FILE -> handleGeneratePrintFileException(toCheck);
-			case CONFIGURE_VOTER_PORTAL -> handleInvalidConfigureVoterPortalException(toCheck);
 			case UPLOAD_CONFIGURATION_1, UPLOAD_CONFIGURATION_2 -> handleConnectionException(toCheck, UNSUCCESSFUL_RESPONSE_MESSAGE);
 			// case CONSTITUTE_ELECTORAL_BOARD treated in default
 			case MIX_DOWNLOAD -> handleMixDownloadException(toCheck);
-			case MIX_BALLOT_BOX -> handleConnectionException(toCheck, MIX_BALLOT_BOX_FAILED_MESSAGE);
 			case DECRYPT -> handleDecryptException(toCheck);
 			default -> DEFAULT;
 		};
-	}
-
-	private WorkflowExceptionCode handleInvalidConfigureVoterPortalException(final Throwable toCheck) {
-		if (toCheck instanceof IllegalStateException) {
-			return CONFIGURE_VOTER_PORTAL_INVALID;
-		}
-		return DEFAULT;
 	}
 
 	private WorkflowExceptionCode handlePreComputeException(final Throwable toCheck) {
@@ -143,6 +134,9 @@ public class WorkflowExceptionHandler {
 	}
 
 	private WorkflowExceptionCode handleMixDownloadException(final Throwable toCheck) {
+		if (toCheck instanceof IllegalStateException && toCheck.getMessage().equals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE)) {
+			return VOTER_PORTAL_NOT_ENABLED;
+		}
 		return handleConnectionException(toCheck, START_ONLINE_MIXING_FAILED_MESSAGE);
 	}
 

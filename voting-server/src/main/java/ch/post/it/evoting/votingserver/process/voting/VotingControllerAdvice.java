@@ -39,22 +39,16 @@ public class VotingControllerAdvice {
 	protected ResponseEntity<String> handleAuthenticationException(final VerifyAuthenticationChallengeException e) {
 
 		final VerifyAuthenticationChallengeStatus errorStatus = e.getErrorStatus();
-		if (errorStatus == VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID
-				|| errorStatus == VerifyAuthenticationChallengeStatus.AUTHENTICATION_ATTEMPTS_EXCEEDED) {
-			LOGGER.info("Authentication failed. {}", e.getErrorMessage());
-		} else {
-			LOGGER.warn("Authentication failed. {}", e.getErrorMessage());
-		}
+		LOGGER.error("Authentication failed. {}", e.getErrorMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		final String name = errorStatus.name();
 		responseNode.put(ERROR_STATUS, name);
 
-		// Add the number of attempts left in case of invalid extended authentication factor error.
+		// Add the number of attempts left in case of invalid extended factor error.
 		e.getRemainingAttempts().ifPresent(attemptsLeft -> {
 			if (attemptsLeft == 0) {
 				// When attempts are exhausted, return a blocked status instead of 0 remaining attempts.
-				LOGGER.warn("Voting card blocked. Exhausted the extended authentication factor attempts.");
 				responseNode.put(ERROR_STATUS, VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED.name());
 			} else {
 				responseNode.put("numberOfRemainingAttempts", attemptsLeft);
@@ -71,7 +65,7 @@ public class VotingControllerAdvice {
 	@ExceptionHandler(CredentialIdNotFoundException.class)
 	protected ResponseEntity<String> handleCredentialIdNotFoundException(final CredentialIdNotFoundException e) {
 
-		LOGGER.info("Invalid start voting key. {}", e.getMessage());
+		LOGGER.error("Invalid start voting key. {}", e.getMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, START_VOTING_KEY_INVALID);
@@ -85,16 +79,14 @@ public class VotingControllerAdvice {
 	@ExceptionHandler(ConfirmationKeyInvalidException.class)
 	protected ResponseEntity<String> handleConfirmationKeyInvalidException(final ConfirmationKeyInvalidException e) {
 
-		LOGGER.info("Invalid confirmation key. {}", e.getMessage());
+		LOGGER.error("Invalid confirmation key. {}", e.getMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, CONFIRMATION_KEY_INVALID);
 
-		// Add the number of attempts left in case of invalid confirmation key error.
 		final int remainingAttempts = e.getRemainingAttempts();
 		if (remainingAttempts == 0) {
 			// When attempts are exhausted, return a blocked status instead of 0 remaining attempts.
-			LOGGER.warn("Voting card blocked. Exhausted the confirmation key attempts.");
 			responseNode.put(ERROR_STATUS, VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED.name());
 		} else {
 			responseNode.put("numberOfRemainingAttempts", remainingAttempts);

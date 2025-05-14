@@ -34,7 +34,7 @@ class KeystoreRepositoryTest {
 		try {
 			Files.writeString(Paths.get(keystoreLocation), KEYSTORE_CONTENT);
 			Files.writeString(Paths.get(keystorePasswordLocation), KEYSTORE_PASSWORD_CONTENT);
-		} catch (final IOException e) {
+		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}
 
@@ -46,7 +46,7 @@ class KeystoreRepositoryTest {
 		// given
 
 		// when
-		final String keyStoreContent = new String(keystoreRepository.getKeyStore().readAllBytes(), StandardCharsets.UTF_8);
+		String keyStoreContent = new String(keystoreRepository.getKeyStore().readAllBytes(), StandardCharsets.UTF_8);
 
 		// then
 		assertEquals(KEYSTORE_CONTENT, keyStoreContent);
@@ -57,7 +57,7 @@ class KeystoreRepositoryTest {
 		// given
 
 		// when
-		final char[] passwordContent = keystoreRepository.getKeystorePassword();
+		char[] passwordContent = keystoreRepository.getKeystorePassword();
 
 		// then
 		assertArrayEquals(KEYSTORE_PASSWORD_CONTENT.toCharArray(), passwordContent);

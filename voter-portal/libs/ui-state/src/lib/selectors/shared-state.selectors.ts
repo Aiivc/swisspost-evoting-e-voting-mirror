@@ -2,8 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {createFeatureSelector, createSelector} from '@ngrx/store';
-import {CandidateShortChoiceReturnCode, SHARED_FEATURE_KEY, SharedState, VoteShortChoiceReturnCode} from "@vp/util-types";
-import {VoterAnswers} from 'e-voting-libraries-ui-kit';
+import {SHARED_FEATURE_KEY, SharedState,} from '../reducer/shared-state.reducer';
 
 export const getSharedState =
 	createFeatureSelector<SharedState>(SHARED_FEATURE_KEY);
@@ -28,62 +27,33 @@ export const hasBackendError = createSelector(
 	(state: SharedState) => !!state.error
 );
 
-export const getVotesTexts = createSelector(
+export const getBallot = createSelector(
 	getSharedState,
-	(state: SharedState) => state.votesTexts ?? []
+	(state: SharedState) => state.ballot
 );
 
-export const getElectionsTexts = createSelector(
+export const getContests = createSelector(
 	getSharedState,
-	(state: SharedState) => state.electionsTexts ?? []
+	(state: SharedState) => state.ballot?.contests
 );
 
-export const getVoteAnswers = createSelector(
+export const getContestsUserData = createSelector(
 	getSharedState,
-	(state: SharedState) => state.voteAnswers ?? []
+	(state: SharedState) => state.ballotUserData?.contests
 );
 
-export const getElectionAnswers = createSelector(
+export const getBallotUserData = createSelector(
 	getSharedState,
-	(state: SharedState) => state.electionAnswers ?? []
+	(state: SharedState) => state.ballotUserData
 );
 
-export const getAnswers = createSelector(
-	getVoteAnswers,
-	getElectionAnswers,
-	(voteAnswers, electionAnswers) => ({
-		voteAnswers: voteAnswers,
-		electionAnswers: electionAnswers,
-	}) as VoterAnswers
-);
-
-const getVoteAnswer = (voteIdentification: string) => createSelector(
-	getVoteAnswers,
-	(voteAnswers) => voteAnswers.find(voteAnswer => voteAnswer.voteIdentification === voteIdentification)
-);
-
-export const getChosenAnswer = (props: {
-	voteIdentification: string,
-	ballotIdentification: string,
-	questionIdentification: string
-}) =>
-	createSelector(
-		getVoteAnswer(props.voteIdentification),
-		(voteAnswers) => voteAnswers?.chosenAnswers.find(chosenAnswer =>
-			chosenAnswer.ballotIdentification === props.ballotIdentification && chosenAnswer.questionIdentification === props.questionIdentification)
-	);
-
-const getElectionAnswer = (electionGroupIdentification: string) => createSelector(
-	getElectionAnswers,
-	(electionAnswers) => electionAnswers.find(electionAnswer => electionAnswer.electionGroupIdentification === electionGroupIdentification)
-);
-
-export const getElectionInformationAnswer = (props: {
-	electionGroupIdentification: string,
-	electionIdentification: string
-}) => createSelector(
-	getElectionAnswer(props.electionGroupIdentification),
-	(electionAnswers) => electionAnswers?.electionsInformation.find(electionInformationAnswer => electionInformationAnswer.electionIdentification === props.electionIdentification)
+export const getContestsAndContestsUserData = createSelector(
+	getContests,
+	getContestsUserData,
+	(contests, contestsUserData) => ({
+		contests,
+		contestsUserData,
+	})
 );
 
 export const getConfig = createSelector(
@@ -91,49 +61,25 @@ export const getConfig = createSelector(
 	(state: SharedState) => state?.config
 );
 
-export const getElectionEventId = createSelector(
+export const getConfigIdentification = createSelector(
 	getSharedState,
-	(state: SharedState) => state.config.electionEventId
+	(state: SharedState) => state?.config.identification
 );
 
-export const getCurrentLanguage = createSelector(
+export const getChoiceReturnCodes = createSelector(
 	getSharedState,
-	(state: SharedState) => state?.currentLanguage
+	(state: SharedState) => state.choiceReturnCodes
 );
 
-export const getHasAcceptedLegalTerms = createSelector(
-	getSharedState,
-	(state: SharedState) => state?.hasAcceptedLegalTerms
-);
-
-export const getShortChoiceReturnCodes = createSelector(
-	getSharedState,
-	(state: SharedState) => state.shortChoiceReturnCodes
-);
-
-export const getVoteShortChoiceReturnCode = (questionIdentification: string) => createSelector(
-	getShortChoiceReturnCodes,
-	(shortChoiceReturnCodes) => shortChoiceReturnCodes?.filter(shortChoiceReturnCode => 'questionIdentification' in shortChoiceReturnCode)
-		.map(shortChoiceReturnCode => shortChoiceReturnCode as VoteShortChoiceReturnCode)
-		.find(shortChoiceReturnCode => shortChoiceReturnCode.questionIdentification === questionIdentification)
-);
-
-const getElectionShortChoiceReturnCodes = (electionIdentification: string) => createSelector(
-	getShortChoiceReturnCodes,
-	(shortChoiceReturnCodes) => shortChoiceReturnCodes?.filter(shortChoiceReturnCode => 'electionIdentification' in shortChoiceReturnCode
-		&& shortChoiceReturnCode.electionIdentification === electionIdentification)
-);
-
-export const getListShortChoiceReturnCode = (electionIdentification: string) => createSelector(
-	getElectionShortChoiceReturnCodes(electionIdentification),
-	(shortChoiceReturnCodes) => shortChoiceReturnCodes?.find(shortChoiceReturnCode => !('position' in shortChoiceReturnCode))
-);
-
-export const getCandidateShortChoiceReturnCode = (electionIdentification: string, position: number) => createSelector(
-	getElectionShortChoiceReturnCodes(electionIdentification),
-	(shortChoiceReturnCodes) => shortChoiceReturnCodes?.filter(shortChoiceReturnCode => 'position' in shortChoiceReturnCode)
-		.map(shortChoiceReturnCode => shortChoiceReturnCode as CandidateShortChoiceReturnCode)
-		.find(shortChoiceReturnCode => shortChoiceReturnCode.position === position)
+export const getVerifyData = createSelector(
+	getChoiceReturnCodes,
+	getContests,
+	getContestsUserData,
+	(choiceReturnCodes, contests, contestsUserData) => ({
+		choiceReturnCodes,
+		contests,
+		contestsUserData,
+	})
 );
 
 export const getVoteCastReturnCode = createSelector(
@@ -151,7 +97,12 @@ export const getVoteCastedInPreviousSession = createSelector(
 	(state: SharedState) => state.cast
 );
 
-export const getWriteInAlphabet = createSelector(
+export const getElectionEventId = createSelector(
 	getSharedState,
-	(state: SharedState) => state.writeInAlphabet
+	(state: SharedState) => state.config.electionEventId
+);
+
+export const getWriteInAlphabet = createSelector(
+	getBallot,
+	(ballot) => ballot?.writeInAlphabet
 );

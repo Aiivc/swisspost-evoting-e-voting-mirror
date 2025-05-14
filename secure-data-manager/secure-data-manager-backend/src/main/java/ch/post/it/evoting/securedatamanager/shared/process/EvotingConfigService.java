@@ -6,9 +6,6 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -27,15 +24,16 @@ public class EvotingConfigService {
 		this.evotingConfigFileRepository = evotingConfigFileRepository;
 	}
 
-	public void copy(final Path from, final Path to) {
-		checkNotNull(from);
-		checkNotNull(to);
+	/**
+	 * Saves the evoting-config file.
+	 *
+	 * @param configuration the evoting-config file to save. Must be non-null.
+	 * @throws NullPointerException if {@code configuration} is null.
+	 */
+	public void save(final Configuration configuration) {
+		checkNotNull(configuration);
 
-		if (!Files.exists(from)) {
-			throw new IllegalArgumentException(CONFIG_FILE_MISSING_MESSAGE);
-		}
-
-		evotingConfigFileRepository.copy(from, to);
+		evotingConfigFileRepository.save(configuration);
 	}
 
 	/**
@@ -53,7 +51,4 @@ public class EvotingConfigService {
 				.orElseThrow(() -> new IllegalStateException(String.format(CONFIG_FILE_MISSING_MESSAGE + "[electionEventId: %s]", electionEventId)));
 	}
 
-	public boolean isSignatureValid(final Path configurationPath) {
-		return evotingConfigFileRepository.isSignatureValid(configurationPath);
-	}
 }

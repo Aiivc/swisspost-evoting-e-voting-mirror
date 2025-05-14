@@ -10,7 +10,9 @@ import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -21,7 +23,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 
 @Service
@@ -53,21 +54,21 @@ public class ReturnCodesMappingTableService {
 	 * @throws UncheckedIOException if an error occurs while serializing the return code mapping table.
 	 */
 	@Transactional
-	public void save(final SetupComponentCMTablePayload setupComponentCMTablePayload) {
+	public void saveReturnCodesMappingTable(final SetupComponentCMTablePayload setupComponentCMTablePayload) {
 		checkNotNull(setupComponentCMTablePayload);
 
 		final String electionEventId = setupComponentCMTablePayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
 
-		final ImmutableMap<String, String> returnCodesMappingTable = setupComponentCMTablePayload.getReturnCodesMappingTable();
-		final Iterator<ImmutableMap.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
+		final SortedMap<String, String> returnCodesMappingTable = setupComponentCMTablePayload.getReturnCodesMappingTable();
+		final Iterator<Map.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
 
 		// Save the CMTable in batches
 		List<ReturnCodesMappingTableEntryEntity> entities = new ArrayList<>(batchSize);
 		while (iterator.hasNext()) {
-			final ImmutableMap.Entry<String, String> entry = iterator.next();
-			entities.add(new ReturnCodesMappingTableEntryEntity(verificationCardSetEntity, entry.key(), entry.value()));
+			final Map.Entry<String, String> entry = iterator.next();
+			entities.add(new ReturnCodesMappingTableEntryEntity(verificationCardSetEntity, entry.getKey(), entry.getValue()));
 			if (entities.size() == batchSize || !iterator.hasNext()) {
 				returnCodesMappingTableRepository.saveAll(entities);
 				entityManager.flush();
@@ -80,6 +81,7 @@ public class ReturnCodesMappingTableService {
 				verificationCardSetId, setupComponentCMTablePayload.getChunkId());
 	}
 
+	@Transactional
 	public Optional<String> getEncryptedShortReturnCode(final String verificationCardSetId, final String hashLongReturnCode) {
 		validateUUID(verificationCardSetId);
 		checkNotNull(hashLongReturnCode);

@@ -1,0 +1,980 @@
+{
+	"contests": [
+		{
+			"allowFullBlank": true,
+			"lists": [
+				{
+					"candidates": [
+						{
+							"id": "4BEEAA4B708CF99F947ED6DC7272F4AA",
+							"allIds": [
+								"4BEEAA4B708CF99F947ED6DC7272F4AA"
+							],
+							"attribute": "BEDE1BFCEEDF297E76719D83F9605090",
+							"prime": "13",
+							"allRepresentations": [
+								"13"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc0|d7a1753f-de89-4aaf-a6a8-6fee3b21dc8a|0",
+							"title": "",
+							"attrIndex": 10,
+							"details": {
+								"candidateType_attribute1": "3 III Celina",
+								"candidateType_attribute2": "03.03.1992, Wil",
+								"candidateType_attribute3": "bisher",
+								"candidateType_attribute4": "Grüne Partei"
+							}
+						}
+					],
+					"id": "EBD15EB46489A1B20BF96EE86B43E397",
+					"attribute": "EBD15EB46489A1B20BF96EE86B43E397",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 2,
+					"title": "",
+					"details": {
+						"listType_attribute1": "3 III Celina"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "220ABDAAC15BC68F5C19A8201E6CCC2B",
+							"allIds": [
+								"220ABDAAC15BC68F5C19A8201E6CCC2B"
+							],
+							"attribute": "EEF9B062882885722839CD785A4A757C",
+							"prime": "37",
+							"allRepresentations": [
+								"37"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc0|b0531159-eb8a-4a11-81a4-9abcc68a1c5d|0",
+							"title": "",
+							"attrIndex": 11,
+							"details": {
+								"candidateType_attribute1": "4 IV Christos",
+								"candidateType_attribute2": "04.04.1993, Wil",
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Rote Partei"
+							}
+						}
+					],
+					"id": "66F83184B7246952A4E5B410038D292D",
+					"attribute": "66F83184B7246952A4E5B410038D292D",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 3,
+					"title": "",
+					"details": {
+						"listType_attribute1": "4 IV Christos"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "9BC9647B5E00FD1D31864159CB76DD2D",
+							"allIds": [
+								"9BC9647B5E00FD1D31864159CB76DD2D"
+							],
+							"attribute": "0F3DB17994A23C57334529187E2E2FD3",
+							"prime": "43",
+							"allRepresentations": [
+								"43"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc0|2bb034f8-3851-4522-b639-f15a8a29f5bd|0",
+							"title": "",
+							"attrIndex": 12,
+							"details": {
+								"candidateType_attribute1": "5 V David",
+								"candidateType_attribute2": "05.05.1994, Wil",
+								"candidateType_attribute3": "bisher",
+								"candidateType_attribute4": "Gelbe Partei"
+							}
+						}
+					],
+					"id": "79D8C48358A6DCBBF192F93D669414BC",
+					"attribute": "79D8C48358A6DCBBF192F93D669414BC",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 4,
+					"title": "",
+					"details": {
+						"listType_attribute1": "5 V David"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "C720D9769F4116FF9F6AF611CDFF7791",
+							"allIds": [
+								"C720D9769F4116FF9F6AF611CDFF7791"
+							],
+							"attribute": "C0D203EC381A7B240C3C6837581197A7",
+							"prime": "61",
+							"allRepresentations": [
+								"61"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc0|02f27af0-1681-452e-9bb5-78e2475570ec|0",
+							"title": "",
+							"attrIndex": 13,
+							"details": {
+								"candidateType_attribute1": "6 VI Hadrian",
+								"candidateType_attribute2": "06.06.1995, Wil",
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Grüne Partei"
+							}
+						}
+					],
+					"id": "C90DBD689B3496B9C6FEAB2BAB1009D2",
+					"attribute": "C90DBD689B3496B9C6FEAB2BAB1009D2",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 5,
+					"title": "",
+					"details": {
+						"listType_attribute1": "6 VI Hadrian"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "FB158F3C4960E8456F0552C4A66A4A93",
+							"allIds": [
+								"FB158F3C4960E8456F0552C4A66A4A93"
+							],
+							"attribute": "E868C289BB75DD571652B39421FD889A",
+							"prime": "67",
+							"allRepresentations": [
+								"67"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc0|40185f98-27ff-459e-b73f-80486283eaef|0",
+							"title": "",
+							"attrIndex": 14,
+							"details": {
+								"candidateType_attribute1": "7 VII Mattheus",
+								"candidateType_attribute2": "07.07.1996, Wil",
+								"candidateType_attribute3": "bisher",
+								"candidateType_attribute4": "Rote Partei"
+							}
+						}
+					],
+					"id": "706AB521B601743F628160235097B1CC",
+					"attribute": "706AB521B601743F628160235097B1CC",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 6,
+					"title": "",
+					"details": {
+						"listType_attribute1": "7 VII Mattheus"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "1A85E89E5950BD6F35B79FC5C5B3EA10",
+							"allIds": [
+								"1A85E89E5950BD6F35B79FC5C5B3EA10"
+							],
+							"attribute": "52D502FD63D995ECFF5060E9EE8CBFB6",
+							"prime": "71",
+							"allRepresentations": [
+								"71"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc0|a6039f71-5f06-4ba8-8bf4-7158109b38cd|0",
+							"title": "",
+							"attrIndex": 15,
+							"details": {
+								"candidateType_attribute1": "8 VIII Niklaus",
+								"candidateType_attribute2": "08.08.1997, Wil",
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Gelbe Partei"
+							}
+						}
+					],
+					"id": "1D59E12550CB005E6C65490D6EB14F07",
+					"attribute": "1D59E12550CB005E6C65490D6EB14F07",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 7,
+					"title": "",
+					"details": {
+						"listType_attribute1": "8 VIII Niklaus"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "8476784EBDE24DF59224BCDB1480DA86",
+							"allIds": [
+								"8476784EBDE24DF59224BCDB1480DA86"
+							],
+							"attribute": "42F0DB62D91118043CEEDB39EEE95525",
+							"prime": "79",
+							"allRepresentations": [
+								"79"
+							],
+							"isBlank": true,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"title": "",
+							"details": {
+								"text": "Kein Name ausgewählt"
+							}
+						},
+						{
+							"id": "A55DD71B35CEBA65DF365427963E06EB",
+							"allIds": [
+								"A55DD71B35CEBA65DF365427963E06EB"
+							],
+							"attribute": "2D39C40462BB9F5C190013CC84B69972",
+							"prime": "83",
+							"allRepresentations": [
+								"83"
+							],
+							"isBlank": true,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 2,
+							"title": "",
+							"details": {
+								"text": "Kein Name ausgewählt"
+							}
+						},
+						{
+							"id": "FF5AFD0B81D17589A2DC8A42D279AFA6",
+							"allIds": [
+								"FF5AFD0B81D17589A2DC8A42D279AFA6"
+							],
+							"attribute": "DEBE827B7E3A62EC4C342535C44F8201",
+							"prime": "89",
+							"allRepresentations": [
+								"89"
+							],
+							"isBlank": true,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 3,
+							"title": "",
+							"details": {
+								"text": "Kein Name ausgewählt"
+							}
+						},
+						{
+							"id": "2A9FD71C780CD11AF4D147673DD90823",
+							"allIds": [
+								"2A9FD71C780CD11AF4D147673DD90823"
+							],
+							"attribute": "4590E17D56630099441D37E5BFD706DD",
+							"prime": "101",
+							"allRepresentations": [
+								"101"
+							],
+							"isBlank": true,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 4,
+							"title": "",
+							"details": {
+								"text": "Kein Name ausgewählt"
+							}
+						},
+						{
+							"id": "8E46BC8DD65B8E6DFDAE015343EB7348",
+							"allIds": [
+								"8E46BC8DD65B8E6DFDAE015343EB7348"
+							],
+							"attribute": "EBD030FE51B8F3855CDA19808DA97BE1",
+							"prime": "107",
+							"allRepresentations": [
+								"107"
+							],
+							"isBlank": true,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 5,
+							"title": "",
+							"details": {
+								"text": "Kein Name ausgewählt"
+							}
+						},
+						{
+							"id": "CC0226377B7F1320E2A1EC8C14825B0D",
+							"allIds": [
+								"CC0226377B7F1320E2A1EC8C14825B0D"
+							],
+							"attribute": "11FBAD48F825273B2D3CD4C660AA0800",
+							"prime": "109",
+							"allRepresentations": [
+								"109"
+							],
+							"isBlank": false,
+							"isWriteIn": true,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 6,
+							"title": "",
+							"details": {
+								"text": "Write-In ausgewählt"
+							}
+						},
+						{
+							"id": "77472DD2C2C8476C6FE62916601CC23A",
+							"allIds": [
+								"77472DD2C2C8476C6FE62916601CC23A"
+							],
+							"attribute": "A4A0889F5B97CBB1EFC05CE7906A5B04",
+							"prime": "149",
+							"allRepresentations": [
+								"149"
+							],
+							"isBlank": false,
+							"isWriteIn": true,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 7,
+							"title": "",
+							"details": {
+								"text": "Write-In ausgewählt"
+							},
+							"description": []
+						},
+						{
+							"id": "17BE056426B8F55A83E8766B64DEC085",
+							"allIds": [
+								"17BE056426B8F55A83E8766B64DEC085"
+							],
+							"attribute": "BA79277A38C56F08087E81C63F9C06FD",
+							"prime": "163",
+							"allRepresentations": [
+								"163"
+							],
+							"isBlank": false,
+							"isWriteIn": true,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 8,
+							"title": "",
+							"details": {
+								"text": "Write-In ausgewählt"
+							},
+							"description": []
+						},
+						{
+							"id": "CBA705D403874DB0F295E384C41AB364",
+							"allIds": [
+								"CBA705D403874DB0F295E384C41AB364"
+							],
+							"attribute": "498824EE59EBF12B13F7C76A53856E4A",
+							"prime": "173",
+							"allRepresentations": [
+								"173"
+							],
+							"isBlank": false,
+							"isWriteIn": true,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 9,
+							"title": "",
+							"details": {
+								"text": "Write-In ausgewählt"
+							},
+							"description": []
+						},
+						{
+							"id": "C89C0B2C5F14DD9CA7F1FDE3D940F2CD",
+							"allIds": [
+								"C89C0B2C5F14DD9CA7F1FDE3D940F2CD"
+							],
+							"attribute": "83C3FAD2BE4032EF58B5FB5D7B70975E",
+							"prime": "181",
+							"allRepresentations": [
+								"181"
+							],
+							"isBlank": false,
+							"isWriteIn": true,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 10,
+							"title": "",
+							"details": {
+								"text": "Write-In ausgewählt"
+							},
+							"description": []
+						}
+					],
+					"id": "FF2090390D6536B5C9E59DEF4753800F",
+					"attribute": null,
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": true,
+					"isWriteIn": false,
+					"ordinal": 9,
+					"title": "",
+					"details": {
+						"listType_apparentment": "",
+						"listType_sousApparentment": "",
+						"listType_attribute1": "Write-Ins",
+						"listType_attribute2": "Write-Ins",
+						"listType_attribute3": "Write-Ins"
+					}
+				}
+			],
+			"listQuestion": {
+				"id": "A150AC4F70D448048A86CEBED548DD3B",
+				"minChoices": 0,
+				"maxChoices": 0,
+				"cumul": 1
+			},
+			"candidatesQuestion": {
+				"id": "214767AE276E32549845C60E44E323BC",
+				"minChoices": 1,
+				"maxChoices": 5,
+				"hasWriteIns": true,
+				"fusions": [],
+				"cumul": 1,
+				"electionGroupIdentification": "1d75a359-70ec-4487-ba93-e52d31ce1b25",
+				"primarySecondaryType": "PRIMARY",
+				"implicitlyEligibleCandidateIdentifications": [],
+				"implicitlyDiscreetCandidateIdentifications": []
+			},
+			"template": "listsAndCandidates",
+			"id": "3A2F9703C0AE68089BA519F86BD8B6E4",
+			"title": "Beispiel einer Hauptwahl",
+			"description": "Beispiel einer Hauptwahl",
+			"howToVote": ""
+		},
+		{
+			"allowFullBlank": true,
+			"lists": [
+				{
+					"candidates": [
+						{
+							"id": "10D705EA0FA1FD5CDFD117D8DC0DE16E",
+							"allIds": [
+								"10D705EA0FA1FD5CDFD117D8DC0DE16E"
+							],
+							"attribute": "31E972A7E231F104B552B4BAEDBE4B06",
+							"prime": "191",
+							"allRepresentations": [
+								"191"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc1|e4be5aac-c058-4b45-a248-09a8d3945c72|0",
+							"title": "",
+							"attrIndex": 11,
+							"details": {
+								"candidateType_attribute1": "1 I Alice",
+								"candidateType_attribute2": "01.01.1990, Wil",
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Rote Partei"
+							}
+						}
+					],
+					"id": "4427524275CE8FB09E74A350AB873053",
+					"attribute": "4427524275CE8FB09E74A350AB873053",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 1,
+					"title": "",
+					"details": {
+						"listType_attribute1": "1 I Alice"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "DA71B476FB52EA5F9151F7A30E3306FD",
+							"allIds": [
+								"DA71B476FB52EA5F9151F7A30E3306FD"
+							],
+							"attribute": "73D2D06AB3FF8CB2957E529724A9A9EE",
+							"prime": "197",
+							"allRepresentations": [
+								"197"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc1|233c00a5-4042-4388-9dc9-c967dcd8e3d5|0",
+							"title": "",
+							"description": [],
+							"attrIndex": 12,
+							"details": {
+								"candidateType_attribute1": "2 II Baptist",
+								"candidateType_attribute2": "02.02.1991, Wil",
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Gelbe Partei"
+							}
+						}
+					],
+					"id": "DA49883A75119C34B18F5127163BB814",
+					"attribute": "DA49883A75119C34B18F5127163BB814",
+					"idNumber": "",
+					"name": "",
+					"description": "",
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"blankId": null,
+					"ordinal": 2,
+					"title": "",
+					"details": {
+						"listType_attribute1": "2 II Baptist"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "028164E3E00843CB02B992D435DF557E",
+							"allIds": [
+								"028164E3E00843CB02B992D435DF557E"
+							],
+							"attribute": "03608C7C8B2AA2E2A2B6C0B6DFBF24A4",
+							"prime": "211",
+							"allRepresentations": [
+								"211"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc1|d7a1753f-de89-4aaf-a6a8-6fee3b21dc8a|0",
+							"title": "",
+							"attrIndex": 13,
+							"details": {
+								"candidateType_attribute1": "3 III Celina",
+								"candidateType_attribute2": "03.03.1992, Wil",
+								"candidateType_attribute3": "bisher",
+								"candidateType_attribute4": "Grüne Partei"
+							}
+						}
+					],
+					"id": "76FB8EA869FBFD65613F42100CEC0554",
+					"attribute": "76FB8EA869FBFD65613F42100CEC0554",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 3,
+					"title": "",
+					"details": {
+						"listType_attribute1": "3 III Celina"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "55DDA8EE55BDBB4BBC05CD0519B9E008",
+							"allIds": [
+								"55DDA8EE55BDBB4BBC05CD0519B9E008"
+							],
+							"attribute": "1407B29F4E9F1F20AA166726FE7EE301",
+							"prime": "227",
+							"allRepresentations": [
+								"227"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc1|b0531159-eb8a-4a11-81a4-9abcc68a1c5d|0",
+							"title": "",
+							"attrIndex": 14,
+							"details": {
+								"candidateType_attribute1": "4 IV Christos",
+								"candidateType_attribute2": "04.04.1993, Wil",
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Rote Partei"
+							}
+						}
+					],
+					"id": "7CAE70744BD8678522E560108890FEC6",
+					"attribute": "7CAE70744BD8678522E560108890FEC6",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 4,
+					"title": "",
+					"details": {
+						"listType_attribute1": "4 IV Christos"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "C0641DAB049762C9CC7CE21C8CB311AB",
+							"allIds": [
+								"C0641DAB049762C9CC7CE21C8CB311AB"
+							],
+							"attribute": "BCB54AA83034BFD12B41113A136E1DCD",
+							"prime": "277",
+							"allRepresentations": [
+								"277"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc1|447b0810-e935-4c55-82e3-55a152c9d434|0",
+							"title": "",
+							"description": [],
+							"attrIndex": 19,
+							"details": {
+								"candidateType_attribute1": "9 IX Patrizius",
+								"candidateType_attribute2": "09.09.1998, Wil",
+								"candidateType_attribute3": ""
+							}
+						}
+					],
+					"id": "6FC2E7AF6F63BA53B47566C4B1ED9019",
+					"attribute": "6FC2E7AF6F63BA53B47566C4B1ED9019",
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"ordinal": 9,
+					"title": "",
+					"details": {
+						"listType_attribute1": "9 IX Patrizius"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "F3C966CF931C1F924E759F2737C48DA1",
+							"allIds": [
+								"F3C966CF931C1F924E759F2737C48DA1"
+							],
+							"attribute": "83BBCD87EC84B32B073179B4DDF166C6",
+							"prime": "307",
+							"allRepresentations": [
+								"307"
+							],
+							"isBlank": false,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"alias": "833341d6-26cb-46e7-9367-2c8353762cc1|476f6642-ec69-4970-b732-1ce26695cef4|0",
+							"title": "",
+							"description": [],
+							"attrIndex": 20,
+							"details": {
+								"candidateType_attribute1": "10 X Valentin",
+								"candidateType_attribute2": "10.10.1999, Wil",
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Rote Partei"
+							}
+						}
+					],
+					"id": "16CC18703CFFF66872591893BA504617",
+					"attribute": "16CC18703CFFF66872591893BA504617",
+					"idNumber": "",
+					"name": "",
+					"description": "",
+					"chosen": false,
+					"isBlank": false,
+					"isWriteIn": false,
+					"blankId": null,
+					"ordinal": 10,
+					"title": "",
+					"details": {
+						"listType_attribute1": "10 X Valentin"
+					}
+				},
+				{
+					"candidates": [
+						{
+							"id": "6D2A528604514FF1FA535E4609AEF24C",
+							"allIds": [
+								"6D2A528604514FF1FA535E4609AEF24C"
+							],
+							"attribute": "26D2BD99CF56B75C525D5BCB9D78DA14",
+							"prime": "311",
+							"allRepresentations": [
+								"311"
+							],
+							"isBlank": true,
+							"isWriteIn": false,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 1,
+							"title": "",
+							"details": {
+								"text": "Kein Name ausgewählt"
+							}
+						},
+						{
+							"id": "CE98F0174392E6FD9D0ACB32738EFD0B",
+							"allIds": [
+								"CE98F0174392E6FD9D0ACB32738EFD0B"
+							],
+							"attribute": "EEA338C5ED9A01CBF4574724C0D814BD",
+							"prime": "313",
+							"allRepresentations": [
+								"313"
+							],
+							"isBlank": false,
+							"isWriteIn": true,
+							"idNumber": "",
+							"name": "",
+							"chosen": 0,
+							"ordinal": 2,
+							"title": "",
+							"details": {
+								"text": "Write-in ausgewählt"
+							}
+						}
+					],
+					"id": "0A5EACFBF0604C708B5408877B66A153",
+					"attribute": null,
+					"idNumber": "",
+					"name": "",
+					"description": [],
+					"chosen": false,
+					"isBlank": true,
+					"isWriteIn": false,
+					"ordinal": 11,
+					"title": "",
+					"details": {
+						"listType_apparentment": "",
+						"listType_sousApparentment": "",
+						"listType_attribute1": "Write-Ins",
+						"listType_attribute2": "Write-Ins",
+						"listType_attribute3": "Write-Ins"
+					}
+				}
+			],
+			"listQuestion": {
+				"id": "0A5EACFBF0604C708B5408877B66A153",
+				"minChoices": 0,
+				"maxChoices": 0,
+				"cumul": 1
+			},
+			"candidatesQuestion": {
+				"id": "DF0CF92BBA18A515503A47373B0F2C7F",
+				"minChoices": 1,
+				"maxChoices": 1,
+				"hasWriteIns": true,
+				"fusions": [],
+				"cumul": 1,
+				"electionGroupIdentification": "1d75a359-70ec-4487-ba93-e52d31ce1b25",
+				"primarySecondaryType": "SECONDARY",
+				"implicitlyEligibleCandidateIdentifications": [
+					"31E972A7E231F104B552B4BAEDBE4B06",
+					"BCB54AA83034BFD12B41113A136E1DCD"
+				],
+				"implicitlyDiscreetCandidateIdentifications": [
+					"73D2D06AB3FF8CB2957E529724A9A9EE",
+					"83BBCD87EC84B32B073179B4DDF166C6"
+				]
+			},
+			"template": "listsAndCandidates",
+			"id": "0ECD0C45A8FD1B41148BF7D788F3CD95",
+			"title": "Beispiel einer Nebenwahl",
+			"description": "Beispiel einer Nebenwahl",
+			"howToVote": "Wählen Sie eine(n) der Kandidat(inn)en aus der Hauptwahl",
+			"details": {}
+		}
+	],
+	"id": "82EC73CD184C91C70E9E606E4D41C3C0",
+	"title": "",
+	"correctnessIds": {
+		"11": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"13": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"37": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"43": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"61": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"67": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"71": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"73": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"79": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"83": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"89": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"101": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"107": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"109": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"149": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"163": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"173": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"181": [
+			"C20662E3B62824E8ACF63C2D80D7BF45"
+		],
+		"191": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"197": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"211": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"227": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"233": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"251": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"263": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"269": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"277": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"307": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"311": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		],
+		"313": [
+			"85DEE4A7F5BEEC8792D50BF090B664D1"
+		]
+	},
+	"writeInAlphabet": "# '(),-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ"
+}

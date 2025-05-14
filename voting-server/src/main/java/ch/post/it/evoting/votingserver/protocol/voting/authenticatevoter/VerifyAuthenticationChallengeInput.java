@@ -32,7 +32,7 @@ public record VerifyAuthenticationChallengeInput(AuthenticationStep authenticati
 		validateBase64Encoded(baseAuthenticationChallenge);
 		checkNotNull(authenticationNonce);
 
-		checkArgument(authenticationNonce.signum() >= 0, "The authentication nonce must be positive.");
+		checkArgument(authenticationNonce.compareTo(BigInteger.ZERO) >= 0, "The authentication nonce must be positive.");
 		checkArgument(authenticationNonce.compareTo(TWO_POW_256) < 0, "The authentication nonce must be at most %s.", TWO_POW_256);
 
 		checkArgument(derivedAuthenticationChallenge.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,

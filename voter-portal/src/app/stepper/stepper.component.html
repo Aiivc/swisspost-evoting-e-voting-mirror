@@ -1,41 +1,37 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
-@if (currentStep) {
-	<ol id="voting-progress-stepper"
-		class="stepper"
-		[attr.aria-label]="'stepper.votingprogress' | translate"
-	>
-		@for (step of steps; track step; let i = $index) {
+<div
+		*ngIf="currentStep"
+		aria-label="Voting process"
+		class="container my-4 pb-1"
+		id="voting-progress-stepper"
+		role="group"
+>
+	<ol class="stepper">
+		<ng-container *ngFor="let step of steps; index as i">
 			<li
 					[attr.aria-current]="step === currentStep ? 'step' : undefined"
 					[attr.aria-live]="step === currentStep ? 'polite' : undefined"
 					[attr.tabindex]="step === currentStep ? -1 : undefined"
 					class="stepper-item"
 			>
-					<span>
-            <span class="visually-hidden">{{ 'stepper.stepindex' | translate: {index: i + 1} }}</span>
-						@if (i === 0 && configuration.additionalLegalTerms) {
-							{{ configuration.additionalLegalTerms.mainTitle | translateText }}
-						} @else {
-							{{ 'stepper.' + step | translate }}
-						}
-          </span>
+        <span>
+          <span class="visually-hidden">{{ 'stepper.stepindex' | translate: {index: i + 1} }}</span>
+			{{ i === 0 && additionalFirstStep ? additionalFirstStep : ('stepper.' + step | translate) }}
+        </span>
 
-				<span class="stepper-symbol">
-							@if (votingStepSymbol[step]; as symbol) {
-								<vp-icon [name]="symbol"/>
-							}
-						</span>
-				@if (currentStepIndex && i < currentStepIndex) {
+				<ng-container *ngIf="currentStepIndex && i < currentStepIndex; else stepIndex">
 					<span class="visually-hidden">&nbsp;{{ 'stepper.completed' | translate }}</span>
 					<span aria-hidden="true" class="stepper-indicator">
-              <vp-icon name="check-lg"></vp-icon>
-            </span>
-				} @else {
+            <vp-icon name="check-lg"></vp-icon>
+          </span>
+				</ng-container>
+
+				<ng-template #stepIndex>
 					<span aria-hidden="true" class="stepper-indicator">{{ i + 1 }}</span>
-				}
+				</ng-template>
 			</li>
-		}
+		</ng-container>
 	</ol>
-}
+</div>

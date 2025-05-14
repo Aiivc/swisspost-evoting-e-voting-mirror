@@ -1,16 +1,14 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AfterViewInit, Directive, ElementRef, HostListener, OnDestroy, OnInit, inject} from '@angular/core';
+import {AfterViewInit, Directive, ElementRef, HostListener, OnDestroy, OnInit,} from '@angular/core';
 
 @Directive({
 	selector: 'textarea[vpMultilineInput]',
-	standalone: false
 })
 export class MultilineInputDirective
-	implements OnInit, AfterViewInit, OnDestroy {
-	private readonly el = inject<ElementRef<HTMLTextAreaElement>>(ElementRef);
-
+	implements OnInit, AfterViewInit, OnDestroy
+{
 	skipNextResize = false;
 
 	observer = new ResizeObserver(() => {
@@ -22,7 +20,7 @@ export class MultilineInputDirective
 		this.updateInputHeight();
 	});
 
-	constructor() {
+	constructor(private readonly el: ElementRef<HTMLTextAreaElement>) {
 		this.el.nativeElement.style.height = '0';
 		this.el.nativeElement.style.resize = 'none';
 		this.el.nativeElement.style.overflow = 'hidden';
@@ -47,7 +45,7 @@ export class MultilineInputDirective
 	}
 
 	updateInputHeight(): void {
-		const {value, placeholder} = this.el.nativeElement;
+		const { value, placeholder } = this.el.nativeElement;
 
 		// if there is no value, use the placeholder
 		if (value === '' && placeholder) {

@@ -1,28 +1,14 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import { CommonModule } from '@angular/common';
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
-} from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormsModule,
-  NgForm,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { BoardMember } from '@sdm/shared-util-types';
-import { Subject, take } from 'rxjs';
-import { BoardMembersComponent } from '../board-members/board-members.component';
-import { PasswordAbstractComponent } from '../password-abstract.component';
+import {CommonModule} from '@angular/common';
+import {Component, ElementRef, EventEmitter, Input, Output, ViewChild,} from '@angular/core';
+import {FormBuilder, FormControl, FormsModule, NgForm, ReactiveFormsModule, Validators,} from '@angular/forms';
+import {TranslateModule} from '@ngx-translate/core';
+import {BoardMember} from '@sdm/shared-util-types';
+import {Subject, take} from 'rxjs';
+import {BoardMembersComponent} from '../board-members/board-members.component';
+import {PasswordAbstractComponent} from '../password-abstract.component';
 
 @Component({
   selector: 'sdm-password-validation',

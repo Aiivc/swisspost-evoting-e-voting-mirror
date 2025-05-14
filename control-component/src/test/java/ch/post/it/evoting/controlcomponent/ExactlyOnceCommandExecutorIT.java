@@ -1,14 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
-import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,13 +26,12 @@ import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -44,20 +41,12 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
@@ -66,25 +55,23 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 class ExactlyOnceCommandExecutorIT {
 
 	private static final String BAD_INPUT_ID = "Bad input";
-	private static final Hash hash = HashFactory.createHash();
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base32Alphabet = Base32Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private static final Runnable PRE_VALIDATION_NO_OP_TASK = () -> {};
-	private static final Callable<ImmutableByteArray> THROW_IF_CALLED_TASK = () -> {
-		throw new NullPointerException("This should not be thrown.");
-	};
-	private static final int TRANSACTION_TIMEOUT = 60;
+
 	@Value("${nodeID}")
 	private int nodeId;
-	@MockitoSpyBean
+
+	@SpyBean
 	private CommandService commandService;
-	@MockitoSpyBean
+
+	@SpyBean
 	private ObjectMapper objectMapper;
-	@MockitoSpyBean
+
+	@SpyBean
 	private ExactlyOnceCommandExecutor processor;
-	@Autowired
-	private ContextHolder contextHolder;
+
 	private String correlationId;
 	private String contextId;
 	private String context;
@@ -94,11 +81,7 @@ class ExactlyOnceCommandExecutorIT {
 		correlationId = random.genRandomString(ID_LENGTH, base64Alphabet);
 
 		contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
-
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		context = uuidGenerator.generate();
-
-		contextHolder.setTenantId(TEST_TENANT_ID);
+		context = random.genRandomString(ID_LENGTH, base16Alphabet);
 	}
 
 	@Test
@@ -109,7 +92,7 @@ class ExactlyOnceCommandExecutorIT {
 
 	@Test
 	@DisplayName("processExactlyOnce with process throwing an exception does roll back correctly")
-	void testProcessExactlyOnceWithProcessThrowingExceptionRollsBackCorrectly() {
+	void testProcessExactlyOnceWithProcessThrowingExceptionRollsBackCorrectly() throws JsonProcessingException {
 
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
@@ -121,23 +104,20 @@ class ExactlyOnceCommandExecutorIT {
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
 
 		final TestPayload payload = new TestPayload(BAD_INPUT_ID);
-		final ImmutableByteArray testPayloadHash = hash.recursiveHash(payload);
-		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(payload);
-		final ExactlyOnceCommand<ImmutableByteArray> processingInput = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
+		final Callable<byte[]> callable = () -> getTestPayloadBytes(payload);
+		final ExactlyOnceCommand<byte[]> processingInput = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
-				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
-				.setReplayTask(THROW_IF_CALLED_TASK)
-				.setRequestPayloadHash(testPayloadHash)
+				.setRequestContent(payloadBytes)
 				.setSerializer(Function.identity())
-				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> processor.process(processingInput));
-		assertEquals("Failed to execute exactly once command.", exception.getMessage());
+		assertEquals("Failed to execute exactly once command", exception.getMessage());
 		assertEquals(BAD_INPUT_ID, Throwables.getRootCause(exception).getMessage());
 
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
@@ -147,18 +127,15 @@ class ExactlyOnceCommandExecutorIT {
 	@DisplayName("processExactlyOnce with processing function returning a payload saves request and response")
 	void testProcessExactlyOnceWithCallableReturningPayloadSavesResponseCorrectly() throws IOException {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSaved1");
-		final ImmutableByteArray testPayloadHash = hash.recursiveHash(testPayload);
-		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(testPayload);
-		final ExactlyOnceCommand<ImmutableByteArray> processingInput = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final byte[] testPayloadBytes = objectMapper.writeValueAsBytes(testPayload);
+		final Callable<byte[]> callable = () -> getTestPayloadBytes(testPayload);
+		final ExactlyOnceCommand<byte[]> processingInput = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
-				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
-				.setReplayTask(THROW_IF_CALLED_TASK)
-				.setRequestPayloadHash(testPayloadHash)
+				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
-				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final CommandId commandId = CommandId.builder()
@@ -170,18 +147,18 @@ class ExactlyOnceCommandExecutorIT {
 
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
 
-		final ImmutableByteArray payloadBytes = assertDoesNotThrow(() -> processor.process(processingInput));
+		final byte[] payloadBytes = assertDoesNotThrow(() -> processor.process(processingInput));
 
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
-		assertEquals(objectMapper.writeValueAsString(testPayload), new String(payloadBytes.elements()));
+		assertEquals(objectMapper.writeValueAsString(testPayload), new String(payloadBytes));
 	}
 
 	@Test
 	@DisplayName("processExactlyOnce twice with exactly the same message, saves request and response only once")
 	void testProcessExactlyOnceWithMessageAlreadySavedDoesNotCallAgain() throws JsonProcessingException {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSaved2");
-		final ImmutableByteArray testPayloadHash = hash.recursiveHash(testPayload);
-		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(testPayload);
+		final byte[] testPayloadBytes = objectMapper.writeValueAsBytes(testPayload);
+		final Callable<byte[]> callable = () -> getTestPayloadBytes(testPayload);
 
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
@@ -193,48 +170,44 @@ class ExactlyOnceCommandExecutorIT {
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
 
 		// 1. Call
-		final ExactlyOnceCommand<ImmutableByteArray> task = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final ExactlyOnceCommand<byte[]> task = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
-				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
-				.setReplayTask(THROW_IF_CALLED_TASK)
-				.setRequestPayloadHash(testPayloadHash)
+				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
-				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
-		final ImmutableByteArray responseBytes1 = assertDoesNotThrow(() -> processor.process(task));
+		final byte[] responseBytes1 = assertDoesNotThrow(() -> processor.process(task));
 
-		verify(commandService, times(1)).save(any(), any(), any(), any(), any(), any());
+		verify(commandService, times(1)).save(any(), any(), any(), any(), any());
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
-		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes1.elements()));
+		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes1));
 
 		// 2.call
-		final ExactlyOnceCommand<ImmutableByteArray> throwingTask = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final ExactlyOnceCommand<byte[]> throwingTask = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
-				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
-				.setTask(THROW_IF_CALLED_TASK)
-				.setReplayTask(() -> responseBytes1)
-				.setRequestPayloadHash(testPayloadHash)
+				.setTask(() -> {
+					throw new NullPointerException("This should not be thrown.");
+				})
+				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
-				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
-		final ImmutableByteArray responseBytes2 = assertDoesNotThrow(() -> processor.process(throwingTask));
+		final byte[] responseBytes2 = assertDoesNotThrow(() -> processor.process(throwingTask));
 
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
-		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes2.elements()));
+		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes2));
 
 	}
 
 	@Test
 	@DisplayName("processExactlyOnce twice with the same message but different correlation id throws for one")
-	void twiceWithSameMessageButDifferentCorrelationIds() {
+	void twiceWithSameMessageButDifferentCorrelationIds() throws JsonProcessingException {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSavedDifferentCorrelationId");
-		final ImmutableByteArray testPayloadHash = hash.recursiveHash(testPayload);
+		final byte[] testPayloadBytes = objectMapper.writeValueAsBytes(testPayload);
 
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
@@ -258,48 +231,36 @@ class ExactlyOnceCommandExecutorIT {
 		final CountDownLatch countDownLatch = new CountDownLatch(2);
 
 		// 1. Call
-		final Callable<ImmutableByteArray> firstTask = () -> {
+		final Callable<byte[]> firstTask = () -> {
 			countDownLatch.countDown();
 			countDownLatch.await();
 			return getTestPayloadBytes(testPayload);
 		};
-		final ExactlyOnceCommand<ImmutableByteArray> firstExactlyOnceCommand = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final ExactlyOnceCommand<byte[]> firstExactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
-				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(firstTask)
-				.setReplayTask(THROW_IF_CALLED_TASK)
-				.setRequestPayloadHash(testPayloadHash)
+				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
-				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
-		final Runnable firstProcess = () -> {
-			contextHolder.setTenantId(TEST_TENANT_ID);
-			processor.process(firstExactlyOnceCommand);
-		};
+		final Runnable firstProcess = () -> processor.process(firstExactlyOnceCommand);
 
 		// 2. Call
-		final Callable<ImmutableByteArray> secondTask = () -> {
+		final Callable<byte[]> secondTask = () -> {
 			countDownLatch.countDown();
 			countDownLatch.await();
 			return getTestPayloadBytes(testPayload);
 		};
-		final ExactlyOnceCommand<ImmutableByteArray> secondExactlyOnceCommand = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final ExactlyOnceCommand<byte[]> secondExactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(differentCorrelationId)
 				.setContextId(contextId)
 				.setContext(context)
-				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(secondTask)
-				.setReplayTask(THROW_IF_CALLED_TASK)
-				.setRequestPayloadHash(testPayloadHash)
+				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
-				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
-		final Runnable secondProcess = () -> {
-			contextHolder.setTenantId(TEST_TENANT_ID);
-			processor.process(secondExactlyOnceCommand);
-		};
+		final Runnable secondProcess = () -> processor.process(secondExactlyOnceCommand);
 
 		// Execute the two process asynchronously.
 		final ExecutorService executorService = Executors.newFixedThreadPool(2);
@@ -311,13 +272,13 @@ class ExactlyOnceCommandExecutorIT {
 		final CompletionException completionException = assertThrows(CompletionException.class, allCompletableFuture::join);
 
 		// Assert the constraint violation happens because they have same (CONTEXT_ID, CONTEXT, NODE_ID).
-		assertInstanceOf(DataIntegrityViolationException.class, completionException.getCause());
+		assertTrue(completionException.getCause() instanceof DataIntegrityViolationException);
 		assertTrue(Throwables.getRootCause(completionException).getMessage()
 				.contains("ERROR: duplicate key value violates unique constraint \"command_uk\""));
 
 		// Verify save was indeed called for both commands.
-		verify(commandService).save(eq(commandId), any(), any(), any(), any(), any());
-		verify(commandService).save(eq(differentCommandId), any(), any(), any(), any(), any());
+		verify(commandService).save(eq(commandId), any(), any(), any(), any());
+		verify(commandService).save(eq(differentCommandId), any(), any(), any(), any());
 
 		// Exactly one command must be present.
 		final boolean commandPresent = commandService.findIdenticalCommand(commandId).isPresent();
@@ -329,20 +290,17 @@ class ExactlyOnceCommandExecutorIT {
 
 	@Test
 	@DisplayName("processExactlyOnce with same message twice but with different message content throws an exception")
-	void testProcessExactlyOnceWithMessageAlreadySavedButContentDifferentThrows() {
+	void testProcessExactlyOnceWithMessageAlreadySavedButContentDifferentThrows() throws JsonProcessingException {
 		final TestPayload payload = new TestPayload("PayloadToBeSaved3");
-		final ImmutableByteArray testPayloadHash = hash.recursiveHash(payload);
-		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(payload);
-		final ExactlyOnceCommand<ImmutableByteArray> processingInput = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
+		final Callable<byte[]> callable = () -> getTestPayloadBytes(payload);
+		final ExactlyOnceCommand<byte[]> processingInput = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
-				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
-				.setReplayTask(THROW_IF_CALLED_TASK)
-				.setRequestPayloadHash(testPayloadHash)
+				.setRequestContent(payloadBytes)
 				.setSerializer(Function.identity())
-				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final CommandId commandId = CommandId.builder()
@@ -359,18 +317,15 @@ class ExactlyOnceCommandExecutorIT {
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
 
 		// 2.call
-		final ImmutableByteArray differentMessageBytes = ImmutableByteArray.of((byte) 0b0000101);
-		final Callable<ImmutableByteArray> differentCallable = () -> differentMessageBytes;
-		final ExactlyOnceCommand<ImmutableByteArray> differentProcessingInput = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
+		final byte[] differentMessageBytes = new byte[] { 0b0000101 };
+		final Callable<byte[]> differentCallable = () -> differentMessageBytes;
+		final ExactlyOnceCommand<byte[]> differentProcessingInput = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
-				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(differentCallable)
-				.setReplayTask(THROW_IF_CALLED_TASK)
-				.setRequestPayloadHash(differentMessageBytes)
+				.setRequestContent(differentMessageBytes)
 				.setSerializer(Function.identity())
-				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> processor.process(differentProcessingInput));
@@ -382,14 +337,14 @@ class ExactlyOnceCommandExecutorIT {
 
 	}
 
-	private ImmutableByteArray getTestPayloadBytes(final TestPayload testPayload) throws JsonProcessingException {
+	private byte[] getTestPayloadBytes(final TestPayload testPayload) throws JsonProcessingException {
 		if (testPayload.id().equals(BAD_INPUT_ID)) {
 			throw new IllegalStateException(BAD_INPUT_ID);
 		}
-		return new ImmutableByteArray(objectMapper.writeValueAsBytes(testPayload));
+		return objectMapper.writeValueAsBytes(testPayload);
 	}
 
-	record TestPayload(@JsonProperty String id) implements HashableList {
+	record TestPayload(@JsonProperty String id) {
 
 		@JsonCreator
 		TestPayload(
@@ -401,11 +356,6 @@ class ExactlyOnceCommandExecutorIT {
 		@Override
 		public String id() {
 			return this.id;
-		}
-
-		@Override
-		public ImmutableList<Hashable> toHashableForm() {
-			return ImmutableList.of(HashableString.from(id));
 		}
 	}
 }

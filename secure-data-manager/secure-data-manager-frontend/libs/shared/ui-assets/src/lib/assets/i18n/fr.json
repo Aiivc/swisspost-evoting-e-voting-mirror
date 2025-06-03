@@ -6,11 +6,14 @@
 		"loading": "Chargement",
 		"previous": "Précédent",
 		"next": "Suivant",
+		"finish": "Terminer",
 		"cancel": "Annuler",
 		"confirm": "Confirmer",
 		"save": "Enregistrer",
 		"delete": "Supprimer",
-		"close": "Fermer"
+		"close": "Fermer",
+		"hide": "Masquer",
+		"show": "Afficher"
 	},
 	"error": {
 		"generic": "Quelque chose s'est mal passé. Contactez le support.",
@@ -46,15 +49,16 @@
 		"IMPORT_FROM_SETUP_3": "Importer [3]",
 		"UPLOAD_CONFIGURATION_1": "Transférer la configuration 1",
 		"CONSTITUTE_ELECTORAL_BOARD": "Constituer une commission électorale",
-		"SETUP_DATA_COLLECTION": "Vérifier (Configuration)",
+		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Exporter [4]",
 		"IMPORT_FROM_SETUP_4": "Importer [4]",
+		"CONFIGURE_VOTER_PORTAL": "Configurer le portail de vote",
 		"UPLOAD_CONFIGURATION_2": "Transférer la configuration 2",
 		"MIX_DOWNLOAD": "Mélanger et télécharger",
 		"EXPORT_TO_TALLY_5": "Exporter [5]",
 		"IMPORT_FROM_ONLINE_5": "Importer [5]",
 		"DECRYPT": "Déchiffrer",
-		"TALLY_DATA_COLLECTION": "Vérifier (Dépouillement)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -277,11 +281,6 @@
 		"title": "Génération de cartes de vote",
 		"instruction": "Veuillez patienter pendant que la génération se termine.",
 		"description": "Veuillez patienter jusqu'à ce que la génération soit terminée.",
-		"ballotBoxes": {
-			"title": "Urnes et nombre de cartes de vote",
-			"ballotBoxesTitle": "Urnes",
-			"votingCardsTitle": "Cartes de vote"
-		},
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez démarrer la génération.",
@@ -350,13 +349,13 @@
 	},
 	"dataCollection": {
 		"title": {
-			"setup": "Collecte de données de configuration pour le verifier",
-			"tally": "Collecte de données de décompte pour le verifier"
+			"setup": "Collecte de données pour le Verifier (Setup)",
+			"tally": "Collecte de données pour le Verifier (Tally)"
 		},
 		"instruction": "Veuillez commencer la collecte de données pour le Verifier.",
 		"pageActions": {
 			"collect": "Collecter",
-			"complete": "Le(s) jeu(x) de données a/ont été créé(s) avec succès.",
+			"complete": "Le jeu de données a été créé avec succès.",
 			"instruction": "Veuillez commencer la collecte de données pour le Verifier.",
 			"inProgress": "Collecte de données en cours...",
 			"error": {
@@ -368,7 +367,7 @@
 		"datasetInfo": {
 			"title": "Informations sur le jeu de données",
 			"targetFolder": "Dossier cible",
-			"filename": "Nom(s) de fichier"
+			"filename": "Nom de fichier"
 		}
 	},
 	"download": {
@@ -402,9 +401,34 @@
 			"filename": "Nom de fichier"
 		}
 	},
+	"configureVoterPortal": {
+		"title": "Configurer le portail de vote",
+		"instruction": "Veuillez configurer le portail de vote en fournissant les fichiers de configuration, favicon et logo.",
+		"pageActions": {
+			"instruction": "Veuillez configurer le portail de vote.",
+			"inProgress": "Transfert de la configuration en cours...",
+			"processCompleted": "La configuration a été transféré avec succès.",
+			"submit": "Transférer",
+			"error" : {
+				"DEFAULT": "Le transfert de la configuration du portail de vote a échoué.",
+				"CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format."
+			}
+		},
+		"reload": "Recharger",
+		"sourcePath": "Dossier source",
+		"config": "Configuration",
+		"favicon": "Favicon",
+		"logo": "Logo",
+		"state": {
+			"INVALID": "Invalide",
+			"NOT_FOUND": "Non trouvé",
+			"NOT_SYNCHRONIZED": "Non synchronisé",
+			"SYNCHRONIZED": "Synchronisé"
+		}
+	},
 	"mixAndDownload": {
 		"title": "Mélange et téléchargement des urnes",
-		"instruction": "Vous pouvez mélanger et télécharger, exporter des urnes de test et régulières.",
+		"instruction": "Vous pouvez mélanger et télécharger des urnes de test et régulières, exporter des urnes de test.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Veuillez sélectionner les urnes à mélanger et à télécharger",
 			"mixAndDownload": "Mélanger et télécharger les urnes",
@@ -412,15 +436,14 @@
 			"error": "Le mélange et le téléchargement ont échoué."
 		},
 		"exportSection": {
-			"fullExportNotReady": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes mélangées et téléchargées. Pour une exportation complète, veuillez mélanger et télécharger les urnes restantes",
-			"fullExportReady": "Toutes les urnes sont mélangées et téléchargées, veuillez exporter",
+			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes mélangées et téléchargées.",
+			"mixAndDownloadComplete": "Toutes les urnes sont mélangées et téléchargées.",
 			"exportTemporary": "Exportation partielle",
-			"export": "Exporter",
 			"error": "L'exportation a échoué."
 		},
 		"confirmation": {
 			"title": "Confirmation du mélange et du téléchargement des urnes",
-			"body": "Veuiller s'il vous plaît confirmer le mélange et le téléchargement des urnes:"
+			"body": "Veuillez s'il vous plaît confirmer le mélange et le téléchargement de(s) {{productiveBallotBoxCount}} urne(s) productive(s) et de(s) {{testBallotBoxCount}} urne(s) de test:"
 		}
 	},
 	"authoriseDecrypt": {
@@ -449,18 +472,11 @@
 			}
 		},
 		"tallySection": {
-			"displayTestVotes": "Afficher les votes de test",
 			"fullTallyNotReady": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes déchiffrées. Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",
 			"fullTallyReady": "Toutes les urnes sont déchiffrées, veuillez collecter le dataset de dépouillement du Verifier."
-		},
-		"testVotesModal": {
-			"title": "Votes de test"
 		}
 	},
-	"ballotBoxTestVoteList": {
-		"writeIns": "Votes manuscrits",
-		"vote": "Vote",
-		"emptyBallotBox": "Urne vide",
+	"semanticInformation": {
 		"emptyCandidatePosition": "Position de candidat vide",
 		"writeInPosition": "Vote manuscrit"
 	},
@@ -472,7 +488,8 @@
 		"grace": "Période de grâce",
 		"id": "Identifiant de l'urne",
 		"status": "Statut",
-		"selectAll": "Sélectionner toutes les urnes disponibles."
+		"selectAll": "Sélectionner toutes les urnes disponibles.",
+		"results": "Résultats"
 	},
 	"ballotBoxListItem": {
 		"select": "Sélectionnez les urnes : {{name}}.",
@@ -493,7 +510,8 @@
 				"TIME_OUT": "Temps écoulé",
 				"CONNECTION_ERROR": "Erreur de connexion"
 			}
-		}
+		},
+		"results": "Résultats"
 	},
 	"selectSettings": {
 		"title": "Sélectionner un scrutin",
@@ -533,11 +551,17 @@
 						"ruleUnmet": "Non atteint :"
 					}
 				},
-				"mode": "Mode du Secure Data Manager",
-				"onlineHost": "Hôte du portail de vote (mode ONLINE uniquement)",
-				"votingServerUrl": "URL du voting server (mode ONLINE uniquement)",
+				"mode": "Mode du Secure Data Manager"
+			},
+			"connectionConfigSection": {
+				"title": "Configuration de la connexion",
+				"voterPortalHost": "URL du portail de vote",
+				"votingServerHost": "URL du voting server",
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
-				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
+				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)",
+				"useProxy": "Utiliser un proxy",
+				"proxyConfig": "Configuration du proxy",
+				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
 				"title": "Espace de travail & Échange de données",
@@ -547,8 +571,9 @@
 				"externalConfigurationFolder": "Emplacement du fichier de configuration externe (configuration-anonymized.xml).",
 				"printFolder": "Dossier du fichier d'impression",
 				"verifierFolder": "Dossier des données du Verifier",
+				"voterPortalConfigurationFolder": "Dossier de configuration du portail de vote",
 				"disFolder": "Dossier des données du DIS",
-				"password": "Mot de passe de chiffrement pour la base de données, l'import/export SDM et les datasets du Verifier"
+				"password": "Mot de passe de chiffrement pour l'import/export SDM et les datasets du Verifier"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",
@@ -560,7 +585,17 @@
 				"choiceCodeGenerationChunkSize": "Nombre maximal de cartes de vote à calculer pour chaque chunk",
 				"normalElectionEvent": "100 (Scrutin normal)",
 				"bigElectionEvent": "20 (Scrutin important)"
+			},
+			"proxy" : {
+				"title": "Proxy",
+				"config": "Configuration du proxy selon les paramètres Spring habituels. Un paramètre par ligne. Exemple : http.proxyHost=proxy.example.com"
 			}
 		}
+	},
+	"goodbye": {
+		"completed": "Terminé",
+		"title": "{{appName}}-PC terminé",
+		"instruction": "Les opérations sur le {{appName}}-PC sont terminées.",
+		"message": "Les étapes sur le {{appName}}-PC sont terminées et le {{appName}}-SDM peut maintenant être fermé."
 	}
 }

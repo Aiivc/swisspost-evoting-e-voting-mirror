@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.shelf;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -17,6 +17,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 
 class WorkflowShelfServiceTest {
@@ -34,16 +35,16 @@ class WorkflowShelfServiceTest {
 	@SuppressWarnings("unchecked")
 	void happyPath() {
 		final String id = "uniqueId";
-		byte[] data = new byte[] { 1, 2, 3 };
+		final ImmutableByteArray data = ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3);
 
 		when(serializer.serialize(any())).thenReturn(data);
-		when(serializer.deserialize(any(), eq(byte[].class))).thenReturn(data);
+		when(serializer.deserialize(any(), eq(ImmutableByteArray.class))).thenReturn(data);
 		when(workflowShelfRepository.findById(anyString())).thenReturn(Optional.of(new WorkflowShelfEntity(id, data)));
 
 		assertDoesNotThrow(() -> workflowShelfService.pushToShelf(id, data));
 
-		final byte[] bytes = assertDoesNotThrow(() -> workflowShelfService.pullFromShelf(id, data.getClass()));
-		assertArrayEquals(data, bytes);
+		final ImmutableByteArray bytes = assertDoesNotThrow(() -> workflowShelfService.pullFromShelf(id, data.getClass()));
+		assertEquals(data, bytes);
 
 		when(workflowShelfRepository.findById(anyString())).thenReturn(Optional.empty());
 

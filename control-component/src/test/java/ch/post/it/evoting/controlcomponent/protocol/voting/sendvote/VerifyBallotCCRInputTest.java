@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,10 +14,6 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -28,10 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 class VerifyBallotCCRInputTest extends TestGroupSetup {
 
 	private static final int PSI = 5;
-	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-	private static final int DELTA_MAX = 1;
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private final Random random = RandomFactory.createRandom();
+
 	private ElGamalMultiRecipientCiphertext encryptedVote;
 	private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 	private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
@@ -39,6 +31,7 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 	private PlaintextEqualityProof plaintextEqualityProof;
 
 	@BeforeEach
+	@SuppressWarnings("java:S117")
 	void setUp() {
 		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();

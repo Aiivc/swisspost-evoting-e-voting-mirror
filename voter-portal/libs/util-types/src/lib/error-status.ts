@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 export enum ErrorStatus {
 	// return by the OV Api
@@ -15,6 +15,7 @@ export enum ErrorStatus {
 	VoteInvalid = 'VOTE_INVALID',
 	TimestampMisaligned = 'TIMESTAMP_MISALIGNMENT',
 	AuthenticationChallengeError = 'AUTHENTICATION_CHALLENGE_ERROR',
+	VotingClientTimeError = 'VOTING_CLIENT_TIME_ERROR',
 
 	// only in the voter portal
 	ConnectionError = 'CONNECTION_ERROR',

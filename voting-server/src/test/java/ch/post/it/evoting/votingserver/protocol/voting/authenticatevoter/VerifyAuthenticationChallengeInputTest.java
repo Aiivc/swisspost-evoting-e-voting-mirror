@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -34,8 +35,8 @@ class VerifyAuthenticationChallengeInputTest {
 	@BeforeEach
 	void setup() {
 		authenticationStep = AuthenticationStep.values()[SECURE_RANDOM.nextInt(AuthenticationStep.values().length)];
-		derivedAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
-		baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
+		derivedAuthenticationChallenge = RANDOM.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
+		baseAuthenticationChallenge = RANDOM.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		authenticationNonce = RANDOM.genRandomInteger(TWO_POW_256);
 	}
 

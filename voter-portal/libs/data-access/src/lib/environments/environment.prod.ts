@@ -1,16 +1,16 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Environment} from '@vp/util-types';
 
 export const environment: Environment = {
 	production: true,
-	voterPortalConfig: './assets/configuration/portalConfig.json',
+	defaultLang: 'DE',
 	availableLanguages: [
-		{ id: 'de', label: 'Deutsch' },
-		{ id: 'fr', label: 'Français' },
-		{ id: 'it', label: 'Italiano' },
-		{ id: 'rm', label: 'Rumantsch' },
+		{id: 'DE', label: 'Deutsch'},
+		{id: 'FR', label: 'Français'},
+		{id: 'IT', label: 'Italiano'},
+		{id: 'RM', label: 'Rumantsch'},
 	],
 	progressOverlayCloseDelay: 1000,
 	progressOverlayNavigateDelay: 1100,

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, OnInit} from '@angular/core';
@@ -8,8 +8,7 @@ import {Router, RouterLink} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 
 import {Settings, WorkflowStatus} from '@sdm/shared-util-types';
-import {PageActionsComponent} from '@sdm/shared-ui-components';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
+import {PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 
 @Component({
 	selector: 'sdm-select-settings',
@@ -20,7 +19,7 @@ import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 		RouterLink,
 		FormsModule,
 		PageActionsComponent,
-		RouterLinkNextDirective,
+		PageTitleComponent,
 	],
 	templateUrl: './select-settings.component.html',
 })

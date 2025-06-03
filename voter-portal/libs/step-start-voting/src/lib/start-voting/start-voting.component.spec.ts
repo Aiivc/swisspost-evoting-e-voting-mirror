@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {HttpClientTestingModule} from '@angular/common/http/testing';
 import {DebugElement} from '@angular/core';
@@ -173,18 +173,6 @@ describe('StartVotingComponent', () => {
 					`startvoting.leave.${extendedFactor}`
 				);
 			});
-		});
-
-		it('should show the proper message if the voting process was quit', () => {
-			processCancellationService.cancelState = CancelState.QUIT;
-
-			fixture.detectChanges();
-
-			const quitMessage = getInfoMessage('quitMessage');
-			expect(quitMessage).toBeTruthy();
-			expect(quitMessage.nativeElement.textContent).toContain(
-				`startvoting.quittedsuccessfully`
-			);
 		});
 	});
 });

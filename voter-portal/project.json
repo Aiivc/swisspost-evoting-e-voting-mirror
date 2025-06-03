@@ -32,12 +32,12 @@
 				],
 				"scripts": [
 					{
-						"input": "vendor/voting-client-js/dist/ov-api.js",
+						"input": "vendor/voting-client/dist/ov-api.js",
 						"bundleName": "crypto.ov-api",
 						"inject": true
 					},
 					{
-						"input": "vendor/voting-client-js/dist/ov-worker.js",
+						"input": "vendor/voting-client/dist/ov-worker.js",
 						"bundleName": "crypto.ov-worker",
 						"inject": true
 					}
@@ -54,6 +54,7 @@
 			},
 			"configurations": {
 				"production": {
+					"sourceMap": true,
 					"optimization": {
 						"scripts": true,
 						"styles": {

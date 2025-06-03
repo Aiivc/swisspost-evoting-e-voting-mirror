@@ -1,7 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Ballot} from './ballot';
+import {ElectionTexts, VoteTexts} from 'e-voting-libraries-ui-kit';
+import {ShortChoiceReturnCode} from './short-choice-return-code';
 
 export type AuthenticateVoterResponse =
 	| AuthenticateVoterResponseForUnsentVote
@@ -10,13 +11,17 @@ export type AuthenticateVoterResponse =
 
 export interface AuthenticateVoterResponseForUnsentVote
 	extends AuthenticateVoterResponseBase {
-	ballot: Ballot;
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
+	writeInAlphabet: string;
 }
 
 export interface AuthenticateVoterResponseForSentVote
 	extends AuthenticateVoterResponseBase {
-	ballot: Ballot;
-	choiceReturnCodes: string[];
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
+	writeInAlphabet: string;
+	shortChoiceReturnCodes: ShortChoiceReturnCode[];
 }
 
 export interface AuthenticateVoterResponseForCastVote
@@ -25,11 +30,11 @@ export interface AuthenticateVoterResponseForCastVote
 }
 
 interface AuthenticateVoterResponseBase {
-	votingCardState: VotingCardState;
+	verificationCardState: VerificationCardState;
 }
 
-export enum VotingCardState {
-	Initial = 'INITIAL',
-	Sent = 'SENT',
-	Confirmed = 'CONFIRMED',
+export enum VerificationCardState {
+	INITIAL = 'INITIAL',
+	SENT = 'SENT',
+	CONFIRMED = 'CONFIRMED',
 }

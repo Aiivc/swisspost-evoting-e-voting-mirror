@@ -1,7 +1,10 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
+
+import static ch.post.it.evoting.domain.voting.JsonSchemaConstants.CONTROL_COMPONENT_LVCC_SHARE_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
 import java.io.IOException;
 
@@ -22,7 +25,7 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 	public ControlComponentlVCCSharePayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-		final JsonNode node = mapper.readTree(parser);
+		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_LVCC_SHARE_PAYLOAD_SCHEMA);
 
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
@@ -42,17 +45,17 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 				mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class) : null;
 
 		final boolean isVerified = node.get("isVerified").asBoolean();
-		final LongVoteCastReturnCodesShare share = isVerified ?
+		final LongVoteCastReturnCodeShare share = isVerified ?
 				mapper.reader().withAttribute("group", encryptionGroup)
-						.readValue(node.get("longVoteCastReturnCodesShare"), LongVoteCastReturnCodesShare.class) :
+						.readValue(node.get("longVoteCastReturnCodeShare"), LongVoteCastReturnCodeShare.class) :
 				null;
 
 		if (hasSignature) {
 			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
+					verificationCardId, nodeId, encryptionGroup, share, confirmationKey, isVerified, signature);
 		} else {
 			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey);
+					verificationCardId, nodeId, encryptionGroup, share, confirmationKey, isVerified);
 		}
 	}
 }

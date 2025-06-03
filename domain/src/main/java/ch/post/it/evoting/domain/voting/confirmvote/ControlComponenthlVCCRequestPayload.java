@@ -1,31 +1,32 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 
 import java.util.Comparator;
-import java.util.List;
 
-import com.google.common.base.Preconditions;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 
-public record ControlComponenthlVCCRequestPayload(List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-	public ControlComponenthlVCCRequestPayload(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-		checkNotNull(controlComponenthlVCCPayloads);
-		this.controlComponenthlVCCPayloads = controlComponenthlVCCPayloads.stream().map(Preconditions::checkNotNull).toList();
+public record ControlComponenthlVCCRequestPayload(ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads)
+		implements HashableList {
 
-		checkArgument(NODE_IDS.size() == this.controlComponenthlVCCPayloads.size(),
-				"The control component hlVCCPayload list size should match the control component list size. [size: %s]", this.controlComponenthlVCCPayloads.size());
-		checkArgument(NODE_IDS.containsAll(this.controlComponenthlVCCPayloads.stream().map(ControlComponenthlVCCPayload::getNodeId).toList()), "The control component hlVCCPayload list size should contains a payload by nodeId");
-
+	public ControlComponenthlVCCRequestPayload {
+		validate(controlComponenthlVCCPayloads);
 	}
 
-	public List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads() {
+	public ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads() {
 		return controlComponenthlVCCPayloads.stream()
-				.sorted(Comparator.comparingInt(ControlComponenthlVCCPayload::getNodeId))
-				.toList();
+				.sorted(Comparator.comparingInt(ControlComponenthlVCCSharePayload::getNodeId))
+				.collect(toImmutableList());
+	}
+
+	@Override
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(HashableList.from(controlComponenthlVCCPayloads));
 	}
 }

@@ -1,24 +1,26 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AuthenticateVoterResponse} from './authenticate-voter-response';
-import {Ballot} from './ballot';
+import {VoterAnswers} from 'e-voting-libraries-ui-kit';
+import {ShortChoiceReturnCode} from "./short-choice-return-code";
+import {VoterPortalConfig} from "./voter-portal-config";
 
 export interface OvApi {
 	authenticateVoter(
 		svk: string,
 		extendedFactor: string,
 		electionEventId: string,
-		lang: string,
 		identification: string
 	): Promise<AuthenticateVoterResponse>;
 
 	sendVote(
-		primes: string[],
-		writeIns: string[]
-	): Promise<{ choiceReturnCodes: string[] }>;
+		answers: VoterAnswers
+	): Promise<{ shortChoiceReturnCodes: ShortChoiceReturnCode[] }>;
 
 	confirmVote(confirmationKey: string): Promise<{ voteCastReturnCode: string }>;
 
-	translateBallot(ballot: Ballot, lang: string): Promise<Ballot>;
+	isBrowserCompatible(): Promise<boolean>;
+
+	configureVoterPortal(electionEventId: string): Promise<VoterPortalConfig>;
 }

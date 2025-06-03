@@ -1,19 +1,25 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/feature-faq';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {getDefinedVoteCastReturnCode, getVoteCastedInPreviousSession,} from '@vp/ui-state';
+import {ConfirmActions, getDefinedVoteCastReturnCode, getVoteCastedInPreviousSession,} from '@vp/ui-state';
 import {FAQSection} from '@vp/util-types';
 import {map} from 'rxjs/operators';
+import {ModalInvalidCodesComponent} from "@vp/ui-components";
+import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 
 @Component({
 	selector: 'vp-confirm',
 	templateUrl: './confirm.component.html',
+	standalone: false
 })
 export class ConfirmComponent {
+	private readonly store = inject(Store);
+	private readonly faqService = inject(FAQService);
+	private readonly modalService = inject(NgbModal);
+
 	readonly FAQSection = FAQSection;
 
 	voteCastReturnCode$ = this.store.pipe(
@@ -25,12 +31,6 @@ export class ConfirmComponent {
 		getVoteCastedInPreviousSession
 	);
 
-	constructor(
-		private readonly store: Store,
-		private readonly faqService: FAQService,
-		private readonly cancelProcessService: ProcessCancellationService
-	) {}
-
 	showFAQ(section: FAQSection): void {
 		this.faqService.showFAQ(section);
 	}
@@ -41,7 +41,15 @@ export class ConfirmComponent {
 			: null;
 	}
 
+	openInvalidCodesModal() {
+		const modalRef = this.modalService.open(ModalInvalidCodesComponent, {size: 'lg'});
+		Object.assign(modalRef.componentInstance, {
+			text: 'confirm.main.dogeneratedcodesmatch',
+			buttonLabel: 'confirm.main.help.codesdonotmatch',
+		})
+	}
+
 	quit() {
-		this.cancelProcessService.quit();
+		this.store.dispatch(ConfirmActions.endClicked());
 	}
 }

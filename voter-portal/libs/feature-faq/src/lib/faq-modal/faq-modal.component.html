@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <div class="modal-header">
 	<h1 class="h4 modal-title">{{ 'common.help' | translate }}</h1>
@@ -13,21 +13,23 @@
 
 <div class="modal-body">
 	<div [closeOthers]="true" ngbAccordion>
-		<ng-container *ngIf="additionalFAQs$ | async as additionalFAQs">
-			<div *ngFor="let additionalFAQ of additionalFAQs" ngbAccordionItem>
+		@for (additionalFAQ of configuration.additionalFAQs || []; track additionalFAQ) {
+			<div ngbAccordionItem>
 				<h2 ngbAccordionHeader>
-					<button ngbAccordionButton>{{ additionalFAQ.title }}</button>
+					<button ngbAccordionButton>{{ additionalFAQ.faqTitle | translateText }}</button>
 				</h2>
 				<div ngbAccordionCollapse>
 					<div class="faq-content" ngbAccordionBody>
 						<ng-template>
-							<p *ngFor="let content of additionalFAQ.content"
-							   [innerHTML]="content | markdown: { allowLinks: true, allowBlock : true }"></p>
+							@for (content of additionalFAQ.content; track content) {
+								<p
+										[innerHTML]="content | translateText | markdown: { allowLinks: true, allowBlock : true }"></p>
+							}
 						</ng-template>
 					</div>
 				</div>
 			</div>
-		</ng-container>
+		}
 
 		<div [collapsed]="activeFAQSection !== FAQSection.HowToStart" ngbAccordionItem>
 			<h2 id="{{ FAQSection.HowToStart }}-header" ngbAccordionHeader>
@@ -35,17 +37,23 @@
 			</h2>
 			<div ngbAccordionCollapse>
 				<div class="faq-content" id="{{ FAQSection.HowToStart }}-content" ngbAccordionBody>
-					<ng-template [ngSwitch]="configuration.identification">
-						<p *ngSwitchCase="ExtendedFactor.YearOfBirth">
-							{{ 'faq.howtostart.content.yob' | translate }}
-						</p>
-						<p *ngSwitchCase="ExtendedFactor.DateOfBirth">
-							{{ 'faq.howtostart.content.dob' | translate }}
-						</p>
-						<p *ngSwitchDefault>
-							{{ 'faq.howtostart.content.svk' | translate }}
-						</p>
-					</ng-template>
+					@switch (configuration.identification) {
+						@case (ExtendedFactor.YearOfBirth) {
+							<p>
+								{{ 'faq.howtostart.content.yob' | translate }}
+							</p>
+						}
+						@case (ExtendedFactor.DateOfBirth) {
+							<p>
+								{{ 'faq.howtostart.content.dob' | translate }}
+							</p>
+						}
+						@default {
+							<p>
+								{{ 'faq.howtostart.content.svk' | translate }}
+							</p>
+						}
+					}
 				</div>
 			</div>
 		</div>
@@ -201,7 +209,7 @@
 			</div>
 		</div>
 
-		<ng-container *ngIf="configuration.contestsCapabilities.writeIns">
+		@if (configuration.contestsCapabilities.writeIns) {
 			<div [collapsed]="activeFAQSection !== FAQSection.HowToUseWriteIns" ngbAccordionItem>
 				<h2 id="{{ FAQSection.HowToUseWriteIns }}-header" ngbAccordionHeader>
 					<button ngbAccordionButton>{{ 'faq.howtousewritins.title' | translate }}</button>
@@ -219,11 +227,15 @@
 								<li>
 									<span>{{ 'faq.howtousewritins.listitem.specialchar' | translate }}</span>
 									<ul class="list-unstyled row mx-0 mt-2 border-start border-top">
-										<li *ngFor="let charSet of allowedCharacters.split(' ')"
-											class="col-12 col-sm-4 col-md-2 px-0 py-3 border-end border-bottom d-flex flex-wrap">
-                    <span *ngFor="let char of charSet.split('')"
-						  class="flex-fill px-2 fs-6 text-center">{{ char }}</span>
-										</li>
+										@for (charSet of allowedCharacters.split(' '); track charSet) {
+											<li
+													class="col-12 col-sm-4 col-md-2 px-0 py-3 border-end border-bottom d-flex flex-wrap">
+												@for (char of charSet.split(''); track char) {
+													<span
+															class="flex-fill px-2 fs-6 text-center">{{ char }}</span>
+												}
+											</li>
+										}
 									</ul>
 								</li>
 							</ul>
@@ -231,6 +243,6 @@
 					</div>
 				</div>
 			</div>
-		</ng-container>
+		}
 	</div>
 </div>

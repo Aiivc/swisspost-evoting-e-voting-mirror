@@ -1,48 +1,33 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component} from '@angular/core';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {Component, inject, Signal} from '@angular/core';
+import {getElectionsTexts, getLoading, getVotesTexts, ReviewActions,} from '@vp/ui-state';
 import {Store} from '@ngrx/store';
+import {ConfirmationModalConfig} from '@vp/util-types';
+import {ElectionTexts, isElectionTexts, isVoteTexts, VoteTexts} from 'e-voting-libraries-ui-kit';
+import {partition} from 'rxjs';
 import {ConfirmationService} from '@vp/ui-confirmation';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {getContestsAndContestsUserData, getLoading, ReviewActions,} from '@vp/ui-state';
-import {ConfirmationModalConfig, ContestAndContestUserData,} from '@vp/util-types';
-import {Observable, partition} from 'rxjs';
-import {map} from 'rxjs/operators';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {SendVoteModalComponent} from '../send-vote-modal/send-vote-modal.component';
 
 @Component({
 	selector: 'vp-review',
 	templateUrl: './review.component.html',
+	standalone: false
 })
 export class ReviewComponent {
-	contestsAndValues$: Observable<ContestAndContestUserData[] | undefined>;
-	isLoading$: Observable<boolean> = this.store.select(getLoading);
+	private readonly store = inject(Store);
+	private readonly modalService = inject(NgbModal);
+	private readonly confirmationService = inject(ConfirmationService);
 
-	constructor(
-		private readonly store: Store,
-		private readonly modalService: NgbModal,
-		private readonly cancelProcessService: ProcessCancellationService,
-		private readonly confirmationService: ConfirmationService
-	) {
-		this.contestsAndValues$ = this.store
-			.select(getContestsAndContestsUserData)
-			.pipe(
-				map(({ contests, contestsUserData }) =>
-					contests?.map((contest, i) => {
-						const contestUserData = contestsUserData
-							? contestsUserData[i]
-							: { questions: [] };
-						return { contest, contestUserData };
-					})
-				)
-			);
-	}
+	protected readonly isVoteTexts = isVoteTexts;
+	protected readonly isElectionTexts = isElectionTexts;
 
-	confirmCancel() {
-		this.cancelProcessService.cancelVote();
-	}
+	votesTexts: Signal<VoteTexts[]> = this.store.selectSignal(getVotesTexts);
+	electionsTexts: Signal<ElectionTexts[]> =
+		this.store.selectSignal(getElectionsTexts);
+	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
 
 	confirmSeal(): void {
 		const sealingModalConfig: ConfirmationModalConfig = {
@@ -53,21 +38,21 @@ export class ReviewComponent {
 			],
 			confirmLabel: 'review.confirm.yes',
 			cancelLabel: 'review.confirm.no',
-			modalOptions: { size: 'lg' },
+			modalOptions: {size: 'lg'},
 		};
 
 		const [sealingConfirmed$, sealingRejected$] = partition(
 			this.confirmationService.confirm(sealingModalConfig),
-			(wasSealingConfirmed) => wasSealingConfirmed
+			(wasSealingConfirmed) => wasSealingConfirmed,
 		);
 
 		sealingConfirmed$.subscribe(() => this.seal());
 		sealingRejected$.subscribe(() =>
-			this.store.dispatch(ReviewActions.sealVoteCanceled())
+			this.store.dispatch(ReviewActions.sealVoteCanceled()),
 		);
 	}
 
-	private seal() {
+	private seal(): void {
 		this.store.dispatch(ReviewActions.sealVoteClicked());
 
 		this.modalService.open(SendVoteModalComponent, {

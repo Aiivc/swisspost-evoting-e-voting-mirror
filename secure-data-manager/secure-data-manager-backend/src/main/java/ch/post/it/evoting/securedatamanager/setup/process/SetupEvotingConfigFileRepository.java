@@ -1,19 +1,12 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.SignatureException;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -21,14 +14,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
-import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableCantonConfigFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
+import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -42,15 +32,15 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 
 	private final PathResolver pathResolver;
 	private final ElectionEventService electionEventService;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public SetupEvotingConfigFileRepository(
 			final PathResolver pathResolver,
 			final ElectionEventService electionEventService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final KeystoreRepository keystoreRepository,
+			final XMLSignatureService xmlSignatureService) {
+		super(keystoreRepository, xmlSignatureService);
 		this.pathResolver = pathResolver;
 		this.electionEventService = electionEventService;
-		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -64,24 +54,14 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 	 */
 	@Override
 	public void save(final Configuration configuration) {
-		checkNotNull(configuration);
-
-		LOGGER.debug("Saving preconfiguration file...");
-
-		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
-		checkState(isValidEvotingToDate(configuration), "The election event period should not be finished yet.");
-
-		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
-		final Path writePath = write(configuration, XsdConstants.CANTON_CONFIG_XSD, xmlFilePath);
-
-		LOGGER.info("Preconfiguration file successfully saved. [path: {}]", writePath);
+		throw new UnsupportedOperationException("This method is not supported for the Setup role.");
 	}
 
 	/**
-	 * Loads the canton config and validates it against the related XSD. The canton config is located in the {@value EVOTING_CONFIG_XML} file and the
-	 * related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
+	 * Loads the canton config. The canton config is located in the {@value EVOTING_CONFIG_XML} file and the related XSD in
+	 * {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
-	 * If the evoting-config file or the related XSD does not exist this method returns an empty Optional.
+	 * If the evoting-config file this method returns an empty Optional.
 	 * <p>
 	 * This method also validates the signature of the loaded file.
 	 *
@@ -101,32 +81,12 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 			return Optional.empty();
 		}
 
-		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		checkState(isSignatureValid(xmlFilePath), "The signature of the configuration-anonymized is not valid.");
 
-		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid. [electionEventId: %s]",
-				electionEventId);
+		final Configuration configuration = readWithoutSchemaValidation(xmlFilePath, Configuration.class);
 
 		LOGGER.debug("File successfully loaded. [file: {}]", EVOTING_CONFIG_XML);
 
 		return Optional.of(configuration);
-	}
-
-	private boolean isSignatureValid(final Configuration configuration) {
-		final byte[] signature = configuration.getSignature();
-		final Hashable hashable = HashableCantonConfigFactory.fromConfiguration(configuration);
-		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
-		try {
-			return signatureKeystoreService.verifySignature(Alias.CANTON, hashable, additionalContextData, signature);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException("Unable to verify canton config signature.", e);
-		}
-	}
-
-	private boolean isValidEvotingToDate(final Configuration configuration) {
-		final LocalDateTime evotingToDate = OffsetDateTime.parse(configuration.getContest().getEvotingToDate().toXMLFormat(),
-						DateTimeFormatter.ISO_DATE_TIME)
-				.atZoneSameInstant(ZoneId.systemDefault())
-				.toLocalDateTime();
-		return evotingToDate.isAfter(LocalDateTime.now());
 	}
 }

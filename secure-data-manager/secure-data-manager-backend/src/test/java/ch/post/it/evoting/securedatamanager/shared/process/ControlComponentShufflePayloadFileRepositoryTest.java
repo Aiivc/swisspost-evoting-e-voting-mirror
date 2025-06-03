@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -27,8 +27,7 @@ import ch.post.it.evoting.securedatamanager.shared.Constants;
 @DisplayName("Use ControlComponentShufflePayloadFileRepository to ")
 class ControlComponentShufflePayloadFileRepositoryTest {
 
-	private static final String ballotId = "f0642fdfe4864f4985ac07c057da54b7";
-	private static final int nodeId = 1;
+	private static final int NODE_ID = 1;
 	private static final Random random = new SecureRandom();
 
 	private static ControlComponentShufflePayload expectedControlComponentShufflePayload;
@@ -43,7 +42,7 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 		final int numVotes = random.nextInt(10) + 2; // Should be at least 2
 		final int voteSize = random.nextInt(10) + 1;
 		final ControlComponentShufflePayloadGenerator controlComponentShufflePayloadGenerator = new ControlComponentShufflePayloadGenerator();
-		expectedControlComponentShufflePayload = controlComponentShufflePayloadGenerator.generate(nodeId, numVotes, voteSize);
+		expectedControlComponentShufflePayload = controlComponentShufflePayloadGenerator.generate(NODE_ID, numVotes, voteSize);
 		payloadResolver = Mockito.mock(PathResolver.class);
 		controlComponentShufflePayloadFileRepository = new ControlComponentShufflePayloadFileRepository(DomainObjectMapper.getNewInstance(),
 				payloadResolver);
@@ -55,13 +54,12 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 		// Mock payloadResolver path and write payload
 		final String electionEventId = expectedControlComponentShufflePayload.getElectionEventId();
 		final String ballotBoxId = expectedControlComponentShufflePayload.getBallotBoxId();
-		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId)).thenReturn(tempDir);
-		controlComponentShufflePayloadFileRepository.savePayload(ballotId, expectedControlComponentShufflePayload);
+		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotBoxId)).thenReturn(tempDir);
+		controlComponentShufflePayloadFileRepository.savePayload(expectedControlComponentShufflePayload);
 
 		// Read payload and check
 		final ControlComponentShufflePayload actualMixnetPayload = controlComponentShufflePayloadFileRepository.getPayload(electionEventId,
-				ballotId, ballotBoxId,
-				nodeId);
+				ballotBoxId, NODE_ID);
 
 		assertEquals(expectedControlComponentShufflePayload, actualMixnetPayload);
 	}
@@ -72,15 +70,15 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 		// Mock payloadResolver path
 		final String electionEventId = expectedControlComponentShufflePayload.getElectionEventId();
 		final String ballotBoxId = expectedControlComponentShufflePayload.getBallotBoxId();
-		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId)).thenReturn(tempDir);
-		final Path expectedPayloadPath = tempDir.resolve("controlComponentShufflePayload_" + nodeId + Constants.JSON);
+		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotBoxId)).thenReturn(tempDir);
+		final Path expectedPayloadPath = tempDir.resolve("controlComponentShufflePayload_" + NODE_ID + Constants.JSON);
 
-		assertFalse(Files.exists(expectedPayloadPath), "The mixnet payload file should not exist at this point");
+		assertFalse(Files.exists(expectedPayloadPath), "The mix net payload file should not exist at this point");
 
 		// Write payload
-		final Path actualPayloadPath = controlComponentShufflePayloadFileRepository.savePayload(ballotId, expectedControlComponentShufflePayload);
+		final Path actualPayloadPath = controlComponentShufflePayloadFileRepository.savePayload(expectedControlComponentShufflePayload);
 
-		assertTrue(Files.exists(actualPayloadPath), "The mixnet payload file should exist at this point");
+		assertTrue(Files.exists(actualPayloadPath), "The mix net payload file should exist at this point");
 		assertEquals(expectedPayloadPath, actualPayloadPath, "Both payload paths should resolve to the same file");
 	}
 

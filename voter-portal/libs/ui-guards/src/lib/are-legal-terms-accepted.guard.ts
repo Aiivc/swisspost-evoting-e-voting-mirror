@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {inject} from '@angular/core';
-import {CanMatchFn, Router} from '@angular/router';
+import {CanActivateFn, Router} from '@angular/router';
 import {Store} from '@ngrx/store';
-import {getConfigIdentification} from '@vp/ui-state';
+import {getHasAcceptedLegalTerms} from '@vp/ui-state';
 
-export const areLegalTermsAccepted: CanMatchFn = () => {
+export const areLegalTermsAccepted: CanActivateFn = () => {
 	const store = inject(Store);
 	const router = inject(Router);
 
-	const configIdentification = store.selectSignal(getConfigIdentification)();
+	const hasAcceptedLegalTerms = store.selectSignal(getHasAcceptedLegalTerms)();
 
 	// if the config id is set, then the legal terms have been accepted => allow navigation
-	if (configIdentification) return true;
+	if (hasAcceptedLegalTerms) return true;
 
 	// if the config id is not set, then the legal terms have not been accepted => redirect to base URL
 	return router.createUrlTree(['']);

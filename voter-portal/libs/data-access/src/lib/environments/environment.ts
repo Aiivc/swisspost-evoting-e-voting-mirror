@@ -1,21 +1,21 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 // This file can be replaced during build by using the `fileReplacements` array.
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-import { Environment } from '@vp/util-types';
+import {Environment} from '@vp/util-types';
 
 export const environment: Environment = {
 	production: false,
-	voterPortalConfig: './assets/configuration/portalConfig-template.json',
+	defaultLang: 'DE',
 	availableLanguages: [
-		{ id: 'de', label: 'Deutsch' },
-		{ id: 'fr', label: 'Français' },
-		{ id: 'it', label: 'Italiano' },
-		{ id: 'rm', label: 'Rumantsch' },
-		{ id: 'en', label: 'English' },
+		{id: 'DE', label: 'Deutsch'},
+		{id: 'FR', label: 'Français'},
+		{id: 'IT', label: 'Italiano'},
+		{id: 'RM', label: 'Rumantsch'},
+		{id: 'EN', label: 'English'},
 	],
 	progressOverlayCloseDelay: 1000,
 	progressOverlayNavigateDelay: 1100, //a bit longer than progressOverlayCloseDelay

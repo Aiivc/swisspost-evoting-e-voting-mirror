@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {CommonModule} from '@angular/common';
@@ -7,10 +7,11 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {NgbDropdownModule, NgbPopover} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {environment} from '@sdm/shared-ui-config';
-import {APP_NAME, ConfigurationSummary, Locale, VotingServerHealth} from '@sdm/shared-util-types';
-import {SummaryService, VotingServerHealthService} from '@sdm/shared-ui-services';
+import {APP_NAME, Locale, VotingServerHealth,} from '@sdm/shared-util-types';
+import {SummaryService, VotingServerHealthService,} from '@sdm/shared-ui-services';
 import packageInfo from 'package.json';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {Summary} from "e-voting-libraries-ui-kit";
 
 const LOCALE_ID = 'sdm.language';
 
@@ -28,13 +29,13 @@ export class HeaderComponent implements OnInit {
 	currentLocale!: Locale;
 	votingServerConnected: boolean | null = null;
 	votingServerName: string = '';
-	configurationSummary: ConfigurationSummary | null = null;
+	configurationSummary: Summary | null = null;
 
 	constructor(
 		@Inject(APP_NAME) public readonly applicationName: string,
 		private readonly summaryService: SummaryService,
 		private readonly translateService: TranslateService,
-		private readonly votingServerHealthService: VotingServerHealthService
+		private readonly votingServerHealthService: VotingServerHealthService,
 	) {
 		this.votingServerHealthService
 			.get()
@@ -46,11 +47,14 @@ export class HeaderComponent implements OnInit {
 
 		if (!environment.workflowEnabled) return;
 
-		this.summaryService.getHeaderSummary()
-			.subscribe((configurationSummary) => this.configurationSummary = configurationSummary);
+		this.summaryService
+			.getHeaderSummary()
+			.subscribe((configurationSummary: Summary) => {
+				this.configurationSummary = configurationSummary;
+			});
 	}
 
-	getTranslatedDescription(configurationSummary: ConfigurationSummary): string {
+	getTranslatedDescription(configurationSummary: Summary): string {
 		const descriptionInCurrentLang = configurationSummary.contestDescription[this.translateService.currentLang];
 		if (descriptionInCurrentLang) return descriptionInCurrentLang;
 

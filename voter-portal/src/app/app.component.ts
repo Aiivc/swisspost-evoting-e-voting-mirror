@@ -1,14 +1,15 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {LocationStrategy} from '@angular/common';
-import {Component, HostListener, OnInit} from '@angular/core';
+import {AfterViewInit, Component, HostListener, inject, OnInit, ViewChild} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {ProcessCancellationService} from '@vp/ui-services';
-import {getIsAuthenticated, SharedActions} from '@vp/ui-state';
+import {getIsAuthenticated, LanguageSelectorActions, SharedActions} from '@vp/ui-state';
 import {Observable, partition} from 'rxjs';
-import {filter, take} from 'rxjs/operators';
+import {filter, map, take} from 'rxjs/operators';
+import {ActivatedRoute, ActivatedRouteSnapshot, RouterOutlet} from "@angular/router";
 
 declare global {
 	interface Window {
@@ -20,14 +21,19 @@ declare global {
 @Component({
 	selector: 'vp-root',
 	templateUrl: './app.component.html',
+	standalone: false
 })
-export class AppComponent implements OnInit {
-	constructor(
-		private readonly store: Store,
-		private readonly translate: TranslateService,
-		private readonly cancellationService: ProcessCancellationService,
-		private readonly location: LocationStrategy
-	) {}
+export class AppComponent implements OnInit, AfterViewInit {
+	private readonly route = inject(ActivatedRoute);
+	private readonly store = inject(Store);
+	private readonly translate = inject(TranslateService);
+	private readonly cancellationService = inject(ProcessCancellationService);
+	private readonly location = inject(LocationStrategy);
+
+	@ViewChild(RouterOutlet) routerOutlet!: RouterOutlet;
+	childRouteSnapshot!: ActivatedRouteSnapshot;
+	showHeaderOnly = false;
+	noHeader = false;
 
 	get isCurrentlyAuthenticated$(): Observable<boolean> {
 		return this.store.select(getIsAuthenticated).pipe(take(1));
@@ -48,6 +54,23 @@ export class AppComponent implements OnInit {
 		this.isCurrentlyAuthenticated$.pipe(filter(Boolean)).subscribe(() => {
 			this.store.dispatch(SharedActions.loggedOut());
 		});
+
+		this.route.queryParamMap
+			.pipe(
+				map(params => params.get('lang')?.toUpperCase()),
+				filter((lang): lang is string => !!lang)
+			)
+			.subscribe(lang => {
+				this.store.dispatch(LanguageSelectorActions.languageSelected({lang}));
+			});
+	}
+
+	ngAfterViewInit() {
+		this.routerOutlet.activateEvents.subscribe(() => {
+			this.childRouteSnapshot = this.routerOutlet.activatedRoute.snapshot;
+			this.showHeaderOnly = !!this.childRouteSnapshot.data['headerOnly'];
+			this.noHeader = !!this.childRouteSnapshot.data['noHeader'];
+		})
 	}
 
 	@HostListener('window:beforeunload', ['$event']) beforeUnload(

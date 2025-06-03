@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, Input, OnDestroy, OnInit} from '@angular/core';
+import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {ConfigurationService} from '@vp/ui-services';
@@ -22,8 +22,13 @@ function matches(
 @Component({
 	selector: 'vp-backenderror',
 	templateUrl: './backend-error.component.html',
+	standalone: false
 })
 export class BackendErrorComponent implements OnInit, OnDestroy {
+	readonly translate = inject(TranslateService);
+	private readonly configuration = inject(ConfigurationService);
+	private readonly store = inject(Store);
+
 	@Input() exclude: ErrorStatus | ErrorStatus[] = [];
 	@Input() includeOnly: ErrorStatus | ErrorStatus[] =
 		Object.values(ErrorStatus);
@@ -31,12 +36,6 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 	loading$: Observable<boolean> = this.store.select(getLoading);
 	error: Nullable<BackendError>;
 	private subscription$!: Subscription;
-
-	constructor(
-		public readonly translate: TranslateService,
-		private readonly configuration: ConfigurationService,
-		private readonly store: Store
-	) {}
 
 	public ngOnInit(): void {
 		this.subscription$ = this.store
@@ -58,7 +57,7 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 		this.subscription$.unsubscribe();
 	}
 
-	getErrorMessageKey({ errorStatus }: BackendError) {
+	getErrorMessageKey({errorStatus}: BackendError) {
 		switch (errorStatus) {
 			case ErrorStatus.StartVotingKeyInvalid:
 			case ErrorStatus.BallotBoxEnded:

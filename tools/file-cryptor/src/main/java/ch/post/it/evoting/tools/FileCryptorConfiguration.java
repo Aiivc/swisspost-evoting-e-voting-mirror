@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools;
 
@@ -11,7 +11,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 
 @Configuration
 public class FileCryptorConfiguration {
@@ -27,8 +27,8 @@ public class FileCryptorConfiguration {
 	}
 
 	@Bean
-	StreamedEncryptionDecryptionService streamedEncryptionDecryptionService(final Random random, final Argon2 argon2) {
-		return new StreamedEncryptionDecryptionService(random, argon2);
+	StreamableSymmetricEncryptionDecryptionService streamableSymmetricEncryptionDecryptionService(final Random random, final Argon2 argon2) {
+		return new StreamableSymmetricEncryptionDecryptionService(random, argon2);
 	}
 
 }

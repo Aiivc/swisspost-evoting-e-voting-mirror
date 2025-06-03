@@ -1,148 +1,90 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {By} from '@angular/platform-browser';
-import {RouterTestingModule} from '@angular/router/testing';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {UiComponentsModule} from '@vp/ui-components';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {SHARED_FEATURE_KEY} from '@vp/ui-state';
-import {MockContest, MockContestUserData, MockQuestions, RandomArray,} from '@vp/util-testing';
-import {Contest, ContestUserData} from '@vp/util-types';
-import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import {ChooseContestContainerComponent} from '../choose-contest-container/choose-contest-container.component';
+import {FormArray, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {ChooseComponent} from './choose.component';
+import {ChooseVoteComponent} from '../choose-vote/choose-vote.component';
+import {ChooseElectionGroupComponent} from '../choose-election-group/choose-election-group.component';
+import {By} from '@angular/platform-browser';
+import {mockConcat, MockElectionTexts, mockSortBy, MockStoreProvider, MockVoteTexts, RandomArray,} from '@vp/util-testing';
+import {ConcatPipe, ElectionTexts, SortByPipe, VoteTexts} from 'e-voting-libraries-ui-kit';
+import {FooterComponentComponent, IconComponent} from '@vp/ui-components';
+import {TranslateModule} from '@ngx-translate/core';
+import {ChooseFormService} from '../choose-form.service';
 
 class MockState {
-	ballot: { contests: Contest[] };
-	ballotUserData: { contests: ContestUserData[] } | undefined;
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
 
 	constructor() {
-		this.ballot = { contests: [] };
+		this.votesTexts = RandomArray(MockVoteTexts);
+		this.electionsTexts = RandomArray(MockElectionTexts);
 	}
 }
 
+const MockChooseFormService = {
+	createVoterAnswersFormGroup: jest.fn().mockReturnValue(
+		new FormGroup({
+			voteAnswers: new FormArray([]),
+			electionAnswers: new FormArray([]),
+		}),
+	),
+};
+
 describe('ChooseComponent', () => {
+	let component: ChooseComponent;
 	let fixture: ComponentFixture<ChooseComponent>;
-	let store: MockStore;
-	let currentState: MockState;
-	let contests: Contest[];
-	let contestsUserData: ContestUserData[];
-	let contestContainerComponents: DebugElement[];
-
-	function setContests(): void {
-		contests = RandomArray(
-			(contestIndex) => {
-				const questionTexts = RandomArray(
-					(questionIndex) => {
-						return `Contest ${contestIndex} - Question ${questionIndex}`;
-					},
-					10,
-					2
-				);
-
-				return MockContest(MockQuestions(questionTexts));
-			},
-			5,
-			1
-		);
-
-		currentState.ballot.contests = contests;
-		store.setState({ [SHARED_FEATURE_KEY]: currentState });
-	}
-
-	function setContestsUserData(): void {
-		contestsUserData = contests.map((contest) =>
-			MockContestUserData(contest.questions ?? [])
-		);
-		currentState.ballotUserData = { contests: contestsUserData };
-		store.setState({ [SHARED_FEATURE_KEY]: currentState });
-	}
+	let initialState: MockState;
 
 	beforeEach(async () => {
-		currentState = new MockState();
+		initialState = new MockState();
 
 		await TestBed.configureTestingModule({
 			declarations: [
 				ChooseComponent,
-				MockComponent(ChooseContestContainerComponent),
+				MockComponent(ChooseVoteComponent),
+				MockComponent(ChooseElectionGroupComponent),
+				MockComponent(IconComponent),
+				MockComponent(FooterComponentComponent),
+				MockPipe(SortByPipe, mockSortBy),
+				MockPipe(ConcatPipe, mockConcat),
 			],
-			imports: [
-				ReactiveFormsModule,
-				TranslateTestingModule.withTranslations({}),
-				RouterTestingModule,
-				MockModule(UiComponentsModule),
-			],
+			imports: [ReactiveFormsModule, MockModule(TranslateModule)],
 			providers: [
-				provideMockStore({
-					initialState: { [SHARED_FEATURE_KEY]: currentState },
-				}),
-				MockProvider(ProcessCancellationService),
+				MockStoreProvider(initialState),
 			],
-		}).compileComponents();
-	});
+		})
+			.overrideComponent(ChooseComponent, {
+				set: {
+					providers: [MockProvider(ChooseFormService, MockChooseFormService)],
+				},
+			})
+			.compileComponents();
 
-	beforeEach(() => {
-		store = TestBed.inject(MockStore);
 		fixture = TestBed.createComponent(ChooseComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
 	});
 
-	describe('without user data', () => {
-		beforeEach(() => {
-			setContests();
-			fixture.detectChanges();
-
-			contestContainerComponents = fixture.debugElement.queryAll(
-				By.css('vp-choose-contest-container')
-			);
-		});
-
-		it('should display as many contests as there are in the store', () => {
-			expect(contestContainerComponents.length).toBe(contests.length);
-		});
-
-		it('should pass the proper contest to the contest container components', () => {
-			contests.forEach((contest, i) => {
-				expect(contestContainerComponents[i].componentInstance.contest).toBe(
-					contest
-				);
-			});
-		});
-
-		it('should pass the proper contest from group to the contest container components', () => {
-			contests.forEach((contest, i) => {
-				const contestFormGroup =
-					contestContainerComponents[i].componentInstance.contestFormGroup;
-				expect(contestFormGroup.value.questions).toEqual(
-					contest.questions?.map(({ id }) => ({ id, chosenOption: null }))
-				);
-			});
-		});
+	it('should create', () => {
+		expect(component).toBeTruthy();
 	});
 
-	describe('with user data', () => {
-		beforeEach(() => {
-			setContests();
-			setContestsUserData();
-			fixture.detectChanges();
+	it('should render the vp-choose-vote component when there are votes', () => {
+		const voteComponents = fixture.debugElement.queryAll(
+			By.css('vp-choose-vote'),
+		);
+		expect(voteComponents).toHaveLength(initialState.votesTexts.length);
+	});
 
-			contestContainerComponents = fixture.debugElement.queryAll(
-				By.css('vp-choose-contest-container')
-			);
-		});
-
-		it('should properly apply the contest user data to each contest form group', () => {
-			contestsUserData.forEach((contestUserData, i) => {
-				const contestFormGroup =
-					contestContainerComponents[i].componentInstance.contestFormGroup;
-				expect(contestFormGroup.value.questions).toEqual(
-					contestUserData.questions
-				);
-			});
-		});
+	it('should render the vp-choose-election-group component when there are election groups', () => {
+		const electionGroupComponents = fixture.debugElement.queryAll(
+			By.css('vp-choose-election-group'),
+		);
+		expect(electionGroupComponents).toHaveLength(
+			initialState.electionsTexts.length,
+		);
 	});
 });

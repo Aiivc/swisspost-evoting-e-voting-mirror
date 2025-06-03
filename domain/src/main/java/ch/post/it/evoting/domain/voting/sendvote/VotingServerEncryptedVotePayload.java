@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -14,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
@@ -75,8 +75,10 @@ public class VotingServerEncryptedVotePayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, encryptedVerifiableVote);
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				encryptionGroup,
+				encryptedVerifiableVote);
 	}
 
 	@Override

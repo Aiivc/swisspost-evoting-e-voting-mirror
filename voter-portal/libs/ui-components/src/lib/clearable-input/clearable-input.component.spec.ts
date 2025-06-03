@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -19,6 +19,7 @@ import {ClearableInputComponent} from './clearable-input.component';
 			<input class="form-control" [formControl]="formControl" />
 		</vp-clearable-input>
 	`,
+	standalone: false
 })
 class TestHostComponent {
 	formControl = new FormControl('value');

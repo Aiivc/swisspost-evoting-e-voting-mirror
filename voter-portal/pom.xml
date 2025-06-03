@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.4.5.1</version>
+		<version>1.5.0.0-RC9</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -23,12 +23,20 @@
 		<sonar.exclusions>**/*.spec.ts,**/test-setup.ts,**/jest.config.js</sonar.exclusions>
 		<sonar.tests>src,libs</sonar.tests>
 		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
+		<voting-client.version>${project.version}</voting-client.version>
 	</properties>
 
 	<dependencies>
 		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-ui</artifactId>
+			<version>${e-voting-libraries.version}</version>
+			<type>zip</type>
+		</dependency>
+		<dependency>
 			<groupId>ch.post.it.evoting</groupId>
-			<artifactId>voting-client-js</artifactId>
+			<artifactId>voting-client</artifactId>
+			<version>${voting-client.version}</version>
 			<type>zip</type>
 		</dependency>
 	</dependencies>
@@ -82,22 +90,90 @@
 			</plugin>
 
 			<plugin>
-				<!-- Unzip voting-client-js -->
+				<!-- Unzip voting-client -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
 					<execution>
-						<id>unpack-voting-client-js</id>
+						<id>unpack-e-voting-libraries-ui-kit</id>
 						<goals>
 							<goal>unpack-dependencies</goal>
 						</goals>
 						<phase>generate-sources</phase>
 						<configuration>
-							<outputDirectory>${project.basedir}/vendor/voting-client-js</outputDirectory>
-							<includeGroupIds>ch.post.it.evoting</includeGroupIds>
-							<includeArtifactIds>voting-client-js</includeArtifactIds>
+							<outputDirectory>${project.basedir}/vendor/e-voting-libraries-ui-kit</outputDirectory>
+							<includeGroupIds>ch.post.it.evoting.evotinglibraries</includeGroupIds>
+							<includeArtifactIds>e-voting-libraries-ui</includeArtifactIds>
 							<excludeTransitive>true</excludeTransitive>
 							<excludeTypes>pom</excludeTypes>
+						</configuration>
+					</execution>
+					<execution>
+						<id>unpack-voting-client</id>
+						<goals>
+							<goal>unpack-dependencies</goal>
+						</goals>
+						<phase>generate-sources</phase>
+						<configuration>
+							<outputDirectory>${project.basedir}/vendor/voting-client</outputDirectory>
+							<includeGroupIds>ch.post.it.evoting</includeGroupIds>
+							<includeArtifactIds>voting-client</includeArtifactIds>
+							<excludeTransitive>true</excludeTransitive>
+							<excludeTypes>pom</excludeTypes>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<!-- Run npm commands -->
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>npm ci (generate-resources)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>generate-resources</phase>
+						<configuration>
+							<environmentVariables>
+								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
+							</environmentVariables>
+							<executable>npm</executable>
+							<arguments>
+								<argument>ci</argument>
+								<argument>--fund=false</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>npm run compile (compile)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>compile</phase>
+						<configuration>
+							<executable>npm</executable>
+							<arguments>
+								<argument>run</argument>
+								<argument>build:without-cache</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>npm run test (test)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>test</phase>
+						<configuration>
+							<executable>npm</executable>
+							<arguments>
+								<argument>run</argument>
+								<argument>test:jest</argument>
+							</arguments>
+							<skip>${skipTests}</skip>
 						</configuration>
 					</execution>
 				</executions>
@@ -145,64 +221,6 @@
 				</executions>
 			</plugin>
 
-			<plugin>
-				<!-- Run npm commands -->
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>exec-maven-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>npm ci (initialize)</id>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-						<phase>initialize</phase>
-						<configuration>
-							<environmentVariables>
-								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
-							</environmentVariables>
-							<executable>npm</executable>
-							<arguments>
-								<argument>ci</argument>
-								<argument>--omit=optional</argument>
-								<argument>--fund=false</argument>
-							</arguments>
-						</configuration>
-					</execution>
-					<execution>
-						<id>npm run compile (compile)</id>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-						<phase>compile</phase>
-						<configuration>
-							<executable>npm</executable>
-							<arguments>
-								<argument>run</argument>
-								<argument>build:without-cache</argument>
-							</arguments>
-						</configuration>
-					</execution>
-					<execution>
-						<id>npm run test (test)</id>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-						<phase>test</phase>
-						<configuration>
-							<executable>npm</executable>
-							<arguments>
-								<argument>run</argument>
-								<argument>test:jest</argument>
-							</arguments>
-							<skip>${skipTests}</skip>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>ch.galinet</groupId>
-				<artifactId>reproducible-build-maven-plugin</artifactId>
-			</plugin>
 		</plugins>
 	</build>
 

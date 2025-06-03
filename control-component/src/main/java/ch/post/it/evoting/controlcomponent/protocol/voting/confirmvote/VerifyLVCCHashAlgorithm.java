@@ -1,20 +1,21 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.domain.LongVoteCastReturnCodesAllowList;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponent.process.LongVoteCastReturnCodesAllowList;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -68,9 +69,9 @@ public class VerifyLVCCHashAlgorithm {
 
 		// Input.
 		final LongVoteCastReturnCodesAllowList L_lVCC = input.getLongVoteCastReturnCodesAllowList();
-		final String h_lVCC_id_j = input.getCcrjHashedLongVoteCastReturnCode();
-		final List<String> h_lVCC_id_j_hat = input.getOtherCCRsHashedLongVoteCastReturnCodes();
-		final List<String> hlVCC_id = getOrderedhlVCC(j, h_lVCC_id_j, h_lVCC_id_j_hat);
+		final String h_lVCC_j_id = input.getCcrjHashedLongVoteCastReturnCode();
+		final ImmutableList<String> h_lVCC_j_id_hat = input.getOtherCCRsHashedLongVoteCastReturnCodes();
+		final ImmutableList<String> hlVCC_id = getOrderedhlVCC(j, h_lVCC_j_id, h_lVCC_j_id_hat);
 
 		//Require.
 		// vc_id ∈ L_sentVotes,j.
@@ -83,7 +84,7 @@ public class VerifyLVCCHashAlgorithm {
 		// Operation.
 		final HashableList i_aux = Stream.of("VerifyLVCCHash", ee, vcs, vc_id)
 				.map(HashableString::from)
-				.collect(Collectors.collectingAndThen(Collectors.toList(), HashableList::from));
+				.collect(toHashableList());
 
 		final HashableString hlVCC_id_1 = HashableString.from(hlVCC_id.get(0));
 		final HashableString hlVCC_id_2 = HashableString.from(hlVCC_id.get(1));
@@ -92,7 +93,7 @@ public class VerifyLVCCHashAlgorithm {
 		final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 
 		if (L_lVCC.exists(hhlVCC_id)) {
-			// L_confirmedVotes,j = L_confirmedVotes,j ∪ (vc_id)
+			// L_confirmedVotes,j = L_confirmedVotes,j || (vc_id)
 			verificationCardStateService.setConfirmedVote(vc_id);
 			return true;
 		} else {
@@ -101,16 +102,16 @@ public class VerifyLVCCHashAlgorithm {
 	}
 
 	/**
-	 * Creates an unmodifiable list containing all the hashed Long Vote Cast Return Codes ordered by node id.
+	 * Orders by node id the list containing all the hashed Long Vote Cast Return Codes.
 	 */
-	private List<String> getOrderedhlVCC(final int j, final String h_lVCC_id_j, final List<String> h_lVCC_id_j_hat) {
-		final List<String> hlVCC = new ArrayList<>(h_lVCC_id_j_hat);
+	private ImmutableList<String> getOrderedhlVCC(final int j, final String h_lVCC_j_id, final ImmutableList<String> h_lVCC_j_id_hat) {
+		final List<String> hlVCC = new ArrayList<>(h_lVCC_j_id_hat.asList());
 		if (j > hlVCC.size()) {
-			hlVCC.add(h_lVCC_id_j);
+			hlVCC.add(h_lVCC_j_id);
 		} else {
-			hlVCC.add(j - 1, h_lVCC_id_j);
+			hlVCC.add(j - 1, h_lVCC_j_id);
 		}
-		return List.copyOf(hlVCC);
+		return ImmutableList.from(hlVCC);
 	}
 
 }

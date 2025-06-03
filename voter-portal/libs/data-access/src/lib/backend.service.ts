@@ -1,7 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {AuthenticateVoterResponse, BackendConfig, Ballot, BallotUserData, Voter,} from '@vp/util-types';
+import {AuthenticateVoterResponse, ShortChoiceReturnCode, Voter, VoterPortalConfig} from '@vp/util-types';
+import {VoterAnswers} from 'e-voting-libraries-ui-kit';
 
 export abstract class BackendService {
 	/**
@@ -9,15 +10,16 @@ export abstract class BackendService {
 	 */
 	abstract authenticateVoter(
 		voter: Voter,
-		config: BackendConfig
+		config: VoterPortalConfig
 	): Promise<AuthenticateVoterResponse>;
 
-	abstract translateBallot(ballot: Ballot, lang: string): Promise<Ballot>;
-
 	abstract sendVote(
-		ballotResponse: Ballot,
-		userData: BallotUserData
-	): Promise<string[]>;
+		answers: VoterAnswers,
+	): Promise<ShortChoiceReturnCode[]>;
 
 	abstract confirmVote(confirmationKey: string): Promise<string>;
+
+	abstract isBrowserCompatible(): Promise<boolean>;
+
+	abstract configureVoterPortal(electionEventId: string): Promise<VoterPortalConfig>;
 }

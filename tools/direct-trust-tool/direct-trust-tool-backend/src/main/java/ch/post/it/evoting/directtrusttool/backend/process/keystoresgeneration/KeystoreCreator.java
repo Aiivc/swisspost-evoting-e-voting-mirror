@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -26,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
 import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCert;
 import ch.post.it.evoting.cryptoprimitives.signing.KeysAndCert;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureFactory;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 public class KeystoreCreator {
@@ -39,7 +41,7 @@ public class KeystoreCreator {
 	public KeystoreCreator(final LocalDate validUntil, final AuthorityInformation authorityInformation) {
 		this.validUntil = checkNotNull(validUntil);
 		this.authorityInformation = checkNotNull(authorityInformation);
-		this.validFrom = LocalDate.now();
+		this.validFrom = LocalDateUtils.now();
 
 		checkArgument(this.validUntil.isAfter(validFrom));
 
@@ -57,7 +59,7 @@ public class KeystoreCreator {
 			keystore.store(keyStoreStream, password.clone());
 
 			return new Output(
-					keyStoreStream.toByteArray(),
+					new ImmutableByteArray(keyStoreStream.toByteArray()),
 					password.clone(),
 					keysAndCert
 							.map(KeysAndCert::certificate)
@@ -99,7 +101,7 @@ public class KeystoreCreator {
 		}
 	}
 
-	public record Output(byte[] keyStore, char[] password, Certificate publicKey) {
+	public record Output(ImmutableByteArray keyStore, char[] password, Certificate publicKey) {
 
 		@Override
 		public boolean equals(final Object o) {
@@ -110,22 +112,19 @@ public class KeystoreCreator {
 				return false;
 			}
 			final Output output = (Output) o;
-			return Arrays.equals(keyStore, output.keyStore) && Arrays.equals(password, output.password) && Objects.equals(
+			return Objects.equals(keyStore, output.keyStore) && Arrays.equals(password, output.password) && Objects.equals(
 					publicKey, output.publicKey);
 		}
 
 		@Override
 		public int hashCode() {
-			int result = Objects.hash(publicKey);
-			result = 31 * result + Arrays.hashCode(keyStore);
-			result = 31 * result + Arrays.hashCode(password);
-			return result;
+			return Objects.hash(keyStore, Arrays.hashCode(password), publicKey);
 		}
 
 		@Override
 		public String toString() {
 			return "Output{" +
-					"keyStore=" + Arrays.toString(keyStore) +
+					"keyStore=" + keyStore +
 					", password='" + "*".repeat(password.length) + "'" +
 					", publicKey=" + publicKey +
 					'}';

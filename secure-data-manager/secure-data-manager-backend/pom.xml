@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
@@ -9,14 +9,15 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.4.5.1</version>
+		<version>1.5.0.0-RC9</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
 	<name>Secure Data Manager - Backend</name>
 
 	<properties>
-		<orientdb.version>3.2.39</orientdb.version>
+		<sqlite.version>3.49.1.0</sqlite.version>
+		<hibernate-dialects.version>6.6.13.Final</hibernate-dialects.version>
 		<zip4j.version>2.11.5</zip4j.version>
 	</properties>
 
@@ -69,9 +70,29 @@
 		</dependency>
 
 		<dependency>
-			<groupId>com.orientechnologies</groupId>
-			<artifactId>orientdb-core</artifactId>
-			<version>${orientdb.version}</version>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.xerial</groupId>
+			<artifactId>sqlite-jdbc</artifactId>
+			<version>${sqlite.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-community-dialects</artifactId>
+			<version>${hibernate-dialects.version}</version>
+		</dependency>
+
+
+		<!-- io.rsocket -->
+		<dependency>
+			<groupId>io.rsocket</groupId>
+			<artifactId>rsocket-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.rsocket</groupId>
+			<artifactId>rsocket-transport-netty</artifactId>
 		</dependency>
 
 		<!-- jakarta -->
@@ -138,6 +159,10 @@
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-aspects</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-messaging</artifactId>
+		</dependency>
 
 		<!-- DEV DEPENDENCIES -->
 
@@ -171,12 +196,7 @@
 		<!-- org.junit.jupiter -->
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-params</artifactId>
+			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 
@@ -208,11 +228,18 @@
 	<build>
 		<resources>
 			<resource>
-				<filtering>false</filtering>
+				<filtering>true</filtering>
 				<directory>src/main/resources</directory>
 			</resource>
 		</resources>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
@@ -245,27 +272,31 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<configuration>
 					<compilerArgs>
-						<arg>-Xlint:all,-processing</arg>
+						<arg>-Xlint:all,-processing,-serial</arg>
 					</compilerArgs>
 					<showDeprecation>true</showDeprecation>
 					<showWarnings>true</showWarnings>
 				</configuration>
 			</plugin>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-resources-plugin</artifactId>
 				<executions>
 					<execution>
 						<id>copy-resources</id>
+						<phase>generate-test-resources</phase>
 						<goals>
 							<goal>copy-resources</goal>
 						</goals>
-						<!-- here the phase you need -->
-						<phase>package</phase>
 						<configuration>
-							<outputDirectory>${basedir}/target/sdmConfig</outputDirectory>
+							<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
 							<resources>
 								<resource>
-									<directory>sdmConfig</directory>
+									<directory>${project.parent.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/data-integration-service
+									</directory>
+									<includes>
+										<include>configuration-anonymized.xml</include>
+									</includes>
 								</resource>
 							</resources>
 						</configuration>

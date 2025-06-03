@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
@@ -7,8 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -24,8 +23,10 @@ public record VerificationCardKeystore(String verificationCardId,
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(HashableString.from(verificationCardId), HashableString.from(verificationCardKeystore));
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				HashableString.from(verificationCardId),
+				HashableString.from(verificationCardKeystore));
 	}
 
 	public static void validateKeystoreSize(final String verificationCardKeystore) {

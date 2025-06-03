@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.messaging;
 
@@ -55,7 +55,7 @@ public class ResponseCompletionCompletableFuture<T> {
 		try {
 			return completableFuture.get(timeout, unit);
 		} catch (final ExecutionException e) {
-			if (e.getCause() instanceof RuntimeException runtimeException) {
+			if (e.getCause() instanceof final RuntimeException runtimeException) {
 				throw runtimeException;
 			} else {
 				throw new IllegalStateException("This should not happen as the CompletableFuture does not execute any computation.");

@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Directive, Input, TemplateRef, ViewContainerRef} from '@angular/core';
+import {Directive, Input, TemplateRef, ViewContainerRef, inject} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
 import {merge} from 'rxjs';
 import {filter, take, tap} from 'rxjs/operators';
@@ -16,15 +16,16 @@ function translationExists(translationObject: object): boolean {
 
 @Directive({
 	selector: '[vpTranslationList]',
+	standalone: false
 })
 export class TranslationListDirective {
-	translationKey: string | undefined;
+	private readonly templateRef = inject<TemplateRef<{
+		key: string;
+	}>>(TemplateRef);
+	private readonly viewContainer = inject(ViewContainerRef);
+	private readonly translate = inject(TranslateService);
 
-	constructor(
-		private readonly templateRef: TemplateRef<{ key: string }>,
-		private readonly viewContainer: ViewContainerRef,
-		private readonly translate: TranslateService
-	) {}
+	translationKey: string | undefined;
 
 	@Input() set vpTranslationList(translationKey: string | undefined) {
 		if (!translationKey) {
@@ -59,7 +60,7 @@ export class TranslationListDirective {
 		let key = this.getkey(position);
 
 		while (key && this.translationExistsForKey(key)) {
-			this.viewContainer.createEmbeddedView(this.templateRef, { key });
+			this.viewContainer.createEmbeddedView(this.templateRef, {key});
 
 			position++;
 			key = this.getkey(position);

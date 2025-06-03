@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -8,9 +8,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.function.Function;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -130,13 +130,12 @@ public class DecryptPCCInput {
 		 * @throws FailedValidationException if the verification card id is not a valid UUID.
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
-		 *                                       <li>at least one numberOfSelectableVotingOptions is different.</li>
-		 *                                       <li>numberOfSelectableVotingOptions is not in the range [1, 120].</li>
+		 *                                       <li>at least one number of selections is different.</li>
+		 *                                       <li>the number of selections is not in the range [1, &psi;<sub>sup</sub>].</li>
 		 *                                       <li>the other CCR's lists are not of size 3.</li>
-		 *                                       <li>numberOfAllowedWriteInsPlusOne is not strictly positive.</li>
+		 *                                       <li>the number of write-ins is not strictly positive.</li>
 		 *                                       <li>at least one group is different.</li>
-		 *                                       <li>numberOfAllowedWriteInsPlusOne is strictly greater than numberOfSelectableVotingOptions.</li>
-		 *                                       <li>numberOfSelectableVotingOptions is strictly greater than &psi;<sub>max</sub></li>
+		 *                                       <li>the number of write-ins is strictly greater than the number of selections.</li>
 		 *                                   </ul>
 		 */
 		public DecryptPCCInput build() {
@@ -148,14 +147,15 @@ public class DecryptPCCInput {
 			checkNotNull(encryptedPartialChoiceReturnCodes);
 
 			// Check sizes
-			final List<Integer> sizes = List.of(exponentiatedGammaElements.size(), otherCcrExponentiatedGammaElements.getElementSize(),
+			final ImmutableList<Integer> sizes = ImmutableList.of(exponentiatedGammaElements.size(),
+					otherCcrExponentiatedGammaElements.getElementSize(),
 					otherCcrExponentiationProofs.getElementSize(), encryptedPartialChoiceReturnCodes.size());
 			checkArgument(allEqual(sizes.stream(), Function.identity()),
 					"The exponentiated gamma elements, the other CCR's exponentiated gamma elements, the other CCR's exponentiation proofs "
 							+ "and the encrypted partial Choice Return Codes must have the same size.");
-			checkArgument(!exponentiatedGammaElements.isEmpty(), "The number of selectable voting options should be at least 1.");
+			checkArgument(!exponentiatedGammaElements.isEmpty(), "The number of selections should be at least 1.");
 			checkArgument(exponentiatedGammaElements.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
-					"The number of selectable voting options should be at most %s.", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
+					"The number of selections should be at most %s.", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 			checkArgument(otherCcrExponentiatedGammaElements.size() == 3,
 					"There must be exactly 3 vectors of other CCR's exponentiated gamma elements.");
@@ -171,7 +171,7 @@ public class DecryptPCCInput {
 			checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted votes must have exactly one phi element.");
 
 			// Cross-group checks
-			final List<GqGroup> gqGroups = List.of(
+			final ImmutableList<GqGroup> gqGroups = ImmutableList.of(
 					exponentiatedGammaElements.getGroup(), otherCcrExponentiatedGammaElements.getGroup(),
 					encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
 					encryptedPartialChoiceReturnCodes.getGroup());
@@ -183,12 +183,11 @@ public class DecryptPCCInput {
 			final int psi = exponentiatedGammaElements.size();
 			final int delta = encryptedVote.size();
 			checkArgument(delta - 1 <= psi,
-					"The number of allowed write-ins must be smaller or equal to the number of selectable voting options. [delta - 1: %s, psi: %s]",
+					"The number of write-ins must be smaller or equal to the number of selections. [delta - 1: %s, psi: %s]",
 					delta - 1, psi);
 
-			return new DecryptPCCInput(exponentiatedGammaElements, otherCcrExponentiatedGammaElements,
-					otherCcrExponentiationProofs, encryptedVote, exponentiatedEncryptedVote,
-					encryptedPartialChoiceReturnCodes);
+			return new DecryptPCCInput(exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs, encryptedVote,
+					exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes);
 		}
 	}
 }

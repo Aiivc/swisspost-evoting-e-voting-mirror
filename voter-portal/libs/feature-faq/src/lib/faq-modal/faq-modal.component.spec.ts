@@ -1,18 +1,18 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {NgbAccordionModule, NgbActiveModal, NgbModal,} from '@ng-bootstrap/ng-bootstrap';
 import {TranslationListDirective} from '@vp/ui-directives';
-import {MarkdownPipe} from '@vp/ui-pipes';
 import {ConfigurationService} from '@vp/ui-services';
-import {RandomKey} from '@vp/util-testing';
+import {RandomElectionEventId, RandomKey} from '@vp/util-testing';
 import {ExtendedFactor, FAQSection, VoterPortalConfig} from '@vp/util-types';
 import {MockDirective, MockPipe, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
-import {FAQModalComponent} from './faq-modal.component';
+import {FAQModalComponent} from '@vp/feature-faq';
+import {MarkdownPipe} from "e-voting-libraries-ui-kit";
 
 describe('FAQModalComponent', () => {
 	let component: FAQModalComponent;
@@ -21,6 +21,7 @@ describe('FAQModalComponent', () => {
 	let voterPortalConfig: VoterPortalConfig;
 
 	beforeEach(async () => {
+		dismiss = jest.fn();
 		voterPortalConfig = {
 			identification: ExtendedFactor.YearOfBirth,
 			contestsCapabilities: {
@@ -32,9 +33,11 @@ describe('FAQModalComponent', () => {
 				confirmVote: 120000
 			},
 			header: {
-				logoPath: {desktop: '', mobile: ''},
+				logo: '',
 				logoHeight: {desktop: 0, mobile: 0},
 			},
+			electionEventId: RandomElectionEventId(),
+			favicon: ''
 		};
 
 		await TestBed.configureTestingModule({

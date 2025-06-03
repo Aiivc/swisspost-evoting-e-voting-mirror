@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';

@@ -1,92 +1,95 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Action, createReducer, on} from '@ngrx/store';
-import {BackendConfig, BackendError, Ballot, BallotUserData,} from '@vp/util-types';
+import {ExtendedFactor, SharedState} from '@vp/util-types';
 import {
 	ChooseActions,
+	InitializationActions,
 	LanguageSelectorActions,
 	LegalTermsActions,
 	ReviewActions,
 	SharedActions,
 	StartVotingActions,
 	VerifyActions,
-} from '../actions/shared-state.actions';
-
-export const SHARED_FEATURE_KEY = 'sharedState';
-
-export interface SharedState {
-	isAuthenticated: boolean;
-	config: BackendConfig;
-	error?: BackendError | null; // last known error (if any)
-	startVotingKey?: string;
-	ballot?: Ballot | null;
-	ballotUserData?: BallotUserData | null;
-	choiceReturnCodes?: string[] | null;
-	confirmationKey?: string | null;
-	voteCastReturnCode?: string | null;
-	loading: boolean;
-	sentButNotCast: boolean; //User sent vote in last session.
-	cast: boolean; //User casted vote in last session
-}
+} from '@vp/ui-state';
 
 export const initialState: SharedState = {
 	// set initial required properties
+	hasAcceptedLegalTerms: false,
+	hasSubmittedAnswer: false,
 	isAuthenticated: false,
 	loading: false,
 	error: null,
 	config: {
-		lang: '',
 		electionEventId: '',
-		identification: ''
+		identification: ExtendedFactor.DateOfBirth,
+		contestsCapabilities: {
+			writeIns: false,
+		},
+		requestTimeout: {
+			authenticateVoter: 30000,
+			sendVote: 30000,
+			confirmVote: 30000,
+		}
 	},
+	currentLanguage: '',
 	sentButNotCast: false,
 	cast: false,
 };
 
 const stateReducer = createReducer(
 	initialState,
-	on(LanguageSelectorActions.languageClicked, (state, { lang }) => ({
-		...state,
-		config: { ...state.config, lang },
-	})),
-	on(LanguageSelectorActions.ballotTranslated, (state, { ballot }) => ({
-		...state,
-		ballot,
-	})),
-	on(LanguageSelectorActions.ballotTranslationFailed, (state, { error }) => ({
-		...state,
-		error,
-	})),
-	on(LegalTermsActions.agreeClicked, (state, { config }) => ({
+	on(InitializationActions.initializationLoaded, (state, {config}) => ({
 		...state,
 		config,
+	})),
+	on(InitializationActions.initializationFailed, (state, {error}) => ({
+		...state,
+		error,
+		loading: false,
+	})),
+	on(LanguageSelectorActions.languageSelected, (state, {lang}) => ({
+		...state,
+		currentLanguage: lang,
+	})),
+	on(LegalTermsActions.agreeClicked, (state) => ({
+		...state,
+		hasAcceptedLegalTerms: true,
 	})),
 	on(StartVotingActions.startClicked, (state) => ({
 		...state,
 		isAuthenticated: false,
-		ballot: null,
+		votesTexts: null,
+		electionsTexts: null,
+		writeInAlphabet: null,
 		sentButNotCast: false,
 		cast: false,
 		error: null,
 		loading: true,
 	})),
-	on(StartVotingActions.ballotLoaded, (state, { ballot }) => ({
+	on(StartVotingActions.textsLoaded, (state, {votesTexts, electionsTexts, writeInAlphabet}) => ({
 		...state,
-		ballot,
+		votesTexts,
+		electionsTexts,
+		writeInAlphabet,
 		isAuthenticated: true,
-		ballotUserData: null,
+		voteAnswers: null,
+		electionAnswers: null,
 		error: null,
 		loading: false,
 	})),
 	on(
-		StartVotingActions.choiceReturnCodesLoaded,
-		(state, { choiceReturnCodes, ballot }) => ({
+		StartVotingActions.shortChoiceReturnCodesLoaded,
+		(state, {shortChoiceReturnCodes, votesTexts, electionsTexts, writeInAlphabet}) => ({
 			...state,
-			ballot,
+			votesTexts,
+			electionsTexts,
+			writeInAlphabet,
 			isAuthenticated: true,
-			choiceReturnCodes,
-			ballotUserData: null,
+			shortChoiceReturnCodes,
+			voteAnswers: null,
+			electionAnswers: null,
 			error: null,
 			sentButNotCast: true,
 			loading: false,
@@ -94,7 +97,7 @@ const stateReducer = createReducer(
 	),
 	on(
 		StartVotingActions.voteCastReturnCodeLoaded,
-		(state, { voteCastReturnCode }) => ({
+		(state, {voteCastReturnCode}) => ({
 			...state,
 			voteCastReturnCode,
 			isAuthenticated: true,
@@ -103,46 +106,51 @@ const stateReducer = createReducer(
 			loading: false,
 		})
 	),
-	on(StartVotingActions.authenticationFailed, (state, { error }) => ({
+	on(StartVotingActions.authenticationFailed, (state, {error}) => ({
 		...state,
 		error,
 		loading: false,
 	})),
-	on(ChooseActions.userDataChanges, (state, { ballotUserData }) => ({
+	on(ChooseActions.formSubmitted, (state) => ({
 		...state,
-		ballotUserData,
+		hasSubmittedAnswer: true,
+	})),
+	on(ChooseActions.reviewClicked, (state, {voterAnswers}) => ({
+		...state,
+		voteAnswers: voterAnswers.voteAnswers,
+		electionAnswers: voterAnswers.electionAnswers,
 	})),
 	on(ReviewActions.sealVoteClicked, (state) => ({
 		...state,
-		choiceReturnCodes: null,
+		shortChoiceReturnCodes: null,
 		loading: true,
 		error: null,
 	})),
-	on(ReviewActions.sealedVoteLoaded, (state, { choiceReturnCodes }) => ({
+	on(ReviewActions.sealedVoteLoaded, (state, {shortChoiceReturnCodes}) => ({
 		...state,
-		choiceReturnCodes,
+		shortChoiceReturnCodes,
 		loading: false,
 		error: null,
 	})),
-	on(ReviewActions.sealedVoteLoadFailed, (state, { error }) => ({
+	on(ReviewActions.sealedVoteLoadFailed, (state, {error}) => ({
 		...state,
-		choiceReturnCodes: null,
+		shortChoiceReturnCodes: null,
 		loading: false,
 		error: error,
 	})),
-	on(VerifyActions.castVoteClicked, (state, { confirmationKey }) => ({
+	on(VerifyActions.castVoteClicked, (state, {confirmationKey}) => ({
 		...state,
 		confirmationKey,
 		loading: true,
 		error: null,
 	})),
-	on(VerifyActions.castVoteLoaded, (state, { voteCastReturnCode }) => ({
+	on(VerifyActions.castVoteLoaded, (state, {voteCastReturnCode}) => ({
 		...state,
 		voteCastReturnCode,
 		loading: false,
 		error: null,
 	})),
-	on(VerifyActions.castVoteLoadFailed, (state, { error }) => ({
+	on(VerifyActions.castVoteLoadFailed, (state, {error}) => ({
 		...state,
 		error,
 		loading: false,
@@ -151,6 +159,7 @@ const stateReducer = createReducer(
 		...initialState,
 		config: state.config,
 		error: state.error,
+		hasAcceptedLegalTerms: true,
 	})),
 	on(SharedActions.serverErrorCleared, (state) => ({
 		...state,

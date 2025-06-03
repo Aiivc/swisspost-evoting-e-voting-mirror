@@ -1,38 +1,38 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
-import {CandidateModule} from '@vp/feature-candidate';
-import {ListModule} from '@vp/feature-list';
-import {QuestionsModule} from '@vp/feature-question';
 import {UiComponentsModule} from '@vp/ui-components';
-import {ReviewCandidateListComponent} from './review-candidate-list/review-candidate-list.component';
-import {ReviewContestContainerComponent} from './review-contest-container/review-contest-container.component';
-import {ReviewQuestionsComponent} from './review-questions/review-questions.component';
-import {ReviewRoutingModule} from './review-routing.module';
 import {ReviewComponent} from './review/review.component';
+import {ReviewVoteQuestionComponent} from './review-vote-question/review-vote-question.component';
+import {ReviewElectionGroupComponent} from './review-election-group/review-election-group.component';
+import {ReviewElectionComponent} from './review-election/review-election.component';
 import {SendVoteModalComponent} from './send-vote-modal/send-vote-modal.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
+import {RouterLink} from "@angular/router";
+import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
 	imports: [
 		CommonModule,
 		TranslateModule,
-		ReviewRoutingModule,
-		QuestionsModule,
-		CandidateModule,
-		ListModule,
 		UiComponentsModule,
 		UiDirectivesModule,
+		RouterLink,
+		ConcatPipe,
+		SortByPipe,
+		TranslateTextPipe,
+		MarkdownPipe,
 	],
 	declarations: [
 		ReviewComponent,
-		ReviewContestContainerComponent,
-		ReviewQuestionsComponent,
-		ReviewCandidateListComponent,
+		ReviewVoteQuestionComponent,
+		ReviewElectionGroupComponent,
+		ReviewElectionComponent,
 		SendVoteModalComponent,
 	],
 })
-export class ReviewModule {}
+export class ReviewModule {
+}

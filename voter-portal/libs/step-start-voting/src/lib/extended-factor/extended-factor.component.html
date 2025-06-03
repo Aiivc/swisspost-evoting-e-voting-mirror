@@ -1,13 +1,16 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <!-- Date of birth -->
-<div *ngIf="configuration.identification === ExtendedFactor.DateOfBirth" class="mt-5">
-	<h2 class="h4">
-		<label for="dateOfBirth">
+@if (configuration.identification === ExtendedFactor.DateOfBirth) {
+	<h2>{{ 'startvoting.enterdob' | translate }}</h2>
+	<p>{{ 'startvoting.pressstart' | translate }}</p>
+
+	<h3 class="m-0">
+		<label class="section-title" for="dateOfBirth">
 			{{ 'startvoting.dob' | translate }}
 		</label>
-	</h2>
+	</h3>
 	<div class="input-group input-group-lg">
 		<vp-clearable-input buttonLabel="startvoting.dob.clear">
 			<input
@@ -16,7 +19,7 @@
 				[formControl]="extendedFactor"
 				[placeholder]="'datepicker.placeholder' | translate"
 				aria-describedby="dateOfBirth-required extended-factor-invalid"
-				class="form-control form-control-lg form-control-monospace"
+				class="form-control form-control-monospace"
 				id="dateOfBirth"
 				inputmode="numeric"
 				mask="00.00.0000"
@@ -24,7 +27,6 @@
 				type="text"
 			/>
 		</vp-clearable-input>
-
 		<input
 			#datepicker="ngbDatepicker"
 			(dateSelect)="datePickerSelectedDate = $event"
@@ -37,36 +39,34 @@
 			ngbDatepicker
 			type="hidden"
 		>
-
 		<button #datepickerButton (click)="datepicker.toggle()" class="btn btn-outline-dark" type="button">
 			<vp-icon name="calendar"></vp-icon>
-			<span class="visually-hidden">{{'datepicker.open' | translate}}</span>
+			<span class="visually-hidden">{{ 'datepicker.open' | translate }}</span>
 		</button>
 	</div>
+	@if (formSubmitted && extendedFactor?.invalid && !extendedFactorBackendError.error) {
+		<p
+				class="alert alert-warning mt-3"
+				id="dateOfBirth-required"
+		>
+			{{ 'startvoting.validation.dob.required' | translate }}
+		</p>
+	}
+} @else if (configuration.identification === ExtendedFactor.YearOfBirth) {
+	<h2>{{ 'startvoting.enteryob' | translate }}</h2>
+	<p>{{ 'startvoting.pressstart' | translate }}</p>
 
-	<p
-			*ngIf="formSubmitted && extendedFactor?.invalid && !extendedFactorBackendError.error"
-			class="alert alert-warning mt-3"
-			id="dateOfBirth-required"
-	>
-		{{ 'startvoting.validation.dob.required' | translate }}
-	</p>
-</div>
-
-<!-- Year of birth -->
-<div *ngIf="configuration.identification === ExtendedFactor.YearOfBirth" class="mt-5">
-	<h2 class="h4">
-		<label for="yearOfBirth">
+	<h3 class="m-0">
+		<label class="section-title" for="yearOfBirth">
 			{{ 'startvoting.yob' | translate }}
 		</label>
-	</h2>
-
+	</h3>
 	<vp-clearable-input buttonLabel="startvoting.yob.clear">
 		<input
 				[class.is-invalid]="formSubmitted && extendedFactor?.invalid || extendedFactorBackendError.error"
 				[formControl]="extendedFactor"
 				aria-describedby="yearOfBirth-required extended-factor-invalid"
-				class="form-control form-control-lg form-control-monospace"
+				class="form-control form-control-monospace"
 				id="yearOfBirth"
 				inputmode="numeric"
 				mask="0000"
@@ -74,15 +74,15 @@
 				type="text"
 		/>
 	</vp-clearable-input>
-
-	<p
-			*ngIf="formSubmitted && extendedFactor?.invalid && !extendedFactorBackendError.error"
-			class="alert alert-warning mt-3"
-			id="yearOfBirth-required"
-	>
-		{{ 'startvoting.validation.yob.required' | translate }}
-	</p>
-</div>
+	@if (formSubmitted && extendedFactor?.invalid && !extendedFactorBackendError.error) {
+		<p
+				class="alert alert-warning mt-3"
+				id="yearOfBirth-required"
+		>
+			{{ 'startvoting.validation.yob.required' | translate }}
+		</p>
+	}
+}
 
 <!-- ExtendedFactor error -->
 <vp-backenderror

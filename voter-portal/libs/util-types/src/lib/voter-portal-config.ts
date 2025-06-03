@@ -1,17 +1,20 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
+import {TranslatableText} from 'e-voting-libraries-ui-kit';
 import {ExtendedFactor} from './extended-factor';
 
 export interface VoterPortalConfig {
+	electionEventId: string;
 	identification: ExtendedFactor;
 	contestsCapabilities: ContestsCapabilities;
 	requestTimeout: RequestTimeout;
-	header: HeaderConfig;
+	header?: HeaderConfig;
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
+	favicon?: string;
 }
 
 // Contests capabilities
@@ -38,40 +41,32 @@ interface HeaderBarConfig {
 }
 
 export interface HeaderConfig {
-	logoPath: ResponsiveConfig<string>;
+	logo: string;
 	logoHeight: ResponsiveConfig<number>;
 	reverse?: boolean;
 	background?: string;
 	bars?: HeaderBarConfig[];
 }
 
-// Supported languages
-type ForAllLanguages<T = unknown> = {
-	[lang in 'de' | 'fr' | 'it' | 'rm' | 'en']: T;
-};
-
 // Translate placeholders
-export type TranslatePlaceholders = ForAllLanguages<Record<string, string>>;
+export type TranslatePlaceholders = Record<string, TranslatableText>;
 
 // Additional legal terms
-export interface LegalTerms {
-	stepper: string;
-	mainTitle: string;
+export interface AdditionalLegalTerms {
+	mainTitle: TranslatableText;
 	sections: LegalTermSection[];
 }
 
 export interface LegalTermSection {
-	sectionTitle: string;
-	terms: string[];
-	confirm: string;
+	sectionTitle: TranslatableText;
+	terms: TranslatableText[];
+	confirm: TranslatableText;
 }
-
-export type AdditionalLegalTerms = ForAllLanguages<LegalTerms>;
 
 // Additional FAQs
 export interface FAQSectionContent {
-	title: string;
-	content: string[];
+	faqTitle: TranslatableText;
+	content: TranslatableText[];
 }
 
-export type AdditionalFAQs = ForAllLanguages<FAQSectionContent[]>;
+export type AdditionalFAQs = FAQSectionContent[];

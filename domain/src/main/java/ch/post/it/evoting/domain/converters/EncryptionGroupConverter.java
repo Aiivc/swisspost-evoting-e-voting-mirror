@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.converters;
 
@@ -29,7 +29,7 @@ public class EncryptionGroupConverter implements AttributeConverter<GqGroup, byt
 	public byte[] convertToDatabaseColumn(final GqGroup encryptionGroup) {
 		try {
 			return objectMapper.writeValueAsBytes(encryptionGroup);
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize the encryption group.", e);
 		}
 	}

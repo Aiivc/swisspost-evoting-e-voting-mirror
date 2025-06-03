@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -28,15 +28,15 @@ public class SetupPathResolver extends PathResolver {
 	private final Path externalConfiguration;
 
 	public SetupPathResolver(
-			@Value("${sdm.workspace}")
+			@Value("${sdm.path.workspace}")
 			final Path workspace,
-			@Value("${sdm.output.folder.path}")
+			@Value("${sdm.path.export}")
 			final Path output,
-			@Value("${sdm.external.configuration.folder.path}")
+			@Value("${sdm.path.external-configuration}")
 			final Path externalConfiguration,
-			@Value("${sdm.output.verifier.folder.path:}")
+			@Value("${sdm.path.verifier:}")
 			final Path verifierOutput,
-			@Value("${sdm.output.print.folder.path:}")
+			@Value("${sdm.path.print:}")
 			final Path printOutput) throws IOException {
 		super(workspace);
 
@@ -54,6 +54,11 @@ public class SetupPathResolver extends PathResolver {
 				this.externalConfiguration);
 		checkArgument(Files.isDirectory(this.verifierOutput), "The given verifier output path is not a directory. [path: %s]", this.verifierOutput);
 		checkArgument(Files.isDirectory(this.printOutput), "The given print output path is not a directory. [path: %s]", this.printOutput);
+	}
+
+	@Override
+	public Path resolveVoterPortalConfigurationPath() {
+		throw new UnsupportedOperationException("The voter portal configuration path is not available in the setup SDM.");
 	}
 
 	@Override
@@ -86,4 +91,5 @@ public class SetupPathResolver extends PathResolver {
 	public Path resolvePrintingOutputPath() {
 		return printOutput;
 	}
+
 }

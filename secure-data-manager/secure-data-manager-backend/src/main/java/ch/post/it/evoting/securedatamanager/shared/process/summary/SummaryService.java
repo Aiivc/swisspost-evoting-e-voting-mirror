@@ -1,8 +1,10 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -11,21 +13,22 @@ import static com.google.common.base.Preconditions.checkState;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import javax.xml.datatype.XMLGregorianCalendar;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
@@ -60,7 +63,7 @@ public class SummaryService {
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public SummaryService(
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed,
 			final WorkflowService workflowService,
 			final EvotingConfigService evotingConfigService,
@@ -103,58 +106,59 @@ public class SummaryService {
 	private ConfigurationSummary buildConfigurationSummary(final Configuration configuration) {
 		final ContestType contest = configuration.getContest();
 		final String contestIdentification = contest.getContestIdentification();
-		final Map<String, String> contestDescription = contest.getContestDescription().getContestDescriptionInfo().stream()
-				.collect(Collectors.toMap(contestDescriptionInfo -> contestDescriptionInfo.getLanguage().value(),
+		final ImmutableMap<String, String> contestDescription = contest.getContestDescription().getContestDescriptionInfo().stream()
+				.collect(toImmutableMap(
+						contestDescriptionInfo -> contestDescriptionInfo.getLanguage().value(),
 						ContestDescriptionInformationType.ContestDescriptionInfo::getContestDescription));
 		final XMLGregorianCalendar contestDate = contest.getContestDate();
 		final XMLGregorianCalendar evotingFromDate = contest.getEvotingFromDate();
 		final XMLGregorianCalendar evotingToDate = contest.getEvotingToDate();
 		final int voterTotal = configuration.getHeader().getVoterTotal();
-		final List<String> extendedAuthenticationType = contest.getExtendedAuthenticationKeys().getKeyName();
+		final ImmutableList<String> extendedAuthenticationType = ImmutableList.from(contest.getExtendedAuthenticationKeys().getKeyName());
 
 		final ElectoralBoardType electoralBoard = contest.getElectoralBoard();
 		final ElectoralBoardSummary electoralBoardSummary = new ElectoralBoardSummary.Builder()
 				.electoralBoardId(electoralBoard.getElectoralBoardIdentification())
 				.electoralBoardName(electoralBoard.getElectoralBoardName())
 				.electoralBoardDescription(electoralBoard.getElectoralBoardDescription())
-				.members(electoralBoard.getElectoralBoardMembers().getElectoralBoardMemberName())
+				.members(ImmutableList.from(electoralBoard.getElectoralBoardMembers().getElectoralBoardMemberName()))
 				.build();
 
-		final AuthorizationsType authorizationsType = configuration.getAuthorizations();
-		final List<AuthorizationType> authorizations = authorizationsType.getAuthorization();
-		final List<AuthorizationSummary> authorizationsList = authorizations.stream()
+		final ImmutableList<AuthorizationType> authorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
+		final ImmutableList<AuthorizationSummary> authorizationsList = authorizations.stream()
 				.map(authorizationType -> getAuthorizationSummary(authorizationType, configuration.getRegister()))
-				.toList();
-		final List<ElectionGroupSummary> electionGroupList = contest.getElectionGroupBallot().stream()
-				.map(electionGroupBallotType -> getElectionGroupSummary(electionGroupBallotType, authorizationsList)).toList();
+				.collect(toImmutableList());
+		final ImmutableList<ElectionGroupSummary> electionGroupList = contest.getElectionGroupBallot().stream()
+				.map(electionGroupBallotType -> getElectionGroupSummary(electionGroupBallotType, authorizationsList)).collect(toImmutableList());
 
-		final List<VoteSummary> voteList = contest.getVoteInformation().stream()
+		final ImmutableList<VoteSummary> voteList = contest.getVoteInformation().stream()
 				.map(voteInformationType -> getVoteSummary(voteInformationType, authorizationsList))
-				.toList();
+				.collect(toImmutableList());
 
 		ConfigurationSummary.Builder configurationSummaryBuilder = new ConfigurationSummary.Builder()
 				.withContestId(contestIdentification)
 				.withContestDescription(contestDescription)
-				.withContestDate(contestDate.toGregorianCalendar().getTime())
+				.withContestDate(LocalDateUtils.fromXMLGregorianCalendar(contestDate))
 				.withElectionEventSeed(electionEventSeed)
-				.withEvotingFromDate(evotingFromDate.toGregorianCalendar().getTime())
-				.withEvotingToDate(evotingToDate.toGregorianCalendar().getTime())
-				.withGracePeriod(authorizations.getFirst().getAuthorizationGracePeriod())
+				.withEvotingFromDate(LocalDateTimeUtils.fromXMLGregorianCalendar(evotingFromDate))
+				.withEvotingToDate(LocalDateTimeUtils.fromXMLGregorianCalendar(evotingToDate))
+				.withGracePeriod(authorizations.get(0).getAuthorizationGracePeriod())
 				.withVoterTotal(voterTotal)
 				.withExtendedAuthenticationType(extendedAuthenticationType)
 				.withElectoralBoard(electoralBoardSummary)
 				.withElectionGroups(electionGroupList)
 				.withVotes(voteList)
 				.withAuthorizations(authorizationsList)
-				.withConfigurationSignature(new String(configuration.getSignature(), StandardCharsets.UTF_8));
+				.withConfigurationSignature(new String(configuration.getSignature().getSignatureValue().getValue(), StandardCharsets.UTF_8));
 
 		if (workflowService.isStepComplete(PRE_CONFIGURE)) {
 			final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(
 					electionEventService.findElectionEventId());
 			final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-			final List<VerificationCardSetSummary> verificationCardSetSummaryList = electionEventContext.verificationCardSetContexts().stream()
+			final ImmutableList<VerificationCardSetSummary> verificationCardSetSummaryList = electionEventContext.verificationCardSetContexts()
+					.stream()
 					.map(this::getVerificationCardSetSummary)
-					.toList();
+					.collect(toImmutableList());
 
 			final PreconfigureSummary preconfigureSummary = new PreconfigureSummary.Builder()
 					.withEncryptionGroup(electionEventContextPayload.getEncryptionGroup())
@@ -171,8 +175,8 @@ public class SummaryService {
 	}
 
 	private AuthorizationSummary getAuthorizationSummary(final AuthorizationType authorizationType, final RegisterType registerType) {
-		final List<AuthorizationObjectType> authorizationObjects = authorizationType.getAuthorizationObject();
-		final List<AuthorizationObjectSummary> authorizationObjectList = authorizationObjects.stream()
+		final ImmutableList<AuthorizationObjectType> authorizationObjects = ImmutableList.from(authorizationType.getAuthorizationObject());
+		final ImmutableList<AuthorizationObjectSummary> authorizationObjectList = authorizationObjects.stream()
 				.map(authorizationObject -> new AuthorizationObjectSummary.Builder()
 						.domainOfInfluenceId(authorizationObject.getDomainOfInfluence().getDomainOfInfluenceIdentification())
 						.domainOfInfluenceType(authorizationObject.getDomainOfInfluence().getDomainOfInfluenceType())
@@ -180,7 +184,7 @@ public class SummaryService {
 						.countingCircleId(authorizationObject.getCountingCircle().getCountingCircleIdentification())
 						.countingCircleName(authorizationObject.getCountingCircle().getCountingCircleName())
 						.build())
-				.toList();
+				.collect(toImmutableList());
 
 		final long voterCount = registerType.getVoter().stream()
 				.filter(voterType -> voterType.getAuthorization().equals(authorizationType.getAuthorizationIdentification()))
@@ -189,68 +193,68 @@ public class SummaryService {
 		return new AuthorizationSummary.Builder()
 				.authorizationId(authorizationType.getAuthorizationIdentification())
 				.authorizationName(authorizationType.getAuthorizationName())
-				.authorizationAlias(authorizationType.getAuthorizationAlias())
 				.isTest(authorizationType.isAuthorizationTest())
-				.fromDate(authorizationType.getAuthorizationFromDate().toGregorianCalendar().getTime())
-				.toDate(authorizationType.getAuthorizationToDate().toGregorianCalendar().getTime())
+				.fromDate(LocalDateTimeUtils.fromXMLGregorianCalendar(authorizationType.getAuthorizationFromDate()))
+				.toDate(LocalDateTimeUtils.fromXMLGregorianCalendar(authorizationType.getAuthorizationToDate()))
 				.numberOfVoters(voterCount)
 				.authorizationObjects(authorizationObjectList)
 				.build();
 	}
 
 	private ElectionGroupSummary getElectionGroupSummary(final ElectionGroupBallotType electionGroupBallotType,
-			final List<AuthorizationSummary> authorizations) {
+			final ImmutableList<AuthorizationSummary> authorizations) {
 		final String domainOfInfluence = electionGroupBallotType.getDomainOfInfluence();
-		final List<AuthorizationSummary> electionGroupAuthorizations = authorizations.stream()
+		final ImmutableList<AuthorizationSummary> electionGroupAuthorizations = authorizations.stream()
 				.filter(authorizationSummary -> authorizationSummary.getAuthorizationObjects().stream()
 						.anyMatch(authorizationObjectSummary -> authorizationObjectSummary.getDomainOfInfluenceId().equals(domainOfInfluence)))
-				.toList();
-		final List<Description> descriptionList = electionGroupBallotType.getElectionGroupDescription().getElectionGroupDescriptionInfo().stream()
+				.collect(toImmutableList());
+		final ImmutableList<Description> descriptionList = electionGroupBallotType.getElectionGroupDescription().getElectionGroupDescriptionInfo()
+				.stream()
 				.map(electionGroupDescriptionInfo -> new Description(electionGroupDescriptionInfo.getLanguage().value(),
 						electionGroupDescriptionInfo.getElectionGroupDescriptionShort(),
 						electionGroupDescriptionInfo.getElectionGroupDescription()))
-				.toList();
+				.collect(toImmutableList());
 		return new ElectionGroupSummary(electionGroupBallotType.getElectionGroupIdentification(), descriptionList,
 				electionGroupBallotType.getElectionGroupPosition(), electionGroupAuthorizations,
-				electionGroupBallotType.getElectionInformation().stream().map(this::getElectionSummary).toList());
+				electionGroupBallotType.getElectionInformation().stream().map(this::getElectionSummary).collect(toImmutableList()));
 	}
 
 	private ElectionSummary getElectionSummary(final ElectionInformationType electionInformationType) {
 		final ElectionType election = electionInformationType.getElection();
-		final List<CandidateSummary> candidateList = electionInformationType.getCandidate().stream()
+		final ImmutableList<CandidateSummary> candidateList = electionInformationType.getCandidate().stream()
 				.map(candidateInformationType -> new CandidateSummary.Builder()
 						.candidateId(candidateInformationType.getCandidateIdentification())
 						.familyName(candidateInformationType.getFamilyName())
 						.firstName(candidateInformationType.getFirstName())
 						.callName(candidateInformationType.getCallName())
-						.dateOfBirth(candidateInformationType.getDateOfBirth().toGregorianCalendar().getTime())
+						.dateOfBirth(LocalDateUtils.fromXMLGregorianCalendar(candidateInformationType.getDateOfBirth()))
 						.isIncumbent(candidateInformationType.getIncumbent().isIncumbent())
 						.referenceOnPosition(candidateInformationType.getReferenceOnPosition())
 						.eligibility(candidateInformationType.getEligibility().value())
 						.build())
-				.toList();
-		final List<ListSummary> lists = electionInformationType.getList().stream()
+				.collect(toImmutableList());
+		final ImmutableList<ListSummary> lists = electionInformationType.getList().stream()
 				.map(listInformationType -> {
-							final List<Description> descriptionList = listInformationType.getListDescription().getListDescriptionInfo().stream()
+							final ImmutableList<Description> descriptionList = listInformationType.getListDescription().getListDescriptionInfo().stream()
 									.map(listDescriptionInfo -> new Description(listDescriptionInfo.getLanguage().value(),
 											listDescriptionInfo.getListDescriptionShort(), listDescriptionInfo.getListDescription()))
-									.toList();
-							final List<String> candidateIdentifications = listInformationType.getCandidatePosition().stream()
+									.collect(toImmutableList());
+							final ImmutableList<String> candidateIdentifications = listInformationType.getCandidatePosition().stream()
 									.map(CandidatePositionType::getCandidateIdentification)
-									.toList();
-							final List<CandidateSummary> listCandidates = candidateList.stream()
-									.filter(candidate -> candidateIdentifications.contains(candidate.getCandidateId())).toList();
+									.collect(toImmutableList());
+							final ImmutableList<CandidateSummary> listCandidates = candidateList.stream()
+									.filter(candidate -> candidateIdentifications.contains(candidate.getCandidateId())).collect(toImmutableList());
 
 							return new ListSummary(listInformationType.getListIdentification(), listInformationType.getListIndentureNumber(), descriptionList,
-									listInformationType.getListOrderOfPrecedence(), listInformationType.isListEmpty(), listCandidates);
+									listInformationType.getListOrderOfPrecedence(), listCandidates);
 						}
 				)
-				.toList();
+				.collect(toImmutableList());
 
-		final List<Description> descriptionList = election.getElectionDescription().getElectionDescriptionInfo().stream()
+		final ImmutableList<Description> descriptionList = election.getElectionDescription().getElectionDescriptionInfo().stream()
 				.map(electionDescriptionInfo -> new Description(electionDescriptionInfo.getLanguage().value(),
 						electionDescriptionInfo.getElectionDescriptionShort(), electionDescriptionInfo.getElectionDescription()))
-				.toList();
+				.collect(toImmutableList());
 
 		final Integer primarySecondaryType = election.getReferencedElection().stream()
 				// When the election is primary, the election relation is 2, when it is secondary, the election relation is 1.
@@ -274,89 +278,94 @@ public class SummaryService {
 
 	}
 
-	private VoteSummary getVoteSummary(final VoteInformationType voteInformationType, final List<AuthorizationSummary> authorizations) {
+	private VoteSummary getVoteSummary(final VoteInformationType voteInformationType, final ImmutableList<AuthorizationSummary> authorizations) {
 		final VoteType vote = voteInformationType.getVote();
-		final Map<String, String> voteDescription = vote.getVoteDescription().getVoteDescriptionInfo().stream()
-				.collect(Collectors.toMap(descriptionInfo -> descriptionInfo.getLanguage().value(),
+		final ImmutableMap<String, String> voteDescription = vote.getVoteDescription().getVoteDescriptionInfo().stream()
+				.collect(toImmutableMap(
+						descriptionInfo -> descriptionInfo.getLanguage().value(),
 						VoteDescriptionInformationType.VoteDescriptionInfo::getVoteDescription));
 
 		final String domainOfInfluence = vote.getDomainOfInfluence();
-		final List<AuthorizationSummary> voteAuthorizations = authorizations.stream()
+		final ImmutableList<AuthorizationSummary> voteAuthorizations = authorizations.stream()
 				.filter(authorizationSummary -> authorizationSummary.getAuthorizationObjects().stream()
 						.anyMatch(authorizationObjectSummary -> authorizationObjectSummary.getDomainOfInfluenceId().equals(domainOfInfluence)))
-				.toList();
+				.collect(toImmutableList());
 
-		final List<BallotSummary> ballots = vote.getBallot().stream().map(this::getBallotSummary).toList();
+		final ImmutableList<BallotSummary> ballots = vote.getBallot().stream().map(this::getBallotSummary).collect(toImmutableList());
 
-		return new VoteSummary(vote.getVoteIdentification(), vote.getVotePosition().intValueExact(), voteDescription, domainOfInfluence,
+		return new VoteSummary(vote.getVoteIdentification(), vote.getVotePosition(), voteDescription, domainOfInfluence,
 				voteAuthorizations, ballots);
 	}
 
 	private BallotSummary getBallotSummary(final BallotType ballotType) {
 		final String ballotIdentification = ballotType.getBallotIdentification();
 		final int ballotPosition = ballotType.getBallotPosition();
-		final List<Description> ballotDescription = ballotType.getBallotDescription().getBallotDescriptionInfo().stream()
+		final ImmutableList<Description> ballotDescription = ballotType.getBallotDescription().getBallotDescriptionInfo().stream()
 				.map(ballotDescriptionInfo -> new Description(ballotDescriptionInfo.getLanguage().value(),
 						ballotDescriptionInfo.getBallotDescriptionShort(), ballotDescriptionInfo.getBallotDescriptionLong()))
-				.toList();
+				.collect(toImmutableList());
 
 		final List<QuestionSummary> questions = new ArrayList<>();
 		final StandardBallotType standardBallot = ballotType.getStandardBallot();
 		if (standardBallot != null) {
-			final List<Description> questionInfo = getQuestionInfo(standardBallot.getBallotQuestion());
-			final List<AnswerSummary> answerList = getAnswerSummaries(standardBallot.getAnswer());
+			final ImmutableList<Description> questionInfo = getQuestionInfo(standardBallot.getBallotQuestion());
+			final ImmutableList<AnswerSummary> answerList = getAnswerSummaries(standardBallot.getAnswer());
 
-			questions.add(new QuestionSummary(standardBallot.getQuestionNumber(), questionInfo, answerList));
+			questions.add(new QuestionSummary(1, standardBallot.getQuestionNumber(), questionInfo, answerList));
 		}
 
 		final VariantBallotType variantBallot = ballotType.getVariantBallot();
 		if (variantBallot != null) {
 			variantBallot.getStandardQuestion().forEach(standardQuestionType -> {
-				final List<Description> questionInfo = getQuestionInfo(standardQuestionType.getBallotQuestion());
-				final List<AnswerSummary> answerList = getAnswerSummaries(standardQuestionType.getAnswer());
+				final ImmutableList<Description> questionInfo = getQuestionInfo(standardQuestionType.getBallotQuestion());
+				final ImmutableList<AnswerSummary> answerList = getAnswerSummaries(standardQuestionType.getAnswer());
 
-				questions.add(new QuestionSummary(standardQuestionType.getQuestionNumber(), questionInfo, answerList));
+				questions.add(new QuestionSummary(standardQuestionType.getQuestionPosition(), standardQuestionType.getQuestionNumber(), questionInfo,
+						answerList));
 			});
 			variantBallot.getTieBreakQuestion().forEach(tieBreakQuestionType -> {
-				final List<Description> questionInfo = getQuestionInfo(tieBreakQuestionType.getBallotQuestion());
-				final List<AnswerSummary> answerList = tieBreakQuestionType.getAnswer().stream()
+				final ImmutableList<Description> questionInfo = getQuestionInfo(tieBreakQuestionType.getBallotQuestion());
+				final ImmutableList<AnswerSummary> answerList = tieBreakQuestionType.getAnswer().stream()
 						.map(tiebreakAnswerType -> {
-							final Map<String, String> answers = tiebreakAnswerType.getAnswerInfo().stream()
-									.collect(Collectors.toMap(answerInfo -> answerInfo.getLanguage().value(), AnswerInformationType::getAnswer));
+							final ImmutableMap<String, String> answers = tiebreakAnswerType.getAnswerInfo().stream()
+									.collect(toImmutableMap(
+											answerInfo -> answerInfo.getLanguage().value(),
+											AnswerInformationType::getAnswer));
 							return new AnswerSummary(tiebreakAnswerType.getAnswerPosition(), answers);
 
 						})
-						.toList();
+						.collect(toImmutableList());
 
-				questions.add(new QuestionSummary(tieBreakQuestionType.getQuestionNumber(), questionInfo, answerList));
+				questions.add(new QuestionSummary(tieBreakQuestionType.getQuestionPosition(), tieBreakQuestionType.getQuestionNumber(), questionInfo,
+						answerList));
 			});
 		}
 
-		return new BallotSummary(ballotIdentification, ballotPosition, ballotDescription, questions);
+		return new BallotSummary(ballotIdentification, ballotPosition, ballotDescription, ImmutableList.from(questions));
 	}
 
-	private List<Description> getQuestionInfo(final BallotQuestionType ballotQuestionType) {
+	private ImmutableList<Description> getQuestionInfo(final BallotQuestionType ballotQuestionType) {
 		return ballotQuestionType.getBallotQuestionInfo().stream()
 				.map(ballotQuestionInfo -> new Description(ballotQuestionInfo.getLanguage().value(), ballotQuestionInfo.getBallotQuestionTitle(),
 						ballotQuestionInfo.getBallotQuestion()))
-				.toList();
+				.collect(toImmutableList());
 	}
 
-	private List<AnswerSummary> getAnswerSummaries(final List<StandardAnswerType> standardAnswers) {
+	private ImmutableList<AnswerSummary> getAnswerSummaries(final List<StandardAnswerType> standardAnswers) {
 		return standardAnswers.stream()
 				.map(standardAnswerType -> {
-					final Map<String, String> answers = standardAnswerType.getAnswerInfo().stream()
-							.collect(Collectors.toMap(answerInfo -> answerInfo.getLanguage().value(), AnswerInformationType::getAnswer));
+					final ImmutableMap<String, String> answers = standardAnswerType.getAnswerInfo().stream()
+							.collect(toImmutableMap(answerInfo -> answerInfo.getLanguage().value(), AnswerInformationType::getAnswer));
 					return new AnswerSummary(standardAnswerType.getAnswerPosition(), answers);
 				})
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private VerificationCardSetSummary getVerificationCardSetSummary(final VerificationCardSetContext verificationCardSetContext) {
 		return new VerificationCardSetSummary.Builder()
 				.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
 				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-				.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
+				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 				.setNumberOfVotingOptions(verificationCardSetContext.getNumberOfVotingOptions())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())
 				.build();

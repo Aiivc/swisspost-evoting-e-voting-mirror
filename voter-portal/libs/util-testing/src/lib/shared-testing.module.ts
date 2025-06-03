@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
-import {QuestionsTestingComponent} from './components/questions-testing.component';
 import {TranslationListTestingDirective} from './directives/translation-list-testing.directive';
 
 @NgModule({
-	declarations: [QuestionsTestingComponent, TranslationListTestingDirective],
+	declarations: [TranslationListTestingDirective],
 	imports: [CommonModule],
-	exports: [QuestionsTestingComponent, TranslationListTestingDirective],
+	exports: [TranslationListTestingDirective],
 })
-export class SharedTestingModule {}
+export class SharedTestingModule {
+}

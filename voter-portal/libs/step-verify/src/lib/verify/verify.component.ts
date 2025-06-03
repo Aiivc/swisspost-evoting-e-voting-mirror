@@ -1,123 +1,46 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, ElementRef, ViewChild} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
+import {Component, inject, Signal} from '@angular/core';
 import {Store} from '@ngrx/store';
-import {TranslateService} from '@ngx-translate/core';
+import {ErrorStatus, FAQSection} from '@vp/util-types';
+import {ElectionTexts, isElectionTexts, isVoteTexts, VoteTexts} from 'e-voting-libraries-ui-kit';
+import {getElectionsTexts, getLoading, getSentButNotCast, getVotesTexts} from '@vp/ui-state';
 import {FAQService} from '@vp/feature-faq';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {getBackendError, getLoading, getSentButNotCast, getVerifyData, VerifyActions,} from '@vp/ui-state';
-import {Contest, ContestUserData, ContestVerifyData, ErrorStatus, FAQSection, Nullable,} from '@vp/util-types';
-import {Observable, take} from 'rxjs';
-import {map} from 'rxjs/operators';
-
-function getNumChoiceReturnCodesOfContest(contest: Contest): number {
-	let numChoiceCodeForContest = 0;
-	numChoiceCodeForContest += contest.questions?.length ?? 0;
-	numChoiceCodeForContest += contest.listQuestion?.maxChoices ?? 0;
-	numChoiceCodeForContest += contest.candidatesQuestion?.maxChoices ?? 0;
-	return numChoiceCodeForContest;
-}
-
-function focusFirstInvalidControl() {
-	setTimeout(() => {
-		const firstInvalid = document.querySelector<HTMLInputElement>(
-			'.form-control.is-invalid'
-		);
-		firstInvalid?.focus();
-	});
-}
+import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
+import {ModalInvalidCodesComponent} from "@vp/ui-components";
 
 @Component({
 	selector: 'vp-verify',
 	templateUrl: './verify.component.html',
+	standalone: false
 })
 export class VerifyComponent {
-	@ViewChild('confirmationKeyInput')
-	confirmationKeyInput: ElementRef<HTMLInputElement> | null = null;
+	private readonly store = inject(Store);
+	private readonly faqService = inject(FAQService);
 
-	readonly FAQSection = FAQSection;
-	readonly ErrorMessage = ErrorStatus;
+	protected readonly FAQSection = FAQSection;
+	protected readonly ErrorMessage = ErrorStatus;
+	protected readonly isVoteTexts = isVoteTexts;
+	protected readonly isElectionTexts = isElectionTexts;
 
-	isLoading$: Observable<boolean> = this.store.select(getLoading);
-	sentButNotCast$ = this.store.select(getSentButNotCast);
-	confirmationKeyForm: FormGroup;
-	sendVoteResponseAndContests$ = this.store
-		.select(getVerifyData)
-		.pipe(map((data) => this.buildModel(data)));
+	private readonly modalService = inject(NgbModal);
 
-	constructor(
-		private readonly store: Store,
-		private readonly fb: FormBuilder,
-		private readonly cancelProcessService: ProcessCancellationService,
-		private readonly faqService: FAQService,
-		public readonly translate: TranslateService
-	) {
-		this.confirmationKeyForm = this.fb.group({
-			confirmationKey: ['', [Validators.required, Validators.minLength(9)]],
-		});
+	votesTexts: Signal<VoteTexts[]> = this.store.selectSignal(getVotesTexts);
+	electionsTexts: Signal<ElectionTexts[]> =
+		this.store.selectSignal(getElectionsTexts);
+	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
+	sentButNotCast: Signal<boolean> = this.store.selectSignal(getSentButNotCast);
+
+	openInvalidCodesModal() {
+		const modalRef = this.modalService.open(ModalInvalidCodesComponent, {size: 'lg'});
+		Object.assign(modalRef.componentInstance, {
+			text: 'verify.codesdonotmatch.docodesmatch',
+			buttonLabel: 'verify.codesdonotmatch.help',
+		})
 	}
 
-	get confirmationKey(): FormControl {
-		return this.confirmationKeyForm.get('confirmationKey') as FormControl;
-	}
-
-	confirmCancel() {
-		this.cancelProcessService.leaveProcess();
-	}
-
-	showFAQ(section: FAQSection) {
+	showFAQ(section: FAQSection): void {
 		this.faqService.showFAQ(section);
-	}
-
-	cast() {
-		if (this.confirmationKeyForm.invalid) {
-			this.confirmationKeyForm.reset();
-			focusFirstInvalidControl();
-			return;
-		}
-
-		this.store.dispatch(
-			VerifyActions.castVoteClicked({
-				confirmationKey: this.confirmationKey.value,
-			})
-		);
-		this.store
-			.select(getBackendError)
-			.pipe(take(1))
-			.subscribe(() => {
-				focusFirstInvalidControl();
-			});
-	}
-
-	private buildModel(data: {
-		choiceReturnCodes: Nullable<string[]>;
-		contests: Contest[] | undefined;
-		contestsUserData: ContestUserData[] | undefined;
-	}): ContestVerifyData[] {
-		const { contests, contestsUserData, choiceReturnCodes } = data;
-
-		if (!contests || !choiceReturnCodes) {
-			return [];
-		}
-
-		let currentChoiceCodeIndex = 0;
-		return contests?.map((contest, i) => {
-			const numChoiceReturnCodesForContest =
-				getNumChoiceReturnCodesOfContest(contest);
-			const filteredChoiceReturnCodes =
-				choiceReturnCodes.slice(
-					currentChoiceCodeIndex,
-					currentChoiceCodeIndex + numChoiceReturnCodesForContest
-				) ?? [];
-			currentChoiceCodeIndex += numChoiceReturnCodesForContest;
-
-			return {
-				contest: contest,
-				choiceReturnCodes: filteredChoiceReturnCodes,
-				contestUserData: contestsUserData ? contestsUserData[i] : undefined,
-			};
-		});
 	}
 }

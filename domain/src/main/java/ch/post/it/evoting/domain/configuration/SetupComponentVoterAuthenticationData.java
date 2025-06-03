@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
@@ -8,23 +8,20 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
-public record SetupComponentVoterAuthenticationData(String electionEventId, String verificationCardSetId, String votingCardSetId, String ballotBoxId,
-													String ballotId, String verificationCardId, String votingCardId, String credentialId,
+public record SetupComponentVoterAuthenticationData(String electionEventId, String verificationCardSetId, String ballotBoxId,
+													String verificationCardId, String votingCardId, String credentialId,
 													String baseAuthenticationChallenge)
 		implements HashableList {
 
 	public SetupComponentVoterAuthenticationData {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		validateUUID(votingCardSetId);
 		validateUUID(ballotBoxId);
-		validateUUID(ballotId);
 		validateUUID(verificationCardId);
 		validateUUID(votingCardId);
 		validateUUID(credentialId);
@@ -33,12 +30,10 @@ public record SetupComponentVoterAuthenticationData(String electionEventId, Stri
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
-		return List.of(HashableString.from(electionEventId),
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
-				HashableString.from(votingCardSetId),
 				HashableString.from(ballotBoxId),
-				HashableString.from(ballotId),
 				HashableString.from(verificationCardId),
 				HashableString.from(votingCardId),
 				HashableString.from(credentialId),

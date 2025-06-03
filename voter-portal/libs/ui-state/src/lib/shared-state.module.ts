@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
@@ -9,16 +9,18 @@ import {BackendModule} from '@vp/data-access';
 import {NavigationEffects} from './effects/navigation.effects';
 import {SharedStateEffects} from './effects/shared-state.effects';
 import * as fromSharedState from './reducer/shared-state.reducer';
+import {SHARED_FEATURE_KEY} from "@vp/util-types";
 
 @NgModule({
 	imports: [
 		CommonModule,
 		StoreModule.forFeature(
-			fromSharedState.SHARED_FEATURE_KEY,
+			SHARED_FEATURE_KEY,
 			fromSharedState.reducer
 		),
 		EffectsModule.forFeature([SharedStateEffects, NavigationEffects]),
 		BackendModule,
 	],
 })
-export class SharedStateModule {}
+export class SharedStateModule {
+}

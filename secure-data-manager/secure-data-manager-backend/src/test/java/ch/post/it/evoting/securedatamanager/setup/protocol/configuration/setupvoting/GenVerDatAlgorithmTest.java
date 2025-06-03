@@ -1,14 +1,11 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static java.util.Arrays.asList;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -21,8 +18,6 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -30,26 +25,25 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of GenVerDatAlgorithm.
  */
 @DisplayName("GenVerDatAlgorithm")
 @ExtendWith(MockitoExtension.class)
-class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
+class GenVerDatAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static ElGamalGenerator elGamalGenerator;
 	private static GenVerDatAlgorithm genVerDatAlgorithm;
 	private static GenVerDatContext context;
 	private static GqGroup gqGroup;
 	private static String electionEventId;
-	private static int numberOfEligibleVoters;
 	private static int maximumNumberOfVotingOptions;
 	private static ElGamalMultiRecipientPublicKey setupPublicKey;
 	private static PrimesMappingTable primesMappingTable;
@@ -57,9 +51,9 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 	@BeforeAll
 	static void setup() {
 		gqGroup = GroupTestData.getGroupP59();
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
-		numberOfEligibleVoters = 2;
+		final int numberOfEligibleVoters = 2;
 		maximumNumberOfVotingOptions = 3;
 		setupPublicKey = elGamalGenerator.genRandomPublicKey(maximumNumberOfVotingOptions);
 
@@ -70,17 +64,6 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		genVerDatAlgorithm = new GenVerDatAlgorithm(ElGamalFactory.createElGamal(), HashFactory.createHash(), random, base64,
 				new PrimesMappingTableAlgorithms());
-	}
-
-	@Test
-	@DisplayName("correctly orders allow list")
-	void orderAllowList() {
-		final List<String> allowList = asList("fm9i32f", "9sdfjl==", "as2sdf", "77sdfk");
-
-		genVerDatAlgorithm.order(allowList);
-
-		final List<String> expectedOrder = asList("77sdfk", "9sdfjl==", "as2sdf", "fm9i32f");
-		assertEquals(expectedOrder, allowList);
 	}
 
 	@Test
@@ -130,5 +113,20 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 				"The setup public key length must be equal to the maximum number of voting options. [n_max: %s]",
 				context.maximumNumberOfVotingOptions());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("with valid input generates valid output")
+	void validInputGeneratesValidOutput() {
+		final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
+		final String otherElectionEventId = uuidGenerator.generate();
+		final int numberOfEligibleVoters = random.genRandomInteger(8) + 3;
+		final int otherMaximumNumberOfVotingOptions = random.genRandomInteger(116) + 5;
+		final PrimesMappingTable otherPrimesMappingTable = new PrimesMappingTableGenerator(largeGqGroup).generate(otherMaximumNumberOfVotingOptions);
+		final GenVerDatContext genVerDatContext = new GenVerDatContext(largeGqGroup, otherElectionEventId, numberOfEligibleVoters,
+				otherPrimesMappingTable, otherMaximumNumberOfVotingOptions);
+		final ElGamalMultiRecipientPublicKey otherSetupPublicKey = new ElGamalGenerator(largeGqGroup).genRandomPublicKey(
+				otherMaximumNumberOfVotingOptions);
+		assertDoesNotThrow(() -> genVerDatAlgorithm.genVerDat(genVerDatContext, otherSetupPublicKey));
 	}
 }

@@ -1,9 +1,11 @@
 /*!
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 @use "sass:map";
 @use "../bootstrap-overrides" as app;
 @use "../mixins/outline";
+
+$breakpoint: md;
 
 .btn {
   --ev-btn-gap: #{map.get(app.$spacers, 2)};
@@ -45,6 +47,16 @@
   &.disabled,
   fieldset:disabled & {
     text-decoration: none;
+  }
+
+  @include app.media-breakpoint-down($breakpoint) {
+    --ev-btn-line-height: 2.1;
+  }
+
+  &.btn-faq {
+    --ev-btn-line-height: 1.5;
+    text-align: start;
+    align-items: baseline;
   }
 }
 

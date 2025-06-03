@@ -15,6 +15,7 @@ The following e-voting participants require a signing keystore.
 - Control Component 3
 - Control Component 4
 - Printing Component
+- Dispute resolver
 
 Each keystore contains the following :
 
@@ -36,6 +37,7 @@ Each e-voting participant involved in signing is assigned an alias. This alias i
 | Control Component 3     | CONTROL_COMPONENT_3 |
 | Control Component 4     | CONTROL_COMPONENT_4 |
 | Printing Component      | PRINTING_COMPONENT  |
+| Dispute resolver        | DISPUTE_RESOLVER    |
 
 ### 1.2. Process
 
@@ -80,6 +82,8 @@ java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
 
 This will initialize a keystore for each component you own.
 
+Note that you can add the optional parameter `--platfrom`. By default, it will be blank.
+
 ## 3.2. Downloading Public Keys
 
 After generating the keystores, you can download the public keys of the components you own by running a command like this:
@@ -103,6 +107,15 @@ java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
 ```
 
 The path must be a directory containing all the public keys of all the components.
+
+## 3.3. Check the hashes of Public Keys
+
+Before importing the keystore, you can check the hashes of the public keys by running a command like this:
+
+```shell
+java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+     public-keys-fingerprint
+```
 
 ## 3.4. Downloading Keystores
 

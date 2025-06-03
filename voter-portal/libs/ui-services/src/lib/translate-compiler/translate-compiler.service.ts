@@ -1,52 +1,46 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
-import {TranslateCompiler} from '@ngx-translate/core';
-import {TranslatePlaceholders} from '@vp/util-types';
-import {ConfigurationService} from '../configuration/configuration.service';
-
-type Translations = { [key: string]: string | Translations };
-
-function replacePlaceholders<T extends string | Translations>(
-	translations: T,
-	placeholders: Record<string, string>
-): T {
-	if (typeof translations === 'string') {
-		const replacer = (match: string, p: string) =>
-			p in placeholders ? placeholders[p] : match;
-		return <T>translations.replace(/\{\{config:(\S+)}}/g, replacer);
-	}
-
-	return <T>Object.entries(translations).reduce(
-		(compilesTranslations, [key, value]) => {
-			return {
-				...compilesTranslations,
-				[key]: replacePlaceholders(value, placeholders),
-			};
-		},
-		{}
-	);
-}
+import {inject, Injectable} from '@angular/core';
+import {InterpolatableTranslation, InterpolatableTranslationObject, TranslateCompiler, TranslationObject} from '@ngx-translate/core';
+import {Store} from "@ngrx/store";
+import {getConfig} from "@vp/ui-state";
+import {TranslatableText} from "e-voting-libraries-ui-kit";
 
 /**
  * This service injects the placeholders defined by the portal configuration into the translations
  */
 @Injectable()
 export class SwpTranslateCompiler implements TranslateCompiler {
-	constructor(private readonly configuration: ConfigurationService) {}
+	private readonly store = inject(Store);
+	private readonly config = this.store.selectSignal(getConfig);
 
-	compile(value: string): string {
+	compile(value: string): InterpolatableTranslation {
 		return value;
 	}
 
-	compileTranslations(translations: Translations, lang: string): Translations {
-		const allPlaceholders = this.configuration.translatePlaceholders;
-		const currentPlaceholders =
-			allPlaceholders && allPlaceholders[lang as keyof TranslatePlaceholders];
+	compileTranslations(translations: TranslationObject, lang: string): InterpolatableTranslationObject {
+		const placeholderRegex = /{{config:([^}]+)}}/g;
 
-		if (!currentPlaceholders) return translations;
+		const parsedTranslations: TranslationObject = {};
+		Object.entries(translations).forEach(([key, translation]) => {
+			if (typeof translation === 'string') {
+				parsedTranslations[key] = translation.replace(placeholderRegex, this.replacePlaceholder(lang.toUpperCase()));
+			} else {
+				parsedTranslations[key] = this.compileTranslations(translation, lang);
+			}
+		});
 
-		return replacePlaceholders(translations, currentPlaceholders);
+		return parsedTranslations;
+	}
+
+	private readonly replacePlaceholder = (lang: string) => (match: string, placeholderKey: string) => {
+		const placeholders = this.config()?.translatePlaceholders;
+
+		if (placeholders && placeholderKey in placeholders && lang in placeholders[placeholderKey]) {
+			return placeholders[placeholderKey][lang as keyof TranslatableText];
+		}
+
+		return match;
 	}
 }

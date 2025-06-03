@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli;
 
@@ -44,7 +44,7 @@ public class DirectTrustToolCliConfig {
 	}
 
 	@Bean
-	public NameService nameService(ComponentStorageRepository componentStorageRepository, SessionService sessionService) {
+	public NameService nameService(final ComponentStorageRepository componentStorageRepository, final SessionService sessionService) {
 		return new NameService(componentStorageRepository, sessionService);
 	}
 

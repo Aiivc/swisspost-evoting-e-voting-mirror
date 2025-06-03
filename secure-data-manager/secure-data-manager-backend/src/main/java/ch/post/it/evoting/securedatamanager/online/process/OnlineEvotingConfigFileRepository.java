@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process;
 
@@ -32,6 +32,7 @@ public class OnlineEvotingConfigFileRepository extends EvotingConfigFileReposito
 	public OnlineEvotingConfigFileRepository(
 			final PathResolver pathResolver,
 			final ElectionEventService electionEventService) {
+		super(null, null);
 		this.pathResolver = pathResolver;
 		this.electionEventService = electionEventService;
 	}

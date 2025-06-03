@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
@@ -55,10 +55,8 @@ public class DataExchangeController {
 	@ResponseStatus(value = HttpStatus.OK)
 	public ExportInfo getExportInfo(
 			@RequestParam(name = "exchangeIndex")
-			final int exchangeIndex
-	) {
-		final String electionEventId = electionEventService.findElectionEventId();
-		return dataExchange.getExportInfo(electionEventId, exchangeIndex);
+			final int exchangeIndex) {
+		return dataExchange.getExportInfo(exchangeIndex);
 	}
 
 	@PostMapping("/import")

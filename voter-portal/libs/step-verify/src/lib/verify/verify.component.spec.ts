@@ -1,205 +1,78 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {DebugElement} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {By} from '@angular/platform-browser';
-import {RouterTestingModule} from '@angular/router/testing';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {FAQService} from '@vp/feature-faq';
-import {UiComponentsModule} from '@vp/ui-components';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {SHARED_FEATURE_KEY, VerifyActions} from '@vp/ui-state';
-import {MockChoiceReturnCodes, MockContest, MockContestUserData, MockQuestions, RandomArray,} from '@vp/util-testing';
-import {Ballot, Contest, ContestUserData, FAQSection} from '@vp/util-types';
-import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
-import {provideNgxMask} from 'ngx-mask';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import {VerifyContestContainerComponent} from '../verify-contest-container/verify-contest-container.component';
 import {VerifyComponent} from './verify.component';
-import {UiDirectivesModule} from '@vp/ui-directives';
-
-class MockState {
-	ballot: Ballot;
-	ballotUserData: { contests: ContestUserData[] } | undefined;
-	choiceReturnCodes: string[];
-	sentButNotCast: boolean | undefined;
-	loading = false;
-
-	constructor() {
-		this.ballot = {
-			contests: [],
-			id: '1',
-			correctnessIds: {},
-		};
-		this.choiceReturnCodes = [];
-	}
-}
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
+import {VerifyElectionGroupComponent} from '../verify-election-group/verify-election-group.component';
+import {ConcatPipe, SortByPipe} from 'e-voting-libraries-ui-kit';
+import {mockConcat, mockSortBy, MockStoreProvider, setState,} from '@vp/util-testing';
+import {AccordionVoteComponent, ModalInvalidCodesComponent, UiComponentsModule} from '@vp/ui-components';
+import {DebugElement} from '@angular/core';
+import {By} from '@angular/platform-browser';
+import {MockStore} from '@ngrx/store/testing';
+import {FAQService} from '@vp/feature-faq';
+import {TranslateTestingModule} from 'ngx-translate-testing';
+import {FAQSection} from "@vp/util-types";
+import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
+import {VerifyVoteQuestionComponent} from "../verify-vote-question/verify-vote-question.component";
 
 describe('VerifyComponent', () => {
+	let component: VerifyComponent;
 	let fixture: ComponentFixture<VerifyComponent>;
-	let store: MockStore;
-	const initialState: MockState = Object.freeze(new MockState());
-	let contests: Contest[];
 	let faqService: FAQService;
+	let store: MockStore;
+	let modal: NgbModal;
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [
-				ReactiveFormsModule,
-				RouterTestingModule,
-				TranslateTestingModule.withTranslations({}),
-				MockModule(UiComponentsModule),
-				MockModule(UiDirectivesModule),
-			],
 			declarations: [
 				VerifyComponent,
-				MockComponent(VerifyContestContainerComponent),
+				MockComponent(AccordionVoteComponent),
+				MockComponent(VerifyVoteQuestionComponent),
+				MockComponent(VerifyElectionGroupComponent),
+				MockPipe(SortByPipe, mockSortBy),
+				MockPipe(ConcatPipe, mockConcat),
+			],
+			imports: [
+				MockModule(UiComponentsModule),
+				TranslateTestingModule.withTranslations({}),
 			],
 			providers: [
-				provideMockStore({
-					initialState: { [SHARED_FEATURE_KEY]: initialState },
-				}),
-				MockProvider(ProcessCancellationService),
+				MockStoreProvider(),
 				MockProvider(FAQService),
-				provideNgxMask(),
+				MockProvider(NgbModal, {open: jest.fn()}),
 			],
 		}).compileComponents();
-	});
 
-	beforeEach(() => {
 		store = TestBed.inject(MockStore);
+		modal = TestBed.inject(NgbModal);
 		faqService = TestBed.inject(FAQService);
 		fixture = TestBed.createComponent(VerifyComponent);
+		component = fixture.componentInstance;
 		fixture.detectChanges();
 	});
 
-	describe('propagate data to child components', () => {
-		let contestsUserData: ContestUserData[];
-		let contestContainerComponents: DebugElement[];
-		let newState: MockState;
-
-		function setContests(): void {
-			contests = RandomArray(
-				(contestIndex) => {
-					const questionTexts = RandomArray(
-						(questionIndex) => {
-							return `Contest ${contestIndex} - Question ${questionIndex}`;
-						},
-						3,
-						5
-					);
-
-					return MockContest(MockQuestions(questionTexts));
-				},
-				5,
-				1
-			);
-
-			newState = {
-				...initialState,
-			};
-			newState.ballot.contests = contests;
-			newState.choiceReturnCodes = MockChoiceReturnCodes(
-				newState.ballot as Ballot
-			);
-			store.setState({ [SHARED_FEATURE_KEY]: newState });
-		}
-
-		describe('without user data', () => {
-			beforeEach(() => {
-				setContests();
-				fixture.detectChanges();
-				contestContainerComponents = fixture.debugElement.queryAll(
-					By.css('vp-verify-contest-container')
-				);
-			});
-
-			it('should display as many contests as there are in the store', () => {
-				expect(contestContainerComponents.length).toBe(contests.length);
-			});
-
-			it('should pass the proper contest to the contest container components', () => {
-				contests.forEach((contest, i) => {
-					const { contest: receivedContest } =
-						contestContainerComponents[i].componentInstance.contestVerifyData;
-					expect(receivedContest).toBe(contest);
-				});
-			});
-
-			it('should slice choice-codes properly for each contest', () => {
-				let currentIndexInAllChoiceReturnCodes = 0;
-				contests.forEach((contest, i) => {
-					const { choiceReturnCodes: choiceReturnCodes } =
-						contestContainerComponents[i].componentInstance.contestVerifyData;
-					expect((choiceReturnCodes as string[]).length).toBe(
-						contest.questions?.length
-					);
-
-					const choiceReturnCodesSlice = initialState.choiceReturnCodes.slice(
-						currentIndexInAllChoiceReturnCodes,
-						contest.questions?.length
-					);
-					expect(choiceReturnCodes).toEqual(
-						expect.arrayContaining(choiceReturnCodesSlice)
-					);
-					currentIndexInAllChoiceReturnCodes += contest.questions?.length ?? 0;
-				});
-			});
-		});
-
-		describe('with user data', () => {
-			function setContestsUserData(): void {
-				contestsUserData = contests.map((contest) =>
-					MockContestUserData(contest.questions ?? [])
-				);
-				store.setState({
-					[SHARED_FEATURE_KEY]: {
-						...initialState,
-						ballotUserData: { contests: contestsUserData },
-					},
-				});
-			}
-
-			beforeEach(() => {
-				setContests();
-				setContestsUserData();
-
-				fixture.detectChanges();
-				contestContainerComponents = fixture.debugElement.queryAll(
-					By.css('vp-verify-contest-container')
-				);
-			});
-
-			it('should properly apply the contest user data to each contest form group', () => {
-				contestsUserData.forEach((contestUserData, i) => {
-					const { contestUserData: receivedContestUserData } =
-						contestContainerComponents[i].componentInstance.contestVerifyData;
-					expect(receivedContestUserData).toEqual(contestUserData);
-				});
-			});
-		});
+	it('should create', () => {
+		expect(component).toBeTruthy();
 	});
 
 	describe('"abandonned process in previous session" message', () => {
 		let sentButNotCastDiv: DebugElement;
 
 		const setFlagSentButNotCast = (flag: boolean) => {
-			store.setState({
-				[SHARED_FEATURE_KEY]: { ...initialState, sentButNotCast: flag },
-			});
+			setState(store, {sentButNotCast: flag});
 			fixture.detectChanges();
 
 			sentButNotCastDiv = fixture.debugElement.query(
-				By.css('#warningSentButNotCast')
+				By.css('#warningSentButNotCast'),
 			);
 		};
 
 		it('show "abandonned process in previous session" message if flag is set', () => {
 			setFlagSentButNotCast(true);
 			expect(sentButNotCastDiv.nativeElement.textContent).toContain(
-				'verify.warning.abandonedprocess'
+				'verify.warning.abandonedprocess',
 			);
 		});
 
@@ -209,152 +82,22 @@ describe('VerifyComponent', () => {
 		});
 	});
 
-	describe('form validation', () => {
-		beforeEach(() => {
-			fixture.detectChanges();
-		});
-
-		describe('initialState', () => {
-			it('should not show validation error without clicking submit button', () => {
-				const validationError = fixture.debugElement.query(
-					By.css('#confirmation-key-required')
-				);
-				expect(validationError).toBeFalsy();
-			});
-		});
-
-		describe('validators', () => {
-			const setInputValue = (value: string) => {
-				const confirmationKeyInputElement = fixture.debugElement.query(
-					By.css('#confirmationKey')
-				).nativeElement;
-				confirmationKeyInputElement.value = value;
-				confirmationKeyInputElement.dispatchEvent(new Event('input'));
-				fixture.detectChanges();
-			};
-
-			it('should not validate with partial input', () => {
-				setInputValue('1234');
-				expect(
-					fixture.debugElement.componentInstance.confirmationKey.invalid
-				).toBeTruthy();
-			});
-
-			it('should validate with valid input', () => {
-				setInputValue('123456789');
-				expect(
-					fixture.debugElement.componentInstance.confirmationKey.invalid
-				).toBeFalsy();
-			});
-		});
-
-		describe('validation error messages', () => {
-			let validationErrorDiv: DebugElement;
-
-			const setConfirmationKeyAndClickSubmit = (confirmationKey: string) => {
-				fixture.debugElement.componentInstance.confirmationKey.setValue(
-					confirmationKey
-				);
-				fixture.detectChanges();
-
-				const confirmButtonElement = fixture.debugElement.query(
-					By.css('#btn_confirm_vote')
-				).nativeElement;
-
-				confirmButtonElement.click();
-				fixture.detectChanges();
-
-				validationErrorDiv = fixture.debugElement.query(
-					By.css('#confirmation-key-required')
-				);
-			};
-
-			it('should show validation error without input after submit button is clicked', () => {
-				setConfirmationKeyAndClickSubmit('');
-				expect(validationErrorDiv).toBeTruthy();
-			});
-
-			it('should not show validation error with correct input after submit button is clicked', () => {
-				setConfirmationKeyAndClickSubmit('123456789');
-				expect(validationErrorDiv).toBeFalsy();
-			});
-		});
-
-		describe('check call to dispatch store action', () => {
-			const castVoteWithKey = (value: string) => {
-				fixture.debugElement.componentInstance.confirmationKey.setValue(value);
-				fixture.detectChanges();
-				fixture.debugElement.componentInstance.cast();
-			};
-
-			beforeEach(() => {
-				jest.spyOn(store, 'dispatch');
-			});
-
-			it('should call dispatch action if input was valid', () => {
-				const mockConfirmationKey = '123456789';
-				castVoteWithKey(mockConfirmationKey);
-				expect(store.dispatch).toHaveBeenCalledWith(
-					VerifyActions.castVoteClicked({
-						confirmationKey: mockConfirmationKey,
-					})
-				);
-			});
-
-			it('should not call dispatch action if input was not valid', () => {
-				castVoteWithKey('');
-				expect(store.dispatch).not.toHaveBeenCalled();
-			});
-		});
-	});
-	describe('disable submit button while loading', () => {
-		let confirmButton: DebugElement;
-		const setLoadingState = (isLoading: boolean) => {
-			store.setState({
-				[SHARED_FEATURE_KEY]: { ...initialState, loading: isLoading },
-			});
-			fixture.detectChanges();
-
-			confirmButton = fixture.debugElement.query(By.css('#btn_confirm_vote'));
-		};
-
-		it('should not disable button while not loading data', () => {
-			setLoadingState(false);
-			expect(confirmButton.nativeElement.disabled).toBeFalsy();
-		});
-
-		it('should disable button while loading data', () => {
-			setLoadingState(true);
-			expect(confirmButton.nativeElement.disabled).toBeTruthy();
-		});
-	});
-
-	describe('help buttons', () => {
-		const clickHelpButton = (helpButtonId: string) => {
-			jest.spyOn(faqService, 'showFAQ');
-			const faqButton = fixture.debugElement.query(By.css(`#${helpButtonId}`));
-			faqButton.nativeElement.click();
-		};
-
+	describe('buttons', () => {
 		it('should call showFAQ on click on show-faq-choice-codes-link', () => {
-			clickHelpButton('show-faq-choice-codes-link');
-			expect(faqService.showFAQ).toBeCalledWith(
-				FAQSection.WhatAreChoiceReturnCodes
-			);
+			const faqButton = fixture.debugElement.query(By.css(`#show-faq-choice-codes-link`));
+
+			jest.spyOn(faqService, 'showFAQ');
+			faqButton.nativeElement.click();
+
+			expect(faqService.showFAQ).toBeCalledWith(FAQSection.WhatAreChoiceReturnCodes);
 		});
 
-		it('should call showFAQ on click on show-faq-codes-do-not-match-link', () => {
-			clickHelpButton('show-faq-codes-do-not-match-link');
-			expect(faqService.showFAQ).toBeCalledWith(
-				FAQSection.WhatIfCodesDoNotMatch
-			);
-		});
+		it('should open the invalid codes modal on click on the invalid codes button', () => {
+			const invalidCodesButton = fixture.debugElement.query(By.css(`#invalid-codes`));
+			invalidCodesButton.nativeElement.click();
 
-		it('should call showFAQ on click on show-faq-whatis-confirmationkey-link', () => {
-			clickHelpButton('show-faq-whatis-confirmationkey-link');
-			expect(faqService.showFAQ).toBeCalledWith(
-				FAQSection.WhatIsConfirmationKey
-			);
+			expect(modal.open).toBeCalledWith(ModalInvalidCodesComponent, expect.any(Object));
 		});
 	});
 });
+

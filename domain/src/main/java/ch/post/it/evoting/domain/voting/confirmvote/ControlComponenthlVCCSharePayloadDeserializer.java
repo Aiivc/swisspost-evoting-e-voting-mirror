@@ -1,7 +1,10 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
+
+import static ch.post.it.evoting.domain.voting.JsonSchemaConstants.CONTROL_COMPONENT_HLVCC_SHARE_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
 import java.io.IOException;
 
@@ -16,29 +19,30 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-public class ControlComponenthlVCCSharePayloadDeserializer extends JsonDeserializer<ControlComponenthlVCCPayload> {
+public class ControlComponenthlVCCSharePayloadDeserializer extends JsonDeserializer<ControlComponenthlVCCSharePayload> {
 
 	@Override
-	public ControlComponenthlVCCPayload deserialize(final JsonParser parser, final DeserializationContext context)
+	public ControlComponenthlVCCSharePayload deserialize(final JsonParser parser, final DeserializationContext context)
 			throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-		final JsonNode node = mapper.readTree(parser);
+		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_HLVCC_SHARE_PAYLOAD_SCHEMA);
+
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
-		final String hashLongVoteCastCodeShare = mapper.readValue(node.get("hashLongVoteCastCodeShare").toString(), String.class);
+		final String hashLongVoteCastReturnCodeShare = mapper.readValue(node.get("hashLongVoteCastReturnCodeShare").toString(), String.class);
 
 		final ConfirmationKey confirmationKey = mapper.reader().withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
 
-		final int unsuccessfulConfirmationAttemptCount = mapper.readValue(node.get("unsuccessfulConfirmationAttemptCount").toString(), Integer.class);
+		final int confirmationAttemptId = mapper.readValue(node.get("confirmationAttemptId").toString(), Integer.class);
 
 		final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey,
-				unsuccessfulConfirmationAttemptCount, signature);
+		return new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId, hashLongVoteCastReturnCodeShare, confirmationKey, confirmationAttemptId,
+				signature);
 	}
 }

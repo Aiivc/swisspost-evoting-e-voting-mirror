@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
@@ -21,6 +21,7 @@ public enum WorkflowExceptionCode {
 	TIME_OUT,
 	// Generate print file
 	CONFIGURATION_ANONYMIZED_MISSING,
+	CONFIGURE_VOTER_PORTAL_INVALID,
 	// Mix download
 	VOTER_PORTAL_NOT_ENABLED,
 	// Decrypt

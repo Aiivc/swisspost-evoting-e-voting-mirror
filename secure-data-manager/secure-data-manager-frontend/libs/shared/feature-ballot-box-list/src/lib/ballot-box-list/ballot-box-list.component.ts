@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
 import {FormsModule} from '@angular/forms';
 import {Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild,} from '@angular/core';
 import {CommonModule} from '@angular/common';
@@ -91,7 +94,9 @@ export class BallotBoxListComponent implements OnChanges {
 			if (a.test !== b.test) return a.test ? -1 : 1;
 
 			// then sort by title: alphabetical order
-			return a.defaultTitle.localeCompare(b.defaultTitle);
+			return a.description.localeCompare(b.description);
 		});
 	}
+
+	protected readonly resizeBy = resizeBy;
 }

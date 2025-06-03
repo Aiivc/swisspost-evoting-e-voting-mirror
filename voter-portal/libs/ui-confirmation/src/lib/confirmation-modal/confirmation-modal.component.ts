@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnInit, inject} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 
 function checkContents(contents: string | string[]) {
@@ -13,13 +13,14 @@ function checkContents(contents: string | string[]) {
 @Component({
 	selector: 'vp-confirmation-modal',
 	templateUrl: './confirmation-modal.component.html',
+	standalone: false
 })
 export class ConfirmationModalComponent implements OnInit {
+	readonly activeModal = inject(NgbActiveModal);
+
 	@Input() title!: string;
 	@Input() confirmLabel!: string;
 	@Input() cancelLabel!: string;
-
-	constructor(public readonly activeModal: NgbActiveModal) {}
 
 	private _content: string[] = [];
 

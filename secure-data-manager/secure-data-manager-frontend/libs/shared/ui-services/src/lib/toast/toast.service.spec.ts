@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {TestBed} from '@angular/core/testing';
 import {TranslateService} from '@ngx-translate/core';

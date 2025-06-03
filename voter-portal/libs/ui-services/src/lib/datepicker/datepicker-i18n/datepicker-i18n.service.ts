@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
+import {Injectable, inject} from '@angular/core';
 import {NgbDatepickerI18n, NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateService} from '@ngx-translate/core';
 
@@ -9,6 +9,8 @@ import {TranslateService} from '@ngx-translate/core';
 	providedIn: 'root',
 })
 export class SwpDatepickerI18n extends NgbDatepickerI18n {
+	private readonly translate = inject(TranslateService);
+
 	weekdays = [
 		'monday',
 		'tuesday',
@@ -33,7 +35,7 @@ export class SwpDatepickerI18n extends NgbDatepickerI18n {
 		'december',
 	];
 
-	constructor(private readonly translate: TranslateService) {
+	constructor() {
 		super();
 	}
 

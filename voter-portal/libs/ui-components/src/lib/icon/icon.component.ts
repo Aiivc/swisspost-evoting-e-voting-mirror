@@ -1,16 +1,17 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, HostBinding, Input} from '@angular/core';
 import * as bootstrapIcons from 'bootstrap-icons/font/bootstrap-icons.json';
 import votingCardIcons from './voting-card-icons';
 
+export type VotingCardIconName = keyof typeof votingCardIcons;
 type BootstrapIconName = keyof typeof bootstrapIcons;
-type VotingCardIconName = keyof typeof votingCardIcons;
 
 @Component({
 	selector: 'vp-icon',
 	templateUrl: './icon.component.html',
+	standalone: false
 })
 export class IconComponent {
 	@Input() name!: BootstrapIconName | VotingCardIconName;

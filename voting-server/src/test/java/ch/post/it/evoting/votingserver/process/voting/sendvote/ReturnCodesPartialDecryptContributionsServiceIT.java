@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -14,7 +15,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,25 +23,26 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
-import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -53,14 +54,14 @@ import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 @DisplayName("ReturnCodesPartialDecryptContributionsServiceIT end to end integration test")
 class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
-	@SpyBean
+	@MockitoSpyBean
 	private ExtractCRCService extractCRCService;
 	private ElectionEventService electionEventServiceMock;
-	@SpyBean
+	@MockitoSpyBean
 	private VerificationCardService verificationCardService;
-	@SpyBean
+	@MockitoSpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
-	@SpyBean
+	@MockitoSpyBean
 	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	@Autowired
 	private ResponseCompletionService responseCompletionService;
@@ -104,18 +105,17 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		when(electionEventServiceMock.getEncryptionGroup(any())).thenReturn(requestPayload.getEncryptionGroup());
 
 		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
-		doReturn(new byte[] { 1, 2, 3, 4 }).when(signatureKeystoreService).generateSignature(any(), any());
+		doReturn(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3, (byte) 4)).when(signatureKeystoreService).generateSignature(any(), any());
 
 		doReturn(null).when(verificationCardService).getPrimesMappingTable(anyString());
-		doReturn(List.of("1")).when(primesMappingTableAlgorithms).getBlankCorrectnessInformation(any());
-		doReturn(new ExtractCRCOutput(List.of("1234", "4567"))).when(extractCRCService).extractCRC(any(), any());
+		doReturn(ImmutableList.of("1")).when(primesMappingTableAlgorithms).getBlankCorrectnessInformation(any());
+		doReturn(new ExtractCRCOutput(ImmutableList.of("1234", "4567"))).when(extractCRCService).extractCRC(any(), any());
 		doNothing().when(verificationCardService).saveSentState(anyString(), any());
 
-		//Send the HTTP request in a separate thread and wait for the results.
+		// Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			final ResponseCompletionCompletableFuture<List<String>> future = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds,
-					credentialId,
-					requestPayload.getEncryptedVerifiableVote());
+			contextHolder.setTenantId(TEST_TENANT_ID);
+			choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, requestPayload.getEncryptedVerifiableVote());
 			webClientCountDownLatch.countDown();
 		});
 
@@ -123,7 +123,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		final Resource ccPartialDecryptPayloadsResource = new ClassPathResource(
 				"/process/voting/sendvote/control-component-partial-decrypt-payloads.json");
-		final List<ControlComponentPartialDecryptPayload> ccPartialDecryptPayloads = objectMapper
+		final ImmutableList<ControlComponentPartialDecryptPayload> ccPartialDecryptPayloads = objectMapper
 				.readValue(ccPartialDecryptPayloadsResource.getFile(), new TypeReference<>() {
 				});
 
@@ -132,7 +132,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(120, SECONDS);
 
 		final Resource ccLCCSharePayloadsResource = new ClassPathResource("/process/voting/sendvote/control-component-LCC-share-payloads.json");
-		final List<ControlComponentLCCSharePayload> ccLCCSharePayloads = objectMapper
+		final ImmutableList<ControlComponentlCCSharePayload> ccLCCSharePayloads = objectMapper
 				.readValue(ccLCCSharePayloadsResource.getFile(), new TypeReference<>() {
 				});
 

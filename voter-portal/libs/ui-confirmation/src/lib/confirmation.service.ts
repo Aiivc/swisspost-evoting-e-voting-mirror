@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
+import {Injectable, inject} from '@angular/core';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {ConfirmationModalConfig} from '@vp/util-types';
 import {from, Observable, of} from 'rxjs';
@@ -12,7 +12,8 @@ import {ConfirmationModalComponent} from './confirmation-modal/confirmation-moda
 	providedIn: 'root',
 })
 export class ConfirmationService {
-	constructor(private readonly modalService: NgbModal) {}
+	private readonly modalService = inject(NgbModal);
+
 
 	confirm(config: ConfirmationModalConfig): Observable<boolean> {
 		const modalRef = this.modalService.open(

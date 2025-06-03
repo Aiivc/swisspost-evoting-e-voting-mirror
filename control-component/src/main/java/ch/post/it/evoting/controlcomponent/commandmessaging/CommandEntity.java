@@ -1,18 +1,23 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.commandmessaging;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Objects;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
+import ch.post.it.evoting.domain.converters.PayloadHashConverter;
 
 @Entity
 @IdClass(CommandId.class)
@@ -31,13 +36,18 @@ public class CommandEntity {
 	@Id
 	private Integer nodeId;
 
-	private byte[] requestPayload;
+	@Convert(converter = PayloadHashConverter.class)
+	private ImmutableByteArray requestPayloadHash;
 
-	private LocalDateTime requestDateTime;
+	private Instant requestTimestamp;
 
-	private byte[] responsePayload;
+	@Convert(converter = PayloadHashConverter.class)
+	private ImmutableByteArray responsePayloadHash;
 
-	private LocalDateTime responseDateTime;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray responsePayload;
+
+	private Instant responseTimestamp;
 
 	@Version
 	private Long changeControlId;
@@ -47,10 +57,11 @@ public class CommandEntity {
 		this.context = builder.context;
 		this.correlationId = builder.correlationId;
 		this.nodeId = builder.nodeId;
-		this.requestPayload = builder.requestPayload;
-		this.requestDateTime = Objects.nonNull(builder.requestDateTime) ? builder.requestDateTime : LocalDateTime.now();
+		this.requestPayloadHash = builder.requestPayloadHash;
+		this.requestTimestamp = Objects.nonNull(builder.requestTimestamp) ? builder.requestTimestamp : Instant.now();
+		this.responsePayloadHash = builder.responsePayloadHash;
 		this.responsePayload = builder.responsePayload;
-		this.responseDateTime = builder.responseDateTime;
+		this.responseTimestamp = builder.responseTimestamp;
 	}
 
 	protected CommandEntity() {
@@ -72,28 +83,36 @@ public class CommandEntity {
 		return nodeId;
 	}
 
-	public LocalDateTime getRequestDateTime() {
-		return requestDateTime;
+	public Instant getRequestTimestamp() {
+		return requestTimestamp;
 	}
 
-	public byte[] getRequestPayload() {
-		return requestPayload;
+	public ImmutableByteArray getRequestPayloadHash() {
+		return requestPayloadHash;
 	}
 
-	public byte[] getResponsePayload() {
+	public ImmutableByteArray getResponsePayloadHash() {
+		return responsePayloadHash;
+	}
+
+	public void setResponsePayloadHash(final ImmutableByteArray responsePayloadHash) {
+		this.responsePayloadHash = responsePayloadHash;
+	}
+
+	public ImmutableByteArray getResponsePayload() {
 		return responsePayload;
 	}
 
-	public void setResponsePayload(final byte[] responsePayload) {
+	public void setResponsePayload(final ImmutableByteArray responsePayload) {
 		this.responsePayload = responsePayload;
 	}
 
-	public LocalDateTime getResponseDateTime() {
-		return responseDateTime;
+	public Instant getResponseTimestamp() {
+		return responseTimestamp;
 	}
 
-	public void setResponseDateTime(final LocalDateTime responseDateTime) {
-		this.responseDateTime = responseDateTime;
+	public void setResponseTimestamp(final Instant responseDateTime) {
+		this.responseTimestamp = responseDateTime;
 	}
 
 	public Long getChangeControlId() {
@@ -109,10 +128,11 @@ public class CommandEntity {
 		private String context;
 		private String correlationId;
 		private Integer nodeId;
-		private byte[] requestPayload;
-		private LocalDateTime requestDateTime;
-		private byte[] responsePayload;
-		private LocalDateTime responseDateTime;
+		private ImmutableByteArray requestPayloadHash;
+		private Instant requestTimestamp;
+		private ImmutableByteArray responsePayloadHash;
+		private ImmutableByteArray responsePayload;
+		private Instant responseTimestamp;
 
 		private Builder() {
 			// Do nothing
@@ -126,23 +146,28 @@ public class CommandEntity {
 			return this;
 		}
 
-		public Builder requestPayload(final byte[] requestPayload) {
-			this.requestPayload = requestPayload;
+		public Builder requestPayloadHash(final ImmutableByteArray requestPayloadHash) {
+			this.requestPayloadHash = requestPayloadHash;
 			return this;
 		}
 
-		public Builder requestDateTime(final LocalDateTime requestDateTime) {
-			this.requestDateTime = requestDateTime;
+		public Builder requestTimestamp(final Instant requestTimestamp) {
+			this.requestTimestamp = requestTimestamp;
 			return this;
 		}
 
-		public Builder responsePayload(final byte[] responsePayload) {
+		public Builder responsePayloadHash(final ImmutableByteArray responsePayloadHash) {
+			this.responsePayloadHash = responsePayloadHash;
+			return this;
+		}
+
+		public Builder responsePayload(final ImmutableByteArray responsePayload) {
 			this.responsePayload = responsePayload;
 			return this;
 		}
 
-		public Builder responseDateTime(final LocalDateTime responseDateTime) {
-			this.responseDateTime = responseDateTime;
+		public Builder responseTimestamp(final Instant responseTimestamp) {
+			this.responseTimestamp = responseTimestamp;
 			return this;
 		}
 

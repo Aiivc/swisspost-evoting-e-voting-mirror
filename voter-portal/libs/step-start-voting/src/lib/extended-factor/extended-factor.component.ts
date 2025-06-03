@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {AfterViewInit, Component, ElementRef, Input, ViewChild,} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, Input, ViewChild, inject} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {NgbCalendar, NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
 import {ConfigurationService, SwpDateAdapter} from '@vp/ui-services';
@@ -12,8 +12,13 @@ import {NgxMaskPipe} from 'ngx-mask';
 	selector: 'vp-extended-factor',
 	templateUrl: './extended-factor.component.html',
 	providers: [SwpDateAdapter, NgxMaskPipe],
+	standalone: false
 })
 export class ExtendedFactorComponent implements AfterViewInit {
+	readonly configuration = inject(ConfigurationService);
+	private readonly dateAdapter = inject(SwpDateAdapter);
+	private readonly calendar = inject(NgbCalendar);
+
 	@ViewChild('dateOfBirthInput') dateOfBirthInput:
 		| ElementRef<HTMLInputElement>
 		| undefined;
@@ -27,11 +32,7 @@ export class ExtendedFactorComponent implements AfterViewInit {
 	readonly ExtendedFactor = ExtendedFactor;
 	readonly ErrorMessage = ErrorStatus;
 
-	constructor(
-		public readonly configuration: ConfigurationService,
-		private readonly dateAdapter: SwpDateAdapter,
-		private readonly calendar: NgbCalendar
-	) {
+	constructor() {
 		const today = this.calendar.getToday();
 		this.datepickerMinDate = this.calendar.getPrev(today, 'y', 120);
 		this.datepickerMaxDate = this.calendar.getPrev(today, 'y', 16);

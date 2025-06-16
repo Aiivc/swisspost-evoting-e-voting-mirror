@@ -374,7 +374,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setCcrjChoiceReturnCodesEncryptionPublicKey(publicKey);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals("The secret key must have the same group order than the other inputs.", Throwables.getRootCause(exception).getMessage());
+			assertEquals("The private key and the generator must belong to groups of the same order.", Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test

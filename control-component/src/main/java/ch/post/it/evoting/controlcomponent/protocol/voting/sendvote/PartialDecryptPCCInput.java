@@ -114,10 +114,9 @@ public class PartialDecryptPCCInput {
 		 * @throws NullPointerException     if any of the fields is null.
 		 * @throws IllegalArgumentException if
 		 *                                  <ul>
-		 *                                      <li>The encrypted vote and the exponentiated encrypted vote do not have the same size.</li>
+		 *                                      <li>The exponentiated encrypted vote is not of size 1.</li>
 		 *                                      <li>The secret key does not have as many elements as the public key.</li>
 		 *                                      <li>Not all inputs have the same Gq group.</li>
-		 *                                      <li>The secret key has a different group order.</li>
 		 *                                      <li>The secret and public key do not match.</li>
 		 *                                  </ul>
 		 */
@@ -133,13 +132,14 @@ public class PartialDecryptPCCInput {
 			checkArgument(ccrjChoiceReturnCodesEncryptionSecretKey.size() == ccrjChoiceReturnCodesEncryptionPublicKey.size(),
 					"CCRj Choice Return Codes encryption secret key and public key must have the same size.");
 
+			// Cross-size checks
+			checkArgument(encryptedPartialChoiceReturnCodes.size() <= ccrjChoiceReturnCodesEncryptionSecretKey.size(),
+					"The encrypted partial Choice Return Codes must have at most as many elements as the CCR Choice Return Codes encryption secret key.");
+
 			// Cross-group checks.
 			final ImmutableList<GqGroup> gqGroups = ImmutableList.of(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
 					encryptedPartialChoiceReturnCodes.getGroup(), ccrjChoiceReturnCodesEncryptionPublicKey.getGroup());
 			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input encryption groups must be the same.");
-
-			checkArgument(gqGroups.get(0).hasSameOrderAs(ccrjChoiceReturnCodesEncryptionSecretKey.getGroup()),
-					"The secret key must have the same group order than the other inputs.");
 
 			// Keypair validation.
 			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.from(ccrjChoiceReturnCodesEncryptionSecretKey,

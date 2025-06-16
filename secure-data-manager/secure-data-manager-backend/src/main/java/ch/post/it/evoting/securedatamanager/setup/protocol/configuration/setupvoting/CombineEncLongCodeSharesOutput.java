@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -18,9 +21,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
  * Regroups the output values returned by the CombineEncLongCodeShares algorithm.
  *
  * <ul>
- *     <li>c<sub>pC</sub>, The vector of encrypted pre-Choice Return Codes Non-null.</li>
- *     <li>p<sub>VCC</sub>, The vector of pre-Vote Cast Return Codes. Non-null</li>
- *     <li>L<sub>lVCC</sub>, The long Vote Cast Return Codes allow list. Non-null</li>
+ *     <li>c<sub>pC</sub>, the vector of encrypted pre-Choice Return Codes. Non-null.</li>
+ *     <li>p<sub>VCC</sub>, the vector of pre-Vote Cast Return Codes. Non-null</li>
+ *     <li>L<sub>lVCC</sub>, the long Vote Cast Return Codes allow list. Non-null</li>
  * </ul>
  */
 public class CombineEncLongCodeSharesOutput {
@@ -95,8 +98,12 @@ public class CombineEncLongCodeSharesOutput {
 		 * @throws NullPointerException     if any of the fields is null.
 		 * @throws IllegalArgumentException if
 		 *                                  <ul>
-		 *                                      <li>All lists/vectors do not have the exactly same size.</li>
-		 *                                      <li>The vector of exponentiated, encrypted, hashed partial Choice Return Codes and the
+		 *                                      <li>all lists/vectors do not have the exactly same size.</li>
+		 *                                      <li>the vector of exponentiated, encrypted, hashed partial Choice Return Codes has elements with size greater than n<sub>sup</sub>.</li>
+		 *                                      <li>the long vote cast return codes allow list is empty.</li>
+		 *                                      <li>the long vote cast return codes allow list contains elements with size different than l<sub>HB64</sub>.</li>
+		 *                                      <li>the long vote cast return codes allow list does not contain base64 encoded elements.</li>
+		 *                                      <li>the vector of exponentiated, encrypted, hashed partial Choice Return Codes and the
 		 *                                      vector of exponentiated, encrypted, hashed Confirmation Keys do not have the same group order.</li>
 		 *                                  </ul>
 		 */
@@ -110,14 +117,22 @@ public class CombineEncLongCodeSharesOutput {
 					"The vector of encrypted pre-Choice Return Codes must have more than zero elements.");
 
 			final int N_E = encryptedPreChoiceReturnCodesVector.size();
-
 			checkArgument(preVoteCastReturnCodesVector.size() == N_E,
 					"The vector of pre-Vote Cast Return Codes is of incorrect size [size: expected: %s, actual: %s].",
 					N_E, preVoteCastReturnCodesVector.size());
-
 			checkArgument(longVoteCastReturnCodesAllowList.size() == N_E,
 					"The long Vote Cast Return Codes allow list is of incorrect size [size: expected: %s, actual: %s].",
 					N_E, longVoteCastReturnCodesAllowList.size());
+
+			checkArgument(encryptedPreChoiceReturnCodesVector.getElementSize() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+					"The size of the encrypted pre-Choice Return Codes must be smaller or equal to the maximum supported number of voting options.");
+
+			longVoteCastReturnCodesAllowList.forEach(lVCC -> {
+				checkArgument(lVCC.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
+						"The long Vote Cast Return Code must be of size l_HB64. [size: %s, l_HB64: %s]", lVCC.length(),
+						BASE64_ENCODED_HASH_OUTPUT_LENGTH);
+				validateBase64Encoded(lVCC);
+			});
 
 			// Cross-group checks.
 			checkArgument(preVoteCastReturnCodesVector.getGroup().equals(encryptedPreChoiceReturnCodesVector.getGroup()),

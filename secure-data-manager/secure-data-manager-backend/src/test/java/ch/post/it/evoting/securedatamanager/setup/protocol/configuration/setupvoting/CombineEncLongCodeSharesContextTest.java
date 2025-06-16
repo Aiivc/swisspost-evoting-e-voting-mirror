@@ -355,7 +355,7 @@ class CombineEncLongCodeSharesContextTest {
 
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
-		final String expectedMessage = "The vector of verification card Ids must have at least one element.";
+		final String expectedMessage = "The vector of verification card ids must have at least one element.";
 
 		assertTrue(ex.getMessage().startsWith(expectedMessage));
 	}

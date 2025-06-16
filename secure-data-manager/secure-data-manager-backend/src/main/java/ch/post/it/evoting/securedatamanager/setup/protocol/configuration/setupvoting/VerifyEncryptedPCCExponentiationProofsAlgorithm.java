@@ -78,6 +78,7 @@ public class VerifyEncryptedPCCExponentiationProofsAlgorithm {
 		// Operation.
 		return IntStream.range(0, N_E)
 				.parallel()
+				// for id in [0, NE)
 				.mapToObj(id -> {
 					final GroupVector<GqElement, GqGroup> g = Stream.concat(Stream.of(p_q_g.getGenerator()), c_pCC.get(id).stream())
 							.collect(GroupVector.toGroupVector());

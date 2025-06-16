@@ -16,6 +16,7 @@ import java.util.stream.IntStream;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -23,7 +24,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -107,6 +107,7 @@ public class CombineEncLongCodeSharesAlgorithm {
 
 		// Operation.
 		ControlComponentNode.ids().stream()
+				// for j in [1, 4]
 				.forEach(j -> {
 					final VerifyEncryptedExponentiationProofsContext contextJ = new VerifyEncryptedExponentiationProofsContext(p_q_g, j, ee, vc, n);
 
@@ -139,13 +140,14 @@ public class CombineEncLongCodeSharesAlgorithm {
 
 					// The specification uses 1 indexing, but we are bound to 0 indexing.
 					for (int j = 0; j < 4; j++) {
-						c_pC_id = c_pC_id.getCiphertextProduct(C_expPCC.get(id, j));
+						final ElGamalMultiRecipientCiphertext C_expPCC_j_id = C_expPCC.get(id, j);
+						c_pC_id = c_pC_id.getCiphertextProduct(C_expPCC_j_id);
 
 						final ElGamalMultiRecipientCiphertext C_expCK_j_id = C_expCK.get(id, j);
 						final GqElement lVCC_j_id = getMessage(C_expCK_j_id, sk_setup);
 
-						final HashableList i_aux_1 = HashableList.of(HashableString.from("CreateLVCCShare"), HashableString.from(ee),
-								HashableString.from(vcs), HashableString.from(vc_id), HashableString.from(integerToString(j + 1)));
+						final AuxiliaryInformation i_aux_1 = AuxiliaryInformation.of("CreateLVCCShare", ee, vcs, vc_id,
+								integerToString(j + 1)); // Due to zero-indexing.
 
 						final HashableString hlVCC_j_id = HashableString.from(base64.base64Encode(hash.recursiveHash(i_aux_1, lVCC_j_id)));
 
@@ -158,14 +160,10 @@ public class CombineEncLongCodeSharesAlgorithm {
 							.parallel()
 							.reduce(p_q_g.getIdentity(), GqElement::multiply);
 
-					final HashableList i_aux_2 = HashableList.of(
-							HashableString.from("VerifyLVCCHash"),
-							HashableString.from(ee),
-							HashableString.from(vcs),
-							HashableString.from(vc_id));
+					final AuxiliaryInformation i_aux_2 = AuxiliaryInformation.of("VerifyLVCCHash", ee, vcs, vc_id);
 
 					final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux_2, hlVCC_id.get(0), hlVCC_id.get(1),
-							hlVCC_id.get(2), hlVCC_id.get(3)));
+							hlVCC_id.get(2), hlVCC_id.get(3))); // Due to zero-indexing.
 
 					// L_lVCC ← L_lVCC || hhlVCC_id
 					return new VoterCombinedCodes(c_pC_id, pVCC_id, hhlVCC_id);

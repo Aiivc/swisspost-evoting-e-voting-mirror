@@ -5,30 +5,27 @@ package ch.post.it.evoting.controlcomponent.process.tally.disputeresolver;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.time.LocalDateTime;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
 import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractVerificationCardsService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.disputeresolver.ControlComponentExtractedElectionEventPayload;
 import ch.post.it.evoting.domain.tally.disputeresolver.ControlComponentExtractedVerificationCardsPayload;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedVerificationCard;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -37,28 +34,32 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @Service
+@Profile("dispute-resolution")
 public class DisputeResolverExtractionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DisputeResolverExtractionService.class);
 
 	private final int nodeId;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventService electionEventService;
 	private final ExtractElectionEventService extractElectionEventService;
 	private final ExtractVerificationCardsService extractVerificationCardsService;
-	private final ElectionEventContextService electionEventContextService;
+	private final DisputeResolverValidationService disputeResolverValidationService;
 
 	public DisputeResolverExtractionService(
 			@Value("${nodeID}")
 			final int nodeId,
 			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventService electionEventService,
 			final ExtractElectionEventService extractElectionEventService,
 			final ExtractVerificationCardsService extractVerificationCardsService,
-			final ElectionEventContextService electionEventContextService) {
+			final DisputeResolverValidationService disputeResolverValidationService) {
 		this.nodeId = nodeId;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventService = electionEventService;
 		this.extractElectionEventService = extractElectionEventService;
 		this.extractVerificationCardsService = extractVerificationCardsService;
-		this.electionEventContextService = electionEventContextService;
+		this.disputeResolverValidationService = disputeResolverValidationService;
 	}
 
 	/**
@@ -76,8 +77,7 @@ public class DisputeResolverExtractionService {
 	public ControlComponentExtractedElectionEventPayload extractElectionEvent(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final ElectionEventContext electionEventContext = electionEventContextService.getElectionEventContext(electionEventId);
-		validateExtractionIsAllowed(electionEventContext);
+		disputeResolverValidationService.validate(electionEventId);
 
 		final ExtractedElectionEvent extractedElectionEvent = extractElectionEventService.extractElectionEvent(electionEventId);
 		LOGGER.info("Extracted election event. [electionEventId: {}]", electionEventId);
@@ -109,15 +109,15 @@ public class DisputeResolverExtractionService {
 	public ControlComponentExtractedVerificationCardsPayload extractVerificationCards(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final ElectionEventContext electionEventContext = electionEventContextService.getElectionEventContext(electionEventId);
-		validateExtractionIsAllowed(electionEventContext);
+		disputeResolverValidationService.validate(electionEventId);
 
 		final ImmutableList<ExtractedVerificationCard> extractedVerificationCards = extractVerificationCardsService.extractVerificationCards(
 				electionEventId);
 		LOGGER.info("Extracted verification cards. [electionEventId: {}]", electionEventId);
 
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		final ControlComponentExtractedVerificationCardsPayload controlComponentExtractedVerificationCardsPayload = new ControlComponentExtractedVerificationCardsPayload(
-				electionEventContext.encryptionGroup(), electionEventId, nodeId, extractedVerificationCards);
+				encryptionGroup, electionEventId, nodeId, extractedVerificationCards);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentExtractedVerificationCards(nodeId,
 				electionEventId);
@@ -127,19 +127,6 @@ public class DisputeResolverExtractionService {
 		LOGGER.debug("Generated Extracted Verification Cards payload signature. [electionEventId: {}]", electionEventId);
 
 		return controlComponentExtractedVerificationCardsPayload;
-	}
-
-	public void validateExtractionIsAllowed(final ElectionEventContext electionEventContext) {
-		final LocalDateTime electionEventFinishTime = electionEventContext.finishTime();
-		final int maxGracePeriod = electionEventContext.verificationCardSetContexts().stream()
-				.map(VerificationCardSetContext::getGracePeriod)
-				.max(Integer::compareTo)
-				.orElseThrow();
-		final boolean isTestBallotBoxes = electionEventContext.verificationCardSetContexts().stream()
-				.allMatch(VerificationCardSetContext::isTestBallotBox);
-		checkState(isTestBallotBoxes || LocalDateTimeUtils.now().isAfter(electionEventFinishTime.plusSeconds(maxGracePeriod)),
-				"The election event has not ended yet. [finishTime: %s, electionEventId: %s]", electionEventFinishTime,
-				electionEventContext.electionEventId());
 	}
 
 	/**

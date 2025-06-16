@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.5.0.0-RC9</version>
+		<version>1.5.0.0-RC10</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -21,24 +21,24 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.5.0.0-b30</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-RC10</crypto-primitives.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.0-b121</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.0.0-RC10</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<testdata.version>1.5.0.0-b32</testdata.version>
+		<testdata.version>1.5.0.0-RC10</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-server.version>${project.version}</voting-server.version>
 		<xml-signature.version>${project.version}</xml-signature.version>
 
 		<!-- PROD properties -->
 		<!-- version used to patch artemis brought in spring-boot-starter-artemis. Must be aligned with the message broker activemq-artemis version. -->
-		<artemis-jakarta-client.version>2.39.0</artemis-jakarta-client.version>
-		<bouncycastle.version>1.80</bouncycastle.version>
-		<flyway-core.version>11.6.0</flyway-core.version>
-		<guava.version>33.4.7-jre</guava.version>
-		<jackson.version>2.18.3</jackson.version>
+		<artemis-jakarta-client.version>2.41.0</artemis-jakarta-client.version>
+		<bouncycastle.version>1.81</bouncycastle.version>
+		<flyway-core.version>11.9.1</flyway-core.version>
+		<guava.version>33.4.8-jre</guava.version>
+		<jackson.version>2.19.0</jackson.version>
 		<jakarta.annotation.version>3.0.0</jakarta.annotation.version>
 		<jakarta.jms-api.version>3.1.0</jakarta.jms-api.version>
 		<jakarta.json.version>2.0.1</jakarta.json.version>
@@ -46,29 +46,29 @@
 		<jakarta.validation-api.version>3.1.1</jakarta.validation-api.version>
 		<jakarta.xml.bind-api.version>4.0.2</jakarta.xml.bind-api.version>
 		<jaxb-runtime.version>4.0.5</jaxb-runtime.version>
-		<picocli.version>4.7.6</picocli.version>
-		<ojdbc10.version>19.26.0.0</ojdbc10.version>
-		<reactor-bom.version>2024.0.4</reactor-bom.version>
+		<picocli.version>4.7.7</picocli.version>
+		<ojdbc10.version>19.27.0.0</ojdbc10.version>
+		<reactor-bom.version>2024.0.7</reactor-bom.version>
 		<rsocket-bom.version>1.1.5</rsocket-bom.version>
 		<slf4j.version>2.0.17</slf4j.version>
-		<spring-boot.version>3.4.4</spring-boot.version>
-		<spring.version>6.2.5</spring.version>
-		<spring-retry.version>2.0.11</spring-retry.version>
+		<spring-boot.version>3.5.0</spring-boot.version>
+		<spring.version>6.2.8</spring.version>
+		<spring-retry.version>2.0.12</spring-retry.version>
 
 		<!-- DEV properties -->
-		<archunit.version>1.4.0</archunit.version>
-		<junit-jupiter.version>5.12.1</junit-jupiter.version>
-		<mockito.version>5.17.0</mockito.version>
-		<postgresql.version>42.7.5
+		<archunit.version>1.4.1</archunit.version>
+		<junit-jupiter.version>5.13.1</junit-jupiter.version>
+		<mockito.version>5.18.0</mockito.version>
+		<postgresql.version>42.7.7
 		</postgresql.version> <!-- Upon change, make sure it is still compatible with the postgres database version defined in infrastructure -->
-		<testcontainers.version>1.20.6</testcontainers.version>
+		<testcontainers.version>1.21.1</testcontainers.version>
 
 		<!-- PLUGIN properties -->
 		<download-maven-plugin.version>1.13.0</download-maven-plugin.version>
-		<exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
+		<exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
 		<maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
 		<maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
-		<maven-clean-plugin.version>3.4.1</maven-clean-plugin.version>
+		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
 		<maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
 		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
 		<maven-install-plugin.version>3.1.4</maven-install-plugin.version>
@@ -172,6 +172,12 @@
 				<groupId>info.picocli</groupId>
 				<artifactId>picocli-spring-boot-starter</artifactId>
 				<version>${picocli.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-starter</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 
 			<dependency>

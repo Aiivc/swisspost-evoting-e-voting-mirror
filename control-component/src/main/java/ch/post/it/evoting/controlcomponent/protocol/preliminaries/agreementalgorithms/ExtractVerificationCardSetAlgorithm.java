@@ -36,7 +36,7 @@ public class ExtractVerificationCardSetAlgorithm {
 	}
 
 	/**
-	 * Extract the verification card set for the given context.
+	 * Extracts the verification card set for the given context.
 	 *
 	 * @param context the {@link ExtractVerificationCardSetContext}. Must be non-null.
 	 * @return the extracted verification card set as a {@link ExtractedVerificationCardSet}.
@@ -61,6 +61,7 @@ public class ExtractVerificationCardSetAlgorithm {
 
 		final ImmutableList<String> L_lVCC = lvccAllowListEntryService.getLongVoteCastReturnCodes(vcs);
 
+		// Output.
 		return new ExtractedVerificationCardSet(h, vcs, L_pCC, L_lVCC);
 	}
 

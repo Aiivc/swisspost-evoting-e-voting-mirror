@@ -17,7 +17,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  * Regroups the context values needed by the VerifyEncryptedPCCExponentiationProofs and the VerifyEncryptedCKExponentiationProofs algorithm.
  *
  * <ul>
- *     <li>(p_q_g), the encryption group. Non-null.</li>
+ *     <li>(p,q,g), the encryption group. Non-null.</li>
  *     <li>j, the CCR's index. In the range [1, 4].</li>
  *     <li>ee, the election event ID. Non-null and a valid UUID.</li>
  *     <li>vc, the vector of verification card IDs. Non-null and contains valid UUIDs.</li>

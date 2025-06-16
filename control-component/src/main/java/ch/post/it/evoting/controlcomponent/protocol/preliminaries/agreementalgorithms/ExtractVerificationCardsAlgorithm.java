@@ -56,7 +56,7 @@ public class ExtractVerificationCardsAlgorithm {
 				.map(sentVote -> {
 					final String vc_id = sentVote.contextIds().verificationCardId();
 
-					final String vcs_i = sentVote.contextIds().verificationCardSetId();
+					final String vcs = sentVote.contextIds().verificationCardSetId();
 
 					final ElGamalMultiRecipientCiphertext E1 = sentVote.encryptedVote();
 
@@ -65,9 +65,9 @@ public class ExtractVerificationCardsAlgorithm {
 
 						final ImmutableList<String> hlVCC_id_vector = hashedLVCCSharesService.getHashedLVCCShares(vc_id);
 
-						return new ExtractedVerificationCard(vc_id, vcs_i, E1, hlVCC_id_vector);
+						return new ExtractedVerificationCard(vc_id, vcs, E1, hlVCC_id_vector);
 					} else {
-						return new ExtractedVerificationCard(vc_id, vcs_i, E1, ImmutableList.emptyList());
+						return new ExtractedVerificationCard(vc_id, vcs, E1, ImmutableList.emptyList());
 					}
 				})
 				.sorted(Comparator.comparing(ExtractedVerificationCard::verificationCardId)) // evc <- Order(evc)

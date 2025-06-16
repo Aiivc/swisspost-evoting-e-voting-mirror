@@ -22,7 +22,7 @@ public class ExtractElectionEventService {
 	/**
 	 * Call the ExtractElectionEvent algorithm.
 	 *
-	 * @param electionEventId the election event id. Must be a valid UUID.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the output of the ExtractElectionEvent algorithm.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 * @throws NullPointerException      if {@code electionEventId} is null.

@@ -54,6 +54,7 @@ public class SetupTallyEBService {
 			final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords,
 			final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys) {
 		checkNotNull(electionEventContextPayload);
+		checkNotNull(electoralBoardMembersPasswords);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
 		checkNotNull(controlComponentPublicKeys);

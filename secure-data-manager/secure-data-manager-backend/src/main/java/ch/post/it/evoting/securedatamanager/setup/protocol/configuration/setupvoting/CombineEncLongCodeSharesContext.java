@@ -13,6 +13,7 @@ import java.util.Objects;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -23,8 +24,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *     <li>(p, q, g), the encryption group. Non-null.</li>
  *     <li>ee, the election event ID. Non-null and a valid UUID.</li>
  *     <li>vcs, the verification card set ID. Non-null and a valid UUID.</li>
- *     <li>vc, the vector of verification card ids. Non-null and a list of valid UUIDs.</li>
- *     <li>n, the number of voting options for the verification card set. In range [1, n<sub>sup</sub>].</li>
+ *     <li>vc, the vector of verification card IDs. Non-null and a list of valid UUIDs.</li>
+ *     <li>n, the number of voting options for the verification card set. In range [1, n<sub>max</sub>].</li>
  *     <li>n<sub>max</sub>, the maximum number of voting options. In range [1, n<sub>sup</sub>].</li>
  * </ul>
  */
@@ -138,7 +139,17 @@ public class CombineEncLongCodeSharesContext {
 		 *
 		 * @return a new CombineEncLongCodeSharesContext.
 		 * @throws NullPointerException      if any of the fields is null.
-		 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} are invalid UUID.
+		 * @throws FailedValidationException if {@code electionEventId}, {@code verificationCardSetId} or any id in {@code verificationCardIds} are
+		 *                                   invalid UUID.
+		 * @throws IllegalArgumentException  if
+		 *                                   <ul>
+		 *                                       <li>the verification card id list has duplicates.</li>
+		 *                                       <li>the verification card id list is empty.</li>
+		 *                                       <li>the maximum number of voting options is smaller or equal to zero.</li>
+		 *                                       <li>the maximum number of voting options is strictly greater than {@value VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS}.</li>
+		 *                                       <li>the number of voting options is smaller or equal to zero.</li>
+		 *                                       <li>the number of voting options is strictly greater than the maximum number of voting options.</li>
+		 *                                   </ul>
 		 */
 		public CombineEncLongCodeSharesContext build() {
 			checkNotNull(encryptionGroup);
@@ -146,7 +157,7 @@ public class CombineEncLongCodeSharesContext {
 			validateUUID(verificationCardSetId);
 			checkNotNull(verificationCardIds).stream().parallel().forEach(Validations::validateUUID);
 			checkArgument(hasNoDuplicates(verificationCardIds), "The verification card id list must not have duplicates.");
-			checkArgument(!verificationCardIds.isEmpty(), "The vector of verification card Ids must have at least one element.");
+			checkArgument(!verificationCardIds.isEmpty(), "The vector of verification card ids must have at least one element.");
 
 			checkArgument(maximumNumberOfVotingOptions > 0, "The maximum number of voting options must be strictly positive.");
 			checkArgument(maximumNumberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,

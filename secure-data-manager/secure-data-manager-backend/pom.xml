@@ -9,15 +9,15 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.5.0.0-RC9</version>
+		<version>1.5.0.0-RC10</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
 	<name>Secure Data Manager - Backend</name>
 
 	<properties>
-		<sqlite.version>3.49.1.0</sqlite.version>
-		<hibernate-dialects.version>6.6.13.Final</hibernate-dialects.version>
+		<sqlite.version>3.50.1.0</sqlite.version>
+		<hibernate-dialects.version>7.0.1.Final</hibernate-dialects.version>
 		<zip4j.version>2.11.5</zip4j.version>
 	</properties>
 

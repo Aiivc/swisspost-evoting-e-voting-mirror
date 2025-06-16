@@ -17,8 +17,6 @@
 	<!-- The web server is only bound to localhost by default -->
 	<web path="web" rootRedirectLocation="console">
 		<binding name="artemis" uri="http://0.0.0.0:8161">
-			<app name="branding" url="activemq-branding" war="activemq-branding.war"/>
-			<app name="plugin" url="artemis-plugin" war="artemis-plugin.war"/>
 			<app name="console" url="console" war="console.war"/>
 		</binding>
 	</web>

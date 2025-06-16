@@ -8,7 +8,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.0-RC9</version>
+		<version>1.5.0.0-RC10</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -17,7 +17,9 @@
 	<name>Dispute Resolver</name>
 
 	<dependencies>
+
 		<!-- PROD DEPENDENCIES -->
+
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 			<artifactId>crypto-primitives</artifactId>
@@ -26,6 +28,11 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.domain</groupId>
 			<artifactId>domain</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-direct-trust</artifactId>
 		</dependency>
 
 		<dependency>
@@ -39,8 +46,8 @@
 		</dependency>
 
 		<dependency>
-			<groupId>info.picocli</groupId>
-			<artifactId>picocli-spring-boot-starter</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
 		</dependency>
 
 		<dependency>
@@ -49,33 +56,60 @@
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter</artifactId>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
 		</dependency>
 
 		<!-- DEV DEPENDENCIES -->
+
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 			<artifactId>crypto-primitives</artifactId>
 			<version>${crypto-primitives.version}</version>
 			<classifier>tests</classifier>
 			<type>test-jar</type>
+			<scope>test</scope>
 		</dependency>
+
 		<dependency>
 			<groupId>ch.post.it.evoting.domain</groupId>
 			<artifactId>domain</artifactId>
 			<type>test-jar</type>
+			<scope>test</scope>
 		</dependency>
+
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>e-voting-libraries-domain</artifactId>
 			<version>${e-voting-libraries.version}</version>
 			<type>test-jar</type>
+			<scope>test</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter</artifactId>
+			<artifactId>junit-jupiter-api</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-params</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
@@ -101,7 +135,61 @@
 				<groupId>ch.galinet</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>copy-resources</id>
+						<phase>generate-test-resources</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
+							<resources>
+								<!-- Copy direct-trust keystore and password files. -->
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata/direct-trust/dispute_resolver</directory>
+								</resource>
+								<!-- Copy dispute-resolver input files. -->
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D3/control-component</directory>
+								</resource>
+								<!-- Copy dispute-resolver output file. -->
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D3/dispute-resolver</directory>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
+		<testResources>
+			<testResource>
+				<directory>src/test/resources</directory>
+				<filtering>true</filtering>
+			</testResource>
+		</testResources>
 	</build>
 
 </project>

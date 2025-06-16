@@ -44,7 +44,7 @@ public class ExtractElectionEventAlgorithm {
 	}
 
 	/**
-	 * Extract the election event for the given election event id.
+	 * Extracts the election event for the given election event id.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the extracted election event as a {@link ExtractedElectionEvent}.
@@ -59,7 +59,6 @@ public class ExtractElectionEventAlgorithm {
 
 		// Operation.
 		final ElectionEventContext electionEventContext = electionEventContextService.getElectionEventContext(ee);
-		final GqGroup p_q_g = electionEventContext.encryptionGroup();
 
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
 
@@ -67,6 +66,7 @@ public class ExtractElectionEventAlgorithm {
 
 		final ElGamalMultiRecipientPublicKey pk_CCR = setupComponentPublicKeysService.getChoiceReturnCodesEncryptionPublicKey(ee);
 
+		final GqGroup p_q_g = electionEventContext.encryptionGroup();
 		final ImmutableList<ExtractedVerificationCardSet> evcs = electionEventContext.verificationCardSetContexts().stream()
 				// for i in [0, N_bb)
 				.map(verificationCardSetContext -> {
@@ -79,6 +79,7 @@ public class ExtractElectionEventAlgorithm {
 				.sorted(Comparator.comparing(ExtractedVerificationCardSet::verificationCardSetId)) // evcs <- Order(evcs)
 				.collect(toImmutableList());
 
+		// Output.
 		return new ExtractedElectionEvent(hContext, p_q_g, ee, evcs);
 	}
 

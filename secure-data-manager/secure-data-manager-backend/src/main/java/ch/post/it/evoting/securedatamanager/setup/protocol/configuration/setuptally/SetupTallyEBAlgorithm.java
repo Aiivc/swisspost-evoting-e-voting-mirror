@@ -98,6 +98,7 @@ public class SetupTallyEBAlgorithm {
 		// Context.
 		final GqGroup p_q_g = electionEventContext.encryptionGroup();
 		final BigInteger q = p_q_g.getQ();
+		final GqElement g = p_q_g.getGenerator();
 		final String ee = electionEventContext.electionEventId();
 		final int delta_max = electionEventContext.maximumNumberOfWriteInsPlusOne();
 
@@ -141,7 +142,7 @@ public class SetupTallyEBAlgorithm {
 					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
 							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
 
-			final GqElement EB_pk_i = p_q_g.getGenerator().exponentiate(EB_sk_i);
+			final GqElement EB_pk_i = g.exponentiate(EB_sk_i);
 
 			final SchnorrProof pi_EB_i = zeroKnowledgeProof.genSchnorrProof(EB_sk_i, EB_pk_i, i_aux_EB);
 

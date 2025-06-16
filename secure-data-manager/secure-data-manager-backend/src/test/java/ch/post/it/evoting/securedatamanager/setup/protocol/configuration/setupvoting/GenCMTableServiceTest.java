@@ -8,6 +8,7 @@ import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
 import static ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory.createSymmetric;
 import static ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory.createKeyDerivation;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -29,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -98,7 +100,11 @@ class GenCMTableServiceTest {
 		final GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector = GroupVector.of(encryptionGroup.getGenerator(),
 				encryptionGroup.getGenerator(),
 				encryptionGroup.getGenerator(), encryptionGroup.getGenerator());
-		final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.of("lVCC1", "lVCC2", "lVCC3", "lVCC4");
+		final Base64Alphabet base64Alphabet = Base64Alphabet.getInstance();
+		final ImmutableList<String> longVoteCastReturnCodesAllowList = Stream.generate(
+						() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
+				.limit(4)
+				.collect(ImmutableList.toImmutableList());
 		combineEncLongCodeSharesOutput = new CombineEncLongCodeSharesOutput.Builder()
 				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodesVector)

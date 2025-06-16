@@ -20,10 +20,13 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.domain.tally.disputeresolver.ControlComponentExtractedElectionEventPayload;
 import ch.post.it.evoting.domain.tally.disputeresolver.ControlComponentExtractedVerificationCardsPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedVerificationCard;
+import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedVerificationCardSet;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.generators.ExtractedVerificationCardGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -55,6 +58,14 @@ public class ControlComponentExtractedVerificationCardsPayloadGenerator {
 				.collect(toImmutableList());
 
 		return generate(electionEventId, verificationCardSetIds);
+	}
+
+	public ImmutableList<ControlComponentExtractedVerificationCardsPayload> generate(final ControlComponentExtractedElectionEventPayload controlComponentExtractedElectionEventPayload) {
+		final ExtractedElectionEvent extractedElectionEvent = controlComponentExtractedElectionEventPayload.getExtractedElectionEvent();
+		return generate(extractedElectionEvent.electionEventId(),
+				extractedElectionEvent.extractedVerificationCardSets().stream()
+						.map(ExtractedVerificationCardSet::verificationCardSetId)
+						.collect(toImmutableList()));
 	}
 
 	public ImmutableList<ControlComponentExtractedVerificationCardsPayload> generate(final String electionEventId,

@@ -53,7 +53,7 @@ public class TallyComponentEch0222Service {
 
 		final Configuration configuration = evotingConfigService.load();
 
-		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration,
+		final Delivery delivery = RawDataDeliveryMapper.createECH0222(configuration,
 				authorizationNameToTallyComponentVotesPayloadMap);
 		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0222(delivery);
 

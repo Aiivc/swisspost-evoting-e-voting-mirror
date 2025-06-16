@@ -96,6 +96,8 @@ public class VerificationCardStateService {
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
 
+		checkState(verificationCardStateEntity.isLccShareCreated(),
+				"Verification card state cannot be set to confirmed because it is not yet sent. [verificationCardId: %s]", verificationCardId);
 		checkState(!verificationCardStateEntity.isConfirmed(),
 				"Verification card state cannot be set to confirmed because it is already confirmed. [verificationCardId: %s]", verificationCardId);
 

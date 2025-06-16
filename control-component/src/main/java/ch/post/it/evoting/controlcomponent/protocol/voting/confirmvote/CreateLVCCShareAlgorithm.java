@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
@@ -16,11 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -113,10 +111,9 @@ public class CreateLVCCShareAlgorithm {
 
 		final GqElement lVCC_j_id = hCK_id.exponentiate(kc_j_id);
 
-		final ImmutableList<String> i_aux = ImmutableList.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(j));
-		final HashableList i_aux_hashable = i_aux.stream().map(HashableString::from).collect(toHashableList());
+		final AuxiliaryInformation i_aux = AuxiliaryInformation.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(j));
 
-		final String hlVCC_j_id = base64.base64Encode(hash.recursiveHash(i_aux_hashable, lVCC_j_id));
+		final String hlVCC_j_id = base64.base64Encode(hash.recursiveHash(i_aux, lVCC_j_id));
 
 		// Corresponds to L_confirmationAttempts,j(vc_id) ← attempts_id + 1
 		verificationCardStateService.incrementConfirmationAttempts(vc_id);

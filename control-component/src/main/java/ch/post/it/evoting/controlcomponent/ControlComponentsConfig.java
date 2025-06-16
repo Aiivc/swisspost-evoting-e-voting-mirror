@@ -16,6 +16,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
@@ -55,6 +56,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agr
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 
 import reactor.core.publisher.Hooks;
@@ -143,6 +145,12 @@ public class ControlComponentsConfig {
 			final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm,
 			final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm) {
 		return new VerifyKeyGenerationSchnorrProofsAlgorithm(verifyCCSchnorrProofsAlgorithm, getHashElectionEventContextAlgorithm);
+	}
+
+	@Bean
+	@Profile("dispute-resolution")
+	ConfirmVoteAgreementAlgorithm confirmVoteAgreementAlgorithm(final Hash hash, final Base64 base64) {
+		return new ConfirmVoteAgreementAlgorithm(hash, base64);
 	}
 
 	@Bean

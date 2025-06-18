@@ -66,8 +66,8 @@ function getVoteShortChoiceReturnCode(correctnessInformation: string, shortChoic
  */
 function getElectionShortChoiceReturnCode(correctnessInformation: string, shortChoiceReturnCode: string, electionCandidatePositions: Map<string, number>): ElectionShortChoiceReturnCode {
 	const identifications: string[] = correctnessInformation.split(CORRECTNESS_INFORMATION_DELIMITER);
-	const prefix: string = identifications.at(0);
-	const electionIdentification: string = identifications.at(1);
+	const prefix: string = identifications[0];
+	const electionIdentification: string = identifications[1];
 
 	return prefix === CORRECTNESS_INFORMATION_LIST_PREFIX
 		? getListShortChoiceReturnCode(electionIdentification, shortChoiceReturnCode)

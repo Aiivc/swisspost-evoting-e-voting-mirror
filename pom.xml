@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.5.0.0-RC10</version>
+	<version>1.5.0.0-RC11</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -28,6 +28,7 @@
 		<module>vmgj</module>
 		<module>end-to-end</module>
 		<module>architecture-rules</module>
+		<module>reproducible-build</module>
 	</modules>
 
 	<properties>
@@ -50,7 +51,7 @@
 		<spring-boot-maven-plugin.version>3.5.0</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2025-06-16T17:48:31+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2025-06-18T18:00:34+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

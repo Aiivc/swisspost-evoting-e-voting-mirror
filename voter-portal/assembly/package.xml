@@ -14,8 +14,8 @@
 		<fileSet>
 			<fileMode>0644</fileMode>
 			<directoryMode>0755</directoryMode>
-			<directory>${project.build.directory}/dist</directory>
-			<outputDirectory>webapps/ROOT</outputDirectory>
+			<directory>${project.build.directory}/dist/apps</directory>
+			<outputDirectory>.</outputDirectory>
 		</fileSet>
 	</fileSets>
 </assembly>

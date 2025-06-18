@@ -1,8 +1,0 @@
-/*!
- * (c) Copyright 2025 Swiss Post Ltd.
- */
-// Using relative paths in scss is difficult with Angular:
-// https://github.com/angular/angular-cli/issues/12797
-//
-// This is a workaround that copies asset files to the dist root
-$font-base-path: "~/assets/fonts" !default;

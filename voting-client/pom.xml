@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.0-RC10</version>
+		<version>1.5.0.0-RC11</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -20,7 +20,7 @@
 	<properties>
 		<skipTests>false</skipTests>
 		<sonar.sources>src,test</sonar.sources>
-		<crypto-primitives-ts.version>1.5.0.0-RC10</crypto-primitives-ts.version>
+		<crypto-primitives-ts.version>1.5.0.0-RC11</crypto-primitives-ts.version>
 	</properties>
 
 	<dependencies>
@@ -195,4 +195,61 @@
 			</plugin>
 		</plugins>
 	</build>
+	<profiles>
+		<profile>
+			<id>update-npm-vendors</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>exec-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>npm ci</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>generate-sources</phase>
+								<configuration>
+									<executable>npm</executable>
+									<arguments>
+										<argument>ci</argument>
+									</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>Npm run install vendor</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>generate-sources</phase>
+								<configuration>
+									<executable>npm</executable>
+									<arguments>
+										<argument>run</argument>
+										<argument>install:vendor</argument>
+									</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>Clean path</id>
+								<phase>generate-sources</phase>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<configuration>
+									<executable>sed</executable>
+									<arguments>
+										<argument>-i</argument>
+										<argument>/\"resolved\": \"http.*/d</argument>
+										<argument>package-lock.json</argument>
+									</arguments>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>

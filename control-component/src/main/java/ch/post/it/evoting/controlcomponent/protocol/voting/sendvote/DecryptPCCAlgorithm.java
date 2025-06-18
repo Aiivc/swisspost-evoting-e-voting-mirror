@@ -79,10 +79,10 @@ public class DecryptPCCAlgorithm {
 		final int psi = context.getNumberOfSelections();
 		final int delta = context.getNumberOfWriteInsPlusOne();
 		final ExtractedElectionEvent eee = context.getExtractedElectionEvent();
-		final GqGroup p_q_g = context.getEncryptionGroup();
-		final GqElement g = p_q_g.getGenerator();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CCR_j_hat = context.getOtherCcrChoiceReturnCodesEncryptionKeys()
 				.orElseThrow(() -> new IllegalArgumentException("The other CCR's choice return codes encryption keys are missing."));
+		final GqGroup p_q_g = context.getEncryptionGroup();
+		final GqElement g = p_q_g.getGenerator();
 
 		// Input.
 		final GroupVector<GqElement, GqGroup> d_j = input.getExponentiatedGammaElements();
@@ -121,6 +121,7 @@ public class DecryptPCCAlgorithm {
 
 			final GroupVector<ExponentiationProof, ZqGroup> pi_decPCC_k = pi_decPCC_j_hat.get(index);
 
+			// for i ∈ [0, ψ)
 			if (IntStream.range(0, psi).parallel().anyMatch(i ->
 					!zeroKnowledgeProof.verifyExponentiation(GroupVector.of(g, gamma_2), GroupVector.of(pk_CCR_k.get(i), d_k.get(i)),
 							pi_decPCC_k.get(i), i_aux))) {
@@ -129,6 +130,7 @@ public class DecryptPCCAlgorithm {
 			}
 		}
 
+		// for i ∈ [0, ψ)
 		final GroupVector<GqElement, GqGroup> d = IntStream.range(0, psi)
 				.mapToObj(i -> d_j.get(i).multiply(d_j_hat.get(0).get(i)).multiply(d_j_hat.get(1).get(i)).multiply(d_j_hat.get(2).get(i)))
 				.collect(GroupVector.toGroupVector());

@@ -1,6 +1,6 @@
 {
 	"name": "secure-data-manager-frontend",
-	"version": "1.5.0-0-RC10",
+	"version": "1.5.0-0-RC11",
 	"author": "Swiss Post Ltd.",
 	"license": "(c) Copyright 2025 Swiss Post Ltd.",
 	"description": "Secure Data Manager",
@@ -29,7 +29,8 @@
 		"generate:ui": "nx g @nx/angular:library --tags scope:shared,type:ui --directory libs/shared",
 		"generate:feature": "nx g @nx/angular:library --tags scope:shared,type:feature --directory libs/shared",
 		"graph": "nx graph",
-		"reset": "nx reset"
+		"reset": "nx reset",
+		"install:vendor": "npm install e-voting-libraries-ui-kit"
 	},
 	"private": true,
 	"dependencies": {

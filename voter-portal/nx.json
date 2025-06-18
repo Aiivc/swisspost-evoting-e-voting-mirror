@@ -48,10 +48,10 @@
 	},
 	"generators": {
 		"@nx/angular:application": {
-			"style": "scss",
+			"e2eTestRunner": "none",
 			"linter": "eslint",
-			"unitTestRunner": "jest",
-			"e2eTestRunner": "none"
+			"style": "scss",
+			"unitTestRunner": "jest"
 		},
 		"@nx/angular:library": {
 			"linter": "eslint",
@@ -69,7 +69,6 @@
 			"standalone": "false"
 		}
 	},
-	"defaultProject": "voter-portal",
 	"plugins": [
 		{
 			"plugin": "@nx/eslint/plugin",

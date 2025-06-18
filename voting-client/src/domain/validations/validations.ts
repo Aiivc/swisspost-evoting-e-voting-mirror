@@ -122,7 +122,7 @@ export function validateCorrectnessInformation(correctnessInformation: string): 
 		`The correctness information should be either one identification or one prefix and one identification concatenated using ${CORRECTNESS_INFORMATION_DELIMITER}.`);
 
 	if (identifications.length === 2) {
-		const prefix: string = identifications.at(0);
+		const prefix: string = identifications[0];
 		checkArgument(prefix === CORRECTNESS_INFORMATION_LIST_PREFIX || prefix === CORRECTNESS_INFORMATION_CANDIDATE_PREFIX,
 			`The correctness information must have either ${CORRECTNESS_INFORMATION_LIST_PREFIX} or ${CORRECTNESS_INFORMATION_CANDIDATE_PREFIX} as prefix.`);
 	}

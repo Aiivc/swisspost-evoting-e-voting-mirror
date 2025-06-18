@@ -3,10 +3,11 @@
 	"author": "Swiss Post Ltd.",
 	"license": "(c) Copyright 2025 Swiss Post Ltd.",
 	"private": true,
-	"version": "1.5.0-0-RC10",
+	"version": "1.5.0-0-RC11",
 	"scripts": {
 		"build": "npx webpack --config webpack.config.js",
-		"test": "jest --runInBand --coverage --colors --logHeapUsage"
+		"test": "jest --runInBand --coverage --colors --logHeapUsage",
+		"install:vendor": "npm install crypto-primitives-ts e-voting-libraries-ui-kit"
 	},
 	"files": [
 		"dist",

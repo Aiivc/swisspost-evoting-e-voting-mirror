@@ -230,7 +230,6 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 
 | Legal terms node key            | Data type            | Description                                                                                                                                                                |
 |---------------------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| stepper                         | `Text`               | Label of the legal terms step.                                                                                                                                             |
 | mainTitle                       | `Text`               | Title of the legal terms.                                                                                                                                                  |
 | sections                        | `LegalTermSection[]` | An array of LegalTermSection.                                                                                                                                              |
 | `LegalTermSection`.sectionTitle | `Text`               | Title of the legal terms section.                                                                                                                                          |

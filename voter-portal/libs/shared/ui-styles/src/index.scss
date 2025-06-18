@@ -1,0 +1,24 @@
+/*!
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
+
+/* You can add global styles to this file, and also import other style files */
+
+// Bootstrap and its default variables
+@import 'lib/bootstrap-overrides.scss';
+@import 'lib/bootstrap-import.scss';
+
+@import 'lib/components';
+
+.container-size {
+  --ev-columns: 5;
+  --ev-gap: 1.5rem 3rem
+}
+
+#main:focus-visible {
+  outline: none;
+}
+
+.border-dashed {
+  border-style: dashed !important;
+}

@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.5.0.0-RC10</version>
+		<version>1.5.0.0-RC11</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -21,13 +21,13 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.5.0.0-RC10</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-RC11</crypto-primitives.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.0-RC10</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.0.0-RC11</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<testdata.version>1.5.0.0-RC10</testdata.version>
+		<testdata.version>1.5.0.0-RC11</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-server.version>${project.version}</voting-server.version>
 		<xml-signature.version>${project.version}</xml-signature.version>

@@ -13,6 +13,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Objects;
 import java.util.Optional;
 
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.GetHashExtractedElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -29,7 +30,12 @@ import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.Extract
  *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
  *     <li>&psi;, the number of allowed selections for this specific ballot box. In range [1, &psi;<sub>sup</sub>].</li>
  *     <li>&delta;, the number of allowed write-ins + 1 for this specific ballot box. In range [1, &delta;<sub>sup</sub>].</li>
- *     <li>eee, the extracted election event. Not null.</li>
+ *     <li>For performance reasons, we extract the {@link ExtractedElectionEvent} eee in {@link GetHashExtractedElectionEventService#getHashExtractedElectionEvent}.
+ *     		<ul>
+ *     		    <li>(p, q, g), the encryption group. Not null.</li>
+ *     		    <li>ee, the election event id. Not null and a valid UUID.</li>
+ *     		</ul>
+ *     </li>
  *     <li>(pk<sub>CCR_j&#770;_1</sub>, pk<sub>CCR_j&#770;_2</sub>, pk<sub>CCR_j&#770;_3</sub>), the other CCR's Choice Return Codes encryption keys. Not null.</li>
  * </ul>
  */
@@ -40,23 +46,21 @@ public class DecryptPCCContext {
 	private final String verificationCardId;
 	private final int numberOfSelections;
 	private final int numberOfWriteInsPlusOne;
-	private final ExtractedElectionEvent extractedElectionEvent;
+	private final GqGroup encryptionGroup;
+	private final String electionEventId;
 	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys;
 
 	private DecryptPCCContext(final int nodeId, final ImmutableList<Integer> otherNodeIds, final String verificationCardId,
-			final int numberOfSelections, final int numberOfWriteInsPlusOne, final ExtractedElectionEvent extractedElectionEvent,
+			final int numberOfSelections, final int numberOfWriteInsPlusOne, final GqGroup encryptionGroup, final String electionEventId,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys) {
 		this.nodeId = nodeId;
 		this.otherNodeIds = otherNodeIds;
 		this.verificationCardId = verificationCardId;
 		this.numberOfSelections = numberOfSelections;
 		this.numberOfWriteInsPlusOne = numberOfWriteInsPlusOne;
-		this.extractedElectionEvent = extractedElectionEvent;
+		this.encryptionGroup = encryptionGroup;
+		this.electionEventId = electionEventId;
 		this.otherCcrChoiceReturnCodesEncryptionKeys = otherCcrChoiceReturnCodesEncryptionKeys;
-	}
-
-	public GqGroup getEncryptionGroup() {
-		return extractedElectionEvent.encryptionGroup();
 	}
 
 	public int getNodeId() {
@@ -79,8 +83,12 @@ public class DecryptPCCContext {
 		return numberOfWriteInsPlusOne;
 	}
 
-	public ExtractedElectionEvent getExtractedElectionEvent() {
-		return extractedElectionEvent;
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
+	}
+
+	public String getElectionEventId() {
+		return electionEventId;
 	}
 
 	public Optional<GroupVector<ElGamalMultiRecipientPublicKey, GqGroup>> getOtherCcrChoiceReturnCodesEncryptionKeys() {
@@ -96,7 +104,8 @@ public class DecryptPCCContext {
 		private String verificationCardId;
 		private int numberOfSelections;
 		private int numberOfWriteInsPlusOne;
-		private ExtractedElectionEvent extractedElectionEvent;
+		private GqGroup encryptionGroup;
+		private String electionEventId;
 		private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys;
 
 		public Builder setNodeId(final int nodeId) {
@@ -119,8 +128,13 @@ public class DecryptPCCContext {
 			return this;
 		}
 
-		public Builder setExtractedElectionEvent(final ExtractedElectionEvent extractedElectionEvent) {
-			this.extractedElectionEvent = extractedElectionEvent;
+		public Builder setEncryptionGroup(final GqGroup encryptionGroup) {
+			this.encryptionGroup = encryptionGroup;
+			return this;
+		}
+
+		public Builder setElectionEventId(final String electionEventId) {
+			this.electionEventId = electionEventId;
 			return this;
 		}
 
@@ -133,7 +147,8 @@ public class DecryptPCCContext {
 		public DecryptPCCContext build() {
 			checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			validateUUID(verificationCardId);
-			checkNotNull(extractedElectionEvent);
+			checkNotNull(encryptionGroup);
+			validateUUID(electionEventId);
 
 			final ImmutableList<Integer> otherNodeIds = ControlComponentNode.ids().stream().filter(j -> !j.equals(nodeId)).collect(toImmutableList());
 			checkArgument(otherNodeIds.size() == ControlComponentNode.ids().size() - 1,
@@ -156,13 +171,13 @@ public class DecryptPCCContext {
 								ElGamalMultiRecipientPublicKey::size),
 						"All other CCR's Choice Return Codes encryption keys must have the same size.");
 
-				checkArgument(otherCcrChoiceReturnCodesEncryptionKeys.getGroup().equals(extractedElectionEvent.encryptionGroup()),
-						"All other CCR's Choice Return Codes encryption keys must have the same encryption group as the extracted election event.");
+				checkArgument(otherCcrChoiceReturnCodesEncryptionKeys.getGroup().equals(encryptionGroup),
+						"The encryption group of the other CCR's Choice Return Codes encryption keys must be equal to the encryption group.");
 
 			}
 
-			return new DecryptPCCContext(nodeId, otherNodeIds, verificationCardId, numberOfSelections, numberOfWriteInsPlusOne,
-					extractedElectionEvent, otherCcrChoiceReturnCodesEncryptionKeys);
+			return new DecryptPCCContext(nodeId, otherNodeIds, verificationCardId, numberOfSelections, numberOfWriteInsPlusOne, encryptionGroup,
+					electionEventId, otherCcrChoiceReturnCodesEncryptionKeys);
 		}
 	}
 }

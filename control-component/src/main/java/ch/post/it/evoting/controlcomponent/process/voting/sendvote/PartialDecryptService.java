@@ -126,8 +126,8 @@ public class PartialDecryptService {
 		encryptedVerifiableVoteService.save(encryptedVerifiableVote);
 		LOGGER.info("Saved encrypted verifiable vote. [contextIds: {}]", contextIds);
 
-		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCService.partialDecryptPCC(encryptionGroup, primesMappingTable,
-				encryptedVerifiableVote);
+		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCService.partialDecryptPCC(encryptionGroup, electionEventId,
+				primesMappingTable, encryptedVerifiableVote);
 
 		LOGGER.info(
 				"Partial Decrypt PCC algorithm successfully performed. Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}, nodeId: {}]",

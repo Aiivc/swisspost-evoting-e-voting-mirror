@@ -8,9 +8,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -34,17 +32,9 @@ public abstract class EvotingConfigFileRepository extends XmlFileRepository<Conf
 		this.xmlSignatureService = xmlSignatureService;
 	}
 
-	public abstract void save(final Configuration configuration);
+	public abstract void saveFromExternalConfiguration();
 
 	public abstract Optional<Configuration> load();
-
-	public void copy(final Path from, final Path to) {
-		try {
-			Files.copy(from, to, StandardCopyOption.REPLACE_EXISTING);
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Could not copy file. [from]", e);
-		}
-	}
 
 	protected boolean isSignatureValid(final Path configurationPath) {
 		try (final FileInputStream configurationIn = new FileInputStream(configurationPath.toFile())) {

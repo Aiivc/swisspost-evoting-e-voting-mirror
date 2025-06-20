@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.GetHashExtractedElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -27,8 +28,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
 
 /**
  * Implements the PartialDecryptPCC algorithm.
@@ -38,15 +37,15 @@ public class PartialDecryptPCCAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardStateService verificationCardStateService;
-	private final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm;
+	private final GetHashExtractedElectionEventService getHashExtractedElectionEventService;
 
 	public PartialDecryptPCCAlgorithm(
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardStateService verificationCardStateService,
-			final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm) {
+			final GetHashExtractedElectionEventService getHashExtractedElectionEventService) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardStateService = verificationCardStateService;
-		this.getHashExtractedElectionEventAlgorithm = getHashExtractedElectionEventAlgorithm;
+		this.getHashExtractedElectionEventService = getHashExtractedElectionEventService;
 	}
 
 	/**
@@ -80,9 +79,10 @@ public class PartialDecryptPCCAlgorithm {
 		final String vc_id = context.getVerificationCardId();
 		final int psi = context.getNumberOfSelections();
 		final int delta = context.getNumberOfWriteInsPlusOne();
-		final ExtractedElectionEvent eee = context.getExtractedElectionEvent();
-		final GqGroup p_q_g = eee.encryptionGroup();
+		// For performance reasons, we extract the ExtractedElectionEvent eee in getHashExtractedElectionEventService#getHashExtractedElectionEvent.
+		final GqGroup p_q_g = context.getEncryptionGroup();
 		final GqElement g = p_q_g.getGenerator();
+		final String ee = context.getElectionEventId();
 
 		// Input.
 		final ElGamalMultiRecipientCiphertext E1 = input.getEncryptedVote();
@@ -108,7 +108,7 @@ public class PartialDecryptPCCAlgorithm {
 
 		// Operation.
 		final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
-				Stream.of("PartialDecryptPCC", vc_id, getHashExtractedElectionEventAlgorithm.getHashExtractedElectionEvent(eee)),
+				Stream.of("PartialDecryptPCC", vc_id, getHashExtractedElectionEventService.getHashExtractedElectionEvent(ee)),
 				Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
 				Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),

@@ -6,38 +6,20 @@ package ch.post.it.evoting.securedatamanager.tally.process.collectdataverifier;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
-import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyStore;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.PrivateKey;
-import java.security.UnrecoverableKeyException;
-import java.security.cert.CertificateException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Objects;
-
-import javax.xml.datatype.DatatypeConfigurationException;
-import javax.xml.datatype.DatatypeFactory;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.w3c.dom.Element;
 
@@ -46,12 +28,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.ech.xmlns.ech_0155._5.ExtensionType;
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
-import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
@@ -65,7 +45,7 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "4BE5BEFFC6249C08C0F67D4CC6F4295B";
+	private static final String ELECTION_EVENT_ID = "E0AB2F31CDB7FF071A52EFF0BB20CDF2";
 	private static final String SEED = "NE_20231124_TT05";
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -96,10 +76,10 @@ class TallyComponentFilesServiceTest {
 		when(pathResolverMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(testFolderPath);
 
 		final ImmutableList<String> ballotBoxIds = ImmutableList.of(
-				"CCB6A80A316967273000400D58438231",
-				"F0FE3D53D68D641999124509EB677096",
-				"0D021FF164A319EBECE50908FB16B3C1",
-				"FEB110C311CF6E13E430E4FE027ED956");
+				"8AB71FB2AEC995635BD736ECFF0BC8F9",
+				"78EC7472AA13EB0A8638E95ECE381AD6",
+				"AC61FCFA93B041E4C6F82063F8058D24",
+				"EDC5CFC5ABCADC8317FFC2F87F15F822");
 
 		ballotBoxIds.forEach(
 				ballotBox -> when(pathResolverTempMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox)).thenReturn(

@@ -8,7 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
 
 import java.util.stream.Stream;
 
@@ -18,6 +20,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.GetHashExtractedElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -56,11 +60,6 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 		final String electionEventId = uuidGenerator.generate();
 		final String verificationCardId = uuidGenerator.generate();
 
-		final ControlComponentExtractedElectionEventPayloadGenerator generator = new ControlComponentExtractedElectionEventPayloadGenerator(
-				gqGroup);
-		final ExtractedElectionEvent extractedElectionEvent = generator.generate(electionEventId, ControlComponentNode.THREE.id())
-				.getExtractedElectionEvent();
-
 		final GroupVector<GqElement, GqGroup> exponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(psi);
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherExponentiatedGammaElements = GroupVector.of(
 				gqGroupGenerator.genRandomGqElementVector(psi),
@@ -88,7 +87,8 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 				.setVerificationCardId(verificationCardId)
 				.setNumberOfSelections(psi)
 				.setNumberOfWriteInsPlusOne(delta)
-				.setExtractedElectionEvent(extractedElectionEvent)
+				.setEncryptionGroup(gqGroup)
+				.setElectionEventId(electionEventId)
 				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherChoiceReturnCodesEncryptionKeys)
 				.build();
 
@@ -105,8 +105,18 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(base64,
 				hash);
+		final ExtractElectionEventService extractElectionEventService = mock(ExtractElectionEventService.class);
+		final GetHashExtractedElectionEventService getHashExtractedElectionEventService = new GetHashExtractedElectionEventService(
+				getHashExtractedElectionEventAlgorithm, extractElectionEventService);
+
+		final ControlComponentExtractedElectionEventPayloadGenerator generator = new ControlComponentExtractedElectionEventPayloadGenerator(
+				gqGroup);
+		final ExtractedElectionEvent extractedElectionEvent = generator.generate(electionEventId, ControlComponentNode.THREE.id())
+				.getExtractedElectionEvent();
+		when(extractElectionEventService.extractElectionEvent(electionEventId)).thenReturn(extractedElectionEvent);
+
 		zeroKnowledgeProofMock = spy(ZeroKnowledgeProof.class);
-		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, getHashExtractedElectionEventAlgorithm);
+		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, getHashExtractedElectionEventService);
 	}
 
 	@Test

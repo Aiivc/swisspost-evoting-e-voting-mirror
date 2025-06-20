@@ -16,7 +16,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
-import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
@@ -45,19 +44,18 @@ public class TallyEvotingConfigFileRepository extends EvotingConfigFileRepositor
 	}
 
 	@Override
-	public void save(final Configuration configuration) {
+	public void saveFromExternalConfiguration() {
 		throw new UnsupportedOperationException("This method is not supported for the Tally role.");
 	}
 
 	/**
-	 * Loads the evoting-config and validates it against the related XSD. The canton config is located in the {@value EVOTING_CONFIG_XML} file and the
-	 * related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
+	 * Loads the evoting-config. The canton config is located in the {@value EVOTING_CONFIG_XML} file.
 	 * <p>
-	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.
+	 * If the configuration-anonymized file does not exist this method returns an empty Optional.
 	 * <p>
 	 * This method also validates the signature of the loaded file.
 	 *
-	 * @return the contest configuration as an {@link Optional}.
+	 * @return the configuration-anonymized as an {@link Optional}.
 	 * @throws IllegalStateException if the signature is invalid, or it could not be verified.
 	 */
 	@Override
@@ -77,7 +75,7 @@ public class TallyEvotingConfigFileRepository extends EvotingConfigFileRepositor
 
 		checkState(isSignatureValid(xmlFilePath), "The signature of the configuration-anonymized is not valid.");
 
-		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		final Configuration configuration = readWithoutSchemaValidation(xmlFilePath, Configuration.class);
 
 		LOGGER.debug("File successfully loaded. [electionEventId: {}, file: {}]", electionEventId, EVOTING_CONFIG_XML);
 

@@ -8,7 +8,6 @@ import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Comparator;
 import java.util.Map;
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
-import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -35,7 +33,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
 @Service
@@ -44,7 +41,6 @@ public class DecryptPCCService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DecryptPCCService.class);
 
 	private final DecryptPCCAlgorithm decryptPCCAlgorithm;
-	private final ExtractElectionEventService extractElectionEventService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
@@ -53,12 +49,10 @@ public class DecryptPCCService {
 	private int nodeId;
 
 	public DecryptPCCService(final DecryptPCCAlgorithm decryptPCCAlgorithm,
-			final ExtractElectionEventService extractElectionEventService,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
-		this.extractElectionEventService = extractElectionEventService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
@@ -105,10 +99,6 @@ public class DecryptPCCService {
 		final int numberOfSelections = primesMappingTableAlgorithms.getPsi(primesMappingTable);
 		final int numberOfWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
 
-		final ExtractedElectionEvent extractedElectionEvent = extractElectionEventService.extractElectionEvent(electionEventId);
-		checkState(extractedElectionEvent.encryptionGroup().equals(encryptionGroup),
-				"The group of the extracted election event must be equal to the encryption group.");
-
 		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = setupComponentPublicKeysService.getCombinedControlComponentPublicKeys(
 				electionEventId);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrjEncryptionPublicKeys = combinedControlComponentPublicKeys.stream()
@@ -121,7 +111,8 @@ public class DecryptPCCService {
 				.setVerificationCardId(verificationCardId)
 				.setNumberOfSelections(numberOfSelections)
 				.setNumberOfWriteInsPlusOne(numberOfWriteInsPlusOne)
-				.setExtractedElectionEvent(extractedElectionEvent)
+				.setEncryptionGroup(encryptionGroup)
+				.setElectionEventId(electionEventId)
 				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrjEncryptionPublicKeys)
 				.build();
 	}

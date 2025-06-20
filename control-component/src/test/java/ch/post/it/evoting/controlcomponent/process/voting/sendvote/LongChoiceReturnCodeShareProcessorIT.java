@@ -69,7 +69,7 @@ import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCROutput;
-import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.GetHashExtractedElectionEventService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCContext;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCAlgorithm;
@@ -127,11 +127,9 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
 /**
@@ -190,9 +188,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@Autowired
 	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	@Autowired
-	private GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm;
-	@Autowired
-	private ExtractElectionEventService extractElectionEventService;
+	private GetHashExtractedElectionEventService getHashExtractedElectionEventService;
 	@Autowired
 	private LVCCAllowListEntryService lvccAllowListEntryService;
 
@@ -678,22 +674,21 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 		final int psi = primesMappingTableAlgorithms.getPsi(primesMappingTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(primesMappingTable);
 
-		final ExtractedElectionEvent extractedElectionEvent = extractElectionEventService.extractElectionEvent(electionEventId);
-
 		return IntStream.range(1, 5)
 				.mapToObj(nodeId -> {
 					final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 					when(verificationCardStateServiceMock.isNotPartiallyDecrypted(verificationCardId)).thenReturn(true);
 					final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(
 							ZeroKnowledgeProofFactory.createZeroKnowledgeProof(), verificationCardStateServiceMock,
-							getHashExtractedElectionEventAlgorithm);
+							getHashExtractedElectionEventService);
 
 					final DecryptPCCContext partialDecryptPccContext = new DecryptPCCContext.Builder()
 							.setVerificationCardId(verificationCardId)
 							.setNodeId(nodeId)
 							.setNumberOfSelections(psi)
 							.setNumberOfWriteInsPlusOne(delta)
-							.setExtractedElectionEvent(extractedElectionEvent)
+							.setEncryptionGroup(gqGroup)
+							.setElectionEventId(electionEventId)
 							.build();
 
 					final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjChoiceReturnCodesEncryptionKeyPairs.get(

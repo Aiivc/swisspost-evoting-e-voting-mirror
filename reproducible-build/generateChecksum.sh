@@ -1,4 +1,7 @@
 #!/bin/bash
+#
+# (c) Copyright 2025 Swiss Post Ltd.
+#
 
 hash_filename="checksum.md"
 hash_path="../target"
@@ -50,6 +53,10 @@ cat > "$hash_path/$hash_filename" << 'EOF'
 EOF
 
 for file in ../tools/direct-trust-tool/direct-trust-tool-package/target/direct-trust-tool-*.zip; do
+    [[ -f "$file" ]] && write_checksum "$file"
+done
+
+for file in ../tools/dispute-resolver/target/dispute-resolver-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
 

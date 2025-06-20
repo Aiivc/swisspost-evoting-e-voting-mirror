@@ -4,10 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
-import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -27,15 +23,8 @@ public class EvotingConfigService {
 		this.evotingConfigFileRepository = evotingConfigFileRepository;
 	}
 
-	public void copy(final Path from, final Path to) {
-		checkNotNull(from);
-		checkNotNull(to);
-
-		if (!Files.exists(from)) {
-			throw new IllegalArgumentException(CONFIG_FILE_MISSING_MESSAGE);
-		}
-
-		evotingConfigFileRepository.copy(from, to);
+	public void copyConfigurationToInternalPath() {
+		evotingConfigFileRepository.saveFromExternalConfiguration();
 	}
 
 	/**
@@ -51,9 +40,5 @@ public class EvotingConfigService {
 
 		return evotingConfigFileRepository.load()
 				.orElseThrow(() -> new IllegalStateException(String.format(CONFIG_FILE_MISSING_MESSAGE + "[electionEventId: %s]", electionEventId)));
-	}
-
-	public boolean isSignatureValid(final Path configurationPath) {
-		return evotingConfigFileRepository.isSignatureValid(configurationPath);
 	}
 }

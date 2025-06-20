@@ -4,22 +4,15 @@
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
-import static com.google.common.base.Preconditions.checkState;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
-import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.shared.Constants;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupEvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.ConfigurationSummary;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.SummaryService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.PreWorkflowTask;
@@ -32,25 +25,22 @@ public class PreConfigureService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreConfigureService.class);
 
-	private final PathResolver pathResolver;
 	private final SummaryService summaryService;
 	private final WorkflowStepRunner workflowStepRunner;
 	private final EvotingConfigService evotingConfigService;
 	private final PreConfigureRepository preConfigureRepository;
-	private final XmlFileRepository<Configuration> xmlFileRepository;
+	private final SetupEvotingConfigFileRepository setupEvotingConfigFileRepository;
 	private final ElectionEventConfigService electionEventConfigService;
 
 	public PreConfigureService(
-			final PathResolver pathResolver,
 			final SummaryService summaryService,
 			final WorkflowStepRunner workflowStepRunner,
 			final EvotingConfigService evotingConfigService,
 			final PreConfigureRepository preConfigureRepository,
-			final XmlFileRepository<Configuration> xmlFileRepository,
+			final SetupEvotingConfigFileRepository setupEvotingConfigFileRepository,
 			final ElectionEventConfigService electionEventConfigService) {
-		this.pathResolver = pathResolver;
 		this.summaryService = summaryService;
-		this.xmlFileRepository = xmlFileRepository;
+		this.setupEvotingConfigFileRepository = setupEvotingConfigFileRepository;
 		this.workflowStepRunner = workflowStepRunner;
 		this.evotingConfigService = evotingConfigService;
 		this.preConfigureRepository = preConfigureRepository;
@@ -65,20 +55,21 @@ public class PreConfigureService {
 	public ConfigurationSummary previewConfigurationSummary() {
 		LOGGER.debug("Previewing the configuration summary...");
 
-		final Configuration configuration = loadExternalConfiguration(false);
+		final Configuration configuration = setupEvotingConfigFileRepository.loadExternalConfiguration()
+				.orElseThrow(() -> new PreviewSummaryException("The configuration-anonymized file does not exist."));
 
 		return summaryService.getConfigurationSummary(configuration);
 	}
 
 	/**
-	 * Asynchronously pre-configure the election event. Fist, a pre-task is executed to copy the configuration anonymized file from the external to
+	 * Asynchronously pre-configures the election event. First, a pre-task is executed to copy the configuration anonymized file from the external to
 	 * the internal location.
 	 */
 	public void preConfigureElectionEvent() {
 		LOGGER.debug("Preconfiguring the election event...");
 
 		final PreWorkflowTask<Void> preWorkflowTask = new PreWorkflowTask<>(() -> {
-			copyConfiguration();
+			copyConfigurationToInternalPath();
 			return null;
 		});
 
@@ -92,13 +83,16 @@ public class PreConfigureService {
 	}
 
 	/**
-	 * Copy the configuration file from the external to the internal path.
+	 * Copies the configuration-anonymized file from the external to the internal path.
+	 * <p>
+	 * This method validates the configuration-anonymized file against the provided schema.
+	 *
+	 * @throws IllegalStateException if the configuration-anonymized file does not exist in the external configuration path.
 	 */
-	private void copyConfiguration() {
-		final Path externalConfigurationPath = pathResolver.resolveExternalConfigurationPath();
-		final Path configurationPath = pathResolver.resolveConfigurationPath().resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
+	private void copyConfigurationToInternalPath() {
 
-		evotingConfigService.copy(externalConfigurationPath, configurationPath);
+		evotingConfigService.copyConfigurationToInternalPath();
+
 		LOGGER.info("Successfully copied the evoting-config file.");
 	}
 
@@ -119,32 +113,6 @@ public class PreConfigureService {
 		LOGGER.debug("Creating the election event context...");
 		electionEventConfigService.create(electionEventId);
 		LOGGER.info("Successfully created the election event context. [electionEventId: {}]", electionEventId);
-	}
-
-	/**
-	 * Load the external configuration file from the external configuration path.
-	 *
-	 * @param schemaValidation whether to validate the schema of the configuration-anonymized file.
-	 * @return the configuration.
-	 */
-	private Configuration loadExternalConfiguration(final boolean schemaValidation) {
-		final Path externalConfigurationPath = pathResolver.resolveExternalConfigurationPath();
-
-		if (!Files.exists(externalConfigurationPath)) {
-			throw new PreviewSummaryException(
-					String.format("The configuration-anonymized file does not exist. [path: %s]", externalConfigurationPath));
-		}
-
-		checkState(evotingConfigService.isSignatureValid(externalConfigurationPath), "The signature of the configuration-anonymized is not valid.");
-
-		final Configuration configuration;
-		if (schemaValidation) {
-			configuration = xmlFileRepository.read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
-		} else {
-			configuration = xmlFileRepository.readWithoutSchemaValidation(externalConfigurationPath, Configuration.class);
-		}
-
-		return configuration;
 	}
 
 }

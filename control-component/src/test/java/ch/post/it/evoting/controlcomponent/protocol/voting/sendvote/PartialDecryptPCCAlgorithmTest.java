@@ -29,6 +29,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.GetHashExtractedElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -47,9 +49,9 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.domain.generators.ControlComponentExtractedElectionEventPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
+import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.generators.ExtractedElectionEventGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
 
 /**
@@ -67,15 +69,18 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
-	private static final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(
-			base64, hash);
+	private static final ExtractElectionEventService extractElectionEventService = mock(ExtractElectionEventService.class);
 
 	private static PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
+		final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(base64,
+				hash);
+		final GetHashExtractedElectionEventService getHashExtractedElectionEventService = new GetHashExtractedElectionEventService(
+				getHashExtractedElectionEventAlgorithm, extractElectionEventService);
 		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService,
-				getHashExtractedElectionEventAlgorithm);
+				getHashExtractedElectionEventService);
 	}
 
 	@Nested
@@ -88,7 +93,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		private DecryptPCCContext context;
 		private String electionEventId;
 		private String verificationCardId;
-		private ExtractedElectionEvent extractedElectionEvent;
 		private int psi;
 
 		@BeforeEach
@@ -97,9 +101,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			electionEventId = uuidGenerator.generate();
 			verificationCardId = uuidGenerator.generate();
 
-			final ControlComponentExtractedElectionEventPayloadGenerator generator = new ControlComponentExtractedElectionEventPayloadGenerator(
-					gqGroup);
-			extractedElectionEvent = generator.generate(electionEventId, NODE_ID).getExtractedElectionEvent();
+			final ExtractedElectionEventGenerator generator = new ExtractedElectionEventGenerator(gqGroup);
+			final ExtractedElectionEvent extractedElectionEvent = generator.generate(electionEventId);
 			psi = 10;
 
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder();
@@ -121,8 +124,11 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setVerificationCardId(verificationCardId)
 					.setNumberOfSelections(psi)
 					.setNumberOfWriteInsPlusOne(DELTA)
-					.setExtractedElectionEvent(extractedElectionEvent)
+					.setEncryptionGroup(gqGroup)
+					.setElectionEventId(electionEventId)
 					.build();
+
+			when(extractElectionEventService.extractElectionEvent(electionEventId)).thenReturn(extractedElectionEvent);
 		}
 
 		@Test
@@ -153,15 +159,13 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("context and input with different groups throws IllegalArgumentException")
 		void differentGroupContextInput() {
-			final ExtractedElectionEvent otherGroupExtractedElectionEvent = new ControlComponentExtractedElectionEventPayloadGenerator(otherGqGroup)
-					.generate(electionEventId, NODE_ID)
-					.getExtractedElectionEvent();
 			final DecryptPCCContext otherContext = new DecryptPCCContext.Builder()
 					.setNodeId(NODE_ID)
 					.setVerificationCardId(verificationCardId)
 					.setNumberOfSelections(psi)
 					.setNumberOfWriteInsPlusOne(DELTA)
-					.setExtractedElectionEvent(otherGroupExtractedElectionEvent)
+					.setEncryptionGroup(otherGqGroup)
+					.setElectionEventId(electionEventId)
 					.build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -177,7 +181,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setVerificationCardId(verificationCardId)
 					.setNumberOfSelections(psi + 1)
 					.setNumberOfWriteInsPlusOne(DELTA)
-					.setExtractedElectionEvent(extractedElectionEvent)
+					.setEncryptionGroup(gqGroup)
+					.setElectionEventId(electionEventId)
 					.build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -196,7 +201,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setVerificationCardId(verificationCardId)
 					.setNumberOfSelections(psi)
 					.setNumberOfWriteInsPlusOne(DELTA + 1)
-					.setExtractedElectionEvent(extractedElectionEvent)
+					.setEncryptionGroup(gqGroup)
+					.setElectionEventId(electionEventId)
 					.build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -374,7 +380,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setCcrjChoiceReturnCodesEncryptionPublicKey(publicKey);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals("The private key and the generator must belong to groups of the same order.", Throwables.getRootCause(exception).getMessage());
+			assertEquals("The private key and the generator must belong to groups of the same order.",
+					Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test

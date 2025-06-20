@@ -335,6 +335,6 @@ Here are the customizable keys in the `additionalFAQs` node.
 
 ## Development
 
-Check the build instructions in the readme of the repository 'evoting' for compiling the voter-portal.
+Check the build instructions in the readme of the repository 'e-voting' for compiling the voter-portal.
 
 The file `package.json` contains the script section for building and test the Voter Portal.

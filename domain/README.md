@@ -8,4 +8,4 @@ The domain library implements domain-specific objects that are used in different
 
 ## Development
 
-Check the build instructions in the readme of the repository 'evoting' for compiling the components.
+Check the build instructions in the readme of the repository 'e-voting'.

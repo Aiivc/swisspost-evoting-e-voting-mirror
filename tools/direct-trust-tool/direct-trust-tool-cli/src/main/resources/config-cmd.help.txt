@@ -1,5 +1,5 @@
 Generate direct trust keystore command:
-    java -jar direct-trust-tool-{VERSION}.jar \
+    java -jar direct-trust-tool-<VERSION>-runnable.jar \
          -keystore \
          -valid_from <dd/MM/yyyy> \
          -valid_until <dd/MM/yyyy> \

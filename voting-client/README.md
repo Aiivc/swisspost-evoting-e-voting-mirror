@@ -1,14 +1,7 @@
-# Voting Client (voting-client)
+# Voting Client
 
 The voting-client builds upon the crypto-primitives-ts library and defines a frontend API for the voter-portal. The crypto-primitives-ts
 library implements the underlying cryptographic primitives.
-
-The voting-client provides the following functionalities:
-
-- Implementing the GetAuthenticationChallenge algorithm.
-- Implementing the GetKey algorithm.
-- Implementing the CreateVote algorithm.
-- Implementing the CreateConfirmMessage algorithm.
 
 The voting-client provides an API, which can be invoked by the front-end voter-portal.
 

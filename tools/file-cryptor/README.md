@@ -9,7 +9,7 @@ safeguards against data breaches and unauthorized viewing, providing a layer of 
 The File Cryptor Tool is a simple Spring Boot application executed via a command-line interface. The following parameters must be provided:
 
 * The mode of the tool. It can be either `ENCRYPT` or `DECRYPT`
-* The password for the encryption or decryption or the password file path that contains the password for the
+* The password for the encryption or decryption, in between single quotes `''`, or, the password file path that contains the password for the
   encryption or decryption.
 * The source file path to encrypt or decrypt.
 * The target file path to store the encrypted or decrypted file.

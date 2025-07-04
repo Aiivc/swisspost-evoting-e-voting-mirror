@@ -12,6 +12,7 @@ describe('Selected write-ins builder', function (): void {
 		const electionsTexts: ElectionTexts[] = authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[];
 		const electionAnswers: ElectionAnswers[] = electionsTexts.map(electionText => ({
 			electionGroupIdentification: electionText.electionGroupIdentification,
+			electionGroupPosition: electionText.electionGroupPosition,
 			electionsInformation: electionText.electionsInformation.map((electionInformation, electionIndex) => ({
 				electionIdentification: electionInformation.election.electionIdentification,
 				chosenCandidates: [],
@@ -45,6 +46,7 @@ describe('Selected write-ins builder', function (): void {
 		const electionsTexts: ElectionTexts[] = authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[];
 		const electionAnswers: ElectionAnswers[] = electionsTexts.map(electionText => ({
 			electionGroupIdentification: electionText.electionGroupIdentification,
+			electionGroupPosition: electionText.electionGroupPosition,
 			electionsInformation: electionText.electionsInformation.map((electionInformation, electionIndex) => ({
 				electionIdentification: electionInformation.election.electionIdentification,
 				chosenCandidates: [],

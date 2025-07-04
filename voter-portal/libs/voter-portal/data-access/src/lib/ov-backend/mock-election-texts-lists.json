@@ -680,7 +680,8 @@
 						}
 					]
 				},
-				"writeInPositions": []
+				"writeInPositions": [],
+				"implicitWriteInCandidates": []
 			}
 		]
 	}

@@ -60,6 +60,7 @@ export class ChooseFormService {
 	createVoteAnswersFormGroup(voteTexts: VoteTexts): FormGroupFrom<VoteAnswers> {
 		const voteAnswerFormGroup = this.fb.nonNullable.group({
 			voteIdentification: voteTexts.voteIdentification,
+			votePosition: voteTexts.votePosition,
 			chosenAnswers: this.fb.array<FormGroupFrom<ChosenAnswer>>([]),
 		});
 
@@ -98,6 +99,7 @@ export class ChooseFormService {
 	): FormGroupFrom<ElectionAnswers> {
 		const electionAnswerFormGroup = this.fb.nonNullable.group({
 			electionGroupIdentification: electionTexts.electionGroupIdentification,
+			electionGroupPosition: electionTexts.electionGroupPosition,
 			electionsInformation: this.fb.array<
 				FormGroupFrom<ElectionInformationAnswers>
 			>([]),
@@ -117,15 +119,13 @@ export class ChooseFormService {
 		const emptyPositionIdFormGroups =
 			electionInformation.emptyList.emptyPositions.map((emptyPosition) => {
 				return this.fb.nonNullable.group({
-					emptyPositionIdentification:
-						emptyPosition.emptyPositionIdentification,
+					emptyPositionIdentification: emptyPosition.emptyPositionIdentification,
 				});
 			});
 
 		const electionInformationAnswerFormGroup: FormGroupFrom<ElectionInformationAnswers> =
 			this.fb.nonNullable.group({
-				electionIdentification:
-					electionInformation.election.electionIdentification,
+				electionIdentification: electionInformation.election.electionIdentification,
 				chosenCandidates: this.fb.array<FormGroupFrom<ChosenCandidate>>([]),
 				emptyListIds: this.fb.nonNullable.group({
 					listIdentification: electionInformation.emptyList.listIdentification,
@@ -206,8 +206,7 @@ export class ChooseFormService {
 		if (!writeInPosition) return;
 
 		const chosenWriteInFormGroup = this.fb.nonNullable.group<ChosenWriteIn>({
-			writeInPositionIdentification:
-				writeInPosition.writeInPositionIdentification,
+			writeInPositionIdentification: writeInPosition.writeInPositionIdentification,
 			writeIn: null,
 		});
 

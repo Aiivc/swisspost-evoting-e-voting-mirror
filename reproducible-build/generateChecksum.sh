@@ -23,7 +23,7 @@ process_voter_portal() {
     rm -rf "$targetPath/$unzippedFile"
     unzip -q "$file" -d "$targetPath/$unzippedFile"
 
-    local files_to_hash=("index.html" "crypto.ov-api.js" "crypto.ov-worker.js" "main.js" "polyfills.js" "runtime.js")
+    local files_to_hash=("crypto.ov-api.js" "crypto.ov-worker.js" "index.html" "main.js" "polyfills.js" "runtime.js")
 
     for target_file in "${files_to_hash[@]}"; do
         local file_path="$webappsPath/$target_file"
@@ -33,7 +33,7 @@ process_voter_portal() {
             echo "| --> $target_file | $version | $sha256_checksum |" >> "$hash_path/$hash_filename"
 
             if [[ "$target_file" != "index.html" ]]; then
-                local sha384_checksum=$(sha384sum "$file_path" | xxd -r -p | base64 | awk '{print $1}')
+                local sha384_checksum=$(openssl dgst -sha384 -binary "$file_path" | base64)
                 echo "| --> $target_file | $version | sha384-$sha384_checksum |" >> "$hash_path/$hash_filename"
             fi
         else
@@ -52,6 +52,10 @@ cat > "$hash_path/$hash_filename" << 'EOF'
 |----------|---------|----------|
 EOF
 
+for file in ../control-component/target/control-component-runnable*.jar; do
+    [[ -f "$file" ]] && write_checksum "$file"
+done
+
 for file in ../tools/direct-trust-tool/direct-trust-tool-package/target/direct-trust-tool-*.zip; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
@@ -60,15 +64,11 @@ for file in ../tools/dispute-resolver/target/dispute-resolver-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
 
-for file in ../tools/xml-signature/target/xml-signature-*-runnable.jar; do
-    [[ -f "$file" ]] && write_checksum "$file"
-done
-
 for file in ../tools/file-cryptor/target/file-cryptor-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
 
-for file in ../control-component/target/control-component-runnable*.jar; do
+for file in ../secure-data-manager/secure-data-manager-packaging/target/secure-data-manager-package-*.zip; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
 
@@ -79,10 +79,10 @@ for file in ../voter-portal/target/voter-portal-*.zip; do
     fi
 done
 
-for file in ../secure-data-manager/secure-data-manager-packaging/target/secure-data-manager-package-*.zip; do
+for file in ../voting-server/target/voting-server-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
 
-for file in ../voting-server/target/voting-server-*-runnable.jar; do
+for file in ../tools/xml-signature/target/xml-signature-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done

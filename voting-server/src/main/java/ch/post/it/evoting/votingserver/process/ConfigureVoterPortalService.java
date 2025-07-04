@@ -14,8 +14,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,7 +46,6 @@ public class ConfigureVoterPortalService {
 	}
 
 	@Transactional
-	@CacheEvict(value = "voterPortalConfiguration", key = "#electionEventId")
 	public void saveVoterPortalConfiguration(final String electionEventId, final VoterPortalConfigPayload voterPortalConfigPayload) {
 		validateUUID(electionEventId);
 		checkNotNull(voterPortalConfigPayload);
@@ -69,7 +66,6 @@ public class ConfigureVoterPortalService {
 		LOGGER.info("Voter portal configuration saved for election event. [electionEventId: {}]", electionEventId);
 	}
 
-	@Cacheable(value = "voterPortalConfiguration")
 	public Optional<VoterPortalConfiguration> getVoterPortalConfiguration(final String electionEventId) {
 		validateUUID(electionEventId);
 

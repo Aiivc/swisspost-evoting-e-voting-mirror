@@ -6,9 +6,11 @@ import {Ballot, ElectionAnswers, ElectionTexts, StandardBallot, VoteAnswers, Vot
 import {PrimesMappingTable} from "../../../src/domain/election/primes-mapping-table";
 import {parsePrimitivesParams} from "../../../src/domain/primitives-params-parser";
 import {
-getBlankCorrectnessInformation
+	getBlankCorrectnessInformation
 } from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
-import {getCorrectnessInformation} from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-correctness-information.algorithm";
+import {
+	getCorrectnessInformation
+} from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-correctness-information.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 
 import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
@@ -47,6 +49,7 @@ describe('Selected actual voting options builder', function (): void {
 	function createVoteAnswers(): VoteAnswers[] {
 		return (authenticateVoterResponseJson.voterMaterial.votesTexts as VoteTexts[]).map(voteText => ({
 			voteIdentification: voteText.voteIdentification,
+			votePosition: voteText.votePosition,
 			chosenAnswers: voteText.ballots.flatMap(ballot => {
 				if (isStandardBallot(ballot)) {
 					// First answer chosen for all standard ballots
@@ -77,6 +80,7 @@ describe('Selected actual voting options builder', function (): void {
 	function createElectionAnswers(): ElectionAnswers[] {
 		return (authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[]).map(electionText => ({
 			electionGroupIdentification: electionText.electionGroupIdentification,
+			electionGroupPosition: electionText.electionGroupPosition,
 			electionsInformation: electionText.electionsInformation.map((electionInformation, electionIndex) => ({
 				electionIdentification: electionInformation.election.electionIdentification,
 				// First candidate chosen for the second position of all elections

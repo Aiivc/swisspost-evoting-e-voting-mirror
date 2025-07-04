@@ -37,6 +37,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
@@ -47,24 +48,33 @@ import reactor.core.publisher.Mono;
 public class ConfigureVoterPortalService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConfigureVoterPortalService.class);
 
+	private final ObjectMapper mapper;
 	private final PathResolver pathResolver;
+	private final WorkflowService workflowService;
 	private final WebClientFactory webClientFactory;
 	private final WorkflowStepRunner workflowStepRunner;
-	private final ObjectMapper mapper;
+
 
 	public ConfigureVoterPortalService(
+			final ObjectMapper mapper,
 			final PathResolver pathResolver,
+			final WorkflowService workflowService,
 			final WebClientFactory webClientFactory,
-			final WorkflowStepRunner workflowStepRunner,
-			final ObjectMapper mapper) {
+			final WorkflowStepRunner workflowStepRunner) {
+		this.mapper = mapper;
 		this.pathResolver = pathResolver;
+		this.workflowService = workflowService;
 		this.webClientFactory = webClientFactory;
 		this.workflowStepRunner = workflowStepRunner;
-		this.mapper = mapper;
 	}
 
 	public VoterPortalConfigPayload getVoterPortalConfiguration(final String electionEventId) {
 		validateUUID(electionEventId);
+
+		// Avoid fetching the configuration to the Voting Server if the step is not complete
+		if (!workflowService.isStepComplete(CONFIGURE_VOTER_PORTAL)) {
+			return null;
+		}
 
 		final Optional<VoterPortalConfigPayload> response = webClientFactory.getWebClient(
 						String.format("Request for uploading voter portal configuration payload failed. [electionEventId: %s]", electionEventId))

@@ -63,6 +63,7 @@ const stateReducer = createReducer(
 		votesTexts: null,
 		electionsTexts: null,
 		writeInAlphabet: null,
+		shortChoiceReturnCodes: null,
 		sentButNotCast: false,
 		cast: false,
 		error: null,

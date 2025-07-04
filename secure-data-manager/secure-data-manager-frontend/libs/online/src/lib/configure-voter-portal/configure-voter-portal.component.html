@@ -77,8 +77,8 @@
 		</p>
 		<div class="input-group mb-3 mt-2">
 			<span class="input-group-text">{{ 'upload.voterPortalUrlSection.url' | translate }}</span>
-			<input aria-describedby="basic-addon2" class="form-control" readonly="readonly" type="text" value="{{ this.voterPortalConfig.url }}">
-			<button (cbOnSuccess)="setCopied()" [cbContent]="this.voterPortalConfig.url" class="btn btn-outline-dark" ngxClipboard type="button">
+			<input aria-describedby="basic-addon2" class="form-control" readonly="readonly" type="text" value="{{ this.voterPortalConfig?.url }}">
+			<button (cbOnSuccess)="setCopied()" [cbContent]="this.voterPortalConfig?.url" class="btn btn-outline-dark" ngxClipboard type="button">
 				<i [ngClass]="!copied ? 'bi-clipboard2' : 'bi-clipboard2-check'" aria-hidden="true" class="bi"></i>
 				{{ 'upload.voterPortalUrlSection.copy' | translate }}
 			</button>
@@ -109,10 +109,10 @@
 
 		<div class="row mb-3">
 			<div class="col-3">{{ 'configureVoterPortal.sourcePath' | translate }}</div>
-			<div class="col-9">{{ voterPortalConfig.sourcePath }}</div>
+			<div class="col-9">{{ voterPortalConfig?.sourcePath }}</div>
 		</div>
 
-		@if (voterPortalConfig.state?.config; as config) {
+		@if (voterPortalConfig?.state?.config; as config) {
 			<div class="row mb-3">
 				<div class="col-3">{{ 'configureVoterPortal.config' | translate }}</div>
 				<div class="col-3">
@@ -123,19 +123,19 @@
 					}"
 					   aria-hidden="true" class="bi"></i>
 					{{ 'configureVoterPortal.state.' + config | translate }}
-					@if (voterPortalConfig.state?.configInvalidMessage; as configInvalidMessage) {
-						: {{ voterPortalConfig.state?.configInvalidMessage }}
+					@if (voterPortalConfig?.state?.configInvalidMessage; as configInvalidMessage) {
+						: {{ voterPortalConfig?.state?.configInvalidMessage }}
 					}
 				</div>
 
 				<div class="col-6">
-					@if (voterPortalConfig.payload?.config) {
+					@if (voterPortalConfig?.payload?.config) {
 						<textarea readonly class="form-control" rows="5">{{ voterPortalConfigJson }}</textarea>
 					}
 				</div>
 			</div>
 		}
-		@if (voterPortalConfig.state?.favicon; as favicon) {
+		@if (voterPortalConfig?.state?.favicon; as favicon) {
 			<hr>
 			<div class="row mb-3">
 				<div class="col-3">{{ 'configureVoterPortal.favicon' | translate }}</div>
@@ -149,13 +149,13 @@
 					{{ 'configureVoterPortal.state.' + favicon | translate }}
 				</div>
 				<div class="col-6">
-					<img src="data:image/*;base64,{{this.voterPortalConfig.payload?.favicon}}"
+					<img src="data:image/*;base64,{{this.voterPortalConfig?.payload?.favicon}}"
 						 alt="the actual favicon"
 						 style="max-height: 100px; max-width: 100px"/>
 				</div>
 			</div>
 		}
-		@if (voterPortalConfig.state?.logo; as logo) {
+		@if (voterPortalConfig?.state?.logo; as logo) {
 			<hr>
 			<div class="row mb-3">
 				<div class="col-3">{{ 'configureVoterPortal.logo' | translate }}</div>
@@ -169,7 +169,7 @@
 					{{ 'configureVoterPortal.state.' + logo | translate }}
 				</div>
 				<div class="col-6">
-					<img src="data:image/*;base64,{{this.voterPortalConfig.payload?.logo}}"
+					<img src="data:image/*;base64,{{this.voterPortalConfig?.payload?.logo}}"
 						 alt="the actual logo"
 						 style="max-height: 100px; max-width: 100px"/>
 				</div>

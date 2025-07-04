@@ -1,13 +1,15 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {ElectionInformationAnswers, VoterAnswers} from "e-voting-libraries-ui-kit";
+import {ChosenAnswer, ChosenCandidate, ElectionAnswers, ElectionInformationAnswers, VoteAnswers, VoterAnswers} from "e-voting-libraries-ui-kit";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {ACTUAL_VOTING_OPTION_DELIMITER} from "../voting-options-constants";
 import {PrimesMappingTable} from "./primes-mapping-table";
-import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {getActualVotingOptions} from "../../protocol/preliminaries/electoral-model/primes-mapping-table/get-actual-voting-options.algorithm";
+import {
+	getBlankCorrectnessInformation
+} from "../../protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
+import {getCorrectnessInformation} from "../../protocol/preliminaries/electoral-model/primes-mapping-table/get-correctness-information.algorithm";
 
 /**
  * Gets and validates the selected actual voting options from the voter's answers.
@@ -18,18 +20,23 @@ import {getActualVotingOptions} from "../../protocol/preliminaries/electoral-mod
  * @returns {ImmutableArray<string>} - the list of selected actual voting options.
  */
 export function getSelectedActualVotingOptions(voterAnswers: VoterAnswers, primesMappingTable: PrimesMappingTable): ImmutableArray<string> {
-	const selectedActualVotingOptions: ImmutableArray<string> = ImmutableArray.from([
+
+	const selectedActualVotingOptions: Record<number, ImmutableArray<string>> = {
 		...getSelectedActualVotingOptionsAnswers(voterAnswers),
 		...getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers)
-	]);
+	};
 
-	const sortedActualVotingOptions: ImmutableArray<string> = getActualVotingOptions(primesMappingTable, GroupVector.of())
-		.filter(actualVotingOption => selectedActualVotingOptions.includes(actualVotingOption));
+	const sortedSelectedActualVotingOptions: ImmutableArray<string> = ImmutableArray.from(
+		[...Object.keys(selectedActualVotingOptions)]
+			.sort((a, b) => a.localeCompare(b))
+			.flatMap(position => selectedActualVotingOptions[position].elements())
+	);
 
-	checkArgument(sortedActualVotingOptions.length === selectedActualVotingOptions.length,
-		"The primes mapping table's actual voting options must contain all the selected actual voting options.");
+	checkArgument(JSON.stringify(getBlankCorrectnessInformation(primesMappingTable)) ===
+		JSON.stringify(getCorrectnessInformation(primesMappingTable, sortedSelectedActualVotingOptions)),
+		"The sorted selected actual voting options contain an invalid combination of actual voting options.");
 
-	return sortedActualVotingOptions;
+	return sortedSelectedActualVotingOptions;
 }
 
 /**
@@ -39,18 +46,20 @@ export function getSelectedActualVotingOptions(voterAnswers: VoterAnswers, prime
  *
  * @param {VoterAnswers} voterAnswers - the voter's answers.
  *
- * @returns {ImmutableArray<string>} - the list of actual voting options of the chosen question's answers.
+ * @returns {Record<number, ImmutableArray<string>>} - the list of actual voting options of the chosen question's answers by vote position.
  */
-function getSelectedActualVotingOptionsAnswers(voterAnswers: VoterAnswers): ImmutableArray<string> {
-	return ImmutableArray.from(
-		voterAnswers.voteAnswers.flatMap(voteAnswer => {
-			return voteAnswer.chosenAnswers.map(chosenAnswer => {
-				return chosenAnswer.questionIdentification
-					+ ACTUAL_VOTING_OPTION_DELIMITER
-					+ chosenAnswer.answerIdentification;
-			});
-		})
-	);
+function getSelectedActualVotingOptionsAnswers(voterAnswers: VoterAnswers): Record<number, ImmutableArray<string>> {
+	const selectedActualVotingOptions: Record<number, ImmutableArray<string>> = {};
+
+	voterAnswers.voteAnswers.forEach((voteAnswer: VoteAnswers) =>
+		selectedActualVotingOptions[voteAnswer.votePosition] = ImmutableArray.from(voteAnswer.chosenAnswers
+			.map((chosenAnswer: ChosenAnswer) =>
+				chosenAnswer.questionIdentification
+				+ ACTUAL_VOTING_OPTION_DELIMITER
+				+ chosenAnswer.answerIdentification
+			)));
+
+	return selectedActualVotingOptions;
 }
 
 /**
@@ -58,21 +67,23 @@ function getSelectedActualVotingOptionsAnswers(voterAnswers: VoterAnswers): Immu
  *
  * @param {VoterAnswers} voterAnswers - the voter's answers.
  *
- * @returns {ImmutableArray<string>} - the list of actual voting options of the chosen election's candidates and lists.
+ * @returns {Record<number, ImmutableArray<string>>} - the list of actual voting options of the chosen election's candidates and lists by election group position.
  */
-function getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers: VoterAnswers): ImmutableArray<string> {
-	return ImmutableArray.from(
-		voterAnswers.electionAnswers.flatMap(electionAnswer => {
-			return electionAnswer.electionsInformation.flatMap(electionInformationAnswer => {
-				return electionInformationAnswer.chosenList ?
-					[
+function getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers: VoterAnswers): Record<number, ImmutableArray<string>> {
+	const selectedActualVotingOptions: Record<number, ImmutableArray<string>> = {};
+
+	voterAnswers.electionAnswers.forEach((electionAnswer: ElectionAnswers) =>
+		selectedActualVotingOptions[electionAnswer.electionGroupPosition] = ImmutableArray.from(electionAnswer.electionsInformation
+			.flatMap((electionInformationAnswer: ElectionInformationAnswers) => {
+				return electionInformationAnswer.chosenList
+					? [
 						getSelectedActualVotingOptionList(electionInformationAnswer),
 						...getSelectedActualVotingOptionsCandidates(electionInformationAnswer)
 					]
 					: getSelectedActualVotingOptionsCandidates(electionInformationAnswer).elements();
-			});
-		})
-	);
+			})));
+
+	return selectedActualVotingOptions;
 }
 
 /**
@@ -92,7 +103,7 @@ function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: Ele
 	const candidateAccumulations: {} = {};
 
 	return ImmutableArray.from(
-		electionInformationAnswer.chosenCandidates.map((chosenCandidate, index) => {
+		electionInformationAnswer.chosenCandidates.map((chosenCandidate: ChosenCandidate, index: number) => {
 			const candidateChosen: boolean = chosenCandidate.candidateIdentification !== null;
 			const writeInsAllowed: boolean = electionInformationAnswer.chosenWriteIns !== undefined;
 			const writeInChosen: boolean = writeInsAllowed && electionInformationAnswer.chosenWriteIns[index].writeIn !== null;

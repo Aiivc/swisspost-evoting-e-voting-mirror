@@ -116,6 +116,7 @@ describe('ChooseFormService', () => {
 			expect(voteAnswerFormGroup).toBeDefined();
 			expect(voteAnswerFormGroup.value).toEqual({
 				voteIdentification: voteTexts.voteIdentification,
+				votePosition: voteTexts.votePosition,
 				chosenAnswers: [],
 			});
 		});
@@ -200,6 +201,7 @@ describe('ChooseFormService', () => {
 			expect(electionAnswerFormGroup).toBeDefined();
 			expect(electionAnswerFormGroup.value).toEqual({
 				electionGroupIdentification: electionTexts.electionGroupIdentification,
+				electionGroupPosition: electionTexts.electionGroupPosition,
 				electionsInformation: [],
 			});
 		});
@@ -233,8 +235,7 @@ describe('ChooseFormService', () => {
 
 			expect(electionInformationAnswerFormGroup).toBeDefined();
 			expect(electionInformationAnswerFormGroup.value).toEqual({
-				electionIdentification:
-					electionInformation.election.electionIdentification,
+				electionIdentification: electionInformation.election.electionIdentification,
 				chosenCandidates: [],
 				emptyListIds: {
 					listIdentification: electionInformation.emptyList.listIdentification,
@@ -248,8 +249,7 @@ describe('ChooseFormService', () => {
 
 			const emptyPositionIds = electionInformation.emptyList.emptyPositions.map(
 				(emptyPosition) => ({
-					emptyPositionIdentification:
-						emptyPosition.emptyPositionIdentification,
+					emptyPositionIdentification: emptyPosition.emptyPositionIdentification,
 				}),
 			);
 
@@ -395,8 +395,7 @@ describe('ChooseFormService', () => {
 			expect(writeInPosition).toBeDefined();
 			expect(chosenWriteInFormGroup).toBeDefined();
 			expect(chosenWriteInFormGroup?.value).toEqual({
-				writeInPositionIdentification:
-					writeInPosition?.writeInPositionIdentification,
+				writeInPositionIdentification: writeInPosition?.writeInPositionIdentification,
 				writeIn: null,
 			});
 		});

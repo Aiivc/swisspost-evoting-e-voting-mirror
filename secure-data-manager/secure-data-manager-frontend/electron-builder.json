@@ -1,7 +1,7 @@
 {
 	"asar": false,
 	"buildVersion": "1",
-	"copyright": "(c) Copyright 2025 Swiss Post Ltd.",
+	"copyright": "(c) Copyright 2022 Swiss Post Ltd.",
 	"directories": {
 		"output": "target/electron"
 	},
@@ -30,7 +30,7 @@
 	],
 	"productName": "SecureDataManager",
 	"win": {
-		"icon": "electron/assets/secure-data-manager-logo.ico",
+		"icon": "electron/assets/secure-data-manager-logo.png",
 		"target": [
 			{
 				"target": "dir",
@@ -39,9 +39,5 @@
 				]
 			}
 		]
-	},
-	"mac": {
-		"icon": "electron/assets/secure-data-manager-logo.png",
-		"target": "dmg"
 	}
 }

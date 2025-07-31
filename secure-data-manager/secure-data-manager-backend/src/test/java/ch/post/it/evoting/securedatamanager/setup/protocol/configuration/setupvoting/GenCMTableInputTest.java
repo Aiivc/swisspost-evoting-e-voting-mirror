@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -23,14 +23,20 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 
 @DisplayName("GenCMTableInput constructed with")
 class GenCMTableInputTest extends TestGroupSetup {
 
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
 
 	private static ElGamalMultiRecipientPrivateKey setupSecretKey;

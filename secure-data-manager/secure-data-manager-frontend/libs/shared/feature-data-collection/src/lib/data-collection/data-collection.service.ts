@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
@@ -11,7 +11,7 @@ import {environment} from '@sdm/shared-ui-config';
 	providedIn: 'root',
 })
 export class DataCollectionService {
-	private urlSuffix = `collect-data-verifier`;
+	private urlSuffix = `collect-verifier-data`;
 
 	constructor(private httpClient: HttpClient) {
 	}

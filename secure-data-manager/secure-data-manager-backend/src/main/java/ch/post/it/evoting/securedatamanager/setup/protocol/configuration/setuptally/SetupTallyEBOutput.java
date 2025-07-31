@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
@@ -14,9 +14,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 /**
  * Regroups the outputs of the SetupTallyEB algorithm.
  * <ul>
- *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
- *     <li>EB<sub>pk</sub>, the electoral board public key. Not null.</li>
- *     <li>&pi;<sub>EB</sub>, the electoral board Schnorr proofs of knowledge. Not null.</li>
+ * <li>EL<sub>pk</sub>, the election public key. Not null.</li>
+ * <li>EB<sub>pk</sub>, the electoral board public key. Not null.</li>
+ * <li>&pi;<sub>EB</sub>, the electoral board Schnorr proofs of knowledge. Not null.</li>
  * </ul>
  */
 public class SetupTallyEBOutput {
@@ -35,7 +35,6 @@ public class SetupTallyEBOutput {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the election public key has not the same size as the electoral board keys.</li>
-	 *                                      <li>the election public key has not the same size as the  electoral board Schnorr proofs.</li>
 	 *                                      <li>the election public key has not the same group as the electoral board keys.</li>
 	 *                                      <li>the election public key and the electoral board Schnorr proofs have groups of different order.</li>
 	 *                                  </ul>

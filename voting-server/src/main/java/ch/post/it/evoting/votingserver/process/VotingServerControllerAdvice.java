@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -19,10 +19,9 @@ public class VotingServerControllerAdvice {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingServerControllerAdvice.class);
 
-	@ExceptionHandler(value = { IllegalStateException.class, FailedValidationException.class, IllegalArgumentException.class,
-			InvalidPayloadSignatureException.class })
-	public ResponseEntity<Void> handleIllegalStateException(final ServerHttpRequest serverHttpRequest, final Exception ex) {
-		LOGGER.info("Failed to process request. [request: {}, exceptionMessage: {}]", serverHttpRequest.getURI(), ex.getMessage());
+	@ExceptionHandler(value = { IllegalStateException.class, FailedValidationException.class, IllegalArgumentException.class, InvalidPayloadSignatureException.class })
+	public ResponseEntity handleIllegalStateException(final ServerHttpRequest serverHttpRequest, final Exception ex) {
+		LOGGER.error("Failed to process request. [request: {}]", serverHttpRequest.getURI(), ex);
 		return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
 	}
 }

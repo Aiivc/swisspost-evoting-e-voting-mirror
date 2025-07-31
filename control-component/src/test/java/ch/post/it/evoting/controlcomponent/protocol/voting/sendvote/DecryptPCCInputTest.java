@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -34,8 +34,7 @@ class DecryptPCCInputTest extends TestGroupSetup {
 
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI = 5;
-	private static final int NUM_OTHER_NODES = 3;
-
+	private final int NUM_OTHER_NODES = 3;
 	private GroupVector<GqElement, GqGroup> exponentiatedGammaElements;
 	private GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammaElements;
 	private GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs;

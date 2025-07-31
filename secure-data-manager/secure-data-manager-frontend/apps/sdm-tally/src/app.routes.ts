@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {DataCollectionComponent} from '@sdm/shared-feature-data-collection';
 import {ImportComponent} from '@sdm/shared-feature-data-exchange';
 import {SdmRoute, WorkflowStep} from '@sdm/shared-util-types';
-import {AuthoriseDecryptComponent, DecryptComponent} from '@sdm/tally';
+import {AuthoriseDecryptComponent, DecryptComponent} from '@sdm/tally-process-day3';
 
 export const appRoutes: SdmRoute[] = [
 	{
@@ -42,11 +42,12 @@ export const appRoutes: SdmRoute[] = [
 				component: DataCollectionComponent,
 				title: 'dataCollection.title.tally',
 				data: {
-					workflowStep: WorkflowStep.CollectDataVerifierTally,
+					workflowStep: WorkflowStep.TallyDataCollection,
 					mode: 'tally',
+					hideNextButton: true,
 				},
 			},
-			{path: '', redirectTo: 'data-collect-tally', pathMatch: 'full'},
 		],
 	},
+	{path: '', redirectTo: 'tally-1', pathMatch: 'full'},
 ];

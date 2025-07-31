@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli.command;
 
@@ -12,7 +12,6 @@ import picocli.CommandLine;
 		KeystoresGenerationCommand.class,
 		PublicKeysSharingDownloadCommand.class,
 		PublicKeysSharingImportCommand.class,
-		PublicKeysFingerprintCommand.class,
 		KeystoresDownloadCommand.class,
 		ClearCommand.class
 })

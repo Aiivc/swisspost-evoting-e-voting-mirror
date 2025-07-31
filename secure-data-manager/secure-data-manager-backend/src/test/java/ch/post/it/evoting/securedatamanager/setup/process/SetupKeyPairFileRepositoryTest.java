@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.SETUP_KEY_PAIR_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,12 +31,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
@@ -45,7 +47,7 @@ class SetupKeyPairFileRepositoryTest {
 	private static final String INVALID_ELECTION_EVENT_ID = "invalidId";
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
-	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static GqGroup gqGroup;
 	private static String electionEventId;
@@ -60,7 +62,7 @@ class SetupKeyPairFileRepositoryTest {
 			final Path tempDir) throws Exception {
 		gqGroup = GroupTestData.getLargeGqGroup();
 		objectMapper = DomainObjectMapper.getNewInstance();
-		electionEventId = uuidGenerator.generate();
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
@@ -88,8 +90,8 @@ class SetupKeyPairFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final SetupPathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, setupPathResolver, electionEventContextPayloadService);
+			final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
+			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, pathResolver, electionEventContextPayloadService);
 		}
 
 		@BeforeEach
@@ -138,7 +140,7 @@ class SetupKeyPairFileRepositoryTest {
 			@Test
 			@DisplayName("with wrong election event id returns empty optional")
 			void findByIdWrongElectionEventId() {
-				final String wrongElectionEventId = uuidGenerator.generate();
+				final String wrongElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 				assertFalse(setupKeyPairFileRepository.findById(wrongElectionEventId).isPresent());
 			}
 

@@ -1,10 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
-
-import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
-import static ch.post.it.evoting.votingserver.process.voting.JsonSchemaConstants.CONFIRM_VOTE_PAYLOAD_SCHEMA;
 
 import java.io.IOException;
 
@@ -28,8 +25,8 @@ public class ConfirmVotePayloadDeserializer extends JsonDeserializer<ConfirmVote
 			throws IOException {
 
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final JsonNode node = validate(objectMapper.readTree(jsonParser), CONFIRM_VOTE_PAYLOAD_SCHEMA);
 
+		final JsonNode node = objectMapper.readTree(jsonParser);
 		final ContextIds contextIds = objectMapper.readValue(node.get("contextIds").toString(), ContextIds.class);
 
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");

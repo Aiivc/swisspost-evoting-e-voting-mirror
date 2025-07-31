@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 const {BrowserWindow, app, screen, ipcMain, Menu} = require('electron');
 const {dirname, join} = require('path');
 const {format} = require('url');
 const {spawn} = require('child_process');
 const {getModeConfig} = require('./utils');
-const isWindows = process.platform === 'win32';
 
 /**
  * Electron main process.
@@ -90,9 +89,7 @@ if (!gotTheLock) {
  * Handles the window content loading.
  */
 const loadWindowContent = (modeConfig) => {
-	const iconExtension = isWindows ? 'ico' : 'png';
-	sdmFrontendWindow.setIcon(join(__dirname, 'assets', `${modeConfig.app}-favicon.${iconExtension}`));
-
+	sdmFrontendWindow.setIcon(join(__dirname, 'assets', `${modeConfig.app}-favicon.ico`));
 	if (app.isPackaged) {
 		// Production
 		sdmFrontendWindow.loadURL(
@@ -115,12 +112,14 @@ const loadWindowContent = (modeConfig) => {
 ipcMain.on('startup-sdm-backend', (event, args) => {
 	const modeConfig = getModeConfig(args.mode);
 
-	const script = isWindows ? 'backend-server.bat' : 'backend-server.sh';
+	let batArgs = `-p profile_${args.profileId}`;
+	batArgs += args.debug ? ` -d ${modeConfig.debugPort}` : '';
+	batArgs += args.useWindow ? ' -w' : '';
 
 	sdmBackendProcess = spawn(
-		script,
-		['startup', args.useWindow ? ' -w' : '', '-p', `profile_${args.profileId}`, args.debug ? '-d' : '', args.debug ? `${modeConfig.debugPort}` : '', '-proxy', '"' + args.proxy + '"'],
-		{cwd: exePath + '/resources/', shell: true},
+		'cmd.exe',
+		['/c', `backend-server.bat startup ${batArgs}`],
+		{cwd: exePath + '/resources/'},
 	);
 
 	event.returnValue = {pid: sdmBackendProcess.pid};
@@ -148,12 +147,13 @@ const shutdownBackendProcess = (e, useWindow) => {
 	if (sdmBackendProcess) {
 		e.preventDefault();
 
-		const script = isWindows ? 'backend-server.bat' : 'backend-server.sh';
+		let batArgs = `-i ${sdmBackendProcess.pid}`;
+		batArgs += useWindow ? ' -w' : '';
 
 		const shutdownProcess = spawn(
-			script,
-			['shutdown', useWindow ? ' -w' : '', '-i', `${sdmBackendProcess.pid}`],
-			{cwd: exePath + '/resources/', shell: true},
+			'cmd.exe',
+			['/c', `backend-server.bat shutdown ${batArgs}`],
+			{cwd: exePath + '/resources/'},
 		);
 
 		sdmBackendProcess = null;

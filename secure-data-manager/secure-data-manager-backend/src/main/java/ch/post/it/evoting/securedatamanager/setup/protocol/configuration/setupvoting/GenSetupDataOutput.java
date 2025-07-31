@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -9,9 +9,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Map;
 import java.util.Objects;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -39,18 +39,18 @@ public class GenSetupDataOutput {
 	private final int maximumNumberOfVotingOptions;
 	private final int maximumNumberOfSelections;
 	private final int maximumNumberOfWriteInsPlusOne;
-	private final ImmutableMap<String, PrimesMappingTable> primesMappingTables;
+	private final Map<String, PrimesMappingTable> primesMappingTables;
 	private final ElGamalMultiRecipientKeyPair setupKeyPair;
 
 	private GenSetupDataOutput(final GqGroup encryptionGroup, final GroupVector<PrimeGqElement, GqGroup> smallPrimes,
 			final int maximumNumberOfVotingOptions, final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne,
-			final ImmutableMap<String, PrimesMappingTable> primesMappingTables, final ElGamalMultiRecipientKeyPair setupKeyPair) {
+			final Map<String, PrimesMappingTable> primesMappingTables, final ElGamalMultiRecipientKeyPair setupKeyPair) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.smallPrimes = checkNotNull(smallPrimes);
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 		this.maximumNumberOfSelections = maximumNumberOfSelections;
 		this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
-		this.primesMappingTables = checkNotNull(primesMappingTables);
+		this.primesMappingTables = Map.copyOf(checkNotNull(primesMappingTables));
 		this.setupKeyPair = checkNotNull(setupKeyPair);
 
 		checkArgument(maximumNumberOfVotingOptions > 0 && maximumNumberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
@@ -87,7 +87,7 @@ public class GenSetupDataOutput {
 		return maximumNumberOfWriteInsPlusOne;
 	}
 
-	public ImmutableMap<String, PrimesMappingTable> getPrimesMappingTables() {
+	public Map<String, PrimesMappingTable> getPrimesMappingTables() {
 		return primesMappingTables;
 	}
 
@@ -122,7 +122,7 @@ public class GenSetupDataOutput {
 		private int maximumNumberOfVotingOptions;
 		private int maximumNumberOfSelections;
 		private int maximumNumberOfWriteInsPlusOne;
-		private ImmutableMap<String, PrimesMappingTable> primesMappingTables;
+		private Map<String, PrimesMappingTable> primesMappingTables;
 		private ElGamalMultiRecipientKeyPair setupKeyPair;
 
 		public Builder() {
@@ -154,7 +154,7 @@ public class GenSetupDataOutput {
 			return this;
 		}
 
-		public Builder setPrimesMappingTables(final ImmutableMap<String, PrimesMappingTable> primesMappingTables) {
+		public Builder setPrimesMappingTables(final Map<String, PrimesMappingTable> primesMappingTables) {
 			this.primesMappingTables = primesMappingTables;
 			return this;
 		}

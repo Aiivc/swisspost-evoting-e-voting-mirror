@@ -1,21 +1,25 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
@@ -55,10 +59,13 @@ public class ExtractVCCService {
 	 *                                   <li>the context ids are invalid.</li>
 	 *                                  </ul>
 	 */
-	public ExtractVCCOutput extractVCC(final ContextIds contextIds,
-			final ImmutableList<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
+	public ExtractVCCOutput extractVCC(final ContextIds contextIds, final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 		checkNotNull(contextIds);
-		validate(controlComponentlVCCSharePayloads);
+		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadsCopy = checkNotNull(controlComponentlVCCSharePayloads).stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
+		checkArgument(controlComponentlVCCSharePayloadsCopy.size() == NODE_IDS.size(),
+				"There is the wrong number of Control Component lVCC Share payloads.");
 
 		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
@@ -69,10 +76,10 @@ public class ExtractVCCService {
 		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(encryptionGroup, electionEventId, verificationCardId);
 
 		// Retrieve short codes by combining CCR shares and looking up the CMTable.
-		final GroupVector<GqElement, GqGroup> lVCCShares = controlComponentlVCCSharePayloads.stream()
-				.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodeShare)
+		final GroupVector<GqElement, GqGroup> lVCCShares = controlComponentlVCCSharePayloadsCopy.stream()
+				.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodesShare)
 				.map(o -> o.orElseThrow(() -> new IllegalStateException("We should not reach this state.")))
-				.map(LongVoteCastReturnCodeShare::longVoteCastReturnCodeShare)
+				.map(LongVoteCastReturnCodesShare::longVoteCastReturnCodeShare)
 				.collect(GroupVector.toGroupVector());
 		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
 		final ExtractVCCInput extractVCCInput = new ExtractVCCInput(lVCCShares, returnCodesMappingTable);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -122,8 +122,8 @@ public class SetupComponentTallyDataPayloadFileRepository {
 	}
 
 	private Path getPayloadPath(final String electionEventId, final String verificationCardSetId) {
-		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
-		return verificationCardSetPath.resolve(CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD);
+		final Path voteVerificationPath = pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId);
+		return voteVerificationPath.resolve(CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD);
 	}
 
 }

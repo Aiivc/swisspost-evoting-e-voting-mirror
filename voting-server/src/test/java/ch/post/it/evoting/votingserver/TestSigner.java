@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver;
 
@@ -9,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
@@ -26,12 +25,11 @@ public class TestSigner {
 	public TestSigner(final Path keystoreLocation, final Path keyStorePasswordLocation, final Alias alias) throws IOException {
 		final InputStream keyStoreStream = Files.newInputStream(keystoreLocation);
 		final char[] keyStorePassword = new String(Files.readAllBytes(keyStorePasswordLocation)).toCharArray();
-		signatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(keyStoreStream, "PKCS12", keyStorePassword, keystore -> true,
-				alias);
+		signatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(keyStoreStream, "PKCS12", keyStorePassword, keystore -> true, alias);
 	}
 
 	public void sign(final SignedPayload toSign, final Hashable additionalContextData) throws SignatureException {
-		final ImmutableByteArray signature = signatureKeystoreService.generateSignature(toSign, additionalContextData);
+		final byte[] signature = signatureKeystoreService.generateSignature(toSign, additionalContextData);
 		toSign.setSignature(new CryptoPrimitivesSignature(signature));
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
@@ -14,9 +14,8 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.util.Arrays;
+import java.util.Map;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -27,26 +26,26 @@ public class KeystoreKeysImporter {
 		// utility class
 	}
 
-	public static ImmutableByteArray importPublicKeys(final ImmutableByteArray keyStoreBytes, final char[] password, final Alias component,
-			final ImmutableMap<Alias, Certificate> componentKeys) {
+	public static byte[] importPublicKeys(final byte[] keyStoreBytes, final char[] password, final Alias component,
+			final Map<Alias, Certificate> componentKeys) {
 		try {
 			final KeyStore keystore = KeyStore.getInstance("PKCS12");
 
-			try (final ByteArrayInputStream keyStoreStream = new ByteArrayInputStream(keyStoreBytes.elements())) {
+			try (final ByteArrayInputStream keyStoreStream = new ByteArrayInputStream(keyStoreBytes)) {
 				keystore.load(keyStoreStream, password.clone());
 			}
 
 			componentKeys.entrySet().stream()
 					.filter(componentAndPublicKey -> {
 						try {
-							return !keystore.containsAlias(componentAndPublicKey.key().get());
+							return !keystore.containsAlias(componentAndPublicKey.getKey().get());
 						} catch (final KeyStoreException e) {
 							throw new KeystoreImportException(e);
 						}
 					})
 					.forEach(componentAndPublicKey -> saveCertificateInKeystore(
-							componentAndPublicKey.key(),
-							componentAndPublicKey.value(),
+							componentAndPublicKey.getKey(),
+							componentAndPublicKey.getValue(),
 							keystore));
 
 			final Alias signingAlias = component.hasPrivateKey() ? component : null;
@@ -56,7 +55,7 @@ public class KeystoreKeysImporter {
 
 			try (final ByteArrayOutputStream updatedKeystoreStream = new ByteArrayOutputStream()) {
 				keystore.store(updatedKeystoreStream, password.clone());
-				return new ImmutableByteArray(updatedKeystoreStream.toByteArray());
+				return updatedKeystoreStream.toByteArray();
 			}
 		} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 			throw new KeystoreImportException(e);

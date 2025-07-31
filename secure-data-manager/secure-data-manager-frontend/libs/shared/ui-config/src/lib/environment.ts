@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 
 // The file contents for the current environment will overwrite these during build.
@@ -11,34 +11,33 @@ import localeDeCH from '@angular/common/locales/de-CH';
 import localeEnGB from '@angular/common/locales/en-GB';
 import localeFrCH from '@angular/common/locales/fr-CH';
 import localeItCH from '@angular/common/locales/it-CH';
-import {Environment} from '@sdm/shared-util-types';
+import { Environment } from '@sdm/shared-util-types';
 
 export const environment: Environment = {
-	production: false,
-	workflowEnabled: true,
-	backendPath: '',
-	remoteServerAvailable: false,
-	defaultLang: 'de',
-	locales: [
-		{
-			id: 'de',
-			name: 'Deutsch',
-			data: localeDeCH,
-		},
-		{
-			id: 'fr',
-			name: 'Français',
-			data: localeFrCH,
-		},
-		{
-			id: 'it',
-			name: 'Italiano',
-			data: localeItCH,
-		},
-		{
-			id: 'en',
-			name: 'English',
-			data: localeEnGB,
-		},
-	],
+  production: false,
+  workflowEnabled: true,
+  backendPath: '',
+  remoteServerAvailable: false,
+  locales: [
+    {
+      id: 'de',
+      name: 'Deutsch',
+      data: localeDeCH,
+    },
+    {
+      id: 'fr',
+      name: 'Français',
+      data: localeFrCH,
+    },
+    {
+      id: 'it',
+      name: 'Italiano',
+      data: localeItCH,
+    },
+    {
+      id: 'en',
+      name: 'English',
+      data: localeEnGB,
+    },
+  ],
 };

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
@@ -13,6 +13,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -23,70 +25,60 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 
 @DisplayName("getMixnetInitialCiphertexts called with")
 class GetMixnetInitialCiphertextsServiceTest {
 
-	private static final ElectionEventContextService electionEventContextService = mock(ElectionEventContextService.class);
-	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
+	private static final ElectionContextService electionContextService = mock(ElectionContextService.class);
 
 	private static GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
 	private static GqGroup encryptionGroup;
 	private static String electionEventId;
 	private static BallotBoxEntity.Builder ballotBoxEntityBuilder;
 	private static BallotBoxEntity ballotBoxEntity;
-	private static VerificationCardSetContext verificationCardSetContext;
 	private static ElGamalMultiRecipientPublicKey electionPublicKey;
-	private static ImmutableList<EncryptedVerifiableVote> confirmedVotes;
+	private static List<EncryptedVerifiableVote> confirmedVotes;
 
 	@BeforeAll
-	static void setUpAll() throws JsonProcessingException {
+	static void setUpAll() {
 		final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(createHash(),
 				createBase64(), createElGamal());
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
-		getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(ballotBoxService, electionEventContextService,
-				primesMappingTableAlgorithms, getMixnetInitialCiphertextsAlgorithm);
+		getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(electionContextService, primesMappingTableAlgorithms,
+				getMixnetInitialCiphertextsAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
+		final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts()
-				.get(0);
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+				.getFirst();
 		ballotBoxEntityBuilder = new BallotBoxEntity.Builder()
 				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
 				.setVerificationCardSetEntity(new VerificationCardSetEntity())
 				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
+				.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())
-				.setPrimesMappingTable(new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCardSetContext.getPrimesMappingTable())));
+				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable());
 		ballotBoxEntity = ballotBoxEntityBuilder.build();
 
 		final int psi = primesMappingTableAlgorithms.getPsi(verificationCardSetContext.getPrimesMappingTable());
@@ -96,21 +88,26 @@ class GetMixnetInitialCiphertextsServiceTest {
 				.electionPublicKey();
 		confirmedVotes = new ControlComponentBallotBoxPayloadGenerator(encryptionGroup).generate(electionEventId,
 						verificationCardSetContext.getBallotBoxId(), psi, delta)
-				.get(0)
+				.getFirst()
 				.getConfirmedEncryptedVotes();
 	}
 
 	@BeforeEach
 	void setUp() {
-		when(electionEventContextService.getElectionEventFinishTime(electionEventId))
-				.thenReturn(LocalDateTimeUtils.now().minusSeconds(20 + ballotBoxEntity.getGracePeriod()));
+		when(electionContextService.getElectionEventFinishTime(electionEventId))
+				.thenReturn(LocalDateTime.now().minusSeconds(20 + ballotBoxEntity.getGracePeriod()));
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
+		final List<EncryptedVerifiableVote> confirmedVotesWithNull = new ArrayList<>(confirmedVotes);
+		confirmedVotesWithNull.add(null);
+
 		return Stream.of(
 				Arguments.of(null, electionEventId, ballotBoxEntity, electionPublicKey, confirmedVotes),
 				Arguments.of(encryptionGroup, electionEventId, null, electionPublicKey, confirmedVotes),
 				Arguments.of(encryptionGroup, electionEventId, ballotBoxEntity, null, confirmedVotes),
+				Arguments.of(encryptionGroup, electionEventId, ballotBoxEntity, electionPublicKey, null),
+				Arguments.of(encryptionGroup, electionEventId, ballotBoxEntity, electionPublicKey, confirmedVotesWithNull),
 				Arguments.of(encryptionGroup, electionEventId, ballotBoxEntity, electionPublicKey, null)
 		);
 	}
@@ -120,7 +117,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@DisplayName("null parameters throws NullPointerException")
 	void getMixnetInitialCiphertextsWithNullParametersThrows(final GqGroup encryptionGroup, final String electionEventId,
 			final BallotBoxEntity ballotBoxEntity, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ImmutableList<EncryptedVerifiableVote> confirmedVotes) {
+			final List<EncryptedVerifiableVote> confirmedVotes) {
 		assertThrows(NullPointerException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(encryptionGroup, electionEventId, ballotBoxEntity,
 						electionPublicKey, confirmedVotes));
@@ -141,15 +138,15 @@ class GetMixnetInitialCiphertextsServiceTest {
 				.setTestBallotBox(false)
 				.build();
 
-		final LocalDateTime electionEndTime = LocalDateTimeUtils.now().plusDays(10);
-		when(electionEventContextService.getElectionEventFinishTime(electionEventId)).thenReturn(electionEndTime);
+		final LocalDateTime electionEndTime = LocalDateTime.now().plusDays(10);
+		when(electionContextService.getElectionEventFinishTime(electionEventId)).thenReturn(electionEndTime);
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(encryptionGroup, electionEventId, nonTestBallotBoxEntity,
 						electionPublicKey, confirmedVotes));
 
 		final String expected = String.format(
-				"Cannot produce mix net initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+				"Cannot produce mixnet initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
 				nonTestBallotBoxEntity.isTestBallotBox(), electionEndTime, electionEventId, nonTestBallotBoxEntity.getBallotBoxId());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
@@ -157,8 +154,6 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void getMixnetInitialCiphertextsWithValidParametersDoesNotThrow() {
-		when(ballotBoxService.getPrimesMappingTableByBallotBoxId(ballotBoxEntity.getBallotBoxId()))
-				.thenReturn(verificationCardSetContext.getPrimesMappingTable());
 		assertDoesNotThrow(() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(encryptionGroup, electionEventId, ballotBoxEntity,
 				electionPublicKey, confirmedVotes));
 	}

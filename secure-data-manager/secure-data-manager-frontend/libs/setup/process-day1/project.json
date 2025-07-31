@@ -1,0 +1,41 @@
+{
+	"name": "setup-process-day1",
+	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
+	"sourceRoot": "libs/setup/process-day1/src",
+	"prefix": "sdm",
+	"tags": [
+		"scope:setup",
+		"type:process"
+	],
+	"projectType": "library",
+	"targets": {
+		"test": {
+			"executor": "@nx/jest:jest",
+			"outputs": [
+				"{workspaceRoot}/coverage/{projectRoot}"
+			],
+			"options": {
+				"jestConfig": "libs/setup/process-day1/jest.config.ts",
+				"passWithNoTests": true
+			},
+			"configurations": {
+				"ci": {
+					"ci": true,
+					"codeCoverage": true
+				}
+			}
+		},
+		"lint": {
+			"executor": "@nx/linter:eslint",
+			"outputs": [
+				"{options.outputFile}"
+			],
+			"options": {
+				"lintFilePatterns": [
+					"libs/setup/process-day1/**/*.ts",
+					"libs/setup/process-day1/**/*.html"
+				]
+			}
+		}
+	}
+}

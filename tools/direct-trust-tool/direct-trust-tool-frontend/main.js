@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 const {app, BrowserWindow, Menu} = require('electron');
 const url = require('url');
@@ -7,7 +7,7 @@ const path = require('path');
 
 let child = null;
 function startBackend() {
-  child = require('child_process').spawn('resources\\embedded-jre\\bin\\java.exe', ['-jar', 'resources\\direct-trust-tool-backend-runnable.jar', '']);
+  child = require('child_process').spawn('embedded-jre\\bin\\java.exe', ['-jar', 'direct-trust-tool-backend.jar', '']);
   child.stderr.on('data', function (data) {
     console.log('error', data.toString());
   });

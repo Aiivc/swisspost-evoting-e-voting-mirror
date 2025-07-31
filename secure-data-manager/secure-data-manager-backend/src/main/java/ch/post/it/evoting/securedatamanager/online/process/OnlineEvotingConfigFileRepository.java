@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process;
 
@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
+import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
@@ -31,24 +32,24 @@ public class OnlineEvotingConfigFileRepository extends EvotingConfigFileReposito
 	public OnlineEvotingConfigFileRepository(
 			final PathResolver pathResolver,
 			final ElectionEventService electionEventService) {
-		super(null, null);
 		this.pathResolver = pathResolver;
 		this.electionEventService = electionEventService;
 	}
 
 	@Override
-	public void saveFromExternalConfiguration() {
+	public void save(final Configuration configuration) {
 		throw new UnsupportedOperationException("This method is not supported for the Online role.");
 	}
 
 	/**
-	 * Loads the evoting-config. The evoting-config is located in the {@value EVOTING_CONFIG_XML} file.
+	 * Loads the evoting-config and validates it against the related XSD. The evoting-config is located in the {@value EVOTING_CONFIG_XML} file and the
+	 * related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
-	 * If the configuration-anonymized file does not exist this method returns an empty Optional.
+	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.
 	 * <p>
 	 * This method also validates the signature of the loaded file.
 	 *
-	 * @return the configuration-anonymized as an {@link Optional}.
+	 * @return the contest configuration as an {@link Optional}.
 	 * @throws IllegalStateException if the signature is invalid, or it could not be verified.
 	 */
 	@Override
@@ -64,7 +65,7 @@ public class OnlineEvotingConfigFileRepository extends EvotingConfigFileReposito
 			return Optional.empty();
 		}
 
-		final Configuration configuration = readWithoutSchemaValidation(xmlFilePath, Configuration.class);
+		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 
 		LOGGER.debug("File successfully loaded. [electionEventId: {}, file: {}]", electionEventId, EVOTING_CONFIG_XML);
 

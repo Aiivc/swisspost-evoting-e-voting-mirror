@@ -1,8 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,12 +20,14 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
@@ -32,7 +36,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("Constructing a VerifyMixDecOnlineContext object with")
 class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 
-	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+	private static final SecureRandom RANDOM = new SecureRandom();
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private int nodeId;
 	private String electionEventId;
@@ -45,12 +50,12 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		nodeId = SECURE_RANDOM.nextInt(2, ControlComponentNode.ids().size() + 1);
-		numberOfAllowedWriteInsPlusOne = SECURE_RANDOM.nextInt(5) + 1;
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
-		ballotBoxId = uuidGenerator.generate();
+		nodeId = RANDOM.nextInt(2, NODE_IDS.size() + 1);
+		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 
 		final int numberOfSelections = numberOfAllowedWriteInsPlusOne + 1;
 		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(gqGroup).generate(numberOfSelections,
@@ -103,7 +108,7 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecOnlineContext(gqGroup, 7, electionEventId, ballotBoxId, 0, electionPublicKey,
 						ccmElectionPublicKeys, electoralBoardPublicKey));
-		final String expected = String.format("The control component index must be in range [2, %s].", ControlComponentNode.ids().size());
+		final String expected = String.format("The control component index must be in range [2, %s].", NODE_IDS.size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -113,7 +118,7 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecOnlineContext(gqGroup, 1, electionEventId, ballotBoxId, 0, electionPublicKey,
 						ccmElectionPublicKeys, electoralBoardPublicKey));
-		final String expected = String.format("The control component index must be in range [2, %s].", ControlComponentNode.ids().size());
+		final String expected = String.format("The control component index must be in range [2, %s].", NODE_IDS.size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -163,8 +168,7 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecOnlineContext(gqGroup, nodeId, electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, electionPublicKey,
 						tooFewCcmElectionPublicKeys, electoralBoardPublicKey));
-		assertEquals(String.format("There must be exactly %s CCM election public keys. [%s, 3]", ControlComponentNode.ids().size(),
-						ControlComponentNode.ids().size()),
+		assertEquals(String.format("There must be exactly %s CCM election public keys. [%s, 3]", NODE_IDS.size(), NODE_IDS.size()),
 				Throwables.getRootCause(exception).getMessage());
 	}
 

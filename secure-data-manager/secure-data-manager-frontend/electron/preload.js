@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 const fs = require('fs');
 const path = require('path');
@@ -9,7 +9,6 @@ const {
 	convertToRawSettings, convertToUISettings, getModeConfig,
 } = require('./utils');
 
-// Read the settings.json file.
 function readRawSettingsJson() {
 	const file = path.join(__dirname, './settings.json');
 	const rawSettings = fs.readFileSync(file, 'utf8');
@@ -17,7 +16,7 @@ function readRawSettingsJson() {
 }
 
 /**
- * Provides a list of Settings from the settings.json file.
+ * Provides a list of Settings.
  * @returns {Settings[]}
  */
 function getUISettingsList() {
@@ -33,7 +32,6 @@ function getUISettingsList() {
 	return settingsList;
 }
 
-// Add election event info to the UI settings.
 function addElectionEventInfo(settings) {
 	const sdmWorkspacePath = settings.workspaceFolder;
 	const electionEventIdDirectoriesNames = fs.readdirSync(sdmWorkspacePath).filter(dir => dir.length === 32 && /^[A-Za-z0-9]+$/.test(dir));
@@ -67,7 +65,6 @@ function addElectionEventInfo(settings) {
 	return settings;
 }
 
-// Save UI settings to file based on the id. Start the SDM backend if startSDM is true.
 function saveUISettings(UISettings, startSDM) {
 	const convertedRawSettings = convertToRawSettings(UISettings);
 
@@ -87,7 +84,6 @@ function saveUISettings(UISettings, startSDM) {
 	});
 }
 
-// Delete a UI settings based on the id.
 function deleteUISettings(id) {
 	const rawSettingsList = readRawSettingsJson();
 	let newIndex = 0;
@@ -106,72 +102,40 @@ function deleteUISettings(id) {
 	});
 }
 
-// Write application properties to file.
 function writeApplicationProperties(rawSettings) {
-	let applicationProperties = '';
-	let proxyCmd = "";
+	let properties = '';
 	const debugConfig = readDebugConfig();
+	rawSettings.properties.forEach((property) => {
+		const debugProperty = debugConfig.properties.filter((debugProperty) => debugProperty.key === property.key,);
 
-	// Override raw settings properties with debug properties.
-	rawSettings.properties.forEach((rawProperty) => {
-		const debugProperty = debugConfig.properties.find((debugProperty) => debugProperty.key === rawProperty.key);
+		properties += getPropertyLine(property.key, debugProperty.length === 1 ? debugProperty[0].value : property.value,);
+	});
 
-		// Check if the property is a proxy config to generate the proxy command.
-		// If not, add the property to the properties string.
-		if (rawProperty.key === 'proxy.config') {
-			proxyCmd = generateProxyCommand(debugProperty ? debugProperty.value : rawProperty.value);
-		} else {
-			applicationProperties += preparePropertyLine(rawProperty.key, debugProperty ? debugProperty.value : rawProperty.value);
+	debugConfig.properties.forEach((property) => {
+		const propertyFound = rawSettings.properties.find((rawProperty) => rawProperty.key === property.key,);
+		if (!propertyFound) {
+			properties += getPropertyLine(property.key, property.value);
 		}
 	});
 
-	// Add debug properties that are not in the raw settings.
-	debugConfig.properties.forEach((debugProperty) => {
-		const debugPropertyFound = rawSettings.properties.find((rawProperty) => rawProperty.key === debugProperty.key,);
-
-		if (!debugPropertyFound) {
-			// Check if the property is a proxy config to generate the proxy command.
-			// If not, add the property to the properties string.
-			if (debugProperty.key === 'proxy.config') {
-				proxyCmd = generateProxyCommand(debugProperty.value);
-			} else {
-				applicationProperties += preparePropertyLine(debugProperty.key, debugProperty.value);
-			}
-		}
-	});
-
-	// Write properties to file
 	const file = join(__dirname, '..', '..', `./application-profile_${rawSettings.id}.properties`,);
-	fs.writeFile(file, applicationProperties, (err) => {
+	fs.writeFile(file, properties, (err) => {
 		if (err) console.log(err);
-		startupSdmBackend(rawSettings.mode, rawSettings.id, proxyCmd);
+		startupSdmBackend(rawSettings.mode, rawSettings.id);
 	});
 }
 
-// Generate a CLI proxy command.
-function generateProxyCommand(proxyConfig) {
-	return ('\n' + proxyConfig).split('\n').reduce((acc, line) => {
-		if (line.length > 0) {
-			return acc + ' -D' + line
-		} else {
-			return acc;
-		}
-	});
-}
-
-// Prepare a property line. If the value is a string, escape backslashes.
-function preparePropertyLine(key, value) {
+function getPropertyLine(key, value) {
 	if (typeof value === 'string') {
 		value = value.replace(/\\/g, '\\\\');
 	}
 	return key + '=' + value + '\n';
 }
 
-// Start the SDM backend.
-function startupSdmBackend(mode, id, proxy) {
+function startupSdmBackend(mode, id) {
 	const debugConfig = readDebugConfig();
 	const reply = ipcRenderer.sendSync('startup-sdm-backend', {
-		mode: mode, profileId: id, debug: debugConfig.debug, useWindow: debugConfig.useWindow, proxy: proxy
+		mode: mode, profileId: id, debug: debugConfig.debug, useWindow: debugConfig.useWindow,
 	});
 	if (reply.pid !== null) {
 		checkBackend(mode);
@@ -180,7 +144,6 @@ function startupSdmBackend(mode, id, proxy) {
 	}
 }
 
-// Check if the backend is ready. If not, retry after 3 seconds.
 function checkBackend(mode) {
 	const modeConfig = getModeConfig(mode);
 	setTimeout(() => {
@@ -207,7 +170,6 @@ function checkBackend(mode) {
 	}, 3000);
 }
 
-// Start the SDM frontend.
 function startupSdmFrontend(mode) {
 	const debugConfig = readDebugConfig();
 	ipcRenderer.sendSync('startup-sdm-frontend', {
@@ -215,22 +177,19 @@ function startupSdmFrontend(mode) {
 	});
 }
 
-// Read debug config.
 function readDebugConfig() {
 	const file = path.join(__dirname, './debug-config.json');
 	const debug = fs.readFileSync(file, 'utf8');
 	return JSON.parse(debug);
 }
 
-// Check if a path is valid.
 function isValidPath(path) {
 	return fs.existsSync(path);
 }
 
 // Exposed API
 contextBridge.exposeInMainWorld('SettingsApi', {
-	deleteSettings: deleteUISettings,
 	getSettingsList: getUISettingsList,
-	isValidPath: isValidPath,
 	saveSettings: saveUISettings,
+	deleteSettings: deleteUISettings, isValidPath: isValidPath,
 });

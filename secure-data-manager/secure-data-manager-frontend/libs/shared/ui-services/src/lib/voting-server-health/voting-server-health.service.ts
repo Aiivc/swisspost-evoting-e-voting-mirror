@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import { Injectable, NgZone } from '@angular/core';
 import { EMPTY, Observable, share, Subscriber } from 'rxjs';

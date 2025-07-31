@@ -1,5 +1,5 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 
 @use 'sass:map';
@@ -8,19 +8,25 @@
 .page-actions {
   display: flex;
   align-items: center;
-  gap: map.get(base.$spacers, 2);
 
   > .bi:first-of-type {
     font-size: map.get(base.$font-sizes, 2);
-    margin-inline-end: map.get(base.$spacers, 2);
+    margin-inline-end: base.$spacer;
   }
 
   > .spinner {
-    margin-inline-end: map.get(base.$spacers, 2);
+    margin-inline-end: base.$spacer;
   }
 
-  > .btn:first-of-type,
-  > sdm-next-button:not(.btn ~ sdm-next-button) {
+  > .btn-link {
+    margin-inline-start: map.get(base.$spacers, 1);
+  }
+
+  > .btn-primary {
+    margin-inline-start: base.$spacer;
+  }
+
+  > .btn:first-of-type {
     margin-inline-start: auto;
   }
 }

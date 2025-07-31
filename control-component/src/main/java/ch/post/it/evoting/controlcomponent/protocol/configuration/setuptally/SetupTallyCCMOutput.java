@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
@@ -71,7 +71,7 @@ public class SetupTallyCCMOutput {
 			checkNotNull(elGamalMultiRecipientKeyPair);
 			checkNotNull(schnorrProofs);
 
-			// Cross-group checks.
+			// Cross group checks.
 			checkArgument(schnorrProofs.getGroup()
 							.hasSameOrderAs(elGamalMultiRecipientKeyPair.getGroup()),
 					"The Schnorr proofs of knowledge and election public key do not have the same group order.");

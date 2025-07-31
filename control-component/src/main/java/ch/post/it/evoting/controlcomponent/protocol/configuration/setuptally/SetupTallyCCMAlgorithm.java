@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
@@ -8,11 +8,11 @@ import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashElectionEventContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 
 /**
  * Implements the SetupTallyCCM algorithm.
@@ -37,8 +37,7 @@ public class SetupTallyCCMAlgorithm {
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm;
 
-	public SetupTallyCCMAlgorithm(
-			final Random random,
+	public SetupTallyCCMAlgorithm(final Random random,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm) {
 		this.random = random;
@@ -69,7 +68,7 @@ public class SetupTallyCCMAlgorithm {
 
 		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = genKeyPair(p_q_g, delta_max, random);
 
-		final AuxiliaryInformation i_aux = AuxiliaryInformation.of(hContext, "SetupTallyCCM", integerToString(j));
+		final List<String> i_aux = List.of(hContext, "SetupTallyCCM", integerToString(j));
 
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = EL_pk_j_EL_sk_j.getPrivateKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_j_EL_sk_j.getPublicKey();

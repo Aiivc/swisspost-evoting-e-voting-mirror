@@ -1,32 +1,31 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Objects;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.domain.converters.ImmutableListConverter;
+import ch.post.it.evoting.domain.converters.BooleanConverter;
+import ch.post.it.evoting.domain.converters.PrimesMappingTableConverter;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_SET")
+@SuppressWarnings("java:S1068")
 public class VerificationCardSetEntity {
 
 	@Id
@@ -37,15 +36,19 @@ public class VerificationCardSetEntity {
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
-	@OneToOne(fetch= FetchType.LAZY, mappedBy = "verificationCardSetEntity")
-	private BallotBoxEntity ballotBoxEntity;
+	private String ballotBoxId;
 
-	private String verificationCardSetAlias;
+	private int gracePeriod;
 
-	private String verificationCardSetDescription;
+	@Convert(converter = PrimesMappingTableConverter.class)
+	private PrimesMappingTable primesMappingTable;
 
-	@Convert(converter = ImmutableListConverter.class)
-	private ImmutableList<String> domainsOfInfluence;
+	private LocalDateTime ballotBoxStartTime;
+
+	private LocalDateTime ballotBoxFinishTime;
+
+	@Convert(converter = BooleanConverter.class)
+	private boolean testBallotBox;
 
 	@Version
 	private Integer changeControlId;
@@ -53,88 +56,63 @@ public class VerificationCardSetEntity {
 	public VerificationCardSetEntity() {
 	}
 
-	private VerificationCardSetEntity(final String verificationCardSetId, final String verificationCardSetAlias,
-			final String verificationCardSetDescription, final ImmutableList<String> domainsOfInfluence,
-			final ElectionEventEntity electionEventEntity) {
-
+	private VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity, final String ballotBoxId,
+			final int gracePeriod, final PrimesMappingTable primesMappingTable, final LocalDateTime ballotBoxStartTime,
+			final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.verificationCardSetAlias = validateXsToken(verificationCardSetAlias);
-		this.verificationCardSetDescription = validateNonBlankUCS(verificationCardSetDescription);
-		this.domainsOfInfluence = checkNotNull(domainsOfInfluence);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
+		this.ballotBoxId = validateUUID(ballotBoxId);
+		this.gracePeriod = GracePeriodValidation.validate(gracePeriod);
+		this.ballotBoxStartTime = checkNotNull(ballotBoxStartTime);
+		this.ballotBoxFinishTime = checkNotNull(ballotBoxFinishTime);
 
-		checkArgument(!domainsOfInfluence.isEmpty(), "The list of domains of influence cannot be empty.");
+		checkArgument(ballotBoxStartTime.isBefore(ballotBoxFinishTime) || ballotBoxStartTime.equals(ballotBoxFinishTime),
+				"The ballot box start time must not be after the ballot box finish time.");
+
+		this.primesMappingTable = checkNotNull(primesMappingTable);
+		this.testBallotBox = testBallotBox;
 	}
 
 	public String getVerificationCardSetId() {
 		return verificationCardSetId;
 	}
 
-	public String getVerificationCardSetAlias() {
-		return verificationCardSetAlias;
-	}
-
-	public String getVerificationCardSetDescription() {
-		return verificationCardSetDescription;
-	}
-
 	public ElectionEventEntity getElectionEventEntity() {
 		return electionEventEntity;
 	}
 
-	public ImmutableList<String> getDomainsOfInfluence() {
-		return domainsOfInfluence;
+	public String getBallotBoxId() {
+		return ballotBoxId;
 	}
 
-	public BallotBoxEntity getBallotBox() {
-		return ballotBoxEntity;
+	public int getGracePeriod() {
+		return gracePeriod;
 	}
 
-	@Override
-	public boolean equals(final Object o) {
-		if (this == o) {
-			return true;
-		}
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-		final VerificationCardSetEntity that = (VerificationCardSetEntity) o;
-		return Objects.equals(verificationCardSetId, that.verificationCardSetId) && Objects.equals(electionEventEntity,
-				that.electionEventEntity) && Objects.equals(verificationCardSetAlias, that.verificationCardSetAlias)
-				&& Objects.equals(verificationCardSetDescription, that.verificationCardSetDescription) && Objects.equals(
-				domainsOfInfluence, that.domainsOfInfluence) && Objects.equals(changeControlId, that.changeControlId);
+	public LocalDateTime getBallotBoxStartTime() {
+		return ballotBoxStartTime;
 	}
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(verificationCardSetId, electionEventEntity, verificationCardSetAlias, verificationCardSetDescription, domainsOfInfluence,
-				changeControlId);
+	public LocalDateTime getBallotBoxFinishTime() {
+		return ballotBoxFinishTime;
+	}
+
+	public PrimesMappingTable getPrimesMappingTable() {
+		return primesMappingTable;
 	}
 
 	public static class Builder {
-
 		private String verificationCardSetId;
-		private String verificationCardSetAlias;
-		private String verificationCardSetDescription;
-		private ImmutableList<String> domainsOfInfluence;
 		private ElectionEventEntity electionEventEntity;
-
-		public Builder() {
-			// Do nothing
-		}
+		private String ballotBoxId;
+		private int gracePeriod;
+		private PrimesMappingTable primesMappingTable;
+		private LocalDateTime ballotBoxStartTime;
+		private LocalDateTime ballotBoxFinishTime;
+		private boolean testBallotBox;
 
 		public Builder setVerificationCardSetId(final String verificationCardSetId) {
 			this.verificationCardSetId = verificationCardSetId;
-			return this;
-		}
-
-		public Builder setVerificationCardSetAlias(final String verificationCardSetAlias) {
-			this.verificationCardSetAlias = verificationCardSetAlias;
-			return this;
-		}
-
-		public Builder setVerificationCardSetDescription(final String verificationCardSetDescription) {
-			this.verificationCardSetDescription = verificationCardSetDescription;
 			return this;
 		}
 
@@ -143,14 +121,39 @@ public class VerificationCardSetEntity {
 			return this;
 		}
 
-		public Builder setDomainsOfInfluence(final ImmutableList<String> domainsOfInfluence) {
-			this.domainsOfInfluence = domainsOfInfluence;
+		public Builder setBallotBoxId(final String ballotBoxId) {
+			this.ballotBoxId = ballotBoxId;
+			return this;
+		}
+
+		public Builder setGracePeriod(final int gracePeriod) {
+			this.gracePeriod = gracePeriod;
+			return this;
+		}
+
+		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
+			this.primesMappingTable = primesMappingTable;
+			return this;
+		}
+
+		public Builder setBallotBoxStartTime(final LocalDateTime ballotBoxStartTime) {
+			this.ballotBoxStartTime = ballotBoxStartTime;
+			return this;
+		}
+
+		public Builder setBallotBoxFinishTime(final LocalDateTime ballotBoxFinishTime) {
+			this.ballotBoxFinishTime = ballotBoxFinishTime;
+			return this;
+		}
+
+		public Builder setTestBallotBox(final boolean testBallotBox) {
+			this.testBallotBox = testBallotBox;
 			return this;
 		}
 
 		public VerificationCardSetEntity build() {
-			return new VerificationCardSetEntity(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, domainsOfInfluence,
-					electionEventEntity);
+			return new VerificationCardSetEntity(verificationCardSetId, electionEventEntity, ballotBoxId, gracePeriod, primesMappingTable,
+					ballotBoxStartTime, ballotBoxFinishTime, testBallotBox);
 		}
 	}
 }

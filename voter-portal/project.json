@@ -1,0 +1,160 @@
+{
+	"name": "voter-portal",
+	"$schema": "node_modules/nx/schemas/project-schema.json",
+	"projectType": "application",
+	"prefix": "vp",
+	"sourceRoot": "./src",
+	"tags": [
+		"type:app"
+	],
+	"targets": {
+		"build": {
+			"executor": "./:browser",
+			"outputs": [
+				"{options.outputPath}"
+			],
+			"options": {
+				"baseHref": "/vote/",
+				"outputPath": "dist",
+				"index": "./src/index.html",
+				"main": "./src/main.ts",
+				"polyfills": [
+					"./src/polyfills.ts",
+					"zone.js"
+				],
+				"tsConfig": "./tsconfig.app.json",
+				"inlineStyleLanguage": "scss",
+				"assets": [
+					"./src/assets"
+				],
+				"styles": [
+					"./src/styles.scss"
+				],
+				"scripts": [
+					{
+						"input": "vendor/voting-client-js/dist/ov-api.js",
+						"bundleName": "crypto.ov-api",
+						"inject": true
+					},
+					{
+						"input": "vendor/voting-client-js/dist/ov-worker.js",
+						"bundleName": "crypto.ov-worker",
+						"inject": true
+					}
+				],
+				"stylePreprocessorOptions": {
+					"includePaths": [
+						"./src",
+						"node_modules"
+					]
+				},
+				"allowedCommonJsDependencies": [
+					"lodash"
+				]
+			},
+			"configurations": {
+				"production": {
+					"optimization": {
+						"scripts": true,
+						"styles": {
+							"minify": true,
+							"inlineCritical": false
+						},
+						"fonts": true
+					},
+					"namedChunks": true,
+					"subresourceIntegrity": true,
+					"budgets": [
+						{
+							"type": "initial",
+							"maximumWarning": "2000kb",
+							"maximumError": "10mb"
+						},
+						{
+							"type": "anyComponentStyle",
+							"maximumWarning": "2kb",
+							"maximumError": "4kb"
+						}
+					],
+					"fileReplacements": [
+						{
+							"replace": "./libs/data-access/src/lib/environments/environment.ts",
+							"with": "./libs/data-access/src/lib/environments/environment.prod.ts"
+						}
+					],
+					"outputHashing": "none"
+				},
+				"development": {
+					"buildOptimizer": false,
+					"optimization": false,
+					"vendorChunk": true,
+					"extractLicenses": false,
+					"sourceMap": true,
+					"namedChunks": true
+				},
+				"development-standalone": {
+					"buildOptimizer": false,
+					"optimization": false,
+					"vendorChunk": true,
+					"extractLicenses": false,
+					"sourceMap": true,
+					"namedChunks": true,
+					"fileReplacements": [
+						{
+							"replace": "./libs/data-access/src/lib/ov-backend/ov-backend.service.ts",
+							"with": "./libs/data-access/src/lib/ov-backend/mock-ov-backend.service.ts"
+						}
+					],
+					"scripts": []
+				}
+			},
+			"defaultConfiguration": "production"
+		},
+		"serve": {
+			"executor": "@angular-devkit/build-angular:dev-server",
+			"options": {
+				"proxyConfig": "proxy.config.json"
+			},
+			"configurations": {
+				"production": {
+					"buildTarget": "voter-portal:build:production"
+				},
+				"development": {
+					"buildTarget": "voter-portal:build:development"
+				},
+				"development-standalone": {
+					"buildTarget": "voter-portal:build:development-standalone"
+				}
+			},
+			"defaultConfiguration": "development"
+		},
+		"lint": {
+			"executor": "@nx/eslint:lint",
+			"outputs": [
+				"{options.outputFile}"
+			],
+			"options": {
+				"lintFilePatterns": [
+					"./src/**/*.ts",
+					"./src/**/*.html"
+				]
+			}
+		},
+		"test": {
+			"executor": "@nx/jest:jest",
+			"outputs": [
+				"{workspaceRoot}/coverage/{projectName}"
+			],
+			"options": {
+				"jestConfig": "jest.config.app.ts",
+				"passWithNoTests": true
+			},
+			"configurations": {
+				"ci": {
+					"ci": true,
+					"codeCoverage": true
+				}
+			}
+		}
+	}
+}

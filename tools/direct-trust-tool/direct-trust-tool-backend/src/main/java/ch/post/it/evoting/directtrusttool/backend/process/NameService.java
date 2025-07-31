@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static java.lang.String.format;
+import static java.lang.String.*;
 
 import java.util.NoSuchElementException;
 import java.util.regex.Matcher;

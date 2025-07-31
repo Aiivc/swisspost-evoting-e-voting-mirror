@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
@@ -32,10 +32,10 @@ public class RequestCcKeysController {
 	}
 
 	@PostMapping(produces = "application/json")
-	public void requestCcKeys() {
+	public void requestCCKeys() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
-		requestCcKeysService.requestCcKeys(electionEventId);
+		requestCcKeysService.requestCCKeys(electionEventId);
 
 		LOGGER.info("CC Keys successfully requested.");
 	}

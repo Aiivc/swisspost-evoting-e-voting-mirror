@@ -1,0 +1,7 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+export * from './lib/generate/generate.component';
+export * from './lib/generate-print-file/generate-print-file.component';
+export * from './lib/pre-configure/pre-configure.component';
+export * from './lib/pre-compute/pre-compute.component';

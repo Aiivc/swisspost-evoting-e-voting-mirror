@@ -1,20 +1,19 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
 import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ExtendedAuthenticationFactorValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.primitives.Bytes.concat;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -75,10 +74,10 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 		final String EA_id = validate(extendedAuthenticationFactor, l_EA);
 
 		// Operation.
-		final ImmutableByteArray salt_auth = cutToBitLength(hash.recursiveHash(HashableString.from(ee), HashableString.from("hAuth")), 128);
-		final ImmutableByteArray k = concat(stringToByteArray(EA_id), stringToByteArray("Auth"), stringToByteArray(SVK_id));
-		final ImmutableByteArray bhAuth_id = argon2.getArgon2id(k, salt_auth);
-
+		final byte[] salt_auth = cutToBitLength(hash.recursiveHash(HashableString.from(ee), HashableString.from("hAuth")), 128);
+		final byte[] k = concat(stringToByteArray(EA_id), stringToByteArray("Auth"), stringToByteArray(SVK_id));
+		final byte[] bhAuth_id = argon2.getArgon2id(k, salt_auth);
+		
 		return base64.base64Encode(bhAuth_id);
 	}
 }

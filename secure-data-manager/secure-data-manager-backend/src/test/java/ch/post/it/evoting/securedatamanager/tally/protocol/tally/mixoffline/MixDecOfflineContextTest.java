@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -14,14 +15,18 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("Building a MixDecOfflineContext with")
 class MixDecOfflineContextTest {
-
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
 
@@ -31,9 +36,8 @@ class MixDecOfflineContextTest {
 
 	@BeforeEach
 	void setup() {
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
-		ballotBoxId = uuidGenerator.generate();
+		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 	}
 

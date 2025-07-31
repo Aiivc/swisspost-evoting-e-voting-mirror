@@ -1,19 +1,40 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
-import java.util.List;
+import jakarta.annotation.PostConstruct;
 
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.securedatamanager.shared.process.AbstractEntityRepository;
+import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
+
+/**
+ * Implementation of the Ballot Repository
+ */
 @Repository
-@Transactional(readOnly = true)
-public interface WorkflowLogRepository extends CrudRepository<WorkflowLog, String> {
+public class WorkflowLogRepository extends AbstractEntityRepository {
 
-	List<WorkflowLog> findAll();
+	/**
+	 * Constructor
+	 *
+	 * @param databaseManager the injected database manager
+	 */
+	@Autowired
+	public WorkflowLogRepository(final DatabaseManager databaseManager) {
+		super(databaseManager);
+	}
 
+	@PostConstruct
+	@Override
+	public void initialize() {
+		super.initialize();
+	}
+
+	@Override
+	protected String entityName() {
+		return WorkflowLog.class.getSimpleName();
+	}
 }
-

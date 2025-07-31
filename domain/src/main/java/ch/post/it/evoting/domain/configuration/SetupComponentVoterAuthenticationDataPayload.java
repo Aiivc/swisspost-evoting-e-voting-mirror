@@ -1,22 +1,22 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -33,7 +33,7 @@ public final class SetupComponentVoterAuthenticationDataPayload implements Signe
 	private final String verificationCardSetId;
 
 	@JsonProperty
-	private final ImmutableList<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationData;
+	private final List<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationData;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -45,7 +45,7 @@ public final class SetupComponentVoterAuthenticationDataPayload implements Signe
 			@JsonProperty("verificationCardSetId")
 			final String verificationCardSetId,
 			@JsonProperty("setupComponentVoterAuthenticationData")
-			final ImmutableList<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationData,
+			final List<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationData,
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
@@ -54,29 +54,38 @@ public final class SetupComponentVoterAuthenticationDataPayload implements Signe
 	}
 
 	public SetupComponentVoterAuthenticationDataPayload(final String electionEventId, final String verificationCardSetId,
-			final ImmutableList<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationData) {
+			final List<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationData) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 
 		checkNotNull(setupComponentVoterAuthenticationData);
-		checkArgument(!setupComponentVoterAuthenticationData.isEmpty(), "The setup component voter authentications must not be empty.");
-		checkArgument(setupComponentVoterAuthenticationData.stream()
+		setupComponentVoterAuthenticationData.forEach(Preconditions::checkNotNull);
+		final List<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationsCopyData = List.copyOf(
+				setupComponentVoterAuthenticationData);
+		checkArgument(!setupComponentVoterAuthenticationsCopyData.isEmpty(), "The setup component voter authentications must not be empty.");
+		checkArgument(setupComponentVoterAuthenticationsCopyData.stream()
 						.allMatch(s -> s.electionEventId().equals(electionEventId) && s.verificationCardSetId().equals(verificationCardSetId)),
 				"All voter authentications must have the same election event id and verification card set id.");
-		checkArgument(allEqual(setupComponentVoterAuthenticationData.stream(), SetupComponentVoterAuthenticationData::ballotBoxId),
-				"All voter authentication data must have the same ballot box ids.");
-		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationData.stream()
-				.map(SetupComponentVoterAuthenticationData::verificationCardId)
-				.collect(toImmutableList())), "The list of voter authentication data must not contain any duplicate verification card ids.");
-		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationData.stream()
-				.map(SetupComponentVoterAuthenticationData::votingCardId)
-				.collect(toImmutableList())), "The list of voter authentication data must not contain any duplicate voting card ids.");
-		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationData.stream()
-				.map(SetupComponentVoterAuthenticationData::credentialId)
-				.collect(toImmutableList())), "The list of voter authentication data must not contain any duplicate credential ids.");
 
-		this.setupComponentVoterAuthenticationData = setupComponentVoterAuthenticationData;
+		checkArgument(allEqual(setupComponentVoterAuthenticationsCopyData.stream(), SetupComponentVoterAuthenticationData::votingCardSetId),
+				"All voter authentication data must have the same voting card set ids.");
+		checkArgument(allEqual(setupComponentVoterAuthenticationsCopyData.stream(), SetupComponentVoterAuthenticationData::ballotBoxId),
+				"All voter authentication data must have the same ballot box ids.");
+		checkArgument(allEqual(setupComponentVoterAuthenticationsCopyData.stream(), SetupComponentVoterAuthenticationData::ballotId),
+				"All voter authentication data must have the same ballot ids.");
+
+		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationsCopyData.stream()
+				.map(SetupComponentVoterAuthenticationData::verificationCardId)
+				.toList()), "The list of voter authentication data must not contain any duplicate verification card ids.");
+		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationsCopyData.stream()
+				.map(SetupComponentVoterAuthenticationData::votingCardId)
+				.toList()), "The list of voter authentication data must not contain any duplicate voting card ids.");
+		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationsCopyData.stream()
+				.map(SetupComponentVoterAuthenticationData::credentialId)
+				.toList()), "The list of voter authentication data must not contain any duplicate credential ids.");
+
+		this.setupComponentVoterAuthenticationData = setupComponentVoterAuthenticationsCopyData;
 	}
 
 	public String getElectionEventId() {
@@ -87,8 +96,8 @@ public final class SetupComponentVoterAuthenticationDataPayload implements Signe
 		return verificationCardSetId;
 	}
 
-	public ImmutableList<SetupComponentVoterAuthenticationData> getSetupComponentVoterAuthenticationData() {
-		return setupComponentVoterAuthenticationData;
+	public List<SetupComponentVoterAuthenticationData> getSetupComponentVoterAuthenticationData() {
+		return List.copyOf(setupComponentVoterAuthenticationData);
 	}
 
 	@Override
@@ -102,9 +111,8 @@ public final class SetupComponentVoterAuthenticationDataPayload implements Signe
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
-				HashableString.from(electionEventId),
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableList.from(setupComponentVoterAuthenticationData));
 	}

@@ -1,37 +1,40 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.SortedMap;
+
+import com.google.common.collect.ImmutableSortedMap;
+
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Regroups the outputs produced by the {@link VerificationCardSetDataGenerationService}.
+ * Regroups the outputs produced by the {@link VotingCardSetDataGenerationService}.
  */
 @SuppressWarnings("java:S115")
 public class ReturnCodesGenerationOutput {
 
 	private final String electionEventId;
 	private final String verificationCardSetId;
-	private final ImmutableList<String> verificationCardIds;
-	private final ImmutableList<String> shortVoteCastReturnCodes;
-	private final ImmutableList<String> longVoteCastReturnCodesAllowList;
-	private final ImmutableMap<String, String> returnCodesMappingTable;
-	private final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
+	private final List<String> verificationCardIds;
+	private final List<String> shortVoteCastReturnCodes;
+	private final List<String> longVoteCastReturnCodesAllowList;
+	private final ImmutableSortedMap<String, String> returnCodesMappingTable;
+	private final List<List<String>> shortChoiceReturnCodes;
 
 	/**
 	 * @throws NullPointerException      if any of the fields is null.
 	 * @throws FailedValidationException if {@code verificationCardSetId} is invalid.
 	 */
-	private ReturnCodesGenerationOutput(final String electionEventId, final String verificationCardSetId,
-			final ImmutableList<String> verificationCardIds, final ImmutableList<String> shortVoteCastReturnCodes,
-			final ImmutableList<String> longVoteCastReturnCodesAllowList, final ImmutableMap<String, String> returnCodesMappingTable,
-			final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes) {
+	private ReturnCodesGenerationOutput(final String electionEventId, final String verificationCardSetId, final List<String> verificationCardIds,
+			final List<String> shortVoteCastReturnCodes, final List<String> longVoteCastReturnCodesAllowList,
+			final SortedMap<String, String> returnCodesMappingTable, final List<List<String>> shortChoiceReturnCodes) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -43,11 +46,13 @@ public class ReturnCodesGenerationOutput {
 
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
-		this.verificationCardIds = verificationCardIds;
-		this.shortVoteCastReturnCodes = shortVoteCastReturnCodes;
-		this.longVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList;
-		this.returnCodesMappingTable = returnCodesMappingTable;
-		this.shortChoiceReturnCodes = shortChoiceReturnCodes;
+		this.verificationCardIds = List.copyOf(verificationCardIds);
+		this.shortVoteCastReturnCodes = List.copyOf(shortVoteCastReturnCodes);
+		this.longVoteCastReturnCodesAllowList = List.copyOf(longVoteCastReturnCodesAllowList);
+		this.returnCodesMappingTable = ImmutableSortedMap.copyOf(returnCodesMappingTable);
+		this.shortChoiceReturnCodes = shortChoiceReturnCodes.stream()
+				.map(List::copyOf)
+				.toList();
 	}
 
 	public String getElectionEventId() {
@@ -58,34 +63,34 @@ public class ReturnCodesGenerationOutput {
 		return verificationCardSetId;
 	}
 
-	public ImmutableList<String> getVerificationCardIds() {
+	public List<String> getVerificationCardIds() {
 		return verificationCardIds;
 	}
 
-	public ImmutableList<String> getShortVoteCastReturnCodes() {
+	public List<String> getShortVoteCastReturnCodes() {
 		return shortVoteCastReturnCodes;
 	}
 
-	public ImmutableList<String> getLongVoteCastReturnCodesAllowList() {
+	public List<String> getLongVoteCastReturnCodesAllowList() {
 		return longVoteCastReturnCodesAllowList;
 	}
 
-	public ImmutableMap<String, String> getReturnCodesMappingTable() {
+	public SortedMap<String, String> getReturnCodesMappingTable() {
 		return returnCodesMappingTable;
 	}
 
-	public ImmutableList<ImmutableList<String>> getShortChoiceReturnCodes() {
-		return shortChoiceReturnCodes;
+	public List<List<String>> getShortChoiceReturnCodes() {
+		return new ArrayList<>(shortChoiceReturnCodes);
 	}
 
 	public static class Builder {
 		private String electionEventId;
 		private String verificationCardSetId;
-		private ImmutableList<String> verificationCardIds;
-		private ImmutableList<String> shortVoteCastReturnCodes;
-		private ImmutableList<String> longVoteCastReturnCodesAllowList;
-		private ImmutableMap<String, String> returnCodesMappingTable;
-		private ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
+		private List<String> verificationCardIds;
+		private List<String> shortVoteCastReturnCodes;
+		private List<String> longVoteCastReturnCodesAllowList;
+		private SortedMap<String, String> returnCodesMappingTable;
+		private List<List<String>> shortChoiceReturnCodes;
 
 		public Builder setElectionEventId(final String electionEventId) {
 			this.electionEventId = electionEventId;
@@ -97,27 +102,27 @@ public class ReturnCodesGenerationOutput {
 			return this;
 		}
 
-		public Builder setVerificationCardIds(final ImmutableList<String> verificationCardIds) {
+		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
 
-		public Builder setShortVoteCastReturnCodes(final ImmutableList<String> shortVoteCastReturnCodes) {
+		public Builder setShortVoteCastReturnCodes(final List<String> shortVoteCastReturnCodes) {
 			this.shortVoteCastReturnCodes = shortVoteCastReturnCodes;
 			return this;
 		}
 
-		public Builder setLongVoteCastReturnCodesAllowList(final ImmutableList<String> longVoteCastReturnCodesAllowList) {
+		public Builder setLongVoteCastReturnCodesAllowList(final List<String> longVoteCastReturnCodesAllowList) {
 			this.longVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList;
 			return this;
 		}
 
-		public Builder setReturnCodesMappingTable(final ImmutableMap<String, String> returnCodesMappingTable) {
+		public Builder setReturnCodesMappingTable(final SortedMap<String, String> returnCodesMappingTable) {
 			this.returnCodesMappingTable = returnCodesMappingTable;
 			return this;
 		}
 
-		public Builder setShortChoiceReturnCodes(final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes) {
+		public Builder setShortChoiceReturnCodes(final List<List<String>> shortChoiceReturnCodes) {
 			this.shortChoiceReturnCodes = shortChoiceReturnCodes;
 			return this;
 		}

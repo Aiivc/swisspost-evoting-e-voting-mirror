@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -32,6 +33,7 @@ public class ElectionEventService {
 	 * @throws NullPointerException      if any input parameter is null.
 	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
 	 */
+	@Transactional
 	public ElectionEventEntity save(final String electionEventId, final GqGroup encryptionGroup) {
 		validateUUID(electionEventId);
 		checkNotNull(encryptionGroup);
@@ -49,21 +51,12 @@ public class ElectionEventService {
 	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
 	 * @throws IllegalStateException     if no election event is found for the given election event id.
 	 */
+	@Transactional
 	public ElectionEventEntity retrieveElectionEventEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		return electionEventRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)));
-	}
-
-	/**
-	 * @param electionEventId the election event id of the election event entity to look for. Must be non-null and a valid UUID.
-	 * @return true of the corresponding election event entity exists, false otherwise.
-	 */
-	public boolean exists(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return electionEventRepository.existsById(electionEventId);
 	}
 
 	/**
@@ -75,6 +68,7 @@ public class ElectionEventService {
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws IllegalStateException     if the encryption group is not found for this {@code electionEventId}.
 	 */
+	@Transactional
 	@Cacheable("gqGroups")
 	public GqGroup getEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);

@@ -1,32 +1,46 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+import java.util.Objects;
 
 public record VoterInitialCodesPayload(String electionEventId,
 									   String verificationCardSetId,
-									   ImmutableList<VoterInitialCodes> voterInitialCodes) {
+									   List<VoterInitialCodes> voterInitialCodes) {
 
-	public VoterInitialCodesPayload {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+	public VoterInitialCodesPayload(
+			final String electionEventId,
+			final String verificationCardSetId,
+			final List<VoterInitialCodes> voterInitialCodes) {
+
+		this.electionEventId = validateUUID(electionEventId);
+		this.verificationCardSetId = validateUUID(verificationCardSetId);
+
 		checkNotNull(voterInitialCodes);
-
 		checkArgument(!voterInitialCodes.isEmpty(), "The voter initial codes list must not be empty.");
-		checkArgument(hasNoDuplicates(voterInitialCodes.stream().map(VoterInitialCodes::voterIdentification).collect(toImmutableList())),
+		checkArgument(voterInitialCodes.stream().allMatch(Objects::nonNull),
+				"The voter initial codes list must not contain null elements.");
+		this.voterInitialCodes = List.copyOf(voterInitialCodes);
+
+
+		checkArgument(hasNoDuplicates(this.voterInitialCodes.stream().map(VoterInitialCodes::voterIdentification).toList()),
 				"The list of voter initial codes must not contain any duplicate voter identifications.");
-		checkArgument(hasNoDuplicates(voterInitialCodes.stream().map(VoterInitialCodes::votingCardId).collect(toImmutableList())),
+		checkArgument(hasNoDuplicates(this.voterInitialCodes.stream().map(VoterInitialCodes::votingCardId).toList()),
 				"The list of voter initial codes must not contain any duplicate voting card ids.");
-		checkArgument(hasNoDuplicates(voterInitialCodes.stream().map(VoterInitialCodes::verificationCardId).collect(toImmutableList())),
+		checkArgument(hasNoDuplicates(this.voterInitialCodes.stream().map(VoterInitialCodes::verificationCardId).toList()),
 				"The list of voter initial codes must not contain any duplicate verification card ids.");
+	}
+
+	@Override
+	public List<VoterInitialCodes> voterInitialCodes() {
+		return List.copyOf(voterInitialCodes);
 	}
 
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
@@ -30,7 +30,7 @@ public record PartialDecryptPCCOutput(GroupVector<GqElement, GqGroup> exponentia
 		checkArgument(exponentiatedGammas.size() == exponentiationProofs.size(),
 				"There must be as many exponentiated gammas as there are exponentiation proofs.");
 
-		// Cross-group checks.
+		// Cross group checks.
 		checkArgument(exponentiatedGammas.getGroup().hasSameOrderAs(exponentiationProofs.getGroup()),
 				"The exponentiated gammas and exponentiation proofs do not have the same group order.");
 

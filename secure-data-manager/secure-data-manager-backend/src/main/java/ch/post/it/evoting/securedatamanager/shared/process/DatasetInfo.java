@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
 
-public record DatasetInfo(String outputFolder, ImmutableList<String> filenames) {
+public record DatasetInfo(String outputFolder, List<String> filenames) {
 }

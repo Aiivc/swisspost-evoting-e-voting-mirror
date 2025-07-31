@@ -1,11 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Injectable} from '@angular/core';
-import {ExportInfo} from '@sdm/shared-util-types';
-import {Observable} from 'rxjs';
-import {environment} from '@sdm/shared-ui-config';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { ExportInfo } from '@sdm/shared-util-types';
+import { Observable } from 'rxjs';
+import { environment } from '@sdm/shared-ui-config';
 
 @Injectable({
   providedIn: 'root',

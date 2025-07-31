@@ -1,14 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,17 +20,18 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 
 /**
@@ -36,6 +40,8 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 @DisplayName("MixDecOfflineAlgorithm calling mixDecOffline with")
 class MixDecOfflineAlgorithmTest {
 
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
 
@@ -46,7 +52,7 @@ class MixDecOfflineAlgorithmTest {
 	private String ballotBoxId;
 	private int numberOfAllowedWriteInsPlusOne;
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
-	private ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords;
+	private List<char[]> electoralBoardMembersPasswords;
 	private MixDecOfflineContext mixDecOfflineContext;
 	private MixDecOfflineInput mixDecOfflineInput;
 
@@ -61,10 +67,8 @@ class MixDecOfflineAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
-		ballotBoxId = uuidGenerator.generate();
-
+		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		mixDecOfflineContext = new MixDecOfflineContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)
@@ -76,8 +80,8 @@ class MixDecOfflineAlgorithmTest {
 		final int n = RANDOM.nextInt(4) + 2;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
-		electoralBoardMembersPasswords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1_1".toCharArray()),
-				new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray()));
+		electoralBoardMembersPasswords = Stream.of("Password_ElectoralBoard1_1".toCharArray(), "Password_ElectoralBoard2_2".toCharArray())
+				.toList();
 		mixDecOfflineInput = new MixDecOfflineInput(partiallyDecryptedVotes, electoralBoardMembersPasswords);
 	}
 

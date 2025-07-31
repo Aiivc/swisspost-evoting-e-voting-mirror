@@ -1,9 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareAlgorithm.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,13 +20,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
@@ -34,7 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 /**
  * Tests of CreateLVCCShareAlgorithm.
@@ -70,10 +72,10 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			confirmationKey = gqGroupGenerator.genMember();
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-			final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-			final String electionEventId = uuidGenerator.generate();
-			final String verificationCardSetId = uuidGenerator.generate();
-			verificationCardId = uuidGenerator.generate();
+			final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
 			context = new LVCCHashContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, verificationCardId);
 			input = new CreateLVCCShareInput(confirmationKey, ccrjReturnCodesGenerationSecretKey);
@@ -98,12 +100,12 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			final LVCCHashContext lvccHashContext = new LVCCHashContext(gqGroup, context.nodeId(), context.electionEventId(),
 					context.verificationCardSetId(), context.verificationCardId());
 
-			doReturn(ImmutableByteArray.of((byte) 0x4)).when(hash).recursiveHash(any(), any());
+			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any(), any());
 			doReturn(gqGroupGenerator.genMember()).when(hash).hashAndSquare(any(), any());
 
 			final CreateLVCCShareOutput output = createLVCCShareAlgorithm.createLVCCShare(lvccHashContext, createLVCCShareInput);
 
-			assertEquals(0, output.confirmationAttemptId());
+			assertEquals(0, output.confirmationAttempts());
 			assertEquals(gqGroup, output.longVoteCastReturnCodeShare().getGroup());
 		}
 
@@ -146,7 +148,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 		void exceededAttempts() {
 			when(verificationCardStateService.isSentVote(verificationCardId)).thenReturn(true);
 			when(verificationCardStateService.isNotConfirmedVote(verificationCardId)).thenReturn(true);
-			when(verificationCardStateService.getNextConfirmationAttemptId(verificationCardId)).thenReturn(MAX_CONFIRMATION_ATTEMPTS);
+			when(verificationCardStateService.getConfirmationAttempts(verificationCardId)).thenReturn(MAX_CONFIRMATION_ATTEMPTS);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> createLVCCShareAlgorithm.createLVCCShare(context, input));

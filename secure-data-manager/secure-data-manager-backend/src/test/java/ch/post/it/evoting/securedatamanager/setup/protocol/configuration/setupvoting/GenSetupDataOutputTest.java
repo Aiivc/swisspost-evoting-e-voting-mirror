@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -7,9 +7,13 @@ import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqEle
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,16 +21,15 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
@@ -34,19 +37,19 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 class GenSetupDataOutputTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final GqGroup group = GroupTestData.getLargeGqGroup();
 	private GenSetupDataOutput.Builder outputBuilder;
 
 	@BeforeEach
 	void setUp() {
-		final ImmutableList<String> verificationCardSetIds = ImmutableList.of(
-				uuidGenerator.generate(),
-				uuidGenerator.generate()
+		final List<String> verificationCardSetIds = List.of(
+				random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet)
 		);
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(group, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(group);
-		final ImmutableMap<String, PrimesMappingTable> primesMappingTables = ImmutableMap.of(
+		final Map<String, PrimesMappingTable> primesMappingTables = Map.of(
 				verificationCardSetIds.get(0), primesMappingTableGenerator.generate(4, 1),
 				verificationCardSetIds.get(1), primesMappingTableGenerator.generate(2, 2)
 		);

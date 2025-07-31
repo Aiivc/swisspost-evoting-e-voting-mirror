@@ -1,6 +1,3 @@
-/*
- * (c) Copyright 2025 Swiss Post Ltd.
- */
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, ElementRef, Input, OnChanges, Self } from '@angular/core';
 import { CommonModule } from '@angular/common';

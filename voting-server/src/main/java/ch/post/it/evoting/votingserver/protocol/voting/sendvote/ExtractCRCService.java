@@ -1,25 +1,28 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodeShare;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
@@ -65,10 +68,13 @@ public class ExtractCRCService {
 	 *                                   <li>the context ids are invalid.</li>
 	 *                                  </ul>
 	 */
-	public ExtractCRCOutput extractCRC(final ContextIds contextIds,
-			final ImmutableList<ControlComponentlCCSharePayload> controlComponentLCCSharePayloads) {
+	public ExtractCRCOutput extractCRC(final ContextIds contextIds, final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 		checkNotNull(contextIds);
-		validate(controlComponentLCCSharePayloads);
+		final List<ControlComponentLCCSharePayload> controlComponentlVCCSharePayloadsCopy = checkNotNull(controlComponentLCCSharePayloads).stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
+		checkArgument(controlComponentlVCCSharePayloadsCopy.size() == NODE_IDS.size(),
+				"There is the wrong number of Control Component LCC Share payloads.");
 
 		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
@@ -79,12 +85,12 @@ public class ExtractCRCService {
 
 		// Retrieve short Choice Return Codes by combining CCR shares and looking up the Return Codes Mapping Table.
 		final PrimesMappingTable primesMappingTable = verificationCardService.getPrimesMappingTable(verificationCardId);
-		final ImmutableList<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(primesMappingTable);
+		final List<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(primesMappingTable);
 
-		final ImmutableList<GroupVector<GqElement, GqGroup>> lCCShares = controlComponentLCCSharePayloads.stream()
-				.map(ControlComponentlCCSharePayload::getLongChoiceReturnCodeShare)
-				.map(LongChoiceReturnCodeShare::longChoiceReturnCodeShare)
-				.collect(toImmutableList());
+		final List<GroupVector<GqElement, GqGroup>> lCCShares = controlComponentLCCSharePayloads.stream()
+				.map(ControlComponentLCCSharePayload::getLongChoiceReturnCodesShare)
+				.map(LongChoiceReturnCodesShare::longChoiceReturnCodeShare)
+				.toList();
 
 		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
 

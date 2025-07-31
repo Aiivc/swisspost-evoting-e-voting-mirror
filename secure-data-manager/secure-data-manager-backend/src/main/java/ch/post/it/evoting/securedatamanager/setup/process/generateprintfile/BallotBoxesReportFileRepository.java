@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
@@ -37,7 +37,7 @@ public class BallotBoxesReportFileRepository {
 	public BallotBoxesReportFileRepository(
 			final ObjectMapper objectMapper,
 			final PathResolver pathResolver,
-			@Value("${sdm.election-event-seed}")
+			@Value("${sdm.election.event.seed}")
 			final String electionEventSeed) {
 		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;

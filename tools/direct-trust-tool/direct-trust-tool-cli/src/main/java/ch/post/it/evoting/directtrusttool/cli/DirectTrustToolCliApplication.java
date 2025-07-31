@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli;
 
@@ -25,6 +25,7 @@ public class DirectTrustToolCliApplication implements CommandLineRunner, ExitCod
 			final BaseCommand command) {
 		this.factory = factory;
 		this.command = command;
+		;
 	}
 
 	public static void main(final String[] args) {

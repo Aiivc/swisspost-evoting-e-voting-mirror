@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,27 +27,37 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.domain.generators.SetupComponentTallyDataPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
 @DisplayName("A SetupComponentTallyDataPayloadService")
 class SetupComponentTallyDataPayloadServiceTest {
-	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-	private static final SetupComponentTallyDataPayloadGenerator generator = new SetupComponentTallyDataPayloadGenerator();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Hash hashService = HashFactory.createHash();
 
-	private static final String MISSING_ELECTION_EVENT_ID = uuidGenerator.generate();
-	private static final String EXISTING_ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String MISSING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String INVALID_ID = "invalidId";
 
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
 	private static SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
-	private static String electionEventId;
-	private static String verificationCardSetId;
 
 	@BeforeAll
 	static void setUpAll(
@@ -58,12 +70,34 @@ class SetupComponentTallyDataPayloadServiceTest {
 		final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepository =
 				new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);
 
-		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = generator.generate();
-		electionEventId = setupComponentTallyDataPayload.getElectionEventId();
-		verificationCardSetId = setupComponentTallyDataPayload.getVerificationCardSetId();
+		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = validSetupComponentTallyDataPayload(ELECTION_EVENT_ID,
+				VERIFICATION_CARD_SET_ID);
 		setupComponentTallyDataPayloadFileRepository.save(setupComponentTallyDataPayload);
 
 		setupComponentTallyDataPayloadService = new SetupComponentTallyDataPayloadService(setupComponentTallyDataPayloadFileRepository);
+	}
+
+	private static SetupComponentTallyDataPayload validSetupComponentTallyDataPayload(final String electionEventId,
+			final String verificationCardSetId) {
+		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
+		final List<String> verificationCardIds = List.of(
+				random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet));
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = GroupVector.of(
+				SerializationUtils.getPublicKey(),
+				SerializationUtils.getPublicKey(),
+				SerializationUtils.getPublicKey());
+
+		final String ballotBoxAlias = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
+				verificationCardSetId, ballotBoxAlias, encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+
+		final byte[] payloadHash = hashService.recursiveHash(setupComponentTallyDataPayload);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
+		setupComponentTallyDataPayload.setSignature(signature);
+
+		return setupComponentTallyDataPayload;
 	}
 
 	@Nested
@@ -90,8 +124,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 
 		@BeforeEach
 		void setUp() {
-			final int numberOfEligibleVoters = 3;
-			setupComponentTallyDataPayload = generator.generate(electionEventId, verificationCardSetId, numberOfEligibleVoters);
+			setupComponentTallyDataPayload = validSetupComponentTallyDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 		}
 
 		@Test
@@ -99,7 +132,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 		void saveValidPayload() {
 			assertDoesNotThrow(() -> setupComponentTallyDataPayloadServiceTemp.save(setupComponentTallyDataPayload));
 
-			assertTrue(Files.exists(pathResolver.resolveVerificationCardSetPath(electionEventId, verificationCardSetId)
+			assertTrue(Files.exists(pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)
 					.resolve(CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD)));
 		}
 
@@ -118,27 +151,27 @@ class SetupComponentTallyDataPayloadServiceTest {
 		@Test
 		@DisplayName("for valid election event and verification card set returns true")
 		void existValidElectionEvent() {
-			assertTrue(setupComponentTallyDataPayloadService.exist(electionEventId, verificationCardSetId));
+			assertTrue(setupComponentTallyDataPayloadService.exist(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 		}
 
 		@Test
 		@DisplayName("for null input throws NullPointerException")
 		void existNullInput() {
-			assertThrows(NullPointerException.class, () -> setupComponentTallyDataPayloadService.exist(null, verificationCardSetId));
+			assertThrows(NullPointerException.class, () -> setupComponentTallyDataPayloadService.exist(null, VERIFICATION_CARD_SET_ID));
 			assertThrows(NullPointerException.class, () -> setupComponentTallyDataPayloadService.exist(EXISTING_ELECTION_EVENT_ID, null));
 		}
 
 		@Test
 		@DisplayName("for invalid input throws FailedValidationException")
 		void existInvalidInput() {
-			assertThrows(FailedValidationException.class, () -> setupComponentTallyDataPayloadService.exist(INVALID_ID, verificationCardSetId));
+			assertThrows(FailedValidationException.class, () -> setupComponentTallyDataPayloadService.exist(INVALID_ID, VERIFICATION_CARD_SET_ID));
 			assertThrows(FailedValidationException.class, () -> setupComponentTallyDataPayloadService.exist(EXISTING_ELECTION_EVENT_ID, INVALID_ID));
 		}
 
 		@Test
 		@DisplayName("for non existing election event returns false")
 		void existNonExistingElectionEvent() {
-			assertFalse(setupComponentTallyDataPayloadService.exist(MISSING_ELECTION_EVENT_ID, verificationCardSetId));
+			assertFalse(setupComponentTallyDataPayloadService.exist(MISSING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 		}
 
 	}
@@ -151,35 +184,35 @@ class SetupComponentTallyDataPayloadServiceTest {
 		@Test
 		@DisplayName("existing election event and verification card set returns expected setup component tally data payload")
 		void loadExistingElectionEventValidSignature() {
-			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = setupComponentTallyDataPayloadService.load(electionEventId,
-					verificationCardSetId);
+			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = setupComponentTallyDataPayloadService.load(ELECTION_EVENT_ID,
+					VERIFICATION_CARD_SET_ID);
 
-			assertEquals(electionEventId, setupComponentTallyDataPayload.getElectionEventId());
+			assertEquals(ELECTION_EVENT_ID, setupComponentTallyDataPayload.getElectionEventId());
 		}
 
 		@Test
 		@DisplayName("null input throws NullPointerException")
 		void loadNullInput() {
-			assertThrows(NullPointerException.class, () -> setupComponentTallyDataPayloadService.load(null, verificationCardSetId));
-			assertThrows(NullPointerException.class, () -> setupComponentTallyDataPayloadService.load(electionEventId, null));
+			assertThrows(NullPointerException.class, () -> setupComponentTallyDataPayloadService.load(null, VERIFICATION_CARD_SET_ID));
+			assertThrows(NullPointerException.class, () -> setupComponentTallyDataPayloadService.load(ELECTION_EVENT_ID, null));
 		}
 
 		@Test
 		@DisplayName("invalid input throws FailedValidationException")
 		void loadInvalidInput() {
-			assertThrows(FailedValidationException.class, () -> setupComponentTallyDataPayloadService.load(INVALID_ID, verificationCardSetId));
-			assertThrows(FailedValidationException.class, () -> setupComponentTallyDataPayloadService.load(electionEventId, INVALID_ID));
+			assertThrows(FailedValidationException.class, () -> setupComponentTallyDataPayloadService.load(INVALID_ID, VERIFICATION_CARD_SET_ID));
+			assertThrows(FailedValidationException.class, () -> setupComponentTallyDataPayloadService.load(ELECTION_EVENT_ID, INVALID_ID));
 		}
 
 		@Test
 		@DisplayName("existing election event and verification card set but with missing payload throws IllegalStateException")
 		void loadMissingPayload() {
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> setupComponentTallyDataPayloadService.load(MISSING_ELECTION_EVENT_ID, verificationCardSetId));
+					() -> setupComponentTallyDataPayloadService.load(MISSING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 
 			final String errorMessage = String.format(
 					"Requested setup component tally data payload is not present. [electionEventId: %s, verificationCardSetId: %s]",
-					MISSING_ELECTION_EVENT_ID, verificationCardSetId);
+					MISSING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 		}
 

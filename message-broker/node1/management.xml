@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 <management-context xmlns="http://activemq.apache.org/schema">
 	<!--<connector connector-port="1099"/>-->

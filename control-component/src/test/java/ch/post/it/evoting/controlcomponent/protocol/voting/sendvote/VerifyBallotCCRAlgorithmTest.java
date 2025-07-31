@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -24,19 +25,22 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of VerifyBallotCCRAlgorithm.
@@ -49,11 +53,13 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private static final int DELTA_MAX = 1;
 	private static final int DELTA = DELTA_MAX;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final Hash hash = HashFactory.createHash();
 	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = spy(new PrimesMappingTableAlgorithms());
 	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
 	private static VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
+	private final Random random = RandomFactory.createRandom();
 	private VerifyBallotCCRContext context;
 	private VerifyBallotCCRInput input;
 	private VerifyBallotCCRInput.Builder verifyBallotCCRInputBuilder;
@@ -65,16 +71,12 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	}
 
 	@BeforeEach
-	@SuppressWarnings("java:S117")
 	void setUp() {
 		verifyBallotCCRContextBuilder = new VerifyBallotCCRContext.Builder();
-
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		final String electionEventId = uuidGenerator.generate();
-		final String verificationCardSetId = uuidGenerator.generate();
-		final String verificationCardId = uuidGenerator.generate();
-
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(1);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqElement verificationCardPublicKey = gqGroupGenerator.genMember();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
 				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));

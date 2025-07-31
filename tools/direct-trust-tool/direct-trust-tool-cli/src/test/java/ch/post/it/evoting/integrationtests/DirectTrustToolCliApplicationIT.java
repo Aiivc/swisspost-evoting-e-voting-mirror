@@ -1,8 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.integrationtests;
 
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.lang.String.format;
 import static java.nio.file.Files.list;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,12 +36,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.directtrusttool.backend.process.session.Phase;
 import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
@@ -60,8 +61,7 @@ public class DirectTrustToolCliApplicationIT {
 
 	@Test
 	void testHappyPath() throws IOException, InterruptedException {
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		final String sessionId = uuidGenerator.generate();
+		final String sessionId = createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 
 		// DTT process
 		keystoreGeneration(sessionId);
@@ -80,7 +80,7 @@ public class DirectTrustToolCliApplicationIT {
 
 		// given
 		final String components = Arrays.stream(Alias.values()).map(Alias::get).reduce((a, b) -> a + "," + b).orElse("");
-		final LocalDate date = LocalDateUtils.now().plusDays(1);
+		final LocalDate date = LocalDate.now().plusDays(1);
 		final String country = "testCountry";
 		final String state = "Aargau";
 		final String locality = "testLocality";
@@ -156,6 +156,7 @@ public class DirectTrustToolCliApplicationIT {
 		assertEquals(Phase.KEYSTORES_DOWNLOAD, sessionService.getSessionPhase(sessionId));
 
 		// givens
+		final String suffix = "Test";
 		final Path keystoreZip = tempDir.resolve("test_keystores.zip");
 
 		// when
@@ -189,6 +190,9 @@ public class DirectTrustToolCliApplicationIT {
 		// precondition
 		assertEquals(Phase.KEYSTORES_DOWNLOAD, sessionService.getSessionPhase(sessionId));
 
+		// givens
+		final long expectedCount = Alias.values().length * 2L;
+
 		// when
 		application.run(
 				"clear",
@@ -212,10 +216,8 @@ public class DirectTrustToolCliApplicationIT {
 				.forEach(alias -> {
 					final Path keystorePath = keystoresPath.resolve(alias.get());
 					try {
-						final char[] password = Files.readString(keystorePath.resolve(format("integration_direct_trust_pw_%s.txt", alias.get())))
-								.toCharArray();
-						final KeyStore keystore = KeyStore.getInstance(
-								keystorePath.resolve(format("integration_direct_trust_keystore_%s.p12", alias.get())).toFile(), password);
+						final char[] password = Files.readString(keystorePath.resolve(format("integration_direct_trust_pw_%s.txt", alias.get()))).toCharArray();
+						final KeyStore keystore = KeyStore.getInstance(keystorePath.resolve(format("integration_direct_trust_keystore_%s.p12", alias.get())).toFile(), password);
 						final Alias signingAlias = alias.hasPrivateKey() ? alias : null;
 						assertTrue(KeystoreValidator.validateKeystore(keystore, signingAlias, password).isVerified());
 					} catch (final KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {

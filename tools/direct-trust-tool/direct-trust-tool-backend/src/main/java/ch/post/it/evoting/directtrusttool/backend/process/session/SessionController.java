@@ -1,10 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process.session;
 
-import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+
+import java.util.Set;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +16,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.directtrusttool.backend.RouteConstants;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -39,7 +43,7 @@ public class SessionController {
 	public Phase sessionPhase(
 			@PathVariable
 			final String sessionId) {
-		validateSessionId(sessionId);
+		validateUUID(sessionId);
 		return sessionService.getSessionPhase(sessionId);
 	}
 
@@ -47,15 +51,15 @@ public class SessionController {
 	public void deleteSession(
 			@PathVariable
 			final String sessionId) {
-		validateSessionId(sessionId);
+		validateUUID(sessionId);
 		sessionService.deleteSession(sessionId);
 	}
 
 	@GetMapping(value = "{sessionId}/selected", produces = "application/json")
-	public ImmutableSet<Alias> getSelectedKeystore(
+	public Set<Alias> getSelectedKeystore(
 			@PathVariable
 			final String sessionId) {
-		validateSessionId(sessionId);
+		validateUUID(sessionId);
 		return sessionService.getCurrentComponents(sessionId);
 	}
 
@@ -65,7 +69,7 @@ public class SessionController {
 			final String sessionId,
 			@PathVariable
 			final String key) {
-		validateSessionId(sessionId);
+		validateUUID(sessionId);
 		checkNotNull(key);
 		return componentStorageRepository.getGlobalStorageKey(sessionId, key);
 	}

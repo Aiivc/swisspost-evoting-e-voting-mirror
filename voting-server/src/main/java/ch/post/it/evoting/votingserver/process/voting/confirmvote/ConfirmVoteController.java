@@ -1,14 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,11 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
-import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.process.Constants;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
-import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
@@ -40,22 +34,16 @@ public class ConfirmVoteController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConfirmVoteController.class);
 
-	private final ConfirmVoteService confirmVoteService;
-	private final VerificationCardService verificationCardService;
+	private final VoteCastReturnCodeService voteCastReturnCodeService;
 	private final IdentifierValidationService identifierValidationService;
-	private final IdempotenceService<IdempotenceContext> idempotenceService;
 	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
 	public ConfirmVoteController(
-			final ConfirmVoteService confirmVoteService,
-			final VerificationCardService verificationCardService,
+			final VoteCastReturnCodeService voteCastReturnCodeService,
 			final IdentifierValidationService identifierValidationService,
-			final IdempotenceService<IdempotenceContext> idempotenceService,
 			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
-		this.confirmVoteService = confirmVoteService;
-		this.verificationCardService = verificationCardService;
+		this.voteCastReturnCodeService = voteCastReturnCodeService;
 		this.identifierValidationService = identifierValidationService;
-		this.idempotenceService = idempotenceService;
 		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
@@ -107,28 +95,17 @@ public class ConfirmVoteController {
 		identifierValidationService.validateContextIdsAndCredentialId(contextIds, credentialId);
 		LOGGER.debug("Validated context ids. [contextIds: {}, credentialId: {}]", contextIds, credentialId);
 
-		// Prepare idempotency context.
-		final int attemptId = verificationCardService.getNextConfirmationAttemptId(verificationCardId);
-		final String executionKey = String.format("%s-%s-%s-%s-%s", contextIds.electionEventId(), contextIds.verificationCardSetId(),
-				contextIds.verificationCardId(), credentialId, attemptId);
-		final Supplier<CompletableFuture<String>> execution = () -> {
-			// Verify authentication challenge.
-			verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE,
-					authenticationChallenge);
-
-			return confirmVoteService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey());
-		};
-		final Supplier<CompletableFuture<String>> getter = () ->
-				// Here we don't need to verify the challenge again because we will bypass the execution.
-				confirmVoteService.getShortVoteCastReturnCode(contextIds, credentialId);
+		// Verify authentication challenge.
+		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, authenticationChallenge);
 
 		// Retrieve short Vote Cast Return Code.
 		return Mono.just(1)
 				.subscribeOn(Schedulers.boundedElastic())
 				.map(integer ->
-						idempotenceService.execute(IdempotenceContext.CONFIRM_VOTE, executionKey, confirmVotePayload, execution, getter)
+						voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey())
 								.thenApply(shortVoteCastReturnCode -> {
-									LOGGER.info("Short Vote Cast Return Code retrieved successfully. [contextIds: {}, credentialId: {}]", contextIds,
+									LOGGER.info(
+											"Short Vote Cast Return Code retrieved successfully. [contextIds: {}, credentialId: {}]", contextIds,
 											credentialId);
 									return new ConfirmVoteResponsePayload(shortVoteCastReturnCode);
 								}))

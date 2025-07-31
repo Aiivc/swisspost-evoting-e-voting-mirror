@@ -1,19 +1,19 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
-import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -22,13 +22,11 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -38,13 +36,11 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashElectionEventContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyCCSchnorrProofsContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyCCSchnorrProofsInput;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsContext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsInput;
 
 /**
  * Implements the SetupTallyEB algorithm.
@@ -98,20 +94,15 @@ public class SetupTallyEBAlgorithm {
 		// Context.
 		final GqGroup p_q_g = electionEventContext.encryptionGroup();
 		final BigInteger q = p_q_g.getQ();
-		final GqElement g = p_q_g.getGenerator();
 		final String ee = electionEventContext.electionEventId();
 		final int delta_max = electionEventContext.maximumNumberOfWriteInsPlusOne();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = input.ccmElectionPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_ELpk_vector = input.ccmSchnorrProofs();
-		final ImmutableList<ImmutableByteArray> PW = input.electoralBoardMembersPasswords().stream()
-				.map(SafePasswordHolder::get)
-				.map(CharBuffer::wrap)
-				.map(StandardCharsets.UTF_8::encode)
-				.map(ByteBuffer::array)
-				.map(ImmutableByteArray::new)
-				.collect(toImmutableList());
+		final List<HashableByteArray> PW = input.electoralBoardMembersPasswords().stream()
+				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
+				.toList();
 		final int k = PW.size();
 
 		// Cross-checks.
@@ -124,16 +115,15 @@ public class SetupTallyEBAlgorithm {
 		// Operation.
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
 
-		final AuxiliaryInformation i_aux_CCM = AuxiliaryInformation.of(hContext, "SetupTallyCCM");
+		final List<String> i_aux_CCM = List.of(hContext, "SetupTallyCCM");
 
-		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
-				delta_max);
+		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), delta_max);
 		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk_vector, pi_ELpk_vector, i_aux_CCM);
 		final boolean VerifSch = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCCSchnorrProofsContext, verifyCCSchnorrProofsInput);
 
 		checkState(VerifSch, "The CCM Schnorr proofs are invalid.");
 
-		final AuxiliaryInformation i_aux_EB = AuxiliaryInformation.of(hContext, "SetupTallyEB", integerToString(1));
+		final List<String> i_aux_EB = List.of(hContext, "SetupTallyEB", integerToString(1));
 
 		final List<GqElement> EB_pk_elements = new ArrayList<>();
 		final List<SchnorrProof> pi_EB_elements = new ArrayList<>();
@@ -142,7 +132,7 @@ public class SetupTallyEBAlgorithm {
 					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
 							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
 
-			final GqElement EB_pk_i = g.exponentiate(EB_sk_i);
+			final GqElement EB_pk_i = p_q_g.getGenerator().exponentiate(EB_sk_i);
 
 			final SchnorrProof pi_EB_i = zeroKnowledgeProof.genSchnorrProof(EB_sk_i, EB_pk_i, i_aux_EB);
 
@@ -159,8 +149,9 @@ public class SetupTallyEBAlgorithm {
 				EL_pk_vector.get(2), EL_pk_vector.get(3), EB_pk);
 		final ElGamalMultiRecipientPublicKey EL_pk = elGamal.combinePublicKeys(EL_pk_vector_EB_pk);
 
-		// Wipe the passwords after usage.
-		input.electoralBoardMembersPasswords().forEach(SafePasswordHolder::clear);
+		// Wipe the passwords after usage
+		PW.forEach(PW_i -> Arrays.fill(PW_i.toHashableForm(), (byte) 0));
+		input.electoralBoardMembersPasswords().forEach(PW_i -> Arrays.fill(PW_i, '0'));
 
 		// Output.
 		return new SetupTallyEBOutput(EL_pk, EB_pk, pi_EB);

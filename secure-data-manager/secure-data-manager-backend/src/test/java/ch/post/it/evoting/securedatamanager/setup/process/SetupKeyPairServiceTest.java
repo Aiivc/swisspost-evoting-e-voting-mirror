@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -27,12 +28,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
@@ -43,8 +44,7 @@ class SetupKeyPairServiceTest {
 	private static final String INVALID_ELECTION_EVENT_ID = "invalidId";
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
-	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-
+	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static String electionEventId;
 	private static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
@@ -57,7 +57,7 @@ class SetupKeyPairServiceTest {
 			final Path tempDir) throws IOException {
 		gqGroup = GroupTestData.getGqGroup();
 		objectMapper = DomainObjectMapper.getNewInstance();
-		electionEventId = uuidGenerator.generate();
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
@@ -139,7 +139,7 @@ class SetupKeyPairServiceTest {
 		@Test
 		@DisplayName("non existing key pair throws IllegalArgumentException")
 		void loadNonExistingKeyPair() {
-			final String wrongElectionEventId = uuidGenerator.generate();
+			final String wrongElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> setupKeyPairService.load(wrongElectionEventId));
 
@@ -150,4 +150,3 @@ class SetupKeyPairServiceTest {
 	}
 
 }
-

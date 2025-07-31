@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
@@ -24,20 +24,18 @@ public enum WorkflowStep {
 	IMPORT_FROM_SETUP_3(SERVER_MODE_ONLINE),
 	UPLOAD_CONFIGURATION_1(SERVER_MODE_ONLINE),
 	CONSTITUTE_ELECTORAL_BOARD(SERVER_MODE_SETUP),
-	COLLECT_DATA_VERIFIER_SETUP(SERVER_MODE_SETUP),
+	SETUP_DATA_COLLECTION(SERVER_MODE_SETUP),
 	EXPORT_TO_ONLINE_4(SERVER_MODE_SETUP),
 	IMPORT_FROM_SETUP_4(SERVER_MODE_ONLINE),
 	UPLOAD_CONFIGURATION_2(SERVER_MODE_ONLINE),
-	CONFIGURE_VOTER_PORTAL(SERVER_MODE_ONLINE),
 	MIX_DOWNLOAD(SERVER_MODE_ONLINE),
 	MIX_BALLOT_BOX(SERVER_MODE_ONLINE),
 	DOWNLOAD_BALLOT_BOX(SERVER_MODE_ONLINE),
-	EXPORT_PARTIALLY_TO_TALLY_5(SERVER_MODE_ONLINE),
 	EXPORT_TO_TALLY_5(SERVER_MODE_ONLINE),
 	IMPORT_FROM_ONLINE_5(SERVER_MODE_TALLY),
 	DECRYPT(SERVER_MODE_TALLY),
 	DECRYPT_BALLOT_BOX(SERVER_MODE_TALLY),
-	COLLECT_DATA_VERIFIER_TALLY(SERVER_MODE_TALLY);
+	TALLY_DATA_COLLECTION(SERVER_MODE_TALLY);
 
 	private final ServerMode mode;
 
@@ -57,7 +55,6 @@ public enum WorkflowStep {
 			case 3 -> EXPORT_TO_ONLINE_3;
 			case 4 -> EXPORT_TO_ONLINE_4;
 			case 5 -> EXPORT_TO_TALLY_5;
-			case 50 -> EXPORT_PARTIALLY_TO_TALLY_5;
 			default -> null;
 		};
 	}
@@ -82,15 +79,19 @@ public enum WorkflowStep {
 		return UPLOAD_CONFIGURATION_2;
 	}
 
+	public WorkflowStep getParent() {
+		return switch (this) {
+			case MIX_BALLOT_BOX, DOWNLOAD_BALLOT_BOX -> MIX_DOWNLOAD;
+			case DECRYPT_BALLOT_BOX -> DECRYPT;
+			default -> throw new IllegalStateException("This step has no parent.");
+		};
+	}
+
 	public boolean isFractionable() {
 		return this.equals(MIX_DOWNLOAD) || this.equals(DECRYPT);
 	}
 
-	public boolean isOptional() {
-		return this.equals(EXPORT_PARTIALLY_TO_TALLY_5);
-	}
-
 	private static void validateExchangeIndex(final int exchangeIndex) {
-		checkArgument((exchangeIndex >= 1 && exchangeIndex <= 5) || exchangeIndex == 50, "ExchangeIndex value must be between 1 and 5, or 50");
+		checkArgument(exchangeIndex >= 1 && exchangeIndex <= 5, "ExchangeIndex value must be between 1 and 5");
 	}
 }

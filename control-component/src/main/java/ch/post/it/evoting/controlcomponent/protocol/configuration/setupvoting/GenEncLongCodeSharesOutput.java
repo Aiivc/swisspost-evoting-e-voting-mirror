@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
@@ -175,7 +175,7 @@ public class GenEncLongCodeSharesOutput {
 					"The Proofs of correct exponentiation of the Confirmation Keys is of incorrect size [size: expected: %s, actual: %s].",
 					N_E, proofsCorrectExponentiationConfirmationKeys.size());
 
-			// Cross-group checks.
+			// Cross group checks.
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodes.getGroup()
 							.hasSameOrderAs(exponentiatedEncryptedHashedConfirmationKeys.getGroup()),
 					"The Vector of exponentiated, encrypted, hashed partial Choice Return Codes and the Vector of exponentiated, encrypted, "

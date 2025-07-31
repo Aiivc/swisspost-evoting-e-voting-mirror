@@ -1,11 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.validateelectoralboard;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
+import java.util.List;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -17,9 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardMember;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
@@ -59,23 +57,19 @@ public class ValidateElectoralBoardController {
 			@RequestBody
 			final char[] electoralBoardPassword) {
 
-		// Create a safe copy of the password.
-		final SafePasswordHolder electoralBoardMemberPassword = new SafePasswordHolder(checkNotNull(electoralBoardPassword));
-
-		// Wipe the passwords after usage.
-		Arrays.fill(electoralBoardPassword, '\u0000');
-
 		final String electionEventId = electionEventService.findElectionEventId();
 
+		checkNotNull(electoralBoardPassword);
+
 		try {
-			return verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex, electoralBoardMemberPassword);
+			return verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex, electoralBoardPassword);
 		} catch (final InvalidPayloadSignatureException e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Constants.PAYLOAD_SIGNATURE_IS_INVALID);
 		}
 	}
 
 	@GetMapping()
-	public ImmutableList<BoardMember> getElectoralBoardMembers() {
+	public List<BoardMember> getElectoralBoardMembers() {
 		final ElectoralBoard electoralBoard = electoralBoardService.getElectoralBoard();
 		return electoralBoard.members();
 	}

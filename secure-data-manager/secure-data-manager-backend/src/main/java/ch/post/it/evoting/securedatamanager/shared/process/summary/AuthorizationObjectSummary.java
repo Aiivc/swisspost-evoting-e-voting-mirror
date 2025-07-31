@@ -1,10 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
-
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 
 public class AuthorizationObjectSummary {
 
@@ -14,13 +11,13 @@ public class AuthorizationObjectSummary {
 	private final String countingCircleId;
 	private final String countingCircleName;
 
-	private AuthorizationObjectSummary(final String domainOfInfluenceId, final String domainOfInfluenceType, final String domainOfInfluenceName,
-			final String countingCircleId, final String countingCircleName) {
-		this.domainOfInfluenceId = validateXsToken(domainOfInfluenceId);
-		this.domainOfInfluenceType = validateNonBlankUCS(domainOfInfluenceType);
-		this.domainOfInfluenceName = validateNonBlankUCS(domainOfInfluenceName);
-		this.countingCircleId = validateXsToken(countingCircleId);
-		this.countingCircleName = validateNonBlankUCS(countingCircleName);
+	private AuthorizationObjectSummary(String domainOfInfluenceId, String domainOfInfluenceType, String domainOfInfluenceName,
+			String countingCircleId, String countingCircleName) {
+		this.domainOfInfluenceId = domainOfInfluenceId;
+		this.domainOfInfluenceType = domainOfInfluenceType;
+		this.domainOfInfluenceName = domainOfInfluenceName;
+		this.countingCircleId = countingCircleId;
+		this.countingCircleName = countingCircleName;
 	}
 
 	public String getDomainOfInfluenceId() {
@@ -51,34 +48,33 @@ public class AuthorizationObjectSummary {
 		private String countingCircleId;
 		private String countingCircleName;
 
-		public Builder domainOfInfluenceId(final String domainOfInfluenceId) {
+		public Builder domainOfInfluenceId(String domainOfInfluenceId) {
 			this.domainOfInfluenceId = domainOfInfluenceId;
 			return this;
 		}
 
-		public Builder domainOfInfluenceType(final String domainOfInfluenceType) {
+		public Builder domainOfInfluenceType(String domainOfInfluenceType) {
 			this.domainOfInfluenceType = domainOfInfluenceType;
 			return this;
 		}
 
-		public Builder domainOfInfluenceName(final String domainOfInfluenceName) {
+		public Builder domainOfInfluenceName(String domainOfInfluenceName) {
 			this.domainOfInfluenceName = domainOfInfluenceName;
 			return this;
 		}
 
-		public Builder countingCircleId(final String countingCircleId) {
+		public Builder countingCircleId(String countingCircleId) {
 			this.countingCircleId = countingCircleId;
 			return this;
 		}
 
-		public Builder countingCircleName(final String countingCircleName) {
+		public Builder countingCircleName(String countingCircleName) {
 			this.countingCircleName = countingCircleName;
 			return this;
 		}
 
 		public AuthorizationObjectSummary build() {
-			return new AuthorizationObjectSummary(domainOfInfluenceId, domainOfInfluenceType, domainOfInfluenceName, countingCircleId,
-					countingCircleName);
+			return new AuthorizationObjectSummary(domainOfInfluenceId, domainOfInfluenceType, domainOfInfluenceName, countingCircleId, countingCircleName);
 		}
 	}
 }

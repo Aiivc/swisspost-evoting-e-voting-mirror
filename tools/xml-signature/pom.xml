@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.0.1</version>
+		<version>1.4.5.2</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -17,7 +17,7 @@
 	<artifactId>xml-signature</artifactId>
 
 	<properties>
-		<logback.version>1.5.18</logback.version>
+		<logback.version>1.5.13</logback.version>
 	</properties>
 
 	<dependencies>
@@ -35,10 +35,6 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>e-voting-libraries-domain</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-			<artifactId>e-voting-libraries-protocol-algorithms</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
@@ -104,7 +100,12 @@
 		<!-- org.junit.jupiter -->
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter</artifactId>
+			<artifactId>junit-jupiter-api</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-params</artifactId>
 			<scope>test</scope>
 		</dependency>
 
@@ -127,55 +128,8 @@
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-resources-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>copy-resources</id>
-						<phase>generate-test-resources</phase>
-						<goals>
-							<goal>copy-resources</goal>
-						</goals>
-						<configuration>
-							<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
-							<resources>
-								<resource>
-									<directory>${project.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/data-integration-service</directory>
-									<includes>
-										<include>configuration-anonymized.xml</include>
-									</includes>
-								</resource>
-								<resource>
-									<directory>${project.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/secure-data-manager-setup
-									</directory>
-									<includes>
-										<include>evoting-print*.xml</include>
-									</includes>
-								</resource>
-								<resource>
-									<directory>${project.parent.build.testOutputDirectory}/testdata</directory>
-									<includes>
-										<include>direct-trust/canton/*</include>
-										<include>direct-trust/secure-data-manager-setup/*</include>
-										<include>direct-trust/verifier/*</include>
-									</includes>
-								</resource>
-							</resources>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-surefire-plugin</artifactId>
-				<configuration>
-					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
 				<configuration>
-					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
 					<systemPropertyVariables>
 						<testBuildDirectory>${project.build.testOutputDirectory}</testBuildDirectory>
 						<testResourcesDirectory>${project.basedir}/src/test/resources</testResourcesDirectory>
@@ -192,7 +146,6 @@
 					<!-- Use PropertiesLauncher to load additional classpath -->
 					<layout>ZIP</layout>
 					<mainClass>ch.post.it.evoting.tools.xmlsignature.XmlSignatureApplication</mainClass>
-					<classifier>runnable</classifier>
 					<layers>
 						<enabled>false</enabled>
 					</layers>
@@ -204,6 +157,10 @@
 						</goals>
 					</execution>
 				</executions>
+			</plugin>
+			<plugin>
+				<groupId>ch.galinet</groupId>
+				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
 		</plugins>
 	</build>

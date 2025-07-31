@@ -1,43 +1,35 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public class AuthorizationSummary {
 
 	private final String authorizationId;
 	private final String authorizationName;
+	private final String authorizationAlias;
 	private final boolean isTest;
-	private final LocalDateTime fromDate;
-	private final LocalDateTime toDate;
+	private final Date fromDate;
+	private final java.util.Date toDate;
 	private final long numberOfVoters;
-	private final ImmutableList<AuthorizationObjectSummary> authorizationObjects;
+	private final List<AuthorizationObjectSummary> authorizationObjects;
 
-	private AuthorizationSummary(final String authorizationId, final String authorizationName, final boolean isTest,
-			final LocalDateTime fromDate, final LocalDateTime toDate, final long numberOfVoters,
-			final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
-		this.authorizationId = validateXsToken(authorizationId);
-		this.authorizationName = validateNonBlankUCS(authorizationName);
+	private AuthorizationSummary(final String authorizationId, final String authorizationName, final String authorizationAlias, final boolean isTest,
+			final Date fromDate, final Date toDate, final long numberOfVoters,
+			final List<AuthorizationObjectSummary> authorizationObjects) {
+		this.authorizationId = authorizationId;
+		this.authorizationName = authorizationName;
+		this.authorizationAlias = authorizationAlias;
 		this.isTest = isTest;
-		checkNotNull(fromDate);
-		checkNotNull(toDate);
-		checkArgument(fromDate.isBefore(toDate) || fromDate.equals(toDate), "The fromDate must not be after the toDate.");
 		this.fromDate = fromDate;
 		this.toDate = toDate;
-		checkArgument(numberOfVoters > 0, "The number of voters must be strictly positive.");
 		this.numberOfVoters = numberOfVoters;
-		this.authorizationObjects = checkNotNull(authorizationObjects);
+		this.authorizationObjects = authorizationObjects;
 	}
 
 	public String getAuthorizationId() {
@@ -48,16 +40,20 @@ public class AuthorizationSummary {
 		return authorizationName;
 	}
 
+	public String getAuthorizationAlias() {
+		return authorizationAlias;
+	}
+
 	@JsonProperty("isTest")
 	public boolean isTest() {
 		return isTest;
 	}
 
-	public LocalDateTime getFromDate() {
+	public Date getFromDate() {
 		return fromDate;
 	}
 
-	public LocalDateTime getToDate() {
+	public Date getToDate() {
 		return toDate;
 	}
 
@@ -65,7 +61,7 @@ public class AuthorizationSummary {
 		return numberOfVoters;
 	}
 
-	public ImmutableList<AuthorizationObjectSummary> getAuthorizationObjects() {
+	public List<AuthorizationObjectSummary> getAuthorizationObjects() {
 		return authorizationObjects;
 	}
 
@@ -73,11 +69,12 @@ public class AuthorizationSummary {
 
 		private String authorizationId;
 		private String authorizationName;
+		private String authorizationAlias;
 		private boolean isTest;
-		private LocalDateTime fromDate;
-		private LocalDateTime toDate;
+		private Date fromDate;
+		private Date toDate;
 		private long numberOfVoters;
-		private ImmutableList<AuthorizationObjectSummary> authorizationObjects;
+		private List<AuthorizationObjectSummary> authorizationObjects;
 
 		public Builder authorizationId(final String authorizationId) {
 			this.authorizationId = authorizationId;
@@ -89,17 +86,22 @@ public class AuthorizationSummary {
 			return this;
 		}
 
+		public Builder authorizationAlias(final String authorizationAlias) {
+			this.authorizationAlias = authorizationAlias;
+			return this;
+		}
+
 		public Builder isTest(final boolean isTest) {
 			this.isTest = isTest;
 			return this;
 		}
 
-		public Builder fromDate(final LocalDateTime fromDate) {
+		public Builder fromDate(final Date fromDate) {
 			this.fromDate = fromDate;
 			return this;
 		}
 
-		public Builder toDate(final LocalDateTime toDate) {
+		public Builder toDate(final Date toDate) {
 			this.toDate = toDate;
 			return this;
 		}
@@ -109,13 +111,13 @@ public class AuthorizationSummary {
 			return this;
 		}
 
-		public Builder authorizationObjects(final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
+		public Builder authorizationObjects(final List<AuthorizationObjectSummary> authorizationObjects) {
 			this.authorizationObjects = authorizationObjects;
 			return this;
 		}
 
 		public AuthorizationSummary build() {
-			return new AuthorizationSummary(authorizationId, authorizationName, isTest, fromDate, toDate, numberOfVoters,
+			return new AuthorizationSummary(authorizationId, authorizationName, authorizationAlias, isTest, fromDate, toDate, numberOfVoters,
 					authorizationObjects);
 		}
 	}

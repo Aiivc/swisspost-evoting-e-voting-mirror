@@ -1,26 +1,25 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 @JsonDeserialize(using = ControlComponentPartialDecryptPayloadDeserializer.class)
 @JsonPropertyOrder({ "encryptionGroup", "partiallyDecryptedEncryptedPCC", "signature" })
-public class ControlComponentPartialDecryptPayload implements SignedControlComponentPayload {
+public class ControlComponentPartialDecryptPayload implements SignedPayload {
 
 	private final GqGroup encryptionGroup;
 
@@ -44,15 +43,8 @@ public class ControlComponentPartialDecryptPayload implements SignedControlCompo
 				"The group of the exponentiated gammas of the partially decrypted encrypted PCC and of the control component partial decrypt payload must be the same.");
 	}
 
-	@Override
 	public GqGroup getEncryptionGroup() {
 		return encryptionGroup;
-	}
-
-	@Override
-	@JsonIgnore
-	public int getNodeId() {
-		return partiallyDecryptedEncryptedPCC.nodeId();
 	}
 
 	public PartiallyDecryptedEncryptedPCC getPartiallyDecryptedEncryptedPCC() {
@@ -68,10 +60,8 @@ public class ControlComponentPartialDecryptPayload implements SignedControlCompo
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
-				encryptionGroup,
-				partiallyDecryptedEncryptedPCC);
+	public List<Hashable> toHashableForm() {
+		return List.of(encryptionGroup, partiallyDecryptedEncryptedPCC);
 	}
 
 	@Override

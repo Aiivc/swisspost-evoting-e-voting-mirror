@@ -1,6 +1,3 @@
-/*
- * (c) Copyright 2025 Swiss Post Ltd.
- */
 import {Directive} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {RoutingService} from 'libs/shared/ui-services/src/lib/routing/routing.service';

@@ -1,12 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
+import com.google.common.base.Preconditions;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -17,10 +19,12 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *     <li>VCks, the vector of verification card keystores. Not null.</li>
  * </ul>
  */
-public record GenCredDatOutput(ImmutableList<String> verificationCardKeystores) {
+public record GenCredDatOutput(List<String> verificationCardKeystores) {
 
 	public GenCredDatOutput {
-		checkNotNull(verificationCardKeystores);
+		verificationCardKeystores = checkNotNull(verificationCardKeystores).stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
 		checkArgument(!verificationCardKeystores.isEmpty(), "The vector of verification card keystores must not be empty.");
 		verificationCardKeystores.forEach(vcKeyStore -> {
 			Validations.validateBase64Encoded(vcKeyStore);

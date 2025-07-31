@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,15 +29,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
-import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
-import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.GetHashExtractedElectionEventService;
+import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -49,68 +50,62 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
-import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.generators.ExtractedElectionEventGenerator;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of PartialDecryptPCCAlgorithm.
  */
 @DisplayName("PartialDecryptPCCAlgorithm")
 public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
-
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final Hash hash = HashFactory.createHash();
 
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
-	private static final int DELTA = 1;
 
+	private static final int DELTA = 1;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
-	private static final ExtractElectionEventService extractElectionEventService = mock(ExtractElectionEventService.class);
+	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = spy(new PrimesMappingTableAlgorithms());
+	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
 
 	private static PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
-		final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(base64,
-				hash);
-		final GetHashExtractedElectionEventService getHashExtractedElectionEventService = new GetHashExtractedElectionEventService(
-				getHashExtractedElectionEventAlgorithm, extractElectionEventService);
-		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService,
-				getHashExtractedElectionEventService);
+		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService, primesMappingTableAlgorithms,
+				getHashContextAlgorithm);
 	}
 
 	@Nested
-	@SuppressWarnings("java:S117")
 	@DisplayName("calling partialDecryptPCC with")
 	class PartialDecryptPCCTest {
 
 		private final Random random = RandomFactory.createRandom();
+		ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 		private PartialDecryptPCCInput input;
 		private DecryptPCCContext context;
 		private String electionEventId;
+		private String verificationCardSetId;
 		private String verificationCardId;
-		private int psi;
+		private PrimesMappingTable primesMappingTable;
+		private ElGamalMultiRecipientPublicKey electionPublicKey;
 
 		@BeforeEach
 		void setUp() {
-			final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-			electionEventId = uuidGenerator.generate();
-			verificationCardId = uuidGenerator.generate();
-
-			final ExtractedElectionEventGenerator generator = new ExtractedElectionEventGenerator(gqGroup);
-			final ExtractedElectionEvent extractedElectionEvent = generator.generate(electionEventId);
-			psi = 10;
-
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder();
 			final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
-			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(psi);
-			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, psi, random);
+			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
+			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI, random);
+			primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(1);
+			electionPublicKey = elGamalGenerator.genRandomPublicKey(DELTA);
+			choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(PSI);
 
 			input = builder.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
@@ -118,17 +113,22 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setCcrjChoiceReturnCodesEncryptionSecretKey(keyPair.getPrivateKey())
 					.setCcrjChoiceReturnCodesEncryptionPublicKey(keyPair.getPublicKey())
 					.build();
-
+			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			context = new DecryptPCCContext.Builder()
-					.setNodeId(NODE_ID)
-					.setVerificationCardId(verificationCardId)
-					.setNumberOfSelections(psi)
-					.setNumberOfWriteInsPlusOne(DELTA)
 					.setEncryptionGroup(gqGroup)
+					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
+					.setPrimesMappingTable(primesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
-			when(extractElectionEventService.extractElectionEvent(electionEventId)).thenReturn(extractedElectionEvent);
+			doReturn(PSI).when(primesMappingTableAlgorithms).getPsi(any());
+			doReturn(DELTA).when(primesMappingTableAlgorithms).getDelta(any());
 		}
 
 		@Test
@@ -141,8 +141,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
 
 			final PartialDecryptPCCOutput output = partialDecryptPCCAlgorithm.partialDecryptPCC(context, input);
-			assertEquals(psi, output.exponentiatedGammas().size());
-			assertEquals(psi, output.exponentiationProofs().size());
+			assertEquals(PSI, output.exponentiatedGammas().size());
+			assertEquals(PSI, output.exponentiationProofs().size());
 			assertEquals(gqGroup, output.exponentiatedGammas().getGroup());
 			assertTrue(gqGroup.hasSameOrderAs(output.exponentiationProofs().getGroup()));
 		}
@@ -159,13 +159,16 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("context and input with different groups throws IllegalArgumentException")
 		void differentGroupContextInput() {
+			final PrimesMappingTable otherGroupPrimesMappingTable = new PrimesMappingTableGenerator(otherGqGroup).generate(1);
 			final DecryptPCCContext otherContext = new DecryptPCCContext.Builder()
-					.setNodeId(NODE_ID)
-					.setVerificationCardId(verificationCardId)
-					.setNumberOfSelections(psi)
-					.setNumberOfWriteInsPlusOne(DELTA)
 					.setEncryptionGroup(otherGqGroup)
+					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
+					.setPrimesMappingTable(otherGroupPrimesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -177,18 +180,22 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@DisplayName("wrong size encrypted partial Choice Return Codes")
 		void wrongSizeEncryptedPartialChoiceReturnCodes() {
 			final DecryptPCCContext otherContext = new DecryptPCCContext.Builder()
-					.setNodeId(NODE_ID)
-					.setVerificationCardId(verificationCardId)
-					.setNumberOfSelections(psi + 1)
-					.setNumberOfWriteInsPlusOne(DELTA)
 					.setEncryptionGroup(gqGroup)
+					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
+					.setPrimesMappingTable(primesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
+
+			doReturn(PSI + 1).when(primesMappingTableAlgorithms).getPsi(primesMappingTable);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));
 			assertEquals(String.format(
-							"There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi + 1),
+							"There must be psi encrypted partial Choice Return Codes. [psi: %s]", 6),
 					Throwables.getRootCause(exception).getMessage());
 
 		}
@@ -197,13 +204,17 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@DisplayName("wrong size encrypted vote")
 		void wrongSizeEncryptedVote() {
 			final DecryptPCCContext otherContext = new DecryptPCCContext.Builder()
-					.setNodeId(NODE_ID)
-					.setVerificationCardId(verificationCardId)
-					.setNumberOfSelections(psi)
-					.setNumberOfWriteInsPlusOne(DELTA + 1)
 					.setEncryptionGroup(gqGroup)
+					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
+					.setPrimesMappingTable(primesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
+
+			doReturn(DELTA + 1).when(primesMappingTableAlgorithms).getDelta(primesMappingTable);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));
@@ -224,7 +235,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Nested
-	@SuppressWarnings("java:S117")
 	@DisplayName("PartialDecryptPCCInput.Builder with")
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class BuilderTest {
@@ -380,8 +390,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setCcrjChoiceReturnCodesEncryptionPublicKey(publicKey);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals("The private key and the generator must belong to groups of the same order.",
-					Throwables.getRootCause(exception).getMessage());
+			assertEquals("The secret key must have the same group order than the other inputs.", Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test

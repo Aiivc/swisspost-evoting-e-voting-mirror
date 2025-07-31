@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
@@ -25,18 +25,17 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 /**
- * Service that deals with the pre-computation of verification card sets.
+ * Service that deals with the pre-computation of voting card sets.
  */
 @Service
 @ConditionalOnProperty("role.isSetup")
 public class FixedBaseOptimizationsService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(FixedBaseOptimizationsService.class);
-
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
-	@Value("${sdm.process.precompute.fixed-based-optimisation.max-cache-size}")
+	@Value("${genVerDatCacheSize}")
 	private int maxCacheSize;
 
 	@Autowired

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli.command;
 
@@ -7,7 +7,6 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
@@ -44,7 +43,7 @@ public class PublicKeysSharingDownloadCommand implements Runnable {
 
 	@Override
 	public void run() {
-		final ImmutableByteArray downloadedPublicKeysAsZip = publicKeysSharingService.downloadPublicKeys(sessionId);
+		final byte[] downloadedPublicKeysAsZip = publicKeysSharingService.downloadPublicKeys(sessionId);
 		fileService.saveByteArrayAsZip(downloadedPublicKeysAsZip, output);
 	}
 }

@@ -1,8 +1,5 @@
-/*
- * (c) Copyright 2025 Swiss Post Ltd.
- */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {PasswordValidationComponent} from './password-validation.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PasswordValidationComponent } from './password-validation.component';
 
 describe('PasswordValidationComponent', () => {
   let component: PasswordValidationComponent;

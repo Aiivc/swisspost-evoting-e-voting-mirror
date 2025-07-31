@@ -1,15 +1,15 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 /**
@@ -21,12 +21,12 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
  * </ul>
  */
 public record MixDecOfflineInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
-								 ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
+								 List<char[]> electoralBoardMembersPasswords) {
 
 	public MixDecOfflineInput {
 		checkNotNull(partiallyDecryptedVotes);
 		checkNotNull(electoralBoardMembersPasswords);
 
-		electoralBoardMembersPasswords.forEach(pwd -> PasswordValidation.validate(pwd.get(), "electoral board member"));
+		electoralBoardMembersPasswords.forEach(pwd -> PasswordValidation.validate(pwd, "electoral board member"));
 	}
 }

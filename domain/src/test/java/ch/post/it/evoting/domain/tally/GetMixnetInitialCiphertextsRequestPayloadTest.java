@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,20 +12,24 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A GetMixnetInitialCiphertextsRequestPayload built with")
 class GetMixnetInitialCiphertextsRequestPayloadTest {
 
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base64Alphabet = Base16Alphabet.getInstance();
 	private static String electionEventId;
 	private static String ballotBoxId;
 
 	@BeforeEach
 	void setUp() {
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
-		ballotBoxId = uuidGenerator.generate();
+		electionEventId = random.genRandomString(ID_LENGTH, base64Alphabet);
+		ballotBoxId = random.genRandomString(ID_LENGTH, base64Alphabet);
 	}
 
 	@Test

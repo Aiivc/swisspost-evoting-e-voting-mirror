@@ -1,30 +1,23 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure;
-
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
-import static com.google.common.base.Preconditions.checkArgument;
-
-import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 public class VerificationCardSetSummary {
 
 	private final String verificationCardSetAlias;
 	private final boolean testBallotBox;
-	private final int numberOfEligibleVoters;
+	private final int numberOfVotingCards;
 	private final int numberOfVotingOptions;
 	private final int gracePeriod;
 
-	private VerificationCardSetSummary(final String verificationCardSetAlias, final boolean testBallotBox, final int numberOfEligibleVoters,
+	private VerificationCardSetSummary(final String verificationCardSetAlias, final boolean testBallotBox, final int numberOfVotingCards,
 			final int numberOfVotingOptions, final int gracePeriod) {
-		this.verificationCardSetAlias = validateXsToken(verificationCardSetAlias);
+		this.verificationCardSetAlias = verificationCardSetAlias;
 		this.testBallotBox = testBallotBox;
-		checkArgument(numberOfEligibleVoters > 0, "The number of eligible voters must be strictly positive.");
-		this.numberOfEligibleVoters = numberOfEligibleVoters;
-		checkArgument(numberOfVotingOptions > 0, "The number of voting options must be strictly positive.");
+		this.numberOfVotingCards = numberOfVotingCards;
 		this.numberOfVotingOptions = numberOfVotingOptions;
-		this.gracePeriod = GracePeriodValidation.validate(gracePeriod);
+		this.gracePeriod = gracePeriod;
 	}
 
 	public String getVerificationCardSetAlias() {
@@ -35,8 +28,8 @@ public class VerificationCardSetSummary {
 		return testBallotBox;
 	}
 
-	public int getNumberOfEligibleVoters() {
-		return numberOfEligibleVoters;
+	public int getNumberOfVotingCards() {
+		return numberOfVotingCards;
 	}
 
 	public int getNumberOfVotingOptions() {
@@ -50,7 +43,7 @@ public class VerificationCardSetSummary {
 	public static class Builder {
 		private String verificationCardSetAlias;
 		private boolean testBallotBox;
-		private int numberOfEligibleVoters;
+		private int numberOfVotingCards;
 		private int numberOfVotingOptions;
 		private int gracePeriod;
 
@@ -64,8 +57,8 @@ public class VerificationCardSetSummary {
 			return this;
 		}
 
-		public Builder setNumberOfEligibleVoters(final int numberOfEligibleVoters) {
-			this.numberOfEligibleVoters = numberOfEligibleVoters;
+		public Builder setNumberOfVotingCards(final int numberOfVotingCards) {
+			this.numberOfVotingCards = numberOfVotingCards;
 			return this;
 		}
 
@@ -80,8 +73,7 @@ public class VerificationCardSetSummary {
 		}
 
 		public VerificationCardSetSummary build() {
-			return new VerificationCardSetSummary(verificationCardSetAlias, testBallotBox, numberOfEligibleVoters, numberOfVotingOptions,
-					gracePeriod);
+			return new VerificationCardSetSummary(verificationCardSetAlias, testBallotBox, numberOfVotingCards, numberOfVotingOptions, gracePeriod);
 		}
 	}
 }

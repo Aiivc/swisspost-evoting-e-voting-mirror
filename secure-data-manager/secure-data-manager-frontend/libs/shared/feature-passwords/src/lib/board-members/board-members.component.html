@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 
 <div class="row flex-row-reverse">
@@ -14,7 +14,7 @@
 					{{ 'passwords.boardMembers.allPasswordsSetTitle' | translate }}
 				</div>
 				<div class="card-body d-flex align-items-center justify-content-start">
-					<i class="bi bi-check-circle text-success fs-1 me-3"></i>
+					<i class="bi bi-check-circle text-success fs-1 me-2"></i>
 					<p role="alert">{{ 'passwords.boardMembers.allPasswordsSet' | translate }}</p>
 				</div>
 			</div>
@@ -33,13 +33,13 @@
 		</ng-template>
 
 		<ul [attr.aria-label]="'passwords.boardMembers' | translate"
-			class="list-group gap-1"
+			class="list-group"
 			data-test="boardMembers"
 			*ngIf="boardMembers.length !== 0">
 
 			<div *ngFor="let member of boardMembers; index as i"
 				 aria-live="polite"
-				 class="p-2 h-100 d-flex align-items-center rounded border"
+				 class="px-2 py-2 h-100 d-flex align-items-center mt-1 rounded border"
 				 [class.border-black]="member === activeMember">
 				<i *ngIf="member === activeMember" class="bi text-primary me-2 bi-circle-fill"></i>
 				<i *ngIf="member !== activeMember && !this.passwords.has(member.id)" class="bi text-primary me-2 bi-circle"></i>
@@ -48,7 +48,7 @@
 			</div>
 		</ul>
 
-		<p class="p-2 text-muted">
+		<p class="pb-2 mt-2 text-muted">
 			<span aria-hidden="true">
 				{{ 'passwords.boardMembers.password' | translate }} {{ membersWithPassword.length }}/{{ boardMembers.length }}
 			</span>

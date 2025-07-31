@@ -5,12 +5,11 @@ event.
 
 They contain the following tools:
 
-| Tool               | Description                                                                                                             |
-|--------------------|-------------------------------------------------------------------------------------------------------------------------|
-| direct-trust-tool  | Tool with a command-line and a graphical interface generating the certificates and keystore to ensure channel security. |
-| dispute-resolver   | Command-line tool for resolving a dispute of the list of confirmed votes between the Control Components.                |
-| file-cryptor-tool  | Command-line tool for symmetrically encrypting and decrypting files.                                                    |
-| xml-signature tool | Stand-alone tool generating and verifying digital signatures using the direct trust approach.                           |
+| Tool                                 | Description                                                                                                                                                                                                                       |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| direct-trust-tool                    | Tool with a command-line and a graphical interface generating the certificates and keystore to ensure channel security.                                                                                                           |
+| file-cryptor-tool                    | Command-line tool for symmetrically encrypting and decrypting files.                                                                                                                                                              |
+| xml-signature tool                   | Stand-alone tool generating and verifying digital signatures using the direct trust approach.                                                                                                                                     |
 
 ## Usage
 
@@ -18,4 +17,4 @@ Tools are stand-alone components that one executes using a command-line or graph
 
 ## Development
 
-Check the build instructions in the readme of the repository 'e-voting' for compiling the components.
+Check the build instructions in the readme of the repository 'evoting' for compiling the components.

@@ -1,17 +1,18 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -21,16 +22,17 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 public record VerificationCardSecretKeyPayload(GqGroup encryptionGroup,
 											   String electionEventId,
 											   String verificationCardSetId,
-											   ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys
+											   List<VerificationCardSecretKey> verificationCardSecretKeys
 ) {
 	public VerificationCardSecretKeyPayload(final GqGroup encryptionGroup,
 			final String electionEventId,
 			final String verificationCardSetId,
-			final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys) {
+			final List<VerificationCardSecretKey> verificationCardSecretKeys) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.verificationCardSecretKeys = checkNotNull(verificationCardSecretKeys);
+		checkNotNull(verificationCardSecretKeys).forEach(Preconditions::checkNotNull);
+		this.verificationCardSecretKeys = List.copyOf(verificationCardSecretKeys);
 
 		checkArgument(!this.verificationCardSecretKeys.isEmpty(), "There must be at least one verification card secret key.");
 
@@ -40,9 +42,12 @@ public record VerificationCardSecretKeyPayload(GqGroup encryptionGroup,
 		checkArgument(secretKeys.getGroup().hasSameOrderAs(encryptionGroup),
 				"The verification card secret keys' group must be of same order as the encryption group.");
 
-		final ImmutableList<String> verificationCardIds = this.verificationCardSecretKeys.stream()
-				.map(VerificationCardSecretKey::verificationCardId)
-				.collect(toImmutableList());
+		final List<String> verificationCardIds = this.verificationCardSecretKeys.stream().map(VerificationCardSecretKey::verificationCardId).toList();
 		checkArgument(hasNoDuplicates(verificationCardIds), "There must not be any duplicate verification card ids.");
+	}
+
+	@Override
+	public List<VerificationCardSecretKey> verificationCardSecretKeys() {
+		return List.copyOf(verificationCardSecretKeys);
 	}
 }

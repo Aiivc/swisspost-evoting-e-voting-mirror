@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -69,7 +69,7 @@ public class SetupComponentTallyDataPayloadService {
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 */
-	@Cacheable(value = "setupComponentTallyDataPayloads", sync = true)
+	@Cacheable(value = "cantonConfigTallys", sync = true)
 	public SetupComponentTallyDataPayload load(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);

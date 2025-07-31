@@ -1,18 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.nio.file.Path;
+import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -23,60 +22,55 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.BallotGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
-import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.securedatamanager.setup.process.precompute.BallotConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 @DisplayName("genSetupData called with")
 class GenSetupDataServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static GenSetupDataService genSetupDataService;
 	private static String electionEventId;
 	private static String seed;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
+	static void setUpAll() {
 		final GetElectionEventEncryptionParametersAlgorithm getElectionEventEncryptionParametersAlgorithm = new GetElectionEventEncryptionParametersAlgorithm(
 				createElGamal());
 		final GenSetupDataAlgorithm genSetupDataAlgorithm = new GenSetupDataAlgorithm(random, new PrimesMappingTableAlgorithms(),
 				getElectionEventEncryptionParametersAlgorithm);
-		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
+		final BallotConfigService ballotConfigService = mock(BallotConfigService.class);
+		final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
+		final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
+		genSetupDataService = new GenSetupDataService(ballotConfigService, ballotBoxService, votingCardSetRepository, genSetupDataAlgorithm);
 
-		final URI uri = GenSetupDataAlgorithm.class.getResource("/configuration-anonymized.xml").toURI();
-		final Path configurationPath = Path.of(uri);
-
-		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
-		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-7-0.xsd", Configuration.class);
-		final EvotingConfigService evotingConfigService = mock(EvotingConfigService.class);
-		when(evotingConfigService.load()).thenReturn(configuration);
-
-		genSetupDataService = new GenSetupDataService(evotingConfigService, genSetupDataAlgorithm, verificationCardSetService);
-
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		seed = "NE_20231124_TT05";
 
-		final ImmutableList<String> domainsOfInfluence = Stream.concat(
-						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
-						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
-				.collect(toImmutableList());
-		final ImmutableList<VerificationCardSetEntity> verificationCardSetIds = IntStream.range(0, 4)
-				.mapToObj(i -> new VerificationCardSetEntity(uuidGenerator.generate(), null, null, "", "", "", 1,
-						domainsOfInfluence))
-				.collect(toImmutableList());
+		final List<String> votingCardSetIds = IntStream.range(0, 4)
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.toList();
+		when(votingCardSetRepository.findAllVotingCardSetIds(electionEventId)).thenReturn(votingCardSetIds);
 
-		when(verificationCardSetService.getVerificationCardSets(electionEventId)).thenReturn(verificationCardSetIds);
+		votingCardSetIds.forEach(votingCardSetId -> when(votingCardSetRepository.getVerificationCardSetId(votingCardSetId))
+				.thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet)));
+		when(votingCardSetRepository.getBallotBoxId(anyString())).thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet));
+		when(ballotBoxService.getBallotId(anyString())).thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet));
+
+		final BallotGenerator ballotGenerator = new BallotGenerator();
+		final Ballot ballot = ballotGenerator.generate();
+		when(ballotConfigService.getBallot(anyString(), anyString())).thenReturn(ballot);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {

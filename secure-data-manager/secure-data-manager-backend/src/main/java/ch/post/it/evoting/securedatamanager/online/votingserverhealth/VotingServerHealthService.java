@@ -1,49 +1,60 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.votingserverhealth;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Duration;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import ch.post.it.evoting.securedatamanager.online.VotingServerProperties;
-import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
-
-import reactor.util.retry.Retry;
+import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 
 @Service
-@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class VotingServerHealthService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingServerHealthService.class);
 
 	private final List<Consumer<VotingServerHealth>> listeners = new LinkedList<>();
 	private final WebClientFactory webClientFactory;
-	private final String votingServerHost;
-	private final int maxAttempts;
+	private final String voterPortalHost;
 	private final long readTimeout;
 
 	public VotingServerHealthService(
 			final WebClientFactory webClientFactory,
-			final VotingServerProperties votingServerProperties,
-			@Value("${spring.webflux.retry.backoff.max-attempts}")
-			final int maxAttempts) {
+			@Value("${voter.portal.host}")
+			final String voterPortalHost,
+			@Value("${voting-server.health-check.fixed-rate}")
+			final long fixedRate,
+			@Value("${voting-server.health-check.read-timeout}")
+			final long readTimeout) throws URISyntaxException {
 		this.webClientFactory = webClientFactory;
-		this.votingServerHost = votingServerProperties.host();
-		this.maxAttempts = maxAttempts;
-		this.readTimeout = votingServerProperties.healthCheck().readTimeout();
+		this.voterPortalHost = checkNotNull(voterPortalHost);
+		this.readTimeout = readTimeout;
+
+		checkArgument(readTimeout > 0, "The read timeout must be greater than 0. [readTimeout: %s]", readTimeout);
+		checkArgument(readTimeout < fixedRate, "The read timeout must be less than the fixed rate. [readTimeout: %s, fixedRate: %s]", readTimeout,
+				fixedRate);
+
+		final URI votingServerURI = new URI(voterPortalHost);
+		checkNotNull(votingServerURI.getScheme());
+		checkArgument(Objects.isNull(votingServerURI.getQuery()) && Objects.isNull(votingServerURI.getFragment()) &&
+				votingServerURI.getPath().isEmpty(), "The voting server host is not valid.");
 	}
 
 	public void addListener(final Consumer<VotingServerHealth> consumer) {
@@ -75,16 +86,12 @@ public class VotingServerHealthService {
 					.retrieve()
 					.bodyToMono(Health.class)
 					.map(Health::isUp)
-					.map(isUp -> new VotingServerHealth(isUp, votingServerHost))
-					.timeout(Duration.ofMillis(readTimeout))
-					.retryWhen(Retry.max(maxAttempts))
-					.block();
+					.map(up -> new VotingServerHealth(up, voterPortalHost))
+					.block(Duration.ofMillis(readTimeout));
 		} catch (final Exception e) {
-			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("Unable to get the voting server healthiness. Assuming it's not healthy.", e);
-			}
+			LOGGER.warn("Unable to get the voting server healthiness. Assuming it's not healthy.", e);
 		}
-		return new VotingServerHealth(false, votingServerHost);
+		return new VotingServerHealth(false, voterPortalHost);
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)

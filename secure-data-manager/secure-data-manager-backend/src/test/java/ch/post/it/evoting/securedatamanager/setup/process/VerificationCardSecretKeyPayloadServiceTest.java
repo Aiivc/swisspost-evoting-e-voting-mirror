@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,21 +27,24 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A VerificationCardSecretKeyService")
 class VerificationCardSecretKeyPayloadServiceTest {
 
-	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
-	private static final String MISSING_ELECTION_EVENT_ID = uuidGenerator.generate();
-	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
-	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String MISSING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String INVALID_ID = "invalidId";
 
 	private static ObjectMapper objectMapper;
@@ -66,7 +71,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 
 	private static VerificationCardSecretKeyPayload validVerificationCardSecretKeyPayload(final String electionEventId,
 			final String verificationCardSetId, final String verificationCardId) {
-		final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
+		final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(
 				new VerificationCardSecretKey(verificationCardId, SerializationUtils.getPrivateKey()));
 		return new VerificationCardSecretKeyPayload(SerializationUtils.getGqGroup(), electionEventId, verificationCardSetId,
 				verificationCardSecretKeys);

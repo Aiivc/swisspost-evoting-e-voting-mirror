@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -29,7 +29,7 @@ public class SuccessfulAuthenticationAttemptsConverter implements AttributeConve
 
 		try {
 			return objectMapper.writeValueAsBytes(successfulAuthenticationAttempts);
-		} catch (final JsonProcessingException e) {
+		} catch (JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Failed to serialize authentication challenges: %s", successfulAuthenticationAttempts), e);
 		}
 	}
@@ -40,7 +40,7 @@ public class SuccessfulAuthenticationAttemptsConverter implements AttributeConve
 
 		try {
 			return objectMapper.readValue(bytes, SuccessfulAuthenticationAttempts.class);
-		} catch (final IOException e) {
+		} catch (IOException e) {
 			throw new UncheckedIOException("Failed to deserialize authentication challenge.", e);
 		}
 	}

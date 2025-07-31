@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli.command;
 
@@ -8,7 +8,6 @@ import java.util.Set;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystorePropertiesDto;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
 import ch.post.it.evoting.directtrusttool.cli.command.converter.ComponentConverter;
@@ -76,8 +75,7 @@ public class KeystoresGenerationCommand implements Runnable {
 
 	@CommandLine.Option(
 			names = { "--platform" },
-			description = "The name of the platform to tag the downloaded files.",
-			defaultValue = ""
+			description = "The name of the platform to tag the downloaded files."
 	)
 	private String platform;
 
@@ -97,7 +95,7 @@ public class KeystoresGenerationCommand implements Runnable {
 						state,
 						locality,
 						organization,
-						ImmutableSet.from(components),
+						components,
 						platform
 				)
 		);

@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.metrics;
 
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,8 +13,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-
+/**
+ * The voting card set end-point.
+ */
 @RestController
 @RequestMapping("/sdm-shared/metrics")
 public class MetricsController {
@@ -24,7 +26,7 @@ public class MetricsController {
 		try {
 			final String processorName = System.getProperty("os.arch");
 			if (!processorName.isEmpty()) {
-				return ResponseEntity.ok(ImmutableMap.of("name", processorName));
+				return ResponseEntity.ok(Map.of("name", processorName));
 			} else {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 			}

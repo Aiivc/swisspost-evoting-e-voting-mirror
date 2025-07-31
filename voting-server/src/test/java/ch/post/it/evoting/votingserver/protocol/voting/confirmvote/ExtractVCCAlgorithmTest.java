@@ -1,13 +1,15 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -16,12 +18,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
+import com.google.common.primitives.Bytes;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -36,7 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 
 @DisplayName("ExtractVCC algorithm calling extractVCC with")
@@ -44,6 +46,7 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static Hash hash;
 	private static Symmetric symmetric;
@@ -67,9 +70,8 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		shortVoteCastReturnCode = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).get(0);
 
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		final String electionEventId = uuidGenerator.generate();
-		final String verificationCardId = uuidGenerator.generate();
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		extractVCCContext = new ExtractVCCContext(gqGroup, electionEventId, verificationCardId);
 
 		final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares = gqGroupGenerator.genRandomGqElementVector(
@@ -125,14 +127,14 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
 		final GqElement combinedShares = longVoteCastReturnCodeShares.stream().reduce(identity, GqElement::multiply);
-		final ImmutableByteArray hashedCombinedShares = hash.recursiveHash(combinedShares, HashableString.from(verificationCardId),
+		final byte[] hashedCombinedShares = hash.recursiveHash(combinedShares, HashableString.from(verificationCardId),
 				HashableString.from(electionEventId));
-		final ImmutableByteArray skVCC = keyDerivation.KDF(hashedCombinedShares, ImmutableList.emptyList(), 32);
+		final byte[] skVCC = keyDerivation.KDF(hashedCombinedShares, List.of(), 32);
 
 		final SymmetricCiphertext encryptedLVCC = symmetric.genCiphertextSymmetric(skVCC, Conversions.stringToByteArray(shortVoteCastReturnCode),
-				ImmutableList.emptyList());
+				List.of());
 
-		return base64.base64Encode(ImmutableByteArray.concat(encryptedLVCC.ciphertext(), encryptedLVCC.nonce()));
+		return base64.base64Encode(Bytes.concat(encryptedLVCC.getCiphertext(), encryptedLVCC.getNonce()));
 	}
 
 }

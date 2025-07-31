@@ -1,7 +1,3 @@
-/*
- * (c) Copyright 2025 Swiss Post Ltd.
- */
-
 /* eslint-disable */
 export default {
   displayName: 'shared-feature-ballot-box-list',

@@ -1,22 +1,22 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 
 class MixDecOfflineInputTest {
 
@@ -24,7 +24,7 @@ class MixDecOfflineInputTest {
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
 
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
-	private ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords;
+	private List<char[]> electoralBoardMembersPasswords;
 
 	@BeforeEach
 	void setupEach() {
@@ -32,8 +32,8 @@ class MixDecOfflineInputTest {
 		final int numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
-		electoralBoardMembersPasswords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1_2".toCharArray()),
-				new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray()));
+		electoralBoardMembersPasswords = Stream.of("Password_ElectoralBoard1_2".toCharArray(), "Password_ElectoralBoard2_2".toCharArray())
+				.toList();
 	}
 
 	@Test
@@ -44,9 +44,8 @@ class MixDecOfflineInputTest {
 
 	@Test
 	void constructWithInvalidPasswordsThrows() {
-		final ImmutableList<SafePasswordHolder> invalidElectoralBoardMembersPasswords = ImmutableList.of(
-				new SafePasswordHolder("invalid".toCharArray()),
-				new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray()));
+		final List<char[]> invalidElectoralBoardMembersPasswords = Stream.of("invalid".toCharArray(), "Password_ElectoralBoard2_2".toCharArray())
+				.toList();
 		assertThrows(IllegalArgumentException.class, () -> new MixDecOfflineInput(partiallyDecryptedVotes, invalidElectoralBoardMembersPasswords));
 	}
 }

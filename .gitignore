@@ -90,6 +90,3 @@ fabric.properties
 
 # Robotframework
 .idea/RobotProjectPreferences.xml
-
-# JPA buddy
-.idea/jpa-buddy.xml

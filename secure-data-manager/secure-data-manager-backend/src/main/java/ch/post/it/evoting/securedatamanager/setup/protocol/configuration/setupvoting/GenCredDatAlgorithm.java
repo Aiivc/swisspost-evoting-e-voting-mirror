@@ -1,28 +1,27 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToFixedLengthByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.primitives.Bytes.concat;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -32,7 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 
 /**
  * Implements the GenCredDat algorithm.
@@ -81,14 +80,14 @@ public class GenCredDatAlgorithm {
 		final GqGroup p_q_g = context.encryptionGroup();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
-		final ImmutableList<String> vc = context.getVerificationCardIds();
+		final List<String> vc = context.getVerificationCardIds();
 		final PrimesMappingTable pTable = context.primesMappingTable();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.choiceReturnCodesEncryptionPublicKey();
 
 		// Input.
 		final GroupVector<ZqElement, ZqGroup> k = input.verificationCardSecretKeys();
-		final ImmutableList<String> SVK = input.startVotingKeys();
+		final List<String> SVK = input.startVotingKeys();
 
 		// Cross-check.
 		final int N_E = vc.size();
@@ -97,28 +96,28 @@ public class GenCredDatAlgorithm {
 				N_E);
 
 		// Operation.
-		final ImmutableList<String> i_aux = ImmutableList.of("GetKey", getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
+		final List<String> i_aux = List.of("GetKey", getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
 
-		final ImmutableList<String> VCks = IntStream.range(0, N_E)
+		final List<String> VCks = IntStream.range(0, N_E)
 				.parallel()
 				.boxed()
 				.map(id -> {
 					final Argon2Hash argon2Hash = argon2.genArgon2id(stringToByteArray(SVK.get(id)));
-					final ImmutableByteArray dSVK_id = argon2Hash.tag();
-					final ImmutableByteArray VCks_id_salt = argon2Hash.salt();
+					final byte[] dSVK_id = argon2Hash.getTag();
+					final byte[] VCks_id_salt = argon2Hash.getSalt();
 
-					final ImmutableByteArray KSkey_id = hash.recursiveHash(
-							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)), dSVK_id));
+					final byte[] KSkey_id = hash.recursiveHash(
+							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)),
+									HashableByteArray.from(dSVK_id)));
 
-					final ImmutableByteArray k_id_bytes = integerToFixedLengthByteArray(k.get(id).getValue(),
-							Math.ceilDivExact(p_q_g.getQ().bitLength(), Byte.SIZE));
+					final byte[] k_id_bytes = integerToFixedLengthByteArray(k.get(id).getValue(), Math.ceilDivExact(p_q_g.getQ().bitLength(), Byte.SIZE));
 					final SymmetricCiphertext VCks_id_ciphertextSymmetric = symmetric.genCiphertextSymmetric(KSkey_id, k_id_bytes, i_aux);
-					final ImmutableByteArray VCks_id_ciphertext = VCks_id_ciphertextSymmetric.ciphertext();
-					final ImmutableByteArray VCks_id_nonce = VCks_id_ciphertextSymmetric.nonce();
+					final byte[] VCks_id_ciphertext = VCks_id_ciphertextSymmetric.getCiphertext();
+					final byte[] VCks_id_nonce = VCks_id_ciphertextSymmetric.getNonce();
 
 					return base64.base64Encode(concat(VCks_id_ciphertext, VCks_id_nonce, VCks_id_salt));
 				})
-				.collect(toImmutableList());
+				.toList();
 
 		return new GenCredDatOutput(VCks);
 	}

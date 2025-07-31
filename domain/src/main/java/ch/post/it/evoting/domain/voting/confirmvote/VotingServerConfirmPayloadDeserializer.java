@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
@@ -29,10 +29,10 @@ public class VotingServerConfirmPayloadDeserializer extends JsonDeserializer<Vot
 		final ConfirmationKey payload = mapper.reader().withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
 
-		final int confirmationAttemptId = mapper.readValue(node.get("confirmationAttemptId").toString(), Integer.class);
+		final int unsuccessfulConfirmationAttemptCount = mapper.readValue(node.get("unsuccessfulConfirmationAttemptCount").toString(), Integer.class);
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new VotingServerConfirmPayload(encryptionGroup, payload, confirmationAttemptId, signature);
+		return new VotingServerConfirmPayload(encryptionGroup, payload, unsuccessfulConfirmationAttemptCount, signature);
 	}
 }

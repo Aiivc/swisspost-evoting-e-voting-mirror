@@ -1,9 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -23,8 +24,16 @@ public class EvotingConfigService {
 		this.evotingConfigFileRepository = evotingConfigFileRepository;
 	}
 
-	public void copyConfigurationToInternalPath() {
-		evotingConfigFileRepository.saveFromExternalConfiguration();
+	/**
+	 * Saves the evoting-config file.
+	 *
+	 * @param configuration the evoting-config file to save. Must be non-null.
+	 * @throws NullPointerException if {@code configuration} is null.
+	 */
+	public void save(final Configuration configuration) {
+		checkNotNull(configuration);
+
+		evotingConfigFileRepository.save(configuration);
 	}
 
 	/**
@@ -41,4 +50,5 @@ public class EvotingConfigService {
 		return evotingConfigFileRepository.load()
 				.orElseThrow(() -> new IllegalStateException(String.format(CONFIG_FILE_MISSING_MESSAGE + "[electionEventId: %s]", electionEventId)));
 	}
+
 }

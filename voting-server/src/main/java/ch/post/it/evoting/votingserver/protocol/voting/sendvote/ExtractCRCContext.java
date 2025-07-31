@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
@@ -8,7 +8,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.CorrectnessInformationValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -24,7 +25,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * </ul>
  */
 public record ExtractCRCContext(GqGroup encryptionGroup, String electionEventId, String verificationCardId,
-								ImmutableList<String> blankCorrectnessInformation) {
+								List<String> blankCorrectnessInformation) {
 
 	/**
 	 * @throws NullPointerException      if any of the fields is null or {@code blankCorrectnessInformation} contains any null.
@@ -37,10 +38,19 @@ public record ExtractCRCContext(GqGroup encryptionGroup, String electionEventId,
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardId);
-		checkNotNull(blankCorrectnessInformation).forEach(CorrectnessInformationValidation::validate);
+
+		blankCorrectnessInformation = checkNotNull(blankCorrectnessInformation).stream()
+				.map(CorrectnessInformationValidation::validate)
+				.toList();
 
 		final int psi = blankCorrectnessInformation.size();
 		checkArgument(psi >= 1 && psi <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
 				"The blank correctness information size must be in range [1, %s].", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 	}
+
+	@Override
+	public List<String> blankCorrectnessInformation() {
+		return List.copyOf(blankCorrectnessInformation);
+	}
+
 }

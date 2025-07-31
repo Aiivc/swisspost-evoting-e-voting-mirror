@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ExportInformationComponent} from './export-information.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ExportInformationComponent } from './export-information.component';
 
 describe('ExportInformationComponent', () => {
   let component: ExportInformationComponent;

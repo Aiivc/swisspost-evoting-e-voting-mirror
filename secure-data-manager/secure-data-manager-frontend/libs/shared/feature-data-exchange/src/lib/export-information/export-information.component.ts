@@ -1,11 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, Input, OnInit} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {TranslateModule} from '@ngx-translate/core';
-import {ExportInfo} from '@sdm/shared-util-types';
-import {DataExchangeService} from '@sdm/shared-feature-data-exchange';
+import { Component, Input, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
+import { ExportInfo } from '@sdm/shared-util-types';
+import { DataExchangeService } from '@sdm/shared-feature-data-exchange';
 
 @Component({
   selector: 'sdm-export-information',

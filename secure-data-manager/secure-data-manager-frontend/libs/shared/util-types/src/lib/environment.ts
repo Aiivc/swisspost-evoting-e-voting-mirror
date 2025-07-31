@@ -1,9 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import { Locale } from './locale';
-import {TranslatableText} from "e-voting-libraries-ui-kit";
-
 
 export interface Environment {
   production: boolean;
@@ -11,5 +9,4 @@ export interface Environment {
   backendPath: string;
   remoteServerAvailable: boolean;
   locales: Locale[];
-  defaultLang: Lowercase<keyof TranslatableText>;
 }

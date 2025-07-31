@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 <assembly xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 					xmlns="http://maven.apache.org/ASSEMBLY/2.1.1"
@@ -51,5 +51,5 @@
 			<outputDirectory>resources/embedded-jre/conf/security</outputDirectory>
 		</file>
 	</files>
-
+	
 </assembly>

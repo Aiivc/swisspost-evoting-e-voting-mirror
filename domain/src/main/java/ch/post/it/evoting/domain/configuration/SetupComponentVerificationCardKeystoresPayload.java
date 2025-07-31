@@ -1,21 +1,20 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -29,7 +28,7 @@ public final class SetupComponentVerificationCardKeystoresPayload implements Sig
 	@JsonProperty
 	private final String verificationCardSetId;
 	@JsonProperty
-	private final ImmutableList<VerificationCardKeystore> verificationCardKeystores;
+	private final List<VerificationCardKeystore> verificationCardKeystores;
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
@@ -42,7 +41,7 @@ public final class SetupComponentVerificationCardKeystoresPayload implements Sig
 			final String verificationCardSetId,
 
 			@JsonProperty("verificationCardKeystores")
-			final ImmutableList<VerificationCardKeystore> verificationCardKeystores,
+			final List<VerificationCardKeystore> verificationCardKeystores,
 
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
@@ -51,15 +50,15 @@ public final class SetupComponentVerificationCardKeystoresPayload implements Sig
 	}
 
 	public SetupComponentVerificationCardKeystoresPayload(final String electionEventId, final String verificationCardSetId,
-			final ImmutableList<VerificationCardKeystore> verificationCardKeystores) {
+			final List<VerificationCardKeystore> verificationCardKeystores) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.verificationCardKeystores = checkNotNull(verificationCardKeystores);
+		this.verificationCardKeystores = List.copyOf(checkNotNull(verificationCardKeystores));
 
 		checkArgument(!this.verificationCardKeystores.isEmpty(), "The list of verificationCardKeystores must not be empty.");
 		checkArgument(hasNoDuplicates(this.verificationCardKeystores.stream()
 				.map(VerificationCardKeystore::verificationCardId)
-				.collect(toImmutableList())), "The verification card keystores must not contain any duplicate verification card ids.");
+				.toList()), "The verification card keystores must not contain any duplicate verification card ids.");
 	}
 
 	public String getElectionEventId() {
@@ -70,8 +69,8 @@ public final class SetupComponentVerificationCardKeystoresPayload implements Sig
 		return verificationCardSetId;
 	}
 
-	public ImmutableList<VerificationCardKeystore> getVerificationCardKeystores() {
-		return verificationCardKeystores;
+	public List<VerificationCardKeystore> getVerificationCardKeystores() {
+		return List.copyOf(verificationCardKeystores);
 	}
 
 	@Override
@@ -86,8 +85,8 @@ public final class SetupComponentVerificationCardKeystoresPayload implements Sig
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(HashableString.from(electionEventId),
+	public List<Hashable> toHashableForm() {
+		return List.of(HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableList.from(verificationCardKeystores));
 	}

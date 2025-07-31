@@ -1,32 +1,30 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
@@ -37,18 +35,15 @@ public class GetMixnetInitialCiphertextsService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GetMixnetInitialCiphertextsService.class);
 
-	private final BallotBoxService ballotBoxService;
-	private final ElectionEventContextService electionEventContextService;
+	private final ElectionContextService electionContextService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 
 	public GetMixnetInitialCiphertextsService(
-			final BallotBoxService ballotBoxService,
-			final ElectionEventContextService electionEventContextService,
+			final ElectionContextService electionContextService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm) {
-		this.ballotBoxService = ballotBoxService;
-		this.electionEventContextService = electionEventContextService;
+		this.electionContextService = electionContextService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
 	}
@@ -66,7 +61,7 @@ public class GetMixnetInitialCiphertextsService {
 	 */
 	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertexts(final GqGroup encryptionGroup, final String electionEventId,
 			final BallotBoxEntity ballotBoxEntity, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ImmutableList<EncryptedVerifiableVote> confirmedVotes) {
+			final List<EncryptedVerifiableVote> confirmedVotes) {
 		validateUUID(electionEventId);
 		checkNotNull(ballotBoxEntity);
 		checkNotNull(electionPublicKey);
@@ -74,12 +69,11 @@ public class GetMixnetInitialCiphertextsService {
 		validateGetMixnetInitialCiphertextsIsAllowed(electionEventId, ballotBoxEntity, LocalDateTime::now);
 
 		final String ballotBoxId = ballotBoxEntity.getBallotBoxId();
-		final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfEligibleVoters();
-		final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByBallotBoxId(ballotBoxId);
-		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
+		final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfVotingCards();
+		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(ballotBoxEntity.getPrimesMappingTable());
 
-		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotesMap = confirmedVotes.stream()
-				.collect(toImmutableMap(
+		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotesMap = confirmedVotes.stream()
+				.collect(Collectors.toMap(
 						encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote)
 				);
@@ -97,13 +91,13 @@ public class GetMixnetInitialCiphertextsService {
 			final Supplier<LocalDateTime> now) {
 
 		final LocalDateTime currentTime = now.get();
-		final LocalDateTime electionEndTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
 
 		final boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
 
-		// Test ballot boxes can produce mix net initial ciphertexts at any time. Real ballot boxes can produce mix net initial ciphertexts only after the election event period ended.
+		// Test ballot boxes can produce mixnet initial ciphertexts at any time. Real ballot boxes can produce mixnet initial ciphertexts only after the election event period ended.
 		checkState(ballotBoxEntity.isTestBallotBox() || afterEndTime,
-				"Cannot produce mix net initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+				"Cannot produce mixnet initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
 				ballotBoxEntity.isTestBallotBox(), electionEndTime, electionEventId, ballotBoxEntity.getBallotBoxId());
 	}
 }

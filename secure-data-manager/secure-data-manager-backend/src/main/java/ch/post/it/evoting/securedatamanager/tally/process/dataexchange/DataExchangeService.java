@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.dataexchange;
 
@@ -31,7 +31,9 @@ public class DataExchangeService extends DataExchange {
 	}
 
 	@Override
-	public ExportInfo getExportInfo(final int exchangeIndex) {
-		throw new UnsupportedOperationException("The tally component does not support SDM data export. [exchangeIndex: %s]".formatted(exchangeIndex));
+	public ExportInfo getExportInfo(final String electionEventId, final int exchangeIndex) {
+		throw new UnsupportedOperationException(
+				"The tally component does not support SDM data export. [electionEventId: %s, exchangeIndex: %s]".formatted(electionEventId,
+						exchangeIndex));
 	}
 }

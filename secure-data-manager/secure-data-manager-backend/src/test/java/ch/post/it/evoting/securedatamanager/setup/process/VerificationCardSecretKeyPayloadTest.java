@@ -1,14 +1,16 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -20,32 +22,36 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A VerificationCardSecretKey")
 class VerificationCardSecretKeyPayloadTest {
 
+	private static final int LENGTH = ID_LENGTH;
 	private static final int BOUND = 12;
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom srand = new SecureRandom();
 	private static final int SIZE = srand.nextInt(BOUND) + 1;
-	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
-	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
-	private static final String VERIFICATION_CARD_ID = uuidGenerator.generate();
+	private static final String ELECTION_EVENT_ID = random.genRandomString(LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_ID = random.genRandomString(LENGTH, base16Alphabet);
 
 	private static VerificationCardSecretKeyPayload verificationCardSecretKeyPayload;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
-		final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
+		final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(
 				new VerificationCardSecretKey(VERIFICATION_CARD_ID, SerializationUtils.getPrivateKey()));
 		verificationCardSecretKeyPayload = new VerificationCardSecretKeyPayload(SerializationUtils.getGqGroup(), ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID, verificationCardSecretKeys);
@@ -91,9 +97,8 @@ class VerificationCardSecretKeyPayloadTest {
 	@Nested
 	@DisplayName("constructed with")
 	class CheckConstructor extends TestGroupSetup {
-		private final ImmutableList<VerificationCardSecretKey> verificationCardSecretKeys = ImmutableList.of(
-				new VerificationCardSecretKey(VERIFICATION_CARD_ID,
-						elGamalGenerator.genRandomPrivateKey(SIZE)));
+		private final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(new VerificationCardSecretKey(VERIFICATION_CARD_ID,
+				elGamalGenerator.genRandomPrivateKey(SIZE)));
 
 		@Test
 		@DisplayName("any null input throws a NullPointerException.")
@@ -130,7 +135,7 @@ class VerificationCardSecretKeyPayloadTest {
 		@Test
 		@DisplayName("inputs with different groups throws an IllegalArgumentException.")
 		void checksDifferentGroup() {
-			final ImmutableList<VerificationCardSecretKey> privateKeyDifferentGroup = ImmutableList.of(
+			final List<VerificationCardSecretKey> privateKeyDifferentGroup = List.of(
 					new VerificationCardSecretKey(VERIFICATION_CARD_ID, otherGroupElGamalGenerator.genRandomPrivateKey(SIZE)));
 
 			assertAll(

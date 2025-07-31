@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli;
 
@@ -17,13 +17,10 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-
 @Service
 public class FileService {
 	//Keystore
-	public ImmutableMap<String, String> getAllFilesContentAsString(final Path directoryPath) {
+	public Map<String, String> getAllFilesContentAsString(final Path directoryPath) {
 		checkNotNull(directoryPath);
 		checkArgument(Files.isDirectory(directoryPath), "The given path is not a directory. [path: %s]", directoryPath);
 
@@ -41,16 +38,16 @@ public class FileService {
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
-		return ImmutableMap.from(fileContents);
+		return fileContents;
 	}
 
-	public void saveByteArrayAsZip(final ImmutableByteArray zipContent, final Path outputPath) {
+	public void saveByteArrayAsZip(final byte[] zipContent, final Path outputPath) {
 		checkNotNull(zipContent);
 		checkNotNull(outputPath);
 
 		try {
 			Files.createDirectories(outputPath.getParent());
-			Files.write(outputPath, zipContent.elements());
+			Files.write(outputPath, zipContent);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error while saving zip.", e);
 		}

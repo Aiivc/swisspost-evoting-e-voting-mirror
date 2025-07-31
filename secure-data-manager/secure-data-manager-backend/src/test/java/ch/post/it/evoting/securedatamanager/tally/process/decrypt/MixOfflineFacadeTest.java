@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,8 +13,11 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
+import java.net.URL;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,31 +30,30 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.ProcessPlaintextsService;
@@ -61,6 +64,7 @@ import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline.GetMi
 @ExtendWith(MockitoExtension.class)
 class MixOfflineFacadeTest {
 
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 
 	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
@@ -79,9 +83,6 @@ class MixOfflineFacadeTest {
 
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private ElectionEventContextPayloadService electionEventContextPayloadService;
-
-	@Mock
-	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	@Mock
 	private SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
@@ -105,16 +106,17 @@ class MixOfflineFacadeTest {
 	private MixOfflineFacade mixFacade;
 
 	@BeforeAll
-	static void setUpAll() {
-		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
+	static void setUpAll() throws IOException {
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+		final URL electionContextPayloadUrl = MixOfflineFacadeTest.class.getResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/electionEventContextPayload.json");
+		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
 	}
 
 	@Nested
 	class ValidateInputTest {
 
-		private static final ImmutableList<SafePasswordHolder> PASSWORDS = ImmutableList.of(
-				new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
-				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
+		private static final List<char[]> PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 		private static String electionEventId;
 		private static String ballotBoxId;
 
@@ -125,13 +127,13 @@ class MixOfflineFacadeTest {
 					BaseEncodingFactory.createBase64(),
 					ElGamalFactory.createElGamal());
 			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(
-					identifierValidationService, primesMappingTableAlgorithms,
+					identifierValidationService, primesMappingTableAlgorithms, electionEventContextPayloadService,
 					getMixnetInitialCiphertextsAlgorithm);
 			final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
 			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(signatureKeystoreSdmTallyService,
 					verifyMixDecOfflineService, identifierValidationService, verifyVotingClientProofsService, getMixnetInitialCiphertextsService,
-					setupComponentTallyDataPayloadService, setupComponentPublicKeysPayloadService, controlComponentShufflePayloadFileRepository,
+					electionEventContextPayloadService, setupComponentPublicKeysPayloadService, controlComponentShufflePayloadFileRepository,
 					controlComponentBallotBoxPayloadFileRepository);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, mixDecOfflineService, verifyMixOfflineService, processPlaintextsService,
@@ -139,7 +141,7 @@ class MixOfflineFacadeTest {
 					tallyComponentShufflePayloadFileRepository);
 
 			electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0).getBallotBoxId();
+			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().getFirst().getBallotBoxId();
 		}
 
 		@Test
@@ -158,8 +160,7 @@ class MixOfflineFacadeTest {
 
 	@Nested
 	class ValidateMixIsAllowedTest {
-		private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		private static final String ANY_ID = uuidGenerator.generate();
+		private static final String ANY_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		private static final int GRACE_PERIOD = 3600;
 
 		private LocalDateTime electionEndTime;
@@ -167,7 +168,7 @@ class MixOfflineFacadeTest {
 
 		@BeforeEach
 		void setUp() {
-			currentTime = LocalDateTimeUtils.now();
+			currentTime = LocalDateTime.now();
 			electionEndTime = currentTime.plusSeconds(3600);
 
 			when(ballotBoxService.getGracePeriod(anyString())).thenReturn(GRACE_PERIOD);
@@ -223,7 +224,7 @@ class MixOfflineFacadeTest {
 			electionEventId = electionEventContext.electionEventId();
 			final VerificationCardSetContext verificationCardSetContext = electionEventContext
 					.verificationCardSetContexts()
-					.get(0);
+					.getFirst();
 			verificationCardSetContextBuilder = new VerificationCardSetContext.Builder()
 					.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
 					.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
@@ -232,18 +233,17 @@ class MixOfflineFacadeTest {
 					.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 					.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 					.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-					.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
+					.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
 					.setGracePeriod(verificationCardSetContext.getGracePeriod())
-					.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
-					.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence());
+					.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable());
 		}
 
 		@Test
 		@DisplayName("Same unordered content in DB and in context pass validation.")
 		void eventAndDbContainSameIds() {
-			when(ballotBoxService.getBallotBoxIds(any())).thenReturn(ImmutableList.of(ID_1, ID_2, ID_3));
+			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts())
-					.thenReturn(ImmutableList.of(
+					.thenReturn(List.of(
 							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
 							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
 							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
@@ -255,13 +255,12 @@ class MixOfflineFacadeTest {
 		@Test
 		@DisplayName("Break if there is a count mismatch between the DB and context.")
 		void eventAndDbContainDifferentIdsCount() {
-			when(ballotBoxService.getBallotBoxIds(any())).thenReturn(ImmutableList.of(ID_1, ID_2, ID_3, ID_3));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(
-					ImmutableList.of(
-							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
-					));
+			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3, ID_3));
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
+					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
+			));
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixFacade.validateBallotBoxConsistency(electionEventId));
@@ -275,60 +274,57 @@ class MixOfflineFacadeTest {
 		@Test
 		@DisplayName("Break if there is a different ID between the DB and context.")
 		void eventAndDbContainDifferentIds() {
-			when(ballotBoxService.getBallotBoxIds(any())).thenReturn(ImmutableList.of(ID_1, ID_0, ID_3));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(
-					ImmutableList.of(
-							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
-					));
+			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_0, ID_3));
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
+					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
+			));
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixFacade.validateBallotBoxConsistency(electionEventId));
 
 			final String errorMessage = String.format(
 					"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",
-					electionEventId, ImmutableSet.of(ID_1, ID_3, ID_0), ImmutableSet.of(ID_1, ID_3, ID_2));
+					electionEventId, List.of(ID_1, ID_3, ID_0), List.of(ID_1, ID_3, ID_2));
 			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
 		@Test
 		@DisplayName("Break if there is a duplicate value in the DB.")
 		void dDbContainDuplicate() {
-			when(ballotBoxService.getBallotBoxIds(any())).thenReturn(ImmutableList.of(ID_1, ID_3, ID_3, ID_2));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(
-					ImmutableList.of(
-							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_0).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
-					));
+			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_3, ID_3, ID_2));
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
+					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_0).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
+			));
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixFacade.validateBallotBoxConsistency(electionEventId));
 
 			final String errorMessage = String.format("There are duplicate values. [electionEventId: %s, dbContent: %s]", electionEventId,
-					ImmutableList.of(ID_1, ID_3, ID_3, ID_2));
+					List.of(ID_1, ID_3, ID_3, ID_2));
 			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
 		@Test
 		@DisplayName("Break if there is a duplicate value in the context.")
 		void eventContainDuplicate() {
-			when(ballotBoxService.getBallotBoxIds(any())).thenReturn(ImmutableList.of(ID_1, ID_3, ID_0, ID_2));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(
-					ImmutableList.of(
-							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
-					));
+			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_3, ID_0, ID_2));
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
+					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+					verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
+			));
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixFacade.validateBallotBoxConsistency(electionEventId));
 
 			final String errorMessage = String.format("There are duplicate values. [electionEventId: %s, contextContent: %s]", electionEventId,
-					ImmutableList.of(ID_3, ID_1, ID_3, ID_2));
+					List.of(ID_3, ID_1, ID_3, ID_2));
 			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 	}

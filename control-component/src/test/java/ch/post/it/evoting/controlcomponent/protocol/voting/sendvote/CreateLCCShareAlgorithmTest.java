@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,6 +13,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -21,18 +22,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.controlcomponent.process.PartialChoiceReturnCodeAllowList;
-import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
+import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
@@ -41,10 +43,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of CreateLCCShareAlgorithm.
@@ -70,12 +71,13 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 	@DisplayName("calling createLCCShare with")
 	class CreateLCCShareTest {
 
+		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 		private String verificationCardId;
 		private CreateLCCShareContext context;
 		private CreateLCCShareInput input;
 
 		@BeforeEach
-		@SuppressWarnings("java:S117")
 		void setUp() {
 			boolean allDistinct;
 			GroupVector<GqElement, GqGroup> partialChoiceReturnCodes;
@@ -86,10 +88,9 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			}
 			while (!allDistinct);
 
-			final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-			final String electionEventId = uuidGenerator.generate();
-			final String verificationCardSetId = uuidGenerator.generate();
-			verificationCardId = uuidGenerator.generate();
+			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
 			final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 			final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
@@ -99,13 +100,13 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 
 			final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(PSI, 1);
 
-			final ImmutableList<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
-			doReturn(ImmutableByteArray.of((byte) 0x4)).when(hash).recursiveHash(any());
-			final ImmutableList<String> allowList = partialChoiceReturnCodes.stream()
+			final List<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
+			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
+			final List<String> allowList = partialChoiceReturnCodes.stream()
 					.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
 					.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(verificationCardId), HashableString.from(electionEventId)))
 					.map(base64::base64Encode)
-					.collect(toImmutableList());
+					.toList();
 
 			boolean otherAllDistinct;
 			GroupVector<GqElement, GqGroup> otherPartialChoiceReturnCodes;
@@ -158,7 +159,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		void notDistinctCodes() {
 			final PartialChoiceReturnCodeAllowList pCCAllowlist = input.pCCAllowList();
 			final GroupVector<GqElement, GqGroup> notDistinctCodes = GroupVector.from(input.partialChoiceReturnCodes())
-					.append(input.partialChoiceReturnCodes().getFirst());
+					.append(input.partialChoiceReturnCodes().get(0));
 			final ZqElement ccrjReturnCodesGenerationSecretKey = input.ccrjReturnCodesGenerationSecretKey();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -180,7 +181,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("long choice return code shares already generated throws IllegalArgumentException")
+		@DisplayName("long choice return codes share already generated throws IllegalArgumentException")
 		void alreadyGeneratedLongChoiceReturnCodesShare() {
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(false);

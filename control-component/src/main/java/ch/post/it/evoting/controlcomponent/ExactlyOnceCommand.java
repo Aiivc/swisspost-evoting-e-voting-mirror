@@ -1,41 +1,30 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.util.concurrent.Callable;
 import java.util.function.Function;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
 public class ExactlyOnceCommand<U> {
 
 	private final String correlationId;
 	private final String contextId;
 	private final String context;
-	private final Runnable preTask;
 	private final Callable<U> task;
-	private final Callable<U> replayTask;
-	private final Function<U, ImmutableByteArray> serializer;
-	private final ImmutableByteArray requestPayloadHash;
-	private final int transactionTimeout;
+	private final Function<U, byte[]> serializer;
+	private final byte[] requestContent;
 
-	private ExactlyOnceCommand(final String correlationId, final String contextId, final String context, final Runnable preTask,
-			final Callable<U> task, final Callable<U> replayTask, final Function<U, ImmutableByteArray> serializer,
-			final ImmutableByteArray requestPayloadHash,
-			final int transactionTimeout) {
+	private ExactlyOnceCommand(final String correlationId, final String contextId, final String context, final Callable<U> task,
+			final Function<U, byte[]> serializer, final byte[] requestContent) {
 		this.correlationId = correlationId;
 		this.contextId = contextId;
 		this.context = context;
-		this.preTask = preTask;
 		this.task = task;
-		this.replayTask = replayTask;
 		this.serializer = serializer;
-		this.requestPayloadHash = requestPayloadHash;
-		this.transactionTimeout = transactionTimeout;
+		this.requestContent = requestContent;
 	}
 
 	public String getCorrelationId() {
@@ -54,37 +43,22 @@ public class ExactlyOnceCommand<U> {
 		return task;
 	}
 
-	public Callable<U> getReplayTask() {
-		return replayTask;
+	public byte[] getRequestContent() {
+		return requestContent;
 	}
 
-	public ImmutableByteArray getRequestPayloadHash() {
-		return requestPayloadHash;
-	}
-
-	public Function<U, ImmutableByteArray> getSerializer() {
+	public Function<U, byte[]> getSerializer() {
 		return serializer;
-	}
-
-	public Runnable getPreTask() {
-		return preTask;
-	}
-
-	public int getTransactionTimeout() {
-		return transactionTimeout;
 	}
 
 	public static class Builder<U> {
 		private String correlationId;
 		private String contextId;
 		private String context;
-		private Runnable preValidationTask;
 		private Callable<U> task;
-		private Callable<U> replayTask;
-		private Function<U, ImmutableByteArray> serializer;
-		private ImmutableByteArray requestPayloadHash;
 
-		private int transactionTimeout;
+		private Function<U, byte[]> serializer;
+		private byte[] requestContent;
 
 		/**
 		 * Sets the correlation id which is identical for all subtask of a business operation execution.
@@ -129,21 +103,6 @@ public class ExactlyOnceCommand<U> {
 		}
 
 		/**
-		 * Sets the preValidationTask that should be executed before the task to validation it's input.
-		 * <p>
-		 * The preValidationTask is executed before the task and before the creation of the transaction. If the preValidationTask fails, the task will
-		 * not be executed.
-		 * </p>
-		 *
-		 * @param preValidationTask The task to be executed in the ExactlyOnceCommand.
-		 * @return the Builder with the task set.
-		 */
-		public Builder<U> setPreValidationTask(final Runnable preValidationTask) {
-			this.preValidationTask = preValidationTask;
-			return this;
-		}
-
-		/**
 		 * Sets the task that is guaranteed to be successfully processed exactly once. If the task fails, it is guaranteed not to be persisted.
 		 *
 		 * @param task The task to be executed in the ExactlyOnceCommand.
@@ -155,34 +114,18 @@ public class ExactlyOnceCommand<U> {
 		}
 
 		/**
-		 * Sets the on-replay task, which is only called in case of replays.
+		 * Sets the request content which is the input to the process.
 		 *
-		 * @param replayTask The task to be executed in the ExactlyOnceCommand in case of replays.
-		 * @return the Builder with the task set.
+		 * @param requestContent The message to be processed in the ExactlyOnceCommand.
+		 * @return the Builder with the message set.
 		 */
-		public Builder<U> setReplayTask(final Callable<U> replayTask) {
-			this.replayTask = replayTask;
+		public Builder<U> setRequestContent(final byte[] requestContent) {
+			this.requestContent = requestContent;
 			return this;
 		}
 
-		/**
-		 * Sets the request payload hash, which is the hash of the input to the process.
-		 *
-		 * @param requestPayloadHash The hash of the message to be processed in the ExactlyOnceCommand.
-		 * @return the Builder with the request payload hash set.
-		 */
-		public Builder<U> setRequestPayloadHash(final ImmutableByteArray requestPayloadHash) {
-			this.requestPayloadHash = requestPayloadHash;
-			return this;
-		}
-
-		public Builder<U> setSerializer(final Function<U, ImmutableByteArray> serializer) {
+		public Builder<U> setSerializer(final Function<U, byte[]> serializer) {
 			this.serializer = serializer;
-			return this;
-		}
-
-		public Builder<U> setTransactionTimeout(final int transactionTimeout) {
-			this.transactionTimeout = transactionTimeout;
 			return this;
 		}
 
@@ -196,15 +139,11 @@ public class ExactlyOnceCommand<U> {
 			checkNotNull(correlationId);
 			checkNotNull(contextId);
 			checkNotNull(context);
-			checkNotNull(preValidationTask);
 			checkNotNull(task);
-			checkNotNull(replayTask);
-			checkNotNull(requestPayloadHash);
+			checkNotNull(requestContent);
 			checkNotNull(serializer);
-			checkState(transactionTimeout >= -1, "Transaction Timeout must be a non-negative integer or TIMEOUT_DEFAULT");
 
-			return new ExactlyOnceCommand<>(correlationId, contextId, context, preValidationTask, task, replayTask, serializer,
-					requestPayloadHash, transactionTimeout);
+			return new ExactlyOnceCommand<>(correlationId, contextId, context, task, serializer, requestContent);
 		}
 	}
 }

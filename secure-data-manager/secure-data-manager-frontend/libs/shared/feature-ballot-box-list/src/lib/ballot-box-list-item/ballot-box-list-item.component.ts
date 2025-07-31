@@ -1,8 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
-import {Component, DestroyRef, EventEmitter, HostBinding, inject, Input, OnChanges, Output, SimpleChanges,} from '@angular/core';
+import {Component, DestroyRef, EventEmitter, HostBinding, Input, OnChanges, Output, SimpleChanges,} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute} from '@angular/router';
@@ -10,7 +10,6 @@ import {TranslateModule} from '@ngx-translate/core';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, BallotBoxCategory, WorkflowExceptionCode, WorkflowState, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
 import {combineLatest, map, pipe, startWith} from 'rxjs';
-import {ResultsModalService} from "@sdm/shared-feature-results";
 
 @Component({
 	// should be a selector for proper table display
@@ -39,14 +38,20 @@ export class BallotBoxListItemComponent implements OnChanges {
 	protected readonly WorkflowExceptionCode = WorkflowExceptionCode;
 	private currentStep?: WorkflowStep;
 
-	private readonly resultsModalService = inject(ResultsModalService);
-	private readonly workflowStates= inject(WorkflowStateService);
-	private readonly destroyRef = inject(DestroyRef);
-	private readonly route= inject(ActivatedRoute);
-
-	constructor() {
+	constructor(
+		private readonly workflowStates: WorkflowStateService,
+		private readonly destroyRef: DestroyRef,
+		private readonly route: ActivatedRoute,
+	) {
 		this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
 			this.currentStep = data['workflowStep'];
+		});
+
+		const step = this.route.snapshot.data['workflowStep'];
+		if (!step) return;
+
+		this.workflowStates.get(step).subscribe((state: WorkflowState) => {
+			this.exceptionCode = state.exceptionCode;
 		});
 	}
 
@@ -71,30 +76,30 @@ export class BallotBoxListItemComponent implements OnChanges {
 		this.isTestBallotBox = this.ballotBox.test;
 		this.isRegularBallotBox = !this.ballotBox.test;
 
-		const ballotBoxStatusPipe = this.getStatePipe();
+		const ballotBoxStatusPipe = this.getStatusPipe();
 
-		const mixingState$ = this.workflowStates
+		const mixingStatus$ = this.workflowStates
 			.get(WorkflowStep.MixBallotBox, this.ballotBox.id)
 			.pipe(ballotBoxStatusPipe);
 
-		const downloadState$ = this.workflowStates
+		const downloadStatus$ = this.workflowStates
 			.get(WorkflowStep.DownloadBallotBox, this.ballotBox.id)
 			.pipe(ballotBoxStatusPipe);
 
-		const decryptionState$ = this.workflowStates
+		const decryptionStatus$ = this.workflowStates
 			.get(WorkflowStep.DecryptBallotBox, this.ballotBox.id)
 			.pipe(ballotBoxStatusPipe);
 
 		combineLatest([
-			mixingState$,
-			downloadState$,
-			decryptionState$,
+			mixingStatus$,
+			downloadStatus$,
+			decryptionStatus$,
 		])
 			.pipe(takeUntilDestroyed(this.destroyRef))
-			.subscribe(([mixingState, downloadState, decryptionState]) => {
-				this.mixingStatus = mixingState?.status;
-				this.downloadStatus = downloadState?.status;
-				this.decryptionStatus = decryptionState?.status;
+			.subscribe(([mixingStatus, downloadStatus, decryptionStatus]) => {
+				this.mixingStatus = mixingStatus;
+				this.downloadStatus = downloadStatus;
+				this.decryptionStatus = decryptionStatus;
 
 				this.globalStatus = this.getGlobalStatus();
 				this.indicatorClass = this.getIndicatorClass();
@@ -103,35 +108,16 @@ export class BallotBoxListItemComponent implements OnChanges {
 					this.globalStatus === WorkflowStatus.Ready ||
 					this.globalStatus === WorkflowStatus.Error,
 				);
-
-				if (this.mixingStatus === WorkflowStatus.Error) {
-					this.exceptionCode = mixingState?.exceptionCode ?? WorkflowExceptionCode.Default;
-				}
-
-				if (this.downloadStatus === WorkflowStatus.Error) {
-					this.exceptionCode = downloadState?.exceptionCode ?? WorkflowExceptionCode.Default;
-				}
-
-				if (this.decryptionStatus === WorkflowStatus.Error) {
-					this.exceptionCode = decryptionState?.exceptionCode ?? WorkflowExceptionCode.Default;
-				}
 			});
 	}
 
-	ballotBoxCategory(): string {
-		return this.ballotBox.test ? BallotBoxCategory.Test : BallotBoxCategory.Regular;
+	ballotBoxCategory(ballotBox: BallotBox): string {
+		return ballotBox.test ? BallotBoxCategory.Test : BallotBoxCategory.Regular;
 	}
 
-	showResults(): void {
-		if (this.decryptionStatus !== WorkflowStatus.Complete) {
-			return;
-		}
-		this.resultsModalService.showResults(this.ballotBox.id);
-	}
-
-	private getStatePipe() {
+	private getStatusPipe() {
 		return pipe(
-			map((state: WorkflowState) => state),
+			map((state: WorkflowState) => state.status),
 			// required for "combineLatest" to emit the first workflow state
 			startWith(undefined),
 		);

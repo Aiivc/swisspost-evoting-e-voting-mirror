@@ -1,18 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
-import java.util.Optional;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 
@@ -30,17 +26,11 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.utility.MountableFile;
 
 import com.github.dockerjava.api.command.CreateContainerCmd;
-
-import ch.post.it.evoting.domain.multitenancy.TenantConstants;
-import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
-import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -48,6 +38,7 @@ import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class ArtemisSupport {
 
+	protected static final String DEAD_LETTER_QUEUE = "DLA.voting-server";
 	protected static final String CONTROL_COMPONENT_QUEUE_1 = CONTROL_COMPONENT_QUEUE + "1";
 	protected static final String CONTROL_COMPONENT_QUEUE_2 = CONTROL_COMPONENT_QUEUE + "2";
 	protected static final String CONTROL_COMPONENT_QUEUE_3 = CONTROL_COMPONENT_QUEUE + "3";
@@ -71,30 +62,9 @@ public abstract class ArtemisSupport {
 	@Qualifier("multicastJmsTemplate")
 	protected JmsTemplate multicastJmsTemplate;
 
-	@MockitoBean
-	private TenantLookupService tenantLookupService;
-
-	@Autowired
-	private TenantService tenantService;
-
-	@Autowired
-	protected ContextHolder contextHolder;
-
-
-	@PostConstruct
-	public void initialize() {
-		when(tenantLookupService.lookupTenantFromElectionEventId(any())).thenReturn(Optional.of(tenantService.getTenant(TenantConstants.TEST_TENANT_ID)));
-	}
-
 	@BeforeAll
 	static void startContainer() {
 		artemisContainer.start();
-	}
-
-	@BeforeAll
-	static void initializeTenant(@Autowired
-	final ContextHolder contextHolder) {
-		contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
 	}
 
 	@DynamicPropertySource
@@ -106,7 +76,6 @@ public abstract class ArtemisSupport {
 				additionalOptions);
 		registry.add("spring.artemis.broker-url=", () -> brokerUrl);
 	}
-
 
 	@AfterEach
 	void cleanQueues() throws JMSException {

@@ -1,27 +1,25 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.Objects;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.google.common.primitives.Bytes;
+
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 @Service
@@ -44,18 +42,14 @@ public class BoardPasswordHashService {
 	 * @throws NullPointerException     if the passwords are null.
 	 * @throws IllegalArgumentException if any password is invalid.
 	 */
-	public ImmutableList<ImmutableByteArray> hashPasswords(final ImmutableList<SafePasswordHolder> boardMembersPasswords) {
-		checkNotNull(boardMembersPasswords).forEach(pwd -> PasswordValidation.validate(pwd.get(), "board member"));
+	public List<byte[]> hashPasswords(final List<char[]> boardMembersPasswords) {
+		checkNotNull(boardMembersPasswords);
+		boardMembersPasswords.forEach(pwd -> PasswordValidation.validate(pwd, "board member"));
 
-		// Get the hashes of the passwords
-		final ImmutableList<ImmutableByteArray> hashes = boardMembersPasswords.stream().parallel()
-				.map(SafePasswordHolder::get)
+		return boardMembersPasswords.stream().parallel()
 				.map(this::hashPassword)
-				.collect(toImmutableList());
-
-		// Will wipe the passwords after usage
-		boardMembersPasswords.stream().parallel().forEach(SafePasswordHolder::clear);
-		return hashes;
+				.map(byte[]::clone)
+				.toList();
 	}
 
 	/**
@@ -67,23 +61,24 @@ public class BoardPasswordHashService {
 	 * @throws NullPointerException     if password or password hash is null.
 	 * @throws IllegalArgumentException if password is invalid.
 	 */
-	public boolean verifyPassword(final SafePasswordHolder boardMemberPassword, final ImmutableByteArray boardMemberArgonHash) {
+	public boolean verifyPassword(final char[] boardMemberPassword, final byte[] boardMemberArgonHash) {
 		try {
-			PasswordValidation.validate(boardMemberPassword.get(), "board member");
+			PasswordValidation.validate(boardMemberPassword, "board member");
 		} catch (final Exception e) {
 			LOGGER.error("Password does not comply with policy requirements.", e);
 			return false;
 		}
+
 		checkNotNull(boardMemberArgonHash);
+		final byte[] boardMemberHashTag = new byte[32];
+		final byte[] boardMemberHashSalt = new byte[16];
 
-		final ImmutableByteArray boardMemberHashTag = ImmutableByteArray.copyOfRange(boardMemberArgonHash, 0, 32);
-		final ImmutableByteArray boardMemberHashSalt = ImmutableByteArray.copyOfRange(boardMemberArgonHash, 32, 48);
-		final ImmutableByteArray boardMemberHash = argon2.getArgon2id(toBytes(boardMemberPassword.get()), boardMemberHashSalt);
+		System.arraycopy(boardMemberArgonHash, 0, boardMemberHashTag, 0, 32);
+		System.arraycopy(boardMemberArgonHash, 32, boardMemberHashSalt, 0, 16);
 
-		// Wipe the password after usage.
-		boardMemberPassword.clear();
+		final byte[] boardMemberHash = argon2.getArgon2id(toBytes(boardMemberPassword), boardMemberHashSalt);
 
-		return Objects.equals(boardMemberHashTag, boardMemberHash);
+		return Arrays.equals(boardMemberHashTag, boardMemberHash);
 	}
 
 	/**
@@ -92,18 +87,19 @@ public class BoardPasswordHashService {
 	 * @param password the password of a board member. Must be non-null.
 	 * @return the hash of the board member's password.
 	 */
-	private ImmutableByteArray hashPassword(final char[] password) {
+	private byte[] hashPassword(final char[] password) {
 		checkNotNull(password);
 		final Argon2Hash hash = argon2.genArgon2id(toBytes(password));
-		return ImmutableByteArray.concat(hash.tag(), hash.salt());
+		return Bytes.concat(hash.getTag(), hash.getSalt());
 	}
 
-	private ImmutableByteArray toBytes(final char[] chars) {
+	private byte[] toBytes(final char[] chars) {
 		final CharBuffer charBuffer = CharBuffer.wrap(chars);
 		final ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
 		final byte[] bytes = Arrays.copyOfRange(byteBuffer.array(),
 				byteBuffer.position(), byteBuffer.limit());
 		Arrays.fill(byteBuffer.array(), (byte) 0); // clear sensitive data
-		return new ImmutableByteArray(bytes);
+		return bytes;
+
 	}
 }

@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 
 <assembly xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -14,8 +14,8 @@
 		<fileSet>
 			<fileMode>0644</fileMode>
 			<directoryMode>0755</directoryMode>
-			<directory>${project.build.directory}/dist/apps</directory>
-			<outputDirectory>.</outputDirectory>
+			<directory>${project.build.directory}/dist</directory>
+			<outputDirectory>webapps/ROOT</outputDirectory>
 		</fileSet>
 	</fileSets>
 </assembly>

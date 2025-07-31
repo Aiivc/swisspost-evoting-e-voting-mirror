@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.compute;
 
@@ -29,7 +29,7 @@ public class ComputeController {
 	}
 
 	@PostMapping()
-	public void compute() {
+	public void computeVotingCardSets() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		LOGGER.debug("Received request to start computation. [electionEventId: {}]", electionEventId);

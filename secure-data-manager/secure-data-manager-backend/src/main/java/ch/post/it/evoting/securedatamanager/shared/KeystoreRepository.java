@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared;
 
@@ -11,9 +11,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.regex.Pattern;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -56,11 +56,8 @@ public class KeystoreRepository {
 	 * @throws IOException if an I/O error occurs reading the keystore password.
 	 */
 	public char[] getKeystorePassword() throws IOException {
-		final byte[] passwordBytes = Files.readAllBytes(keystorePasswordLocation);
-		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);
-		Arrays.fill(passwordBytes, (byte) 0);
-
-		return passwordChars;
+		final ImmutableByteArray passwordBytes = new ImmutableByteArray(Files.readAllBytes(keystorePasswordLocation));
+		return ConversionUtils.byteArrayToCharArray(passwordBytes);
 	}
 
 	/**

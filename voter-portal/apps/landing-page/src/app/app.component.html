@@ -1,0 +1,14 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+<ev-external-header [configuration]="headerConfig" [appLocales]="availableLocales" [skipLinks]="[]"></ev-external-header>
+<div class="container-lg grid px-0 px-sm-3 py-3 py-md-5 container-size">
+	<div class="g-col-5 g-col-md-1 py-3 overflow-x-hidden">
+	</div>
+	<main class="g-col-5 g-col-md-4 g-col-xl-3" id="main" tabindex="-1">
+		<router-outlet/>
+	</main>
+</div>
+@if (footerConfig) {
+	<vp-shared-footer [footerElements]="footerConfig"></vp-shared-footer>
+}

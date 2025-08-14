@@ -15,6 +15,7 @@ The following e-voting participants require a signing keystore.
 - Control Component 3
 - Control Component 4
 - Printing Component
+- Dispute Resolver
 
 Each keystore contains the following :
 
@@ -36,6 +37,7 @@ Each e-voting participant involved in signing is assigned an alias. This alias i
 | Control Component 3     | CONTROL_COMPONENT_3 |
 | Control Component 4     | CONTROL_COMPONENT_4 |
 | Printing Component      | PRINTING_COMPONENT  |
+| Dispute Resolver        | DISPUTE_RESOLVER    |
 
 ### 1.2. Process
 
@@ -60,6 +62,7 @@ The commands it provides are:
 | keystores-generation         | Generate the wanted keystores.                       |
 | public-keys-sharing-download | Download the public keys of the generated keystores. |
 | public-keys-sharing-import   | Add the public keys to the keystores.                |
+| public-keys-fingerprint      | Check the hashes of the public keys.                 |
 | keystores-download           | Download the generated keystores.                    |
 | clear                        | Remove a workspace and all its generated keystores.  |
 
@@ -68,7 +71,7 @@ The commands it provides are:
 First generate the keystore for the components you own by running a command like this:
 
 ```shell
-java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+java -jar direct-trust-tool-cli-<VERSION>-runnable.jar \
      keystores-generation \
      --components <string> \
      --valid-until <yyyy-MM-dd> \
@@ -80,12 +83,16 @@ java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
 
 This will initialize a keystore for each component you own.
 
+Note that you can add the optional parameter `--platfrom` that will be appended to the name of the keystore, for instance to define its scope, like
+TEST, PROD, etc.
+By default, it will be blank.
+
 ## 3.2. Downloading Public Keys
 
 After generating the keystores, you can download the public keys of the components you own by running a command like this:
 
 ```shell
-java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+java -jar direct-trust-tool-cli-<VERSION>-runnable.jar \
      public-keys-sharing-download \
      --output <path> 
 ```
@@ -97,25 +104,31 @@ This will create a zip containing all the public keys of the component you own.
 After downloading the public keys, you can import the consolidate key set into the keystores by running a command like this:
 
 ```shell
-java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+java -jar direct-trust-tool-cli-<VERSION>-runnable.jar \
      public-keys-sharing-import \
      --public-key-path <path> 
 ```
 
 The path must be a directory containing all the public keys of all the components.
 
+## 3.3. Check the hashes of Public Keys
+
+Before importing the keystore, you can check the hashes of the public keys by running a command like this:
+
+```shell
+java -jar direct-trust-tool-cli-<VERSION>-runnable.jar \
+     public-keys-fingerprint
+```
+
 ## 3.4. Downloading Keystores
 
 After importing the public keys, you can download the keystores by running a command like this:
 
 ```shell
-java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+java -jar direct-trust-tool-cli-<VERSION>-runnable.jar \
      keystores-download \
-     --suffix <string> \
      --output <path> 
 ```
-
-The suffix is a string that will be appended to the name of the keystore, for instance to define it scope, like TEST, PROD, etc.
 
 The output path is the directory where the keystores will be saved as zip.
 
@@ -124,6 +137,6 @@ The output path is the directory where the keystores will be saved as zip.
 After finishing the process, you should clear the workspace by running this command:
 
 ```shell
-java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
+java -jar direct-trust-tool-cli-<VERSION>-runnable.jar \
      clear 
 ```

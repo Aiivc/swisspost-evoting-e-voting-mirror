@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.4.5.2</version>
+		<version>1.5.1.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -21,51 +21,54 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.4.5.1</crypto-primitives.version>
-		<crypto-primitives-ts.version>1.4.5.0</crypto-primitives-ts.version>
+		<crypto-primitives.version>1.5.1.0</crypto-primitives.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.4.5.1</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.1.0</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
+		<testdata.version>1.5.1.0</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
-		<voting-client-js.version>${project.version}</voting-client-js.version>
 		<voting-server.version>${project.version}</voting-server.version>
 		<xml-signature.version>${project.version}</xml-signature.version>
 
 		<!-- PROD properties -->
-		<artemis-jakarta-client.version>2.37.0
-		</artemis-jakarta-client.version> <!-- version used to patch artemis brought in spring-boot-starter-artemis -->
-		<bouncycastle.version>1.80</bouncycastle.version>
+		<!-- version used to patch artemis brought in spring-boot-starter-artemis. Must be aligned with the message broker activemq-artemis version. -->
+		<artemis-jakarta-client.version>2.42.0</artemis-jakarta-client.version>
+		<bouncycastle.version>1.81</bouncycastle.version>
+		<flyway-core.version>11.11.0</flyway-core.version>
 		<guava.version>33.4.8-jre</guava.version>
-		<jackson.version>2.19.0</jackson.version>
-		<jakarta.annotation.version>2.1.1</jakarta.annotation.version>
+		<jackson.version>2.19.2</jackson.version>
+		<jakarta.annotation.version>3.0.0</jakarta.annotation.version>
 		<jakarta.jms-api.version>3.1.0</jakarta.jms-api.version>
 		<jakarta.json.version>2.0.1</jakarta.json.version>
 		<jakarta.persistence-api.version>3.1.0</jakarta.persistence-api.version>
 		<jakarta.validation-api.version>3.1.1</jakarta.validation-api.version>
 		<jakarta.xml.bind-api.version>4.0.2</jakarta.xml.bind-api.version>
 		<jaxb-runtime.version>4.0.5</jaxb-runtime.version>
-		<ojdbc10.version>19.27.0.0</ojdbc10.version>
+		<picocli.version>4.7.7</picocli.version>
+		<ojdbc10.version>19.28.0.0</ojdbc10.version>
+		<reactor-bom.version>2024.0.8</reactor-bom.version>
+		<rsocket-bom.version>1.1.5</rsocket-bom.version>
 		<slf4j.version>2.0.17</slf4j.version>
-		<spring-boot.version>3.4.5</spring-boot.version>
-		<spring.version>6.2.6</spring.version>
-		<spring-retry.version>2.0.11</spring-retry.version>
+		<spring-boot.version>3.5.4</spring-boot.version>
+		<spring.version>6.2.9</spring.version>
+		<spring-retry.version>2.0.12</spring-retry.version>
 
 		<!-- DEV properties -->
 		<archunit.version>1.4.1</archunit.version>
-		<flyway-core.version>10.22.0</flyway-core.version> <!-- Upon change, update the related FLYWAY_URL address -->
-		<junit-jupiter.version>5.12.2</junit-jupiter.version>
-		<mockito.version>5.17.0</mockito.version>
-		<postgresql.version>42.7.5</postgresql.version> <!-- Upon change, update the related database Dockerfile version -->
-		<testcontainers.version>1.21.0</testcontainers.version>
+		<junit-jupiter.version>5.13.4</junit-jupiter.version>
+		<mockito.version>5.18.0</mockito.version>
+		<postgresql.version>42.7.7
+		</postgresql.version> <!-- Upon change, make sure it is still compatible with the postgres database version defined in infrastructure -->
+		<testcontainers.version>1.21.3</testcontainers.version>
 
 		<!-- PLUGIN properties -->
 		<download-maven-plugin.version>1.13.0</download-maven-plugin.version>
-		<exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
+		<exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
 		<maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
 		<maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
-		<maven-clean-plugin.version>3.4.1</maven-clean-plugin.version>
+		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
 		<maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
 		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
 		<maven-install-plugin.version>3.1.4</maven-install-plugin.version>
@@ -75,7 +78,7 @@
 		<maven-site-plugin.version>4.0.0-M16</maven-site-plugin.version>
 		<maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
 		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
-		<sonar-maven-plugin.version>3.11.0.3922</sonar-maven-plugin.version>
+		<sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
 		<versions-maven-plugin.version>2.18.0</versions-maven-plugin.version>
 	</properties>
 
@@ -85,18 +88,6 @@
 
 			<!-- ch.post.it.evoting -->
 			<dependency>
-				<groupId>ch.post.it.evoting</groupId>
-				<artifactId>voting-client-js</artifactId>
-				<version>${voting-client-js.version}</version>
-				<type>pom</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting</groupId>
-				<artifactId>voting-client-js</artifactId>
-				<version>${voting-client-js.version}</version>
-				<type>zip</type>
-			</dependency>
-			<dependency>
 				<groupId>ch.post.it.evoting.controlcomponent</groupId>
 				<artifactId>control-component</artifactId>
 				<version>${control-component.version}</version>
@@ -105,12 +96,6 @@
 				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 				<artifactId>crypto-primitives</artifactId>
 				<version>${crypto-primitives.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptoprimitives.ts</groupId>
-				<artifactId>crypto-primitives-ts</artifactId>
-				<version>${crypto-primitives-ts.version}</version>
-				<type>zip</type>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
@@ -138,6 +123,17 @@
 				<version>${e-voting-libraries.version}</version>
 			</dependency>
 			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>e-voting-libraries-multitenancy</artifactId>
+				<version>${e-voting-libraries.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>e-voting-libraries-xml</artifactId>
+				<version>${e-voting-libraries.version}</version>
+				<type>zip</type>
+			</dependency>
+			<dependency>
 				<groupId>ch.post.it.evoting.securedatamanager</groupId>
 				<artifactId>secure-data-manager-backend</artifactId>
 				<version>${secure-data-manager.version}</version>
@@ -151,22 +147,7 @@
 			<!-- direct trust tool-->
 			<dependency>
 				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
-				<artifactId>direct-trust-tool-cli</artifactId>
-				<version>${direct-trust-tool.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
 				<artifactId>direct-trust-tool-backend</artifactId>
-				<version>${direct-trust-tool.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
-				<artifactId>direct-trust-tool-frontend</artifactId>
-				<version>${direct-trust-tool.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
-				<artifactId>direct-trust-tool-package</artifactId>
 				<version>${direct-trust-tool.version}</version>
 			</dependency>
 
@@ -182,6 +163,35 @@
 				<groupId>com.fasterxml.jackson</groupId>
 				<artifactId>jackson-bom</artifactId>
 				<version>${jackson.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<!-- cli interface -->
+			<dependency>
+				<groupId>info.picocli</groupId>
+				<artifactId>picocli-spring-boot-starter</artifactId>
+				<version>${picocli.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-starter</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+
+			<dependency>
+				<groupId>io.projectreactor</groupId>
+				<artifactId>reactor-bom</artifactId>
+				<version>${reactor-bom.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>io.rsocket</groupId>
+				<artifactId>rsocket-bom</artifactId>
+				<version>${rsocket-bom.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -293,11 +303,6 @@
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-webflux</artifactId>
-				<version>${spring-boot.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-quartz</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 
@@ -443,7 +448,7 @@
 					<configuration>
 						<parameters>true</parameters>
 						<compilerArgs>
-							<arg>-Xlint:all,-processing</arg>
+							<arg>-Xlint:all,-processing,-serial</arg>
 						</compilerArgs>
 						<showDeprecation>true</showDeprecation>
 						<showWarnings>true</showWarnings>
@@ -459,7 +464,7 @@
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>${maven-surefire-plugin.version}</version>
 					<configuration>
-						<argLine>@{argLine} -Xmx256m -Dstorage.diskCache.bufferSize=7800</argLine>
+						<argLine>@{argLine} -Xmx3G -Dstorage.diskCache.bufferSize=7800</argLine>
 						<systemPropertyVariables>
 							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
 						</systemPropertyVariables>
@@ -605,6 +610,38 @@
 		</pluginManagement>
 		<plugins>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<!-- Generate properties pointing to artifacts. Used for Mockito in javaagent for example. -->
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>unpack-testdata</id>
+						<goals>
+							<goal>unpack</goal>
+						</goals>
+						<phase>generate-test-resources</phase>
+						<configuration>
+							<artifactItems>
+								<artifactItem>
+									<groupId>ch.post.it.evoting</groupId>
+									<artifactId>testdata</artifactId>
+									<version>${testdata.version}</version>
+									<classifier>resources</classifier>
+									<type>zip</type>
+									<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
+								</artifactItem>
+							</artifactItems>
+						</configuration>
+						<inherited>false</inherited>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 			</plugin>
@@ -622,11 +659,11 @@
 			<properties>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk-21.0.7+6-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk-21.0.8+9-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.7%2B6/OpenJDK21U-jre_x64_windows_hotspot_21.0.7_6.zip
+					https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jre_x64_windows_hotspot_21.0.8_9.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>b2850a96293048ed3020f8bfca2d92a785ae9bf80c7d96bbfe3ec4ccf45aef98</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>238d74ec4ec9422d416fa98805ba375eecd8bc8f971bd0c61a21051a4fe42db8</openjdk-jre.win64.sha256>
 
 				<!-- docker registry for failsafe testContainers -->
 				<docker.registry/>

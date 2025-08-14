@@ -1,13 +1,15 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.domain.Constants.MAX_AUTHENTICATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -15,7 +17,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import ch.post.it.evoting.domain.converters.ListConverter;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.domain.converters.ImmutableListConverter;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_STATE")
@@ -24,8 +29,8 @@ public class VerificationCardStateEntity {
 	@Id
 	private String verificationCardId;
 
-	@Convert(converter = ListConverter.class)
-	private List<String> shortChoiceReturnCodes = List.of();
+	@Convert(converter = ImmutableListConverter.class)
+	private ImmutableList<String> shortChoiceReturnCodes = ImmutableList.emptyList();
 
 	private String shortVoteCastReturnCode;
 
@@ -36,11 +41,12 @@ public class VerificationCardStateEntity {
 	private long lastSuccessfulAuthenticationTimeStep = 0;
 
 	@Convert(converter = SuccessfulAuthenticationAttemptsConverter.class)
-	private SuccessfulAuthenticationAttempts successfulAuthenticationAttempts = new SuccessfulAuthenticationAttempts(List.of());
+	private SuccessfulAuthenticationAttempts successfulAuthenticationAttempts = new SuccessfulAuthenticationAttempts(ImmutableList.emptyList());
 
+	// Represents also the next confirmation attempt id.
 	private int confirmationAttempts = 0;
 
-	private LocalDateTime stateDate = LocalDateTime.now();
+	private LocalDateTime stateDate = LocalDateTimeUtils.now();
 
 	@Version
 	private Integer changeControlId;
@@ -56,13 +62,12 @@ public class VerificationCardStateEntity {
 		return verificationCardId;
 	}
 
-	public List<String> getShortChoiceReturnCodes() {
-		return List.copyOf(shortChoiceReturnCodes);
+	public ImmutableList<String> getShortChoiceReturnCodes() {
+		return shortChoiceReturnCodes;
 	}
 
-	public void setShortChoiceReturnCodes(final List<String> shortChoiceReturnCodes) {
-		checkNotNull(shortChoiceReturnCodes);
-		this.shortChoiceReturnCodes = List.copyOf(shortChoiceReturnCodes);
+	public void setShortChoiceReturnCodes(final ImmutableList<String> shortChoiceReturnCodes) {
+		this.shortChoiceReturnCodes = checkNotNull(shortChoiceReturnCodes);
 	}
 
 	public String getShortVoteCastReturnCode() {
@@ -78,12 +83,18 @@ public class VerificationCardStateEntity {
 		return state;
 	}
 
+	private void setState(final VerificationCardState state) {
+		checkNotNull(state);
+		this.state = state;
+	}
+
 	public int getAuthenticationAttempts() {
 		return authenticationAttempts;
 	}
 
 	public void setAuthenticationAttempts(final int authenticationAttempts) {
-		checkArgument(authenticationAttempts > 0 && authenticationAttempts <= 5, "Authentication attempt must be in ]0,5].");
+		checkArgument(authenticationAttempts > 0 && authenticationAttempts <= MAX_AUTHENTICATION_ATTEMPTS,
+				"Authentication attempt must be in ]0,5].");
 		this.authenticationAttempts = authenticationAttempts;
 	}
 
@@ -108,17 +119,25 @@ public class VerificationCardStateEntity {
 		return confirmationAttempts;
 	}
 
-	public void setConfirmationAttempts(final int confirmationAttempts) {
-		checkArgument(confirmationAttempts > 0 && confirmationAttempts <= 5, "Confirmation attempt must be in ]0,5].");
-		this.confirmationAttempts = confirmationAttempts;
+	public void incrementConfirmationAttempts() {
+		// When all confirmation attempts are exhausted, the value of confirmationAttempts is equal to MAX_CONFIRMATION_ATTEMPTS.
+		checkState(confirmationAttempts >= 0 && confirmationAttempts < MAX_CONFIRMATION_ATTEMPTS,
+				"The confirmation attempts must be in range [0,%s) in order to increment. [confirmationAttempts: %s]", MAX_CONFIRMATION_ATTEMPTS,
+				confirmationAttempts);
+		this.confirmationAttempts += 1;
 	}
 
 	public LocalDateTime getStateDate() {
 		return stateDate;
 	}
 
+	private void setStateDate(final LocalDateTime stateDate) {
+		checkNotNull(stateDate);
+		this.stateDate = stateDate;
+	}
+
 	/**
-	 * Updates the state to the provided state. Subsequently, this method also updates the state date to {@code LocalDateTime.now()}.
+	 * Updates the state to the provided state. Subsequently, this method also updates the state date to {@code LocalDateTimeUtils.now()}.
 	 *
 	 * @param state the state to be set. Must be non-null.
 	 * @throws NullPointerException if the provided state is null.
@@ -126,17 +145,7 @@ public class VerificationCardStateEntity {
 	public void updateState(final VerificationCardState state) {
 		checkNotNull(state);
 		setState(state);
-		setStateDate(LocalDateTime.now());
-	}
-
-	private void setState(final VerificationCardState state) {
-		checkNotNull(state);
-		this.state = state;
-	}
-
-	private void setStateDate(final LocalDateTime stateDate) {
-		checkNotNull(stateDate);
-		this.stateDate = stateDate;
+		setStateDate(LocalDateTimeUtils.now());
 	}
 
 }

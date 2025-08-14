@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -10,7 +10,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.4.5.2</version>
+		<version>1.5.1.0</version>
 	</parent>
 
 	<artifactId>secure-data-manager-frontend</artifactId>
@@ -24,6 +24,15 @@
 		<sonar.tests>apps,libs</sonar.tests>
 		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
 	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-ui</artifactId>
+			<version>${e-voting-libraries.version}</version>
+			<type>zip</type>
+		</dependency>
+	</dependencies>
 
 	<build>
 		<plugins>
@@ -71,8 +80,33 @@
 						<fileset>
 							<directory>dist</directory>
 						</fileset>
+						<fileset>
+							<directory>vendor</directory>
+						</fileset>
 					</filesets>
 				</configuration>
+			</plugin>
+
+			<plugin>
+				<!-- Unzip shared resources -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>unpack-e-voting-libraries-ui-kit</id>
+						<goals>
+							<goal>unpack-dependencies</goal>
+						</goals>
+						<phase>generate-sources</phase>
+						<configuration>
+							<outputDirectory>${project.basedir}/vendor/e-voting-libraries-ui-kit</outputDirectory>
+							<includeGroupIds>ch.post.it.evoting.evotinglibraries</includeGroupIds>
+							<includeArtifactIds>e-voting-libraries-ui</includeArtifactIds>
+							<excludeTransitive>true</excludeTransitive>
+							<excludeTypes>pom</excludeTypes>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 
 			<plugin>
@@ -81,15 +115,16 @@
 				<artifactId>exec-maven-plugin</artifactId>
 				<executions>
 					<execution>
-						<id>npm ci (generate-sources)</id>
+						<id>npm ci (generate-resources)</id>
 						<goals>
 							<goal>exec</goal>
 						</goals>
-						<phase>generate-sources</phase>
+						<phase>generate-resources</phase>
 						<configuration>
 							<executable>npm</executable>
 							<arguments>
 								<argument>ci</argument>
+								<argument>--fund=false</argument>
 							</arguments>
 						</configuration>
 					</execution>
@@ -125,4 +160,61 @@
 			</plugin>
 		</plugins>
 	</build>
+	<profiles>
+		<profile>
+			<id>update-npm-vendors</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>exec-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>npm ci</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>generate-sources</phase>
+								<configuration>
+									<executable>npm</executable>
+									<arguments>
+										<argument>ci</argument>
+									</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>Npm run install vendor</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>generate-sources</phase>
+								<configuration>
+									<executable>npm</executable>
+									<arguments>
+										<argument>run</argument>
+										<argument>install:vendor</argument>
+									</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>Clean path</id>
+								<phase>generate-sources</phase>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<configuration>
+									<executable>sed</executable>
+									<arguments>
+										<argument>-i</argument>
+										<argument>/\"resolved\": \"http.*/d</argument>
+										<argument>package-lock.json</argument>
+									</arguments>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>

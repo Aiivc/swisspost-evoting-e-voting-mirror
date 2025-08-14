@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
@@ -9,7 +9,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -25,11 +24,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -39,7 +37,7 @@ class GenEncLongCodeSharesServiceTest {
 
 	private static GenEncLongCodeSharesService genEncLongCodeSharesService;
 	private static SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
-	private static CcrjReturnCodesKeys ccrjReturnCodesKeys;
+	private static ZqElement ccrjReturnCodesGenerationSecretKey;
 	private static int numberOfVotingOptions;
 
 	@BeforeAll
@@ -56,20 +54,15 @@ class GenEncLongCodeSharesServiceTest {
 		final GqGroup encryptionGroup = setupComponentVerificationDataPayload.getEncryptionGroup();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		ccrjReturnCodesKeys = new CcrjReturnCodesKeys(
-				setupComponentVerificationDataPayload.getElectionEventId(),
-				zqGroupGenerator.genRandomZqElementMember(),
-				elGamalGenerator.genRandomKeyPair(4)
-		);
+		ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-		when(verificationCardService.exists(anyString())).thenReturn(false);
+		when(verificationCardService.existsNone(any())).thenReturn(true);
 		doNothing().when(verificationCardService).saveAll(any());
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
 		return Stream.of(
-				Arguments.of(null, ccrjReturnCodesKeys, numberOfVotingOptions),
+				Arguments.of(null, ccrjReturnCodesGenerationSecretKey, numberOfVotingOptions),
 				Arguments.of(setupComponentVerificationDataPayload, null, numberOfVotingOptions)
 		);
 	}
@@ -78,9 +71,9 @@ class GenEncLongCodeSharesServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void genEncLongCodeSharesWithNullParametersThrows(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload,
-			final CcrjReturnCodesKeys ccrjReturnCodesKeys, final int numberOfVotingOptions) {
+			final ZqElement ccrjReturnCodesGenerationSecretKey, final int numberOfVotingOptions) {
 		assertThrows(NullPointerException.class,
-				() -> genEncLongCodeSharesService.genEncLongCodeShares(setupComponentVerificationDataPayload, ccrjReturnCodesKeys,
+				() -> genEncLongCodeSharesService.genEncLongCodeShares(setupComponentVerificationDataPayload, ccrjReturnCodesGenerationSecretKey,
 						numberOfVotingOptions));
 	}
 
@@ -90,7 +83,7 @@ class GenEncLongCodeSharesServiceTest {
 		final int negativeNumberOfVotingOptions = -1;
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genEncLongCodeSharesService.genEncLongCodeShares(setupComponentVerificationDataPayload, ccrjReturnCodesKeys,
+				() -> genEncLongCodeSharesService.genEncLongCodeShares(setupComponentVerificationDataPayload, ccrjReturnCodesGenerationSecretKey,
 						negativeNumberOfVotingOptions));
 
 		final String expected = "The number of voting options must be strictly positive.";
@@ -103,7 +96,7 @@ class GenEncLongCodeSharesServiceTest {
 		final int tooBigNumberOfVotingOptions = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1;
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genEncLongCodeSharesService.genEncLongCodeShares(setupComponentVerificationDataPayload, ccrjReturnCodesKeys,
+				() -> genEncLongCodeSharesService.genEncLongCodeShares(setupComponentVerificationDataPayload, ccrjReturnCodesGenerationSecretKey,
 						tooBigNumberOfVotingOptions));
 
 		final String expected = String.format(

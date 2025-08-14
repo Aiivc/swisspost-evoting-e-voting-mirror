@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
 import {Directive, Input} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {WorkflowStep} from '@sdm/shared-util-types';

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 import {registerLocaleData} from '@angular/common';
@@ -40,14 +40,17 @@ import {toastModuleConfig} from './providers/toast-module-config';
 import {translateModuleConfig} from './providers/translate-module-config';
 import {TranslatedTitleStrategy} from './providers/translated-title-strategy';
 import {waitForTranslations} from './providers/wait-for-translations';
-import {provideMarkdown} from 'ngx-markdown';
+import {GoodbyeComponent} from './components/goodbye/goodbye.component';
 
 export const bootstrapSdmApplication = (appRoutes: SdmRoute[]) => {
-	const routesWithGuard = [
+	const workflowRoutes: SdmRoute[] = [
 		{
 			path: '',
 			canActivateChild: [workflowGuard],
-			children: appRoutes,
+			children: [
+				...appRoutes,
+				{ path: '', pathMatch: 'full', component: GoodbyeComponent, title: 'goodbye.completed' },
+			],
 		},
 	];
 
@@ -55,14 +58,13 @@ export const bootstrapSdmApplication = (appRoutes: SdmRoute[]) => {
 		providers: [
 			provideHttpClient(withInterceptorsFromDi()),
 			provideRouter(
-				environment.workflowEnabled ? routesWithGuard : appRoutes,
+				environment.workflowEnabled ? workflowRoutes : appRoutes,
 				withEnabledBlockingInitialNavigation(),
 				withHashLocation()
 			),
 			importProvidersFrom(BrowserAnimationsModule),
 			importProvidersFrom(TranslateModule.forRoot(translateModuleConfig)),
 			importProvidersFrom(ToastrModule.forRoot(toastModuleConfig)),
-			provideMarkdown(),
 
 			provideEnvironmentNgxMask(),
 

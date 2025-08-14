@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -11,19 +10,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("ExtractVCCContext constructed with")
 class ExtractVCCContextTest {
-
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private String verificationCardId;
@@ -32,8 +25,10 @@ class ExtractVCCContextTest {
 	@BeforeEach
 	void setUp() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardId = uuidGenerator.generate();
 	}
 
 	@Test

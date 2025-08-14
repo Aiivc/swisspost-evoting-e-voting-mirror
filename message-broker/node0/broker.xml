@@ -1,6 +1,6 @@
 <?xml version='1.0'?>
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 							 xmlns="urn:activemq"
@@ -195,10 +195,6 @@
 			<security-setting match="control-components::control-component-4">
 				<permission type="consume" roles="control-component-4,admin"/>
 			</security-setting>
-			<security-setting match="voting-server-aggregation">
-				<permission type="send" roles="voting-server,admin"/>
-				<permission type="consume" roles="voting-server,admin"/>
-			</security-setting>
 			<security-setting match="control-components">
 				<permission type="send" roles="voting-server,admin"/>
 			</security-setting>
@@ -304,11 +300,6 @@
 			</address>
 			<address name="broadcast-topic-exchange">
 				<multicast/>
-			</address>
-			<address name="voting-server-aggregation">
-				<anycast>
-					<queue name="voting-server-aggregation"/>
-				</anycast>
 			</address>
 		</addresses>
 

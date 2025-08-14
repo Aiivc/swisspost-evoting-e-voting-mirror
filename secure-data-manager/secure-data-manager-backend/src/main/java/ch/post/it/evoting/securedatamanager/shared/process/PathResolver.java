@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -38,14 +38,6 @@ public abstract class PathResolver {
 	public abstract Path resolveOutputPath();
 
 	/**
-	 * Provides the verifier output path.
-	 *
-	 * @return the verifier output directory path.
-	 * @throws UnsupportedOperationException if the verifier output path is not available.
-	 */
-	public abstract Path resolveVerifierOutputPath();
-
-	/**
 	 * Provides the printing output path.
 	 *
 	 * @return the printing output directory path.
@@ -54,20 +46,20 @@ public abstract class PathResolver {
 	public abstract Path resolvePrintingOutputPath();
 
 	/**
-	 * Provides the workspace path.
+	 * Provides the tally output path.
 	 *
-	 * @return the workspace directory path.
+	 * @return the tally output directory path.
+	 * @throws UnsupportedOperationException if the tally output path is not available.
 	 */
-	public Path resolveWorkspacePath() {
-		return workspace;
-	}
+	public abstract Path resolveTallyOutputPath();
 
 	/**
-	 * Provides the external configuration path where the configuration-anonymized file lies.
+	 * Provides the verifier output path.
 	 *
-	 * @return the external configuration directory path.
+	 * @return the verifier output directory path.
+	 * @throws UnsupportedOperationException if the verifier output path is not available.
 	 */
-	public abstract Path resolveExternalConfigurationPath();
+	public abstract Path resolveVerifierOutputPath();
 
 	/**
 	 * Provides the configuration directory path in the workspace.
@@ -83,6 +75,29 @@ public abstract class PathResolver {
 		createFolderIfNotExists(configurationPath);
 
 		return configurationPath;
+	}
+
+	/**
+	 * Provides the external configuration path where the configuration-anonymized file lies.
+	 *
+	 * @return the external configuration directory path.
+	 */
+	public abstract Path resolveExternalConfigurationPath();
+
+	/**
+	 * Provides the voter portal configuration path where the logo, favicon and json config lie.
+	 *
+	 * @return the voter portal configuration path.
+	 */
+	public abstract Path resolveVoterPortalConfigurationPath();
+
+	/**
+	 * Provides the workspace path.
+	 *
+	 * @return the workspace directory path.
+	 */
+	public Path resolveWorkspacePath() {
+		return workspace;
 	}
 
 	/**
@@ -107,50 +122,22 @@ public abstract class PathResolver {
 	}
 
 	/**
-	 * Provides the ballot directory path in the workspace for the given election event and ballot.
+	 * Provides the ballot box directory path in the workspace for the given election event and ballot box.
 	 * <p>
-	 * The path corresponds to the location {@code electionEventId}/{@value Constants#BALLOTS}/{@code ballotId}.
+	 * The path corresponds to the location {@code electionEventId}/{@value Constants#BALLOT_BOXES}/{@code ballotBoxId}.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @param ballotId        the ballot id. Must be non-null and a valid UUID.
-	 * @return the ballot path in the workspace.
-	 * @throws NullPointerException      if any of the inputs is null.
-	 * @throws FailedValidationException if any of the inputs is not valid.
-	 */
-	@Cacheable(value = "ballotPaths", sync = true)
-	public Path resolveBallotPath(final String electionEventId, final String ballotId) {
-		validateUUID(electionEventId);
-		validateUUID(ballotId);
-
-		final Path ballotPath = resolveElectionEventPath(electionEventId)
-				.resolve(Constants.BALLOTS)
-				.resolve(ballotId);
-
-		createFolderIfNotExists(ballotPath);
-
-		return ballotPath;
-	}
-
-	/**
-	 * Provides the ballot box directory path in the workspace for the given election event, ballot and ballot box.
-	 * <p>
-	 * The path corresponds to the location
-	 * {@code electionEventId}/{@value Constants#BALLOTS}/{@code ballotId}/{@value Constants#BALLOT_BOXES}/{@code ballotBoxId}.
-	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @param ballotId        the ballot id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     the ballot box id. Must be non-null and a valid UUID.
 	 * @return the ballot box path in the workspace.
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws FailedValidationException if any of the inputs is not valid.
 	 */
 	@Cacheable(value = "ballotBoxPaths", sync = true)
-	public Path resolveBallotBoxPath(final String electionEventId, final String ballotId, final String ballotBoxId) {
+	public Path resolveBallotBoxPath(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
-		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 
-		final Path ballotBoxPath = resolveBallotPath(electionEventId, ballotId)
+		final Path ballotBoxPath = resolveElectionEventPath(electionEventId)
 				.resolve(Constants.BALLOT_BOXES)
 				.resolve(ballotBoxId);
 
@@ -203,51 +190,6 @@ public abstract class PathResolver {
 		createFolderIfNotExists(verificationCardSetPath);
 
 		return verificationCardSetPath;
-	}
-
-	/**
-	 * Provides the voting card sets directory path in the workspace for the given election event.
-	 * <p>
-	 * The path corresponds to the location {@code electionEventId}/{@value Constants#VOTING_CARD_SETS}.
-	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @return the election event printing path in the workspace.
-	 * @throws NullPointerException      if {@code electionEventId} is null.
-	 * @throws FailedValidationException if {@code electionEventId} is not valid.
-	 */
-	@Cacheable(value = "votingCardSetsPaths", sync = true)
-	public Path resolveVotingCardSetsPath(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		final Path printingPath = resolveElectionEventPath(electionEventId)
-				.resolve(Constants.VOTING_CARD_SETS);
-
-		createFolderIfNotExists(printingPath);
-
-		return printingPath;
-	}
-
-	/**
-	 * Provides the voting card set directory path in the workspace for the given election event and voting card set.
-	 * <p>
-	 * The path corresponds to the location {@code electionEventId}/{@value Constants#VOTING_CARD_SETS}/{@code votingCardSetId}.
-	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @param votingCardSetId the voting card set id. Must be non-null and a valid UUID.
-	 * @return the election event printing path in the workspace.
-	 * @throws NullPointerException      if any of the inputs is null.
-	 * @throws FailedValidationException if any of the inputs is not valid.
-	 */
-	@Cacheable(value = "votingCardSetPaths", sync = true)
-	public Path resolveVotingCardSetPath(final String electionEventId, final String votingCardSetId) {
-		validateUUID(electionEventId);
-		validateUUID(votingCardSetId);
-
-		final Path printingPath = resolveVotingCardSetsPath(electionEventId).resolve(votingCardSetId);
-
-		createFolderIfNotExists(printingPath);
-
-		return printingPath;
 	}
 
 	private void createFolderIfNotExists(final Path path) {

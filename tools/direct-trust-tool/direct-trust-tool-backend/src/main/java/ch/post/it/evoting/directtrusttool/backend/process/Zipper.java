@@ -1,14 +1,16 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 public class Zipper {
 
@@ -16,7 +18,7 @@ public class Zipper {
 		// utility class
 	}
 
-	public static byte[] zip(final Map<String, byte[]> filesMap) {
+	public static ImmutableByteArray zip(final ImmutableMap<String, ImmutableByteArray> filesMap) {
 		final ByteArrayOutputStream baos = new ByteArrayOutputStream();
 		final ZipOutputStream zos = new ZipOutputStream(baos);
 
@@ -26,13 +28,13 @@ public class Zipper {
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
-		return baos.toByteArray();
+		return new ImmutableByteArray(baos.toByteArray());
 	}
 
-	private static void writeFileEntry(final ZipOutputStream zos, final String key, final byte[] value) {
+	private static void writeFileEntry(final ZipOutputStream zos, final String key, final ImmutableByteArray value) {
 		try {
 			zos.putNextEntry(new ZipEntry(key));
-			zos.write(value);
+			zos.write(value.elements());
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}

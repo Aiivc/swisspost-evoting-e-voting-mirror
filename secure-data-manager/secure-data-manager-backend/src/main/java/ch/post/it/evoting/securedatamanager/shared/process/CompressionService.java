@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -21,7 +21,6 @@ import static java.nio.file.attribute.AclEntryPermission.WRITE_NAMED_ATTRS;
 import static java.nio.file.attribute.AclEntryType.ALLOW;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -35,13 +34,14 @@ import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 
 import net.lingala.zip4j.io.inputstream.ZipInputStream;
 import net.lingala.zip4j.io.outputstream.ZipOutputStream;
@@ -129,7 +129,7 @@ public class CompressionService {
 						LOGGER.info("Directories created.[path: {}]", directoryLocation);
 					}
 
-					try (final FileOutputStream fileOutputStream = new FileOutputStream(fileLocation.toFile())) {
+					try (final OutputStream fileOutputStream = Files.newOutputStream(fileLocation)) {
 						zipInputStream.transferTo(fileOutputStream);
 					}
 
@@ -155,7 +155,7 @@ public class CompressionService {
 		final String ACL_FILE_ATTRIBUTE_VIEW = "acl";
 		final String POSIX_USER_ONLY_PERMISSION = "rwx------";
 
-		final Set<String> supportedFileAttributeViews = path.getFileSystem().supportedFileAttributeViews();
+		final ImmutableSet<String> supportedFileAttributeViews = ImmutableSet.from(path.getFileSystem().supportedFileAttributeViews());
 		if (supportedFileAttributeViews.contains(POSIX_FILE_ATTRIBUTE_VIEW)) {
 			LOGGER.debug("File system supports POSIX, setting permission");
 			Files.setPosixFilePermissions(path, PosixFilePermissions.fromString(POSIX_USER_ONLY_PERMISSION));

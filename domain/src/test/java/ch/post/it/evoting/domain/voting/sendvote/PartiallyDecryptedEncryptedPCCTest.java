@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 package ch.post.it.evoting.domain.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,29 +14,25 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @DisplayName("Test of PartiallyDecryptedEncryptedPCC")
 class PartiallyDecryptedEncryptedPCCTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
-	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String electionEventId = uuidGenerator.generate();
+	private final String verificationCardSetId = uuidGenerator.generate();
+	private final String verificationCardId = uuidGenerator.generate();
 	private final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 	private final Integer nodeId = 1;
 	private GroupVector<GqElement, GqGroup> exponentiatedGamma;

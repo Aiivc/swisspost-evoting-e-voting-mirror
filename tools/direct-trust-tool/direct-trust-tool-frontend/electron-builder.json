@@ -1,7 +1,7 @@
 {
   "asar": false,
   "buildVersion": "1",
-  "copyright": "(c) Copyright 2022 Swiss Post Ltd.",
+  "copyright": "(c) Copyright 2025 Swiss Post Ltd.",
   "directories": {
     "output": "target/electron"
   },
@@ -23,7 +23,7 @@
   ],
   "productName": "DirectTrustTool",
   "win": {
-    "icon": "src/assets/direct-trust-tool-logo.png",
+    "icon": "src/assets/direct-trust-tool-logo.ico",
     "target": [
       {
         "target": "dir",

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
@@ -37,20 +37,6 @@ export class PublicKeysSharingComponent {
     this.selectedFiles = target.files as FileList;
   }
 
-  importPublicKeys() {
-    if (this.selectedFiles) {
-      const formData: FormData = new FormData();
-      for (let i = 0; i < this.selectedFiles.length; i++) {
-        const file: File = this.selectedFiles[i];
-        formData.append(file.name, file);
-      }
-      this.phase.getSession().pipe(
-        switchMap(sessionId => this.http.post(`${API_BASE_PATH}/public-keys/${sessionId}`, formData))
-      ).subscribe(() => this.phase.update());
-    }
-  }
-
-
   downloadPublicKeys() {
     this.phase.getSession().pipe(
       switchMap(sessionId => this.http.get<CertificatesDownloadDto>(`${API_BASE_PATH}/public-keys/${sessionId}`, {responseType: "json"}))
@@ -62,6 +48,31 @@ export class PublicKeysSharingComponent {
       link.click();
       link.remove();
     });
+  }
+
+  importPublicKeys() {
+    if (this.selectedFiles) {
+      const formData: FormData = new FormData();
+      for (let i = 0; i < this.selectedFiles.length; i++) {
+        const file: File = this.selectedFiles[i];
+        formData.append(file.name, file);
+      }
+      this.importInProgress = true;
+      this.phase.getSession().pipe(
+        switchMap(sessionId => this.http.post(`${API_BASE_PATH}/public-keys/${sessionId}`, formData))
+      ).subscribe({
+        next: () => {
+          this.importInProgress = false;
+          this.importForm.reset();
+          this.phase.update()
+        },
+        error: () => {
+          this.importInProgress = false;
+          this.importForm.reset();
+          this.error = true;
+        }
+      });
+    }
   }
 }
 

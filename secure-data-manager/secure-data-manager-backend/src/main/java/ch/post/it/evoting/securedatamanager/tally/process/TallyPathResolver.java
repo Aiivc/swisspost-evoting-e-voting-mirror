@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process;
 
@@ -22,19 +22,25 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 public class TallyPathResolver extends PathResolver {
 
 	private final Path verifierOutput;
+	private final Path tallyOutput;
 
 	public TallyPathResolver(
-			@Value("${sdm.workspace}")
+			@Value("${sdm.path.workspace}")
 			final Path workspace,
-			@Value("${sdm.output.verifier.folder.path:}")
-			final Path verifierOutput) throws IOException {
+			@Value("${sdm.path.verifier:}")
+			final Path verifierOutput,
+			@Value("${sdm.path.tally:}")
+			final Path tallyOutput) throws IOException {
 		super(workspace);
 
 		checkNotNull(verifierOutput, "The verifier output path is required for tally.");
+		checkNotNull(tallyOutput, "The tally output path is required for tally.");
 
 		this.verifierOutput = verifierOutput.toRealPath(LinkOption.NOFOLLOW_LINKS);
+		this.tallyOutput = tallyOutput.toRealPath(LinkOption.NOFOLLOW_LINKS);
 
 		checkArgument(Files.isDirectory(this.verifierOutput), "The given verifier output path is not a directory. [path: %s]", this.verifierOutput);
+		checkArgument(Files.isDirectory(this.tallyOutput), "The given tally output path is not a directory. [path: %s]", this.tallyOutput);
 	}
 
 	@Override
@@ -43,13 +49,18 @@ public class TallyPathResolver extends PathResolver {
 	}
 
 	@Override
-	public Path resolveVerifierOutputPath() {
-		return verifierOutput;
+	public Path resolvePrintingOutputPath() {
+		throw new UnsupportedOperationException("The printing output path is not available in the tally SDM.");
 	}
 
 	@Override
-	public Path resolvePrintingOutputPath() {
-		throw new UnsupportedOperationException("The printing output path is not available in the tally SDM.");
+	public Path resolveTallyOutputPath() {
+		return tallyOutput;
+	}
+
+	@Override
+	public Path resolveVerifierOutputPath() {
+		return verifierOutput;
 	}
 
 	@Override
@@ -58,15 +69,8 @@ public class TallyPathResolver extends PathResolver {
 	}
 
 	@Override
-	public Path resolveVotingCardSetPath(final String electionEventId, final String votingCardSetId) {
-		throw new UnsupportedOperationException(
-				"The voting card set path is not available in the tally SDM. [electionEventId: %s, votingCardSetId: %s]".formatted(electionEventId,
-						votingCardSetId));
+	public Path resolveVoterPortalConfigurationPath() {
+		throw new UnsupportedOperationException("The voter portal configuration path is not available in the tally SDM.");
 	}
 
-	@Override
-	public Path resolveVotingCardSetsPath(final String electionEventId) {
-		throw new UnsupportedOperationException(
-				"The voting card set paths are not available in the tally SDM. [electionEventId: %s]".formatted(electionEventId));
-	}
 }

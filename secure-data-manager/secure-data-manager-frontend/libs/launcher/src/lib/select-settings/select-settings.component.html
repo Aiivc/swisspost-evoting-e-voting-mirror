@@ -1,33 +1,44 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<h1 class="h2 fw-medium mb-3">
-	{{ 'selectSettings.title' | translate }}
-</h1>
-<p class="mb-4">
-	{{ 'selectSettings.instruction' | translate }}
-</p>
+<sdm-page-title
+		[instructions]="'selectSettings.instruction' | translate"
+		[title]="'selectSettings.title' | translate"
+>
+	@if (settingsList.length > 0) {
+		<div class="alert alert-info page-actions">
+			<i aria-hidden="true" class="bi bi-cursor"></i>
+			<p>
+				{{ 'selectSettings.pageActions.selectInstruction' | translate }}
+			</p>
+			<button (click)="addSettings()" class="btn btn-link" type="button">
+				<i aria-hidden="true" class="bi bi-plus-circle"></i>
+				{{ 'selectSettings.pageActions.add' | translate }}
+			</button>
+			<button (click)="copySettings()" [disabled]="selectedSettings === null" class="btn btn-link" type="button">
+				<i aria-hidden="true" class="bi bi-copy"></i>
+				{{ 'selectSettings.pageActions.copy' | translate }}
+			</button>
+			<button (click)="selectSettings()" [disabled]="selectedSettings === null" class="btn btn-primary" type="button">
+				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+				{{ 'selectSettings.pageActions.select' | translate }}
+			</button>
+		</div>
+	} @else {
+		<div class="alert alert-info page-actions">
+			<i aria-hidden="true" class="bi bi-cursor"></i>
+			<p>
+				{{ 'selectSettings.pageActions.addSettingsInstruction' | translate }}
+			</p>
+			<button (click)="addSettings()" class="btn btn-primary" type="button">
+				<i aria-hidden="true" class="bi bi-plus-circle"></i>
+				{{ 'selectSettings.pageActions.addSettings' | translate }}
+			</button>
+		</div>
+	}
+</sdm-page-title>
 
-<ng-container *ngIf="settingsList.length > 0; else noSettings">
-	<div class="alert alert-info page-actions">
-		<i aria-hidden="true" class="bi bi-cursor"></i>
-		<p>
-			{{ 'selectSettings.pageActions.selectInstruction' | translate }}
-		</p>
-		<button (click)="addSettings()" class="btn btn-link" type="button">
-			<i aria-hidden="true" class="bi bi-plus-circle"></i>
-			{{ 'selectSettings.pageActions.add' | translate }}
-		</button>
-		<button (click)="copySettings()" [disabled]="selectedSettings === null" class="btn btn-link" type="button">
-			<i aria-hidden="true" class="bi bi-copy"></i>
-			{{ 'selectSettings.pageActions.copy' | translate }}
-		</button>
-		<button (click)="selectSettings()" [disabled]="selectedSettings === null" class="btn btn-primary" type="button">
-			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-			{{ 'selectSettings.pageActions.select' | translate }}
-		</button>
-	</div>
-
+@if (settingsList.length > 0) {
 	<p class="fw-bold fs-6" id="existingSettings">
 		{{ 'selectSettings.existingSettings' | translate }}
 	</p>
@@ -45,17 +56,4 @@
 			</label>
 		</li>
 	</ul>
-</ng-container>
-
-<ng-template #noSettings>
-	<div class="alert alert-info page-actions">
-		<i aria-hidden="true" class="bi bi-cursor"></i>
-		<p>
-			{{ 'selectSettings.pageActions.addSettingsInstruction' | translate }}
-		</p>
-		<button (click)="addSettings()" class="btn btn-primary" type="button">
-			<i aria-hidden="true" class="bi bi-plus-circle"></i>
-			{{ 'selectSettings.pageActions.addSettings' | translate }}
-		</button>
-	</div>
-</ng-template>
+}

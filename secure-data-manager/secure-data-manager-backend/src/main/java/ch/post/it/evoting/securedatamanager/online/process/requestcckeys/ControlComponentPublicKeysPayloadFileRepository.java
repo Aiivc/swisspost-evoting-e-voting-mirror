@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -21,6 +20,7 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -64,10 +64,8 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
 		final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, nodeId));
 
-		final byte[] payloadBytes;
 		try {
-			payloadBytes = objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
-
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug("Successfully persisted control component public keys payloads. [electionEventId: {}, nodeId: {}, path: {}]",
 					electionEventId, nodeId, payloadPath);
@@ -90,7 +88,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 	 */
 	public boolean existsById(final String electionEventId, final int nodeId) {
 		validateUUID(electionEventId);
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
 		final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, nodeId));

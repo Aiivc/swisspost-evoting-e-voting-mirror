@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.tools.EncryptionDecryptionService.Mode.DECRYPT;
 import static ch.post.it.evoting.tools.EncryptionDecryptionService.Mode.ENCRYPT;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -24,12 +23,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 
 class EncryptionDecryptionServiceTest {
 
 	private final Random random = RandomFactory.createRandom();
-	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService = new StreamedEncryptionDecryptionService(
+	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService = new StreamableSymmetricEncryptionDecryptionService(
 			random, Argon2Factory.createArgon2(Argon2Profile.TEST));
 
 	private final char[] password = "Password_Password_123456".toCharArray();
@@ -52,15 +51,23 @@ class EncryptionDecryptionServiceTest {
 		encryptedFilePath = tempDir.resolve("encrypted-" + file);
 		decryptedFilePath = tempDir.resolve("decrypted-" + file);
 
-		encryptionService = new EncryptionDecryptionService(streamedEncryptionDecryptionService,
+		// initialize password file.
+		final String passwordFile = "password.txt";
+		final Path passwordFilePath = tempDir.resolve(passwordFile);
+		Files.createFile(passwordFilePath);
+		Files.writeString(passwordFilePath, new String(password));
+
+		encryptionService = new EncryptionDecryptionService(symmetricEncryptionDecryptionService,
 				ENCRYPT,
 				password,
+				null, // use password for encryption.
 				plaintextFilePath,
 				encryptedFilePath);
 
-		decryptionService = new EncryptionDecryptionService(streamedEncryptionDecryptionService,
+		decryptionService = new EncryptionDecryptionService(symmetricEncryptionDecryptionService,
 				DECRYPT,
-				password,
+				null, // use password file for decryption.
+				passwordFilePath,
 				encryptedFilePath,
 				decryptedFilePath);
 
@@ -68,7 +75,8 @@ class EncryptionDecryptionServiceTest {
 		Files.createFile(plaintextFilePath);
 
 		// create random plaintext.
-		final String randomString = random.genRandomString(ID_LENGTH, Base64Alphabet.getInstance());
+		final int randomStringLength = random.genRandomInteger(40);
+		final String randomString = random.genRandomString(randomStringLength, Base64Alphabet.getInstance());
 
 		// write random plaintext to file.
 		Files.writeString(plaintextFilePath, randomString);

@@ -1,0 +1,107 @@
+[
+	{
+		"id": "EVENT-1",
+		"level": 1,
+		"active": true,
+		"state": {
+			"DE": "**Öffnet am:** Montag 28. Juli 2025, 12:00 Uhr, Schweizer Lokalzeit",
+			"FR": "**Ouvre le:** lundi 28 juillet 2025, 12h00, heure locale suisse",
+			"IT": "**Apertura il:** lunedì 28 luglio 2025, 12:00, ora locale della Svizzera",
+			"RM": "**Apertura il:** glindesdi 28 da fanadur 2025, 12:00, uras locala da la Svizra",
+			"EN": "**Opens on:** Monday, July 28 2025, 12:00 noon, Swiss local time"
+		},
+		"contentElements": [
+			{
+				"heading": {
+					"level": 4,
+					"text": {
+						"DE": "Urnengang vom **26 November 2025**",
+						"FR": "Urnengang vom **26 November 2025**",
+						"IT": "Urnengang vom **26 November 2025**",
+						"RM": "Urnengang vom **26 November 2025**",
+						"EN": "Urnengang vom **26 November 2025**"
+					}
+				}
+			},
+			{
+				"buttonGrid": {
+					"secondary": {
+						"text": {
+							"DE": "Über Abstimmung informieren",
+							"FR": "Über Abstimmung informieren",
+							"IT": "Über Abstimmung informieren",
+							"RM": "Über Abstimmung informieren",
+							"EN": "Learn about the vote"
+						},
+						"link": "",
+						"icon": "box-arrow-up-right"
+					}
+				}
+			}
+		]
+	},
+	{
+		"id": "EVENT-1",
+		"level": 2,
+		"active": false,
+		"state": {
+			"DE": "**Geöffnet** bis Sonntag 24. August 2025 20:00",
+			"FR": "**Ouvert** jusqu’au dimanche 24 août 2025 à 20h00",
+			"IT": "**Aperto** fino a domenica 24 agosto 2025, ore 20:00",
+			"RM": "**Apert** fin a dumengia 24 da fanadur 2025, 20:00 uras",
+			"EN": "**Open** until Sunday, 24 August 2025, 8 p.m"
+		},
+		"contentElements": [
+			{
+				"heading": {
+					"level": 4,
+					"text": {
+						"DE": "Urnengang vom **26 November 2025**",
+						"FR": "Urnengang vom **26 November 2025**",
+						"IT": "Urnengang vom **26 November 2025**",
+						"RM": "Urnengang vom **26 November 2025**",
+						"EN": "Urnengang vom **26 November 2025**"
+					}
+				}
+			},
+			{
+				"buttonGrid": {
+					"primary": {
+						"text": {
+							"DE": "Abstimmen",
+							"FR": "Abstimmen",
+							"IT": "Abstimmen",
+							"RM": "Abstimmen",
+							"EN": "Vote"
+						},
+						"link": "",
+						"icon": "arrow-right"
+					},
+					"secondary": {
+						"text": {
+							"DE": "Über Abstimmung informieren",
+							"FR": "Über Abstimmung informieren",
+							"IT": "Über Abstimmung informieren",
+							"RM": "Über Abstimmung informieren",
+							"EN": "Learn about the vote"
+						},
+						"link": "",
+						"icon": "box-arrow-up-right"
+					}
+				}
+			}
+		]
+	},
+	{
+		"id": "EVENT-1",
+		"level": 3,
+		"active": false,
+		"state": {
+			"DE": "**Geschlossen**",
+			"FR": "**Fermé**",
+			"IT": "**Chiuso**",
+			"RM": "**Serra**",
+			"EN": "**Closed**"
+		}
+	}
+]

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.cli.command;
 
@@ -15,8 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
@@ -26,9 +27,9 @@ import picocli.CommandLine;
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
 class KeystoresDownloadCommandTest {
 
-	@MockBean
+	@MockitoBean
 	KeystoresDownloadService keystoresDownloadService;
-	@MockBean
+	@MockitoBean
 	FileService fileService;
 
 	@Autowired
@@ -46,7 +47,7 @@ class KeystoresDownloadCommandTest {
 	@Test
 	void testDownloadKeystoresWithDefaults() {
 		// given
-		final byte[] expectedZip = new byte[0];
+		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
 		final String expectedSessionId = "00000000000000000000000000000000";
 		final Path expectedPath = Path.of("test.zip");
 
@@ -65,7 +66,7 @@ class KeystoresDownloadCommandTest {
 	@Test
 	void testDownloadKeystoresWithCustomSession() {
 		// given
-		final byte[] expectedZip = new byte[0];
+		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
 		final String expectedSessionId = "11111111111111111111111111111111";
 		final Path expectedPath = Path.of("test.zip");
 

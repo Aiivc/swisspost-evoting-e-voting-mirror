@@ -1,0 +1,37 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+
+<ng-container *ngIf="ballotBoxResults$ | async as ballotBoxResults; else loading">
+	<div class="modal-header">
+		<h1 class="h4 modal-title">{{ ballotBoxResults.description }}</h1>
+		<button
+				(click)="activeModal.dismiss()"
+				[attr.aria-label]="'common.close' | translate"
+				class="btn-close"
+				type="button"
+		></button>
+	</div>
+
+	<div class="modal-body">
+		<ev-results [ballotBoxResults]="ballotBoxResults"/>
+	</div>
+</ng-container>
+
+<ng-template #loading>
+	<div class="modal-header">
+		<h1 class="h4 modal-title">{{ 'common.loading' | translate }}</h1>
+		<button
+				(click)="activeModal.dismiss()"
+				[attr.aria-label]="'common.close' | translate"
+				class="btn-close"
+				type="button"
+		></button>
+	</div>
+
+	<div class="modal-body">
+		<div class="spinner-border spinner-border" aria-hidden="true">
+			<span class="visually-hidden">{{ 'common.loading' | translate }}...</span>
+		</div>
+	</div>
+</ng-template>

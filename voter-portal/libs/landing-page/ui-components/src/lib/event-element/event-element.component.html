@@ -1,0 +1,13 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+@if (isEventElementWithSteps(eventElement)) {
+	@for (step of eventElement.event.steps; track $index) {
+		<vp-event-element-step [index]="$index+1" [element]="step"></vp-event-element-step>
+	}
+}
+@if (isEventElementWithPhase(eventElement)) {
+	<vp-content-element-container>
+		<vp-event-element-phase [phaseId]="eventElement.event.phaseId"/>
+	</vp-content-element-container>
+}

@@ -1,23 +1,33 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
-import java.io.IOException;
+import java.util.Map;
 
 import jakarta.jms.ConnectionFactory;
 
+import org.flywaydb.core.Flyway;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.flyway.FlywayMigrationStrategy;
 import org.springframework.boot.autoconfigure.jms.DefaultJmsListenerContainerFactoryConfigurer;
+import org.springframework.boot.autoconfigure.transaction.TransactionManagerCustomizer;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.context.event.EventListener;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
 import org.springframework.jms.config.JmsListenerContainerFactory;
 import org.springframework.jms.listener.DefaultMessageListenerContainer;
+import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 
-import ch.post.it.evoting.controlcomponent.repository.KeystoreRepository;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -28,20 +38,28 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantRoutingDataSource;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantRoutingSignatureKeystore;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.configuration.TenantProperties;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashElectionEventContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
+
+import reactor.core.publisher.Hooks;
 
 @Configuration
 public class ControlComponentsConfig {
@@ -113,6 +131,11 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
+	GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm(final Base64 base64, final Hash hash) {
+		return new GetHashExtractedElectionEventAlgorithm(base64, hash);
+	}
+
+	@Bean
 	VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof) {
 		return new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProof);
 	}
@@ -125,9 +148,9 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
-	SignatureKeystore<Alias> keystoreService(final KeystoreRepository repository) throws IOException {
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), repository.getKeystorePassword(),
-				repository.getKeystoreAlias());
+	@Profile("dispute-resolution")
+	ConfirmVoteAgreementAlgorithm confirmVoteAgreementAlgorithm(final Hash hash, final Base64 base64) {
+		return new ConfirmVoteAgreementAlgorithm(hash, base64);
 	}
 
 	@Bean
@@ -144,4 +167,75 @@ public class ControlComponentsConfig {
 		return factory;
 	}
 
+	@Bean
+	public TransactionManagerCustomizer<AbstractPlatformTransactionManager> transactionManagerCustomizer() {
+		return transactionManager -> transactionManager.setValidateExistingTransaction(true);
+	}
+
+	@Bean
+	@ConfigurationProperties(prefix = "spring.datasource.hikari")
+	public HikariConfig hikariConfig() {
+		// Use Hikari default configuration, but overridden by application properties.
+		return new HikariConfig();
+	}
+
+	@Bean
+	public TenantService tenantService(
+			final HikariConfig hikariConfig,
+			final TenantProperties tenantProperties) {
+
+		return new TenantService(tenantProperties, (tenantId, property) -> {
+
+			final HikariConfig tenantHikariConfig = new HikariConfig();
+			hikariConfig.copyStateTo(tenantHikariConfig);
+			tenantHikariConfig.setJdbcUrl(property.getUrl());
+			tenantHikariConfig.setUsername(property.getUsername());
+			tenantHikariConfig.setPassword(property.getPassword());
+			tenantHikariConfig.setPoolName(hikariConfig().getPoolName() + "-" + tenantId);
+
+			return new HikariDataSource(tenantHikariConfig);
+		}, true);
+	}
+
+	@Bean
+	public ContextHolder contextHolder(final TenantService tenantService) {
+		return new ContextHolder(Map.of(ContextHolder.TENANT_ID, tenantService::existTenant), Hooks::enableAutomaticContextPropagation);
+	}
+
+	@Bean
+	@ConfigurationProperties(prefix = "multitenancy")
+	public TenantProperties tenantProperties() {
+		return new TenantProperties();
+	}
+
+	@Bean
+	public TenantRoutingDataSource tenantRoutingDataSource(final TenantService tenantService, final ContextHolder contextHolder) {
+		return new TenantRoutingDataSource(contextHolder, tenantService) {
+			@EventListener(ApplicationReadyEvent.class)
+			private void applicationStarted() {
+				setApplicationAsStarted();
+			}
+		};
+	}
+
+	@Bean
+	public TenantRoutingSignatureKeystore tenantRoutingSignatureKeystore(
+			final TenantService tenantService,
+			final ContextHolder contextHolder,
+			@Value("${nodeID}")
+			final int nodeId) {
+		return new TenantRoutingSignatureKeystore(contextHolder, tenantService, Alias.getControlComponentByNodeId(nodeId));
+	}
+
+	@Bean
+	public FlywayMigrationStrategy flywayMigrationStrategy(final TenantService tenantService) {
+		return flyway -> {
+			for (final Tenant tenant : tenantService.getTenants()) {
+				Flyway.configure().configuration(flyway.getConfiguration())
+						.dataSource(tenant.dataSource())
+						.load()
+						.migrate();
+			}
+		};
+	}
 }

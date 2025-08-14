@@ -1,50 +1,24 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import java.util.List;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
-public class ListSummary {
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-	private final String listId;
-	private final String listIndentureNumber;
-	private final List<Description> listDescription;
-	private final int listOrderOfPrecedence;
-	private final boolean isEmpty;
-	private final List<CandidateSummary> candidates;
+public record ListSummary(String listIdentification, String listIndentureNumber, ImmutableList<DescriptionSummary> listDescription,
+						  int listOrderOfPrecedence,
+						  ImmutableList<CandidatePositionSummary> candidatePositionsSummary) {
 
-	public ListSummary(final String listId, final String listIndentureNumber, final List<Description> listDescription,
-			final int listOrderOfPrecedence, final boolean isEmpty, final List<CandidateSummary> candidates) {
-		this.listId = listId;
-		this.listIndentureNumber = listIndentureNumber;
-		this.listDescription = listDescription;
-		this.listOrderOfPrecedence = listOrderOfPrecedence;
-		this.isEmpty = isEmpty;
-		this.candidates = candidates;
-	}
-
-	public String getListId() {
-		return listId;
-	}
-
-	public String getListIndentureNumber() {
-		return listIndentureNumber;
-	}
-
-	public List<Description> getListDescription() {
-		return listDescription;
-	}
-
-	public int getListOrderOfPrecedence() {
-		return listOrderOfPrecedence;
-	}
-
-	public boolean isEmpty() {
-		return isEmpty;
-	}
-
-	public List<CandidateSummary> getCandidates() {
-		return candidates;
+	public ListSummary {
+		validateXsToken(listIdentification);
+		validateNonBlankUCS(listIndentureNumber);
+		checkNotNull(listDescription);
+		checkArgument(listOrderOfPrecedence >= 0, "The list order of precedence must be positive.");
+		checkNotNull(candidatePositionsSummary);
 	}
 }

@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,15 +21,17 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -40,13 +40,13 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("A SetupComponentVerificationCardKeystoresPayloadFileRepository")
 class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final Hash hashService = HashFactory.createHash();
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String EXISTING_ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
 
 	private static ObjectMapper objectMapper;
 	private static SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepository;
@@ -72,19 +72,19 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 	private static SetupComponentVerificationCardKeystoresPayload validSetupComponentVerificationCardKeystoresPayload(final String electionEventId,
 			final String verificationCardSetId) {
 
-		final List<VerificationCardKeystore> verificationCardKeystores = List.of(
-				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
+		final ImmutableList<VerificationCardKeystore> verificationCardKeystores = ImmutableList.of(
+				new VerificationCardKeystore(uuidGenerator.generate(),
 						"%s=".formatted(random.genRandomString(571, base64Alphabet))),
-				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
+				new VerificationCardKeystore(uuidGenerator.generate(),
 						"%s=".formatted(random.genRandomString(571, base64Alphabet))),
-				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
+				new VerificationCardKeystore(uuidGenerator.generate(),
 						"%s=".formatted(random.genRandomString(571, base64Alphabet)))
 		);
 
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(
 				electionEventId, verificationCardSetId, verificationCardKeystores);
 
-		final byte[] payloadHash = hashService.recursiveHash(setupComponentVerificationCardKeystoresPayload);
+		final ImmutableByteArray payloadHash = hashService.recursiveHash(setupComponentVerificationCardKeystoresPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentVerificationCardKeystoresPayload.setSignature(signature);
 

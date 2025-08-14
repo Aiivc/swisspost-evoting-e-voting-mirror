@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.votingserver.process.Constants.PATTERN_FORMATTER_DATE_TIME;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -10,23 +11,27 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.time.LocalDateTime;
-import java.util.List;
+import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.ElectionEventDto;
 
 @Service
 public class ElectionEventContextService {
@@ -35,16 +40,19 @@ public class ElectionEventContextService {
 
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
+	private final BallotBoxService ballotBoxService;
 	private final ElectionEventContextRepository electionEventContextRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public ElectionEventContextService(
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
+			final BallotBoxService ballotBoxService,
 			final ElectionEventContextRepository electionEventContextRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
+		this.ballotBoxService = ballotBoxService;
 		this.electionEventContextRepository = electionEventContextRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
@@ -67,23 +75,45 @@ public class ElectionEventContextService {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
 
-		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
+		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTimeUtils.now()),
 				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 
 		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
 
-		// Save election event context.
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
+		final String startTime = electionEventContext.startTime().format(PATTERN_FORMATTER_DATE_TIME);
+		final String finishTime = electionEventContext.finishTime().format(PATTERN_FORMATTER_DATE_TIME);
 		LOGGER.info("Election event context successfully saved. [electionEventId: {}, alias: {}, startTime: {}, finishTime: {}]",
-				electionEventId,
-				electionEventContext.electionEventAlias(),
-				electionEventContext.startTime().format(PATTERN_FORMATTER_DATE_TIME),
-				electionEventContext.finishTime().format(PATTERN_FORMATTER_DATE_TIME));
+				electionEventId, electionEventContext.electionEventAlias(), startTime, finishTime);
 
-		// Save verification card sets.
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
+		ballotBoxService.saveAllFromContexts(verificationCardSetContexts);
 	}
+
+	public VotesElectionsTexts getVerificationCardSetTexts(final String electionEventId, final String verificationCardSetId) {
+		final ElectionEventContextEntity electionEventContextEntity = electionEventContextRepository.findById(electionEventId)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("No election event context entity found. [electionEventId: %s]", electionEventId)));
+
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
+
+		final ImmutableList<String> domainsOfInfluence = verificationCardSetEntity.getDomainsOfInfluence();
+
+		final ImmutableList<VoteTexts> votesTexts = electionEventContextEntity.getVotesTexts().stream()
+				.filter(voteTexts -> domainsOfInfluence.contains(voteTexts.domainOfInfluence()))
+				.collect(toImmutableList());
+		final ImmutableList<ElectionTexts> electionsTexts = electionEventContextEntity.getElectionsTexts().stream()
+				.filter(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence()))
+				.collect(toImmutableList());
+
+		return new VotesElectionsTexts(votesTexts, electionsTexts);
+	}
+
+	/**
+	 * Encapsulates the {@link VoteTexts} and {@link ElectionTexts} lists.
+	 */
+	public record VotesElectionsTexts(ImmutableList<VoteTexts> votesTexts, ImmutableList<ElectionTexts> electionsTexts) {}
 
 	/**
 	 * Gets the election event context entity.
@@ -93,7 +123,6 @@ public class ElectionEventContextService {
 	 * @throws NullPointerException  if {@code ElectionEventEntity} is null.
 	 * @throws IllegalStateException if the election event context entity does not exist.
 	 */
-	@Transactional
 	public ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventEntity electionEventEntity) {
 		checkNotNull(electionEventEntity);
 
@@ -106,15 +135,22 @@ public class ElectionEventContextService {
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
 
 		return new ElectionEventContextEntity(electionEventEntity, electionEventContext.startTime(), electionEventContext.finishTime(),
-				electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription());
+				electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription(), electionEventContext.votesTexts(),
+				electionEventContext.electionsTexts());
 	}
 
 	/**
 	 * Retrieves all election events.
 	 */
-	@Transactional
-	public List<ElectionEventDTO> retrieveAll() {
-		return electionEventContextRepository.findAllElectionEvents();
+	public ImmutableList<ElectionEventDto> retrieveAll() {
+		return StreamSupport.stream(electionEventContextRepository.findAll().spliterator(), false)
+				.map(electionEventContextEntity -> new ElectionEventDto(
+						electionEventContextEntity.getElectionEventId(),
+						electionEventContextEntity.getElectionEventAlias(),
+						electionEventContextEntity.getElectionEventDescription(),
+						electionEventContextEntity.getStartTime(),
+						electionEventContextEntity.getFinishTime())
+				).collect(toImmutableList());
 	}
 
 	/**

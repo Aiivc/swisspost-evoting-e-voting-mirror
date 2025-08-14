@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -31,17 +32,19 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 
 class GenCredDatInputTest {
 
-	private final static int bound = 12;
+	private static final int BOUND = 12;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final ZqGroup zqGroup = GroupTestData.getZqGroup();
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-	private final int size = srand.nextInt(bound) + 1;
+	private final int size = srand.nextInt(BOUND) + 1;
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
-	private final List<String> startVotingKeys = List.copyOf(
-			Stream.generate(ElectionSetupUtils::genStartVotingKey).limit(size).toList());
+	private final ImmutableList<String> startVotingKeys = Stream.generate(ElectionSetupUtils::genStartVotingKey)
+			.limit(size)
+			.collect(toImmutableList());
 
 	@Test
 	@DisplayName("happyPath")
@@ -109,10 +112,10 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardSecretKeys argument empty")
 		void emptyVerificationCardSecretKeysTest() {
-			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = GroupVector.of();
+			final GroupVector<ZqElement, ZqGroup> emptyVerificationCardSecretKeys = GroupVector.empty();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(emptyVerificationCardSecretKeys, startVotingKeys));
 
 			final String expectedMessage = "All vectors must have the same size.";
 
@@ -123,11 +126,11 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardSecretKeys and startVotingKeys argument empty")
 		void emptyVerificationCardSecretKeysAndStartVotingKeysTest() {
-			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = GroupVector.of();
-			final List<String> startVotingKeys = List.of();
+			final GroupVector<ZqElement, ZqGroup> emptyVerificationCardSecretKeys = GroupVector.empty();
+			final ImmutableList<String> emptyStartVotingKeys = ImmutableList.emptyList();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(emptyVerificationCardSecretKeys, emptyStartVotingKeys));
 
 			final String expectedMessage = "The vector of verification card secret key must not be empty.";
 
@@ -138,11 +141,12 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardSecretKeys argument invalid size")
 		void invalidVerificationCardSecretKeysTest() {
-			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
-					Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size + 1).collect(GroupVector.toGroupVector());
+			final GroupVector<ZqElement, ZqGroup> invalidVerificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember)
+					.limit(size + 1)
+					.collect(GroupVector.toGroupVector());
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(invalidVerificationCardSecretKeys, startVotingKeys));
 
 			final String expectedMessage = "All vectors must have the same size.";
 
@@ -153,10 +157,10 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("startVotingKeys argument empty")
 		void invalidStartVotingKeysTest() {
-			final List<String> startVotingKeys = List.of();
+			final ImmutableList<String> emptyStartVotingKeys = ImmutableList.emptyList();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(verificationCardSecretKeys, emptyStartVotingKeys));
 
 			final String expectedMessage = "All vectors must have the same size.";
 
@@ -167,8 +171,10 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("startVotingKeys has element with item =/ length")
 		void elementsDifferentLengthStartVotingKeysTest() {
-			final List<String> startVotingKeysElementDifferentLength = List.copyOf(
-					Stream.generate(() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet)).limit(size).toList());
+			final ImmutableList<String> startVotingKeysElementDifferentLength = Stream.generate(
+							() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet))
+					.limit(size)
+					.collect(toImmutableList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeysElementDifferentLength));

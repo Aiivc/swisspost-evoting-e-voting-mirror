@@ -1,15 +1,16 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
+
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
@@ -18,8 +19,8 @@ public class PropertiesService {
 	private final State defaultState;
 	private final String defaultLocality;
 	private final String defaultOrganization;
-	private final Set<Alias> availableComponents;
-	private final Set<String> availableStates;
+	private final ImmutableSet<Alias> availableComponents;
+	private final ImmutableSet<String> availableStates;
 
 	public PropertiesService(
 			@Value("${app.certificate.country:}")
@@ -39,21 +40,21 @@ public class PropertiesService {
 		this.defaultOrganization = defaultOrganization;
 
 		if (availableComponents == null || availableComponents.isEmpty()) {
-			this.availableComponents = Set.of(Alias.values());
+			this.availableComponents = ImmutableSet.of(Alias.values());
 		} else {
 			this.availableComponents = availableComponents.stream()
 					.map(Alias::getByComponentName)
-					.collect(Collectors.toSet());
+					.collect(toImmutableSet());
 		}
 
 		this.availableStates = State.getLabels();
 	}
 
-	public Set<Alias> getAvailableComponents() {
+	public ImmutableSet<Alias> getAvailableComponents() {
 		return availableComponents;
 	}
 
-	public Set<String> getAvailableStates() {
+	public ImmutableSet<String> getAvailableStates() {
 		return availableStates;
 	}
 

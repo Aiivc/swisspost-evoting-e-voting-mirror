@@ -1,14 +1,13 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
-import {PageActionsComponent} from '@sdm/shared-ui-components';
-import {DatasetInfo, WorkflowStatus} from '@sdm/shared-util-types';
+import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
+import {DatasetInfo, TallyFileInfo} from '@sdm/shared-util-types';
 import {DataCollectionService} from './data-collection.service';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {ProgressComponent} from "@sdm/shared-feature-progress";
 
 @Component({
@@ -18,28 +17,37 @@ import {ProgressComponent} from "@sdm/shared-feature-progress";
 		CommonModule,
 		TranslateModule,
 		PageActionsComponent,
-		RouterLinkNextDirective,
 		ProgressComponent,
+		NextButtonComponent,
+		PageTitleComponent,
 	],
 	templateUrl: './data-collection.component.html',
 })
 export class DataCollectionComponent {
 	mode = '';
-	hideNextButton = false;
 	datasetInfo?: DatasetInfo;
+	tallyFileInfo?: TallyFileInfo;
 
 	constructor(
 		private readonly dataCollectionService: DataCollectionService,
 		private readonly route: ActivatedRoute,
 	) {
 		this.mode = this.route.snapshot.data['mode'];
-		this.hideNextButton = this.route.snapshot.data['hideNextButton'];
 
 		this.dataCollectionService
 			.getDatasetFilenameList(this.mode)
 			.subscribe((datasetInfo) => {
 				this.datasetInfo = datasetInfo;
 			});
+
+		if (this.mode === 'tally') {
+			this.dataCollectionService
+				.getTallyFileInfo()
+				.subscribe((tallyFileInfo) => {
+					this.tallyFileInfo = tallyFileInfo;
+				});
+		}
+
 	}
 
 	collect() {
@@ -50,4 +58,9 @@ export class DataCollectionComponent {
 		if (!this.datasetInfo) return [];
 		return this.datasetInfo.filenames;
 	}
+
+	get tallyFilenameList(): string[] {
+		return this.tallyFileInfo?.filenames ?? [];
+	}
+
 }

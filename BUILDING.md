@@ -16,6 +16,11 @@ e-voting system since it requires no installation nor configuration on the user 
   The build process is specifically tailored for an x86 architecture. This is due to unique aspects of the Frontend modules loaded from Node, which
   may not function correctly under other architectures such as ARM.
 
+- **Have a Unix shell**
+
+  To easily configure the e-voting environment, various Linux commands are useful. Therefore, you need to have a Unix shell available on the
+  Windows machine. You can, for example, use the [portable Git-bash](https://git-scm.com/download/win).
+
 - **Install Docker Desktop on Windows**
 
   Please refer to the official [Get Docker](https://docs.docker.com/desktop/install/windows-install/) guide. Make sure to download the latest
@@ -43,10 +48,10 @@ Run the command
 docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
 ```
 
-For example, if you want to build e-voting 1.4.5.x, you need to run
+For example, if you want to build e-voting 1.5.1.x, you need to run
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.4.5
+docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.1
 ```
 
 Moreover, you can also build the Docker image yourself using
@@ -62,10 +67,10 @@ docker run -v <SHARED_VOLUME>:/home/baseuser/data -it registry.gitlab.com/swissp
 
 When running the Docker image, you need to specify a shared volume between your machine and the Docker container. **This shared volume must be empty**.
 
-For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.4.5 on a Windows machine, you need to run
+For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.5.1 on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.4.5
+winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.1
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -84,10 +89,10 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.4.5.0, the verifier 1.5.5.0 and the data-integration-service 2.8.5.0 you need to run:
+For example, if you want to build the e-voting system 1.5.1.0, the verifier 1.6.1.0 and the data-integration-service 2.9.1.0 you need to run:
 
 ```sh
-./build.sh -ev 1.4.5.0 -vv 1.5.5.0 -dv 2.8.5.0
+./build.sh -ev 1.5.1.0 -vv 1.6.1.0 -dv 2.9.1.0
 ```
 
 If you do not provide the versions of the e-voting system, the verifier and/or the data-integration-service, the build script will use the latest
@@ -104,7 +109,7 @@ Once the process of building is achieved, you can exit the container with the `e
 In the shared volume of your machine (for example `C:/tmp`), there will be
 
 - a `build.tar.gz` archive containing the built e-voting system
-- an `e2e.sh` script that you can use to configure and deploy locally all services needed to run an e-voting end-to-end test.
+- an `prepare-e2e.sh` script that you can use to configure and deploy locally all services needed to run an e-voting end-to-end test.
 
 ## Remarks
 

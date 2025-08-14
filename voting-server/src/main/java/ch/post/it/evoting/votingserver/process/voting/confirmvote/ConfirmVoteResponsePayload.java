@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
@@ -16,7 +16,8 @@ public record ConfirmVoteResponsePayload(String shortVoteCastReturnCode) {
 
 	/**
 	 * @throws NullPointerException     if {@code shortVoteCastReturnCode} is null.
-	 * @throws IllegalArgumentException if {@code shortVoteCastReturnCode} is not digits of length {@value SHORT_VOTE_CAST_RETURN_CODE_LENGTH}.
+	 * @throws IllegalArgumentException if {@code shortVoteCastReturnCode} is not digits of length
+	 *                                  {@link ch.post.it.evoting.evotinglibraries.domain.common.Constants#SHORT_VOTE_CAST_RETURN_CODE_LENGTH}.
 	 */
 	public ConfirmVoteResponsePayload {
 		checkNotNull(shortVoteCastReturnCode);

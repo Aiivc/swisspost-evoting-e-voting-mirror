@@ -1,15 +1,13 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -17,26 +15,23 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("a GenEncLongCodeSharesContext built with")
 class GenEncLongCodeSharesContextTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final GqGroup GQ_GROUP = GroupTestData.getGqGroup();
-	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final List<String> VERIFICATION_CARD_IDS = List.of(
-			random.genRandomString(ID_LENGTH, base16Alphabet),
-			random.genRandomString(ID_LENGTH, base16Alphabet),
-			random.genRandomString(ID_LENGTH, base16Alphabet));
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
+	private static final ImmutableList<String> VERIFICATION_CARD_IDS = ImmutableList.of(
+			uuidGenerator.generate(),
+			uuidGenerator.generate(),
+			uuidGenerator.generate());
 
 	private static final int NODE_ID = 1;
 
@@ -143,7 +138,7 @@ class GenEncLongCodeSharesContextTest {
 
 	@Test
 	@DisplayName("null verification card ids throws NullPointerException")
-	void nullVERIFICATION_CARD_IDS() {
+	void nullVerificationCardIds() {
 		final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)
 				.setNodeId(NODE_ID)
@@ -157,8 +152,8 @@ class GenEncLongCodeSharesContextTest {
 
 	@Test
 	@DisplayName("non unique verification card ids throws IllegalArgumentException")
-	void nonUniqueVERIFICATION_CARD_IDS() {
-		final List<String> VERIFICATION_CARD_IDSWithDuplicates = List.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(1),
+	void nonUniqueVerificationCardIds() {
+		final ImmutableList<String> verificationCardIdsWithDuplicates = ImmutableList.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(1),
 				VERIFICATION_CARD_IDS.get(0));
 
 		final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
@@ -166,7 +161,7 @@ class GenEncLongCodeSharesContextTest {
 				.setNodeId(NODE_ID)
 				.setElectionEventId(ELECTION_EVENT_ID)
 				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
-				.setVerificationCardIds(VERIFICATION_CARD_IDSWithDuplicates)
+				.setVerificationCardIds(verificationCardIdsWithDuplicates)
 				.setNumberOfVotingOptions(numberOfVotingOptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);

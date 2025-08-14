@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 export enum WorkflowExceptionCode {
   // Pre-configure
@@ -16,6 +16,7 @@ export enum WorkflowExceptionCode {
   ConfigurationAnonymizedMissing = 'CONFIGURATION_ANONYMIZED_MISSING',
   // Collect
   OutputVerifierFolderNotSet = 'OUTPUT_VERIFIER_FOLDER_NOT_SET',
+  OutputTallyFolderNotSet = 'OUTPUT_TALLY_FOLDER_NOT_SET',
   // Mix download
   VoterPortalNotEnabled = 'VOTER_PORTAL_NOT_ENABLED',
   // Decrypt

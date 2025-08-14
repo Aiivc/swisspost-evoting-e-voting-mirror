@@ -1,14 +1,15 @@
 /*!
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 @import './bootstrap-components';
 
+@import './accordion';
 @import './button';
-@import './card';
 @import './connection';
+@import './language-selector';
 @import './page-actions';
+@import './page-title';
 @import './table';
 @import './toast';
 @import './typography';
-@import './scrollbar';
 

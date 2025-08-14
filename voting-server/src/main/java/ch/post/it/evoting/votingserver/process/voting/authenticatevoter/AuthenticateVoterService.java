@@ -1,52 +1,51 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.process.BallotData;
-import ch.post.it.evoting.votingserver.process.BallotDataService;
+import ch.post.it.evoting.votingserver.process.BallotBoxService;
+import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
+import ch.post.it.evoting.votingserver.process.ElectionEventContextService.VotesElectionsTexts;
 import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVerificationCardKeystoreService;
+import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
-import ch.post.it.evoting.votingserver.process.VerificationCardSetService;
-import ch.post.it.evoting.votingserver.process.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.VotingClientPublicKeys;
-import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.process.voting.VoterAuthenticationData;
 
 @Service
 public class AuthenticateVoterService {
 
-	private final BallotDataService ballotDataService;
 	private final VerificationCardService verificationCardService;
-	private final VerificationCardSetService verificationCardSetService;
-	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final ElectionEventContextService electionEventContextService;
+	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
+	private final BallotBoxService ballotBoxService;
 
 	public AuthenticateVoterService(
-			final BallotDataService ballotDataService,
 			final VerificationCardService verificationCardService,
-			final VoterAuthenticationDataService voterAuthenticationDataService,
+			final ElectionEventContextService electionEventContextService,
+			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
-			final VerificationCardSetService verificationCardSetService) {
-		this.ballotDataService = ballotDataService;
+			final BallotBoxService ballotBoxService) {
 		this.verificationCardService = verificationCardService;
-		this.verificationCardSetService = verificationCardSetService;
-		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.electionEventContextService = electionEventContextService;
+		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
@@ -63,49 +62,49 @@ public class AuthenticateVoterService {
 		validateUUID(electionEventId);
 
 		// Construct response VoterAuthenticationData, which does not contain the baseAuthenticationChallenge.
-		final SetupComponentVoterAuthenticationData setupComponentVoterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
+		final SetupComponentVoterAuthenticationData setupComponentVoterAuthenticationData = setupComponentVoterAuthenticationDataPayloadService.load(
 				electionEventId, credentialId);
 
 		final String verificationCardSetId = setupComponentVoterAuthenticationData.verificationCardSetId();
 		final String verificationCardId = setupComponentVoterAuthenticationData.verificationCardId();
-		final String ballotId = setupComponentVoterAuthenticationData.ballotId();
-		final String votingCardSetId = setupComponentVoterAuthenticationData.votingCardSetId();
 		final String ballotBoxId = setupComponentVoterAuthenticationData.ballotBoxId();
 		final String votingCardId = setupComponentVoterAuthenticationData.votingCardId();
-		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId,
-				ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId);
+		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId,
+				verificationCardId, votingCardId, credentialId);
 
 		// Construct authenticate voter response payload depending on the verification card state (re-login).
 		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
 
 		return switch (verificationCardState) {
 			case INITIAL -> {
-				final BallotData ballotData = ballotDataService.getBallotData(electionEventId, ballotId);
-				final VoterMaterial voterMaterial = new VoterMaterial(ballotData.ballot(), ballotData.ballotTextsJson());
+				final VotesElectionsTexts verificationCardSetTexts = electionEventContextService.getVerificationCardSetTexts(
+						electionEventId, verificationCardSetId);
+				final VoterMaterial voterMaterial = new VoterMaterial(verificationCardSetTexts.votesTexts(),
+						verificationCardSetTexts.electionsTexts());
 
 				final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(
 						electionEventId, verificationCardSetId, verificationCardId);
 
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
-				final PrimesMappingTable primesMappingTable = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId)
-						.getPrimesMappingTable();
+				final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardKeystore,
 						votingClientPublicKeys, primesMappingTable);
 			}
 			case SENT -> {
-				final BallotData ballotData = ballotDataService.getBallotData(electionEventId, ballotId);
-				final List<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
-				final VoterMaterial voterMaterial = new VoterMaterial(ballotData.ballot(), ballotData.ballotTextsJson(), shortChoiceReturnCodes);
+				final VotesElectionsTexts verificationCardSetTexts = electionEventContextService.getVerificationCardSetTexts(
+						electionEventId, verificationCardSetId);
+				final ImmutableList<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
+				final VoterMaterial voterMaterial = new VoterMaterial(verificationCardSetTexts.votesTexts(),
+						verificationCardSetTexts.electionsTexts(), shortChoiceReturnCodes);
 
 				final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(
 						electionEventId, verificationCardSetId, verificationCardId);
 
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
-				final PrimesMappingTable primesMappingTable = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId)
-						.getPrimesMappingTable();
+				final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardKeystore,
 						votingClientPublicKeys, primesMappingTable);

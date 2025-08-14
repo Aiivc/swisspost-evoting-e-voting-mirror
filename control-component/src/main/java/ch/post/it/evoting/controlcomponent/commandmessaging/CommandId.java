@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.commandmessaging;
 
@@ -89,22 +89,22 @@ public class CommandId implements Serializable {
 			// Do nothing
 		}
 
-		public Builder contextId(String value) {
+		public Builder contextId(final String value) {
 			this.contextId = value;
 			return this;
 		}
 
-		public Builder context(String value) {
+		public Builder context(final String value) {
 			this.context = value;
 			return this;
 		}
 
-		public Builder correlationId(String value) {
+		public Builder correlationId(final String value) {
 			this.correlationId = value;
 			return this;
 		}
 
-		public Builder nodeId(Integer value) {
+		public Builder nodeId(final Integer value) {
 			this.nodeId = value;
 			return this;
 		}

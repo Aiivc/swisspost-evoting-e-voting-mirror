@@ -1,23 +1,19 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory.createMixnet;
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -29,8 +25,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -38,6 +33,8 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -45,23 +42,22 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierValidationService;
 
 @DisplayName("verifyMixDecOffline called with")
 class VerifyMixDecOfflineServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static VerifyMixDecOfflineService verifyMixDecOfflineService;
 	private static String electionEventId;
 	private static VerificationCardSetContext verificationCardSetContext;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
-	private static List<ControlComponentShufflePayload> controlComponentShufflePayloads;
+	private static ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads;
 	private static GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput;
 	private static int numberOfMixedVotes;
 	private static int numberOfWriteInsPlusOne;
@@ -71,15 +67,14 @@ class VerifyMixDecOfflineServiceTest {
 		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
 		final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm = new VerifyMixDecOfflineAlgorithm(createElGamal(), createMixnet(),
 				createZeroKnowledgeProof());
-		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 		verifyMixDecOfflineService = new VerifyMixDecOfflineService(identifierValidationService, verifyMixDecOfflineAlgorithm,
-				primesMappingTableAlgorithms, electionEventContextPayloadService);
+				primesMappingTableAlgorithms);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		verificationCardSetContext = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().getFirst();
+		verificationCardSetContext = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0);
 
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		final int numberOfSelections = primesMappingTableAlgorithms.getPsi(verificationCardSetContext.getPrimesMappingTable());
@@ -98,13 +93,9 @@ class VerifyMixDecOfflineServiceTest {
 		);
 
 		doNothing().when(identifierValidationService).validateBallotBoxRelatedIds(electionEventId, verificationCardSetContext.getBallotBoxId());
-		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(encryptionGroup);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final List<ControlComponentShufflePayload> controlComponentShufflePayloadsWithNull = new ArrayList<>(controlComponentShufflePayloads);
-		controlComponentShufflePayloadsWithNull.add(null);
-
 		return Stream.of(
 				Arguments.of(null, verificationCardSetContext, setupComponentPublicKeys, controlComponentShufflePayloads,
 						getMixnetInitialCiphertextsOutput),
@@ -114,8 +105,6 @@ class VerifyMixDecOfflineServiceTest {
 						getMixnetInitialCiphertextsOutput),
 				Arguments.of(electionEventId, verificationCardSetContext, setupComponentPublicKeys, null,
 						getMixnetInitialCiphertextsOutput),
-				Arguments.of(electionEventId, verificationCardSetContext, setupComponentPublicKeys, controlComponentShufflePayloadsWithNull,
-						getMixnetInitialCiphertextsOutput),
 				Arguments.of(electionEventId, verificationCardSetContext, setupComponentPublicKeys, controlComponentShufflePayloads, null)
 		);
 	}
@@ -124,7 +113,8 @@ class VerifyMixDecOfflineServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void verifyMixDecOfflineWithNullParametersThrows(final String electionEventId, final VerificationCardSetContext verificationCardSetContext,
-			final SetupComponentPublicKeys setupComponentPublicKeys, final List<ControlComponentShufflePayload> controlComponentShufflePayloads,
+			final SetupComponentPublicKeys setupComponentPublicKeys,
+			final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads,
 			final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput) {
 		assertThrows(NullPointerException.class,
 				() -> verifyMixDecOfflineService.verifyMixDecOffline(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
@@ -142,7 +132,7 @@ class VerifyMixDecOfflineServiceTest {
 	@Test
 	@DisplayName("wrong number of control component shuffle payloads throws IllegalStateException")
 	void verifyMixDecOfflineWithWrongNumberOfControlComponentShufflePayloadsThrows() {
-		final List<ControlComponentShufflePayload> tooFewControlComponentShufflePayloads = List.of();
+		final ImmutableList<ControlComponentShufflePayload> tooFewControlComponentShufflePayloads = ImmutableList.emptyList();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> verifyMixDecOfflineService.verifyMixDecOffline(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
@@ -155,18 +145,18 @@ class VerifyMixDecOfflineServiceTest {
 	@Test
 	@DisplayName("wrong node ids in control component shuffle payloads throws IllegalStateException")
 	void verifyMixDecOfflineWithWrongNodeIdsInControlComponentShufflePayloadsThrows() {
-		final List<ControlComponentShufflePayload> wrongNodeIdsControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
+		final ImmutableList<ControlComponentShufflePayload> wrongNodeIdsControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
 				.map(controlComponentShufflePayload ->
 						new ControlComponentShufflePayload(
 								controlComponentShufflePayload.getEncryptionGroup(),
 								controlComponentShufflePayload.getElectionEventId(),
 								controlComponentShufflePayload.getBallotBoxId(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
-										NODE_IDS.first() :
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
+										ControlComponentNode.first().id() :
 										controlComponentShufflePayload.getNodeId(),
 								controlComponentShufflePayload.getVerifiableShuffle(),
 								controlComponentShufflePayload.getVerifiableDecryptions()))
-				.toList();
+				.collect(toImmutableList());
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> verifyMixDecOfflineService.verifyMixDecOffline(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
@@ -180,24 +170,25 @@ class VerifyMixDecOfflineServiceTest {
 	@DisplayName("different group payloads throws IllegalArgumentException")
 	void verifyMixDecOfflineWithDifferentGroupPayloadsThrows() {
 		final GqGroup differentGroup = GroupTestData.getDifferentGqGroup(setupComponentPublicKeys.electionPublicKey().getGroup());
-		final ControlComponentShufflePayload differentGroupPayload = new ControlComponentShufflePayloadGenerator(differentGroup)
-				.generate(electionEventId, verificationCardSetContext.getBallotBoxId(), numberOfMixedVotes, numberOfWriteInsPlusOne).getLast();
-		final List<ControlComponentShufflePayload> differentGroupControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
+		final ImmutableList<ControlComponentShufflePayload> shufflePayloads = new ControlComponentShufflePayloadGenerator(differentGroup)
+				.generate(electionEventId, verificationCardSetContext.getBallotBoxId(), numberOfMixedVotes, numberOfWriteInsPlusOne);
+		final ControlComponentShufflePayload differentGroupPayload = shufflePayloads.get(shufflePayloads.size() - 1);
+		final ImmutableList<ControlComponentShufflePayload> differentGroupControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
 				.map(controlComponentShufflePayload ->
 						new ControlComponentShufflePayload(
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
 										differentGroupPayload.getEncryptionGroup() :
 										controlComponentShufflePayload.getEncryptionGroup(),
 								controlComponentShufflePayload.getElectionEventId(),
 								controlComponentShufflePayload.getBallotBoxId(),
 								controlComponentShufflePayload.getNodeId(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
 										differentGroupPayload.getVerifiableShuffle() :
 										controlComponentShufflePayload.getVerifiableShuffle(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
 										differentGroupPayload.getVerifiableDecryptions() :
 										controlComponentShufflePayload.getVerifiableDecryptions()))
-				.toList();
+				.collect(toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOfflineService.verifyMixDecOffline(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
@@ -210,18 +201,18 @@ class VerifyMixDecOfflineServiceTest {
 	@Test
 	@DisplayName("different election event id payloads throws IllegalArgumentException")
 	void verifyMixDecOfflineWithDifferentElectionEventIdPayloadsThrows() {
-		final List<ControlComponentShufflePayload> differentElectionEventIdControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
+		final ImmutableList<ControlComponentShufflePayload> differentElectionEventIdControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
 				.map(controlComponentShufflePayload ->
 						new ControlComponentShufflePayload(
 								controlComponentShufflePayload.getEncryptionGroup(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
-										random.genRandomString(ID_LENGTH, base16Alphabet) :
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
+										uuidGenerator.generate() :
 										controlComponentShufflePayload.getElectionEventId(),
 								controlComponentShufflePayload.getBallotBoxId(),
 								controlComponentShufflePayload.getNodeId(),
 								controlComponentShufflePayload.getVerifiableShuffle(),
 								controlComponentShufflePayload.getVerifiableDecryptions()))
-				.toList();
+				.collect(toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOfflineService.verifyMixDecOffline(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
@@ -234,18 +225,18 @@ class VerifyMixDecOfflineServiceTest {
 	@Test
 	@DisplayName("different ballot box id payloads throws IllegalArgumentException")
 	void verifyMixDecOfflineWithDifferentBallotBoxIdPayloadsThrows() {
-		final List<ControlComponentShufflePayload> differentBallotBoxIdControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
+		final ImmutableList<ControlComponentShufflePayload> differentBallotBoxIdControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
 				.map(controlComponentShufflePayload ->
 						new ControlComponentShufflePayload(
 								controlComponentShufflePayload.getEncryptionGroup(),
 								controlComponentShufflePayload.getElectionEventId(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
-										random.genRandomString(ID_LENGTH, base16Alphabet) :
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
+										uuidGenerator.generate() :
 										controlComponentShufflePayload.getBallotBoxId(),
 								controlComponentShufflePayload.getNodeId(),
 								controlComponentShufflePayload.getVerifiableShuffle(),
 								controlComponentShufflePayload.getVerifiableDecryptions()))
-				.toList();
+				.collect(toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOfflineService.verifyMixDecOffline(electionEventId, verificationCardSetContext, setupComponentPublicKeys,

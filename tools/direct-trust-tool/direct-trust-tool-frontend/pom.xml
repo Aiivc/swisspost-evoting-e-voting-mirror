@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -9,7 +9,7 @@
   <parent>
     <groupId>ch.post.it.evoting.direct-trust-tool</groupId>
     <artifactId>direct-trust-tool</artifactId>
-    <version>1.4.5.2</version>
+    <version>1.5.1.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 

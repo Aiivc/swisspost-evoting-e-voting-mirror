@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 export enum WorkflowStep {
 	PreConfigure = 'PRE_CONFIGURE',
@@ -17,17 +17,19 @@ export enum WorkflowStep {
 	ImportFromSetup3 = 'IMPORT_FROM_SETUP_3',
 	UploadConfiguration1 = 'UPLOAD_CONFIGURATION_1',
 	ConstituteElectoralBoard = 'CONSTITUTE_ELECTORAL_BOARD',
-	SetupDataCollection = 'SETUP_DATA_COLLECTION',
+	CollectDataVerifierSetup = 'COLLECT_DATA_VERIFIER_SETUP',
 	ExportToOnline4 = 'EXPORT_TO_ONLINE_4',
 	ImportFromSetup4 = 'IMPORT_FROM_SETUP_4',
 	UploadConfiguration2 = 'UPLOAD_CONFIGURATION_2',
+	ConfigureVoterPortal = 'CONFIGURE_VOTER_PORTAL',
 	MixAndDownload = 'MIX_DOWNLOAD',
 	MixBallotBox = "MIX_BALLOT_BOX",
 	DownloadBallotBox = "DOWNLOAD_BALLOT_BOX",
+	ExportPartiallyToTally5 = 'EXPORT_PARTIALLY_TO_TALLY_5',
 	ExportToTally5 = 'EXPORT_TO_TALLY_5',
 	ImportFromOnline5 = 'IMPORT_FROM_ONLINE_5',
 	Decrypt = 'DECRYPT',
-	TallyDataCollection = 'TALLY_DATA_COLLECTION',
+	CollectDataVerifierTally = 'COLLECT_DATA_VERIFIER_TALLY',
 	DecryptBallotBox = "DECRYPT_BALLOT_BOX",
 }
 
@@ -44,6 +46,8 @@ export class WorkflowStepUtil {
 				return WorkflowStep.ExportToOnline4;
 			case 5:
 				return WorkflowStep.ExportToTally5;
+			case 50:
+				return WorkflowStep.ExportPartiallyToTally5;
 		}
 		return WorkflowStep.ExportToOnline1;
 	}

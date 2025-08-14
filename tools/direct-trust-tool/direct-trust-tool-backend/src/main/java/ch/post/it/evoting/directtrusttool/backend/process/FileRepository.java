@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process;
 
@@ -16,6 +16,8 @@ import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+
 @Repository
 public class FileRepository {
 
@@ -27,7 +29,7 @@ public class FileRepository {
 		this.outputDirectory = Path.of(outputDirectory);
 	}
 
-	public Optional<byte[]> readFile(final Path fileName) {
+	public Optional<ImmutableByteArray> readFile(final Path fileName) {
 		checkNotNull(fileName);
 
 		final Path path = outputDirectory.resolve(fileName);
@@ -35,19 +37,19 @@ public class FileRepository {
 			return Optional.empty();
 		}
 		try {
-			return Optional.of(Files.readAllBytes(path));
+			return Optional.of(new ImmutableByteArray(Files.readAllBytes(path)));
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public void writeFile(final Path fileName, final byte[] content) {
+	public void writeFile(final Path fileName, final ImmutableByteArray content) {
 		checkNotNull(fileName);
 		checkNotNull(content);
 
 		final Path path = outputDirectory.resolve(fileName);
 		try {
-			Files.write(path, content);
+			Files.write(path, content.elements());
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -61,13 +63,6 @@ public class FileRepository {
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
-	}
-
-	public boolean isPresent(final Path fileName) {
-		checkNotNull(fileName);
-		final Path path = outputDirectory.resolve(fileName);
-
-		return Files.exists(path);
 	}
 
 	public void removeDirectory(final Path directory) {

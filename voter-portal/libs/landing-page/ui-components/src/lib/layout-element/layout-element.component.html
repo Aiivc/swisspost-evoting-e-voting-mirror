@@ -1,0 +1,10 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+
+@if (isContentElement(layoutElement) && layoutElement; as contentElement) {
+	<vp-content-element [contentElement]="contentElement"></vp-content-element>
+}
+@if (isEventElement(layoutElement) && layoutElement; as eventElement) {
+	<vp-event-element [eventElement]="eventElement"></vp-event-element>
+}

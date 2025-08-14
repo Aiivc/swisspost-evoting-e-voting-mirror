@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.messaging;
 
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -24,6 +25,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
+
 @Service
 public class ResponseCompletionService {
 
@@ -34,6 +38,7 @@ public class ResponseCompletionService {
 	private final EntityManager entityManager;
 	private final Serializer serializer;
 	private final Cache<String, CachedElement<?>> cache;
+	private final ContextHolder contextHolder;
 	private final JmsTemplate multicastJmsTemplate;
 
 	@Value("${responseCompletion.defaultTimeout:120}")
@@ -45,7 +50,8 @@ public class ResponseCompletionService {
 			@Qualifier("multicastJmsTemplate")
 			final JmsTemplate multicastJmsTemplate,
 			@Value("${responseCompletionService.cache-timeout:10}")
-			final long cacheTimeout) {
+			final long cacheTimeout,
+			final ContextHolder contextHolder) {
 		this.entityManager = entityManager;
 		this.serializer = serializer;
 		this.multicastJmsTemplate = multicastJmsTemplate;
@@ -57,6 +63,7 @@ public class ResponseCompletionService {
 					}
 				})
 				.build();
+		this.contextHolder = contextHolder;
 	}
 
 	public void notifyCompleted(final String correlationId) {
@@ -137,24 +144,22 @@ public class ResponseCompletionService {
 		return registerForResponseCompletion(correlationId, Empty.class);
 	}
 
-	public void unregisterResponseCompletion(final String correlationId) {
-		checkNotNull(correlationId);
-		cache.invalidate(correlationId);
-	}
-
 	private <T> void produceMessageToBroadcastQueue(final String correlationId, final T message) {
 		checkNotNull(correlationId);
 		checkNotNull(message);
 
-		final byte[] payload = serializer.serialize(message);
+		final byte[] payload = serializer.serialize(message).elements();
 
 		// Ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
 		entityManager.flush();
+		// Ensure that no unintentional changes to already flushed entities will be persisted later.
+		entityManager.clear();
 
 		// As this call is not transactional, it must be the last operation done in the current transaction.
 		multicastJmsTemplate.convertAndSend(BROADCAST_TOPIC_EXCHANGE, payload, jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(HEADER_MESSAGE_TYPE, message.getClass().getName());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
 		LOGGER.info("response has been broadcast for other instances. [correlationId: {}]", correlationId);
@@ -162,37 +167,43 @@ public class ResponseCompletionService {
 
 	@JmsListener(destination = BROADCAST_TOPIC_EXCHANGE, containerFactory = "multicastConnectionFactory")
 	private <T> void consumeMessageFromBroadcastQueue(final Message message) throws JMSException {
-		checkNotNull(message);
-		final String correlationId = checkNotNull(message.getJMSCorrelationID());
-		final String messageType = checkNotNull(message.getStringProperty(HEADER_MESSAGE_TYPE));
+		try {
+			checkNotNull(message);
+			contextHolder.setTenantId(checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
+			final String correlationId = checkNotNull(message.getJMSCorrelationID());
+			final String messageType = checkNotNull(message.getStringProperty(HEADER_MESSAGE_TYPE));
 
-		@SuppressWarnings("unchecked")
-		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
+			@SuppressWarnings("unchecked")
+			final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
 
-		if (cachedElement != null) {
-			if (!messageType.contains("Exception")) {
-				final T o;
-				final byte[] messageBytes = message.getBody(byte[].class);
-				if (cachedElement.clazz != null) {
-					o = serializer.deserialize(messageBytes, cachedElement.clazz);
+			if (cachedElement != null) {
+				if (!messageType.contains("Exception")) {
+					final T o;
+					final ImmutableByteArray messageBytes = new ImmutableByteArray(message.getBody(byte[].class));
+					if (cachedElement.clazz != null) {
+						o = serializer.deserialize(messageBytes, cachedElement.clazz);
+					} else {
+						o = serializer.deserialize(messageBytes, cachedElement.typeReference);
+					}
+					cachedElement.completableFuture().complete(o);
+					cache.invalidate(correlationId);
+					LOGGER.info("Response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
 				} else {
-					o = serializer.deserialize(messageBytes, cachedElement.typeReference);
-				}
-				cachedElement.completableFuture().complete(o);
-				cache.invalidate(correlationId);
-				LOGGER.info("Response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
-			} else {
-				final byte[] messageBytes = message.getBody(byte[].class);
-				final RuntimeException o = (RuntimeException) serializer.deserialize(messageBytes, getExceptionType(messageType));
+					final ImmutableByteArray messageBytes = new ImmutableByteArray(message.getBody(byte[].class));
+					final RuntimeException o = (RuntimeException) serializer.deserialize(messageBytes, getExceptionType(messageType));
 
-				cachedElement.completableFuture().completeExceptionally(o);
-				cache.invalidate(correlationId);
-				LOGGER.info("Response (exceptionally) has been handled after been received from broadcast message. [correlationId: {}]",
+					cachedElement.completableFuture().completeExceptionally(o);
+					cache.invalidate(correlationId);
+					LOGGER.info("Response (exceptionally) has been handled after been received from broadcast message. [correlationId: {}]",
+							correlationId);
+				}
+			} else {
+				LOGGER.info("Response has been received from broadcast message but no one is registered for in this instance. [correlationId: {}]",
 						correlationId);
 			}
-		} else {
-			LOGGER.info("Response has been received from broadcast message but no one is registered for in this instance. [correlationId: {}]",
-					correlationId);
+		}
+		finally {
+			contextHolder.clear();
 		}
 	}
 
@@ -218,6 +229,6 @@ public class ResponseCompletionService {
 	}
 
 	@SuppressWarnings("Java:S2094")
-	record Empty() {
+	public record Empty() {
 	}
 }

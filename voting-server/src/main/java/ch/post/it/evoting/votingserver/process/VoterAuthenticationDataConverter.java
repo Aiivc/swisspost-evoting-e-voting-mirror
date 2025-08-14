@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -45,7 +45,7 @@ public class VoterAuthenticationDataConverter implements AttributeConverter<Setu
 
 		try {
 			return objectMapper.readValue(bytes, SetupComponentVoterAuthenticationData.class);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to deserialize voter authentication data.", e);
 		}
 	}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.4.5.2</version>
+		<version>1.5.1.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -19,19 +19,109 @@
 
 	<properties>
 		<skipTests>false</skipTests>
-		<sonar.sources>src,libs</sonar.sources>
+		<sonar.sources>apps/landing-page/src,apps/voter-portal/src,libs</sonar.sources>
 		<sonar.exclusions>**/*.spec.ts,**/test-setup.ts,**/jest.config.js</sonar.exclusions>
-		<sonar.tests>src,libs</sonar.tests>
+		<sonar.tests>apps/landing-page/src,apps/voter-portal/src,libs</sonar.tests>
 		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
+		<voting-client.version>${project.version}</voting-client.version>
 	</properties>
 
 	<dependencies>
 		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-ui</artifactId>
+			<version>${e-voting-libraries.version}</version>
+			<type>zip</type>
+		</dependency>
+		<dependency>
 			<groupId>ch.post.it.evoting</groupId>
-			<artifactId>voting-client-js</artifactId>
+			<artifactId>voting-client</artifactId>
+			<version>${voting-client.version}</version>
 			<type>zip</type>
 		</dependency>
 	</dependencies>
+
+	<profiles>
+		<profile>
+			<id>voter-portal-only</id>
+			<properties>
+				<npmBuildArgument>build:voter-portal</npmBuildArgument>
+				<npmTestArgument>test:voter-portal</npmTestArgument>
+			</properties>
+		</profile>
+		<profile>
+			<id>landing-page-only</id>
+			<properties>
+				<npmBuildArgument>build:landing-page</npmBuildArgument>
+				<npmTestArgument>test:landing-page</npmTestArgument>
+			</properties>
+		</profile>
+		<profile>
+			<id>all</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<properties>
+				<npmBuildArgument>build:all</npmBuildArgument>
+				<npmTestArgument>test:all</npmTestArgument>
+			</properties>
+		</profile>
+		<profile>
+			<id>update-npm-vendors</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>exec-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>npm ci</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>generate-sources</phase>
+								<configuration>
+									<executable>npm</executable>
+									<arguments>
+										<argument>ci</argument>
+									</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>Npm run install vendor</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>generate-sources</phase>
+								<configuration>
+									<executable>npm</executable>
+									<arguments>
+										<argument>run</argument>
+										<argument>install:vendor</argument>
+									</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>Clean path</id>
+								<phase>generate-sources</phase>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<configuration>
+									<executable>sed</executable>
+									<arguments>
+										<argument>-i</argument>
+										<argument>/\"resolved\": \"http.*/d</argument>
+										<argument>package-lock.json</argument>
+									</arguments>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 	<build>
 		<plugins>
@@ -69,7 +159,16 @@
 				<configuration>
 					<filesets>
 						<fileset>
+							<directory>.angular</directory>
+						</fileset>
+						<fileset>
+							<directory>.nx</directory>
+						</fileset>
+						<fileset>
 							<directory>dist</directory>
+						</fileset>
+						<fileset>
+							<directory>tmp</directory>
 						</fileset>
 						<fileset>
 							<directory>vendor</directory>
@@ -82,65 +181,37 @@
 			</plugin>
 
 			<plugin>
-				<!-- Unzip voting-client-js -->
+				<!-- Unzip voting-client -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
 					<execution>
-						<id>unpack-voting-client-js</id>
+						<id>unpack-e-voting-libraries-ui-kit</id>
 						<goals>
 							<goal>unpack-dependencies</goal>
 						</goals>
 						<phase>generate-sources</phase>
 						<configuration>
-							<outputDirectory>${project.basedir}/vendor/voting-client-js</outputDirectory>
-							<includeGroupIds>ch.post.it.evoting</includeGroupIds>
-							<includeArtifactIds>voting-client-js</includeArtifactIds>
+							<outputDirectory>${project.basedir}/vendor/e-voting-libraries-ui-kit</outputDirectory>
+							<includeGroupIds>ch.post.it.evoting.evotinglibraries</includeGroupIds>
+							<includeArtifactIds>e-voting-libraries-ui</includeArtifactIds>
 							<excludeTransitive>true</excludeTransitive>
 							<excludeTypes>pom</excludeTypes>
 						</configuration>
 					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
-				<!-- Copy built dist to target -->
-				<artifactId>maven-resources-plugin</artifactId>
-				<executions>
 					<execution>
-						<id>copy-resources</id>
+						<id>unpack-voting-client</id>
 						<goals>
-							<goal>copy-resources</goal>
+							<goal>unpack-dependencies</goal>
 						</goals>
-						<phase>package</phase>
+						<phase>generate-sources</phase>
 						<configuration>
-							<outputDirectory>${basedir}/target/dist</outputDirectory>
-							<resources>
-								<resource>
-									<directory>dist</directory>
-								</resource>
-							</resources>
+							<outputDirectory>${project.basedir}/vendor/voting-client</outputDirectory>
+							<includeGroupIds>ch.post.it.evoting</includeGroupIds>
+							<includeArtifactIds>voting-client</includeArtifactIds>
+							<excludeTransitive>true</excludeTransitive>
+							<excludeTypes>pom</excludeTypes>
 						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
-				<!-- Create zip artifact -->
-				<artifactId>maven-assembly-plugin</artifactId>
-				<configuration>
-					<descriptors>
-						<descriptor>assembly/package.xml</descriptor>
-					</descriptors>
-					<appendAssemblyId>false</appendAssemblyId>
-				</configuration>
-				<executions>
-					<execution>
-						<id>create-archive</id>
-						<goals>
-							<goal>single</goal>
-						</goals>
-						<phase>package</phase>
 					</execution>
 				</executions>
 			</plugin>
@@ -151,11 +222,11 @@
 				<artifactId>exec-maven-plugin</artifactId>
 				<executions>
 					<execution>
-						<id>npm ci (initialize)</id>
+						<id>npm ci (generate-resources)</id>
 						<goals>
 							<goal>exec</goal>
 						</goals>
-						<phase>initialize</phase>
+						<phase>generate-resources</phase>
 						<configuration>
 							<environmentVariables>
 								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
@@ -163,7 +234,6 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>ci</argument>
-								<argument>--omit=optional</argument>
 								<argument>--fund=false</argument>
 							</arguments>
 						</configuration>
@@ -178,7 +248,7 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>run</argument>
-								<argument>build:without-cache</argument>
+								<argument>${npmBuildArgument}</argument>
 							</arguments>
 						</configuration>
 					</execution>
@@ -192,18 +262,34 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>run</argument>
-								<argument>test:jest</argument>
+								<argument>${npmTestArgument}</argument>
 							</arguments>
 							<skip>${skipTests}</skip>
 						</configuration>
 					</execution>
 				</executions>
 			</plugin>
+
 			<plugin>
-				<groupId>ch.galinet</groupId>
-				<artifactId>reproducible-build-maven-plugin</artifactId>
+				<!-- Create zip archive -->
+				<artifactId>maven-assembly-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>create-zip-archive</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<descriptors>
+								<descriptor>assembly/package.xml</descriptor>
+							</descriptors>
+							<appendAssemblyId>false</appendAssemblyId>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
+
 		</plugins>
 	</build>
-
 </project>

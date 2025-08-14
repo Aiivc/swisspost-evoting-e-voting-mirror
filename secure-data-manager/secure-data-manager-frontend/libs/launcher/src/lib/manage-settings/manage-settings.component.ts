@@ -1,18 +1,16 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
+import {Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
-
 import {Settings} from '@sdm/shared-util-types';
 import {SeedValidator} from './seed.validator';
 import {PasswordValidators} from '@sdm/shared-feature-passwords';
-import {PolicyComponent} from '@sdm/shared-ui-components';
+import {PageTitleComponent, PolicyComponent} from '@sdm/shared-ui-components';
 import {NgxMaskDirective} from 'ngx-mask';
-import {ScrollbarComponent} from '@sdm/shared-feature-scrollbar';
 
 @Component({
 	selector: 'sdm-select-settings',
@@ -20,11 +18,10 @@ import {ScrollbarComponent} from '@sdm/shared-feature-scrollbar';
 	imports: [
 		CommonModule,
 		TranslateModule,
-		RouterLink,
 		ReactiveFormsModule,
 		PolicyComponent,
 		NgxMaskDirective,
-		ScrollbarComponent,
+		PageTitleComponent,
 	],
 	templateUrl: './manage-settings.component.html',
 })
@@ -33,7 +30,7 @@ export class ManageSettingsComponent implements OnInit {
 	startingSDM = false;
 	workspaceValid = true;
 	hidePassword = true;
-	sdmModes: string[] = ['SETUP', 'ONLINE', 'TALLY'];
+	useProxy = false;
 
 	chunkSizes = [
 		{value: '100', label: 'normalElectionEvent'},
@@ -47,22 +44,27 @@ export class ManageSettingsComponent implements OnInit {
 		'uppercaseChar',
 	];
 	electionEventSeedPolicies = ['prefix', 'date', 'suffix', 'delimiter'];
+	sdmModes: string[] = ['SETUP', 'ONLINE', 'TALLY'];
 
 	settingsForm: FormGroup<{
 		electionEventSeed: FormControl<string>;
 		mode: FormControl<string>;
-		onlineHost: FormControl<string>;
+		voterPortalHost: FormControl<string>;
+		votingServerHost: FormControl<string>;
 		twoWaySSLLocation: FormControl<string>;
 		twoWaySSLPwdLocation: FormControl<string>;
 		outputFolder: FormControl<string>;
 		externalConfigurationFolder: FormControl<string>;
 		printFolder: FormControl<string>;
 		verifierFolder: FormControl<string>;
+		tallyFolder: FormControl<string>;
 		workspaceFolder: FormControl<string>;
+		voterPortalConfigurationFolder: FormControl<string>;
 		password: FormControl<string>;
 		choiceCodeGenerationChunkSize: FormControl<number>;
 		directTrustLocation: FormControl<string>;
 		directTrustPwdLocation: FormControl<string>;
+		proxyConfig: FormControl<string>;
 	}>;
 
 	constructor(
@@ -76,7 +78,8 @@ export class ManageSettingsComponent implements OnInit {
 					{validators: [Validators.required, SeedValidator.validate()]},
 				],
 				mode: ['', {validators: [Validators.required]}],
-				onlineHost: [''],
+				voterPortalHost: [''],
+				votingServerHost: [''],
 				twoWaySSLLocation: [''],
 				twoWaySSLPwdLocation: [''],
 				workspaceFolder: ['', {validators: [Validators.required]}],
@@ -84,6 +87,8 @@ export class ManageSettingsComponent implements OnInit {
 				externalConfigurationFolder: [''],
 				printFolder: [''],
 				verifierFolder: [''],
+				tallyFolder: [''],
+				voterPortalConfigurationFolder: [''],
 				password: [
 					'',
 					{validators: [Validators.required, PasswordValidators.validate]},
@@ -91,9 +96,38 @@ export class ManageSettingsComponent implements OnInit {
 				choiceCodeGenerationChunkSize: [100],
 				directTrustLocation: [''],
 				directTrustPwdLocation: [''],
+				proxyConfig: [''],
 			},
-			{validators: this.modeValidator},
+			{
+				validators: this.formControlValidator.bind(this)
+			}
 		);
+	}
+
+	ngOnInit(): void {
+		this.settings = history.state['settings'];
+		this.settingsForm.patchValue({
+			electionEventSeed: this.settings?.electionEventSeed,
+			mode: this.settings?.mode,
+			voterPortalHost: this.settings?.voterPortalHost,
+			votingServerHost: this.settings?.votingServerHost,
+			workspaceFolder: this.settings?.workspaceFolder,
+			externalConfigurationFolder: this.settings?.externalConfigurationFolder,
+			outputFolder: this.settings?.outputFolder,
+			printFolder: this.settings?.printFolder,
+			verifierFolder: this.settings?.verifierFolder,
+			tallyFolder: this.settings?.tallyFolder,
+			voterPortalConfigurationFolder: this.settings?.voterPortalConfigurationFolder,
+			password: this.settings?.exportPwd,
+			choiceCodeGenerationChunkSize:
+			this.settings?.choiceCodeGenerationChunkSize,
+			directTrustLocation: this.settings?.directTrustLocation,
+			directTrustPwdLocation: this.settings?.directTrustPwdLocation,
+			twoWaySSLLocation: this.settings?.twoWaySSLLocation,
+			twoWaySSLPwdLocation: this.settings?.twoWaySSLPwdLocation,
+			proxyConfig: this.settings?.proxyConfig,
+		});
+		this.useProxy = !!this.settings?.proxyConfig;
 	}
 
 	get mode(): FormControl<string> {
@@ -102,74 +136,6 @@ export class ManageSettingsComponent implements OnInit {
 
 	get password(): FormControl<string> {
 		return this.settingsForm.controls.password;
-	}
-
-	modeValidator(form: FormGroup) {
-		const mode = form.controls['mode'].value;
-		const onlineHost = form.controls['onlineHost'].value;
-		const directTrustLocation = form.controls['directTrustLocation'].value;
-		const directTrustPwdLocation =
-			form.controls['directTrustPwdLocation'].value;
-		const choiceCodeGenerationChunkSize =
-			form.controls['choiceCodeGenerationChunkSize'].value;
-		const outputFolder = form.controls['outputFolder'].value;
-		const externalConfigurationFolder =
-			form.controls['externalConfigurationFolder'].value;
-		const printFolder = form.controls['printFolder'].value;
-		const verifierFolder = form.controls['verifierFolder'].value;
-
-		if (mode === 'SETUP') {
-			if (!directTrustLocation || directTrustLocation.trim() === '') {
-				return {directTrustLocationRequired: true};
-			}
-			if (!directTrustPwdLocation || directTrustPwdLocation.trim() === '') {
-				return {directTrustPwdLocationRequired: true};
-			}
-			if (!outputFolder || outputFolder.trim() === '') {
-				return {outputFolderRequired: true};
-			}
-			if (
-				!externalConfigurationFolder ||
-				externalConfigurationFolder.trim() === ''
-			) {
-				return {externalConfigurationFolderRequired: true};
-			}
-			if (!printFolder || printFolder.trim() === '') {
-				return {printFolderRequired: true};
-			}
-			if (!verifierFolder || verifierFolder.trim() === '') {
-				return {verifierFolderRequired: true};
-			}
-			if (
-				!choiceCodeGenerationChunkSize ||
-				choiceCodeGenerationChunkSize.trim() === ''
-			) {
-				return {choiceCodeGenerationChunkSizeRequired: true};
-			}
-		}
-
-		if (mode === 'ONLINE') {
-			if (!onlineHost || onlineHost.trim() === '') {
-				return {onlineHostRequired: true};
-			}
-			if (!outputFolder || outputFolder.trim() === '') {
-				return {outputFolderRequired: true};
-			}
-		}
-
-		if (mode === 'TALLY') {
-			if (!directTrustLocation || directTrustLocation.trim() === '') {
-				return {directTrustLocationRequired: true};
-			}
-			if (!directTrustPwdLocation || directTrustPwdLocation.trim() === '') {
-				return {directTrustPwdLocationRequired: true};
-			}
-			if (!verifierFolder || verifierFolder.trim() === '') {
-				return {verifierFolderRequired: true};
-			}
-		}
-
-		return null;
 	}
 
 	passwordHasError(policy: string): boolean {
@@ -190,27 +156,6 @@ export class ManageSettingsComponent implements OnInit {
 		if (!errors?.['seed']) return false;
 
 		return errors['seed'][policy];
-	}
-
-	ngOnInit(): void {
-		this.settings = history.state['settings'];
-		this.settingsForm.patchValue({
-			electionEventSeed: this.settings?.electionEventSeed,
-			mode: this.settings?.mode,
-			onlineHost: this.settings?.onlineHost,
-			workspaceFolder: this.settings?.workspaceFolder,
-			externalConfigurationFolder: this.settings?.externalConfigurationFolder,
-			outputFolder: this.settings?.outputFolder,
-			printFolder: this.settings?.printFolder,
-			verifierFolder: this.settings?.verifierFolder,
-			password: this.settings?.exportPwd,
-			choiceCodeGenerationChunkSize:
-			this.settings?.choiceCodeGenerationChunkSize,
-			directTrustLocation: this.settings?.directTrustLocation,
-			directTrustPwdLocation: this.settings?.directTrustPwdLocation,
-			twoWaySSLLocation: this.settings?.twoWaySSLLocation,
-			twoWaySSLPwdLocation: this.settings?.twoWaySSLPwdLocation,
-		});
 	}
 
 	previous() {
@@ -239,6 +184,111 @@ export class ManageSettingsComponent implements OnInit {
 		return value ? String(value).toUpperCase() : '';
 	};
 
+	private formControlValidator(form: FormGroup) {
+		const mode = form.controls['mode'].value;
+
+		if (mode === 'SETUP') {
+			return this.setupFormControlValidator(form);
+		}
+
+		if (mode === 'ONLINE') {
+			return this.onlineFormControlValidator(form);
+		}
+
+		if (mode === 'TALLY') {
+			return this.tallyFormControlValidator(form);
+		}
+
+		return null;
+	}
+
+	setupFormControlValidator(form: FormGroup) {
+		const directTrustLocation = form.controls['directTrustLocation'].value;
+		if (!directTrustLocation || directTrustLocation.trim() === '') {
+			return {directTrustLocationRequired: true};
+		}
+
+		const directTrustPwdLocation = form.controls['directTrustPwdLocation'].value;
+		if (!directTrustPwdLocation || directTrustPwdLocation.trim() === '') {
+			return {directTrustPwdLocationRequired: true};
+		}
+
+		const outputFolder = form.controls['outputFolder'].value;
+		if (!outputFolder || outputFolder.trim() === '') {
+			return {outputFolderRequired: true};
+		}
+
+		const externalConfigurationFolder = form.controls['externalConfigurationFolder'].value;
+		if (!externalConfigurationFolder || externalConfigurationFolder.trim() === '') {
+			return {externalConfigurationFolderRequired: true};
+		}
+
+		const printFolder = form.controls['printFolder'].value;
+		if (!printFolder || printFolder.trim() === '') {
+			return {printFolderRequired: true};
+		}
+
+		const verifierFolder = form.controls['verifierFolder'].value;
+		if (!verifierFolder || verifierFolder.trim() === '') {
+			return {verifierFolderRequired: true};
+		}
+
+		const choiceCodeGenerationChunkSize = form.controls['choiceCodeGenerationChunkSize'].value;
+		if (!choiceCodeGenerationChunkSize || choiceCodeGenerationChunkSize.trim() === '') {
+			return {choiceCodeGenerationChunkSizeRequired: true};
+		}
+
+		return null;
+	}
+
+	private onlineFormControlValidator(form: FormGroup) {
+		const voterPortalHost = form.controls['voterPortalHost'].value;
+		if (!voterPortalHost || voterPortalHost.trim() === '') {
+			return {voterPortalHost: true};
+		}
+
+		const votingServerHost = form.controls['votingServerHost'].value;
+		if (!votingServerHost || votingServerHost.trim() === '') {
+			return {votingServerHost: true};
+		}
+
+		const outputFolder = form.controls['outputFolder'].value;
+		if (!outputFolder || outputFolder.trim() === '') {
+			return {outputFolderRequired: true};
+		}
+
+		const voterPortalConfigurationFolder = form.controls['voterPortalConfigurationFolder'].value;
+		if (!voterPortalConfigurationFolder || voterPortalConfigurationFolder.trim() === '') {
+			return {voterPortalConfigurationFolder: true};
+		}
+
+		return null;
+	}
+
+	private tallyFormControlValidator(form: FormGroup) {
+		const directTrustLocation = form.controls['directTrustLocation'].value;
+		if (!directTrustLocation || directTrustLocation.trim() === '') {
+			return {directTrustLocationRequired: true};
+		}
+
+		const directTrustPwdLocation = form.controls['directTrustPwdLocation'].value;
+		if (!directTrustPwdLocation || directTrustPwdLocation.trim() === '') {
+			return {directTrustPwdLocationRequired: true};
+		}
+
+		const verifierFolder = form.controls['verifierFolder'].value;
+		if (!verifierFolder || verifierFolder.trim() === '') {
+			return {verifierFolderRequired: true};
+		}
+
+		const tallyFolder = form.controls['tallyFolder'].value;
+		if (!tallyFolder || tallyFolder.trim() === '') {
+			return {tallyFolderRequired: true};
+		}
+
+		return null;
+	}
+
 	private delay(ms: number) {
 		return new Promise((resolve) => setTimeout(resolve, ms));
 	}
@@ -257,19 +307,22 @@ export class ManageSettingsComponent implements OnInit {
 			electionEventSeed: this.settingsForm.controls['electionEventSeed'].value,
 			workspaceFolder: this.settingsForm.controls['workspaceFolder'].value,
 			mode: this.settingsForm.controls['mode'].value,
-			onlineHost: this.settingsForm.controls['onlineHost'].value,
+			voterPortalHost: this.settingsForm.controls['voterPortalHost'].value,
+			votingServerHost: this.settingsForm.controls['votingServerHost'].value,
 			twoWaySSLLocation: this.settingsForm.controls['twoWaySSLLocation'].value,
 			twoWaySSLPwdLocation: this.settingsForm.controls['twoWaySSLPwdLocation'].value,
 			outputFolder: this.settingsForm.controls['outputFolder'].value,
 			externalConfigurationFolder: this.settingsForm.controls['externalConfigurationFolder'].value,
 			printFolder: this.settingsForm.controls['printFolder'].value,
 			verifierFolder: this.settingsForm.controls['verifierFolder'].value,
+			tallyFolder: this.settingsForm.controls['tallyFolder'].value,
+			voterPortalConfigurationFolder: this.settingsForm.controls['voterPortalConfigurationFolder'].value,
 			exportPwd: this.settingsForm.controls['password'].value,
 			verifierDatasetPwd: this.settingsForm.controls['password'].value,
-			databasePwd: this.settingsForm.controls['password'].value,
 			choiceCodeGenerationChunkSize: this.settingsForm.controls['choiceCodeGenerationChunkSize'].value,
 			directTrustLocation: this.settingsForm.controls['directTrustLocation'].value,
 			directTrustPwdLocation: this.settingsForm.controls['directTrustPwdLocation'].value,
+			proxyConfig: this.useProxy ? this.settingsForm.controls['proxyConfig'].value : '',
 		};
 		window.SettingsApi?.saveSettings(settings, startSDM);
 	}

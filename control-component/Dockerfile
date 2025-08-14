@@ -1,16 +1,14 @@
 ARG DOCKER_REGISTRY
-ARG EVOTING_VERSION
-FROM ${DOCKER_REGISTRY}e-voting/base-java:${EVOTING_VERSION}
+ARG PROJECT_VERSION
+FROM ${DOCKER_REGISTRY}e-voting/base-java:${PROJECT_VERSION}
 
 ENV TZ Europe/Zurich
 ENV SPRING_RABBITMQ_SSL_ENABLED=true
-ENV LD_LIBRARY_PATH=/data/appl/libs://${LD_LIBRARY_PATH}
+ENV LD_LIBRARY_PATH=/home/evote/libs://${LD_LIBRARY_PATH}
 
-COPY ./target/control-component-runnable.jar /data/appl/control-component.jar
+COPY ./target/*-runnable.jar /home/evote/control-component.jar
 
-RUN chown -R evote:evote /data/appl/ && chmod u+x /data/appl/libs/*
-
-WORKDIR /data/appl
+RUN chown -R evote:evote /home/evote/
 USER evote
 CMD java -Dloader.path="libs" -jar control-component.jar
 

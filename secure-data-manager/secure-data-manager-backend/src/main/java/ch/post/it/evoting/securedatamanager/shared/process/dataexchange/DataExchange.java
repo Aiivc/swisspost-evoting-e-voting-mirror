@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -85,11 +84,13 @@ public abstract class DataExchange {
 		return importTempPath;
 	}
 
-	public ExportInfo getExportInfo(final String electionEventId, final int exchangeIndex) {
-		return new ExportInfo(pathResolver.resolveOutputPath().toString(),
-				importExportService.getExportFilename(exchangeIndex, false));
+	public ExportInfo getExportInfo(final int exchangeIndex) {
+		return new ExportInfo(pathResolver.resolveOutputPath().toString(), importExportService.getExportFilename(exchangeIndex, false));
 	}
 
+	// The temporary file is created, used and immediately deleted after use, minimizing security risks.
+	// The code handles exceptions and ensures cleanup of the temporary file.
+	@SuppressWarnings("java:S5443")
 	private Path createTemporaryImport(final MultipartFile zip) {
 		Path importTempPath = null;
 		try {

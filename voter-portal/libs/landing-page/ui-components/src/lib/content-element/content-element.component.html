@@ -1,0 +1,40 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+
+@if (isHeadingContentElement(contentElement) && contentElement; as headingContentElement) {
+	<vp-content-element-heading [element]="headingContentElement.heading"/>
+}
+@if (isParagraphContentElement(contentElement) && contentElement; as paragraphContentElement) {
+	<vp-content-element-paragraph [element]="paragraphContentElement.paragraph"/>
+}
+@if (isAlertContentElement(contentElement) && contentElement; as alertContentElement) {
+	<vp-content-element-alert [level]="alertContentElement.alert.level">
+		@for (contentElement of alertContentElement.alert.contentElements; track $index) {
+			<vp-content-element [contentElement]="contentElement" ></vp-content-element>
+		}
+	</vp-content-element-alert>
+}
+@if (isContainerContentElement(contentElement) && contentElement; as containerContentElement) {
+	<vp-content-element-container [element]="containerContentElement.container">
+		@for (contentElement of containerContentElement.container.contentElements; track $index) {
+			<vp-content-element [contentElement]="contentElement" ></vp-content-element>
+		}
+	</vp-content-element-container>
+}
+@if (isButtonGridContentElement(contentElement) && contentElement; as buttonContentElement) {
+	<vp-content-element-button-grid [element]="buttonContentElement.buttonGrid"/>
+}
+@if (isButtonContentElement(contentElement) && contentElement; as buttonContentElement) {
+	<vp-content-element-button [element]="buttonContentElement.button"/>
+}
+@if (isAccordionContentElement(contentElement) && contentElement; as accordionContentElement) {
+	<vp-content-element-accordion [element]="accordionContentElement.accordion">
+		@for (contentElement of accordionContentElement.accordion.contentElements; track $index) {
+			<vp-content-element [contentElement]="contentElement" ></vp-content-element>
+		}
+	</vp-content-element-accordion>
+}
+@if (isCaptchaContentElement(contentElement) && contentElement; as captchaContentElement) {
+	<vp-content-element-captcha [element]="captchaContentElement.captcha"></vp-content-element-captcha>
+}

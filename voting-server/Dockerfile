@@ -1,14 +1,15 @@
 ARG DOCKER_REGISTRY
-ARG EVOTING_VERSION
-FROM ${DOCKER_REGISTRY}e-voting/base-java:${EVOTING_VERSION}
+ARG PROJECT_VERSION
+FROM ${DOCKER_REGISTRY}e-voting/base-java:${PROJECT_VERSION}
 
 ENV TZ Europe/Zurich
-ENV LD_LIBRARY_PATH=/data/appl/libs://${LD_LIBRARY_PATH}
+ENV LD_LIBRARY_PATH=/home/evote/libs://${LD_LIBRARY_PATH}
 ARG JAR_FILE=target/*-runnable.jar
 
-COPY ${JAR_FILE} /data/appl/voting-server.jar
+COPY ${JAR_FILE} /home/evote/voting-server.jar
 
-WORKDIR /data/appl/
+RUN chown -R evote:evote /home/evote/
+
 USER evote
 CMD java -Dloader.path="libs" -jar voting-server.jar
 

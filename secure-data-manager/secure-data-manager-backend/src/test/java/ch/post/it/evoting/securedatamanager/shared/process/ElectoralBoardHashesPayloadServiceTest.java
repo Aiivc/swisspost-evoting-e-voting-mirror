@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,7 +14,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +26,8 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -37,8 +37,8 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("An ElectoralBoardHashesPayloadService")
 class ElectoralBoardHashesPayloadServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
-	private static final String MISSING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "DF384F4747A0819718C22CC57ED8183D";
+	private static final String MISSING_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final String INVALID_ID = "invalidId";
 
 	private static ObjectMapper objectMapper;
@@ -65,12 +65,13 @@ class ElectoralBoardHashesPayloadServiceTest {
 	}
 
 	private static ElectoralBoardHashesPayload validElectoralBoardHashesPayload() {
-		final List<byte[]> electoralBoardHashes = List.of("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8),
-				"Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8));
+		final ImmutableList<ImmutableByteArray> electoralBoardHashes = ImmutableList.of(
+				new ImmutableByteArray("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8)),
+				new ImmutableByteArray("Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8)));
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload =
 				new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
 
-		final byte[] signature = new byte[] { 1, 2 };
+		final ImmutableByteArray signature = ImmutableByteArray.of((byte) 1, (byte) 2);
 		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
 
@@ -82,7 +83,6 @@ class ElectoralBoardHashesPayloadServiceTest {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class SaveTest {
 
-		private List<byte[]> electoralBoardHashes;
 		private ElectoralBoardHashesPayload electoralBoardHashesPayload;
 
 		private ElectoralBoardHashesPayloadService electoralBoardHashesPayloadServiceTemp;
@@ -102,7 +102,9 @@ class ElectoralBoardHashesPayloadServiceTest {
 
 		@BeforeEach
 		void setUp() {
-			electoralBoardHashes = List.of(new byte[] { 9 }, new byte[] { 2 });
+			final ImmutableList<ImmutableByteArray> electoralBoardHashes = ImmutableList.of(
+					ImmutableByteArray.of((byte) 9),
+					ImmutableByteArray.of((byte) 2));
 			electoralBoardHashesPayload = new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
 		}
 
@@ -155,13 +157,13 @@ class ElectoralBoardHashesPayloadServiceTest {
 		@Test
 		@DisplayName("existing election event with valid signature returns expected electoral board hashes")
 		void loadExistingElectionEventValidSignature() {
-			final ElectoralBoardHashesPayload electoralBoardHashesPayload = electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID);
-			final List<byte[]> electoralBoardHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
+			final ElectoralBoardHashesPayload loadedElectoralBoardHashesPayload = electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID);
+			final ImmutableList<ImmutableByteArray> electoralBoardHashes = loadedElectoralBoardHashesPayload.getElectoralBoardHashes();
 
-			assertNotNull(electoralBoardHashesPayload);
-			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(0),
+			assertNotNull(loadedElectoralBoardHashesPayload);
+			assertEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(0),
 					electoralBoardHashes.get(0));
-			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(1),
+			assertEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(1),
 					electoralBoardHashes.get(1));
 		}
 

@@ -1,18 +1,19 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
@@ -33,22 +34,20 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  */
 public class GenSetupDataContext {
 
-	private final List<String> verificationsCardSetIds;
-	private final Map<String, List<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId;
+	private final ImmutableList<String> verificationsCardSetIds;
+	private final ImmutableMap<String, ImmutableList<PartialPrimesMappingTableEntry>> partialPTableEntriesPerVerificationCardSetId;
 	private final int maximumSupportedNumberOfVotingOptions;
 	private final int maximumSupportedNumberOfSelections;
 	private final int maximumSupportedNumberOfWriteInsPlusOne;
 
-	public GenSetupDataContext(final Map<String, List<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId) {
-		checkNotNull(pTableEntrySubsetPerVerificationCardSetId);
-		this.pTableEntrySubsetPerVerificationCardSetId = pTableEntrySubsetPerVerificationCardSetId.entrySet().stream()
-				.map(kv -> Map.entry(kv.getKey(), List.copyOf(kv.getValue())))
-				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-		this.verificationsCardSetIds = this.pTableEntrySubsetPerVerificationCardSetId.keySet().stream()
+	public GenSetupDataContext(
+			final ImmutableMap<String, ImmutableList<PartialPrimesMappingTableEntry>> partialPTableEntriesPerVerificationCardSetId) {
+		this.partialPTableEntriesPerVerificationCardSetId = checkNotNull(partialPTableEntriesPerVerificationCardSetId);
+		this.verificationsCardSetIds = this.partialPTableEntriesPerVerificationCardSetId.keySet().stream()
 				.map(Validations::validateUUID)
 				.sorted(String::compareTo)
-				.toList();
-		// The constructor of PrimesMappingTableEntrySubset verifies that the actual voting options, the semantic information and the
+				.collect(toImmutableList());
+		// The constructor of PartialPrimesMappingTableEntry verifies that the actual voting options, the semantic information and the
 		// correctness information are valid.
 
 		this.maximumSupportedNumberOfVotingOptions = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
@@ -56,12 +55,12 @@ public class GenSetupDataContext {
 		this.maximumSupportedNumberOfWriteInsPlusOne = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 	}
 
-	public List<String> getVerificationsCardSetIds() {
-		return List.copyOf(verificationsCardSetIds);
+	public ImmutableList<String> getVerificationsCardSetIds() {
+		return verificationsCardSetIds;
 	}
 
-	public Map<String, List<PrimesMappingTableEntrySubset>> getpTableEntrySubsetPerVerificationCardSetId() {
-		return pTableEntrySubsetPerVerificationCardSetId;
+	public ImmutableMap<String, ImmutableList<PartialPrimesMappingTableEntry>> getpartialPTableEntriesPerVerificationCardSetId() {
+		return partialPTableEntriesPerVerificationCardSetId;
 	}
 
 	public int getMaximumSupportedNumberOfVotingOptions() {
@@ -88,12 +87,13 @@ public class GenSetupDataContext {
 		return maximumSupportedNumberOfVotingOptions == that.maximumSupportedNumberOfVotingOptions
 				&& maximumSupportedNumberOfSelections == that.maximumSupportedNumberOfSelections
 				&& maximumSupportedNumberOfWriteInsPlusOne == that.maximumSupportedNumberOfWriteInsPlusOne && verificationsCardSetIds.equals(
-				that.verificationsCardSetIds) && pTableEntrySubsetPerVerificationCardSetId.equals(that.pTableEntrySubsetPerVerificationCardSetId);
+				that.verificationsCardSetIds) && partialPTableEntriesPerVerificationCardSetId.equals(
+				that.partialPTableEntriesPerVerificationCardSetId);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(verificationsCardSetIds, pTableEntrySubsetPerVerificationCardSetId, maximumSupportedNumberOfVotingOptions,
+		return Objects.hash(verificationsCardSetIds, partialPTableEntriesPerVerificationCardSetId, maximumSupportedNumberOfVotingOptions,
 				maximumSupportedNumberOfSelections, maximumSupportedNumberOfWriteInsPlusOne);
 	}
 }

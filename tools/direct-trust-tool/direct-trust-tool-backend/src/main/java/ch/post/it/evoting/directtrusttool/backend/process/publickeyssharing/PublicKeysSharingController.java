@@ -1,18 +1,17 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartRequest;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 
 @RestController
@@ -39,10 +39,10 @@ public class PublicKeysSharingController {
 	public CertificatesDownloadDto downloadPublicKeys(
 			@PathVariable
 			final String sessionId) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		return new CertificatesDownloadDto(
 				nameService.getArchiveName(sessionId),
-				new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId)))
+				new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId).elements()))
 		);
 	}
 
@@ -51,13 +51,14 @@ public class PublicKeysSharingController {
 			@PathVariable
 			final String sessionId,
 			final MultipartRequest multipartRequest) {
-		validateUUID(sessionId);
+		validateSessionId(sessionId);
 		checkNotNull(multipartRequest);
 
-		final Map<String, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()
-				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, kv -> {
+		final ImmutableMap<String, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()
+				.map(kv -> ImmutableMap.entry(kv.getKey(), kv.getValue()))
+				.collect(toImmutableMap(ImmutableMap.Entry::key, kv -> {
 					try {
-						return new String(kv.getValue().getBytes(), StandardCharsets.UTF_8);
+						return new String(kv.value().getBytes(), StandardCharsets.UTF_8);
 					} catch (final IOException e) {
 						throw new UncheckedIOException(e);
 					}

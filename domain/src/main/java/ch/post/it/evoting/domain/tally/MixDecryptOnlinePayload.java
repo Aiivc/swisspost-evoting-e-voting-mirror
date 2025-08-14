@@ -1,23 +1,22 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 
 public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId,
-									  List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
-									  List<ControlComponentShufflePayload> controlComponentShufflePayloads) {
+									  ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
+									  ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads) {
 
 	public MixDecryptOnlinePayload {
 		validateUUID(electionEventId);
@@ -25,17 +24,19 @@ public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId
 		checkNotNull(controlComponentBallotBoxPayloads);
 		checkNotNull(controlComponentShufflePayloads);
 
-		checkArgument(NODE_IDS.size() == controlComponentBallotBoxPayloads.size(),
+		checkArgument(ControlComponentNode.ids().size() == controlComponentBallotBoxPayloads.size(),
 				"There must be exactly the expected number of control component ballot box payloads.");
-		checkArgument(NODE_IDS.size() == controlComponentShufflePayloads.size(),
+		checkArgument(ControlComponentNode.ids().size() == controlComponentShufflePayloads.size(),
 				"There must be exactly the expected number of control component shuffle payloads.");
 
-		checkArgument(NODE_IDS.equals(controlComponentBallotBoxPayloads.stream()
+		checkArgument(ControlComponentNode.ids().equals(controlComponentBallotBoxPayloads.stream()
 				.map(ControlComponentBallotBoxPayload::getNodeId)
-				.collect(Collectors.toSet())), "The node ids of the control component ballot box payloads must be part of the known node ids");
-		checkArgument(NODE_IDS.equals(controlComponentShufflePayloads.stream()
+						.collect(toImmutableSet())),
+				"The node ids of the control component ballot box payloads must be part of the known node ids");
+		checkArgument(ControlComponentNode.ids().equals(controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getNodeId)
-				.collect(Collectors.toSet())), "The node ids of the control component shuffle payloads must be part of the known node ids");
+						.collect(toImmutableSet())),
+				"The node ids of the control component shuffle payloads must be part of the known node ids");
 
 		checkArgument(allEqual(controlComponentBallotBoxPayloads.stream(), ControlComponentBallotBoxPayload::getElectionEventId),
 				"All control component ballot box payloads must have the same election event id.");

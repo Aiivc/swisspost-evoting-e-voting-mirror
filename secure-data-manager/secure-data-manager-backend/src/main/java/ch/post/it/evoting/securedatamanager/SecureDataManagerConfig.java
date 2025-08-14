@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager;
 
@@ -49,15 +49,16 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashElectionEventContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.FactorizeAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
@@ -66,10 +67,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManagerFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
@@ -82,13 +80,6 @@ import reactor.util.retry.RetryBackoffSpec;
 @Configuration
 public class SecureDataManagerConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SecureDataManagerConfig.class);
-
-	@Bean(initMethod = "createDatabase")
-	public DatabaseManager databaseManager(final DatabaseManagerFactory databaseManagerFactory,
-			@Value("${database.name}")
-			final String databaseName) {
-		return databaseManagerFactory.newDatabaseManager(databaseName);
-	}
 
 	@Bean
 	public ObjectMapper objectMapper() {
@@ -248,29 +239,18 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	ExecutorService fixedThreadExecutorService(
-			@Value("${fixed-thread-pool.auto-scale}")
-			final boolean autoScale,
 			@Value("${fixed-thread-pool.available-processors-usage-rate}")
-			final double availableProcessorsUsageRate,
-			@Value("${fixed-thread-pool.threads}")
-			final int threads) {
+			final double availableProcessorsUsageRate) {
+		checkArgument(0 < availableProcessorsUsageRate && availableProcessorsUsageRate <= 1,
+				"Property 'fixed-thread-pool.available-processors-usage-rate' must be in the range (0, 1]. [Current: %s]",
+				availableProcessorsUsageRate);
 
-		final int numberOfThreads;
-		if (autoScale) {
-			checkArgument(0 < availableProcessorsUsageRate && availableProcessorsUsageRate <= 1,
-					"Property 'fixed-thread-pool.available-processors-usage-rate' must be in the range (0, 1]. [Current: %s]",
-					availableProcessorsUsageRate);
-
-			final int availableProcessors = Runtime.getRuntime().availableProcessors();
-			numberOfThreads = Integer.max(1, (int) (availableProcessors * availableProcessorsUsageRate));
-		} else {
-			checkArgument(threads > 0, "Property 'fixed-thread-pool.threads' must be strictly positive. [Current: %s]", threads);
-			numberOfThreads = threads;
-		}
+		final int availableProcessors = Runtime.getRuntime().availableProcessors();
+		final int numberOfThreads = Integer.max(1, (int) (availableProcessors * availableProcessorsUsageRate));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(numberOfThreads);
 
-		LOGGER.debug("Created fixed thread pool executor with {} threads. [autoScale: {}]", numberOfThreads, autoScale);
+		LOGGER.debug("Created fixed thread pool executor with {} threads.", numberOfThreads);
 		return executorService;
 	}
 
@@ -280,15 +260,20 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
+	XMLSignatureService xmlSignatureService() {
+		return new XMLSignatureService();
+	}
+
+	@Bean
 	@ConditionalOnProperty("role.isSetup")
 	KeystoreRepository keystoreConfigRepository(
-			@Value("${direct.trust.keystore.location:}")
+			@Value("${direct-trust.keystore.location:}")
 			final Path keystoreLocation,
-			@Value("${direct.trust.keystore.password.location:}")
+			@Value("${direct-trust.password.location:}")
 			final Path keystorePasswordLocation,
-			@Value("${direct.trust.keystore.filename-pattern}")
+			@Value("${direct-trust.keystore.filename-pattern}")
 			final String directTrustKeystoreFilenamePattern,
-			@Value("${direct.trust.keystore.password.filename-pattern}")
+			@Value("${direct-trust.password.filename-pattern}")
 			final String directTrustPasswordFilenamePattern) throws IOException {
 		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG, directTrustKeystoreFilenamePattern,
 				directTrustPasswordFilenamePattern);
@@ -297,13 +282,13 @@ public class SecureDataManagerConfig {
 	@Bean
 	@ConditionalOnProperty("role.isTally")
 	KeystoreRepository keystoreTallyRepository(
-			@Value("${direct.trust.keystore.location:}")
+			@Value("${direct-trust.keystore.location:}")
 			final Path keystoreLocation,
-			@Value("${direct.trust.keystore.password.location:}")
+			@Value("${direct-trust.password.location:}")
 			final Path keystorePasswordLocation,
-			@Value("${direct.trust.keystore.filename-pattern}")
+			@Value("${direct-trust.keystore.filename-pattern}")
 			final String directTrustKeystoreFilenamePattern,
-			@Value("${direct.trust.keystore.password.filename-pattern}")
+			@Value("${direct-trust.password.filename-pattern}")
 			final String directTrustPasswordFilenamePattern) throws IOException {
 		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY, directTrustKeystoreFilenamePattern,
 				directTrustPasswordFilenamePattern);
@@ -356,6 +341,7 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
+	@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 	public RetryBackoffSpec retryBackoffSpec(
 			@Value("${spring.webflux.retry.backoff.max-attempts}")
 			final int maxAttempts,
@@ -375,17 +361,11 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	@ConditionalOnProperty("role.isTally")
-	XmlNormalizer xmlNormalizer() {
-		return new XmlNormalizer();
-	}
-
-	@Bean
-	StreamedEncryptionDecryptionService streamedEncryptionDecryptionService(
+	StreamableSymmetricEncryptionDecryptionService streamableSymmetricEncryptionDecryptionService(
 			final Random random,
 			@Qualifier("argon2Standard")
 			final Argon2 argon2) {
-		return new StreamedEncryptionDecryptionService(random, argon2);
+		return new StreamableSymmetricEncryptionDecryptionService(random, argon2);
 	}
 
 	static class RoleCondition extends AnyNestedCondition {

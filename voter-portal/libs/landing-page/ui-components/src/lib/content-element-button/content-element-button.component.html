@@ -1,0 +1,26 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+
+@if (!grid) {
+	<div class="d-grid justify-content-end mt-2">
+		<ng-container [ngTemplateOutlet]="buttonTemplate"></ng-container>
+	</div>
+} @else {
+	<ng-container [ngTemplateOutlet]="buttonTemplate"></ng-container>
+}
+<ng-template #buttonTemplate>
+	<a class="btn btn-dark"
+	   [ngClass]="{
+		   'btn-dark': !secondary,
+		   'btn-outline-dark': secondary,
+		   'w-100': grid
+		   }"
+	   type="button"
+	   [href]="element.link + ( element.addLanguageParameter ? ('?lang=' + currentLanguage) : '')">
+		{{ element.text | translateText }}
+		@if (element.icon; as icon) {
+			<vp-icon [name]="icon"/>
+		}
+	</a>
+</ng-template>

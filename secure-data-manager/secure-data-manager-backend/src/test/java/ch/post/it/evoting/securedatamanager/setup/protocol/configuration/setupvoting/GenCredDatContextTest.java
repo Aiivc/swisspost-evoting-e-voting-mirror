@@ -1,64 +1,59 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class GenCredDatContextTest extends TestGroupSetup {
 
-	private static final int bound = 12;
-	private static final int start = 21;
-	private static final int differentStart = 41;
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final int BOUND = 12;
+	private static final int START = 21;
+	private static final int DIFFERENT_START = 41;
 
-	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
-	private final int delta_max = srand.nextInt(bound) + 1;
-	private final int psi_max = srand.nextInt(bound) + 1;
+	private final int deltaMax = srand.nextInt(BOUND) + 1;
+	private final int psiMax = srand.nextInt(BOUND) + 1;
 
 	private String electionEventId;
 	private String verificationCardSetId;
-	private List<String> verificationCardIds;
+	private ImmutableList<String> verificationCardIds;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private PrimesMappingTable primesMappingTable;
 
 	@BeforeEach
 	void setup() {
-		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardIds = List.of(
-				rand.genRandomString(ID_LENGTH, base16Alphabet),
-				rand.genRandomString(ID_LENGTH, base16Alphabet),
-				rand.genRandomString(ID_LENGTH, base16Alphabet)
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
+		verificationCardIds = ImmutableList.of(
+				uuidGenerator.generate(),
+				uuidGenerator.generate(),
+				uuidGenerator.generate()
 		);
 
-		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
-		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi_max);
+		electionPublicKey = elGamalGenerator.genRandomPublicKey(deltaMax);
+		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psiMax);
 
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(electionPublicKey.getGroup());
 		primesMappingTable = primesMappingTableGenerator.generate(1);
@@ -83,7 +78,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 				"Input electionPublicKey has different GqGroup");
 		assertTrue(context.electionPublicKey().stream().allMatch(elt -> electionPublicKey.stream().anyMatch(elt2 -> elt2.equals(elt))),
 				"Input electionPublicKey does not contains all elements");
-		assertTrue(context.primesMappingTable().getPTable().containsAll(primesMappingTable.getPTable()),
+		assertTrue(context.primesMappingTable().pTable().containsAll(primesMappingTable.pTable()),
 				"Input primes mapping table does not contains all elements");
 	}
 
@@ -260,7 +255,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -285,7 +280,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -294,7 +289,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 		@Test
 		@DisplayName("electionPublicKey argument invalid")
 		void invalidElectionPublicKeyTest() {
-			final ElGamalMultiRecipientPublicKey electionPublicKey2 = otherGroupElGamalGenerator.genRandomPublicKey(srand.nextInt(bound) + start);
+			final ElGamalMultiRecipientPublicKey electionPublicKey2 = otherGroupElGamalGenerator.genRandomPublicKey(srand.nextInt(BOUND) + START);
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
@@ -342,7 +337,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 		@DisplayName("choiceReturnCodesEncryptionPublicKey invalid")
 		void invalidChoiceReturnCodesEncryptionPublicKeyTest() {
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey2 =
-					otherGroupElGamalGenerator.genRandomPublicKey(srand.nextInt(bound) + differentStart);
+					otherGroupElGamalGenerator.genRandomPublicKey(srand.nextInt(BOUND) + DIFFERENT_START);
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()

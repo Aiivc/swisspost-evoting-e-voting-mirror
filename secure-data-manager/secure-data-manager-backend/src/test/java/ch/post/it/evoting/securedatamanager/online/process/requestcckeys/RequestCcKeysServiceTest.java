@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -14,9 +15,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.stream.Collector;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -36,12 +38,12 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 
@@ -49,7 +51,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.util.retry.RetryBackoffSpec;
 
-@DisplayName("An RequestCcKeysService")
+@DisplayName("A RequestCcKeysService")
 @ExtendWith(MockitoExtension.class)
 class RequestCcKeysServiceTest {
 	private static GqGroup gqGroup;
@@ -83,23 +85,23 @@ class RequestCcKeysServiceTest {
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 	}
 
-	@DisplayName("executing requestCCKeys(), with an invalid number of keys retrieved, throws an IllegalStateException.")
+	@DisplayName("executing requestCcKeys(), with an invalid number of keys retrieved, throws an IllegalStateException.")
 	@Test
 	@SuppressWarnings("unchecked")
 	void requestCCKeysInvalidTotalExpectedKeys() {
 
 		when(electionEventContextPayloadService.load(anyString())).thenReturn(electionEventContextPayload);
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentNode.ids().stream()
 				.skip(1) // skips the first element to have an invalid number of returned payloads.
 				.map(this::createControlComponentPayload)
-				.toList();
+				.collect(toImmutableList());
 
 		final WebClient webClient = mock(WebClient.class);
 		final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
 		final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
 		final Flux<ControlComponentPublicKeysPayload> flux = mock(Flux.class);
-		final Mono<List<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
+		final Mono<ImmutableList<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
 		when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
 		when(webClient.post()).thenReturn(requestBodyUriSpec);
 		when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodyUriSpec);
@@ -108,37 +110,36 @@ class RequestCcKeysServiceTest {
 		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
 		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
 		when(flux.retryWhen(any())).thenReturn(flux);
-		when(flux.collectList()).thenReturn(mono);
+		when(flux.collect(any(Collector.class))).thenReturn(mono);
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
 		final IllegalStateException illegalStateException =
-				assertThrows(IllegalStateException.class, () -> requestCcKeysService.performRequestCCKeys(electionEventId));
+				assertThrows(IllegalStateException.class, () -> requestCcKeysService.performRequestCcKeys(electionEventId));
 
 		final String expectedMessage = String.format(
-				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
-				controlComponentPublicKeysPayloads.size(), ControlComponentConstants.NODE_IDS.size(), electionEventId);
+				"There number of Control Component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
+				controlComponentPublicKeysPayloads.size(), ControlComponentNode.ids().size(), electionEventId);
 
 		assertEquals(expectedMessage, Throwables.getRootCause(illegalStateException).getMessage());
 	}
 
-	@DisplayName("executing requestCCKeys(), with keys retrieved from invalid nodes, throws an IllegalStateException.")
+	@DisplayName("executing requestCcKeys(), with keys retrieved from invalid nodes, throws an IllegalStateException.")
 	@Test
 	@SuppressWarnings("unchecked")
 	void requestCCKeysInvalidExpectedKeys() {
 
 		when(electionEventContextPayloadService.load(anyString())).thenReturn(electionEventContextPayload);
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
-				.skip(1)
-				.map(this::createControlComponentPayload)
-				.collect(Collectors.toList());
-		controlComponentPublicKeysPayloads.add(createControlComponentPayload(ControlComponentConstants.NODE_IDS.last()));
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = Stream.concat(
+						ControlComponentNode.ids().stream().skip(1).map(this::createControlComponentPayload),
+						Stream.of(createControlComponentPayload(ControlComponentNode.last().id())))
+				.collect(toImmutableList());
 
 		final WebClient webClient = mock(WebClient.class);
 		final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
 		final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
 		final Flux<ControlComponentPublicKeysPayload> flux = mock(Flux.class);
-		final Mono<List<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
+		final Mono<ImmutableList<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
 		when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
 		when(webClient.post()).thenReturn(requestBodyUriSpec);
 		when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodyUriSpec);
@@ -147,33 +148,33 @@ class RequestCcKeysServiceTest {
 		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
 		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
 		when(flux.retryWhen(any())).thenReturn(flux);
-		when(flux.collectList()).thenReturn(mono);
+		when(flux.collect(any(Collector.class))).thenReturn(mono);
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
 		final IllegalStateException illegalStateException =
-				assertThrows(IllegalStateException.class, () -> requestCcKeysService.performRequestCCKeys(electionEventId));
+				assertThrows(IllegalStateException.class, () -> requestCcKeysService.performRequestCcKeys(electionEventId));
 
-		final String expectedMessage = "The control component public keys payloads node ids do not match the expected node ids.";
+		final String expectedMessage = "The Control Component public keys payloads node ids do not match the expected node ids.";
 
 		assertTrue(Throwables.getRootCause(illegalStateException).getMessage().startsWith(expectedMessage));
 	}
 
-	@DisplayName("executing requestCCKeys(), with valid keys retrieved, does not throw and saves.")
+	@DisplayName("executing requestCcKeys(), with valid keys retrieved, does not throw and saves.")
 	@Test
 	@SuppressWarnings("unchecked")
 	void requestCCKeysHappyPath() {
 
 		when(electionEventContextPayloadService.load(anyString())).thenReturn(electionEventContextPayload);
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentNode.ids().stream()
 				.map(this::createControlComponentPayload)
-				.toList();
+				.collect(toImmutableList());
 
 		final WebClient webClient = mock(WebClient.class);
 		final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
 		final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
 		final Flux<ControlComponentPublicKeysPayload> flux = mock(Flux.class);
-		final Mono<List<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
+		final Mono<ImmutableList<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
 		when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
 		when(webClient.post()).thenReturn(requestBodyUriSpec);
 		when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodyUriSpec);
@@ -182,12 +183,12 @@ class RequestCcKeysServiceTest {
 		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
 		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
 		when(flux.retryWhen(any())).thenReturn(flux);
-		when(flux.collectList()).thenReturn(mono);
+		when(flux.collect(any(Collector.class))).thenReturn(mono);
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
-		assertDoesNotThrow(() -> requestCcKeysService.performRequestCCKeys(electionEventId));
+		assertDoesNotThrow(() -> requestCcKeysService.performRequestCcKeys(electionEventId));
 
-		verify(controlComponentPublicKeysService, times(ControlComponentConstants.NODE_IDS.size())).save(any());
+		verify(controlComponentPublicKeysService, times(ControlComponentNode.ids().size())).save(any());
 	}
 
 	private ControlComponentPublicKeysPayload createControlComponentPayload(final int nodeId) {

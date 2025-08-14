@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process;
 
@@ -9,18 +9,20 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -60,7 +62,7 @@ public class VerifyElectoralBoardPasswordService {
 	 * @throws IllegalStateException            if the signature verification of the electoral board hashes was not possible.
 	 */
 	public boolean verifyElectoralBoardMemberPassword(final String electionEventId, final int electoralBoardMemberIdx,
-			final char[] electoralBoardMemberPassword) {
+			final SafePasswordHolder electoralBoardMemberPassword) {
 		validateUUID(electionEventId);
 		checkArgument(electoralBoardMemberIdx >= 0);
 		checkNotNull(electoralBoardMemberPassword);
@@ -88,9 +90,9 @@ public class VerifyElectoralBoardPasswordService {
 		}
 		LOGGER.info("Validated signature of electoral board hashes payload. [electionEventId: {}]", electionEventId);
 
-		final List<byte[]> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
+		final ImmutableList<ImmutableByteArray> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 		checkArgument(electoralBoardMemberIdx < electoralBoardMembersHashes.size());
-		final byte[] electoralBoardMemberArgonHash = electoralBoardMembersHashes.get(electoralBoardMemberIdx);
+		final ImmutableByteArray electoralBoardMemberArgonHash = electoralBoardMembersHashes.get(electoralBoardMemberIdx);
 
 		return boardPasswordHashService.verifyPassword(electoralBoardMemberPassword, electoralBoardMemberArgonHash);
 	}

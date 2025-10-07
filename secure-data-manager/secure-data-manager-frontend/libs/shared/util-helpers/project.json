@@ -3,6 +3,10 @@
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/shared/util-helpers/src",
 	"projectType": "library",
+	"tags": [
+		"scope:shared",
+		"type:util"
+	],
 	"targets": {
 		"build": {
 			"executor": "@nx/js:tsc",
@@ -46,9 +50,5 @@
 				}
 			}
 		}
-	},
-	"tags": [
-		"scope:shared",
-		"type:util"
-	]
+	}
 }

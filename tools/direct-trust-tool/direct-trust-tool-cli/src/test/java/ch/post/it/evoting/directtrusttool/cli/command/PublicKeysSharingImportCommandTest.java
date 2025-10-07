@@ -21,7 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
+import ch.post.it.evoting.directtrusttool.backend.process.sharepublickeys.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;

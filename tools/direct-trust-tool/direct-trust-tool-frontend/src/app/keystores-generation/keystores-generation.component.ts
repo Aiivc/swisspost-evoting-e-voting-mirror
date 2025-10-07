@@ -9,6 +9,7 @@ import {SessionService} from '../session/session.service';
 import {API_BASE_PATH, EvotingComponent, EvotingComponents} from '../app.module';
 import {map, switchMap} from 'rxjs';
 import {OrganisationValidator} from './organisation.validator';
+import {ConfigurationService} from "../configuration/configuration.service";
 
 @Component({
   selector: 'app-keystores-generation',
@@ -30,7 +31,7 @@ export class KeystoresGeneration {
     ['delimiter', 'An underscore \'_\' delimiter between each part.']]
   );
 
-  constructor(private fb: FormBuilder, private http: HttpClient, protected session: SessionService) {
+  constructor(private fb: FormBuilder, private http: HttpClient, protected session: SessionService, protected configuration: ConfigurationService) {
     const defaultValidDate = new Date();
     defaultValidDate.setFullYear(defaultValidDate.getFullYear() + 4);
 
@@ -43,7 +44,6 @@ export class KeystoresGeneration {
       organisation: ['', [Validators.required, OrganisationValidator.validate()]],
       platform: ['', [Validators.pattern(/^[a-z]*$/)]],
     });
-
     this.loadAvailableComponents();
     this.loadAvailableStates();
     this.loadCertificateDefaultValue();
@@ -101,11 +101,7 @@ export class KeystoresGeneration {
 
   private loadAvailableComponents() {
     // get the list of available components
-    this.http.get(`${API_BASE_PATH}/key-store-generation/available/components`).subscribe((value) => {
-        const availableComponents = (<string[]>value)
-          .map(component => EvotingComponents[component])
-          .sort((a, b) => a.label.localeCompare(b.label));
-
+    this.configuration.getAvailableComponents().subscribe((availableComponents) => {
         this.generationForm.setControl('components', this.fb.group(availableComponents
           .reduce((control, value) => ({...control, [value.key]: [true]}), {}), {validators: requireCheckboxesToBeCheckedValidator()}
         ));
@@ -115,18 +111,13 @@ export class KeystoresGeneration {
   }
 
   private loadAvailableStates() {
-    // get the list of available states
-    this.http.get(`${API_BASE_PATH}/key-store-generation/available/states`).subscribe((value) => {
-      this._availableStates = (<string[]>value)
-          .sort((a, b) => a.localeCompare(b));
-      }
-    );
+    this.configuration.getAvailableStates().subscribe((availableStates) => {
+        this._availableStates = availableStates;
+    })
   }
 
   private loadCertificateDefaultValue() {
-    this.http.get(`${API_BASE_PATH}/key-store-generation/default/certificate`).pipe(
-      map(value => <CertificateDefaultValue>value),
-    ).subscribe(defaultValue => {
+    this.configuration.getCertificateDefaultValue().subscribe(defaultValue => {
       this.generationForm.patchValue({
         country: defaultValue.country,
         state: defaultValue.state,
@@ -154,14 +145,6 @@ function requireCheckboxesToBeCheckedValidator(minRequired = 1): ValidatorFn {
       return {notEnough: true}
     }
   };
-}
-
-
-interface CertificateDefaultValue {
-  country: string;
-  state: string;
-  locality: string;
-  organisation: string;
 }
 
 interface KeystoreProperties {

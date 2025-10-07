@@ -98,7 +98,7 @@ describe('ConfirmationModalComponent', () => {
 
 			fixture.detectChanges();
 
-			expect(confirmButton.textContent).toBe(confirmLabel);
+			expect(confirmButton.textContent.trim()).toBe(confirmLabel);
 		});
 
 		it('should properly show provided cancel label', () => {

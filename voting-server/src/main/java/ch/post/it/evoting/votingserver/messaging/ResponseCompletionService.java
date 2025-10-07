@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
@@ -57,9 +58,9 @@ public class ResponseCompletionService {
 		this.multicastJmsTemplate = multicastJmsTemplate;
 		this.cache = Caffeine.newBuilder()
 				.expireAfterWrite(cacheTimeout, TimeUnit.MINUTES)
-				.removalListener((key, value, cause) -> {
+				.removalListener((correlationId, value, cause) -> {
 					if (cause.wasEvicted()) {
-						LOGGER.debug("response completion evicted from cache. [correlationId : {}]", key);
+						LOGGER.debug("Response completion evicted from cache. [correlationId : {}]", correlationId);
 					}
 				})
 				.build();
@@ -71,35 +72,32 @@ public class ResponseCompletionService {
 		notifyResponseCompleted(correlationId, new Empty());
 	}
 
-	public <T> void notifyException(final String correlationId, final RuntimeException exception) {
-		checkNotNull(correlationId);
-		checkNotNull(exception);
-
-		@SuppressWarnings("unchecked")
-		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
-
-		if (cachedElement != null) {
-			cachedElement.completableFuture().completeExceptionally(exception);
-			cache.invalidate(correlationId);
-		} else {
-			//broadcast to other instances
-			produceMessageToBroadcastQueue(correlationId, exception);
-		}
+	public <T> void notifyResponseCompleted(final String correlationId, final T response) {
+		notify(correlationId, response);
 	}
 
-	public <T> void notifyResponseCompleted(final String correlationId, final T response) {
+	public void notifyException(final String correlationId, final RuntimeException exception) {
+		notify(correlationId, exception);
+	}
+
+	private <T> void notify(final String correlationId, final T value) {
 		checkNotNull(correlationId);
-		checkNotNull(response);
+		checkNotNull(value);
 
 		@SuppressWarnings("unchecked")
 		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
 
 		if (cachedElement != null) {
-			cachedElement.completableFuture().complete(response);
+			if (cachedElement.completableFuture().isRunning()) {
+				if (value instanceof final RuntimeException runtimeException) {
+					cachedElement.completableFuture().completeExceptionally(runtimeException);
+				} else {
+					cachedElement.completableFuture().complete(value);
+				}
+			}
 			cache.invalidate(correlationId);
 		} else {
-			//broadcast to other instances
-			produceMessageToBroadcastQueue(correlationId, response);
+			produceMessageToBroadcastQueue(correlationId, value);
 		}
 	}
 
@@ -107,17 +105,8 @@ public class ResponseCompletionService {
 		checkNotNull(correlationId);
 		checkNotNull(clazz);
 
-		if (cache.getIfPresent(correlationId) != null) {
-			throw new IllegalStateException(
-					String.format("a registration for given correlationId already exist. [correlationId: %s]", correlationId));
-		}
-
-		@SuppressWarnings("unchecked")
-		final ResponseCompletionCompletableFuture<T> responseCompletionCompletableFuture = (ResponseCompletionCompletableFuture<T>) cache.get(
-				correlationId,
-				string -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimout), clazz, null)).completableFuture();
-
-		return responseCompletionCompletableFuture;
+		return registerForResponseCompletion(correlationId,
+				() -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimout), clazz, null));
 	}
 
 	public <T> ResponseCompletionCompletableFuture<T> registerForResponseCompletion(final String correlationId,
@@ -125,16 +114,34 @@ public class ResponseCompletionService {
 		checkNotNull(correlationId);
 		checkNotNull(typeReference);
 
-		if (cache.getIfPresent(correlationId) != null) {
-			throw new IllegalStateException(
-					String.format("a registration for given correlationId already exist. [correlationId: %s]", correlationId));
+		return registerForResponseCompletion(correlationId,
+				() -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimout), null, typeReference));
+	}
+
+	private <T> ResponseCompletionCompletableFuture<T> registerForResponseCompletion(final String correlationId,
+			final Supplier<CachedElement<T>> cachedElementSupplier) {
+
+		checkNotNull(correlationId);
+		checkNotNull(cachedElementSupplier);
+
+		@SuppressWarnings("unchecked")
+		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
+
+		if (cachedElement != null) {
+			if (cachedElement.completableFuture().isRunning()) {
+				LOGGER.warn(
+						"A registration for the given correlationId already exists and is still running. Returning the existing one. [correlationId: {}]",
+						correlationId);
+				return cachedElement.completableFuture();
+			}
+
+			LOGGER.warn("A registration for the given correlationId already exists and will be replaced. [correlationId: {}]", correlationId);
+			cache.invalidate(correlationId);
 		}
 
 		@SuppressWarnings("unchecked")
 		final ResponseCompletionCompletableFuture<T> responseCompletionCompletableFuture = (ResponseCompletionCompletableFuture<T>) cache.get(
-						correlationId,
-						string -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimout), null, typeReference))
-				.completableFuture();
+				correlationId, string -> cachedElementSupplier.get()).completableFuture();
 
 		return responseCompletionCompletableFuture;
 	}
@@ -162,7 +169,8 @@ public class ResponseCompletionService {
 			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
-		LOGGER.info("response has been broadcast for other instances. [correlationId: {}]", correlationId);
+
+		LOGGER.info("Response has been broadcasted to other instances. [correlationId: {}]", correlationId);
 	}
 
 	@JmsListener(destination = BROADCAST_TOPIC_EXCHANGE, containerFactory = "multicastConnectionFactory")
@@ -201,8 +209,7 @@ public class ResponseCompletionService {
 				LOGGER.info("Response has been received from broadcast message but no one is registered for in this instance. [correlationId: {}]",
 						correlationId);
 			}
-		}
-		finally {
+		} finally {
 			contextHolder.clear();
 		}
 	}

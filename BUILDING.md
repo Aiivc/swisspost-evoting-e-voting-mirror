@@ -48,10 +48,10 @@ Run the command
 docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
 ```
 
-For example, if you want to build e-voting 1.5.1.x, you need to run
+For example, if you want to build e-voting 1.5.1.0, you need to run
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.1
+docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.1.0
 ```
 
 Moreover, you can also build the Docker image yourself using
@@ -67,10 +67,10 @@ docker run -v <SHARED_VOLUME>:/home/baseuser/data -it registry.gitlab.com/swissp
 
 When running the Docker image, you need to specify a shared volume between your machine and the Docker container. **This shared volume must be empty**.
 
-For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.5.1 on a Windows machine, you need to run
+For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.5.1.0 on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.1
+winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.1.0
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than

@@ -1,0 +1,15 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+
+<div class="border-top">
+	<div class="container-lg my-5 footer">
+		@for (footerElement of footerElements; track $index) {
+			<div class="flex-fill d-flex flex-column align-items-start">
+				@for (contentElement of footerElement.contentElements; track $index) {
+					<vp-content-element [contentElement]="contentElement" />
+				}
+			</div>
+		}
+	</div>
+</div>

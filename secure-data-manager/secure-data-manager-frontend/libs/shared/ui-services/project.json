@@ -3,11 +3,11 @@
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/shared/ui-services/src",
 	"prefix": "sdm",
+	"projectType": "library",
 	"tags": [
 		"scope:shared",
 		"type:ui"
 	],
-	"projectType": "library",
 	"targets": {
 		"test": {
 			"executor": "@nx/jest:jest",

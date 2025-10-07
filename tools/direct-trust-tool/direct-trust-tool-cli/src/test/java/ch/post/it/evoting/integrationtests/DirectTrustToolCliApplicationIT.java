@@ -34,8 +34,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
-import ch.post.it.evoting.directtrusttool.backend.process.session.Phase;
-import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService;
+import ch.post.it.evoting.directtrusttool.backend.session.Phase;
+import ch.post.it.evoting.directtrusttool.backend.session.SessionService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;

@@ -15,6 +15,7 @@ import static org.apache.activemq.artemis.api.core.Message.HDR_DUPLICATE_DETECTI
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -132,6 +133,17 @@ public class MessageHandler {
 		final String requestMessageType = msg.getClass().getName();
 		final String contextId = configuration.contextIdExtractor().apply(msg);
 
+		final Optional<String> optionalInProgressCorrelationId = inProgressMessageService.getCorrelationId(requestMessageType, contextId);
+		if (optionalInProgressCorrelationId.isPresent()) {
+			// There is already a request in progress with the same type and contextId.
+			// Do not send the message again to the control components, just return the correlationId of the existing in progress request.
+			final String inProgressCorrelationId = optionalInProgressCorrelationId.get();
+			LOGGER.warn(
+					"Request already in progress, not sending a duplicate request, returning in progress correlationId. [requestMessageType: {}, contextId: {}, correlationId: {}]",
+					requestMessageType, contextId, inProgressCorrelationId);
+			return inProgressCorrelationId;
+		}
+
 		inProgressMessageService.storeRequests(correlationId, nodes, requestMessageType, contextId);
 
 		final byte[] payload = serializer.serialize(msg).elements();
@@ -178,8 +190,7 @@ public class MessageHandler {
 			final boolean aggregateResults = configuration.aggregateResponseResults();
 
 			self.processMessage(aggregateResults, correlationId, nodeId, messageBody, messageType, responseHandler, payload);
-		}
-		finally {
+		} finally {
 			contextHolder.clear();
 		}
 	}

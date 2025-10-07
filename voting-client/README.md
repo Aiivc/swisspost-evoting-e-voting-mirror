@@ -52,29 +52,9 @@ npm install
 
 ### How to build package and run tests
 
-From the top level directory of this package, build it and the run the tests as:
+From the top level directory of this package, build it and run the tests as:
 
 ```text
 npm run build
+npm run test
 ```
-
-### Browsers for tests
-
-The tests can be run, using one of the following three browsers:
-
-- `FirefoxHeadless`
-- `ChromeHeadless`
-- `ChromeHeadlessNoSandbox`
-
-The browser used for the tests can be changed in the following three files, which reside in the top level directory of this package,
-
-- `karma.conf.js`
-- `karma.proofs.conf.js`
-
-by replacing the default browser with the browser of your choice in the following line:
-
-```text
-    browsers: ['<default browser>'],
-```
-
-**NOTE:** When using WSL, always set this browser to `ChromeHeadlessNoSandbox` in all three karma files mentioned above.

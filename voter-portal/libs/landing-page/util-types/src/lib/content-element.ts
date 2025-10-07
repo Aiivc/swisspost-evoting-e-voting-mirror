@@ -8,9 +8,11 @@ export type ContentElement =
 	| { heading: HeadingContentElement }
 	| { paragraph: ParagraphContentElement }
 	| { alert: AlertContentElement }
+	| { linkList: LinkListContentElement }
 	| { container: ContainerContentElement }
 	| { buttonGrid: ButtonGridContentElement }
 	| { button: ButtonItemContentElement }
+	| { link: ButtonItemContentElement }
 	| { accordion: AccordionContentElement }
 	| { captcha: CaptchaContentElement };
 
@@ -29,14 +31,22 @@ export type ButtonGridContentElement =
 
 export interface ButtonItemContentElement {
 	text: TranslatableText;
-	link: string;
+	url: string;
 	icon?: BootstrapIconName;
 	addLanguageParameter?: boolean;
+}
+
+export interface LinkContentElement  extends ButtonItemContentElement {
+	main?: boolean;
 }
 
 export interface AlertContentElement {
 	level: "info" | "warning" | "error" | "success";
 	contentElements: ContentElement[];
+}
+
+export interface LinkListContentElement {
+	linkElements: LinkContentElement[];
 }
 
 export interface ContainerContentElement {
@@ -70,12 +80,20 @@ export function isAlertContentElement(contentElement: ContentElement): contentEl
 	return 'alert' in contentElement;
 }
 
+export function isLinkListContentElement(contentElement: ContentElement): contentElement is { linkList: LinkListContentElement } {
+	return 'linkList' in contentElement;
+}
+
 export function isContainerContentElement(contentElement: ContentElement): contentElement is { container: ContainerContentElement } {
 	return 'container' in contentElement;
 }
 
 export function isButtonGridContentElement(contentElement: ContentElement): contentElement is { buttonGrid: ButtonGridContentElement } {
 	return 'buttonGrid' in contentElement;
+}
+
+export function isLinkContentElement(contentElement: ContentElement): contentElement is { link: ButtonItemContentElement } {
+	return 'link' in contentElement;
 }
 
 export function isButtonContentElement(contentElement: ContentElement): contentElement is { button: ButtonItemContentElement } {
@@ -95,6 +113,7 @@ export function isContentElement(layoutElement: any): layoutElement is ContentEl
 		isHeadingContentElement(layoutElement) ||
 		isParagraphContentElement(layoutElement) ||
 		isAlertContentElement(layoutElement) ||
+		isLinkListContentElement(layoutElement) ||
 		isContainerContentElement(layoutElement) ||
 		isButtonGridContentElement(layoutElement) ||
 		isButtonContentElement(layoutElement) ||

@@ -22,8 +22,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystorePropertiesDto;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
+import ch.post.it.evoting.directtrusttool.backend.process.generatekeystores.KeystorePropertiesDto;
+import ch.post.it.evoting.directtrusttool.backend.process.generatekeystores.KeystoresGenerationService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;

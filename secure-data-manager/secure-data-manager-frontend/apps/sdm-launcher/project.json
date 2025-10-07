@@ -100,7 +100,8 @@
 			"options": {
 				"port": 4203,
 				"proxyConfig": "apps/sdm-launcher/src/proxy.conf.json"
-			}
+			},
+			"continuous": true
 		},
 		"extract-i18n": {
 			"executor": "@angular-devkit/build-angular:extract-i18n",

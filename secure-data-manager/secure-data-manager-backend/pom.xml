@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.5.1.0</version>
+		<version>1.5.2.0-b0</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
@@ -48,6 +48,10 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>e-voting-libraries-xml</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-toolbox</artifactId>
 		</dependency>
 
 		<!-- com.fasterxml.jackson -->
@@ -118,10 +122,6 @@
 		</dependency>
 
 		<!-- org.glassfish -->
-		<dependency>
-			<groupId>org.glassfish</groupId>
-			<artifactId>jakarta.json</artifactId>
-		</dependency>
 		<dependency>
 			<groupId>org.glassfish.jaxb</groupId>
 			<artifactId>jaxb-runtime</artifactId>

@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import {CommonModule} from '@angular/common';
+
 import {Component, ViewChild} from '@angular/core';
 import {ActivatedRouteSnapshot, RouterOutlet} from '@angular/router';
 import {HeaderComponent} from '../header/header.component';
@@ -13,10 +13,9 @@ import {environment} from "@sdm/shared-ui-config";
 	selector: 'sdm-root',
 	standalone: true,
 	imports: [
-		CommonModule,
 		HeaderComponent,
 		RouterOutlet,
-		StepperComponent,
+		StepperComponent
 	],
 	templateUrl: './app.component.html',
 })

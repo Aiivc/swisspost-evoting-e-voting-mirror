@@ -11,6 +11,7 @@ import { UiComponentsModule } from '@vp/voter-portal-ui-components';
 import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
 import { RouterLink } from '@angular/router';
 import {IconComponent} from "@vp/shared-ui-components";
+import {MarkdownPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
 	imports: [
@@ -25,6 +26,7 @@ import {IconComponent} from "@vp/shared-ui-components";
 		UiDirectivesModule,
 		RouterLink,
 		IconComponent,
+		MarkdownPipe,
 	],
 	declarations: [CastComponent],
 	providers: [provideNgxMask({ validation: false })],

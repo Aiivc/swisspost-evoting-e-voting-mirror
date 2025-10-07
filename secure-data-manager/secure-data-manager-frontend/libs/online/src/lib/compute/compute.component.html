@@ -1,18 +1,22 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 <sdm-page-title
 		[instructions]="'compute.instruction' | translate"
 		[title]="'compute.title' | translate"
 >
 	<sdm-page-actions #pageActionsComponent>
 		<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
-		<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
-			{{ 'compute.pageActions.error' | translate }}
-		</p>
-		<p *ngIf="pageActionsComponent.hasErrorFeedback" onError>
-			{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
-		</p>
+		@if (!pageActionsComponent.hasErrorFeedback) {
+			<p onError>
+				{{ 'compute.pageActions.error' | translate }}
+			</p>
+		}
+		@if (pageActionsComponent.hasErrorFeedback) {
+			<p onError>
+				{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
+			</p>
+		}
 		<p onReady>
 			{{ 'compute.pageActions.instruction' | translate }}
 		</p>
@@ -28,8 +32,8 @@
 		<div class="spinner" onProgress>
 			<span aria-hidden="true" class="spinner-border"></span>
 			<span class="visually-hidden" role="status">
-		{{ 'common.loading' | translate }}
-	  </span>
+        {{ 'common.loading' | translate }}
+      </span>
 		</div>
 		<p onProgress>
 			{{ 'compute.pageActions.inProgress' | translate }}

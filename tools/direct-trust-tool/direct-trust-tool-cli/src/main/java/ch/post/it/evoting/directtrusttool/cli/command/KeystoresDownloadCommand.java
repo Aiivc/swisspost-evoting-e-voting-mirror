@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
+import ch.post.it.evoting.directtrusttool.backend.process.downloadkeystores.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;

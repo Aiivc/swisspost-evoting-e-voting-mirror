@@ -23,7 +23,7 @@ import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgam
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 import realValuesJson from './get-hash-context.json';
-import {ImmutableArray} from "crypto-primitives-ts/lib/cjs/immutable_array";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 
 describe("getHashContext", () => {
 

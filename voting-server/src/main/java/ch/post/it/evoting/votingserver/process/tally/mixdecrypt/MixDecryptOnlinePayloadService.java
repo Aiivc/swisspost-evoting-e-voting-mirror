@@ -14,6 +14,8 @@ import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -21,7 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineRawPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
@@ -29,6 +31,8 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBo
 
 @Service
 public class MixDecryptOnlinePayloadService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlinePayloadService.class);
 
 	private final ObjectMapper objectMapper;
 	private final ControlComponentShufflePayloadRepository controlComponentShufflePayloadRepository;
@@ -117,29 +121,36 @@ public class MixDecryptOnlinePayloadService {
 		return controlComponentShufflePayloadRepository.countByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId);
 	}
 
-	public Optional<MixDecryptOnlinePayload> getMixDecryptOnlinePayloads(final String electionEventId, final String ballotBoxId) {
+	public Optional<MixDecryptOnlineRawPayload> getMixDecryptOnlineRawPayload(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
+		LOGGER.debug("Retrieving MixDecryptOnlineRawPayload for ballot box. [ballotBoxId: {}]", ballotBoxId);
+
 		final ImmutableList<ControlComponentBallotBoxPayloadEntity> controlComponentBallotBoxPayloadEntities =
-				controlComponentBallotBoxPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId).stream()
-						.sorted(Comparator.comparingInt(ControlComponentBallotBoxPayloadEntity::getNodeId))
+				controlComponentBallotBoxPayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId).stream()
 						.collect(toImmutableList());
+
+		LOGGER.info("Retrieved ControlComponentBallotBoxPayloadEntities for ballot box. [ballotBoxId: {}]", ballotBoxId);
 
 		if (controlComponentBallotBoxPayloadEntities.size() != ControlComponentNode.ids().size()) {
 			return Optional.empty();
 		}
 
+		LOGGER.debug("Retrieving ControlComponentShufflePayloadEntities for ballot box. [ballotBoxId: {}]", ballotBoxId);
+
 		final ImmutableList<ControlComponentShufflePayloadEntity> shufflePayloadEntities =
 				controlComponentShufflePayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId).stream()
 						.collect(toImmutableList());
+
+		LOGGER.info("Retrieved ControlComponentShufflePayloadEntities for ballot box. [ballotBoxId: {}]", ballotBoxId);
 
 		if (shufflePayloadEntities.size() != ControlComponentNode.ids().size()) {
 			return Optional.empty();
 		}
 
 		return Optional.of(
-				createMixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloadEntities, shufflePayloadEntities));
+				createMixDecryptOnlineRawPayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloadEntities, shufflePayloadEntities));
 	}
 
 	public ImmutableList<ControlComponentShufflePayload> getControlComponentShufflePayloadsOrderByNodeId(final String electionEventId,
@@ -179,35 +190,26 @@ public class MixDecryptOnlinePayloadService {
 				.collect(toImmutableList());
 	}
 
-	private MixDecryptOnlinePayload createMixDecryptOnlinePayload(final String electionEventId, final String ballotBoxId,
+	private MixDecryptOnlineRawPayload createMixDecryptOnlineRawPayload(final String electionEventId, final String ballotBoxId,
 			final ImmutableList<ControlComponentBallotBoxPayloadEntity> controlComponentBallotBoxPayloadEntities,
 			final ImmutableList<ControlComponentShufflePayloadEntity> shufflePayloadEntities) {
 
-		final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = controlComponentBallotBoxPayloadEntities.stream()
+		LOGGER.debug("Creating MixDecryptOnlineRawPayload for ballot box. [ballotBoxId: {}]", ballotBoxId);
+
+		final ImmutableList<ImmutableByteArray> controlComponentBallotBoxRawPayloads = controlComponentBallotBoxPayloadEntities.stream()
 				.map(ControlComponentBallotBoxPayloadEntity::getControlComponentBallotBoxPayload)
-				.map(ImmutableByteArray::elements)
-				.map(bytes -> {
-					try {
-						return objectMapper.readValue(bytes, ControlComponentBallotBoxPayload.class);
-					} catch (final IOException e) {
-						throw new UncheckedIOException("Error deserializing confirmed encrypted votes payload.", e);
-					}
-				})
 				.collect(toImmutableList());
 
-		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = shufflePayloadEntities.stream()
+		final ImmutableList<ImmutableByteArray> controlComponentShuffleRawPayloads = shufflePayloadEntities.stream()
 				.map(ControlComponentShufflePayloadEntity::getShufflePayload)
-				.map(ImmutableByteArray::elements)
-				.map(bytes -> {
-					try {
-						return objectMapper.readValue(bytes, ControlComponentShufflePayload.class);
-					} catch (final IOException e) {
-						throw new UncheckedIOException("Error deserializing ControlComponentShufflePayload.", e);
-					}
-				})
 				.collect(toImmutableList());
 
-		return new MixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloads, controlComponentShufflePayloads);
+		final MixDecryptOnlineRawPayload mixDecryptOnlineRawPayload = new MixDecryptOnlineRawPayload(electionEventId, ballotBoxId,
+				controlComponentBallotBoxRawPayloads, controlComponentShuffleRawPayloads);
+
+		LOGGER.info("Created MixDecryptOnlineRawPayload for ballot box. [ballotBoxId: {}]", ballotBoxId);
+
+		return mixDecryptOnlineRawPayload;
 
 	}
 

@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.1.0</version>
+		<version>1.5.2.0-b0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -62,8 +62,8 @@
 				<activeByDefault>true</activeByDefault>
 			</activation>
 			<properties>
-				<npmBuildArgument>build:all</npmBuildArgument>
-				<npmTestArgument>test:all</npmTestArgument>
+				<npmBuildArgument>build</npmBuildArgument>
+				<npmTestArgument>test</npmTestArgument>
 			</properties>
 		</profile>
 		<profile>

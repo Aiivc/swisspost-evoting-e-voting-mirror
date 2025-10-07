@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
@@ -73,17 +74,20 @@ public class ResponseCompletionCompletableFuture<T> {
 	 * If not already completed, sets the value returned by {@link #get()} and related methods to the given value.
 	 *
 	 * @param value the result value
-	 * @return {@code true} if this invocation caused this CompletableFuture to transition to a completed state, else {@code false}
 	 * @throws NullPointerException if the value is null.
 	 */
-	public boolean complete(final T value) {
+	public void complete(final T value) {
 		checkNotNull(value);
-		return completableFuture.complete(value);
+		completableFuture.complete(value);
 	}
 
-	public boolean completeExceptionally(final RuntimeException exception) {
+	public void completeExceptionally(final RuntimeException exception) {
 		checkNotNull(exception);
-		return completableFuture.completeExceptionally(exception);
+		completableFuture.completeExceptionally(exception);
 
+	}
+
+	public boolean isRunning() {
+		return Future.State.RUNNING.equals(completableFuture.state());
 	}
 }

@@ -26,8 +26,6 @@ public final class Constants {
 
 	public static final BigInteger TWO_POW_256 = BigInteger.ONE.shiftLeft(256);
 
-	public static final DateTimeFormatter PATTERN_FORMATTER_DATE_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss");
-
 	// Avoid instantiation.
 	private Constants() {
 	}

@@ -33,9 +33,20 @@ export class ConfigurationService implements VoterPortalConfig {
 	additionalFAQs?: AdditionalFAQs;
 	favicon?: string;
 
+	desktopHeaderHeight = 0;
+
 	constructor() {
 		this.store.select(getConfig).subscribe((config) => {
 			Object.assign(this, config);
+
+			if (config.header) {
+				this.desktopHeaderHeight = config.header.logoHeight.desktop;
+
+				const headerBars = config.header.bars ?? [];
+				headerBars.forEach(bar => {
+					this.desktopHeaderHeight += bar.height.desktop;
+				});
+			}
 
 			// if the current translation is already loaded, recompile it with the new placeholders
 			const { currentLang, translations, compiler } = this.translate;

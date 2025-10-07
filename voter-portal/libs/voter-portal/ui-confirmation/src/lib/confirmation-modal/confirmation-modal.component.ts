@@ -3,6 +3,7 @@
  */
 import { Component, Input, OnInit, inject } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { BootstrapIconName } from "@vp/shared-ui-components";
 
 function checkContents(contents: string | string[]) {
 	if (!contents || !contents.length) {
@@ -19,6 +20,7 @@ export class ConfirmationModalComponent implements OnInit {
 	readonly activeModal = inject(NgbActiveModal);
 
 	@Input() title!: string;
+	@Input() confirmIcon?: BootstrapIconName;
 	@Input() confirmLabel!: string;
 	@Input() cancelLabel!: string;
 

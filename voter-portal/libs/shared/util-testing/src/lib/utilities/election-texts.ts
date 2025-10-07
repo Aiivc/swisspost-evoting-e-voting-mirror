@@ -126,6 +126,7 @@ export const MockList = (
 	listPosition++;
 	return {
 		listIdentification: `listIdentification-${listPosition}`,
+		listIndentureNumber: `listIndentureNumber-${listPosition}`,
 		listOrderOfPrecedence: listPosition,
 		candidatePositions: [],
 		displayListLine1: props.displayListLine1

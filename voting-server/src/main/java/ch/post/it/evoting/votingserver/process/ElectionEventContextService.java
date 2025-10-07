@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.votingserver.process.Constants.PATTERN_FORMATTER_DATE_TIME;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -81,8 +80,8 @@ public class ElectionEventContextService {
 		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
 
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
-		final String startTime = electionEventContext.startTime().format(PATTERN_FORMATTER_DATE_TIME);
-		final String finishTime = electionEventContext.finishTime().format(PATTERN_FORMATTER_DATE_TIME);
+		final String startTime = LocalDateTimeUtils.format(electionEventContext.startTime());
+		final String finishTime = LocalDateTimeUtils.format(electionEventContext.finishTime());
 		LOGGER.info("Election event context successfully saved. [electionEventId: {}, alias: {}, startTime: {}, finishTime: {}]",
 				electionEventId, electionEventContext.electionEventAlias(), startTime, finishTime);
 

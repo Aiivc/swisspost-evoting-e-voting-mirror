@@ -125,7 +125,7 @@
 											"RM": "Legitimaziun da dretg da votar (model)",
 											"EN": "Voting card (sample)"
 										},
-										"link": "",
+										"url": "",
 										"icon": "box-arrow-up-right"
 									}
 								}
@@ -411,7 +411,7 @@
 								"RM": "Vers YesWeHack",
 								"EN": "To YesWeHack"
 							},
-							"link": "https://yeswehack.com/programs/swiss-post-evoting",
+							"url": "https://yeswehack.com/programs/swiss-post-evoting",
 							"icon": "box-arrow-up-right"
 						}
 					}
@@ -446,78 +446,96 @@
 						}
 					},
 					{
-						"button": {
-							"text": {
-								"DE": "Zu Dokumentation",
-								"FR": "Vers la documentation",
-								"IT": "Verso la documentazione",
-								"RM": "Verso la documentaziun",
-								"EN": "To Documentation"
+						"buttonGrid": {
+							"primary": {
+								"text": {
+									"DE": "Abstimmen",
+									"FR": "Abstimmen",
+									"IT": "Abstimmen",
+									"RM": "Abstimmen",
+									"EN": "Vote"
+								},
+								"url": "",
+								"icon": "arrow-right"
 							},
-							"link": "https://gitlab.com/swisspost-evoting/e-voting/e-voting",
-							"icon": "box-arrow-up-right"
+							"secondary": {
+								"text": {
+									"DE": "Über Abstimmung informieren",
+									"FR": "Über Abstimmung informieren",
+									"IT": "Über Abstimmung informieren",
+									"RM": "Über Abstimmung informieren",
+									"EN": "Learn about the vote"
+								},
+								"url": "",
+								"icon": "box-arrow-up-right"
+							}
 						}
 					}
 				]
 			}
 		}
 	],
-	"footerConfiguration":
-	[
+	"footerConfiguration": [
 		{
-			"link": "#",
-			"text": {
-				"DE": "CH DIgital Services AG",
-				"FR": "CH Digital Services SA",
-				"IT": "CH Digital Services SA",
-				"RM": "CH Digital Services SA",
-				"EN": "CH Digital Services AG"
-			},
-			"type": "main"
-		},
-		{
-			"link": "#",
-			"text": {
-				"DE": "Kontakt",
-				"FR": "Contact",
-				"IT": "Contatto",
-				"RM": "Contact",
-				"EN": "Contact"
-			},
-			"type": "secondary"
-		},
-		{
-			"link": "#",
-			"text": {
-				"DE": "Impressum",
-				"FR": "Mentions légales",
-				"IT": "Note legali",
-				"RM": "Impressum",
-				"EN": "Legal Notice"
-			},
-			"type": "secondary"
-		},
-		{
-			"link": "#",
-			"text": {
-				"DE": "Datenschutzerklärung",
-				"FR": "Déclaration de confidentialité",
-				"IT": "Informativa sulla privacy",
-				"RM": "Decleraziun da protecziun da datas",
-				"EN": "Privacy Policy"
-			},
-			"type": "secondary"
-		},
-		{
-			"link": "#",
-			"text": {
-				"DE": "Rechtliches",
-				"FR": "Informations juridiques",
-				"IT": "Informazioni legali",
-				"RM": "Infurmaziuns giuridicas",
-				"EN": "Legal Information"
-			},
-			"type": "secondary"
+			"contentElements": [
+				{
+					"linkList": {
+						"linkElements": [
+							{
+								"main": true,
+								"text": {
+									"DE": "CH DIgital Services AG",
+									"FR": "CH Digital Services SA",
+									"IT": "CH Digital Services SA",
+									"RM": "CH Digital Services SA",
+									"EN": "CH Digital Services AG"
+								},
+								"url": "#"
+							},
+							{
+								"text": {
+									"DE": "Kontakt",
+									"FR": "Contact",
+									"IT": "Contatto",
+									"RM": "Contact",
+									"EN": "Contact"
+								},
+								"url": "#"
+							},
+							{
+								"text": {
+									"DE": "Impressum",
+									"FR": "Mentions légales",
+									"IT": "Note legali",
+									"RM": "Impressum",
+									"EN": "Legal Notice"
+								},
+								"url": "#"
+							},
+							{
+								"text": {
+									"DE": "Datenschutzerklärung",
+									"FR": "Déclaration de confidentialité",
+									"IT": "Informativa sulla privacy",
+									"RM": "Decleraziun da protecziun da datas",
+									"EN": "Privacy Policy"
+								},
+								"url": "#"
+							},
+							{
+								"text": {
+									"DE": "Rechtliches",
+									"FR": "Informations juridiques",
+									"IT": "Informazioni legali",
+									"RM": "Infurmaziuns giuridicas",
+									"EN": "Legal Information"
+								},
+								"url": "#"
+							}
+						]
+					}
+				}
+			]
 		}
 	]
 }

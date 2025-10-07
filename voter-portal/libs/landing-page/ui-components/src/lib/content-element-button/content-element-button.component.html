@@ -10,17 +10,5 @@
 	<ng-container [ngTemplateOutlet]="buttonTemplate"></ng-container>
 }
 <ng-template #buttonTemplate>
-	<a class="btn btn-dark"
-	   [ngClass]="{
-		   'btn-dark': !secondary,
-		   'btn-outline-dark': secondary,
-		   'w-100': grid
-		   }"
-	   type="button"
-	   [href]="element.link + ( element.addLanguageParameter ? ('?lang=' + currentLanguage) : '')">
-		{{ element.text | translateText }}
-		@if (element.icon; as icon) {
-			<vp-icon [name]="icon"/>
-		}
-	</a>
+	<vp-content-element-link [element]="element" [primary]="!secondary" [secondary]="secondary" [block]="grid" />
 </ng-template>

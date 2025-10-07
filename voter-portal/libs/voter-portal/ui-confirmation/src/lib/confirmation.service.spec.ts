@@ -1,21 +1,20 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { NgbModalRef } from '@ng-bootstrap/ng-bootstrap/modal/modal-ref';
-import { RandomBetween } from '@vp/shared-util-testing';
-import { MockProvider } from 'ng-mocks';
-import { ConfirmationModalComponent } from './confirmation-modal/confirmation-modal.component';
+import {fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {NgbModal, NgbModalRef} from '@ng-bootstrap/ng-bootstrap';
+import {RandomBetween} from '@vp/shared-util-testing';
+import {MockProvider} from 'ng-mocks';
+import {ConfirmationModalComponent} from './confirmation-modal/confirmation-modal.component';
 
-import { ConfirmationService } from './confirmation.service';
+import {ConfirmationService} from './confirmation.service';
 
 describe('ConfirmationService', () => {
 	let service: ConfirmationService;
 	let ngbModal: NgbModal;
 	let modalRef: NgbModalRef;
 
-	const defaultConfig = { content: 'Content' };
+	const defaultConfig = {content: 'Content'};
 
 	beforeEach(() => {
 		modalRef = {

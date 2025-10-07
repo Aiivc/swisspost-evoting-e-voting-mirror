@@ -2,19 +2,33 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 @if (!noHeader) {
-	<vp-header/>
+	<vp-header class="position-sticky top-0 z-1"/>
 }
 
 @if (showHeaderOnly || noHeader) {
 	<vp-compatibility-check/>
 }
 
-<div class="container-md grid px-0 px-sm-3 pt-3 pt-lg-5 pb-5 container-size">
-	<aside class="g-col-5 g-col-lg-1 py-3 overflow-x-hidden">
-		<vp-stepper [childRouteSnapshot]="childRouteSnapshot" [class.invisible]="showHeaderOnly || noHeader"/>
+<div class="flex-grow-1 container-md grid px-0 px-sm-3 container-size">
+	<!-- Mobile Stepper -->
+	<aside class="d-block d-lg-none g-col-5 pt-3" [attr.aria-label]="'stepper.votingprogress' | translate">
+		<ng-container [ngTemplateOutlet]="stepper"/>
 	</aside>
 
-	<main class="g-col-5 g-col-lg-4 g-col-xl-3 bg-white rounded shadow p-3 p-sm-4 h-content" id="main" tabindex="-1">
+	<!-- Desktop Stepper -->
+	<aside
+			class="d-none d-lg-block position-sticky g-col-1 py-5"
+			[attr.aria-label]="'stepper.votingprogress' | translate"
+			[style]="{height: 'calc(100vh - ' + configuration.desktopHeaderHeight + 'px)', top: configuration.desktopHeaderHeight + 'px'}"
+	>
+		<ng-container [ngTemplateOutlet]="stepper"/>
+	</aside>
+
+	<ng-template #stepper>
+		<vp-stepper [childRouteSnapshot]="childRouteSnapshot" [class.invisible]="showHeaderOnly || noHeader"/>
+	</ng-template>
+
+	<main class="g-col-5 g-col-lg-4 g-col-xl-3 bg-white rounded shadow mb-5 mt-lg-5 p-3 p-sm-4 h-content" id="main" tabindex="-1">
 		<router-outlet/>
 	</main>
 </div>

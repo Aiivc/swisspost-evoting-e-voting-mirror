@@ -13,7 +13,7 @@
 		"src/test-setup.ts"
 	],
 	"include": [
-		"../../jest-voter-portal.config.ts",
+		"../../jest.config.voter-portal.ts",
 		"src/**/*.test.ts",
 		"src/**/*.spec.ts",
 		"src/**/*.d.ts"

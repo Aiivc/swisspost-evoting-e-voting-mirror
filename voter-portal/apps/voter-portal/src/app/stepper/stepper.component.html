@@ -2,10 +2,7 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 @if (currentStep) {
-	<ol id="voting-progress-stepper"
-		class="stepper"
-		[attr.aria-label]="'stepper.votingprogress' | translate"
-	>
+	<ol id="voting-progress-stepper" class="stepper">
 		@for (step of steps; track step; let i = $index) {
 			<li
 					[attr.aria-current]="step === currentStep ? 'step' : undefined"

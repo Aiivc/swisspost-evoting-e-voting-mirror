@@ -2,10 +2,10 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {LocationStrategy} from '@angular/common';
-import {AfterViewInit, Component, HostListener, inject, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, HostBinding, HostListener, inject, OnInit, ViewChild} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
-import {ProcessCancellationService} from '@vp/voter-portal-ui-services';
+import {ConfigurationService, ProcessCancellationService} from '@vp/voter-portal-ui-services';
 import {getIsAuthenticated, LanguageSelectorActions, SharedActions} from '@vp/voter-portal-ui-state';
 import {Observable, partition} from 'rxjs';
 import {filter, map, take} from 'rxjs/operators';
@@ -26,6 +26,9 @@ declare global {
 	standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit {
+	@HostBinding('class') hostClass = 'd-flex flex-column vh-100 overflow-y-auto';
+
+	readonly configuration = inject(ConfigurationService);
 	private readonly route = inject(ActivatedRoute);
 	private readonly store = inject(Store);
 	private readonly translate = inject(TranslateService);

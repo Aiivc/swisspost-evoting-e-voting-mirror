@@ -5,7 +5,7 @@ package ch.post.it.evoting.directtrusttool.cli.command;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService;
+import ch.post.it.evoting.directtrusttool.backend.session.SessionService;
 
 import picocli.CommandLine;
 

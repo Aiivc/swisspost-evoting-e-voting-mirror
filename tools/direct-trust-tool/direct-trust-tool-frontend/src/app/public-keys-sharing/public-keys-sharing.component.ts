@@ -10,7 +10,7 @@ import {switchMap} from "rxjs";
 import {HttpClient} from "@angular/common/http";
 
 @Component({
-  selector: 'app-public-key-sharing',
+  selector: 'app-public-keys-sharing',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './public-keys-sharing.component.html',

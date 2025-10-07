@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
+import ch.post.it.evoting.directtrusttool.backend.process.sharepublickeys.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;

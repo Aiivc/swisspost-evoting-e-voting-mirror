@@ -46,6 +46,7 @@ export class ReviewComponent {
 				'review.confirm.questionsealvote',
 				'review.confirm.hintconfirm',
 			],
+			confirmIcon: 'lock',
 			confirmLabel: 'review.confirm.yes',
 			cancelLabel: 'review.confirm.no',
 			modalOptions: { size: 'lg' },

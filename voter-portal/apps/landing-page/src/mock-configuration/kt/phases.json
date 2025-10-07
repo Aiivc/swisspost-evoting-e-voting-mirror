@@ -97,11 +97,24 @@
 		"level": 3,
 		"active": false,
 		"state": {
-			"DE": "**Geschlossen**",
-			"FR": "**Fermé**",
-			"IT": "**Chiuso**",
-			"RM": "**Serra**",
-			"EN": "**Closed**"
-		}
+			"DE": "**Die elektronische Urne ist geschlossen.**",
+			"FR": "**Le délai pour voter par voie électronique est échu.**",
+			"IT": "**Il termine per votare in forma elettronica è scaduto.**",
+			"RM": "**L’urna electronica è serrada.**",
+			"EN": "**The deadline for voting electronically has expired.**"
+		},
+		"contentElements": [
+			{
+				"paragraph": {
+					"text": {
+						"DE": "Nächster geplanter Urnengang: 24. November 2026.",
+						"FR": "Prochain scrutin prévu: 24 novembre 2026.",
+						"IT": "Prossima chiamata alle urne prevista: 24 novembre 2026.",
+						"RM": "Proxim scrutini previsa: 24 da november 2026.",
+						"EN": "Next scheduled election: November 24, 2026."
+					}
+				}
+			}
+		]
 	}
 ]

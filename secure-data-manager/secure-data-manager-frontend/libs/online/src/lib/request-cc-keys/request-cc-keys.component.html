@@ -1,23 +1,29 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 <sdm-page-title
 		[instructions]="'requestCcKeys.instruction' | translate"
 		[title]="'requestCcKeys.title' | translate"
 >
 	<sdm-page-actions #pageActionsComponent>
 		<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
-		<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
-			{{ 'requestCcKeys.pageActions.error' | translate }}
-		</p>
-		<p *ngIf="pageActionsComponent.hasErrorFeedback" onError>
-			{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
-		</p>
+		@if (!pageActionsComponent.hasErrorFeedback) {
+			<p onError>
+				{{ 'requestCcKeys.pageActions.error' | translate }}
+			</p>
+		}
+		@if (pageActionsComponent.hasErrorFeedback) {
+			<p onError>
+				{{ 'error.' + pageActionsComponent.errorFeedbackCode | translate }}
+			</p>
+		}
 		<p onReady>
 			{{ 'requestCcKeys.pageActions.instruction' | translate }}
 		</p>
 		<ng-container [ngTemplateOutlet]="requestCcKeysButton" onReady></ng-container>
-		<ng-container *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="requestCcKeysButton" onError></ng-container>
+		@if (pageActionsComponent.hasErrorFeedback) {
+			<ng-container [ngTemplateOutlet]="requestCcKeysButton" onError></ng-container>
+		}
 		<ng-template #requestCcKeysButton>
 			<button
 					(click)="requestCcKeys()"
@@ -33,8 +39,8 @@
 		<div class="spinner" onProgress>
 			<span aria-hidden="true" class="spinner-border"></span>
 			<span class="visually-hidden" role="status">
-		  {{ 'common.loading' | translate }}
-		</span>
+        {{ 'common.loading' | translate }}
+      </span>
 		</div>
 		<p onProgress>
 			{{ 'requestCcKeys.pageActions.inProgress' | translate }}

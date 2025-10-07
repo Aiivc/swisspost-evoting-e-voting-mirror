@@ -102,7 +102,7 @@ describe('VerifyComponent', () => {
 			jest.spyOn(faqService, 'showFAQ');
 			faqButton.nativeElement.click();
 
-			expect(faqService.showFAQ).toBeCalledWith(
+			expect(faqService.showFAQ).toHaveBeenCalledWith(
 				FAQSection.WhatAreChoiceReturnCodes,
 			);
 		});
@@ -113,7 +113,7 @@ describe('VerifyComponent', () => {
 			);
 			invalidCodesButton.nativeElement.click();
 
-			expect(modal.open).toBeCalledWith(
+			expect(modal.open).toHaveBeenCalledWith(
 				ModalInvalidCodesComponent,
 				expect.any(Object),
 			);

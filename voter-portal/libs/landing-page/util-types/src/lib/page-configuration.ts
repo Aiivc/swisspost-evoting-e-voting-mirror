@@ -3,7 +3,7 @@
  */
 import {LayoutElement} from "./layout-element";
 import {HeaderConfiguration} from "./header-configuration";
-import {FooterElement} from "@vp/shared-util-types";
+import {FooterElement} from "./footer-element";
 
 export interface PageConfiguration {
 	headerConfiguration: HeaderConfiguration;

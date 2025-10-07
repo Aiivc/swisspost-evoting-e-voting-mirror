@@ -1,20 +1,28 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 <sdm-page-title
 		[instructions]="'constituteElectoralBoard.instruction' | translate"
 		[title]="'constituteElectoralBoard.title' | translate"
 >
 	<sdm-page-actions>
-		<i *ngIf="!areAllPasswordsSet" aria-hidden="true" class="bi bi-pen" onReady></i>
-		<p *ngIf="!areAllPasswordsSet" onReady>
-			{{ 'constituteElectoralBoard.pageActions.setAllPasswords' | translate }}
-		</p>
+		@if (!areAllPasswordsSet) {
+			<i aria-hidden="true" class="bi bi-pen" onReady></i>
+		}
+		@if (!areAllPasswordsSet) {
+			<p onReady>
+				{{ 'constituteElectoralBoard.pageActions.setAllPasswords' | translate }}
+			</p>
+		}
 
-		<i *ngIf="areAllPasswordsSet" aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
-		<p *ngIf="areAllPasswordsSet" onReady>
-			{{ 'constituteElectoralBoard.pageActions.allPasswordsSet' | translate }}
-		</p>
+		@if (areAllPasswordsSet) {
+			<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+		}
+		@if (areAllPasswordsSet) {
+			<p onReady>
+				{{ 'constituteElectoralBoard.pageActions.allPasswordsSet' | translate }}
+			</p>
+		}
 
 		<button
 				(click)="constitute()"
@@ -49,14 +57,17 @@
 	</sdm-page-actions>
 
 	@if (constituteStatus$ | async; as constituteStatus) {
-		<sdm-progress *ngIf="constituteStatus !== WorkflowStatus.Ready"/>
+		@if (constituteStatus !== WorkflowStatus.Ready) {
+			<sdm-progress/>
+		}
 	}
 </sdm-page-title>
 
 @if (constituteStatus$ | async; as constituteStatus) {
-	<sdm-password-creation
-			(allPasswordsSet)="passwords = $event"
-			*ngIf="constituteStatus === WorkflowStatus.Ready"
-			[boardMembers]="boardMembers"
-	></sdm-password-creation>
+	@if (constituteStatus === WorkflowStatus.Ready) {
+		<sdm-password-creation
+				(allPasswordsSet)="passwords = $event"
+				[boardMembers]="boardMembers"
+		></sdm-password-creation>
+	}
 }

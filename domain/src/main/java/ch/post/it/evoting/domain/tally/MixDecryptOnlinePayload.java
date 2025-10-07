@@ -9,6 +9,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -30,11 +32,11 @@ public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId
 				"There must be exactly the expected number of control component shuffle payloads.");
 
 		checkArgument(ControlComponentNode.ids().equals(controlComponentBallotBoxPayloads.stream()
-				.map(ControlComponentBallotBoxPayload::getNodeId)
+						.map(ControlComponentBallotBoxPayload::getNodeId)
 						.collect(toImmutableSet())),
 				"The node ids of the control component ballot box payloads must be part of the known node ids");
 		checkArgument(ControlComponentNode.ids().equals(controlComponentShufflePayloads.stream()
-				.map(ControlComponentShufflePayload::getNodeId)
+						.map(ControlComponentShufflePayload::getNodeId)
 						.collect(toImmutableSet())),
 				"The node ids of the control component shuffle payloads must be part of the known node ids");
 
@@ -66,5 +68,45 @@ public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId
 				"The ballot box id of the mix decrypt online payload and the control component ballot box payloads must be the same.");
 		checkArgument(controlComponentShufflePayloads.get(0).getBallotBoxId().equals(ballotBoxId),
 				"The  ballot box id of the mix decrypt online payload and the control component shuffle payloads must be the same.");
+	}
+
+	/**
+	 * Deserializes the raw payload into a {@link MixDecryptOnlinePayload}.
+	 *
+	 * @param mixDecryptOnlineRawPayload the raw payload to deserialize. Must not be null.
+	 * @param objectMapper               the object mapper to use for deserialization. Must not be null.
+	 * @return the deserialized payload.
+	 */
+	public static MixDecryptOnlinePayload from(final MixDecryptOnlineRawPayload mixDecryptOnlineRawPayload, final ObjectMapper objectMapper) {
+		checkNotNull(mixDecryptOnlineRawPayload);
+		checkNotNull(objectMapper);
+
+		final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = mixDecryptOnlineRawPayload
+				.controlComponentBallotBoxRawPayloads().stream()
+				.map(rawPayload -> {
+					try {
+						return objectMapper.readValue(rawPayload.elements(), ControlComponentBallotBoxPayload.class);
+					} catch (final Exception e) {
+						throw new IllegalArgumentException("Failed to deserialize control component ballot box payload.", e);
+					}
+				})
+				.collect(ImmutableList.toImmutableList());
+
+		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRawPayload
+				.controlComponentShuffleRawPayloads().stream()
+				.map(rawPayload -> {
+					try {
+						return objectMapper.readValue(rawPayload.elements(), ControlComponentShufflePayload.class);
+					} catch (final Exception e) {
+						throw new IllegalArgumentException("Failed to deserialize control component shuffle payload.", e);
+					}
+				})
+				.collect(ImmutableList.toImmutableList());
+
+		return new MixDecryptOnlinePayload(
+				mixDecryptOnlineRawPayload.electionEventId(),
+				mixDecryptOnlineRawPayload.ballotBoxId(),
+				controlComponentBallotBoxPayloads,
+				controlComponentShufflePayloads);
 	}
 }

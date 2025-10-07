@@ -8,7 +8,6 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 @JsonPropertyOrder({ "config", "favicon", "logo" })
 public record VoterPortalConfigurationPayloadState(
 		VoterPortalConfigurationPayloadStatus config,
-		String configInvalidMessage,
 		VoterPortalConfigurationPayloadStatus favicon,
 		VoterPortalConfigurationPayloadStatus logo
 ) {}

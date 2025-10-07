@@ -40,6 +40,7 @@ import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
+import ch.post.it.evoting.evotinglibraries.toolbox.OutputToInputStreamConverter;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
@@ -85,18 +86,8 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		final Path xmlTallyOutputPath = tallyPathResolver.resolveTallyOutputPath().resolve(filename);
 
 		try {
-			try (final PipedOutputStream eCH0222OutputStream = new PipedOutputStream();
-					final PipedInputStream eCH0222InputStream = new PipedInputStream(eCH0222OutputStream)) {
-				final Thread writerThread = new Thread(() -> {
-					write(eCH0222OutputStream, delivery, TALLY_COMPONENT_ECH_0222);
-					try {
-						eCH0222OutputStream.close();
-					} catch (final IOException e) {
-						throw new UncheckedIOException("Unable to finish writing to eCH-0222", e);
-					}
-				});
-				writerThread.start();
-
+			try (final OutputToInputStreamConverter converter = new OutputToInputStreamConverter();
+					final InputStream eCH0222InputStream = converter.convert(os -> write(os, delivery, TALLY_COMPONENT_ECH_0222))) {
 				LOGGER.debug("Signing tally component eCH-0222... [electionEventId: {}]", electionEventId);
 				try (final OutputStream signedEch0222Output = Files.newOutputStream(xmlElectionEventPath)) {
 					xmlSignatureService.genXMLSignature(eCH0222InputStream, signedEch0222Output, getSigningKey(), "eCH-0222:rawDataDelivery",

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
@@ -12,12 +12,11 @@ import {GenerateService} from './generate.service';
 	selector: 'sdm-generate',
 	standalone: true,
 	imports: [
-		CommonModule,
 		TranslateModule,
 		ProgressComponent,
 		PageActionsComponent,
 		NextButtonComponent,
-		PageTitleComponent,
+		PageTitleComponent
 	],
 	templateUrl: './generate.component.html',
 })

@@ -156,8 +156,8 @@
 				"writeInsAllowed": "Write-ins permesso",
 				"testAuthorizations": "Autorizzazioni di test",
 				"regularAuthorizations": "Autorizzazioni regolari",
-				"emptyTestAuthorizations": "Aucune urne de test",
-				"emptyRegularAuthorizations": "Aucune urne régulière"
+				"emptyTestAuthorizations": "Nessuna urna di test",
+				"emptyRegularAuthorizations": "Nessuna urna regolare"
 			},
 			"votes": {
 				"empty": "Nessun voto configurato.",
@@ -176,7 +176,7 @@
 		"confirmation": "Confermo che tutte le informazioni sono corrette.",
 		"pageActions": {
 			"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
-			"loadingSummary": "Loading contest summary...",
+			"loadingSummary": "Caricamento riepilogo scrutinio...",
 			"preConfigure": "Preconfigura",
 			"reload": "Ricarica",
 			"inProgress": "Preconfigurazione in corso...",
@@ -266,7 +266,7 @@
 				},
 				"inProgress": "Importazione in corso...",
 				"error": {
-					"DEFAULT": "L'importatione non è riuscita. Riprovare.",
+					"DEFAULT": "L'importazione non è riuscita. Riprovare.",
 					"CHECK_ZIP_PASSWORD": "L'importazione non è riuscita. Si prega di verificare la password del file ZIP e riprovare.",
 					"USB_DIRECTORY_NOT_EXIST": "L'importazione non è riuscita. Si prega di verificare che la cartella USB esista e riprovare.",
 					"IMPORT_STEP_NOT_EXIST": "L'importazione non corrisponde a un passo di importazione valido. Si prega di controllare il contenuto dell'importazione e riprovare.",
@@ -352,11 +352,20 @@
 			"setup": "Raccolta dati per il Verifier (Setup)",
 			"tally": "Generazione del file di conteggio e raccolta dati per il Verifier (Tally)"
 		},
-		"instruction": "Si prega di avviare la generazione del file di conteggio e la raccolta del dataset del verificatore.",
+		"instruction": {
+			"setup": "Si prega di avviare la raccolta del dataset del verificatore.",
+			"tally": "Si prega di avviare la generazione del file di conteggio e la raccolta del dataset del verificatore."
+		},
 		"pageActions": {
 			"collect": "Raccogli",
-			"complete": "Il dataset e il file di conteggio sono stati creati con successo.",
-			"instruction": "Si prega di avviare la generazione del file di conteggio e la raccolta del dataset del verificatore.",
+			"complete": {
+				"setup": "Il dataset del verificatore è stato creato con successo.",
+				"tally": "Il file di conteggio e il dataset del verificatore sono stati creati con successo."
+			},
+			"instruction": {
+				"setup": "Si prega di avviare la raccolta del dataset del verificatore.",
+				"tally": "Si prega di avviare la generazione del file di conteggio e la raccolta del dataset del verificatore."
+			},
 			"inProgress": "Raccolta dati in corso...",
 			"error": {
 				"DEFAULT": "La raccolta dati non è riuscita.",
@@ -369,9 +378,9 @@
 			"filename": "Nome del file"
 		},
 		"tallyFileInfo": {
-			"title": "Informationen zur Tally-Datei",
-			"targetFolder": "Zielordner",
-			"filename": "Dateiname"
+			"title": "Informazioni sul file di conteggio",
+			"targetFolder": "Cartella di destinazione",
+			"filename": "Nome del file"
 		}
 	},
 	"download": {
@@ -400,7 +409,7 @@
 			}
 		},
 		"printInfo": {
-			"title": "Informazioni di stampa",
+			"title": "Informazioni sul file di stampa",
 			"targetFolder": "Cartella di destinazione",
 			"filename": "Nome del file"
 		}
@@ -412,7 +421,13 @@
 			"instruction": "Si prega di configurare il portale di voto.",
 			"inProgress": "Caricamento della configurazione in corso...",
 			"processCompleted": "La configurazione è stata caricata con successo.",
+			"warning": {
+				"NOT_SYNCHRONIZED": "La configurazione locale non è sincronizzata con quella del server.",
+				"NO_CONFIGURATION": "Il file di configurazione e/o le immagini del portale di voto sono assenti o danneggiati."
+			},
 			"submit": "Carica",
+			"reload": "Ricarica",
+			"SearchConfiguration": "Ricerca della configurazione in corso...",
 			"error": {
 				"DEFAULT": "Il caricamento della configurazione del portale di voto è fallito.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "I file forniti non sono nel formato corretto."
@@ -428,6 +443,19 @@
 			"NOT_FOUND": "Non trovato",
 			"NOT_SYNCHRONIZED": "Non sincronizzato",
 			"SYNCHRONIZED": "Sincronizzato"
+		},
+		"information" : "File di configurazione",
+		"displayWriteInFAQ": {
+			"label": "FAQ sui voti scritti",
+			"show": "Visualizzato",
+			"showNot": "Non visualizzato",
+			"unknown": "Sconosciuto"
+		},
+		"extendedAuthenticationFactor": {
+			"label": "Fattore di autenticazione esteso",
+			"yob": "Anno di nascita",
+			"dob": "Data di nascita",
+			"unknown": "Sconosciuto"
 		}
 	},
 	"mixAndDownload": {
@@ -560,8 +588,8 @@
 				"title": "Configurazione della connessione",
 				"voterPortalHost": "URL del portale di voto",
 				"votingServerHost": "URL del Server di Voto",
-				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
-				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)",
+				"twoWaySSLLocation": "Posizione del keystore TLS bidirezionale (.file p12)",
+				"twoWaySSLPwdLocation": "Posizione della password TLS bidirezionale (.file txt)",
 				"useProxy": "Utilizare un proxy",
 				"proxyConfig": "Configurazione del proxy",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"

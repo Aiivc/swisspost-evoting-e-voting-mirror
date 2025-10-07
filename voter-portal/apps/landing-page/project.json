@@ -23,7 +23,7 @@
 					"apps/landing-page/src/assets",
 					"apps/landing-page/src/environments"
 				],
-				"styles": ["libs/shared/ui-styles/src/index.scss"],
+				"styles": ["apps/landing-page/src/styles.scss", "libs/shared/ui-styles/src/index.scss"],
 				"scripts": []
 			},
 			"configurations": {

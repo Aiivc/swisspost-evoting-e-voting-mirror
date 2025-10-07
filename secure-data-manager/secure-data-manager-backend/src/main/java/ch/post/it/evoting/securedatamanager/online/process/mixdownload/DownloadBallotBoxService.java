@@ -16,10 +16,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineRawPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -34,6 +37,7 @@ import reactor.util.retry.RetryBackoffSpec;
 public class DownloadBallotBoxService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DownloadBallotBoxService.class);
+	private final ObjectMapper objectMapper;
 	private final BallotBoxService ballotBoxService;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
@@ -41,11 +45,13 @@ public class DownloadBallotBoxService {
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 
 	public DownloadBallotBoxService(
+			final ObjectMapper objectMapper,
 			final BallotBoxService ballotBoxService,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
+		this.objectMapper = objectMapper;
 		this.ballotBoxService = ballotBoxService;
 		this.webClientFactory = webClientFactory;
 		this.retryBackoffSpec = retryBackoffSpec;
@@ -81,9 +87,15 @@ public class DownloadBallotBoxService {
 						.build(electionEventId, ballotBoxId))
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
-				.bodyToMono(MixDecryptOnlinePayload.class)
+				.bodyToMono(MixDecryptOnlineRawPayload.class)
 				.retryWhen(retryBackoffSpec)
+				.map(mixDecryptOnlineRawPayload -> {
+					LOGGER.debug("Downloaded raw payloads for ballot box. [ballotBoxId: {}]", ballotBoxId);
+					return MixDecryptOnlinePayload.from(mixDecryptOnlineRawPayload, objectMapper);
+				})
 				.block();
+
+		LOGGER.info("Downloaded payloads for ballot box. [ballotBoxId: {}]", ballotBoxId);
 
 		checkNotNull(mixDecryptOnlinePayload, "Downloaded content is null. [ballotBoxId: %s]", ballotBoxId);
 

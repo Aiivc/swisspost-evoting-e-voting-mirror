@@ -1,6 +1,6 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 
 <sdm-page-title
 		[instructions]="'dataExchange.export.instruction' | translate"
@@ -16,7 +16,9 @@
 		</p>
 
 		<ng-container [ngTemplateOutlet]="exportButton" onReady></ng-container>
-		<ng-container *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="exportButton" onError></ng-container>
+		@if (pageActionsComponent.hasErrorFeedback) {
+			<ng-container [ngTemplateOutlet]="exportButton" onError></ng-container>
+		}
 		<ng-template #exportButton>
 			<button (click)="export()" class="btn btn-primary" type="button">
 				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
@@ -48,9 +50,11 @@
 	<sdm-progress [displayMetrics]="false"/>
 </sdm-page-title>
 
-<div *ngIf="isComplete" class="my-5">
-	<img [src]="importToExportLaptop()" alt="Export and import" class="w-50 mx-auto d-block">
-</div>
+@if (isComplete) {
+	<div class="my-5">
+		<img [src]="importToExportLaptop()" alt="Export and import" class="w-50 mx-auto d-block">
+	</div>
+}
 
 <div class="card mb-5">
 	<div class="card-header">

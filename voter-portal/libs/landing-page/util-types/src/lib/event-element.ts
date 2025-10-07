@@ -6,10 +6,9 @@ import {ContentElement} from "./content-element";
 
 export type EventElement = { event: EventTypeElement }
 
-interface EventTypeElement {
-	steps?: StepEventElement[];
-	phaseId: string;
-}
+export type EventTypeElement =
+	| { phaseId: string }
+	| { steps: StepEventElement[] };
 
 export type StepEventElement =
 	| { title: TranslatableText; contentElements: ContentElement[] }
@@ -27,11 +26,11 @@ export function isStepEventElementWithPhase(stepEventElement: StepEventElement):
 	return 'phaseId' in stepEventElement;
 }
 
-export function isEventElementWithSteps(eventElement: EventElement): eventElement is EventElement {
+export function isEventElementWithSteps(eventElement: EventElement): eventElement is { event: { steps: StepEventElement[] } }  {
 	return 'steps' in eventElement.event;
 }
 
-export function isEventElementWithPhase(eventElement: EventElement): eventElement is EventElement {
+export function isEventElementWithPhase(eventElement: EventElement): eventElement is { event: { phaseId: string } } {
 	return 'phaseId' in eventElement.event;
 }
 

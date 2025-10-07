@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type;
-import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService;
+import ch.post.it.evoting.directtrusttool.backend.session.SessionService;
+import ch.post.it.evoting.directtrusttool.backend.session.SessionService.Type;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
@@ -28,11 +28,9 @@ public final class NameService {
 					"(?<name>\\w+)" + "\\." +
 					"(?<extension>\\w+)$");
 
-	private final ComponentStorageRepository componentStorageRepository;
 	private final SessionService sessionService;
 
-	public NameService(final ComponentStorageRepository componentStorageRepository, final SessionService sessionService) {
-		this.componentStorageRepository = componentStorageRepository;
+	public NameService(final SessionService sessionService) {
 		this.sessionService = sessionService;
 	}
 
@@ -50,12 +48,12 @@ public final class NameService {
 		checkNotNull(sessionId);
 		checkNotNull(component);
 		checkNotNull(type);
-		final String platform = componentStorageRepository.getGlobalStorageKey(sessionId, "platform");
+		final String platform = sessionService.getGlobalStorageKey(sessionId, "platform");
 		return format("%s_%s_%s_%s.%s", platform, DIRECT_TRUST, type.getFileNameId(), component.get(), type.getExtension()).replaceAll("^_", "");
 	}
 
 	public String getArchiveName(final String sessionId) {
-		final String seed = componentStorageRepository.getGlobalStorageKey(sessionId, "seed");
+		final String seed = sessionService.getGlobalStorageKey(sessionId, "seed");
 		final String label = switch (sessionService.getSessionPhase(sessionId)) {
 			case PUBLIC_KEYS_SHARING -> "certificates";
 			case KEYSTORES_DOWNLOAD -> "keystores";

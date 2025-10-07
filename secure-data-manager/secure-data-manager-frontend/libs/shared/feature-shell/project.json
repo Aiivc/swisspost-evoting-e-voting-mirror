@@ -3,11 +3,11 @@
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/shared/feature-shell/src",
 	"prefix": "sdm",
+	"projectType": "library",
 	"tags": [
 		"scope:shared",
 		"type:feature"
 	],
-	"projectType": "library",
 	"targets": {
 		"test": {
 			"executor": "@nx/jest:jest",

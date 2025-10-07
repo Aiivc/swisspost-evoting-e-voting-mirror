@@ -2,10 +2,10 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import {NullPointerError} from "crypto-primitives-ts/lib/cjs/error/null_pointer_error";
 import {validateSVK} from "../../../src/domain/validations/start-voting-key-validation";
-import {FailedValidationError} from "../../../src/domain/validations/failed-validation-error";
 import {SVK_ALPHABET} from "../../../src/domain/start-voting-key-alphabet";
+import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
+import {FailedValidationError} from "../../../src/domain/validations/failed-validation-error";
 
 describe('Extended authentication factory validation methods', function (): void {
 	describe('validateSVK', function (): void {

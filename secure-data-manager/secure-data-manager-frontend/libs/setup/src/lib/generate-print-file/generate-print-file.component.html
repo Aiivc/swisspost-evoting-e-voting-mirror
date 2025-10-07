@@ -1,6 +1,6 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 <sdm-page-title
 		[instructions]="'generatePrintFile.instruction' | translate"
 		[title]="'generatePrintFile.title' | translate"
@@ -60,15 +60,17 @@
 		{{ 'generatePrintFile.printInfo.title' | translate }}
 	</div>
 	<div class="card-body">
-		<dl *ngIf="printInfo" class="row mb-0">
-			<dt class="col-sm-4">
-				{{ 'generatePrintFile.printInfo.targetFolder' | translate }}
-			</dt>
-			<dd class="col-sm-8">{{ printInfo.outputFolder }}</dd>
-			<dt class="col-sm-4">
-				{{ 'generatePrintFile.printInfo.filename' | translate }}
-			</dt>
-			<dd class="col-sm-8">{{ printInfo.filename }}</dd>
-		</dl>
+		@if (printInfo) {
+			<dl class="row mb-0">
+				<dt class="col-sm-4">
+					{{ 'generatePrintFile.printInfo.targetFolder' | translate }}
+				</dt>
+				<dd class="col-sm-8">{{ printInfo.outputFolder }}</dd>
+				<dt class="col-sm-4">
+					{{ 'generatePrintFile.printInfo.filename' | translate }}
+				</dt>
+				<dd class="col-sm-8">{{ printInfo.filename }}</dd>
+			</dl>
+		}
 	</div>
 </div>

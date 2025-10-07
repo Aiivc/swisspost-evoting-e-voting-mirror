@@ -1,6 +1,6 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 
 <div class="modal-header p-0 overflow-hidden">
 	<div
@@ -9,31 +9,33 @@
 			[class.alert-success]="exportStatus === WorkflowStatus.Complete"
 			[class.alert-danger]="exportStatus === WorkflowStatus.Error"
 	>
-		<ng-container *ngIf="exportStatus !== WorkflowStatus.Complete">
+		@if (exportStatus !== WorkflowStatus.Complete) {
 			<div class="spinner">
 				<span aria-hidden="true" class="spinner-border"></span>
 				<span class="visually-hidden" role="status">{{ 'common.loading' | translate }}</span>
 			</div>
 			<p>{{ 'dataExchange.export.pageActions.inProgress' | translate }}</p>
-		</ng-container>
+		}
 
-		<ng-container *ngIf="exportStatus === WorkflowStatus.Complete">
+		@if (exportStatus === WorkflowStatus.Complete) {
 			<i class="bi bi-check-circle" aria-hidden="true"></i>
 			{{ 'dataExchange.export.pageActions.complete' | translate }}
-		</ng-container>
+		}
 
-		<ng-container *ngIf="exportStatus === WorkflowStatus.Error">
+		@if (exportStatus === WorkflowStatus.Error) {
 			<i class="bi bi-check-circle" aria-hidden="true"></i>
 			{{ 'dataExchange.export.pageActions.error.' + errorFeedbackCode | translate }}
-		</ng-container>
+		}
 	</div>
 </div>
 
 <div class="modal-body">
 	<sdm-export-information [exchangeIndex]="exchangeIndex"></sdm-export-information>
 </div>
-<div class="modal-footer" *ngIf="exportStatus !== WorkflowStatus.InProgress">
-	<button type="button" class="btn btn-outline-primary" (click)="activeModal.close('Close click')">
-		{{ 'common.close' | translate }}
-	</button>
-</div>
+@if (exportStatus !== WorkflowStatus.InProgress) {
+	<div class="modal-footer">
+		<button type="button" class="btn btn-outline-primary" (click)="activeModal.close('Close click')">
+			{{ 'common.close' | translate }}
+		</button>
+	</div>
+}

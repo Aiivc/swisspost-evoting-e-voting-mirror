@@ -128,7 +128,8 @@
 					"buildTarget": "voter-portal:build:development-standalone"
 				}
 			},
-			"defaultConfiguration": "development"
+			"defaultConfiguration": "development",
+			"continuous": true
 		},
 		"lint": {
 			"executor": "@nx/eslint:lint",

@@ -16,7 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
+import ch.post.it.evoting.directtrusttool.backend.process.sharepublickeys.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 
 import picocli.CommandLine;
@@ -25,7 +25,7 @@ import picocli.CommandLine;
 class PublicKeysFingerprintCommandTest {
 
 	@MockitoBean
-	KeystoresDownloadService keystoresDownloadService;
+	PublicKeysSharingService publicKeysSharingService;
 
 	@Autowired
 	CommandLine.IFactory factory;
@@ -35,7 +35,7 @@ class PublicKeysFingerprintCommandTest {
 
 	@AfterEach
 	void tearDown() {
-		Mockito.reset(keystoresDownloadService);
+		Mockito.reset(publicKeysSharingService);
 	}
 
 	@Test
@@ -43,14 +43,14 @@ class PublicKeysFingerprintCommandTest {
 		// given
 		final String expectedSessionId = "00000000000000000000000000000000";
 
-		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(ImmutableMap.emptyMap());
+		given(publicKeysSharingService.extractFingerprints(expectedSessionId)).willReturn(ImmutableMap.emptyMap());
 
 		// when
 		final int exitCode = new CommandLine(publicKeysFingerprintCommand, factory).execute();
 
 		// then
 		assertEquals(0, exitCode);
-		then(keystoresDownloadService).should().extractFingerprints(expectedSessionId);
+		then(publicKeysSharingService).should().extractFingerprints(expectedSessionId);
 	}
 
 	@Test
@@ -58,7 +58,7 @@ class PublicKeysFingerprintCommandTest {
 		// given
 		final String expectedSessionId = "11111111111111111111111111111111";
 
-		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(ImmutableMap.emptyMap());
+		given(publicKeysSharingService.extractFingerprints(expectedSessionId)).willReturn(ImmutableMap.emptyMap());
 
 		// when
 		final int exitCode = new CommandLine(publicKeysFingerprintCommand, factory)
@@ -66,6 +66,6 @@ class PublicKeysFingerprintCommandTest {
 
 		// then
 		assertEquals(0, exitCode);
-		then(keystoresDownloadService).should().extractFingerprints(expectedSessionId);
+		then(publicKeysSharingService).should().extractFingerprints(expectedSessionId);
 	}
 }

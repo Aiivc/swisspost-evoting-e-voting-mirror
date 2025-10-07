@@ -1,25 +1,22 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
+import {Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 
 import {Settings, WorkflowStatus} from '@sdm/shared-util-types';
-import {PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
+import {PageTitleComponent} from '@sdm/shared-ui-components';
 
 @Component({
 	selector: 'sdm-select-settings',
 	standalone: true,
 	imports: [
-		CommonModule,
 		TranslateModule,
-		RouterLink,
 		FormsModule,
-		PageActionsComponent,
-		PageTitleComponent,
+		PageTitleComponent
 	],
 	templateUrl: './select-settings.component.html',
 })

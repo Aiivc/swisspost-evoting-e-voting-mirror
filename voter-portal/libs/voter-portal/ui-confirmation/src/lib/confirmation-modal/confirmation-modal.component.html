@@ -13,9 +13,10 @@
 
 <div class="modal-body">
 	@for (text of content; track text) {
-		<p *vpTranslationList="text; key as paragraph">
-			{{ paragraph | translate }}
-		</p>
+		<p
+				*vpTranslationList="text; key as paragraph"
+				[innerHTML]="paragraph | translate | markdown"
+		></p>
 	}
 </div>
 
@@ -27,7 +28,12 @@
 		class="btn btn-dark"
 		ngbAutofocus
 		type="button"
-	>{{ confirmLabel | translate }}</button>
+	>
+		@if (confirmIcon) {
+			<vp-icon [name]="confirmIcon"/>
+		}
+		{{ confirmLabel | translate }}
+	</button>
 
 	<button (click)="activeModal.close(false)" class="btn btn-link">{{ cancelLabel | translate }}</button>
 </div>

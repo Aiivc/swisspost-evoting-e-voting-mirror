@@ -135,7 +135,7 @@
 				"numberOfVoters": "Nombre d'électeurs"
 			},
 			"elections": {
-				"empty": "Aucune élection n'a été configuré.",
+				"empty": "Aucune élection n'a été configurée.",
 				"title": "Élection",
 				"id": "Identifiant",
 				"position": "Position",
@@ -295,8 +295,8 @@
 		"pageActions": {
 			"request": "Demande",
 			"instruction": "Veuillez démarrer la demande de clés CC.",
-			"inProgress": "Request CC keys in progress...",
-			"processCompleted": "La demande de clés cc est terminée.",
+			"inProgress": "Demande de clés CC en cours...",
+			"processCompleted": "La demande de clés CC est terminée.",
 			"error": "La demande de clés CC a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
@@ -314,7 +314,7 @@
 				"2": "Transfert de la configuration 2 en cours..."
 			},
 			"processCompleted": "La configuration a été téléversée.",
-			"error": "Le transfer a échoué. Veuillez réessayer s'il vous plaît."
+			"error": "Le transfert a échoué. Veuillez réessayer s'il vous plaît."
 		},
 		"voterPortalUrlSection": {
 			"title": "URL du Portail de vote",
@@ -352,11 +352,20 @@
 			"setup": "Collecte de données pour le Verifier (Setup)",
 			"tally": "Génération du fichier de dépouillement et collecte de données pour le Verifier (Tally)"
 		},
-		"instruction": "Veuillez commencer la génération du fichier de dépouillement et la collecte de données pour le Verifier.",
+		"instruction": {
+			"setup": "Veuillez commencer la collecte de données pour le Verifier.",
+			"tally": "Veuillez commencer la génération du fichier de dépouillement et la collecte de données pour le Verifier."
+		},
 		"pageActions": {
 			"collect": "Collecter",
-			"complete": "Le jeu de données et le fichier de dépouillement ont été créés avec succès.",
-			"instruction": "Veuillez commencer la génération du fichier de dépouillement et la collecte de données pour le Verifier.",
+			"complete": {
+				"setup": "Le jeu de données a été créé avec succès.",
+				"tally": "Le jeu de données et le fichier de dépouillement ont été créés avec succès."
+			},
+			"instruction": {
+				"setup": "Veuillez commencer la collecte de données pour le Verifier.",
+				"tally": "Veuillez commencer la génération du fichier de dépouillement et la collecte de données pour le Verifier."
+			},
 			"inProgress": "Collecte de données en cours...",
 			"error": {
 				"DEFAULT": "La collecte de données a échoué.",
@@ -370,7 +379,7 @@
 			"filename": "Nom de fichier"
 		},
 		"tallyFileInfo": {
-			"title": "Informations sur le fichier de tally",
+			"title": "Informations sur le fichier de dépouillement",
 			"targetFolder": "Dossier cible",
 			"filename": "Nom du fichier"
 		}
@@ -401,7 +410,7 @@
 			}
 		},
 		"printInfo": {
-			"title": "Print information",
+			"title": "Informations sur le fichier d’impression",
 			"targetFolder": "Dossier cible",
 			"filename": "Nom de fichier"
 		}
@@ -413,7 +422,13 @@
 			"instruction": "Veuillez configurer le portail de vote.",
 			"inProgress": "Transfert de la configuration en cours...",
 			"processCompleted": "La configuration a été transféré avec succès.",
+			"warning": {
+				"NOT_SYNCHRONIZED": "La configuration locale n'est pas synchronisée avec celle du serveur.",
+				"NO_CONFIGURATION": "Le fichier de configuration et/ou les images du portail de vote sont absents ou corrompus."
+			},
 			"submit": "Transférer",
+			"reload": "Rafraîchir",
+			"SearchConfiguration": "Recherche de la configuration en cours...",
 			"error": {
 				"DEFAULT": "Le transfert de la configuration du portail de vote a échoué.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format."
@@ -429,6 +444,19 @@
 			"NOT_FOUND": "Non trouvé",
 			"NOT_SYNCHRONIZED": "Non synchronisé",
 			"SYNCHRONIZED": "Synchronisé"
+		},
+		"information" : "Fichier de configuration",
+		"displayWriteInFAQ": {
+			"label": "FAQ sur les votes écrits",
+			"show": "Affichée",
+			"showNot": "Pas affichée",
+			"unknown": "Inconnu"
+		},
+		"extendedAuthenticationFactor": {
+			"label": "Caractéristique d'authentification étendue",
+			"yob": "Année de naissance",
+			"dob": "Date de naissance",
+			"unknown": "Inconnu"
 		}
 	},
 	"mixAndDownload": {
@@ -562,8 +590,8 @@
 				"title": "Configuration de la connexion",
 				"voterPortalHost": "URL du portail de vote",
 				"votingServerHost": "URL du voting server",
-				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
-				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)",
+				"twoWaySSLLocation": "Emplacement du keystore TLS bidirectionnel (.p12)",
+				"twoWaySSLPwdLocation": "Emplacement du mot de passe TLS bidirectionnel (.txt)",
 				"useProxy": "Utiliser un proxy",
 				"proxyConfig": "Configuration du proxy",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
@@ -576,7 +604,7 @@
 				"externalConfigurationFolder": "Emplacement du fichier de configuration externe (configuration-anonymized.xml).",
 				"printFolder": "Dossier du fichier d'impression",
 				"verifierFolder": "Dossier des données du Verifier",
-				"tallyFolder": "Dossier des données du Tally",
+				"tallyFolder": "Dossier du fichier du dépouillement",
 				"voterPortalConfigurationFolder": "Dossier de configuration du portail de vote",
 				"disFolder": "Dossier des données du DIS",
 				"password": "Mot de passe de chiffrement pour l'import/export SDM et les datasets du Verifier"

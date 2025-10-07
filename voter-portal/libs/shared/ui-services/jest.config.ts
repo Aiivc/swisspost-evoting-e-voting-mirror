@@ -2,8 +2,10 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 
+import type {Config} from 'jest';
+
 /* eslint-disable */
-export default {
+const config: Config = {
 	displayName: 'shared-ui-services',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
@@ -17,10 +19,12 @@ export default {
 			},
 		],
 	},
-	transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
+	transformIgnorePatterns: ['node_modules/(?!.*\\.mjs|@angular/common)'],
 	snapshotSerializers: [
 		'jest-preset-angular/build/serializers/no-ng-attributes',
 		'jest-preset-angular/build/serializers/ng-snapshot',
 		'jest-preset-angular/build/serializers/html-comment',
 	],
 };
+
+export default config;

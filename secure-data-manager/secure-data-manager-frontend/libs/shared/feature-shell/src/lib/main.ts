@@ -31,12 +31,10 @@ import {environment} from '@sdm/shared-ui-config';
 import {workflowGuard} from '@sdm/shared-ui-services';
 import {APP_NAME, APP_ROUTES, SdmRoute} from '@sdm/shared-util-types';
 import {provideEnvironmentNgxMask} from 'ngx-mask';
-import {ToastrModule} from 'ngx-toastr';
 import {AppComponent} from './components/app/app.component';
 import {configureNgbComponents} from './providers/configure-ngb-components';
 import {GlobalErrorHandler} from './providers/global-error-handler';
 import {HttpErrorInterceptor} from './providers/http-error-interceptor';
-import {toastModuleConfig} from './providers/toast-module-config';
 import {translateModuleConfig} from './providers/translate-module-config';
 import {TranslatedTitleStrategy} from './providers/translated-title-strategy';
 import {waitForTranslations} from './providers/wait-for-translations';
@@ -64,7 +62,6 @@ export const bootstrapSdmApplication = (appRoutes: SdmRoute[]) => {
 			),
 			importProvidersFrom(BrowserAnimationsModule),
 			importProvidersFrom(TranslateModule.forRoot(translateModuleConfig)),
-			importProvidersFrom(ToastrModule.forRoot(toastModuleConfig)),
 
 			provideEnvironmentNgxMask(),
 

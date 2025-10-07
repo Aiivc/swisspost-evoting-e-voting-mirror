@@ -26,11 +26,7 @@ export class AppComponent implements OnInit {
   }
 
   get publicKeySharingState() {
-    return this.session.currentPhase === Phase.PUBLIC_KEYS_SHARING ? ActivationState.selected : ActivationState.disabled;
-  }
-
-  get keystoreDownloadState() {
-    return this.session.currentPhase === Phase.KEYSTORES_DOWNLOAD ? ActivationState.selected : ActivationState.disabled;
+    return (this.session.currentPhase === Phase.PUBLIC_KEYS_SHARING) || (this.session.currentPhase === Phase.KEYSTORES_DOWNLOAD) ? ActivationState.selected : ActivationState.disabled;
   }
 
   resetData() {

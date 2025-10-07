@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -55,6 +56,22 @@ public class InProgressMessageService {
 		inProgressMessage.setResponsePayload(payload);
 		inProgressMessage.setResponseMessageType(responseMessageType);
 		inProgressMessageRepository.save(inProgressMessage);
+	}
+
+	/**
+	 * Get the correlationId for a given requestMessageType and contextId, if it exists.
+	 *
+	 * @param requestMessageType the request message type. Must not be null.
+	 * @param contextId          the context id. Must not be null.
+	 * @return the correlationId, if it exists.
+	 * @throws NullPointerException if any of the parameters is null.
+	 */
+	public Optional<String> getCorrelationId(final String requestMessageType, final String contextId) {
+		checkNotNull(requestMessageType);
+		checkNotNull(contextId);
+
+		return inProgressMessageRepository.findFirstByRequestMessageTypeAndContextId(requestMessageType, contextId)
+				.map(InProgressMessage::getCorrelationId);
 	}
 
 	public int countAllInProgressMessagesWithResponsePayload(final String correlationId) {

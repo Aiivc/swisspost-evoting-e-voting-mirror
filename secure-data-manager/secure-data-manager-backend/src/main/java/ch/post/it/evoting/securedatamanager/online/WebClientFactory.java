@@ -137,6 +137,7 @@ public class WebClientFactory {
 				}).build();
 
 		HttpClient httpClient = HttpClient.create()
+				.resolver(io.netty.resolver.DefaultAddressResolverGroup.INSTANCE)
 				.keepAlive(keepAlive)
 				.option(ChannelOption.SO_KEEPALIVE, keepAlive)
 				.option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectionTimeout)

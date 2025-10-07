@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
-import {CommonModule} from '@angular/common';
+
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
 import {ExportInformationComponent} from '../export-information/export-information.component';
@@ -14,7 +14,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 @Component({
 	selector: 'sdm-export-modal',
 	standalone: true,
-	imports: [CommonModule, ExportInformationComponent, TranslateModule],
+	imports: [ExportInformationComponent, TranslateModule],
 	templateUrl: './export-modal.component.html',
 })
 export class ExportModalComponent implements OnInit {

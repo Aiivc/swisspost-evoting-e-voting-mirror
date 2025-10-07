@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.5.1.0</version>
+		<version>1.5.2.0-b0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.reproduciblebuild</groupId>
@@ -60,54 +60,28 @@
 	<build>
 		<plugins>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-resources-plugin</artifactId>
-				<inherited>false</inherited>
-				<executions>
-					<execution>
-						<id>copy-script-resource</id>
-						<phase>process-resources</phase>
-						<goals>
-							<goal>copy-resources</goal>
-						</goals>
-						<configuration>
-							<encoding>UTF-8</encoding>
-							<outputDirectory>${project.parent.build.directory}/reproducible-build</outputDirectory>
-							<resources>
-								<resource>
-									<directory>${project.basedir}</directory>
-									<includes>
-										<include>generateChecksum.sh</include>
-									</includes>
-									<filtering>true</filtering>
-								</resource>
-							</resources>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
 				<inherited>false</inherited>
 				<executions>
 					<execution>
 						<id>run-custom-script</id>
-						<phase>package</phase>
+						<phase>install</phase>
 						<goals>
 							<goal>exec</goal>
 						</goals>
 						<configuration>
 							<executable>bash</executable>
-							<workingDirectory>${project.parent.basedir}</workingDirectory>
 							<arguments>
-								<argument>${project.parent.build.directory}/reproducible-build/generateChecksum.sh</argument>
+								<argument>generateChecksum.sh</argument>
+								<argument>${parent.artifactId}</argument>
+								<argument>${parent.version}</argument>
+								<argument>../target</argument>
 							</arguments>
 						</configuration>
 					</execution>
 				</executions>
 			</plugin>
-
 		</plugins>
 	</build>
 </project>

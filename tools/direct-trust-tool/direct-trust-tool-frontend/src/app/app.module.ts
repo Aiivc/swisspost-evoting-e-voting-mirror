@@ -8,7 +8,7 @@ import {AppComponent} from './app.component';
 import {HttpClientModule} from "@angular/common/http";
 import {FormsModule} from "@angular/forms";
 import {PublicKeysSharingComponent} from "./public-keys-sharing/public-keys-sharing.component";
-import {KeystoresDownloadComponent} from "./keystores-download/keystores-download.component";
+import {PublicKeysHashesComponent} from "./public-keys-hashes/public-keys-hashes.component";
 import {KeystoresGeneration} from "./keystores-generation/keystores-generation.component";
 
 @NgModule({
@@ -21,7 +21,7 @@ import {KeystoresGeneration} from "./keystores-generation/keystores-generation.c
     FormsModule,
     KeystoresGeneration,
     PublicKeysSharingComponent,
-    KeystoresDownloadComponent
+    PublicKeysHashesComponent
   ],
   providers: [],
   bootstrap: [AppComponent]

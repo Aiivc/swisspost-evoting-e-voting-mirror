@@ -13,10 +13,20 @@
     }
   }
 }
-.footer-links {
-  display: flex;
-  gap: 0.2rem;
-  margin-top: 2rem;
-  margin-bottom: 2rem;
-  font-size: 0.80rem;
+
+.footer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: map.get(app.$spacers, 2) map.get(app.$spacers, 3);
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-block: map.get(app.$spacers, 2);
+    font-size: map.get(app.$font-sizes, 6);
+    font-weight: bold;
+  }
 }

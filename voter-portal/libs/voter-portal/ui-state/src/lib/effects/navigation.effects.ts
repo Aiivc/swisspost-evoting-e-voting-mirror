@@ -26,7 +26,7 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(InitializationActions.initializationFailed),
 				tap(() => {
-					void this.router.navigate(['']);
+					this.navigate(['']);
 				}),
 			),
 		{ dispatch: false },
@@ -37,7 +37,7 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(InitializationActions.initializationLoaded),
 				tap(() => {
-					void this.router.navigate(['/legal-terms']);
+					this.navigate(['/legal-terms']);
 				}),
 			),
 		{ dispatch: false },
@@ -48,7 +48,7 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(SharedActions.loggedOut, LegalTermsActions.agreeClicked),
 				tap(() => {
-					void this.router.navigate(['/start-voting']);
+					this.navigate(['/start-voting']);
 				}),
 			),
 		{ dispatch: false },
@@ -59,7 +59,7 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(StartVotingActions.textsLoaded, ReviewActions.sealVoteCanceled),
 				tap(() => {
-					void this.router.navigate(['/choose']);
+					this.navigate(['/choose']);
 				}),
 			),
 		{ dispatch: false },
@@ -70,7 +70,7 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(ChooseActions.reviewClicked),
 				tap(() => {
-					void this.router.navigate(['/review']);
+					this.navigate(['/review']);
 				}),
 			),
 		{ dispatch: false },
@@ -84,7 +84,7 @@ export class NavigationEffects {
 					StartVotingActions.shortChoiceReturnCodesLoaded,
 				),
 				tap(() => {
-					void this.router.navigate(['/verify']);
+					this.navigate(['/verify']);
 				}),
 			),
 		{ dispatch: false },
@@ -98,7 +98,7 @@ export class NavigationEffects {
 					StartVotingActions.voteCastReturnCodeLoaded,
 				),
 				tap(() => {
-					void this.router.navigate(['/confirm']);
+					this.navigate(['/confirm']);
 				}),
 			),
 		{ dispatch: false },
@@ -109,9 +109,13 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(ConfirmActions.endClicked),
 				tap(() => {
-					void this.router.navigate(['/end']);
+					this.navigate(['/end']);
 				}),
 			),
 		{ dispatch: false },
 	);
+
+	private navigate(commands: readonly any[]) {
+		this.router.navigate(commands, { info: { trusted: true } });
+	}
 }

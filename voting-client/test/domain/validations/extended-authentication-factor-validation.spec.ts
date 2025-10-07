@@ -3,7 +3,7 @@
  */
 
 import {validateEA} from "../../../src/domain/validations/extended-authentication-factor-validation";
-import {NullPointerError} from "crypto-primitives-ts/lib/cjs/error/null_pointer_error";
+import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 
 describe('Extended authentication factory validation methods', function (): void {
 	describe('validateEA', function (): void {

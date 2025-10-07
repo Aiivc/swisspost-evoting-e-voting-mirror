@@ -22,6 +22,12 @@ export const confirmDeactivationIfNeeded = (
 	const router = inject(Router);
 	const modalService = inject(NgbModal);
 
+	// allow all trusted navigation
+	const navigationInfo = router.currentNavigation()?.extras.info;
+	if (navigationInfo && typeof navigationInfo === 'object' && 'trusted' in navigationInfo) {
+		return true;
+	}
+
 	if (!cancellationService.backButtonPressed) {
 		return true;
 	}

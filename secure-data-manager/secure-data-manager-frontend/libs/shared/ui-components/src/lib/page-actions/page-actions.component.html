@@ -6,10 +6,22 @@
 		[class.alert-info]="isReady"
 		[class.alert-primary]="isInProgress"
 		[class.alert-success]="isComplete"
+		[class.alert-warning]="isWarning"
 		[class.alert-danger]="isError"
 >
-	<ng-content *ngIf="isReady" select="[onReady]"></ng-content>
-	<ng-content *ngIf="isInProgress" select="[onProgress]"></ng-content>
-	<ng-content *ngIf="isComplete" select="[onComplete]"></ng-content>
-	<ng-content *ngIf="isError" select="[onError]"></ng-content>
+	@if (isReady) {
+		<ng-content select="[onReady]"></ng-content>
+	}
+	@if (isInProgress) {
+		<ng-content select="[onProgress]"></ng-content>
+	}
+	@if (isComplete) {
+		<ng-content select="[onComplete]"></ng-content>
+	}
+	@if (isWarning) {
+		<ng-content select="[onWarning]"></ng-content>
+	}
+	@if (isError) {
+		<ng-content select="[onError]"></ng-content>
+	}
 </div>

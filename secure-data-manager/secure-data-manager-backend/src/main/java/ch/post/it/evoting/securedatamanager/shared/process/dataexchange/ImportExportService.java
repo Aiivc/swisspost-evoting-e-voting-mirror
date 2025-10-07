@@ -42,6 +42,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.toolbox.OutputToInputStreamConverter;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
@@ -151,18 +152,16 @@ public class ImportExportService {
 			final String electionEventExportFilename = getExportFilename(exchangeIndex, true);
 			final Path filePath = pathResolver.resolveOutputPath().resolve(electionEventExportFilename);
 
-			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
-					final PipedInputStream zipPipedInputStream = new PipedInputStream(zipPipedOutputStream);
+			try (final OutputToInputStreamConverter converter = new OutputToInputStreamConverter();
+					final InputStream zipInputStream = converter.convert(os -> {
+						try {
+							compressionService.zipDirectory(os, zipDirectory);
+						} catch (final IOException e) {
+							throw new UncheckedIOException(e);
+						}
+					});
 					final OutputStream outputStream = new FileOutputStream(filePath.toString())) {
-				final Thread t = new Thread(() -> {
-					try {
-						compressionService.zipDirectory(zipPipedOutputStream, zipDirectory);
-					} catch (final IOException e) {
-						throw new UncheckedIOException(e);
-					}
-				});
-				t.start();
-				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
+				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipInputStream, importExportZipPassword, ASSOCIATED_DATA);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);

@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import {CommonModule} from '@angular/common';
+
 import {Component, Input, OnChanges, OnInit} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {BoardMember} from '@sdm/shared-util-types';
@@ -12,9 +12,8 @@ import {ReactiveFormsModule} from '@angular/forms';
 	selector: 'sdm-board-members',
 	standalone: true,
 	imports: [
-		CommonModule,
 		TranslateModule,
-		ReactiveFormsModule,
+		ReactiveFormsModule
 	],
 	templateUrl: './board-members.component.html',
 })

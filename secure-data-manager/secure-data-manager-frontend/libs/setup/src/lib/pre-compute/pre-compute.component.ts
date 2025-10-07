@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
@@ -12,12 +12,11 @@ import {PreComputeService} from './pre-compute.service';
 	selector: 'sdm-pre-compute',
 	standalone: true,
 	imports: [
-		CommonModule,
 		TranslateModule,
 		ProgressComponent,
 		PageActionsComponent,
 		NextButtonComponent,
-		PageTitleComponent,
+		PageTitleComponent
 	],
 	templateUrl: './pre-compute.component.html',
 })

@@ -70,7 +70,7 @@ describe('ReviewComponent', () => {
 			buttonElement.click();
 			fixture.detectChanges();
 
-			expect(confirmationService.confirm).toBeCalled();
+			expect(confirmationService.confirm).toHaveBeenCalled();
 		});
 	});
 
@@ -83,7 +83,7 @@ describe('ReviewComponent', () => {
 			buttonElement.click();
 			fixture.detectChanges();
 
-			expect(confirmationService.confirm).toBeCalled();
+			expect(confirmationService.confirm).toHaveBeenCalled();
 		});
 	});
 });

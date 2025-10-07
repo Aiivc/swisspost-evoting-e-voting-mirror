@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,12 +25,15 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 @Service
 public class BallotBoxService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxService.class);
 
 	private final ObjectMapper objectMapper;
 	private final BallotBoxRepository ballotBoxRepository;
@@ -89,6 +94,15 @@ public class BallotBoxService {
 
 					final ImmutableByteArray serializedPrimesMappingTable = serializePrimesMappingTable(
 							verificationCardSetContext.getPrimesMappingTable());
+
+					LOGGER.info(
+							"Successfully created ballot box. [verificationCardSetId: {}, ballotBoxId: {}, description: {}, isTest: {}, startTime: {}, finishTime: {}]",
+							verificationCardSetId,
+							verificationCardSetContext.getBallotBoxId(),
+							verificationCardSetContext.getVerificationCardSetDescription(),
+							verificationCardSetContext.isTestBallotBox(),
+							LocalDateTimeUtils.format(verificationCardSetContext.getBallotBoxStartTime()),
+							LocalDateTimeUtils.format(verificationCardSetContext.getBallotBoxFinishTime()));
 
 					return new BallotBoxEntity.Builder()
 							.setBallotBoxId(verificationCardSetContext.getBallotBoxId())

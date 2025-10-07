@@ -3,7 +3,7 @@
  */
 import {FormsModule} from '@angular/forms';
 import {Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild,} from '@angular/core';
-import {CommonModule} from '@angular/common';
+
 import {BallotBox} from '@sdm/shared-util-types';
 import {TranslateModule} from '@ngx-translate/core';
 import {BallotBoxListItemComponent} from '../ballot-box-list-item/ballot-box-list-item.component';
@@ -12,10 +12,9 @@ import {BallotBoxListItemComponent} from '../ballot-box-list-item/ballot-box-lis
 	selector: 'sdm-ballot-box-list',
 	standalone: true,
 	imports: [
-		CommonModule,
 		FormsModule,
 		TranslateModule,
-		BallotBoxListItemComponent,
+		BallotBoxListItemComponent
 	],
 	templateUrl: './ballot-box-list.component.html',
 })
@@ -46,7 +45,7 @@ export class BallotBoxListComponent implements OnChanges {
 		this.ballotBoxes.clear();
 
 		this.sortBallotBoxes(ballotBoxes).forEach((ballotBox) => {
-				this.ballotBoxes.add(ballotBox);
+			this.ballotBoxes.add(ballotBox);
 		});
 	}
 

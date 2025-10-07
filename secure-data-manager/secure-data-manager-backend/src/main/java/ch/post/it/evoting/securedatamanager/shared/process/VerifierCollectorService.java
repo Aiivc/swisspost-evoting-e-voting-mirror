@@ -13,9 +13,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -37,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.toolbox.OutputToInputStreamConverter;
 
 @Service
 public class VerifierCollectorService {
@@ -91,19 +91,17 @@ public class VerifierCollectorService {
 			final String datasetFilename = getExportFilename(verifierExportType, true);
 			final Path filePath = pathResolver.resolveVerifierOutputPath().resolve(datasetFilename);
 
-			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
-					final PipedInputStream zipPipedInputStream = new PipedInputStream(zipPipedOutputStream);
+			try (final OutputToInputStreamConverter converter = new OutputToInputStreamConverter();
+					final InputStream zipInputStream = converter.convert(os -> {
+						try {
+							compressionService.zipDirectory(os, zipDirectory);
+						} catch (final IOException e) {
+							throw new UncheckedIOException(e);
+						}
+					});
 					final OutputStream outputStream = new FileOutputStream(filePath.toString())) {
-				final Thread t = new Thread(() -> {
-					try {
-						compressionService.zipDirectory(zipPipedOutputStream, zipDirectory);
-					} catch (final IOException e) {
-						throw new UncheckedIOException(e);
-					}
-				});
-				t.start();
 
-				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipPipedInputStream, verifierExportZipPassword,
+				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipInputStream, verifierExportZipPassword,
 						ASSOCIATED_DATA);
 			}
 		} catch (final IOException e) {

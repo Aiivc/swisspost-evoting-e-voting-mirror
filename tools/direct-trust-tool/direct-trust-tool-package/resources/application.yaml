@@ -2,14 +2,15 @@
 # (c) Copyright 2025 Swiss Post Ltd.
 #
 
-# Prefilter the available components
+# Pre-filter the available components for keystore generation.
 # Available components: canton, sdm_config, sdm_tally, voting_server, control_component_1, control_component_2, control_component_3, control_component_4, verifier, printing_component, dispute_resolver
 # See the class ch.post.it.evoting.evotinglibraries.domain.signature.Alias
+# By default the available components are empty and the keystore generation is skipped.
 app:
   component:
-    available: printing_component, canton, sdm_config, sdm_tally, verifier, dispute_resolver
+    available:
 
-  # Prefill the certificate parameters
+  # Pre-fill the certificate parameters.
   certificate:
     country: CH
     locality: Neuchatel

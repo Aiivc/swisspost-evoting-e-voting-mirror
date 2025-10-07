@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.5.1.0</version>
+	<version>1.5.2.0-b0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -44,14 +44,14 @@
 		<maven-enforcer-plugin.version>3.6.1</maven-enforcer-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[21.0.8]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.11]</maven-enforcer-plugin.requiredMavenVersion>
-		<maven-failsafe-plugin.version>3.5.3</maven-failsafe-plugin.version>
-		<maven-javadoc-plugin.version>3.11.2</maven-javadoc-plugin.version>
+		<maven-failsafe-plugin.version>3.5.4</maven-failsafe-plugin.version>
+		<maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.1.1</maven-release-plugin.version>
-		<versions-maven-plugin.version>2.18.0</versions-maven-plugin.version>
-		<spring-boot-maven-plugin.version>3.5.4</spring-boot-maven-plugin.version>
+		<versions-maven-plugin.version>2.19.0</versions-maven-plugin.version>
+		<spring-boot-maven-plugin.version>3.5.6</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2025-08-14T18:05:25+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2025-10-07T14:25:45+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->
@@ -77,8 +77,10 @@
 					<configuration>
 						<nodeAuditAnalyzerEnabled>false</nodeAuditAnalyzerEnabled>
 						<assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>
+						<archiveAnalyzerEnabled>false</archiveAnalyzerEnabled>
 						<nvdApiServerId>owasp-nvd-server</nvdApiServerId>
 						<failBuildOnCVSS>9</failBuildOnCVSS>
+						<suppressionFile>${maven-dependency-check.suppressionFile}</suppressionFile>
 					</configuration>
 				</plugin>
 			</plugins>

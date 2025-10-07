@@ -6,5 +6,6 @@ export enum WorkflowStatus {
 	Ready = 'READY',
 	InProgress = 'IN_PROGRESS',
 	Complete = 'COMPLETE',
+	Warning = 'WARNING',
 	Error = 'ERROR',
 }

@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.messaging;
 
 import java.util.List;
+import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
 
@@ -19,6 +20,8 @@ public interface InProgressMessageRepository extends CrudRepository<InProgressMe
 	Integer countByCorrelationIdAndResponsePayloadIsNotNull(final String correlationId);
 
 	List<InProgressMessage> findAllByCorrelationIdAndResponsePayloadIsNotNull(final String correlationId);
+
+	Optional<InProgressMessage> findFirstByRequestMessageTypeAndContextId(final String requestMessageType, final String contextId);
 
 	@Transactional
 	@Lock(LockModeType.PESSIMISTIC_WRITE)

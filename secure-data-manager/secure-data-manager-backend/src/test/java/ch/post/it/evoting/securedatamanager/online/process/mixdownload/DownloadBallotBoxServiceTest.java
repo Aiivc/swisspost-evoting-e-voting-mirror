@@ -25,13 +25,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineRawPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -53,6 +57,7 @@ class DownloadBallotBoxServiceTest extends TestGroupSetup {
 	private final String ballotBoxId = "64EA41B3881E4BEF81A2CDDAB7597ECB";
 	private final int l = RANDOM.nextInt(5) + 1;
 
+	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository = mock(
 			ControlComponentShufflePayloadFileRepository.class);
@@ -61,7 +66,7 @@ class DownloadBallotBoxServiceTest extends TestGroupSetup {
 
 	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);
 	private final RetryBackoffSpec retryBackoffSpecMock = mock(RetryBackoffSpec.class);
-	private final DownloadBallotBoxService sut = new DownloadBallotBoxService(ballotBoxService, webClientFactory, retryBackoffSpecMock,
+	private final DownloadBallotBoxService sut = new DownloadBallotBoxService(objectMapper, ballotBoxService, webClientFactory, retryBackoffSpecMock,
 			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository);
 
 	@Nested
@@ -120,14 +125,16 @@ class DownloadBallotBoxServiceTest extends TestGroupSetup {
 			final WebClient webClient = mock(WebClient.class);
 			final WebClient.RequestHeadersUriSpec requestHeadersUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
 			final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
-			final Mono<MixDecryptOnlinePayload> mono = mock(Mono.class);
+			final Mono<MixDecryptOnlineRawPayload> rawMono = (Mono<MixDecryptOnlineRawPayload>) mock(Mono.class);
+			final Mono<MixDecryptOnlinePayload> mono = (Mono<MixDecryptOnlinePayload>) mock(Mono.class);
 			when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
 			when(webClient.get()).thenReturn(requestHeadersUriSpec);
 			when(requestHeadersUriSpec.uri(any(Function.class))).thenReturn(requestHeadersUriSpec);
 			when(requestHeadersUriSpec.accept(any())).thenReturn(requestHeadersUriSpec);
 			when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
-			when(responseSpec.bodyToMono(MixDecryptOnlinePayload.class)).thenReturn(mono);
-			when(mono.retryWhen(any())).thenReturn(mono);
+			when(responseSpec.bodyToMono(MixDecryptOnlineRawPayload.class)).thenReturn(rawMono);
+			when(rawMono.retryWhen(any())).thenReturn(rawMono);
+			when(rawMono.map(any(Function.class))).thenReturn(mono);
 			when(mono.block()).thenReturn(mixDecryptOnlinePayload);
 
 			when(controlComponentShufflePayloadFileRepository.savePayload(any())).thenReturn(Path.of("/controlComponentShufflePayloadFile"));

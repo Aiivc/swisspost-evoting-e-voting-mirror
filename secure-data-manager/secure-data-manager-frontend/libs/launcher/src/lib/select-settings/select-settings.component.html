@@ -1,6 +1,6 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 <sdm-page-title
 		[instructions]="'selectSettings.instruction' | translate"
 		[title]="'selectSettings.title' | translate"
@@ -43,17 +43,23 @@
 		{{ 'selectSettings.existingSettings' | translate }}
 	</p>
 	<ul aria-labelledby="existingConfigs" class="list-unstyled">
-		<li *ngFor="let settings of settingsList" class="form-check d-flex align-items-center gap-2 my-3" data-test="election">
-			<input [(ngModel)]="selectedSettings"
-				   [value]="settings"
-				   class="form-check-input"
-				   id="settings--{{settings.id}}"
-				   type="radio">
-			<label class="form-check-label fw-light fs-5" [for]="'settings--' + settings.id">
-				{{ settings.electionEventSeed }} [{{ settings.mode }}]
-				<span class="small text-muted" *ngIf="settings.electionEventDescription">{{ settings.electionEventDescription }}</span>
-				<span class="small text-muted" *ngIf="settings.electionEventId"> / {{ settings.electionEventId }}</span>
-			</label>
-		</li>
+		@for (settings of settingsList; track settings) {
+			<li class="form-check d-flex align-items-center gap-2 my-3" data-test="election">
+				<input [(ngModel)]="selectedSettings"
+					   [value]="settings"
+					   class="form-check-input"
+					   id="settings--{{settings.id}}"
+					   type="radio">
+				<label class="form-check-label fw-light fs-5" [for]="'settings--' + settings.id">
+					{{ settings.electionEventSeed }} [{{ settings.mode }}]
+					@if (settings.electionEventDescription) {
+						<span class="small text-muted">{{ settings.electionEventDescription }}</span>
+					}
+					@if (settings.electionEventId) {
+						<span class="small text-muted"> / {{ settings.electionEventId }}</span>
+					}
+				</label>
+			</li>
+		}
 	</ul>
 }

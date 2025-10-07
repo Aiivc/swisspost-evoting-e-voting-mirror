@@ -3,11 +3,11 @@
 	"$schema": "../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/launcher/src",
 	"prefix": "sdm",
+	"projectType": "library",
 	"tags": [
 		"scope:launcher",
 		"type:feature"
 	],
-	"projectType": "library",
 	"targets": {
 		"test": {
 			"executor": "@nx/jest:jest",

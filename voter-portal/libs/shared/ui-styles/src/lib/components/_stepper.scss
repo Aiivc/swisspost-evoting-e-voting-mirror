@@ -15,14 +15,15 @@ $breakpoint: lg;
 }
 
 vp-stepper {
+  display: block;
+
   @include app.media-breakpoint-down($breakpoint) {
     max-width: 100vw;
+    margin-block: map.get(app.$spacers, 3);
   }
 
   @include app.media-breakpoint-up($breakpoint) {
-    position: sticky;
-    inset-block-start: map.get(app.$spacers, 3);
-    margin-block: map.get(app.$spacers, 3);
+    margin-block: 2 * map.get(app.$spacers, 3);
   }
 }
 

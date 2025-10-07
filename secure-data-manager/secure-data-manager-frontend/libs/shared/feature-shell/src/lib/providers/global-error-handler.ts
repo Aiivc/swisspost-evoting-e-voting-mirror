@@ -2,26 +2,14 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import {ErrorHandler, Injectable, Injector} from '@angular/core';
-import {environment} from '@sdm/shared-ui-config';
-import {ToastService} from '@sdm/shared-ui-services';
+import {ErrorHandler, Injectable} from '@angular/core';
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
-  constructor(private readonly injector: Injector) {}
-
-  private _toastService?: ToastService;
-
-  get toastService(): ToastService {
-    if (!this._toastService)
-      this._toastService = this.injector.get(ToastService);
-    return this._toastService;
-  }
+  constructor() {}
 
   handleError(error?: unknown) {
-    this.toastService.error('error.generic');
-
-    if (error && !environment.production) {
+    if (error) {
       console.error(error);
     }
   }

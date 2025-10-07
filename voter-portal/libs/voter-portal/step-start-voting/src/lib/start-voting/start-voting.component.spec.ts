@@ -88,7 +88,7 @@ describe('StartVotingComponent', () => {
 
 		faqButton.click();
 
-		expect(faqService.showFAQ).toBeCalled();
+		expect(faqService.showFAQ).toHaveBeenCalled();
 	});
 
 	describe('start voting key input', () => {

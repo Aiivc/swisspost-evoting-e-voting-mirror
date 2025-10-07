@@ -185,7 +185,7 @@
 				"DEFAULT": "Die Konfiguration ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
 				"LOADING_SUMMARY_ERROR": "Die Informationen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
 				"IO_EXCEPTION": "Die Datei konnte nicht gelesen werden. Bitte überprüfen Sie die Datei und versuchen Sie es erneut.",
-				"UNCHECKED_IO_EXCEPTION": "Die Datei konnte nicht geladen werden. Bitte überprüfen Sie, dass der input-Order existiert und versuchen Sie es erneut."
+				"UNCHECKED_IO_EXCEPTION": "Die Datei konnte nicht geladen werden. Bitte überprüfen Sie, dass der input-Ordner existiert und versuchen Sie es erneut."
 			}
 		}
 	},
@@ -233,7 +233,7 @@
 				"error": {
 					"DEFAULT": "Der Export ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
 					"BAD_SDM_OUTPUT_FOLDER_PATH": "Der Export ist fehlgeschlagen. Bitte überprüfen Sie den Dateipfad und versuchen Sie es erneut.",
-					"OUTPUT_FOLDER_MISSING": "Der Export ist fehlgeschlagen. Bitte überprüfen Sie, dass der output-Order existiert und versuchen Sie es erneut."
+					"OUTPUT_FOLDER_MISSING": "Der Export ist fehlgeschlagen. Bitte überprüfen Sie, dass der output-Ordner existiert und versuchen Sie es erneut."
 				}
 			}
 		},
@@ -350,13 +350,22 @@
 	"dataCollection": {
 		"title": {
 			"setup": "Datensammlung für den Verifier (Setup)",
-			"tally": "Generating Tally File and Collecting Data for the Verifier (Tally)"
+			"tally": "Generierung der Auszählungsdatei und Datensammlung für den Verifier (Tally)"
 		},
-		"instruction": "Bitte starten Sie die Generierung der Auszählungsdatei und die Datensammlung für den Verifier.",
+		"instruction": {
+			"setup": "Bitte starten Sie die Datensammlung für den Verifier.",
+			"tally": "Bitte starten Sie die Generierung der Auszählungsdatei und die Datensammlung für den Verifier."
+		},
 		"pageActions": {
 			"collect": "Daten sammeln",
-			"complete": "Dataset und Auszählungsdatei wurde erfolgreich erstellt.",
-			"instruction": "Bitte starten Sie die Generierung der Auszählungsdatei und die Datensammlung für den Verifier.",
+			"complete": {
+				"setup": "Dataset wurde erfolgreich erstellt.",
+				"tally": "Dataset und Auszählungsdatei wurde erfolgreich erstellt."
+			},
+			"instruction": {
+				"setup": "Bitte starten Sie die Datensammlung für den Verifier.",
+				"tally": "Bitte starten Sie die Generierung der Auszählungsdatei und die Datensammlung für den Verifier."
+			},
 			"inProgress": "Datensammlung läuft...",
 			"error": {
 				"DEFAULT": "Die Datensammlung ist fehlgeschlagen.",
@@ -370,7 +379,7 @@
 			"filename": "Dateiname"
 		},
 		"tallyFileInfo": {
-			"title": "Informationen zur Tally-Datei",
+			"title": "Informationen zur Auszählungsdatei",
 			"targetFolder": "Zielordner",
 			"filename": "Dateiname"
 		}
@@ -396,12 +405,12 @@
 			"complete": "Die Druckdatei wurde erfolgreich generiert.",
 			"error": {
 				"DEFAULT": "Die Generierung ist fehlgeschlagen.",
-				"OUTPUT_FOLDER_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, dass der print-output-Order existiert und versuchen Sie es erneut.",
+				"OUTPUT_FOLDER_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, dass der print-output-Ordner existiert und versuchen Sie es erneut.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, ob die configuration-anonymized.xml vorhanden ist und versuchen Sie es erneut."
 			}
 		},
 		"printInfo": {
-			"title": "Druckinfo",
+			"title": "Informationen zur Druckdatei",
 			"targetFolder": "Zielordner",
 			"filename": "Dateiname"
 		}
@@ -413,7 +422,13 @@
 			"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal.",
 			"inProgress": "Konfigurations-Upload läuft...",
 			"processCompleted": "Die Konfiguration wurde erfolgreich hochgeladen.",
+			"warning": {
+				"NOT_SYNCHRONIZED": "Die lokale Konfiguration ist nicht mit der Serverkonfiguration synchronisiert.",
+				"NO_CONFIGURATION": "Die Konfigurationsdatei und/oder die Bilder des Wahlportals fehlen oder sind beschädigt."
+			},
 			"submit": "Hochladen",
+			"reload": "Neu laden",
+			"SearchConfiguration": "Konfiguration wird gesucht...",
 			"error": {
 				"DEFAULT": "Das Hochladen der Konfiguration des Wahl- und Abstimmungsportals ist fehlgeschlagen.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "Die bereitgestellten Dateien haben nicht das richtige Format."
@@ -429,6 +444,19 @@
 			"NOT_FOUND": "Nicht gefunden",
 			"NOT_SYNCHRONIZED": "Nicht synchronisiert",
 			"SYNCHRONIZED": "Synchronisiert"
+		},
+		"information" : "Konfigurationsdatei",
+		"displayWriteInFAQ": {
+			"label": "FAQ zu handschriftlichen Stimmen",
+			"show": "Angezeigt",
+			"showNot": "Nicht angezeigt",
+			"unknown": "Unbekannt"
+		},
+		"extendedAuthenticationFactor": {
+			"label": "Erweitertes Authentifizierungsmerkmal",
+			"yob": "Geburtsjahr",
+			"dob": "Geburtsdatum",
+			"unknown": "Unbekannt"
 		}
 	},
 	"mixAndDownload": {
@@ -558,15 +586,15 @@
 				"mode": "Modus des Secure Data Managers",
 				"voterPortalHost": "URL des Wahl- und Abstimmungsportals",
 				"votingServerHost": "URL des Voting Servers",
-				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
-				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)"
+				"twoWaySSLLocation": "Speicherort des Two-Way-TLS-Keystores (.p12-Datei)",
+				"twoWaySSLPwdLocation": "Speicherort des Two-Way-TLS-Passworts (.txt-Datei)"
 			},
 			"connectionConfigSection": {
 				"title": "Verbindungskonfiguration",
 				"voterPortalHost": "URL des Wahl- und Abstimmungsportals",
 				"votingServerHost": "URL des Voting Servers",
-				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
-				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)",
+				"twoWaySSLLocation": "Speicherort des Two-Way-TLS-Keystores (.p12-Datei)",
+				"twoWaySSLPwdLocation": "Speicherort des Two-Way-TLS-Passworts (.txt-Datei)",
 				"useProxy": "Proxy verwenden",
 				"proxyConfig": "Proxy-Konfiguration",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
@@ -579,7 +607,7 @@
 				"externalConfigurationFolder": "Speicherort der externen Konfigurationsdatei (configuration-anonymized.xml).",
 				"printFolder": "Ordner für die Druckdatei",
 				"verifierFolder": "Ordner für Verifier-Daten",
-				"tallyFolder": "Ordner für Tally-Daten",
+				"tallyFolder": "Ordner für Auszählungsdatei",
 				"voterPortalConfigurationFolder": "Ordner für die Konfiguration des Wahl- und Abstimmungsportals",
 				"disFolder": "Ordner der DIS-Daten",
 				"password": "Verschlüsselungspasswort für den SDM Import/Export und das Verifier-Dataset"

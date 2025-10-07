@@ -1,20 +1,21 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2025 Swiss Post Ltd.
+-->
 <table [attr.aria-describedby]="describedById" class="ballot-boxes-table table align-middle mt-2 mb-0">
 	<thead>
 	<tr>
 		<th class="w-0" scope="col">
-			<input
-				#mainCheckbox
-				(ngModelChange)="selectOrUnselectAll($event)"
-				*ngIf="selectableBallotBoxes.size"
-				[disabled]="!enableCheckbox"
-				[attr.aria-label]="'ballotBoxList.selectAll' | translate"
-				[ngModel]="allSelected"
-				class="form-check-input"
-				type="checkbox"
-			/>
+			@if (selectableBallotBoxes.size) {
+				<input
+					#mainCheckbox
+					(ngModelChange)="selectOrUnselectAll($event)"
+					[disabled]="!enableCheckbox"
+					[attr.aria-label]="'ballotBoxList.selectAll' | translate"
+					[ngModel]="allSelected"
+					class="form-check-input"
+					type="checkbox"
+				/>
+			}
 		</th>
 		<th class="ps-3" scope="col">
 			{{ 'ballotBoxList.category' | translate }}
@@ -41,15 +42,16 @@
 	</tr>
 	</thead>
 	<tbody>
-	<tr
-			(isSelectable)="toggleFromSelectableList(ballotBox, $event)"
-			(selectedChange)="selectOrUnselect(ballotBox, $event)"
-			*ngFor="let ballotBox of ballotBoxes"
-			[ballotBox]="ballotBox"
-			[isSelected]="selectedBallotBoxes.has(ballotBox)"
-			[isShownWhenIdle]="showIdle"
-			[isCheckboxEnabled]="enableCheckbox"
-			sdm-ballot-box-list-item
-	></tr>
+		@for (ballotBox of ballotBoxes; track ballotBox) {
+			<tr
+					(isSelectable)="toggleFromSelectableList(ballotBox, $event)"
+					(selectedChange)="selectOrUnselect(ballotBox, $event)"
+					[ballotBox]="ballotBox"
+					[isSelected]="selectedBallotBoxes.has(ballotBox)"
+					[isShownWhenIdle]="showIdle"
+					[isCheckboxEnabled]="enableCheckbox"
+					sdm-ballot-box-list-item
+			></tr>
+		}
 	</tbody>
 </table>

@@ -55,7 +55,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineRawPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -217,13 +217,13 @@ class MixDecryptControllerIT extends ArtemisSupport {
 
 		responseSpec.expectStatus().isOk();
 
-		final MixDecryptOnlinePayload payload = responseSpec.expectBody(MixDecryptOnlinePayload.class).returnResult().getResponseBody();
+		final MixDecryptOnlineRawPayload payload = responseSpec.expectBody(MixDecryptOnlineRawPayload.class).returnResult().getResponseBody();
 
 		assertNotNull(payload);
 		assertEquals(electionEventId, payload.electionEventId());
 		assertEquals(ballotBoxId, payload.ballotBoxId());
-		assertNotNull(payload.controlComponentShufflePayloads());
-		assertEquals(4, payload.controlComponentShufflePayloads().size());
+		assertNotNull(payload.controlComponentShuffleRawPayloads());
+		assertEquals(4, payload.controlComponentShuffleRawPayloads().size());
 	}
 
 	private void getMixnetInitialCiphertextsProcessor() throws InterruptedException {
@@ -449,14 +449,14 @@ class MixDecryptControllerIT extends ArtemisSupport {
 
 		response.expectStatus().isOk();
 
-		final MixDecryptOnlinePayload payload = response.expectBody(MixDecryptOnlinePayload.class).returnResult().getResponseBody();
+		final MixDecryptOnlineRawPayload payload = response.expectBody(MixDecryptOnlineRawPayload.class).returnResult().getResponseBody();
 
 		assertNotNull(payload);
 		assertEquals(electionEventId, payload.electionEventId());
 		assertEquals(ballotBoxId, payload.ballotBoxId());
-		assertNotNull(payload.controlComponentBallotBoxPayloads());
-		assertNotNull(payload.controlComponentShufflePayloads());
-		assertEquals(4, payload.controlComponentShufflePayloads().size());
+		assertNotNull(payload.controlComponentBallotBoxRawPayloads());
+		assertNotNull(payload.controlComponentShuffleRawPayloads());
+		assertEquals(4, payload.controlComponentShuffleRawPayloads().size());
 	}
 
 }

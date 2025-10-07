@@ -175,15 +175,15 @@
 		},
 		"confirmation": "I confirm that all the information is correct.",
 		"pageActions": {
-			"instruction": "Please validate the Election event contest and start the preconfiguration.",
-			"loadingSummary": "Loading contest summary...",
+			"instruction": "Please validate the Election event and start the preconfiguration.",
+			"loadingSummary": "Loading election event summary...",
 			"preConfigure": "Preconfigure",
 			"reload": "Reload",
 			"inProgress": "Preconfiguration in progress...",
 			"complete": "Preconfiguration has been processed successfully!",
 			"error": {
 				"DEFAULT": "The preconfiguration of the election event has failed. Please try again.",
-				"LOADING_SUMMARY_ERROR": "The loading of the contest summary has failed. Please try again.",
+				"LOADING_SUMMARY_ERROR": "The loading of the election event summary has failed. Please try again.",
 				"IO_EXCEPTION": "The file could not be read. Please check the file and try again.",
 				"UNCHECKED_IO_EXCEPTION": "The file upload has failed. Please check that the input folder exists and try again."
 			}
@@ -205,7 +205,7 @@
 	},
 	"dataExchange": {
 		"exportInfo": {
-			"title": "Export info",
+			"title": "Export Information",
 			"targetFolder": "Target folder",
 			"filename": "Export filename"
 		},
@@ -280,10 +280,10 @@
 	"generate": {
 		"title": "Generation of Verification Card Sets",
 		"instruction": "Please wait for the generation to complete.",
-		"description": "Please wait until generate finished.",
+		"description": "Please wait until the generation is finished.",
 		"pageActions": {
 			"generate": "Generate",
-			"instruction": "Please start generate.",
+			"instruction": "Please start the generation.",
 			"inProgress": "Generation in progress...",
 			"processCompleted": "All the verification card sets have been generated.",
 			"error": "The generation of the verification card sets has failed. Please try again."
@@ -294,9 +294,9 @@
 		"instruction": "Please wait for the request CC keys to complete.",
 		"pageActions": {
 			"request": "Request",
-			"instruction": "Please start the Request Encryption Keys of the Control Components.",
+			"instruction": "Please start the request for control component encryption keys.",
 			"inProgress": "Request CC keys in progress...",
-			"processCompleted": "The Request Encryption Keys of the Control Components has been completed.",
+			"processCompleted": "The request for control component encryption keys has been completed.",
 			"error": "The request of the encryption keys of the control components has failed. Please try again."
 		}
 	},
@@ -308,7 +308,7 @@
 		"instruction": "Please wait for the upload configuration to complete.",
 		"pageActions": {
 			"upload": "Upload",
-			"instruction": "Please start upload.",
+			"instruction": "Please start the upload.",
 			"inProgress": {
 				"1": "Upload configuration 1 in progress...",
 				"2": "Upload configuration 2 in progress..."
@@ -341,7 +341,7 @@
 		"instruction": "Please start the computation of the verification card sets.",
 		"pageActions": {
 			"compute": "Compute",
-			"instruction": "Please start compute.",
+			"instruction": "Please start the computation.",
 			"inProgress": "Computation in progress...",
 			"processCompleted": "Computation has been processed successfully!",
 			"error": "The computation of the verification card sets has failed. Please try again."
@@ -352,11 +352,20 @@
 			"setup": "Collecting Data for the Verifier (Setup)",
 			"tally": "Generating Tally File and Collecting Data for the Verifier (Tally)"
 		},
-		"instruction": "Please start the generation of the tally file and the collection of the Verifier dataset.",
+		"instruction": {
+			"setup": "Please start the collection of the Verifier dataset.",
+			"tally": "Please start the generation of the tally file and the collection of the Verifier dataset."
+		},
 		"pageActions": {
 			"collect": "Collect",
-			"complete": "Dataset and tally file has been successfully created.",
-			"instruction": "Please start the generation of the tally file and the collection of the Verifier dataset.",
+			"complete": {
+				"setup": "Dataset has been successfully created.",
+				"tally": "Dataset and tally file have been successfully created."
+			},
+			"instruction": {
+				"setup": "Please start the collection of the Verifier dataset.",
+				"tally": "Please start the generation of the tally file and the collection of the Verifier dataset."
+			},
 			"inProgress": "Data collection in progress...",
 			"error": {
 				"DEFAULT": "The data collection has failed.",
@@ -365,7 +374,7 @@
 			}
 		},
 		"datasetInfo": {
-			"title": "Dataset info",
+			"title": "Dataset Information",
 			"targetFolder": "Target folder",
 			"filename": "Filename"
 		},
@@ -401,7 +410,7 @@
 			}
 		},
 		"printInfo": {
-			"title": "Print info",
+			"title": "Print File Information",
 			"targetFolder": "Target folder",
 			"filename": "Filename"
 		}
@@ -413,7 +422,13 @@
 			"instruction": "Please configure the voter portal.",
 			"inProgress": "Configuration upload in progress...",
 			"processCompleted": "Configuration has been successfully uploaded.",
+			"warning": {
+				"NOT_SYNCHRONIZED": "The local configuration is not synchronized with the server configuration.",
+				"NO_CONFIGURATION": "The configuration file and/or the voting portal images are missing or corrupted."
+			},
 			"submit": "Upload",
+			"reload": "Reload",
+			"SearchConfiguration": "Searching for configuration...",
 			"error": {
 				"DEFAULT": "The upload of the voter portal configuration failed.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "The files you provided are not in the right format."
@@ -429,6 +444,19 @@
 			"NOT_FOUND": "Not found",
 			"NOT_SYNCHRONIZED": "Not synchronized",
 			"SYNCHRONIZED": "Synchronized"
+		},
+		"information" : "Configuration file",
+		"displayWriteInFAQ": {
+			"label": "Write-in FAQ",
+			"show": "Displayed",
+			"showNot": "Not displayed",
+			"unknown": "Unknown"
+		},
+		"extendedAuthenticationFactor": {
+			"label": "Extended Authentication Factor",
+			"yob": "Year of Birth",
+			"dob": "Date of Birth",
+			"unknown": "Unknown"
 		}
 	},
 	"mixAndDownload": {
@@ -561,8 +589,8 @@
 				"title": "Connection configuration",
 				"voterPortalHost": "Voter Portal URL",
 				"votingServerHost": "Voting Server URL",
-				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
-				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)",
+				"twoWaySSLLocation": "Two way TLS keystore location (.p12 file)",
+				"twoWaySSLPwdLocation": "Two way TLS password location (.txt file)",
 				"useProxy": "Use a proxy",
 				"proxyConfig": "Proxy configuration.",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"

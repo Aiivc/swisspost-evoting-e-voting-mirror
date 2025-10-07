@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, DestroyRef} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslateModule} from '@ngx-translate/core';
@@ -18,7 +18,6 @@ import {Summary, SummaryComponent} from "e-voting-libraries-ui-kit";
 	selector: 'sdm-preconfigure',
 	standalone: true,
 	imports: [
-		CommonModule,
 		TranslateModule,
 		PageActionsComponent,
 		ProgressComponent,
@@ -26,7 +25,7 @@ import {Summary, SummaryComponent} from "e-voting-libraries-ui-kit";
 		SummaryComponent,
 		TranslateModule,
 		NextButtonComponent,
-		PageTitleComponent,
+		PageTitleComponent
 	],
 	templateUrl: './pre-configure.component.html',
 })

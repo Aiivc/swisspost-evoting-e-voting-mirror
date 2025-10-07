@@ -44,6 +44,7 @@ export class ProcessCancellationService {
 		const processCancellationModalConfig: ConfirmationModalConfig = {
 			title: 'cancelvote.title',
 			content: 'cancelvote.note',
+			confirmIcon: 'box-arrow-in-right',
 			confirmLabel: 'cancelvote.yes',
 			cancelLabel: 'cancelvote.no',
 			modalOptions: { size: 'lg' },
@@ -62,6 +63,7 @@ export class ProcessCancellationService {
 		const processExitModalConfig: ConfirmationModalConfig = {
 			title: 'leaveprocess.title',
 			content: 'leaveprocess.note',
+			confirmIcon: 'box-arrow-in-right',
 			confirmLabel: 'leaveprocess.yes',
 			cancelLabel: 'leaveprocess.no',
 			modalOptions: { size: 'lg' },
@@ -79,6 +81,7 @@ export class ProcessCancellationService {
 		const processQuitModalConfig: ConfirmationModalConfig = {
 			title: 'quitprocess.title',
 			content: 'quitprocess.note',
+			confirmIcon: 'box-arrow-in-right',
 			confirmLabel: 'quitprocess.yes',
 			cancelLabel: 'quitprocess.no',
 			modalOptions: { size: 'lg' },

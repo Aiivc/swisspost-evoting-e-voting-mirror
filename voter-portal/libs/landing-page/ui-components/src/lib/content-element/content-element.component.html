@@ -15,6 +15,15 @@
 		}
 	</vp-content-element-alert>
 }
+@if (isLinkListContentElement(contentElement) && contentElement; as linkListContentElement) {
+	<ul class="list-unstyled d-flex flex-column flex-md-row column-gap-3 row-gap-2 mb-0">
+		@for (linkElement of linkListContentElement.linkList.linkElements; track linkElement) {
+			<li>
+				<vp-content-element-link [element]="linkElement"/>
+			</li>
+		}
+	</ul>
+}
 @if (isContainerContentElement(contentElement) && contentElement; as containerContentElement) {
 	<vp-content-element-container [element]="containerContentElement.container">
 		@for (contentElement of containerContentElement.container.contentElements; track $index) {
@@ -27,6 +36,9 @@
 }
 @if (isButtonContentElement(contentElement) && contentElement; as buttonContentElement) {
 	<vp-content-element-button [element]="buttonContentElement.button"/>
+}
+@if (isLinkContentElement(contentElement) && contentElement; as linkContentElement) {
+	<vp-content-element-link [element]="linkContentElement.link"/>
 }
 @if (isAccordionContentElement(contentElement) && contentElement; as accordionContentElement) {
 	<vp-content-element-accordion [element]="accordionContentElement.accordion">

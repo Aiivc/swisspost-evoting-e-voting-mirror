@@ -63,6 +63,7 @@
 			mask="0000 0000 0"
 			[showMaskTyped]="true"
 			[specialCharacters]="[' ']"
+			inputmode="numeric"
 			required
 			vpMultilineInput
 		></textarea>
@@ -107,7 +108,7 @@
 					'cast.main.warning.voteiscast';
 					key as infoParagraph
 				"
-				[innerHTML]="infoParagraph | translate"
+				[innerHTML]="infoParagraph | translate | markdown"
 			></p>
 		</div>
 	</div>

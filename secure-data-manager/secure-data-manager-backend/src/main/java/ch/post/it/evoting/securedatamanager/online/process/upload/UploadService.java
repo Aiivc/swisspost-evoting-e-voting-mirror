@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.UPLOAD_CONFIGURATION_1;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
@@ -51,10 +50,11 @@ public class UploadService {
 	}
 
 	private void performUpload(final String electionEventId, final WorkflowStep uploadConfigurationStep) {
-		if (uploadConfigurationStep.equals(UPLOAD_CONFIGURATION_1)) {
-			uploadVerificationCardSetService.upload(electionEventId);
-		} else {
-			uploadElectoralBoardService.upload(electionEventId);
+		switch (uploadConfigurationStep) {
+		case UPLOAD_CONFIGURATION_1 -> uploadVerificationCardSetService.upload(electionEventId);
+		case UPLOAD_CONFIGURATION_2 -> uploadElectoralBoardService.upload(electionEventId);
+		default -> throw new IllegalArgumentException(
+				String.format("Unsupported upload configuration step. [WorkflowStep: %s]", uploadConfigurationStep));
 		}
 	}
 

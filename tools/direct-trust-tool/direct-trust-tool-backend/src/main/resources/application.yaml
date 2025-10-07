@@ -3,6 +3,8 @@
 #
 
 app:
+  component:
+    available:
   directory:
     output: output
   certificate:

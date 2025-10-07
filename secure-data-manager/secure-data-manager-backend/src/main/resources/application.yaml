@@ -21,10 +21,10 @@ spring:
   webflux:
     retry:
       backoff:
-        # Defines the maximum number of retry attempts to allow for the backoff. Default is 3.
-        max-attempts: 3
-        # Defines the minimum Duration in milliseconds for the first backoff. Default is 5000.
-        min-backoff: 5000
+        # Defines the maximum number of retry attempts to allow for the backoff. Default is 5.
+        max-attempts: 5
+        # Defines the minimum Duration in milliseconds for the first backoff. Default is 10000.
+        min-backoff: 10000
 
   # Database
   datasource:

@@ -16,6 +16,8 @@ describe('NavigationEffects', () => {
 	let effects: NavigationEffects;
 	let router: Router;
 
+	const trustedNavigationExtras = {'info': {'trusted': true}};
+
 	beforeEach(() => {
 		TestBed.configureTestingModule({
 			imports: [RouterTestingModule],
@@ -35,7 +37,7 @@ describe('NavigationEffects', () => {
 			}),
 		);
 		effects.navigateToChoose$.subscribe();
-		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose']);
+		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose'], trustedNavigationExtras);
 	});
 
 	it('should navigate to the start voting page after the legal terms have been agreed', () => {
@@ -47,7 +49,7 @@ describe('NavigationEffects', () => {
 			}),
 		);
 		effects.navigateToChoose$.subscribe();
-		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose']);
+		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose'], trustedNavigationExtras);
 	});
 
 	it('should navigate to the choose page after the ballot has been loaded', () => {
@@ -59,13 +61,13 @@ describe('NavigationEffects', () => {
 			}),
 		);
 		effects.navigateToChoose$.subscribe();
-		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose']);
+		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose'], trustedNavigationExtras);
 	});
 
 	it('should navigate to the choose page after the vote seal has been canceled', () => {
 		actions$ = of(ReviewActions.sealVoteCanceled());
 		effects.navigateToChoose$.subscribe();
-		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose']);
+		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose'], trustedNavigationExtras);
 	});
 
 	it('should navigate to the verify page after the short choice return codes have been loaded', () => {
@@ -78,7 +80,7 @@ describe('NavigationEffects', () => {
 			}),
 		);
 		effects.navigateToVerify$.subscribe();
-		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/verify']);
+		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/verify'], trustedNavigationExtras);
 	});
 
 	it('should navigate to the confirm page after the vote cast return code has been loaded', () => {
@@ -86,6 +88,6 @@ describe('NavigationEffects', () => {
 			StartVotingActions.voteCastReturnCodeLoaded({ voteCastReturnCode: '' }),
 		);
 		effects.navigateToConfirm$.subscribe();
-		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/confirm']);
+		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/confirm'], trustedNavigationExtras);
 	});
 });

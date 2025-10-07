@@ -8,7 +8,8 @@ import java.util.Comparator;
 import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
+import ch.post.it.evoting.directtrusttool.backend.process.downloadkeystores.KeystoresDownloadService;
+import ch.post.it.evoting.directtrusttool.backend.process.sharepublickeys.PublicKeysSharingService;
 
 import picocli.CommandLine;
 
@@ -26,10 +27,10 @@ public class PublicKeysFingerprintCommand implements Runnable {
 	)
 	private String sessionId;
 
-	private final KeystoresDownloadService keystoresDownloadService;
+	private final PublicKeysSharingService publicKeysSharingService;
 
-	public PublicKeysFingerprintCommand(final KeystoresDownloadService keystoresDownloadService) {
-		this.keystoresDownloadService = keystoresDownloadService;
+	public PublicKeysFingerprintCommand(final PublicKeysSharingService publicKeysSharingService) {
+		this.publicKeysSharingService = publicKeysSharingService;
 	}
 
 	@Override
@@ -38,7 +39,7 @@ public class PublicKeysFingerprintCommand implements Runnable {
 			"java:S3457" // Because of the formating of the printf, we do not want to use String.format
 	})
 	public void run() {
-		final ImmutableMap<String, String> fingerprints = keystoresDownloadService.extractFingerprints(sessionId);
+		final ImmutableMap<String, String> fingerprints = publicKeysSharingService.extractFingerprints(sessionId);
 
 		System.out.println();
 		System.out.println("FINGERPRINTS");

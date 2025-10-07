@@ -3,27 +3,13 @@
  */
 package ch.post.it.evoting.tools.xmlsignature;
 
-import java.io.IOException;
 import java.nio.file.Path;
-import java.security.KeyStore;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.PrivateKey;
-import java.security.UnrecoverableKeyException;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
 import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import com.google.common.annotations.VisibleForTesting;
-
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureGeneration;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.tools.xmlsignature.keystore.KeystoreRepository;
 
 @Component
@@ -36,6 +22,7 @@ public class XmlSignatureCommandLine {
 			+ "> <"
 			+ String.join("|", Arrays.stream(Action.values()).map(Action::name).toList())
 			+ "> <filePath>";
+
 	private final KeystoreRepository keystoreRepository;
 
 	public XmlSignatureCommandLine(final KeystoreRepository keystoreRepository) {
@@ -74,44 +61,4 @@ public class XmlSignatureCommandLine {
 		}
 	}
 
-	@VisibleForTesting
-	protected SignatureGeneration getSignatureGeneration(final KeystoreRepository keystoreRepository, final Alias signingAlias) {
-		if (signingAlias != null) {
-			char[] password = {};
-			try {
-				password = Arrays.copyOf(keystoreRepository.getKeystorePassword(), keystoreRepository.getKeystorePassword().length);
-				final KeyStore keyStore = KeyStore.getInstance("PKCS12");
-				keyStore.load(keystoreRepository.getKeyStore(), password);
-
-				final PrivateKey privateKey = (PrivateKey) keyStore.getKey(signingAlias.get(), password);
-				final X509Certificate certificate = (X509Certificate) keyStore.getCertificate(signingAlias.get());
-
-				return SignatureFactory.getInstance().createSignatureGeneration(privateKey, certificate);
-			} catch (final KeyStoreException | CertificateException | IOException | NoSuchAlgorithmException | UnrecoverableKeyException e) {
-				throw new IllegalArgumentException(e);
-			} finally {
-				Arrays.fill(password, '0');
-			}
-		} else {
-			return (message, additionalContextData) -> {
-				throw new IllegalStateException("No signing alias provided");
-			};
-		}
-	}
-
-	@VisibleForTesting
-	protected SignatureVerification getSignatureVerification(final KeystoreRepository keystoreRepository) {
-		char[] password = {};
-		try {
-			password = Arrays.copyOf(keystoreRepository.getKeystorePassword(), keystoreRepository.getKeystorePassword().length);
-			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
-			keyStore.load(keystoreRepository.getKeyStore(), password);
-
-			return SignatureFactory.getInstance().createSignatureVerification(keyStore);
-		} catch (final KeyStoreException | CertificateException | IOException | NoSuchAlgorithmException e) {
-			throw new IllegalArgumentException(e);
-		} finally {
-			Arrays.fill(password, '0');
-		}
-	}
 }

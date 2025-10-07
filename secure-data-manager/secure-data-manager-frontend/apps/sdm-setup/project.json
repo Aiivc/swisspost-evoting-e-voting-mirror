@@ -94,7 +94,8 @@
 			"options": {
 				"port": 4200,
 				"proxyConfig": "apps/sdm-setup/src/proxy.conf.json"
-			}
+			},
+			"continuous": true
 		},
 		"extract-i18n": {
 			"executor": "@angular-devkit/build-angular:extract-i18n",

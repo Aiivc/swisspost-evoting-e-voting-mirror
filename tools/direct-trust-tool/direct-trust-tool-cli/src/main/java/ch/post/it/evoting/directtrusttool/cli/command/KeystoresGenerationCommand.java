@@ -9,8 +9,8 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystorePropertiesDto;
-import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
+import ch.post.it.evoting.directtrusttool.backend.process.generatekeystores.KeystorePropertiesDto;
+import ch.post.it.evoting.directtrusttool.backend.process.generatekeystores.KeystoresGenerationService;
 import ch.post.it.evoting.directtrusttool.cli.command.converter.ComponentConverter;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineRawPayload;
 
 @RestController
 @RequestMapping("/api/v1/tally/")
@@ -55,10 +56,10 @@ public class MixDecryptController {
 	}
 
 	/**
-	 * Get a MixDecryptOnlinePayload if the mixing is finished.
+	 * Get a MixDecryptOnlineRawPayload if the mixing is finished.
 	 */
 	@GetMapping("/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download")
-	public ResponseEntity<MixDecryptOnlinePayload> download(
+	public ResponseEntity<MixDecryptOnlineRawPayload> download(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
@@ -67,11 +68,17 @@ public class MixDecryptController {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		LOGGER.info("Download MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
+		LOGGER.info("Downloading MixDecryptOnlineRawPayload. [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-		return mixDecryptOnlinePayloadService.getMixDecryptOnlinePayloads(electionEventId, ballotBoxId)
-				.map(mixDecryptOnlinePayload -> new ResponseEntity<>(mixDecryptOnlinePayload, HttpStatus.OK))
+		final ResponseEntity<MixDecryptOnlineRawPayload> mixDecryptOnlineRawPayloadResponseEntity = mixDecryptOnlinePayloadService.getMixDecryptOnlineRawPayload(
+						electionEventId, ballotBoxId)
+				.map(mixDecryptOnlineRawPayload -> new ResponseEntity<>(mixDecryptOnlineRawPayload, HttpStatus.OK))
 				.orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+
+		LOGGER.info("Download MixDecryptOnlineRawPayload completed. [electionEventId: {}, ballotBoxId:{}, status: {}]", electionEventId, ballotBoxId,
+				mixDecryptOnlineRawPayloadResponseEntity.getStatusCode());
+
+		return mixDecryptOnlineRawPayloadResponseEntity;
 	}
 
 	/**

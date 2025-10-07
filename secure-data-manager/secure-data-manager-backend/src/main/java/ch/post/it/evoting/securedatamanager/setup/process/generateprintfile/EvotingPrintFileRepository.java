@@ -32,6 +32,7 @@ import org.springframework.stereotype.Repository;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
+import ch.post.it.evoting.evotinglibraries.toolbox.OutputToInputStreamConverter;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
@@ -76,20 +77,9 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 
 		final Path xmlFilePath = pathResolver.resolvePrintingOutputPath().resolve(filename);
 
-		try (final PipedOutputStream printOutput = new PipedOutputStream();
-				final PipedInputStream printInput = new PipedInputStream(printOutput);
+		try (final OutputToInputStreamConverter converter = new OutputToInputStreamConverter();
+				final InputStream printInput = converter.convert(os -> write(os, votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD));
 				final OutputStream signedPrintOutput = Files.newOutputStream(xmlFilePath)) {
-
-			final Thread t = new Thread(() -> {
-				write(printOutput, votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD);
-				try {
-					// close stream to make content available to connected PipedInputStream 'printInput'
-					printOutput.close();
-				} catch (final IOException e) {
-					throw new UncheckedIOException("Error when closing print output stream", e);
-				}
-			});
-			t.start();
 
 			LOGGER.debug("Signing setup component evoting print... [electionEventId: {}]", electionEventId);
 			sign(printInput, signedPrintOutput);

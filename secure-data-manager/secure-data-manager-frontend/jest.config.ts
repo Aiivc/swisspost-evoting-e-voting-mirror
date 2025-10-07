@@ -1,8 +1,8 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {getJestProjects} from '@nx/jest';
+import {getJestProjectsAsync} from '@nx/jest';
 
-export default {
-	projects: getJestProjects(),
-};
+export default async () => ({
+	projects: await getJestProjectsAsync(),
+});

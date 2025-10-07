@@ -22,6 +22,7 @@ export class ConfirmationService {
 
 		modalRef.componentInstance.content = config.content;
 		modalRef.componentInstance.title = config.title ?? 'common.confirmaction';
+		modalRef.componentInstance.confirmIcon = config.confirmIcon;
 		modalRef.componentInstance.confirmLabel =
 			config.confirmLabel ?? 'common.confirm';
 		modalRef.componentInstance.cancelLabel =

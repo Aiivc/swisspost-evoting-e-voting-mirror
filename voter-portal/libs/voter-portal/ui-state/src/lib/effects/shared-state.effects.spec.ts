@@ -14,7 +14,7 @@ import {
 	Voter,
 	VoterPortalConfig,
 } from '@vp/voter-portal-util-types';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { Observable } from 'rxjs';
 import { StartVotingActions } from '@vp/voter-portal-ui-state';
 

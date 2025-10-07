@@ -53,29 +53,17 @@
 
 	<p aria-live="polite" class="small fst-italic" id="resultCount">
 		<!-- no search -->
-		@if (!displayListLine1.value && lists.length === 1) {
+		@if (!displayListLine1.value) {
 			{{
-				'listselection.searchresults.nosearch.singular'
-					| translate: searchResultsProperties
-			}}
-		}
-		@if (!displayListLine1.value && lists.length > 1) {
-			{{
-				'listselection.searchresults.nosearch.plural'
+				'listselection.searchresults.nosearch'
 					| translate: searchResultsProperties
 			}}
 		}
 
 		<!-- search and results -->
-		@if (displayListLine1.value && filteredLists.length === 1) {
+		@if (displayListLine1.value && filteredLists?.length) {
 			{{
-				'listselection.searchresults.numberofresults.singular'
-					| translate: searchResultsProperties
-			}}
-		}
-		@if (displayListLine1.value && filteredLists.length > 1) {
-			{{
-				'listselection.searchresults.numberofresults.plural'
+				'listselection.searchresults.numberofresults'
 					| translate: searchResultsProperties
 			}}
 		}

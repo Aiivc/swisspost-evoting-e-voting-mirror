@@ -8,7 +8,7 @@
 # By default the available components are empty and the keystore generation is skipped.
 app:
   component:
-    available:
+    available: canton, sdm_config, sdm_tally, verifier, printing_component, dispute_resolver
 
   # Pre-fill the certificate parameters.
   certificate:

@@ -1,5 +1,23 @@
 # Changelog
 
+## Release 1.5.2
+
+Release 1.5.2 incorporates the following improvements:
+
+* Fixed various display issues in the voter portal.
+* Improved the voter portal message when performing a relogin after successful confirmation.
+* Improved deserialization of messages when downloading ballot boxes.
+* Improved connection retry behavior of the Secure Data Manager.
+* Simplified the direct trust tool application.
+* Allow to display an additional candidate line in the voter portal.
+* Improved the voter portal configuration upload in the Secure Data Manager.
+* Translation improvements
+* Improved log messages for monitoring.
+* Removed ngx-toaster dependency in the Secure Data Manager frontend.
+* Various improvements to the landing page application.
+* Various small improvements and bug fixes.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.1
 
 Release 1.5.1 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.

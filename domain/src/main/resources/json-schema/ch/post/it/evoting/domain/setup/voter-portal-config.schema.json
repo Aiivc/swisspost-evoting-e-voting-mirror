@@ -191,24 +191,27 @@
 			"description": "The legal terms of the landing page."
 		},
 		"additionalFAQs": {
-			"type": "object",
-			"properties": {
-				"faqTitle": {
-					"$ref": "#/$defs/text"
-				},
-				"content": {
-					"type": "array",
-					"items": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"faqTitle": {
 						"$ref": "#/$defs/text"
 					},
-					"minItems": 1,
-					"description": "Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of Markdown"
-				}
+					"content": {
+						"type": "array",
+						"items": {
+							"$ref": "#/$defs/text"
+						},
+						"minItems": 1,
+						"description": "Array of additional FAQ section content. Each content is displayed on a new line and can optionally be supplemented with the help of Markdown"
+					}
+				},
+				"required": [
+					"faqTitle",
+					"content"
+				]
 			},
-			"required": [
-				"faqTitle",
-				"content"
-			],
 			"description": "Additional FAQ sections to add to the Help page. These additional FAQ sections are added at the top of the FAQ sections list in the order defined in this configuration."
 		}
 	},

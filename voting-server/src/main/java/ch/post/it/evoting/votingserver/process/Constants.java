@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.process;
 
 import java.math.BigInteger;
-import java.time.format.DateTimeFormatter;
 
 /**
  * Class for holding constants used in the rest web services.

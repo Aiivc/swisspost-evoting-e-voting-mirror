@@ -1314,6 +1314,12 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
+						},
+						"displayCandidateLine5": {
+							"DE": "(Partei 01)",
+							"FR": "(Partie 01)",
+							"IT": "(Partito 01)",
+							"RM": "(Partida 01)"
 						}
 					},
 					{
@@ -1336,6 +1342,12 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
+						},
+						"displayCandidateLine5": {
+							"DE": "(Partei 01)",
+							"FR": "(Partie 01)",
+							"IT": "(Partito 01)",
+							"RM": "(Partida 01)"
 						}
 					},
 					{
@@ -1358,6 +1370,12 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
+						},
+						"displayCandidateLine5": {
+							"DE": "(Partei 01)",
+							"FR": "(Partie 01)",
+							"IT": "(Partito 01)",
+							"RM": "(Partida 01)"
 						}
 					},
 					{
@@ -1380,6 +1398,12 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
+						},
+						"displayCandidateLine5": {
+							"DE": "(Partei 01)",
+							"FR": "(Partie 01)",
+							"IT": "(Partito 01)",
+							"RM": "(Partida 01)"
 						}
 					},
 					{
@@ -1402,6 +1426,12 @@
 							"FR": "sortant/e",
 							"IT": "uscente",
 							"RM": "uscant"
+						},
+						"displayCandidateLine5": {
+							"DE": "(Partei 01)",
+							"FR": "(Partie 01)",
+							"IT": "(Partito 01)",
+							"RM": "(Partida 01)"
 						}
 					},
 					{
@@ -1418,6 +1448,12 @@
 							"FR": "29.01.1970, St.Gallen",
 							"IT": "29.01.1970, St.Gallen",
 							"RM": "29.01.1970, St.Gallen"
+						},
+						"displayCandidateLine5": {
+							"DE": "(Partei 01)",
+							"FR": "(Partie 01)",
+							"IT": "(Partito 01)",
+							"RM": "(Partida 01)"
 						}
 					}
 				],

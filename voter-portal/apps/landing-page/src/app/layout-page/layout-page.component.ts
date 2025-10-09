@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {TenantConfigurationService} from "@vp/landing-page-data-access";
 import {HeadingContentElement, LayoutElement} from "@vp/landing-page-utils-types";
 import {LayoutElementComponent} from "@vp/landing-page-ui-components";

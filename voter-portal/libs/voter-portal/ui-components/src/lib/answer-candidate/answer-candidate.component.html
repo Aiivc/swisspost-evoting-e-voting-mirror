@@ -25,6 +25,12 @@
 		}
 	</vp-dynamic-heading>
 
+	@if (candidate && candidate.displayCandidateLine5; as displayCandidateLine5 ) {
+		<p class="mb-0 fs-small">
+			{{ displayCandidateLine5 | translateText }}
+		</p>
+	}
+
 	@if (
 		candidateShortChoiceReturnCode &&
 			candidateShortChoiceReturnCode()?.shortChoiceReturnCode;

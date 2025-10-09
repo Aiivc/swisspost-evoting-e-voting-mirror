@@ -12,7 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.net.URL;
+import java.io.InputStream;
 import java.security.SignatureException;
 import java.util.Optional;
 
@@ -63,9 +63,9 @@ class UploadReturnCodesMappingTableControllerTest {
 		uploadReturnCodesMappingTableController = new UploadReturnCodesMappingTableController(
 				signatureKeystoreService, returnCodesMappingTableService, idempotenceService);
 
-		final URL returnCodesMappingTablePayloadUrl = UploadReturnCodesMappingTableControllerTest.class.getResource(
+		final InputStream returnCodesMappingTablePayloadInputStream = UploadReturnCodesMappingTableControllerTest.class.getResourceAsStream(
 				"/process/returnCodesMappingTableResourceTest/setupComponentCMTablePayload.0.json");
-		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTablePayloadUrl, SetupComponentCMTablePayload.class);
+		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTablePayloadInputStream, SetupComponentCMTablePayload.class);
 		electionEventId = setupComponentCMTablePayload.getElectionEventId();
 		verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
 	}

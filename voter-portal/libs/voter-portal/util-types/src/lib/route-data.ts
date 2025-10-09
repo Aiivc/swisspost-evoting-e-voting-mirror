@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { VotingStep } from './voting-step';
 import {VotingRoutePath} from "./voting-route-path";
 
 export interface RouteData {

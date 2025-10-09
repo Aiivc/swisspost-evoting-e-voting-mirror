@@ -14,7 +14,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.net.URL;
+import java.io.InputStream;
 import java.security.SignatureException;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -211,18 +211,18 @@ class MixOfflineTest {
 	private static void loadTestData() throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-		final URL electionContextPayloadUrl = MixOfflineFacadeTest.class.getResource(
+		final InputStream electionContextPayloadInputStream = MixOfflineFacadeTest.class.getResourceAsStream(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/electionEventContextPayload.json");
-		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
+		electionEventContextPayload = mapper.readValue(electionContextPayloadInputStream, ElectionEventContextPayload.class);
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
 		ballotBoxId = verificationCardSetContexts.get(0).getBallotBoxId();
 
-		final URL setupComponentPublicKeysPayloadUrl = MixOfflineFacadeTest.class.getResource(
+		final InputStream setupComponentPublicKeysPayloadInputStream = MixOfflineFacadeTest.class.getResourceAsStream(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");
-		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadUrl, SetupComponentPublicKeysPayload.class);
+		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadInputStream, SetupComponentPublicKeysPayload.class);
 
 		final Resource invalidVotingClientProofsResource = new ClassPathResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/controlComponentBallotBoxPayloads_invalidVotingClientProofs.json");

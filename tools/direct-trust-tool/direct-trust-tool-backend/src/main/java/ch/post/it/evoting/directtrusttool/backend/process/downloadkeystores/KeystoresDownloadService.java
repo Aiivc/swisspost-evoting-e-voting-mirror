@@ -10,11 +10,6 @@ import static ch.post.it.evoting.directtrusttool.backend.session.SessionService.
 import static ch.post.it.evoting.directtrusttool.backend.session.SessionService.Type.PUBLIC_KEY;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.nio.charset.StandardCharsets;
-import java.security.cert.Certificate;
-import java.util.Arrays;
-import java.util.NoSuchElementException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -22,9 +17,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.directtrusttool.backend.process.CertificateHashCalculator;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
-import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
 import ch.post.it.evoting.directtrusttool.backend.process.Zipper;
 import ch.post.it.evoting.directtrusttool.backend.session.Phase;
 import ch.post.it.evoting.directtrusttool.backend.session.SessionService;
@@ -36,14 +29,13 @@ public class KeystoresDownloadService {
 	public static final String ZIP_PATH_SEPARATOR = "/";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeystoresDownloadService.class);
-	private final PemConverterService pemConverterService;
 	private final SessionService sessionService;
 	private final NameService nameService;
 
-	public KeystoresDownloadService(final PemConverterService pemConverterService,
-			final SessionService sessionService, final NameService nameService) {
+	public KeystoresDownloadService(
+			final SessionService sessionService,
+			final NameService nameService) {
 		this.sessionService = sessionService;
-		this.pemConverterService = pemConverterService;
 		this.nameService = nameService;
 	}
 

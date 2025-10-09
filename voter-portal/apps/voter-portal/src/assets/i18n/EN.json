@@ -161,7 +161,7 @@
 	"cast.main.castvote": "Confirm the vote",
 	"confirm.main.votecast": "Verify finalization code",
 	"confirm.main.matchcodes": "Please match the code carefully with the one you can find {{config:voting_card_2}}.",
-	"confirm.main.votecasted": "Your vote was cast.",
+	"confirm.main.votecasted": "Your vote has been successfully registered and confirmed. As an additional security measure, you can verify the vote cast return code again.",
 	"confirm.main.finalizationcode": "Vote Cast Return Code",
 	"confirm.main.finalizationcode.help": "What is the Vote Cast Return Code?",
 	"confirm.codesdonotmatch.title": "Finalization code does not match",

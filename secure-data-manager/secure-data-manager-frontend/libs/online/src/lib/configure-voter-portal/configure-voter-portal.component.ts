@@ -7,7 +7,7 @@ import {FormsModule} from '@angular/forms';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {VoterPortalConfigStatus, VoterPortalSdmConfig, WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
-import {map, Subject, switchMap} from 'rxjs';
+import {map, switchMap} from 'rxjs';
 import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
 import {ProgressComponent} from "@sdm/shared-feature-progress";
 import {ConfigureVoterPortalService} from "./configure-voter-portal.service";

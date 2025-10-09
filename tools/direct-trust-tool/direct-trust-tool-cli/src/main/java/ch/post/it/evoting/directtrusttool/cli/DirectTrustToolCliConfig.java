@@ -46,10 +46,9 @@ public class DirectTrustToolCliConfig {
 
 	@Bean
 	public KeystoresDownloadService keystoreDownloadService(
-			final PemConverterService pemConverterService,
 			final SessionService sessionService,
 			final NameService nameService) {
-		return new KeystoresDownloadService(pemConverterService, sessionService, nameService);
+		return new KeystoresDownloadService(sessionService, nameService);
 	}
 
 	@Bean

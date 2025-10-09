@@ -311,5 +311,126 @@
 				]
 			}
 		}
+	],
+	"footerConfiguration": [
+		{
+			"level": 2,
+			"title": {
+				"DE": "Kontakt",
+				"FR": "Contact",
+				"IT": "Contatto",
+				"RM": "Contact",
+				"EN": "Contact"
+			},
+			"contentElements": [
+				{
+					"heading": {
+						"level": 2,
+						"text": {
+							"DE": "Kontakt",
+							"FR": "Contact",
+							"IT": "Contatto",
+							"RM": "Contact",
+							"EN": "Contact"
+						}
+					}
+				},
+				{
+					"paragraph": {
+						"text": {
+							"DE": "@ 2025 Post CH Kommunikation AG",
+							"FR": "@ 2025 Poste CH Communication SA",
+							"IT": "@ 2025 Posta CH Comunicazione SA",
+							"RM": "@ 2025 Posta CH Comunicazione SA",
+							"EN": "@ 2025 Post CH Communication Ltd"
+						}
+					}
+				}
+			]
+		},
+		{
+			"contentElements": [
+				{
+					"heading": {
+						"level": 2,
+						"text": {
+							"DE": "Öffnungszeiten",
+							"FR": "Heures d'ouverture",
+							"IT": "Orari di apertura",
+							"RM": "Uras d’avertura",
+							"EN": "Opening hours"
+						}
+					}
+				},
+				{
+					"paragraph": {
+						"text": {
+							"DE": "Montag bis Freitag<br>07.30 – 18.00 Uhr",
+							"FR": "Lundi à vendredi<br>07h30 – 18h00",
+							"IT": "Lunedì a venerdì<br>07.30 – 18.00",
+							"RM": "Glindesdi fin venderdi<br>07.30 – 18.00",
+							"EN": "Monday to Friday<br>07:30 – 18:00"
+						}
+
+					}
+				}
+			]
+		},
+		{
+			"contentElements": [
+				{
+					"heading": {
+						"level": 2,
+						"text": {
+							"DE": "Telefon",
+							"FR": "Téléphone",
+							"IT": "Telefono",
+							"RM": "Telefon",
+							"EN": "Telephone"
+						}
+					}
+				},
+				{
+					"paragraph": {
+						"text": {
+							"DE": "+41 848 888 888",
+							"FR": "+41 848 888 888",
+							"IT": "+41 848 888 888",
+							"RM": "+41 848 888 888",
+							"EN": "+41 848 888 888"
+						}
+
+					}
+				}
+			]
+		},
+		{
+			"contentElements": [
+				{
+					"heading": {
+						"level": 2,
+						"text": {
+							"DE": "Mail",
+							"FR": "Courriel",
+							"IT": "Email",
+							"RM": "E-mail",
+							"EN": "Email"
+						}
+					}
+				},
+				{
+					"link": {
+						"text": {
+							"DE": "Kontakt",
+							"FR": "Contact",
+							"IT": "Contatto",
+							"RM": "Contact",
+							"EN": "Contact"
+						},
+						"url": "mailto:evoting@post.ch"
+					}
+				}
+			]
+		}
 	]
 }

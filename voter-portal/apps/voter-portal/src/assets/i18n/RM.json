@@ -161,7 +161,7 @@
 	"cast.main.castvote": "Confermar la vusch",
 	"confirm.main.votecast": "Verifitgar il code da finalisaziun",
 	"confirm.main.matchcodes": "Cumparegliai p.pl. il code cun il code che Vus chattais {{config:voting_card_2}}.",
-	"confirm.main.votecasted": "Vossa vusch è vegnida registrada e confermada cun success. Sco mesira supplementara da segirezza pudais Vus verifitgar danovamain il code da finalisaziun.",
+	"confirm.main.votecastinprevioussession": "Vossa vusch è vegnida registrada e confermada cun success. Sco mesira supplementara da segirezza pudais Vus verifitgar danovamain il code da finalisaziun.",
 	"confirm.main.finalizationcode": "Code da finalisaziun",
 	"confirm.main.finalizationcode.help": "Tge è il code da finalisaziun?",
 	"confirm.codesdonotmatch.title": "Il code da finalisaziun n'è betg identic",

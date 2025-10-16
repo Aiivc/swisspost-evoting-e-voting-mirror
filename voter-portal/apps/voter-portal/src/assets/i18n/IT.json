@@ -161,7 +161,7 @@
 	"cast.main.castvote": "Confermare il voto",
 	"confirm.main.votecast": "Verificare il codice di finalizzazione",
 	"confirm.main.matchcodes": "La preghiamo di confrontare il codice di finalizzazione con quello iscritto {{config:voting_card_2}}.",
-	"confirm.main.votecasted": "Il Suo voto è stato espresso e confermato con successo. Come misura di sicurezza aggiuntiva, può verificare nuovamente il codice di finalizzazione.",
+	"confirm.main.votecastinprevioussession": "Il Suo voto è stato espresso e confermato con successo. Come misura di sicurezza aggiuntiva, può verificare nuovamente il codice di finalizzazione.",
 	"confirm.main.finalizationcode": "Codice di finalizzazione",
 	"confirm.main.finalizationcode.help": "Cosa è il codice di finalizzazione?",
 	"confirm.codesdonotmatch.title": "Il codice di finalizzazione non corrisponde",

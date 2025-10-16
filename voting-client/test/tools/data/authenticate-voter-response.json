@@ -897,7 +897,8 @@
 								}
 							]
 						},
-						"writeInPositions": []
+						"writeInPositions": [],
+						"implicitWriteInCandidates": []
 					}
 				]
 			},
@@ -990,7 +991,8 @@
 									"RM": "Return Code Write-In description"
 								}
 							}
-						]
+						],
+						"implicitWriteInCandidates": []
 					}
 				]
 			}

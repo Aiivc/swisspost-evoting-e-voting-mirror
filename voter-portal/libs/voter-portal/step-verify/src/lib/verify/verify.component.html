@@ -6,7 +6,7 @@
 	{{ 'verify.main.verifyverificationcodes' | translate }}
 </h1>
 
-@if (sentButNotCast()) {
+@if (voteSentButNotCastInPreviousSession()) {
 	<p class="alert alert-warning" id="warningSentButNotCast" role="alert">
 		{{ 'verify.warning.abandonedprocess' | translate }}
 	</p>

@@ -14,12 +14,22 @@ import {
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 
 import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
+import voterAnswersJson from "../../tools/data/voter-answers.json";
 
 describe('Selected actual voting options builder', function (): void {
 	const voterAnswers: VoterAnswers = {
 		voteAnswers: createVoteAnswers(),
 		electionAnswers: createElectionAnswers()
 	};
+
+	test('with valid voter answers file should not throw', function (): void {
+		const primesMappingTable: PrimesMappingTable = parsePrimitivesParams(
+			authenticateVoterResponseJson.votingClientPublicKeys,
+			authenticateVoterResponseJson.primesMappingTable
+		).primesMappingTable;
+
+		expect(() => getSelectedActualVotingOptions(voterAnswersJson, primesMappingTable)).not.toThrow();
+	});
 
 	test('with valid voter answers should build valid actual voting options', function (): void {
 		const primesMappingTable: PrimesMappingTable = parsePrimitivesParams(

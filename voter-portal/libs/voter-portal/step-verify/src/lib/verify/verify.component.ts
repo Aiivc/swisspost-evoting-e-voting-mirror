@@ -13,7 +13,7 @@ import {
 import {
 	getElectionsTexts,
 	getLoading,
-	getSentButNotCast,
+	getVoteSentButNotCastInPreviousSession,
 	getVotesTexts,
 } from '@vp/voter-portal-ui-state';
 import { FAQService } from '@vp/voter-portal-feature-faq';
@@ -40,7 +40,7 @@ export class VerifyComponent {
 	electionsTexts: Signal<ElectionTexts[]> =
 		this.store.selectSignal(getElectionsTexts);
 	isLoading: Signal<boolean> = this.store.selectSignal(getLoading);
-	sentButNotCast: Signal<boolean> = this.store.selectSignal(getSentButNotCast);
+	voteSentButNotCastInPreviousSession: Signal<boolean> = this.store.selectSignal(getVoteSentButNotCastInPreviousSession);
 
 	openInvalidCodesModal() {
 		const modalRef = this.modalService.open(ModalInvalidCodesComponent, {

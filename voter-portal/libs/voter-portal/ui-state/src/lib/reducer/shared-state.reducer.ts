@@ -34,8 +34,8 @@ export const initialState: SharedState = {
 		},
 	},
 	currentLanguage: '',
-	sentButNotCast: false,
-	cast: false,
+	voteSentButNotCastInPreviousSession: false,
+	voteCastInPreviousSession: false,
 };
 
 const stateReducer = createReducer(
@@ -65,14 +65,15 @@ const stateReducer = createReducer(
 		electionsTexts: null,
 		writeInAlphabet: null,
 		shortChoiceReturnCodes: null,
-		sentButNotCast: false,
-		cast: false,
+		voteSentButNotCastInPreviousSession: false,
+		voteCastInPreviousSession: false,
 		error: null,
 		confirmationKey: null,
 		voteCastReturnCode: null,
 		hasSubmittedAnswer: false,
 		loading: true,
 	})),
+	// Authentication, verification card state is INITIAL
 	on(
 		StartVotingActions.textsLoaded,
 		(state, { votesTexts, electionsTexts, writeInAlphabet }) => ({
@@ -87,6 +88,7 @@ const stateReducer = createReducer(
 			loading: false,
 		}),
 	),
+	// Authentication, verification card state is SENT
 	on(
 		StartVotingActions.shortChoiceReturnCodesLoaded,
 		(
@@ -102,17 +104,18 @@ const stateReducer = createReducer(
 			voteAnswers: null,
 			electionAnswers: null,
 			error: null,
-			sentButNotCast: true,
+			voteSentButNotCastInPreviousSession: true,
 			loading: false,
 		}),
 	),
+	// Authentication, verification card state is CONFIRMED
 	on(
 		StartVotingActions.voteCastReturnCodeLoaded,
 		(state, { voteCastReturnCode }) => ({
 			...state,
 			voteCastReturnCode,
 			isAuthenticated: true,
-			cast: true,
+			voteCastInPreviousSession: true,
 			error: null,
 			loading: false,
 		}),

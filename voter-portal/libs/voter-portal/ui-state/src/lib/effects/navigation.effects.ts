@@ -95,7 +95,6 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(
 					VerifyActions.castVoteLoaded,
-					StartVotingActions.voteCastReturnCodeLoaded,
 				),
 				tap(() => {
 					this.navigate(['/confirm']);
@@ -107,7 +106,10 @@ export class NavigationEffects {
 	navigateToFinalization$ = createEffect(
 		() =>
 			this.actions$.pipe(
-				ofType(ConfirmActions.endClicked),
+				ofType(
+					ConfirmActions.endClicked,
+					StartVotingActions.voteCastReturnCodeLoaded,
+				),
 				tap(() => {
 					this.navigate(['/end']);
 				}),

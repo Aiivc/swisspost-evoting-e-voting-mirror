@@ -30,6 +30,6 @@ export interface SharedState {
 	confirmationKey?: string | null;
 	voteCastReturnCode?: string | null;
 	loading: boolean;
-	sentButNotCast: boolean; //User sent vote in last session.
-	cast: boolean; //User casted vote in last session
+	voteSentButNotCastInPreviousSession: boolean; //User sent vote in last session.
+	voteCastInPreviousSession: boolean; //User cast vote in last session
 }

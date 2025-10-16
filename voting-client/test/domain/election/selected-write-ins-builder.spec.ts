@@ -5,8 +5,13 @@ import {ElectionAnswers, ElectionTexts, VoterAnswers} from "e-voting-libraries-u
 import {getSelectedWriteIns} from "../../../src/domain/election/selected-write-ins-builder";
 
 import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
+import voterAnswersJson from "../../tools/data/voter-answers.json";
 
 describe('Selected write-ins builder', function (): void {
+
+	test('with valid voter answers file should not throw', function (): void {
+		expect(() => getSelectedWriteIns(voterAnswersJson)).not.toThrow();
+	});
 
 	test('with valid voter answers should build the correct list of write-ins', function (): void {
 		const electionsTexts: ElectionTexts[] = authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[];

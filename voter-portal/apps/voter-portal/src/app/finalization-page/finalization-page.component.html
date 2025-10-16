@@ -15,4 +15,18 @@
 	</div>
 
 	<p id="clearCache" [innerHTML]="'finalization.clearbrowsercacherecommanded' | translate"></p>
+
+	@if (voteCastInPreviousSession$ | async) {
+		<p
+				class="alert alert-success my-4 my-sm-5 d-flex align-items-start gap-3"
+				id="message-vote-cast-in-previous-session"
+				role="alert"
+		>
+			<vp-icon name="check-lg"></vp-icon>
+			{{ 'confirm.main.votecastinprevioussession' | translate }}
+		</p>
+
+		<vp-finalization-code/>
+	}
+
 </div>

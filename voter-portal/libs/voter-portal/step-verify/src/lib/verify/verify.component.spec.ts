@@ -72,7 +72,7 @@ describe('VerifyComponent', () => {
 		let sentButNotCastDiv: DebugElement;
 
 		const setFlagSentButNotCast = (flag: boolean) => {
-			setState(store, { sentButNotCast: flag });
+			setState(store, { voteSentButNotCastInPreviousSession: flag });
 			fixture.detectChanges();
 
 			sentButNotCastDiv = fixture.debugElement.query(

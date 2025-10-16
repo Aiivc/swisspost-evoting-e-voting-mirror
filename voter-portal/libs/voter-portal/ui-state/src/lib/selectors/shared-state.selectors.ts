@@ -196,14 +196,14 @@ export const getVoteCastReturnCode = createSelector(
 	(state: SharedState) => state.voteCastReturnCode,
 );
 
-export const getSentButNotCast = createSelector(
+export const getVoteSentButNotCastInPreviousSession = createSelector(
 	getSharedState,
-	(state: SharedState) => state.sentButNotCast,
+	(state: SharedState) => state.voteSentButNotCastInPreviousSession,
 );
 
-export const getVoteCastedInPreviousSession = createSelector(
+export const getVoteCastInPreviousSession = createSelector(
 	getSharedState,
-	(state: SharedState) => state.cast,
+	(state: SharedState) => state.voteCastInPreviousSession,
 );
 
 export const getWriteInAlphabet = createSelector(

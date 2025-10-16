@@ -83,11 +83,11 @@ describe('NavigationEffects', () => {
 		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/verify'], trustedNavigationExtras);
 	});
 
-	it('should navigate to the confirm page after the vote cast return code has been loaded', () => {
+	it('should navigate to the end page after the vote cast return code has been loaded', () => {
 		actions$ = of(
 			StartVotingActions.voteCastReturnCodeLoaded({ voteCastReturnCode: '' }),
 		);
-		effects.navigateToConfirm$.subscribe();
-		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/confirm'], trustedNavigationExtras);
+		effects.navigateToFinalization$.subscribe();
+		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/end'], trustedNavigationExtras);
 	});
 });

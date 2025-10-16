@@ -161,7 +161,7 @@
 	"cast.main.castvote": "Stimme bestätigen",
 	"confirm.main.votecast": "Finalisierungscode verifizieren",
 	"confirm.main.matchcodes": "Bitte vergleichen Sie den Finalisierungscode mit demjenigen {{config:voting_card_2}}.",
-	"confirm.main.votecasted": "Ihre Stimme wurde erfolgreich abgegeben und bestätigt. Als zusätzlichen Sicherheitsmechanismus können Sie den Finalisierungscode nochmals überprüfen.",
+	"confirm.main.votecastinprevioussession": "Ihre Stimme wurde erfolgreich abgegeben und bestätigt. Als zusätzlichen Sicherheitsmechanismus können Sie den Finalisierungscode nochmals überprüfen.",
 	"confirm.main.finalizationcode": "Finalisierungscode",
 	"confirm.main.finalizationcode.help": "Was ist der Finalisierungscode?",
 	"confirm.codesdonotmatch.title": "Finalisierungscode stimmt nicht überein",

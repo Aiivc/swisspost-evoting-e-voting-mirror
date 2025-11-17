@@ -50,6 +50,8 @@ export class LegalTermsComponent implements OnInit {
 	}
 
 	agree(): void {
+		if (this.agreementForm.invalid) return;
+
 		this.cancelProcessService.reset();
 		this.store.dispatch(LegalTermsActions.agreeClicked());
 	}

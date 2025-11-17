@@ -38,7 +38,6 @@
 						[ngModel]="agreed"
 						class="form-check-input"
 						required
-						role="switch"
 						type="checkbox"
 					/>
 
@@ -70,7 +69,6 @@
 				id="default-agreement"
 				name="defaultAgreement"
 				required
-				role="switch"
 				type="checkbox"
 			/>
 			<label class="form-check-label" for="default-agreement">
@@ -79,12 +77,14 @@
 		</div>
 	</vp-answer>
 
+	@if (agreementForm.submitted && agreementForm.invalid) {
+		<p class="alert alert-warning mt-3" id="agreementrequired">
+			{{ 'legalterms.agreementrequired' | translate }}
+		</p>
+	}
+
 	<vp-footer>
-		<button
-			[disabled]="agreementForm.invalid"
-			class="btn btn-dark"
-			type="submit"
-		>
+		<button class="btn btn-dark" type="submit">
 			{{ 'legalterms.agree' | translate }}
 			<vp-icon name="arrow-right" />
 		</button>

@@ -18,6 +18,7 @@ import {
 	FooterComponentComponent,
 } from '@vp/voter-portal-ui-components';
 import {IconComponent} from "@vp/shared-ui-components";
+import {By} from "@angular/platform-browser";
 
 describe('LegalTermsComponent', () => {
 	let component: LegalTermsComponent;
@@ -71,5 +72,30 @@ describe('LegalTermsComponent', () => {
 
 	it('should create', () => {
 		expect(component).toBeTruthy();
+	});
+
+	it('should show an error when the form is submitted but invalid', () => {
+		expect(fixture.debugElement.query(By.css('#agreementrequired'))).toBeFalsy();
+
+		const submit = fixture.debugElement.query(By.css('button[type="submit"]'));
+		submit.nativeElement.click();
+		fixture.detectChanges();
+
+		expect(fixture.debugElement.query(By.css('#agreementrequired'))).toBeTruthy();
+	});
+
+	it('should not show an error when the form is submitted and valid', () => {
+		const submit = fixture.debugElement.query(By.css('button[type="submit"]'));
+		submit.nativeElement.click();
+		fixture.detectChanges();
+
+		expect(fixture.debugElement.query(By.css('#agreementrequired'))).toBeTruthy();
+
+		fixture.debugElement.queryAll(By.css('input[type="checkbox"]')).forEach(checkbox => {
+			checkbox.nativeElement.click();
+		});
+		fixture.detectChanges();
+
+		expect(fixture.debugElement.query(By.css('#agreementrequired'))).toBeFalsy();
 	});
 });

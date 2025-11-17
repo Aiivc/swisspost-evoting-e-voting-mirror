@@ -1,8 +1,9 @@
 <!--
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<ev-external-header class="position-sticky top-0 z-1 d-block bg-light" [configuration]="headerConfig" [appLocales]="availableLocales" [skipLinks]="[]"></ev-external-header>
-
+@if (headerConfig && availableLocales) {
+	<ev-external-header class="position-sticky top-0 z-1 d-block bg-light" [configuration]="headerConfig" [appLocales]="availableLocales" [skipLinks]="[]"></ev-external-header>
+}
 <div class="container-lg p-3 py-md-5">
 	<main id="main" tabindex="-1">
 		<router-outlet/>

@@ -59,6 +59,7 @@
 	"datepicker.month.november": "Novembre",
 	"datepicker.month.december": "Dicembre",
 	"legalterms.title": "Disposizioni di legge riguardanti l'utilizzo del portale di voto",
+	"legalterms.agreementrequired": "Si prega di confermare le disposizioni sopra indicate.",
 	"legalterms.agree": "Avanti",
 	"legalterms.legalwarning": "Il <a href=\"https://www.fedlex.admin.ch/eli/cc/54/757_781_799/it#art_279\" target=\"_blank\">Codice penale svizzero</a> (CP; RS 311.0) punisce al titolo quattordicesimo (dall'art. 279 all'art. 283) i delitti contro la volontà popolare. In particolare, è punito con una pena detentiva sino a tre anni o con una pena pecuniaria,",
 	"legalterms.law.bullet1": "chiunque, con violenza o minaccia di grave danno, impedisce ad un elettore d'esercitare il diritto di voto o chiunque, con violenza o minaccia di grave danno, costringe un elettore ad esercitare [tale diritto] o ad esercitarlo in un senso determinato (art. 280 cpv. 1 e cpv. 2)",

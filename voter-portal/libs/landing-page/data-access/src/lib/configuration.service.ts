@@ -5,7 +5,7 @@ import {inject} from "@angular/core";
 import {HttpClient} from "@angular/common/http";
 import {ImageService} from "./image.service";
 import {ExternalHeaderConfiguration} from "e-voting-libraries-ui-kit";
-import {FooterElement, LayoutElement, PageConfiguration, PhaseEventElement} from "@vp/landing-page-utils-types";
+import {FooterElement, LanguageConfiguration, LayoutElement, PageConfiguration, PhaseEventElement} from "@vp/landing-page-utils-types";
 import {BehaviorSubject, combineLatest, map, Observable, ReplaySubject} from "rxjs";
 
 export abstract class ConfigurationService {
@@ -56,6 +56,12 @@ export abstract class ConfigurationService {
 	getFooterConfiguration(): Observable<FooterElement[]> {
 		return this.pageConfigurationSubject.asObservable().pipe(
 			map(pageConfiguration => pageConfiguration.footerConfiguration as FooterElement[])
+		);
+	}
+
+	getLanguageConfiguration(): Observable<LanguageConfiguration> {
+		return this.pageConfigurationSubject.asObservable().pipe(
+			map(pageConfiguration => pageConfiguration.languageConfiguration as LanguageConfiguration)
 		);
 	}
 

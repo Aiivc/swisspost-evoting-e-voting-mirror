@@ -36,6 +36,8 @@ export class AnswerComponent implements AfterContentInit {
 			target.localName === 'label' &&
 			target.getAttribute('for') === this.formControl.id;
 
+		this.formControl.focus();
+
 		if (!isFormControl && !isFormControlLabel) {
 			this.formControl.click();
 		}

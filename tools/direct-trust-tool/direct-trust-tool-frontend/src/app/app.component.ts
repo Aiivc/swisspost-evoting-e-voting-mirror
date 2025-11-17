@@ -1,9 +1,10 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, OnInit} from '@angular/core';
+import {Component} from '@angular/core';
 import {SessionService} from "./session/session.service";
 import {Phase} from "./app.module";
+import {ConfigurationService, ResetMode} from "./configuration/configuration.service";
 
 @Component({
   selector: 'app-root',
@@ -11,14 +12,24 @@ import {Phase} from "./app.module";
   styleUrls: ['./app.component.scss'],
   standalone: false
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
 
   protected readonly Phase = Phase;
 
-  constructor(protected session: SessionService) {
+  constructor(protected session: SessionService, private readonly configuration: ConfigurationService) {
   }
 
-  ngOnInit(): void {
+  get resetDataDisable() {
+    switch (this.configuration.resetButtonModeSignal()) {
+      case ResetMode.ALWAYS_ENABLED:
+        return false;
+      case ResetMode.NEVER_ENABLED:
+        return true;
+      case ResetMode.ENABLED_AT_END:
+        return this.session.currentPhase !== Phase.KEYSTORES_DOWNLOAD;
+      default:
+        return false;
+    }
   }
 
   get keystoreGenerationState() {

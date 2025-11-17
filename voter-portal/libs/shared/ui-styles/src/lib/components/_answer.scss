@@ -3,6 +3,7 @@
  */
 @use "sass:map";
 @use "../bootstrap-overrides" as app;
+@use "../mixins/outline";
 
 vp-answer {
   display: block;
@@ -11,9 +12,18 @@ vp-answer {
   border-radius: app.$border-radius;
   transition: background-color 250ms, border-color 250ms;
   line-height: app.$line-height-sm;
+  user-select: none;
 
   &:has(input) {
     cursor: pointer;
+  }
+
+  &:has(input:focus) {
+    @include outline.outer;
+
+    input:focus {
+      box-shadow: none;
+    }
   }
 
   &.active,

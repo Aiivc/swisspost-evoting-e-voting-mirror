@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
+import ch.post.it.evoting.directtrusttool.backend.ResetMode;
 import ch.post.it.evoting.directtrusttool.backend.process.State;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -22,6 +23,7 @@ public class FrontendConfigurationService {
 	private final String defaultOrganization;
 	private final ImmutableSet<Alias> availableComponents;
 	private final ImmutableSet<String> availableStates;
+	private final ResetMode resetMode;
 
 	public FrontendConfigurationService(
 			@Value("${app.certificate.country:}")
@@ -33,7 +35,9 @@ public class FrontendConfigurationService {
 			@Value("${app.certificate.organization:}")
 			final String defaultOrganization,
 			@Value("${app.component.available:}")
-			final List<String> availableComponents) {
+			final List<String> availableComponents,
+			@Value("${app.resetMode:#{T(ch.post.it.evoting.directtrusttool.backend.ResetMode).getDefaultResetMode()}}")
+			final ResetMode resetMode) {
 
 		this.defaultCountry = defaultCountry;
 		this.defaultState = State.valueOf(defaultState);
@@ -43,22 +47,20 @@ public class FrontendConfigurationService {
 				.map(Alias::getByComponentName)
 				.collect(toImmutableSet());
 		this.availableStates = State.getLabels();
+		this.resetMode = resetMode;
 	}
 
-	public ImmutableSet<Alias> getAvailableComponents() {
-		return availableComponents;
-	}
-
-	public ImmutableSet<String> getAvailableStates() {
-		return availableStates;
-	}
-
-	public CertificateDefaultValueDto getCertificateDefaultValue() {
-		return new CertificateDefaultValueDto(
-				defaultCountry,
-				defaultState.getLabel(),
-				defaultLocality,
-				defaultOrganization
+	public FrontendConfigurationDto getFrontendConfiguration() {
+		return new FrontendConfigurationDto(
+				new CertificateDefaultValueDto(
+						defaultCountry,
+						defaultState.getLabel(),
+						defaultLocality,
+						defaultOrganization
+				),
+				availableStates,
+				availableComponents,
+				resetMode
 		);
 	}
 }

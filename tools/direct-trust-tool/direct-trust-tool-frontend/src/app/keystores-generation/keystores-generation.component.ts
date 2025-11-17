@@ -1,13 +1,13 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component} from '@angular/core';
+import {Component, effect} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
 import {HttpClient} from '@angular/common/http';
 import {SessionService} from '../session/session.service';
-import {API_BASE_PATH, EvotingComponent, EvotingComponents} from '../app.module';
-import {map, switchMap} from 'rxjs';
+import {API_BASE_PATH} from '../app.module';
+import {switchMap} from 'rxjs';
 import {OrganisationValidator} from './organisation.validator';
 import {ConfigurationService} from "../configuration/configuration.service";
 
@@ -25,13 +25,13 @@ export class KeystoresGeneration {
   organisationPolicies: string[] = ['prefix', 'contentPrefix', 'date', 'suffix', 'delimiter'];
   organisationPoliciesText: Map<string, string> = new Map<string, string>(
     [['prefix', 'A fixed prefix DT.'],
-    ['contentPrefix', 'CT: cantonal abbreviation, for example SG, TG...'],
-    ['date', 'Date in \'YYYYMMDD\' format.'],
-    ['suffix', 'XY01: Test (TT) / Prod (PP), followed by ascending sequence number.'],
-    ['delimiter', 'An underscore \'_\' delimiter between each part.']]
+      ['contentPrefix', 'CT: cantonal abbreviation, for example SG, TG...'],
+      ['date', 'Date in \'YYYYMMDD\' format.'],
+      ['suffix', 'XY01: Test (TT) / Prod (PP), followed by ascending sequence number.'],
+      ['delimiter', 'An underscore \'_\' delimiter between each part.']]
   );
 
-  constructor(private fb: FormBuilder, private http: HttpClient, protected session: SessionService, protected configuration: ConfigurationService) {
+  constructor(private readonly fb: FormBuilder, private readonly http: HttpClient, protected session: SessionService, protected configuration: ConfigurationService) {
     const defaultValidDate = new Date();
     defaultValidDate.setFullYear(defaultValidDate.getFullYear() + 4);
 
@@ -44,21 +44,31 @@ export class KeystoresGeneration {
       organisation: ['', [Validators.required, OrganisationValidator.validate()]],
       platform: ['', [Validators.pattern(/^[a-z]*$/)]],
     });
-    this.loadAvailableComponents();
-    this.loadAvailableStates();
-    this.loadCertificateDefaultValue();
-  }
 
-  _availableStates: string[] | undefined;
+    effect(() => {
+      this.generationForm.setControl(
+        'components',
+        this.fb.group(
+          this.configuration.availableComponentSignal().reduce(
+            (control, value) => ({...control, [value.key]: [true]}),
+            {}
+          ),
+          {validators: requireCheckboxesToBeCheckedValidator()}
+        )
+      );
+    });
 
-  get availableStates() {
-    return this._availableStates;
-  }
-
-  _availableComponents: EvotingComponent[] | undefined;
-
-  get availableComponents() {
-    return this._availableComponents;
+    effect(() => {
+      const defaultValue = this.configuration.certificateDefaultValueSignal();
+      if (defaultValue) {
+        this.generationForm.patchValue({
+          country: defaultValue.country,
+          state: defaultValue.state,
+          locality: defaultValue.locality,
+          organisation: defaultValue.organisation
+        });
+      }
+    });
   }
 
   get organisation() {
@@ -89,7 +99,7 @@ export class KeystoresGeneration {
   }
 
   hasError(policy: string): boolean {
-    if(this.organisation?.value === '') {
+    if (this.organisation?.value === '') {
       return true;
     }
 
@@ -98,34 +108,6 @@ export class KeystoresGeneration {
 
     return errors['organisation'][policy];
   }
-
-  private loadAvailableComponents() {
-    // get the list of available components
-    this.configuration.getAvailableComponents().subscribe((availableComponents) => {
-        this.generationForm.setControl('components', this.fb.group(availableComponents
-          .reduce((control, value) => ({...control, [value.key]: [true]}), {}), {validators: requireCheckboxesToBeCheckedValidator()}
-        ));
-        this._availableComponents = availableComponents;
-      }
-    );
-  }
-
-  private loadAvailableStates() {
-    this.configuration.getAvailableStates().subscribe((availableStates) => {
-        this._availableStates = availableStates;
-    })
-  }
-
-  private loadCertificateDefaultValue() {
-    this.configuration.getCertificateDefaultValue().subscribe(defaultValue => {
-      this.generationForm.patchValue({
-        country: defaultValue.country,
-        state: defaultValue.state,
-        locality: defaultValue.locality,
-        organisation: defaultValue.organisation
-      });
-    });
-  }
 }
 
 function requireCheckboxesToBeCheckedValidator(minRequired = 1): ValidatorFn {
@@ -133,11 +115,11 @@ function requireCheckboxesToBeCheckedValidator(minRequired = 1): ValidatorFn {
     const formGroup = <FormGroup>controlGroup;
     let checked = 0;
 
-    Object.keys(formGroup.controls).forEach(key => {
+    for (const key of Object.keys(formGroup.controls)) {
       if (formGroup.controls[key].value) {
         checked++
       }
-    });
+    }
 
     if (checked >= minRequired) {
       return null;

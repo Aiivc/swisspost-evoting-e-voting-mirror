@@ -8,12 +8,7 @@ import {TranslateService} from "@ngx-translate/core";
 import {TenantConfigurationService} from "@vp/landing-page-data-access";
 import {FaviconService} from "@vp/shared-ui-services";
 import {FooterElementComponent} from "@vp/landing-page-ui-components";
-import localeDeCH from '@angular/common/locales/de-CH';
-import localeFrCH from '@angular/common/locales/fr-CH';
-import localeItCH from '@angular/common/locales/it-CH';
-import localeRm from '@angular/common/locales/rm';
-import localeEn from '@angular/common/locales/en-CH';
-import {APP_ENVIRONMENT, FooterElement} from "@vp/landing-page-utils-types";
+import {FooterElement, SUPPORTED_LOCALES} from "@vp/landing-page-utils-types";
 
 @Component({
 	imports: [RouterModule, ExternalHeaderComponent, FooterElementComponent],
@@ -25,56 +20,29 @@ export class AppComponent {
 	readonly translate: TranslateService = inject(TranslateService);
 	private readonly configurationService: TenantConfigurationService = inject(TenantConfigurationService);
 	private readonly faviconService = inject(FaviconService);
-	private readonly environment = inject(APP_ENVIRONMENT);
 
 	headerConfig: ExternalHeaderConfiguration | undefined;
 	footerConfig!: FooterElement[];
 	availableLocales!: Locale[];
 
-	private readonly supportedLocales: Locale[] = [
-		{
-			id: 'de',
-			name: 'Deutsch',
-			data: localeDeCH,
-		},
-		{
-			id: 'fr',
-			name: 'Français',
-			data: localeFrCH,
-		},
-		{
-			id: 'it',
-			name: 'Italiano',
-			data: localeItCH,
-		},
-		{
-			id: 'rm',
-			name: 'Rumantsch',
-			data: localeRm,
-		},
-		{
-			id: 'en',
-			name: 'English',
-			data: localeEn,
-		}
-	];
-
 	constructor() {
-		// Register locale data for the supported languages
-		this.availableLocales = (this.environment.availableLanguages && this.environment.availableLanguages.length > 0)
-			? this.environment.availableLanguages
-				.map(lang => this.supportedLocales.find(locale => locale.id === lang))
-				.filter((locale): locale is Locale => !!locale)
-			: this.supportedLocales;
-		const availableLanguages = this.availableLocales.map(locale => locale.id);
-		const defaultLanguage = this.environment.defaultLanguage as string ?? availableLanguages[0];
-		this.translate.addLangs(availableLanguages);
-		this.translate.setDefaultLang(defaultLanguage);
-		this.translate.use(defaultLanguage);
-
-		// Load configurations
+		// Load page element configurations
 		this.configurationService.getHeaderConfiguration().subscribe(configuration => this.headerConfig = configuration);
 		this.configurationService.getFooterConfiguration().subscribe(configuration => this.footerConfig = configuration);
 		this.configurationService.getFavicon().subscribe(favicon => this.faviconService.setFavicon(favicon));
+
+		// Register locale data for the supported languages
+		this.configurationService.getLanguageConfiguration().subscribe(languageConfiguration => {
+			this.availableLocales = (languageConfiguration?.availableLanguages && languageConfiguration?.availableLanguages.length > 0)
+				? languageConfiguration?.availableLanguages
+					.map(lang => SUPPORTED_LOCALES.find(locale => locale.id === lang))
+					.filter((locale): locale is Locale => !!locale)
+				: SUPPORTED_LOCALES;
+			const availableLanguages = this.availableLocales.map(locale => locale.id);
+			const defaultLanguage = languageConfiguration?.defaultLanguage ?? availableLanguages[0];
+			this.translate.addLangs(availableLanguages);
+			this.translate.setDefaultLang(defaultLanguage);
+			this.translate.use(defaultLanguage);
+		});
 	}
 }

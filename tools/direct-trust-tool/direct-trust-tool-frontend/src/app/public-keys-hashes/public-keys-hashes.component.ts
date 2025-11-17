@@ -21,13 +21,8 @@ export class PublicKeysHashesComponent {
 
   downloadForm: FormGroup;
   private fingerprints!: { [component: string]: string };
-  private availableComponents: EvotingComponent[] | undefined;
 
-  constructor(private fb: FormBuilder, private http: HttpClient, public session: SessionService, public configuration: ConfigurationService) {
-
-    this.configuration.getAvailableComponents().subscribe(availableComponents => {
-      this.availableComponents = availableComponents;
-    });
+  constructor(private readonly fb: FormBuilder, private readonly http: HttpClient, public session: SessionService, public configuration: ConfigurationService) {
 
     this.downloadForm = this.fb.group({
       customSuffix: ['', [Validators.pattern(/^\w*$/)]],
@@ -54,8 +49,12 @@ export class PublicKeysHashesComponent {
     });
   }
 
+  private get availableComponents(): EvotingComponent[] {
+    return this.configuration.availableComponentSignal();
+  }
+
   get hasComponents() {
-    return !!this.availableComponents && this.availableComponents.length > 0;
+    return this.availableComponents.length > 0;
   }
 
   print() {

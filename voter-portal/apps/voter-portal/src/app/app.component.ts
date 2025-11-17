@@ -26,8 +26,6 @@ declare global {
 	standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit {
-	@HostBinding('class') hostClass = 'd-flex flex-column vh-100 overflow-y-auto';
-
 	readonly configuration = inject(ConfigurationService);
 	private readonly route = inject(ActivatedRoute);
 	private readonly store = inject(Store);

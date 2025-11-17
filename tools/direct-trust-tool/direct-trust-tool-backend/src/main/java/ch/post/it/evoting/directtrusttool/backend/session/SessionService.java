@@ -9,6 +9,7 @@ import static ch.post.it.evoting.directtrusttool.backend.session.SessionIdValida
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+import static org.slf4j.LoggerFactory.getLogger;
 
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -31,33 +33,45 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.directtrusttool.backend.ResetMode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
 public class SessionService {
+	private static final Logger LOGGER = getLogger(SessionService.class);
+
 	private static final String SESSION_PHASE_KEY = "phase";
 	private static final String PROPERTY_FILE = "session.properties";
 
 	private final FileRepository fileRepository;
 	private final ObjectMapper mapper;
 	private final boolean generateKeystores;
+	private final ResetMode resetMode;
 
 	@Autowired
 	public SessionService(
 			final FileRepository fileRepository,
 			final ObjectMapper mapper,
 			@Value("${app.component.available:}")
-			final List<String> availableComponents) {
+			final List<String> availableComponents,
+			@Value("${app.resetMode:#{T(ch.post.it.evoting.directtrusttool.backend.ResetMode).getDefaultResetMode()}}")
+			final ResetMode resetMode) {
 		this.fileRepository = fileRepository;
 		this.mapper = mapper;
 		this.generateKeystores = !availableComponents.isEmpty();
+		this.resetMode = resetMode;
 	}
 
+	/**
+	 * Constructor use by the CLI interface.
+	 */
 	public SessionService(final FileRepository fileRepository, final ObjectMapper mapper) {
 		this.fileRepository = fileRepository;
 		this.mapper = mapper;
 		this.generateKeystores = true;
+		this.resetMode = ResetMode.ALWAYS_ENABLED;
 	}
+
 
 	public String createNewSession() {
 		return createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
@@ -78,6 +92,15 @@ public class SessionService {
 	}
 
 	public void deleteSession(final String sessionId) {
+		if(resetMode == ResetMode.ENABLED_AT_END && !getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD)){
+			LOGGER.warn("reset session is forbidden when not at the last phase. [currentPhase: {}]", getSessionPhase(sessionId));
+			return;
+		}
+		if(resetMode == ResetMode.NEVER_ENABLED){
+			LOGGER.warn("reset session is forbidden.");
+			return;
+		}
+
 		deleteStorage(sessionId);
 	}
 

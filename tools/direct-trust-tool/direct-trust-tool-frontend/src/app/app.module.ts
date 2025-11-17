@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {NgModule} from '@angular/core';
+import {inject, NgModule, provideAppInitializer} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 
 import {AppComponent} from './app.component';
@@ -10,6 +10,8 @@ import {FormsModule} from "@angular/forms";
 import {PublicKeysSharingComponent} from "./public-keys-sharing/public-keys-sharing.component";
 import {PublicKeysHashesComponent} from "./public-keys-hashes/public-keys-hashes.component";
 import {KeystoresGeneration} from "./keystores-generation/keystores-generation.component";
+import {ConfigurationService} from "./configuration/configuration.service";
+import {lastValueFrom} from "rxjs";
 
 @NgModule({
   declarations: [
@@ -23,7 +25,12 @@ import {KeystoresGeneration} from "./keystores-generation/keystores-generation.c
     PublicKeysSharingComponent,
     PublicKeysHashesComponent
   ],
-  providers: [],
+  providers: [
+    provideAppInitializer(() => {
+      const configService = inject(ConfigurationService);
+      return lastValueFrom(configService.loadConfiguration());
+    })
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {

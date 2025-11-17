@@ -9,7 +9,7 @@
         <div aria-orientation="vertical" class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
           <a class="nav-link {{keystoreGenerationState}}" id="keystore-generation" role="tab">1. Keystore generation</a>
           <a class="nav-link {{publicKeySharingState}}" id="public-type-sharing" role="tab">2. Public keys sharing</a>
-          <button (click)="resetData()" class="btn btn-outline-dark  mt-2">Reset data</button>
+          <button (click)="resetData()" [disabled]="resetDataDisable" class="btn btn-outline-dark  mt-2">Reset data</button>
         </div>
       </div>
 

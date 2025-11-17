@@ -4,14 +4,15 @@
 
 app:
   component:
-    available:
+    available: canton, sdm_config, sdm_tally, voting_server, control_component_1, control_component_2, control_component_3, control_component_4, verifier, printing_component, dispute_resolver
   directory:
-    output: output
+    output: workspace
   certificate:
     country: CH
     state: NEUCHATEL
     locality: Neuchatel
     organization: DT_
+  resetMode: NEVER_ENABLED
 
 # Logging
 spring:

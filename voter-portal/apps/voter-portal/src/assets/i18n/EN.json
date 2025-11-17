@@ -59,6 +59,7 @@
 	"datepicker.month.november": "November",
 	"datepicker.month.december": "December",
 	"legalterms.title": "Penal provisions concerning the use of the voter portal",
+	"legalterms.agreementrequired": "Please confirm the above provisions.",
 	"legalterms.agree": "Next",
 	"legalterms.legalwarning": "The <a href=\"https://www.fedlex.admin.ch/eli/cc/54/757_781_799/de#art_279\" target=\"_blank\">Swiss Criminal Code</a> (StGB; SR 311.0) punishes offenses against the will of the people in its fourteenth title (Art. 279 to Art. 283). Offenders can face imprisonment for up to three years or a fine, particularly for the following actions,",
 	"legalterms.law.bullet1": "anyone who prevents a person entitled to vote from exercising their right to vote or to participate in an election by using violence or by threatening them with serious disadvantages, or who forces them to exercise their right to vote in a particular manner or at all by using violence or threats of serious disadvantages (Art. 280 para. 1 and 2)",

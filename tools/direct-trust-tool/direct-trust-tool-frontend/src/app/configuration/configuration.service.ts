@@ -1,51 +1,55 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Injectable} from "@angular/core";
-import {API_BASE_PATH, EvotingComponent, EvotingComponents} from "../app.module";
+import {computed, Injectable, signal} from "@angular/core";
+import {API_BASE_PATH, EvotingComponents} from "../app.module";
 import {HttpClient} from "@angular/common/http";
-import {map, Observable} from "rxjs";
+import {map, Observable, tap} from "rxjs";
 
 @Injectable({
   providedIn: 'root'
 })
 export class ConfigurationService {
 
-  constructor(private http: HttpClient) {
-    this.getAvailableStates();
+  private readonly frontendConfigurationSignal = signal<FrontendConfigurationDto | undefined>(undefined);
+  public readonly availableComponentSignal = computed(() => this.frontendConfigurationSignal()?.availableComponents
+    .map(component => EvotingComponents[component])
+    .sort((a, b) => a.label.localeCompare(b.label)) || []);
+  public readonly availableStatesSignal = computed(() => this.frontendConfigurationSignal()?.availableStates
+    .sort((a, b) => a.localeCompare(b)) || []);
+  public readonly resetButtonModeSignal = computed(() => this.frontendConfigurationSignal()?.resetMode || ResetMode.NEVER_ENABLED);
+  public readonly certificateDefaultValueSignal = computed(() => this.frontendConfigurationSignal()?.certificateDefaultValue);
+
+  constructor(private readonly http: HttpClient) {
   }
 
-  public getAvailableComponents(): Observable<EvotingComponent[]> {
-    // get the list of available components
-    return this.http.get(`${API_BASE_PATH}/configuration/available/components`).pipe(
-      map((value) => {
-        return (<string[]>value)
-          .map(component => EvotingComponents[component])
-          .sort((a, b) => a.label.localeCompare(b.label));
-      })
-    );
-  }
-
-  public getAvailableStates(): Observable<string[]> {
-    // get the list of available states
-    return this.http.get(`${API_BASE_PATH}/configuration/available/states`).pipe(
-      map((value) => {
-        return (<string[]>value)
-          .sort((a, b) => a.localeCompare(b));
-      })
-    );
-  }
-
-  public getCertificateDefaultValue(): Observable<CertificateDefaultValue> {
-    return this.http.get(`${API_BASE_PATH}/configuration/default/certificate`).pipe(
-      map(value => <CertificateDefaultValue>value),
+  loadConfiguration(): Observable<FrontendConfigurationDto> {
+    return this.http.get(`${API_BASE_PATH}/configuration`).pipe(
+      tap(ff => console.log(ff)),
+      map(value => <FrontendConfigurationDto>value),
+      tap(fcd => fcd.availableStates = fcd.availableStates.sort((a, b) => a.localeCompare(b))),
+      tap(fcd => fcd.availableComponents = fcd.availableComponents.sort((a, b) => a.localeCompare(b))),
+      tap(fcd => this.frontendConfigurationSignal.set(fcd))
     );
   }
 }
 
-export interface CertificateDefaultValue {
+export interface CertificateDefaultValueDto {
   country: string;
   state: string;
   locality: string;
   organisation: string;
+}
+
+export interface FrontendConfigurationDto {
+  certificateDefaultValue: CertificateDefaultValueDto;
+  availableStates: string[];
+  availableComponents: string[];
+  resetMode: ResetMode;
+}
+
+export enum ResetMode {
+  ALWAYS_ENABLED = 'ALWAYS_ENABLED',
+  ENABLED_AT_END = 'ENABLED_AT_END',
+  NEVER_ENABLED = 'NEVER_ENABLED'
 }

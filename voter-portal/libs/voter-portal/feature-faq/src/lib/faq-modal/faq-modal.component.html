@@ -56,23 +56,9 @@
 					id="{{ FAQSection.HowToStart }}-content"
 					ngbAccordionBody
 				>
-					@switch (configuration.identification) {
-						@case (ExtendedFactor.YearOfBirth) {
-							<p>
-								{{ 'faq.howtostart.content.yob' | translate }}
-							</p>
-						}
-						@case (ExtendedFactor.DateOfBirth) {
-							<p>
-								{{ 'faq.howtostart.content.dob' | translate }}
-							</p>
-						}
-						@default {
-							<p>
-								{{ 'faq.howtostart.content.svk' | translate }}
-							</p>
-						}
-					}
+					<p>
+						{{ 'faq.howtostart.content.' + configuration.identification | translate }}
+					</p>
 				</div>
 			</div>
 		</div>

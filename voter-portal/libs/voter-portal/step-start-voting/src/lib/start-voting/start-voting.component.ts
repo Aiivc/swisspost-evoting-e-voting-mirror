@@ -1,43 +1,15 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {
-	Component,
-	ElementRef,
-	OnInit,
-	ViewChild,
-	inject,
-} from '@angular/core';
-import {
-	FormBuilder,
-	FormControl,
-	FormGroup,
-	Validators,
-} from '@angular/forms';
-import { Store } from '@ngrx/store';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import {
-	CancelState,
-	ConfigurationService,
-	ProcessCancellationService,
-} from '@vp/voter-portal-ui-services';
-import {
-	getBackendError,
-	getLoading,
-	SharedActions,
-	StartVotingActions,
-} from '@vp/voter-portal-ui-state';
-import { ErrorStatus, FAQSection } from '@vp/voter-portal-util-types';
-import { Observable, take } from 'rxjs';
-
-function focusFirstInvalidControl() {
-	setTimeout(() => {
-		const firstInvalid = document.querySelector<HTMLInputElement>(
-			'.form-control.is-invalid',
-		);
-		firstInvalid?.click();
-	});
-}
+import {Component, ElementRef, inject, OnInit, ViewChild,} from '@angular/core';
+import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
+import {Store} from '@ngrx/store';
+import {FAQService} from '@vp/voter-portal-feature-faq';
+import {CancelState, ConfigurationService, ProcessCancellationService,} from '@vp/voter-portal-ui-services';
+import {getBackendError, getLoading, SharedActions, StartVotingActions,} from '@vp/voter-portal-ui-state';
+import {ErrorStatus, FAQSection} from '@vp/voter-portal-util-types';
+import {Observable, take} from 'rxjs';
+import {focusFirstInvalidControl} from "@vp/voter-portal-util-helpers";
 
 @Component({
 	selector: 'vp-start-voting',

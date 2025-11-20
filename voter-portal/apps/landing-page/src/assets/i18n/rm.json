@@ -1,5 +1,7 @@
 {
 	"common.pageTitle": "Portal dals votants",
 	"common.show": "Mussar",
-	"common.hide": "Zuppentar"
+	"common.hide": "Zuppentar",
+	"hashTable.file": "Datoteca",
+	"hashTable.hashValue": "Hash"
 }

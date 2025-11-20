@@ -4,7 +4,7 @@
 
 app:
   component:
-    available: canton, sdm_config, sdm_tally, voting_server, control_component_1, control_component_2, control_component_3, control_component_4, verifier, printing_component, dispute_resolver
+    available:
   directory:
     output: workspace
   certificate:

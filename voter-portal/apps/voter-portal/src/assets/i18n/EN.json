@@ -122,7 +122,7 @@
 	"choose.candidates.howtousewriteins": "How can I use write-ins?",
 	"choose.candidates.validation.invalidcharacters": "Some texts contain an invalid set of characters or an invalid format. Please review the highlighted options below and use valid characters and a valid format. See the errors displayed above each input for more details",
 	"choose.options.clearcurrent": "Clear current option",
-	"review.main.review": "Review your choices and seal your ballot.",
+	"review.main.review": "Review your choices and seal your ballot",
 	"review.main.reviewandseal": "Verify your vote",
 	"review.main.sealballot": "Seal ballot",
 	"review.main.changechoices": "Change choices",
@@ -264,7 +264,6 @@
 	"faq.howtostart.title": "How do I start?",
 	"faq.howtostart.content.yob": "To start the voting process, please enter the Initialization Code as well as your year of birth. The Initialization Code is {{config:voting_card_2}} that you have received by mail.",
 	"faq.howtostart.content.dob": "To start the voting process, please enter the Initialization Code as well as your date of birth. The Initialization Code is {{config:voting_card_2}} that you have received by mail.",
-	"faq.howtostart.content.svk": "To start the voting process, please enter the Initialization Code. The Initialization Code is {{config:voting_card_2}} that you have received by mail.",
 	"faq.whatisvotingcard.title": "What is {{config:voting_card_4}}?",
 	"faq.whatisvotingcard.1": "{{config:voting_card_5}} contains the needed keys and codes for the voting process. You will receive it via postal mail.",
 	"faq.whatisvotingcard.2": "{{config:voting_card_6}} you will find:",
@@ -316,5 +315,7 @@
 	"faq.howtousewritins.listitem.specialchar": "The following special characters:",
 	"finalization.thankyou": "Thanks for voting",
 	"finalization.votingprocesssuccessful": "The voting process has been successfully completed. You may now close your browser.",
+	"finalization.votealreadyregistered": "Your vote has already been registered",
+	"finalization.checkcode": "Below you will find your finalisation code. It should match the code on your voting card. If the codes do not match, please contact the support.",
 	"finalization.clearbrowsercacherecommanded": "For additional security, we recommend you to clear your browser cache to remove any data related to your vote. You can find an instruction <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md\">here</a>"
 }

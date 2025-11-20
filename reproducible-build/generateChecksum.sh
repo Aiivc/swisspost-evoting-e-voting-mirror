@@ -52,37 +52,37 @@ cat > "$hash_path/$hash_filename" << 'EOF'
 |----------|---------|----------|
 EOF
 
-for file in ../control-component/target/control-component-*-runnable.jar; do
-    [[ -f "$file" ]] && write_checksum "$file"
-done
+# Modules to process
+modules=(
+  control-component
+  direct-trust-tool
+  dispute-resolver
+  file-cryptor
+  secure-data-manager-packaging
+  voter-portal
+  voting-server
+  xml-signature
+)
 
-for file in ../tools/direct-trust-tool/direct-trust-tool-package/target/direct-trust-tool-*.zip; do
-    [[ -f "$file" ]] && write_checksum "$file"
-done
+# Loop through modules
+for module in "${modules[@]}"; do
+    target="../$module/target"
+    [[ -d "$target" ]] || continue
 
-for file in ../tools/dispute-resolver/target/dispute-resolver-*-runnable.jar; do
-    [[ -f "$file" ]] && write_checksum "$file"
-done
-
-for file in ../tools/file-cryptor/target/file-cryptor-*-runnable.jar; do
-    [[ -f "$file" ]] && write_checksum "$file"
-done
-
-for file in ../secure-data-manager/secure-data-manager-packaging/target/secure-data-manager-package-*.zip; do
-    [[ -f "$file" ]] && write_checksum "$file"
-done
-
-for file in ../voter-portal/target/voter-portal-*.zip; do
-    if [[ -f "$file" ]]; then
-        write_checksum "$file"
-        process_voter_portal "$file"
+    # Prefer JAR, but voter-portal and secure-data-manager produce ZIP
+    if [[ "$module" == "voter-portal" || "$module" == "secure-data-manager-packaging" ]]; then
+        ext="zip"
+    else
+        ext="jar"
     fi
-done
 
-for file in ../voting-server/target/voting-server-*-runnable.jar; do
-    [[ -f "$file" ]] && write_checksum "$file"
-done
+    while IFS= read -r file; do
+        write_checksum "$file"
 
-for file in ../tools/xml-signature/target/xml-signature-*-runnable.jar; do
-    [[ -f "$file" ]] && write_checksum "$file"
+        if [[ "$module" == "voter-portal" ]]; then
+            process_voter_portal "$file"
+        fi
+    done < <(find "$target" -type f -name "*.${ext}" \
+        ! -name "*-sources.${ext}" \
+        ! -name "*-javadoc.${ext}")
 done

@@ -5,15 +5,22 @@ import {Injectable} from '@angular/core';
 import {ConfigurationService} from "./configuration.service";
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class MockConfigurationService extends ConfigurationService {
 
-  protected getConfigurationPath(): string {
-    const params = new URLSearchParams(window.location.search);
-    const tenant = params.get('tenant') || 'pit';
-    return `mock-configuration/${tenant}`;
-  }
+	protected getConfigurationPath(): string {
+		return `mock-configuration/${this.getTenant()}`;
+	}
+
+	protected getCommonConfigurationPath(): string {
+		return `mock-configuration/common/`;
+	}
+
+	protected getTenant(): string {
+		const params = new URLSearchParams(window.location.search);
+		return params.get('tenant') || 'pit';
+	}
 }
 
-export { MockConfigurationService as TenantConfigurationService }
+export {MockConfigurationService as TenantConfigurationService}

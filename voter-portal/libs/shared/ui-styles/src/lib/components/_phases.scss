@@ -3,16 +3,20 @@
  */
 
 lp-root {
-  .phase-1 {
+  .phase-UPCOMING {
     background-color: #F0ED99;
   }
-  .phase-2 {
+  .phase-OPEN {
     background-color: #BBDFA7;
   }
-  .phase-3 {
+  .phase-EVOTING-CLOSED {
     background-color: #DFA7A7;
   }
-  .phase-4 {
-    background-color: #F0ED99;
+  .phase-CLOSED {
+    background-color: #DFA7A7;
+  }
+
+  samp {
+    font-size: 0.8rem;
   }
 }

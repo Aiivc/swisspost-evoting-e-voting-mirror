@@ -1,5 +1,14 @@
 # Changelog
 
+## Release 1.5.2.1
+
+Release 1.5.2.1 is a minor maintenance patch and incorporates the following improvements:
+
+* Various small bug fixes in the voter portal.
+* Various small improvements in the landing page application.
+* Added a small usability improvement in the direct trust tool by disabling the reset button for certain configurations.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.2
 
 Release 1.5.2 incorporates the following improvements:

@@ -10,7 +10,7 @@ app:
   # See the class ch.post.it.evoting.evotinglibraries.domain.signature.Alias
   # By default the available components are empty and the keystore generation is skipped.
   component:
-    available: canton, sdm_config, sdm_tally, verifier, printing_component, dispute_resolver
+    available:
 
   # Pre-fill the certificate parameters.
   certificate:

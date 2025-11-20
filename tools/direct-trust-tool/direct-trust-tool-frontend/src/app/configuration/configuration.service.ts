@@ -4,7 +4,7 @@
 import {computed, Injectable, signal} from "@angular/core";
 import {API_BASE_PATH, EvotingComponents} from "../app.module";
 import {HttpClient} from "@angular/common/http";
-import {map, Observable, tap} from "rxjs";
+import {map, Observable, retry, tap} from "rxjs";
 
 @Injectable({
   providedIn: 'root'
@@ -25,7 +25,7 @@ export class ConfigurationService {
 
   loadConfiguration(): Observable<FrontendConfigurationDto> {
     return this.http.get(`${API_BASE_PATH}/configuration`).pipe(
-      tap(ff => console.log(ff)),
+      retry({delay: 100}),
       map(value => <FrontendConfigurationDto>value),
       tap(fcd => fcd.availableStates = fcd.availableStates.sort((a, b) => a.localeCompare(b))),
       tap(fcd => fcd.availableComponents = fcd.availableComponents.sort((a, b) => a.localeCompare(b))),

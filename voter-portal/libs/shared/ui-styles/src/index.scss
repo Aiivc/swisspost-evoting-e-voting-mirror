@@ -5,10 +5,18 @@
 /* You can add global styles to this file, and also import other style files */
 
 // Bootstrap and its default variables
-@import 'lib/bootstrap-overrides.scss';
-@import 'lib/bootstrap-import.scss';
+@import 'lib/bootstrap-overrides';
+@import 'lib/bootstrap-import';
 
 @import 'lib/components';
+
+.position-sticky {
+  z-index: $zindex-sticky;
+}
+
+vp-root {
+  display: contents;
+}
 
 .container-size {
   --ev-columns: 5;

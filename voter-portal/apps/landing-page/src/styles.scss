@@ -10,11 +10,11 @@ main {
   $vp-grid-column-count: 5;
   $desktop-margin: '(100% - #{$vp-grid-column-count - 1} * #{$vp-grid-column-gap}) / #{$vp-grid-column-count} + #{$vp-grid-column-gap}';
 
-  @include media-breakpoint-up(lg) {
+  @include media-breakpoint-up(xl) {
     margin-inline: calc(#{$desktop-margin});
   }
 
-  @include media-breakpoint-between(md, lg) {
+  @include media-breakpoint-between(md, xl) {
     margin-inline: calc((#{$desktop-margin}) / 2);
   }
 }

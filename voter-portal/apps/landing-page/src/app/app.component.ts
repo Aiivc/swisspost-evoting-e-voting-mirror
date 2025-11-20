@@ -21,14 +21,14 @@ export class AppComponent {
 	private readonly configurationService: TenantConfigurationService = inject(TenantConfigurationService);
 	private readonly faviconService = inject(FaviconService);
 
-	headerConfig: ExternalHeaderConfiguration | undefined;
-	footerConfig!: FooterElement[];
+	headerConfiguration: ExternalHeaderConfiguration | undefined;
+	footerConfiguration!: FooterElement;
 	availableLocales!: Locale[];
 
 	constructor() {
 		// Load page element configurations
-		this.configurationService.getHeaderConfiguration().subscribe(configuration => this.headerConfig = configuration);
-		this.configurationService.getFooterConfiguration().subscribe(configuration => this.footerConfig = configuration);
+		this.configurationService.getHeaderConfiguration().subscribe(configuration => this.headerConfiguration = configuration);
+		this.configurationService.getFooterConfiguration().subscribe(configuration => this.footerConfiguration = configuration);
 		this.configurationService.getFavicon().subscribe(favicon => this.faviconService.setFavicon(favicon));
 
 		// Register locale data for the supported languages

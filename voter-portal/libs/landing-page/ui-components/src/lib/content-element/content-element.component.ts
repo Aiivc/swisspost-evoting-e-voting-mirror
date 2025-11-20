@@ -2,9 +2,15 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
+import {ContentElementStepComponent} from "../content-element-step/content-element-step.component";
 import {ContentElementAlertComponent} from "../content-element-alert/content-element-alert.component";
+import {ContentElementButtonComponent} from "../content-element-button/content-element-button.component";
+import {ContentElementCaptchaComponent} from "../content-element-captcha/content-element-captcha.component";
+import {ContentElementHeadingComponent} from "../content-element-heading/content-element-heading.component";
+import {ContentElementAccordionComponent} from "../content-element-accordion/content-element-accordion.component";
 import {ContentElementContainerComponent} from "../content-element-container/content-element-container.component";
 import {ContentElementParagraphComponent} from "../content-element-paragraph/content-element-paragraph.component";
+import {ContentElementButtonGridComponent} from "../content-element-button-grid/content-element-button-grid.component";
 import {
 	ContentElement,
 	isAccordionContentElement,
@@ -13,17 +19,15 @@ import {
 	isButtonGridContentElement,
 	isCaptchaContentElement,
 	isContainerContentElement,
+	isEventReferenceContentElement, isEventStateContentElement, isHashesContentElement,
 	isHeadingContentElement,
-	isLinkContentElement,
-	isLinkListContentElement,
-	isParagraphContentElement
+	isParagraphContentElement, isSharedReferenceContentElement,
+	isStepsContentElement
 } from "@vp/landing-page-utils-types";
-import {ContentElementButtonGridComponent} from "../content-element-button-grid/content-element-button-grid.component";
-import {ContentElementButtonComponent} from "../content-element-button/content-element-button.component";
-import {ContentElementCaptchaComponent} from "../content-element-captcha/content-element-captcha.component";
-import {ContentElementAccordionComponent} from "../content-element-accordion/content-element-accordion.component";
-import {ContentElementHeadingComponent} from "../content-element-heading/content-element-heading.component";
-import {ContentElementLinkComponent} from "../content-element-link/content-element-link.component";
+import {ContentElementEventReferenceComponent} from "../content-element-event-reference/content-element-event-reference.component";
+import {ContentElementEventStateComponent} from "../content-element-event-state/content-element-event-state.component";
+import {ContentElementHashesComponent} from "../content-element-hashes/content-element-hashes.component";
+import {ContentElementSharedReferenceComponent} from "../content-element-shared-reference/content-element-shared-reference.component";
 
 
 @Component({
@@ -31,27 +35,34 @@ import {ContentElementLinkComponent} from "../content-element-link/content-eleme
 	standalone: true,
 	templateUrl: './content-element.component.html',
 	imports: [
-		ContentElementAlertComponent,
-		ContentElementContainerComponent,
-		ContentElementParagraphComponent,
-		ContentElementButtonGridComponent,
-		ContentElementButtonComponent,
-		ContentElementLinkComponent,
 		ContentElementAccordionComponent,
+		ContentElementAlertComponent,
+		ContentElementButtonComponent,
+		ContentElementButtonGridComponent,
+		ContentElementCaptchaComponent,
+		ContentElementContainerComponent,
+		ContentElementEventReferenceComponent,
+		ContentElementEventStateComponent,
+		ContentElementHashesComponent,
 		ContentElementHeadingComponent,
-		ContentElementCaptchaComponent
+		ContentElementParagraphComponent,
+		ContentElementSharedReferenceComponent,
+		ContentElementStepComponent
 	]
 })
 export class ContentElementComponent {
 	@Input({ required: true }) contentElement!: ContentElement;
+	readonly isAccordionContentElement = isAccordionContentElement;
+	readonly isAlertContentElement = isAlertContentElement;
+	readonly isButtonContentElement = isButtonContentElement;
+	readonly isButtonGridContentElement = isButtonGridContentElement;
+	readonly isCaptchaContentElement = isCaptchaContentElement;
+	readonly isContainerContentElement = isContainerContentElement;
+	readonly isEventReferenceContentElement = isEventReferenceContentElement;
+	readonly isEventStateContentElement = isEventStateContentElement;
+	readonly isHashesContentElement = isHashesContentElement;
 	readonly isHeadingContentElement = isHeadingContentElement;
 	readonly isParagraphContentElement = isParagraphContentElement;
-	readonly isAlertContentElement = isAlertContentElement;
-	readonly isLinkListContentElement = isLinkListContentElement;
-	readonly isContainerContentElement = isContainerContentElement;
-	readonly isButtonGridContentElement = isButtonGridContentElement;
-	readonly isButtonContentElement = isButtonContentElement;
-	readonly isLinkContentElement = isLinkContentElement;
-	readonly isCaptchaContentElement = isCaptchaContentElement;
-	readonly isAccordionContentElement = isAccordionContentElement;
+	readonly isSharedReferenceContentElement = isSharedReferenceContentElement;
+	readonly isStepsContentElement = isStepsContentElement;
 }

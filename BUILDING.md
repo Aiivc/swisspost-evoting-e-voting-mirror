@@ -33,7 +33,7 @@ e-voting system since it requires no installation nor configuration on the user 
 - **Memory**
 
   The result of the build process is a tarball containing the full e-voting system which requires a significant amount of memory. Please ensure the
-  shared folder (`C:/tmp`) has at least 6GB of free space.
+  shared folder (`C:/tmp`) has at least 15GB of free space.
 
 - **Optional: Availability of a published compatible end-to-end**
 

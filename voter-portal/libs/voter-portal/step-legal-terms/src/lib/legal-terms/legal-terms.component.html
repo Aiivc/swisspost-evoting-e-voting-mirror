@@ -33,6 +33,8 @@
 			<vp-answer class="my-4 my-sm-5">
 				<div class="form-check form-check-lg m-0">
 					<input
+						#additionalAgreement="ngModel"
+						[class.is-invalid]="agreementForm.submitted && additionalAgreement.invalid"
 						[id]="'additional-agreement-' + i"
 						[name]="'additionalAgreement-' + i"
 						[ngModel]="agreed"
@@ -64,6 +66,8 @@
 	<vp-answer class="my-4 my-sm-5">
 		<div class="form-check form-check-lg m-0">
 			<input
+				#defaultAgreement="ngModel"
+				[class.is-invalid]="agreementForm.submitted && defaultAgreement.invalid"
 				[ngModel]="agreed"
 				class="form-check-input"
 				id="default-agreement"

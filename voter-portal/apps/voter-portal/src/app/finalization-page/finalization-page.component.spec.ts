@@ -2,32 +2,31 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {By} from "@angular/platform-browser";
-import {MockStore} from "@ngrx/store/testing";
-import {DebugElement} from "@angular/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {IconComponent} from "@vp/shared-ui-components";
 import {UiComponentsModule} from "@vp/voter-portal-ui-components";
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import {MockStoreProvider} from "@vp/shared-util-testing";
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FinalizationPageComponent} from './finalization-page.component';
-import {MockStoreProvider, setState} from "@vp/shared-util-testing";
+import {MockPipe} from 'ng-mocks';
+import {of} from "rxjs";
+import {TranslateTestingModule} from "ngx-translate-testing";
 
 describe('FinalizationPageComponent', () => {
 	let component: FinalizationPageComponent;
 	let fixture: ComponentFixture<FinalizationPageComponent>;
-	let store: MockStore;
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				UiComponentsModule,
 				IconComponent,
-				TranslateTestingModule.withTranslations({
-					FR: {
-						'finalization.clearbrowsercacherecommanded': 'Message with <strong>bold</strong> text.'
-					}
-				}).withDefaultLanguage('FR'),
+				TranslateTestingModule.withTranslations({}),
 			],
-			declarations: [FinalizationPageComponent],
+			declarations: [
+				FinalizationPageComponent,
+				MockPipe(TranslatePipe, (key: string) => key),
+			],
 			providers: [
 				MockStoreProvider(),
 			]
@@ -35,7 +34,6 @@ describe('FinalizationPageComponent', () => {
 	});
 
 	beforeEach(() => {
-		store = TestBed.inject(MockStore);
 		fixture = TestBed.createComponent(FinalizationPageComponent);
 		component = fixture.componentInstance;
 		fixture.detectChanges();
@@ -45,30 +43,57 @@ describe('FinalizationPageComponent', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('should correctly render the clear browser cache recommendation', () => {
-		const strongText: HTMLElement = fixture.nativeElement.querySelector('#clearCache > strong');
-		expect(strongText).toBeTruthy();
-	});
-
-	describe('messages "vote cast in previous session"', () => {
-		let messageDiv: DebugElement;
-
-		const setCastFlag = (flag: boolean) => {
-			setState(store, { voteCastInPreviousSession: flag });
+	describe('vote cast in current session', () => {
+		beforeEach(() => {
+			component.voteCastInPreviousSession$ = of(false);
 			fixture.detectChanges();
-			messageDiv = fixture.debugElement.query(By.css('#message-vote-cast-in-previous-session'));
-		};
-
-		it('should not show message "confirm.main.votecastinprevioussession" if user did not cast vote in previous session', () => {
-			setCastFlag(false);
-			expect(messageDiv).toBeNull();
 		});
 
-		it('should show message "confirm.main.votecastinprevioussession" if user did cast vote in previous session', () => {
-			setCastFlag(true);
-			expect(messageDiv.nativeElement.textContent).toContain(
-				'confirm.main.votecastinprevioussession',
-			);
+		it('should show correct title', () => {
+			const title = fixture.debugElement.query(By.css('h1'));
+			expect(title.nativeElement.textContent).toContain('finalization.thankyou');
+		});
+
+		it('should show correct message', () => {
+			const message = fixture.debugElement.query(By.css('.lead'));
+			expect(message.nativeElement.textContent).toContain('finalization.votingprocesssuccessful');
+		});
+
+		it('should show instruction to clear cache', () => {
+			const clearCache = fixture.debugElement.query(By.css('#clearCache'));
+			expect(clearCache).toBeTruthy();
+		});
+
+		it('should not show finalization code', () => {
+			const finalizationCode = fixture.debugElement.query(By.css('vp-finalization-code'));
+			expect(finalizationCode).toBeFalsy();
+		});
+	});
+
+	describe('vote cast in previous session', () => {
+		beforeEach(() => {
+			component.voteCastInPreviousSession$ = of(true);
+			fixture.detectChanges();
+		});
+
+		it('should show correct title', () => {
+			const title = fixture.debugElement.query(By.css('h1'));
+			expect(title.nativeElement.textContent).toContain('finalization.votealreadyregistered');
+		});
+
+		it('should show correct message', () => {
+			const message = fixture.debugElement.query(By.css('.lead'));
+			expect(message.nativeElement.textContent).toContain('finalization.checkcode');
+		});
+
+		it('should not show instruction to clear cache', () => {
+			const clearCache = fixture.debugElement.query(By.css('#clearCache'));
+			expect(clearCache).toBeFalsy();
+		});
+
+		it('should not show finalization code', () => {
+			const finalizationCode = fixture.debugElement.query(By.css('vp-finalization-code'));
+			expect(finalizationCode).toBeTruthy();
 		});
 	});
 });

@@ -2,13 +2,13 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {FooterElement} from "./footer-element";
-import {LayoutElement} from "./layout-element";
+import {ContentElement} from "./content-element";
 import {HeaderConfiguration} from "./header-configuration";
 import {LanguageConfiguration} from "./language-configuration";
 
 export interface PageConfiguration {
 	headerConfiguration: HeaderConfiguration;
-	layoutConfiguration: LayoutElement[];
-	footerConfiguration: FooterElement[];
+	contentConfiguration: ContentElement[];
+	footerConfiguration: FooterElement;
 	languageConfiguration?: LanguageConfiguration;
 }

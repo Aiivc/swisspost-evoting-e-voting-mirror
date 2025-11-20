@@ -1,5 +1,7 @@
 {
 	"common.pageTitle": "Portale di voto",
 	"common.show": "Mostrare",
-	"common.hide": "Nascondere"
+	"common.hide": "Nascondere",
+	"hashTable.file": "File",
+	"hashTable.hashValue": "Hash"
 }

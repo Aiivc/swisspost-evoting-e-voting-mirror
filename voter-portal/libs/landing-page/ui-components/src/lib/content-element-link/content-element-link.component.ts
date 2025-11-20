@@ -1,12 +1,12 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, inject, Input, OnInit} from '@angular/core';
+import {NgClass} from "@angular/common";
 import {IconComponent} from "@vp/shared-ui-components";
 import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
-import {LinkContentElement} from "@vp/landing-page-utils-types";
+import {ButtonItemContentElement} from "@vp/landing-page-utils-types";
+import {Component, inject, Input, OnInit} from '@angular/core';
 import {LangChangeEvent, TranslateService} from "@ngx-translate/core";
-import {NgClass} from "@angular/common";
 
 @Component({
 	selector: 'vp-content-element-link',
@@ -18,12 +18,12 @@ import {NgClass} from "@angular/common";
 	templateUrl: './content-element-link.component.html',
 })
 export class ContentElementLinkComponent implements OnInit {
-	@Input({ required: true }) element!: LinkContentElement;
-	@Input({ required: false }) primary: boolean = false;
-	@Input({ required: false }) secondary: boolean = false;
-	@Input({ required: false }) block: boolean = false;
+	@Input({required: true}) element!: ButtonItemContentElement;
+	@Input({required: false}) primary: boolean = false;
+	@Input({required: false}) secondary: boolean = false;
+	@Input({required: false}) block: boolean = false;
 
-	private readonly translateService= inject(TranslateService);
+	private readonly translateService = inject(TranslateService);
 	currentLanguage!: string;
 
 	ngOnInit(): void {

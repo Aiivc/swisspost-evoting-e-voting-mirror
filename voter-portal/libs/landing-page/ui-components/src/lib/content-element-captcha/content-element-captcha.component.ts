@@ -1,12 +1,12 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, inject, Input, ViewChild} from '@angular/core';
-import {NgHcaptchaComponent, NgHcaptchaModule} from "ng-hcaptcha";
-import {CaptchaContentElement} from "@vp/landing-page-utils-types";
-import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
 import {IconComponent} from "@vp/shared-ui-components";
 import {DownloadService} from "@vp/landing-page-data-access";
+import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
+import {CaptchaContentElement} from "@vp/landing-page-utils-types";
+import {Component, inject, Input, ViewChild} from '@angular/core';
+import {NgHcaptchaComponent, NgHcaptchaModule} from "ng-hcaptcha";
 
 @Component({
 	selector: 'vp-content-element-captcha',

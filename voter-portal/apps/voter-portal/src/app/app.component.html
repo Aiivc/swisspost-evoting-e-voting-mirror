@@ -2,7 +2,7 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 @if (!noHeader) {
-	<vp-header class="position-sticky top-0 z-1"/>
+	<vp-header class="position-sticky top-0"/>
 }
 
 @if (showHeaderOnly || noHeader) {
@@ -11,21 +11,26 @@
 
 <div class="flex-grow-1 container-md grid px-0 px-sm-3 container-size">
 	<!-- Mobile Stepper -->
-	<aside class="d-block d-lg-none g-col-5 pt-3" [attr.aria-label]="'stepper.votingprogress' | translate">
+	<aside
+			[attr.aria-label]="'stepper.votingprogress' | translate"
+			[class.d-none]="showHeaderOnly || noHeader"
+			class="d-block d-lg-none g-col-5 pt-3"
+	>
 		<ng-container [ngTemplateOutlet]="stepper"/>
 	</aside>
 
 	<!-- Desktop Stepper -->
 	<aside
-			class="d-none d-lg-block position-sticky g-col-1 py-5"
 			[attr.aria-label]="'stepper.votingprogress' | translate"
+			[class.invisible]="showHeaderOnly || noHeader"
 			[style]="{height: 'calc(100vh - ' + configuration.desktopHeaderHeight + 'px)', top: configuration.desktopHeaderHeight + 'px'}"
+			class="d-none d-lg-block position-sticky g-col-1 py-5"
 	>
 		<ng-container [ngTemplateOutlet]="stepper"/>
 	</aside>
 
 	<ng-template #stepper>
-		<vp-stepper [childRouteSnapshot]="childRouteSnapshot" [class.invisible]="showHeaderOnly || noHeader"/>
+		<vp-stepper [childRouteSnapshot]="childRouteSnapshot"/>
 	</ng-template>
 
 	<main class="g-col-5 g-col-lg-4 g-col-xl-3 bg-white rounded shadow mb-5 mt-lg-5 p-3 p-sm-4 h-content" id="main" tabindex="-1">

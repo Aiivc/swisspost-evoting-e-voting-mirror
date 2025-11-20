@@ -2,8 +2,8 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {ButtonItemContentElement} from "@vp/landing-page-utils-types";
 import {NgTemplateOutlet} from "@angular/common";
+import {ButtonItemContentElement} from "@vp/landing-page-utils-types";
 import {ContentElementLinkComponent} from "../content-element-link/content-element-link.component";
 
 @Component({

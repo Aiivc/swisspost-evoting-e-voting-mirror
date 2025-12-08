@@ -8,7 +8,15 @@
 
 $breakpoint: lg;
 
+@mixin _stepper-bar {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background-color: app.$border-color-translucent;
+}
+
 :root {
+  --stepper-row-gap: #{map.get(app.$spacers, 4)};
   --stepper-indicator-size: 28px;
   --stepper-indicator-bg: #{app.$blue-100};
   --stepper-indicator-border: #{app.$black};
@@ -29,49 +37,38 @@ vp-stepper {
 
 .stepper {
   @include app.list-unstyled;
-  display: flex;
   position: relative;
+  display: grid;
   margin: 0;
+  gap: var(--stepper-row-gap) 0;
 
-  &::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    background-color: app.$border-color-translucent;
+  @include app.media-breakpoint-up($breakpoint) {
+    grid-template-columns: auto auto 1fr;
   }
 
   @include app.media-breakpoint-down($breakpoint) {
-    flex-direction: row;
+    grid-auto-columns: var(--stepper-indicator-size);
+    grid-auto-flow: column;
+    justify-content: space-between;
 
     &::before {
+      @include _stepper-bar;
       inset-inline: 0;
       inset-block-start: calc(0.5 * var(--stepper-indicator-size));
       height: 1px;
       transform: translateY(-50%);
     }
   }
-
-  @include app.media-breakpoint-up($breakpoint) {
-    flex-direction: column;
-    gap: map.get(app.$spacers, 4);
-
-    &::before {
-      inset-block: 0;
-      inset-inline-start: calc(0.5 * var(--stepper-indicator-size));
-      width: 1px;
-      transform: translateX(-50%);
-    }
-  }
-
-  .stepper-indicator {
-    @include app.media-breakpoint-down($breakpoint) {
-      margin-inline-end: 0;
-    }
-  }
 }
 
 .stepper-item {
-  display: flex;
+  @include app.media-breakpoint-up($breakpoint) {
+    display: grid;
+    grid-column: span 3;
+    grid-template-columns: subgrid;
+  }
+
+  position: relative;
   color: app.$text-muted;
 
   &:not([aria-current], [aria-current] ~ *) {
@@ -95,27 +92,19 @@ vp-stepper {
     outline: 0;
   }
 
-  @include app.media-breakpoint-down($breakpoint) {
-    flex-direction: column-reverse;
-    align-items: center;
-    justify-content: start;
-    flex: 1 1 100%;
-    white-space: nowrap;
-    text-indent: 200%;
-    line-height: 0;
-    overflow: hidden;
-  }
-
   @include app.media-breakpoint-up($breakpoint) {
-    flex-direction: row-reverse;
-    align-items: baseline;
-    justify-content: start;
+    &:not(:last-child)::before {
+      @include _stepper-bar;
+      inset-block: 0 calc(-1 * var(--stepper-row-gap));
+      inset-inline-start: calc(0.5 * var(--stepper-indicator-size));
+      width: 1px;
+      transform: translateX(-50%);
+    }
   }
 }
 
 .stepper-indicator {
   display: flex;
-  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   height: var(--stepper-indicator-size);
@@ -124,23 +113,23 @@ vp-stepper {
   border: 1px solid var(--stepper-indicator-border);
   border-radius: 50rem;
   margin-inline-end: map.get(app.$spacers, 2);
-
-
-  @include app.media-breakpoint-down($breakpoint) {
-    text-indent: 0;
-  }
 }
 
 .stepper-symbol {
   --stepper-symbol-size: 14px;
 
-  flex: 0 0 auto;
-  transform: translateY(1px);
+  transform: translateY(3px);
   margin-inline-end: map.get(app.$spacers, 2);
   width: var(--stepper-symbol-size);
   font-size: var(--stepper-symbol-size);
 
   @include app.media-breakpoint-down($breakpoint) {
     display: none;
+  }
+}
+
+.stepper-label {
+  @include app.media-breakpoint-down($breakpoint) {
+    @include app.visually-hidden;
   }
 }

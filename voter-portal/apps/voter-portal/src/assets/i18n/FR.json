@@ -116,7 +116,7 @@
 	"choose.main.selectchoices": "Faites votre choix",
 	"choose.main.expandcontesthelp": "Veuillez cliquer sur le titre de la section pour la développer ou la masquer.",
 	"choose.main.continuetoreview": "Contrôler le choix",
-	"choose.main.validation.top": "Les zones en surbrillance ci-dessous présentent une erreur. Veuillez les vérifier et les modifier au besoin.",
+	"choose.main.validation.top": "Les zones en surbrillance ci-dessus présentent une erreur. Veuillez les vérifier et les modifier au besoin.",
 	"choose.candidates.subtitle": "{{chosenCandidateCount}} de {{numberOfMandates}} positions possible(s) remplie(s)",
 	"choose.candidates.helpwriteins": "Veuillez cliquer sur \"Choisir\" pour afficher la liste des candidats.",
 	"choose.candidates.howtousewriteins": "Comment puis-je voter pour un(e) candidat(e) qui ne figure pas sur le bulletin de vote?",

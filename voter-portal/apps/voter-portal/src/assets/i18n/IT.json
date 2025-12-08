@@ -116,7 +116,7 @@
 	"choose.main.selectchoices": "Faccia la sua scelta",
 	"choose.main.expandcontesthelp": "Cliccare sul titolo della sezione per comprimerla o espanderla.",
 	"choose.main.continuetoreview": "Controllare la scelta",
-	"choose.main.validation.top": "Nelle aree evidenziate di seguito c'è qualcosa di sbagliato. Si prega di controllarle e di modificare laddove necessario.",
+	"choose.main.validation.top": "Nelle aree evidenziate sopra c'è qualcosa di sbagliato. Si prega di controllarle e di modificarle laddove necessario.",
 	"choose.candidates.subtitle": "{{chosenCandidateCount}} di {{numberOfMandates}} possibili posizioni selezionate",
 	"choose.candidates.helpwriteins": "Cliccare su \"Scegliere\" per visualizzare l'elenco dei candidati.",
 	"choose.candidates.howtousewriteins": "Come posso usare gli write-in?",

@@ -16,7 +16,7 @@ interface HeaderBarConfig {
 	height: ResponsiveConfig<number>;
 }
 
-interface ResponsiveConfig<T = unknown> {
+export interface ResponsiveConfig<T = unknown> {
 	mobile: T;
 	desktop: T;
 }

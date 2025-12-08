@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { inject, Injectable } from '@angular/core';
+import {inject, Injectable} from '@angular/core';
 import {
 	AdditionalFAQs,
 	AdditionalLegalTerms,
@@ -9,12 +9,13 @@ import {
 	ExtendedFactor,
 	HeaderConfig,
 	RequestTimeout,
+	ResponsiveConfig,
 	TranslatePlaceholders,
 	VoterPortalConfig,
 } from '@vp/voter-portal-util-types';
-import { Store } from '@ngrx/store';
-import { getConfig } from '@vp/voter-portal-ui-state';
-import { TranslateService } from '@ngx-translate/core';
+import {Store} from '@ngrx/store';
+import {getConfig} from '@vp/voter-portal-ui-state';
+import {TranslateService} from '@ngx-translate/core';
 
 @Injectable({
 	providedIn: 'root',
@@ -33,18 +34,23 @@ export class ConfigurationService implements VoterPortalConfig {
 	additionalFAQs?: AdditionalFAQs;
 	favicon?: string;
 
-	desktopHeaderHeight = 0;
+	// Additional property to handle the header height, header height + bars height
+	headerHeight: ResponsiveConfig<number> = {
+		desktop: 0,
+		mobile: 0,
+	};
 
 	constructor() {
 		this.store.select(getConfig).subscribe((config) => {
 			Object.assign(this, config);
 
 			if (config.header) {
-				this.desktopHeaderHeight = config.header.logoHeight.desktop;
+				this.headerHeight = {...config.header.logoHeight};
 
 				const headerBars = config.header.bars ?? [];
 				headerBars.forEach(bar => {
-					this.desktopHeaderHeight += bar.height.desktop;
+					this.headerHeight.desktop += bar.height.desktop;
+					this.headerHeight.mobile += bar.height.mobile;
 				});
 			}
 

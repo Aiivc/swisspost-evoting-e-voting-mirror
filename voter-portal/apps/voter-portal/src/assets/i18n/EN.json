@@ -116,7 +116,7 @@
 	"choose.main.selectchoices": "Make your choice",
 	"choose.main.expandcontesthelp": "Click on the contest to collapse or expand the contest.",
 	"choose.main.continuetoreview": "Continue to review",
-	"choose.main.validation.top": "Something is wrong in the highlighted areas below. Please review and change them when needed.",
+	"choose.main.validation.top": "Something is wrong in the highlighted areas above. Please review and change them when needed.",
 	"choose.candidates.subtitle": "{{chosenCandidateCount}} of {{numberOfMandates}} seats filled",
 	"choose.candidates.helpwriteins": "Please click on \"Choose\" or \"Change\" to display the list of candidates. You also have the possibility to choose a write-in candidate. For more information see:",
 	"choose.candidates.howtousewriteins": "How can I use write-ins?",

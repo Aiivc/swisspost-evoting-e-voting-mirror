@@ -12,12 +12,12 @@
 		@if (voteCastInPreviousSession$ | async) {
 			<div class="col">
 				<h1>{{ 'finalization.votealreadyregistered' | translate }}</h1>
-				<p class="lead mt-2">{{ 'finalization.checkcode' | translate }}</p>
+				<p class="lead mt-2" [innerHTML]="'finalization.checkcode' | translate"></p>
 			</div>
 		} @else {
 			<div class="col">
 				<h1>{{ 'finalization.thankyou' | translate }}</h1>
-				<p class="lead mt-2">{{ 'finalization.votingprocesssuccessful' | translate }}</p>
+				<p class="lead mt-2" [innerHTML]="'finalization.votingprocesssuccessful' | translate"></p>
 			</div>
 		}
 	</div>

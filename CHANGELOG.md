@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.5.2.2
+
+Release 1.5.2.2 is a small hotfix and incorporates the following improvements:
+
+* Minor corrections in the voter portal.
+
 ## Release 1.5.2.1
 
 Release 1.5.2.1 is a minor maintenance patch and incorporates the following improvements:

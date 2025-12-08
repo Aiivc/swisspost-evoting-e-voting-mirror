@@ -4,47 +4,38 @@
 @use "sass:map";
 @use "../bootstrap-overrides" as app;
 
+.vote,
+.vote ol {
+  @include app.list-unstyled;
+}
+
 .vote {
-  --vote-list-margin: #{map.get(app.$spacers, 3)};
-  --vote-list-padding-left: 2rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: map.get(app.$spacers, 2);
 
-  margin: 0 var(--vote-list-margin);
-  padding-left: var(--vote-list-padding-left);
-
-  > li {
-    position: relative;
-
-    &:where(:not(:last-child))::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      right: calc(-1 * var(--vote-list-margin));
-      left: calc(-1 * var(--vote-list-margin) - var(--vote-list-padding-left));
-      height: app.$border-width;
-      background-color: app.$border-color;
-    }
-
-    &:has(ol,ul) {
-      list-style: none;
-      margin-left: calc(-1 * var(--vote-list-padding-left));
-      padding-block: 0;
-
-      &::after {
-        left: calc(-1 * var(--vote-list-margin));
-      }
-    }
+  ol,
+  li {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: subgrid;
   }
 
   li {
-    padding: var(--vote-list-margin) 0;
+    &:not(:has(ol)) {
+      padding-block: map.get(app.$spacers, 3);
+    }
 
-    &[data-marker] {
-      padding-left: map.get(app.$spacers, 2);
+    > strong {
+      justify-self: flex-end;
+    }
+  }
 
-      &::marker {
-        content: attr(data-marker) '.';
-        font-weight: app.$font-weight-bold;
-      }
+  > li {
+    padding-inline: map.get(app.$spacers, 3);
+
+    &:not(:last-child) {
+      border-bottom: app.$border-width solid app.$border-color;
     }
   }
 

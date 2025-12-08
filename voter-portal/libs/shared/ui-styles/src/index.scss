@@ -14,8 +14,8 @@
   z-index: $zindex-sticky;
 }
 
-vp-root {
-  display: contents;
+.position-fixed {
+  z-index: $zindex-fixed;
 }
 
 .container-size {

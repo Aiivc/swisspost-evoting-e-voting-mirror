@@ -10,28 +10,29 @@
 					[attr.tabindex]="step === currentStep ? -1 : undefined"
 					class="stepper-item"
 			>
-					<span>
-            <span class="visually-hidden">{{ 'stepper.stepindex' | translate: {index: i + 1} }}</span>
-						@if (i === 0 && configuration.additionalLegalTerms) {
-							{{ configuration.additionalLegalTerms.mainTitle | translateText }}
-						} @else {
-							{{ 'stepper.' + step | translate }}
-						}
-          </span>
 
-				<span class="stepper-symbol">
-							@if (votingStepSymbol[step]; as symbol) {
-								<vp-icon [name]="symbol"/>
-							}
-						</span>
-				@if (currentStepIndex && i < currentStepIndex) {
-					<span class="visually-hidden">&nbsp;{{ 'stepper.completed' | translate }}</span>
-					<span aria-hidden="true" class="stepper-indicator">
-              <vp-icon name="check-lg"></vp-icon>
-            </span>
-				} @else {
-					<span aria-hidden="true" class="stepper-indicator">{{ i + 1 }}</span>
-				}
+				<div class="stepper-indicator">
+					<span class="visually-hidden">{{ 'stepper.stepindex' | translate: {index: i + 1} }}</span>
+					@if (currentStepIndex && i < currentStepIndex) {
+						<vp-icon name="check-lg" [label]="'stepper.completed' | translate"></vp-icon>
+					} @else {
+						<span aria-hidden="true">{{ i + 1 }}</span>
+					}
+				</div>
+
+				<div class="stepper-symbol">
+					@if (votingStepSymbol[step]; as symbol) {
+						<vp-icon [name]="symbol"/>
+					}
+				</div>
+
+				<div class="stepper-label">
+					@if (i === 0 && configuration.additionalLegalTerms) {
+						{{ configuration.additionalLegalTerms.mainTitle | translateText }}
+					} @else {
+						{{ 'stepper.' + step | translate }}
+					}
+				</div>
 			</li>
 		}
 	</ol>

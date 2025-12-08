@@ -116,7 +116,7 @@
   	"choose.main.selectchoices": "Treffen Sie Ihre Auswahl",
 	"choose.main.expandcontesthelp": "Klicken Sie auf den Titel des Abschnitts, um diesen zu- oder aufzuklappen.",
 	"choose.main.continuetoreview": "Auswahl kontrollieren",
-	"choose.main.validation.top": "In den unten markierten Bereichen liegt ein Fehler vor. Bitte überprüfen Sie diese Bereiche und ändern Sie sie, wenn nötig.",
+	"choose.main.validation.top": "In den oben markierten Bereichen liegt ein Fehler vor. Bitte überprüfen Sie diese Bereiche und ändern Sie sie, wenn nötig.",
 	"choose.candidates.subtitle": "{{chosenCandidateCount}} von {{numberOfMandates}} möglichen Sitzen ausgewählt",
 	"choose.candidates.helpwriteins": "Klicken Sie auf \"Auswählen\", um die Liste der Kandidatinnen und Kandidaten anzuzeigen.",
 	"choose.candidates.howtousewriteins": "Wie kann ich eine Kandidatin oder einen Kandidaten wählen, der nicht auf dem Wahlzettel erscheint?",

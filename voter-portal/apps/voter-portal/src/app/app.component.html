@@ -2,19 +2,21 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 @if (!noHeader) {
-	<vp-header class="position-sticky top-0"/>
+	<vp-header class="position-fixed top-0 w-100"/>
+	<div aria-hidden="true" class="d-md-none" [style]="{height: configuration.headerHeight.mobile + 'px'}"></div>
+	<div aria-hidden="true" class="d-none d-md-block" [style]="{height: configuration.headerHeight.desktop + 'px'}"></div>
 }
 
 @if (showHeaderOnly || noHeader) {
 	<vp-compatibility-check/>
 }
 
-<div class="flex-grow-1 container-md grid px-0 px-sm-3 container-size">
+<div class="container-md container-size grid">
 	<!-- Mobile Stepper -->
 	<aside
 			[attr.aria-label]="'stepper.votingprogress' | translate"
 			[class.d-none]="showHeaderOnly || noHeader"
-			class="d-block d-lg-none g-col-5 pt-3"
+			class="d-block d-lg-none g-col-5 pt-3 px-sm-4 px-3"
 	>
 		<ng-container [ngTemplateOutlet]="stepper"/>
 	</aside>
@@ -23,8 +25,8 @@
 	<aside
 			[attr.aria-label]="'stepper.votingprogress' | translate"
 			[class.invisible]="showHeaderOnly || noHeader"
-			[style]="{height: 'calc(100vh - ' + configuration.desktopHeaderHeight + 'px)', top: configuration.desktopHeaderHeight + 'px'}"
-			class="d-none d-lg-block position-sticky g-col-1 py-5"
+			[style]="{height: 'calc(100vh - ' + configuration.headerHeight.desktop + 'px)', top: configuration.headerHeight.desktop + 'px'}"
+			class="d-none d-lg-block position-sticky g-col-1 pt-4"
 	>
 		<ng-container [ngTemplateOutlet]="stepper"/>
 	</aside>

@@ -1,14 +1,20 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, DestroyRef, inject, OnInit, ViewChild,} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
-import {Store} from '@ngrx/store';
-import {TranslateService} from '@ngx-translate/core';
+import {
+	Component,
+	DestroyRef,
+	inject,
+	OnInit,
+	ViewChild,
+} from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { TranslateService } from '@ngx-translate/core';
 import {ConfigurationService, ProcessCancellationService} from '@vp/voter-portal-ui-services';
-import {getHasAcceptedLegalTerms, LegalTermsActions} from '@vp/voter-portal-ui-state';
-import {NgForm} from '@angular/forms';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import { getHasAcceptedLegalTerms, LegalTermsActions } from '@vp/voter-portal-ui-state';
+import { NgForm } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {focusFirstInvalidControl} from "@vp/voter-portal-util-helpers";
 
 @Component({

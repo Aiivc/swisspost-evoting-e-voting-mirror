@@ -6,6 +6,7 @@
 	[formGroup]="electionInformationAnswerFormGroup"
 	[chosenCandidateCount]="chosenCandidateCount"
 	[electionInformation]="electionInformation"
+	[isInvalid]="shouldShowErrors() && electionInformationAnswerFormGroup.invalid"
 >
 	@if (electionInformation.election.electionRulesExplanation) {
 		<p>

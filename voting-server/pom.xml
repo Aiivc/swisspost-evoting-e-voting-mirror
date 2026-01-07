@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.2.2</version>
+		<version>1.6.0.0-b1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -19,6 +19,7 @@
 
 	<properties>
 		<caffeine.version>3.2.2</caffeine.version>
+		<hash-generator.excludeClassifiers>none,tests</hash-generator.excludeClassifiers>
 	</properties>
 
 	<dependencies>
@@ -240,7 +241,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.testcontainers</groupId>
-			<artifactId>postgresql</artifactId>
+			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

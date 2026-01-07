@@ -14,8 +14,8 @@ import {NgbCollapseModule, NgbDateAdapter, NgbDateParserFormatter, NgbDatepicker
 import {EffectsModule} from '@ngrx/effects';
 import {Store, StoreModule} from '@ngrx/store';
 import {StoreDevtoolsModule} from '@ngrx/store-devtools';
-import {TranslateCompiler, TranslateLoader, TranslateModule,} from '@ngx-translate/core';
-import {TranslateHttpLoader} from '@ngx-translate/http-loader';
+import {TranslateCompiler, TranslateModule} from '@ngx-translate/core';
+import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
 import {environment} from '@vp/voter-portal-data-access';
 import {ChooseModule} from '@vp/voter-portal-step-choose';
 import {ConfirmModule} from '@vp/voter-portal-step-confirm';
@@ -45,9 +45,6 @@ registerLocaleData(localeFrCH, 'FR');
 registerLocaleData(localeRm, 'RM');
 registerLocaleData(localeEnGB, 'EN');
 
-export function HttpLoaderFactory(http: HttpClient) {
-	return new TranslateHttpLoader(http, './assets/i18n/', '.json');
-}
 
 @NgModule({
 	declarations: [
@@ -75,15 +72,14 @@ export function HttpLoaderFactory(http: HttpClient) {
 		!environment.production ? StoreDevtoolsModule.instrument() : [],
 		HttpClientModule,
 		TranslateModule.forRoot({
-			defaultLanguage:
+			fallbackLang:
 				environment.availableLanguages
 					.map((l) => l.id)
 					.find((l) => navigator.language.includes(l.toLowerCase())) ?? environment.defaultLang,
-			loader: {
-				provide: TranslateLoader,
-				useFactory: HttpLoaderFactory,
-				deps: [HttpClient],
-			},
+			loader: provideTranslateHttpLoader({
+				prefix: './assets/i18n/',
+				suffix: '.json'
+			}),
 			compiler: {
 				provide: TranslateCompiler,
 				useClass: SwpTranslateCompiler,

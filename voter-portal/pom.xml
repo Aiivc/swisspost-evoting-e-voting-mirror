@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.2.2</version>
+		<version>1.6.0.0-b1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -24,6 +24,7 @@
 		<sonar.tests>apps/landing-page/src,apps/voter-portal/src,libs</sonar.tests>
 		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
 		<voting-client.version>${project.version}</voting-client.version>
+		<hash-generator.criteria>voter-portal/crypto.ov-api.js,voter-portal/crypto.ov-worker.js,voter-portal/index.html,voter-portal/main.js,voter-portal/polyfills.js,voter-portal/runtime.js</hash-generator.criteria>
 	</properties>
 
 	<dependencies>

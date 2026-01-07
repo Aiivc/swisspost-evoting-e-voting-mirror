@@ -15,7 +15,7 @@ import {
 } from '@vp/voter-portal-util-types';
 import {Store} from '@ngrx/store';
 import {getConfig} from '@vp/voter-portal-ui-state';
-import {TranslateService} from '@ngx-translate/core';
+import {TranslateService, TranslateStore} from '@ngx-translate/core';
 
 @Injectable({
 	providedIn: 'root',
@@ -23,6 +23,7 @@ import {TranslateService} from '@ngx-translate/core';
 export class ConfigurationService implements VoterPortalConfig {
 	private readonly store = inject(Store);
 	private readonly translate = inject(TranslateService);
+	private readonly translateStore = inject(TranslateStore);
 
 	electionEventId!: string;
 	identification!: ExtendedFactor;
@@ -54,18 +55,10 @@ export class ConfigurationService implements VoterPortalConfig {
 				});
 			}
 
-			// if the current translation is already loaded, recompile it with the new placeholders
-			const { currentLang, translations, compiler } = this.translate;
-			if (currentLang in translations) {
-				const compiledTranslations = compiler.compileTranslations(
-					translations,
-					currentLang,
-				);
-				this.translate.setTranslation(
-					currentLang,
-					compiledTranslations[currentLang],
-					false,
-				);
+			// if the current translation is already loaded, reload it to recompile with the new placeholders
+			const currentLang = this.translate.getCurrentLang();
+			if (currentLang && this.translateStore.hasTranslationFor(currentLang)) {
+				this.translate.reloadLang(currentLang).subscribe();
 			}
 		});
 	}

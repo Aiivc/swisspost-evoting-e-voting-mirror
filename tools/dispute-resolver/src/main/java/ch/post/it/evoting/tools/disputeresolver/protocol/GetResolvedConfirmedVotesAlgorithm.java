@@ -26,16 +26,16 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputereso
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementInput;
 
 @Service
-public class CheckVoteConfirmationConsistencyAlgorithm {
+public class GetResolvedConfirmedVotesAlgorithm {
 
 	private final ConfirmVoteAgreementAlgorithm confirmVoteAgreementAlgorithm;
 
-	public CheckVoteConfirmationConsistencyAlgorithm(final ConfirmVoteAgreementAlgorithm confirmVoteAgreementAlgorithm) {
+	public GetResolvedConfirmedVotesAlgorithm(final ConfirmVoteAgreementAlgorithm confirmVoteAgreementAlgorithm) {
 		this.confirmVoteAgreementAlgorithm = confirmVoteAgreementAlgorithm;
 	}
 
 	/**
-	 * Checks the consistency of the vote confirmations.
+	 * Constructs the list of resolved confirmed votes.
 	 *
 	 * @param context eee, the {@link ExtractedElectionEvent}. Must be non-null.
 	 * @param input   (evc<sub>1</sub>, evc<sub>2</sub>, evc<sub>3</sub>, evc<sub>4</sub>), the CCR's list of {@link ExtractedVerificationCard}. Must
@@ -49,7 +49,7 @@ public class CheckVoteConfirmationConsistencyAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public ImmutableList<ResolvedConfirmedVote> checkVoteConfirmationConsistency(final ExtractedElectionEvent context,
+	public ImmutableList<ResolvedConfirmedVote> getResolvedConfirmedVotes(final ExtractedElectionEvent context,
 			final ImmutableList<ImmutableList<ExtractedVerificationCard>> input) {
 		checkNotNull(context);
 		checkNotNull(input);

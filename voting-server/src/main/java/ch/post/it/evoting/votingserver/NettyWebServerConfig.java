@@ -18,6 +18,7 @@ import io.netty.channel.epoll.Epoll;
 import io.netty.channel.epoll.EpollChannelOption;
 import io.netty.channel.socket.nio.NioChannelOption;
 import jdk.net.ExtendedSocketOptions;
+import reactor.netty.http.HttpProtocol;
 import reactor.netty.http.server.ConnectionInformation;
 import reactor.netty.http.server.logging.AccessLog;
 
@@ -51,7 +52,11 @@ public class NettyWebServerConfig implements WebServerFactoryCustomizer<NettyRea
 	@Override
 	public void customize(final NettyReactiveWebServerFactory factory) {
 
+
 		factory.addServerCustomizers(httpServer -> {
+					// Enable HTTP/2 cleartext (h2c) and HTTP/1.1 protocols for request smuggling prevention
+					httpServer = httpServer.protocol(HttpProtocol.H2C, HttpProtocol.HTTP11);
+
 					if (Epoll.isAvailable()) {
 						httpServer = httpServer.childOption(ChannelOption.SO_KEEPALIVE, keepAlive)
 								.childOption(EpollChannelOption.TCP_KEEPIDLE, keepIdle)

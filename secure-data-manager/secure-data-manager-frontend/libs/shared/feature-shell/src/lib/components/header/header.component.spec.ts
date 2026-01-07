@@ -34,7 +34,7 @@ describe('HeaderComponent', () => {
       ],
       providers: [
         MockProvider(TranslateService, {
-          defaultLang: defaultLocale.id,
+          getFallbackLang: () => defaultLocale.id,
         }),
         {
           provide: APP_NAME,

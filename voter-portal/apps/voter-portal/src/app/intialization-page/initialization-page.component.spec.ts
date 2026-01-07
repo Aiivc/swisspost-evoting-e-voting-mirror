@@ -2,7 +2,8 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import {TranslateModule} from '@ngx-translate/core';
+import {MockTranslateServiceProvider} from '@vp/shared-util-testing';
 import {InitializationPageComponent} from './initialization-page.component';
 import {RouterTestingModule} from '@angular/router/testing';
 import {provideMockStore} from '@ngrx/store/testing';
@@ -15,9 +16,12 @@ describe('InitializationPageComponent', () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				RouterTestingModule,
-				TranslateTestingModule.withTranslations({}),
+				TranslateModule,
 			],
-			providers: [provideMockStore({initialState: {}})],
+			providers: [
+				provideMockStore({initialState: {}}),
+				MockTranslateServiceProvider({}),
+			],
 			declarations: [InitializationPageComponent],
 		}).compileComponents();
 

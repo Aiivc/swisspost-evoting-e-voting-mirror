@@ -24,8 +24,7 @@
 										| sortBy: 'questionPosition';
 									track $index
 								) {
-									<li>
-										<strong>{{ question.questionNumber }}.</strong>
+									<li [attr.data-marker]="question.questionNumber">
 										<ng-container
 											[ngTemplateOutlet]="questionTemplate"
 											[ngTemplateOutletContext]="{
@@ -38,8 +37,10 @@
 							</ol>
 						</li>
 					} @else {
-						<li class="standard-ballot">
-							<strong>{{ ballot.questionNumber }}.</strong>
+						<li
+							[attr.data-marker]="ballot.questionNumber"
+							class="standard-ballot"
+						>
 							<ng-container
 								[ngTemplateOutlet]="questionTemplate"
 								[ngTemplateOutletContext]="{

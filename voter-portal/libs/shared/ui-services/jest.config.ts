@@ -19,7 +19,7 @@ const config: Config = {
 			},
 		],
 	},
-	transformIgnorePatterns: ['node_modules/(?!.*\\.mjs|@angular/common)'],
+	transformIgnorePatterns: ['node_modules/(?!marked/|.*\\.mjs|@angular/common)'],
 	snapshotSerializers: [
 		'jest-preset-angular/build/serializers/no-ng-attributes',
 		'jest-preset-angular/build/serializers/ng-snapshot',

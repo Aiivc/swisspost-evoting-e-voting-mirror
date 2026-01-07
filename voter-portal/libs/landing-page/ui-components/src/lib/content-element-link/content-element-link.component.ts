@@ -31,14 +31,14 @@ export class ContentElementLinkComponent implements OnInit {
 			return;
 		}
 
-		if (this.translateService.currentLang === 'en') {
-			this.currentLanguage = this.translateService.getDefaultLang();
+		if (this.translateService.getCurrentLang() === 'en') {
+			this.currentLanguage = this.translateService.getFallbackLang() ?? this.translateService.getLangs()[0];
 		} else {
-			this.currentLanguage = this.translateService.currentLang || this.translateService.getDefaultLang();
+			this.currentLanguage = (this.translateService.getCurrentLang() || this.translateService.getFallbackLang()) ?? this.translateService.getLangs()[0];
 		}
 
 		this.translateService.onLangChange.subscribe((event: LangChangeEvent) => {
-			this.currentLanguage = event.lang !== 'en' ? event.lang : this.translateService.getDefaultLang();
+			this.currentLanguage = event.lang !== 'en' ? event.lang : (this.translateService.getFallbackLang() ?? this.translateService.getLangs()[0]);
 		});
 
 	}

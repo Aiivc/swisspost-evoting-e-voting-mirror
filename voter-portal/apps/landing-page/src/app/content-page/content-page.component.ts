@@ -31,7 +31,8 @@ export class ContentPageComponent {
 				takeUntilDestroyed(),
 			)
 			.subscribe(([{lang, translations}, configuration]) => {
-				let pageTitle = translations['common.pageTitle'];
+				const pageTitleTranslation = translations['common.pageTitle'];
+				let pageTitle = typeof pageTitleTranslation === 'string' ? pageTitleTranslation : '';
 
 				const mainHeadingElement = configuration.find((el): el is { heading: HeadingContentElement } => 'heading' in el && el.heading.level === 1);
 				const mainHeadingText = mainHeadingElement?.heading.text;

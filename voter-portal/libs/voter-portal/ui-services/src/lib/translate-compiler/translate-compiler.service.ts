@@ -30,15 +30,18 @@ export class SwpTranslateCompiler implements TranslateCompiler {
 	): InterpolatableTranslationObject {
 		const placeholderRegex = /{{config:([^}]+)}}/g;
 
-		const parsedTranslations: TranslationObject = {};
+		const parsedTranslations: InterpolatableTranslationObject = {};
 		Object.entries(translations).forEach(([key, translation]) => {
 			if (typeof translation === 'string') {
 				parsedTranslations[key] = translation.replace(
 					placeholderRegex,
 					this.replacePlaceholder(lang.toUpperCase())
 				);
+			} else if (translation && typeof translation === 'object' && !Array.isArray(translation)) {
+				parsedTranslations[key] = this.compileTranslations(translation as TranslationObject, lang);
 			} else {
-				parsedTranslations[key] = this.compileTranslations(translation, lang);
+				// For arrays, null, undefined, keep as is
+				parsedTranslations[key] = translation;
 			}
 		});
 

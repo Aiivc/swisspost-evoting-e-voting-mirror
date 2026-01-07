@@ -24,12 +24,12 @@ import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.Extract
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementAlgorithm;
 import ch.post.it.evoting.tools.disputeresolver.process.input.DisputeResolverInput;
 
-@DisplayName("CheckVoteConfirmationConsistencyService with")
-class CheckVoteConfirmationConsistencyServiceTest {
+@DisplayName("GetResolvedConfirmedVotesService with")
+class GetResolvedConfirmedVotesServiceTest {
 
 	private static ImmutableList<ControlComponentExtractedVerificationCardsPayload> controlComponentExtractedVerificationCardsPayloads;
 	private static ImmutableList<ControlComponentExtractedElectionEventPayload> controlComponentExtractedElectionEventPayloads;
-	private static CheckVoteConfirmationConsistencyService checkVoteConfirmationConsistencyService;
+	private static GetResolvedConfirmedVotesService getResolvedConfirmedVotesService;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -44,15 +44,15 @@ class CheckVoteConfirmationConsistencyServiceTest {
 		final ConfirmVoteAgreementAlgorithm confirmVoteAgreementAlgorithm = new ConfirmVoteAgreementAlgorithm(
 				HashFactory.createHash(),
 				BaseEncodingFactory.createBase64());
-		final CheckVoteConfirmationConsistencyAlgorithm checkVoteConfirmationConsistencyAlgorithm = new CheckVoteConfirmationConsistencyAlgorithm(
+		final GetResolvedConfirmedVotesAlgorithm getResolvedConfirmedVotesAlgorithm = new GetResolvedConfirmedVotesAlgorithm(
 				confirmVoteAgreementAlgorithm);
-		checkVoteConfirmationConsistencyService = new CheckVoteConfirmationConsistencyService(checkVoteConfirmationConsistencyAlgorithm);
+		getResolvedConfirmedVotesService = new GetResolvedConfirmedVotesService(getResolvedConfirmedVotesAlgorithm);
 	}
 
 	@Test
 	@DisplayName("null parameter throws a NullPointerException.")
 	void nullParameterThrows() {
-		assertThrows(NullPointerException.class, () -> checkVoteConfirmationConsistencyService.checkVoteConfirmationConsistency(null));
+		assertThrows(NullPointerException.class, () -> getResolvedConfirmedVotesService.getResolvedConfirmedVotes(null));
 	}
 
 	@Test
@@ -73,7 +73,7 @@ class CheckVoteConfirmationConsistencyServiceTest {
 		final DisputeResolverInput disputeResolverInput = new DisputeResolverInput(controlComponentExtractedElectionEventPayloads,
 				unknownVerificationCardSetIdsPayloads);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> checkVoteConfirmationConsistencyService.checkVoteConfirmationConsistency(disputeResolverInput)
+				() -> getResolvedConfirmedVotesService.getResolvedConfirmedVotes(disputeResolverInput)
 		);
 
 		assertEquals(

@@ -41,7 +41,7 @@ export class AppComponent {
 			const availableLanguages = this.availableLocales.map(locale => locale.id);
 			const defaultLanguage = languageConfiguration?.defaultLanguage ?? availableLanguages[0];
 			this.translate.addLangs(availableLanguages);
-			this.translate.setDefaultLang(defaultLanguage);
+			this.translate.setFallbackLang(defaultLanguage);
 			this.translate.use(defaultLanguage);
 		});
 	}

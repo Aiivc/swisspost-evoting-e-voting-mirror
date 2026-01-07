@@ -5,16 +5,17 @@ import {HttpClientTestingModule} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {RouterTestingModule} from '@angular/router/testing';
 import {provideMockStore} from '@ngrx/store/testing';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import {TranslateModule} from '@ngx-translate/core';
 import {ConfigurationService} from '@vp/voter-portal-ui-services';
 import {ExtendedFactor, VoterPortalConfig} from '@vp/voter-portal-util-types';
 import {MockComponent, MockProvider} from 'ng-mocks';
-import {RandomElectionEventId} from '@vp/shared-util-testing';
+import {MockTranslateServiceProvider, RandomElectionEventId} from '@vp/shared-util-testing';
 import {FormsModule} from '@angular/forms';
 import {AnswerComponent, FooterComponentComponent,} from '@vp/voter-portal-ui-components';
 import {IconComponent} from "@vp/shared-ui-components";
 import {By} from "@angular/platform-browser";
 import {focusFirstInvalidControl} from '@vp/voter-portal-util-helpers';
+
 import {Store} from "@ngrx/store";
 import {LegalTermsActions} from "@vp/voter-portal-ui-state";
 
@@ -43,10 +44,8 @@ describe('LegalTermsComponent', () => {
 			},
 			header: {
 				logo: '',
-				logoHeight: {
-					desktop: 0,
-					mobile: 0
-				},
+				logoHeight: {desktop: 0,
+					mobile: 0},
 			},
 			electionEventId: RandomElectionEventId(),
 			favicon: '',
@@ -58,7 +57,7 @@ describe('LegalTermsComponent', () => {
 				RouterTestingModule,
 				HttpClientTestingModule,
 				MockComponent(IconComponent),
-				TranslateTestingModule.withTranslations({}),
+				TranslateModule,
 			],
 			declarations: [
 				LegalTermsComponent,
@@ -68,6 +67,7 @@ describe('LegalTermsComponent', () => {
 			providers: [
 				provideMockStore({}),
 				MockProvider(ConfigurationService, voterPortalConfig),
+				MockTranslateServiceProvider({}),
 			],
 		}).compileComponents();
 	});

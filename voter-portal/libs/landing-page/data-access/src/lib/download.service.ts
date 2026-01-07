@@ -20,7 +20,7 @@ export class DownloadService {
 			return;
 		}
 		const params = {
-			lang: this.translateService.currentLang,
+			lang: this.translateService.getCurrentLang(),
 			[this.environment.captcha.responseParameterName]: captchaToken!
 		};
 

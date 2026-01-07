@@ -1,21 +1,23 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { formatDate } from '@angular/common';
-import { TestBed } from '@angular/core/testing';
-import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
-import { RandomDate, RandomDateStruct, RandomInt } from '@vp/shared-util-testing';
-import { TranslateTestingModule } from 'ngx-translate-testing';
+import {formatDate} from '@angular/common';
+import {TestBed} from '@angular/core/testing';
+import {NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
+import {MockTranslateServiceProvider, RandomDate, RandomDateStruct, RandomInt} from '@vp/shared-util-testing';
 
-import { SwpDateAdapter } from './datepicker-adapter.service';
+import {SwpDateAdapter} from './datepicker-adapter.service';
 
 describe('DatepickerAdapterService', () => {
 	let service: SwpDateAdapter;
 
 	beforeEach(() => {
 		TestBed.configureTestingModule({
-			imports: [TranslateTestingModule.withTranslations({})],
-			providers: [SwpDateAdapter],
+			imports: [],
+			providers: [
+				SwpDateAdapter,
+				MockTranslateServiceProvider({})
+			],
 		});
 		service = TestBed.inject(SwpDateAdapter);
 	});
@@ -54,7 +56,7 @@ describe('DatepickerAdapterService', () => {
 		});
 
 		it('should correctly format a given date', () => {
-			const { day, month, year } = dateStruct;
+			const {day, month, year} = dateStruct;
 
 			expect(resultingModel.substring(0, 2)).toContain(String(day));
 			expect(resultingModel.substring(2, 4)).toContain(String(month));

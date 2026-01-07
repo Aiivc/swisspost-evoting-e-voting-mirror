@@ -11,8 +11,25 @@ import {LangChangeEvent, TranslateService} from "@ngx-translate/core";
 import {ContentElementLinkComponent} from "./content-element-link.component";
 
 class MockTranslateService {
-	currentLang = 'DE';
+	private _currentLang = 'DE';
 	onLangChange = new Subject<LangChangeEvent>();
+
+	get currentLang(): string {
+		return this._currentLang;
+	}
+
+	getCurrentLang(): string {
+		return this._currentLang;
+	}
+
+	getFallbackLang(): string | null {
+		return 'DE';
+	}
+
+	use(lang: string) {
+		this._currentLang = lang;
+		return this.onLangChange;
+	}
 }
 
 describe('ContentElementLinkComponent', () => {
@@ -28,7 +45,7 @@ describe('ContentElementLinkComponent', () => {
 				IconComponent
 			],
 			providers: [
-				{ provide: TranslateService, useClass: MockTranslateService }
+				{provide: TranslateService, useClass: MockTranslateService}
 			]
 		}).compileComponents();
 

@@ -3,7 +3,10 @@
   -->
 
 @if (candidateTemplate) {
-	<vp-accordion [headingLevel]="headingLevel">
+	<vp-accordion
+		[headingLevel]="headingLevel"
+		[containerClass]="{ 'border border-2 border-danger': isInvalid }"
+	>
 		<ng-container title>
 			<span data-test="title">
 				<span class="h6 mb-1">{{

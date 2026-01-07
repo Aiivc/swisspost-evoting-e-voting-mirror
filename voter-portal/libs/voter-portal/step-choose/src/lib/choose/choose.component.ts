@@ -1,14 +1,30 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {AfterViewInit, Component, computed, inject, Signal,} from '@angular/core';
-import {Store} from '@ngrx/store';
+import {
+	AfterViewInit,
+	Component,
+	computed,
+	inject,
+	Signal,
+} from '@angular/core';
+import { Store } from '@ngrx/store';
 import {CancelMode, FormGroupFrom} from '@vp/voter-portal-util-types';
-import {ChooseActions, getAnswers, getElectionsTexts, getVotesTexts,} from '@vp/voter-portal-ui-state';
-import {take} from 'rxjs/operators';
-import {ChooseFormService} from '../choose-form.service';
-import {ElectionTexts, isElectionTexts, isVoteTexts, VoterAnswers, VoteTexts,} from 'e-voting-libraries-ui-kit';
-import {focusFirstInvalidControl} from "@vp/voter-portal-util-helpers";
+import {
+	ChooseActions,
+	getAnswers,
+	getElectionsTexts,
+	getVotesTexts,
+} from '@vp/voter-portal-ui-state';
+import { take } from 'rxjs/operators';
+import { ChooseFormService } from '../choose-form.service';
+import {
+	ElectionTexts,
+	isElectionTexts,
+	isVoteTexts,
+	VoterAnswers,
+	VoteTexts,
+} from 'e-voting-libraries-ui-kit';
 
 @Component({
 	selector: 'vp-choose',
@@ -46,7 +62,9 @@ export class ChooseComponent implements AfterViewInit {
 		this.store.dispatch(ChooseActions.formSubmitted());
 
 		if (this.voterAnswersFormGroup().invalid) {
-			focusFirstInvalidControl();
+			const firstInvalid =
+				document.querySelector<HTMLInputElement>('input.ng-invalid');
+			if (firstInvalid) firstInvalid.focus();
 			return;
 		}
 

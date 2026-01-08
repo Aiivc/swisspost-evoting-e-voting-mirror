@@ -17,7 +17,7 @@ export const environment: Environment = {
 	production: false,
 	workflowEnabled: false,
 	remoteServerAvailable: false,
-	fallbackLang: 'de',
+	defaultLang: 'de',
 	backendPath: '',
 	locales: [
 		{

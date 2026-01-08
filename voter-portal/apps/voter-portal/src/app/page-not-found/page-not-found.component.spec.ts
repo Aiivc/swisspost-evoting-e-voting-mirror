@@ -2,39 +2,30 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {TranslatePipe} from '@ngx-translate/core';
-import {MockTranslateServiceProvider} from '@vp/shared-util-testing';
+import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {PageNotFoundComponent} from './page-not-found.component';
 import {UiComponentsModule} from "@vp/voter-portal-ui-components";
 import {provideMockStore} from "@ngrx/store/testing";
 import {IconComponent} from "@vp/shared-ui-components";
-import {MockPipe} from 'ng-mocks';
 
 describe('PageNotFoundComponent', () => {
 	let component: PageNotFoundComponent;
 	let fixture: ComponentFixture<PageNotFoundComponent>;
-
-	const translations: Record<string, string> = {
-		'pagenotfound.explanation': 'Message with <strong>bold</strong> text.'
-	};
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				UiComponentsModule,
 				IconComponent,
+				TranslateTestingModule.withTranslations({
+					FR: {
+						'pagenotfound.explanation': 'Message with <strong>bold</strong> text.'
+					}
+				}).withDefaultLanguage('FR'),
 			],
-			declarations: [
-				PageNotFoundComponent,
-				MockPipe(TranslatePipe, (key: string) => translations[key] || key),
-			],
-			providers: [
-				provideMockStore({initialState: {}}),
-				MockTranslateServiceProvider({
-					FR: translations
-				}, 'FR'),
-			],
+			declarations: [PageNotFoundComponent],
+			providers: [provideMockStore({initialState: {}})],
 		}).compileComponents();
 	});
 

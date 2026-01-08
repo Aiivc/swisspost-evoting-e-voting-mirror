@@ -48,10 +48,10 @@ Run the command
 docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:<VERSION>
 ```
 
-For example, if you want to build e-voting 1.6.0.0, you need to run
+For example, if you want to build e-voting 1.5.2.2, you need to run
 
 ```sh
-docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.6.0.0
+docker pull registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.2.2
 ```
 
 Moreover, you can also build the Docker image yourself using
@@ -67,10 +67,10 @@ docker run -v <SHARED_VOLUME>:/home/baseuser/data -it registry.gitlab.com/swissp
 
 When running the Docker image, you need to specify a shared volume between your machine and the Docker container. **This shared volume must be empty**.
 
-For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.6.0.0 on a Windows machine, you need to run
+For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.5.2.2 on a Windows machine, you need to run
 
 ```sh
-winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.6.0.0
+winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.2.2
 ```
 
 If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than
@@ -89,10 +89,10 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.6.0.0, the verifier 1.7.0.0 and the data-integration-service 2.10.0.0 you need to run:
+For example, if you want to build the e-voting system 1.5.2.2, the verifier 1.6.2.1 and the data-integration-service 2.9.2.2 you need to run:
 
 ```sh
-./build.sh -ev 1.6.0.0 -vv 1.7.0.0 -dv 2.10.0.0
+./build.sh -ev 1.5.2.2 -vv 1.6.2.1 -dv 2.9.2.2
 ```
 
 If you do not provide the versions of the e-voting system, the verifier and/or the data-integration-service, the build script will use the latest

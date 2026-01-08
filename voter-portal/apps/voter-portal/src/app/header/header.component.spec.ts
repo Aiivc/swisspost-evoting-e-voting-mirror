@@ -7,15 +7,16 @@ import {By, Title} from '@angular/platform-browser';
 import {RouterTestingModule} from '@angular/router/testing';
 import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {TranslateService} from '@ngx-translate/core';
 import {environment} from '@vp/voter-portal-data-access';
 import {FAQService} from '@vp/voter-portal-feature-faq';
 import {UiComponentsModule} from '@vp/voter-portal-ui-components';
 import {ConfigurationService} from '@vp/voter-portal-ui-services';
 import {LanguageSelectorActions} from '@vp/voter-portal-ui-state';
-import {MockTranslateServiceProvider, RandomArray, RandomElectionEventId, RandomItem, setState} from '@vp/shared-util-testing';
+import {RandomArray, RandomElectionEventId, RandomItem, setState} from '@vp/shared-util-testing';
 import {ExtendedFactor, Language, VoterPortalConfig} from '@vp/voter-portal-util-types';
 import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
+import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {HeaderComponent} from './header.component';
 import {IconComponent} from "@vp/shared-ui-components";
@@ -57,10 +58,12 @@ describe('HeaderComponent', () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				RouterTestingModule,
+				TranslateTestingModule.withTranslations({}).withDefaultLanguage(
+					defaultLanguage.id
+				),
 				MockModule(NgbCollapseModule),
 				MockModule(UiComponentsModule),
-				MockComponent(IconComponent),
-				TranslateModule,
+				MockComponent(IconComponent)
 			],
 			declarations: [HeaderComponent],
 			providers: [
@@ -68,7 +71,6 @@ describe('HeaderComponent', () => {
 				MockProvider(FAQService),
 				MockProvider(Title),
 				MockProvider(ConfigurationService, voterPortalConfig),
-				MockTranslateServiceProvider({}, defaultLanguage.id)
 			],
 		}).compileComponents();
 	});

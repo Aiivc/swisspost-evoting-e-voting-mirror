@@ -12,7 +12,7 @@ export const environment: Environment = {
 	workflowEnabled: false,
 	backendPath: '',
 	remoteServerAvailable: false,
-	fallbackLang: 'de',
+	defaultLang: 'de',
 	locales: [
 		{
 			id: 'de',

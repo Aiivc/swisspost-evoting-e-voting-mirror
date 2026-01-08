@@ -3,12 +3,12 @@
  */
 import {By} from '@angular/platform-browser';
 import {MockStore} from '@ngrx/store/testing';
-import {TranslateModule} from '@ngx-translate/core';
 import {IconComponent} from "@vp/shared-ui-components";
 import {ConfirmActions} from '@vp/voter-portal-ui-state';
 import {ConfirmComponent} from './confirm.component';
-import {MockStoreProvider, MockTranslateServiceProvider} from '@vp/shared-util-testing';
+import {MockStoreProvider} from '@vp/shared-util-testing';
 import {UiComponentsModule} from '@vp/voter-portal-ui-components';
+import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockModule} from 'ng-mocks';
 
@@ -26,13 +26,12 @@ describe('ConfirmComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [ConfirmComponent],
 			imports: [
+				TranslateTestingModule.withTranslations({}),
 				MockModule(UiComponentsModule),
-				MockComponent(IconComponent),
-				TranslateModule,
+				MockComponent(IconComponent)
 			],
 			providers: [
 				MockStoreProvider(initialState),
-				MockTranslateServiceProvider({})
 			],
 		}).compileComponents();
 	});

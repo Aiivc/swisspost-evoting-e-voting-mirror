@@ -1,19 +1,25 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {DebugElement} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators,} from '@angular/forms';
-import {By} from '@angular/platform-browser';
-import {NgbDatepickerModule} from '@ng-bootstrap/ng-bootstrap';
-import {TranslateModule} from '@ngx-translate/core';
+import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+	FormControl,
+	FormGroup,
+	FormsModule,
+	ReactiveFormsModule,
+	Validators,
+} from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
 import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
-import {NgxMaskDirective, provideNgxMask} from 'ngx-mask';
-import {MockTranslateServiceProvider, RandomString} from '@vp/shared-util-testing';
-import {ExtendedFactorComponent} from './extended-factor.component';
-import {UiComponentsModule} from '@vp/voter-portal-ui-components';
-import {ConfigurationService} from '@vp/voter-portal-ui-services';
-import {ExtendedFactor} from '@vp/voter-portal-util-types';
+import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { ExtendedFactorComponent } from './extended-factor.component';
+import { UiComponentsModule } from '@vp/voter-portal-ui-components';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { ExtendedFactor } from '@vp/voter-portal-util-types';
+import { RandomString } from '@vp/shared-util-testing';
 import {IconComponent} from "@vp/shared-ui-components";
 
 describe('ExtendedFactorComponent', () => {
@@ -34,22 +40,16 @@ describe('ExtendedFactorComponent', () => {
 			imports: [
 				FormsModule,
 				ReactiveFormsModule,
+				TranslateTestingModule.withTranslations('FR', {
+					datepicker: { placeholder: 'dd.mm.yyyy' },
+				}).withDefaultLanguage('FR'),
 				MockModule(UiComponentsModule),
 				MockModule(NgbDatepickerModule),
 				NgxMaskDirective,
 				MockComponent(IconComponent),
-				TranslateModule,
 			],
 			declarations: [ExtendedFactorComponent],
-			providers: [
-				MockProvider(ConfigurationService),
-				provideNgxMask(),
-				MockTranslateServiceProvider({
-					FR: {
-						datepicker: {placeholder: 'dd.mm.yyyy'},
-					}
-				}, 'FR'),
-			],
+			providers: [MockProvider(ConfigurationService), provideNgxMask()],
 		}).compileComponents();
 	});
 

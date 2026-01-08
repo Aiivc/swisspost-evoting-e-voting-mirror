@@ -26,7 +26,7 @@ import {
 	NgbModalConfig,
 	NgbProgressbarConfig,
 } from '@ng-bootstrap/ng-bootstrap';
-import {TranslateService} from '@ngx-translate/core';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {environment} from '@sdm/shared-ui-config';
 import {workflowGuard} from '@sdm/shared-ui-services';
 import {APP_NAME, APP_ROUTES, SdmRoute} from '@sdm/shared-util-types';
@@ -35,7 +35,7 @@ import {AppComponent} from './components/app/app.component';
 import {configureNgbComponents} from './providers/configure-ngb-components';
 import {GlobalErrorHandler} from './providers/global-error-handler';
 import {HttpErrorInterceptor} from './providers/http-error-interceptor';
-import {provideTranslation} from './providers/translate-module-config';
+import {translateModuleConfig} from './providers/translate-module-config';
 import {TranslatedTitleStrategy} from './providers/translated-title-strategy';
 import {waitForTranslations} from './providers/wait-for-translations';
 import {GoodbyeComponent} from './components/goodbye/goodbye.component';
@@ -61,14 +61,14 @@ export const bootstrapSdmApplication = (appRoutes: SdmRoute[]) => {
 				withHashLocation()
 			),
 			importProvidersFrom(BrowserAnimationsModule),
-			provideTranslation(),
+			importProvidersFrom(TranslateModule.forRoot(translateModuleConfig)),
 
 			provideEnvironmentNgxMask(),
 
 			{
 				provide: LOCALE_ID,
 				useFactory: (translateService: TranslateService) =>
-					`${translateService.getFallbackLang() || translateService.getLangs()[0]}-ch`,
+					`${translateService.defaultLang}-ch`,
 				deps: [TranslateService],
 			},
 			{provide: ErrorHandler, useClass: GlobalErrorHandler},

@@ -26,17 +26,28 @@ export function getSelectedActualVotingOptions(voterAnswers: VoterAnswers, prime
 		...getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers)
 	};
 
-	const sortedSelectedActualVotingOptions: ImmutableArray<string> = ImmutableArray.from(
-		[...Object.keys(selectedActualVotingOptions)]
-			.sort((a, b) => a.localeCompare(b))
-			.flatMap(position => selectedActualVotingOptions[position].elements())
-	);
+	const sortedSelectedActualVotingOptions: ImmutableArray<string> = sortSelectedActualVotingOptionsByPosition(selectedActualVotingOptions);
 
 	checkArgument(JSON.stringify(getBlankCorrectnessInformation(primesMappingTable)) ===
 		JSON.stringify(getCorrectnessInformation(primesMappingTable, sortedSelectedActualVotingOptions)),
 		"The sorted selected actual voting options contain an invalid combination of actual voting options.");
 
 	return sortedSelectedActualVotingOptions;
+}
+
+/**
+ * Sorts the selected actual voting options by vote and election group position.
+ *
+ * @param {Record<number, ImmutableArray<string>>} selectedActualVotingOptions - the selected actual voting options by vote and election group position.
+ *
+ * @returns {ImmutableArray<string>} - the sorted selected actual voting options.
+ */
+export function sortSelectedActualVotingOptionsByPosition(selectedActualVotingOptions: Record<number, ImmutableArray<string>>): ImmutableArray<string> {
+	return ImmutableArray.from(
+		[...Object.keys(selectedActualVotingOptions)]
+			.sort((a, b) => Number(a) - Number(b))
+			.flatMap(position => selectedActualVotingOptions[position].elements())
+	);
 }
 
 /**

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { focusFirstInvalidControl } from '../focus-first-invalid-control';
+import {focusFirstInvalidControl} from '../focus-first-invalid-control';
 
 describe('focusFirstInvalidControl', () => {
 	beforeEach(() => {

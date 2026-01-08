@@ -1,23 +1,21 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {formatDate} from '@angular/common';
-import {TestBed} from '@angular/core/testing';
-import {NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
-import {MockTranslateServiceProvider, RandomDate, RandomDateStruct, RandomInt} from '@vp/shared-util-testing';
+import { formatDate } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { RandomDate, RandomDateStruct, RandomInt } from '@vp/shared-util-testing';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {SwpDateParserFormatter} from './datepicker-formatter.service';
+import { SwpDateParserFormatter } from './datepicker-formatter.service';
 
 describe('DatepickerFormatterService', () => {
 	let service: SwpDateParserFormatter;
 
 	beforeEach(() => {
 		TestBed.configureTestingModule({
-			imports: [],
-			providers: [
-				SwpDateParserFormatter,
-				MockTranslateServiceProvider({})
-			],
+			imports: [TranslateTestingModule.withTranslations({})],
+			providers: [SwpDateParserFormatter],
 		});
 		service = TestBed.inject(SwpDateParserFormatter);
 	});
@@ -68,7 +66,7 @@ describe('DatepickerFormatterService', () => {
 		});
 
 		it('should correctly format a given date', () => {
-			const {day, month, year} = dateStruct;
+			const { day, month, year } = dateStruct;
 
 			[day, month, year].forEach((dateElement, i) => {
 				expect(formattedResult.split(service.DELIMITER)[i]).toContain(

@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.6.0.0-b1</version>
+	<version>1.5.2.3</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -28,31 +28,30 @@
 		<module>vmgj</module>
 		<module>end-to-end</module>
 		<module>architecture-rules</module>
+		<module>reproducible-build</module>
 	</modules>
 
 	<properties>
 		<jacoco.version>0.8.14</jacoco.version>
-		<java.version>25</java.version>
 
-		<maven.compiler.source>${java.version}</maven.compiler.source>
-		<maven.compiler.target>${java.version}</maven.compiler.target>
-		<maven.compiler.release>${java.version}</maven.compiler.release>
+		<maven.compiler.source>21</maven.compiler.source>
+		<maven.compiler.target>21</maven.compiler.target>
+		<maven.compiler.release>21</maven.compiler.release>
 
 		<maven-dependency-check.version>12.1.8</maven-dependency-check.version>
 		<maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
 
 		<maven-enforcer-plugin.version>3.6.2</maven-enforcer-plugin.version>
-		<maven-enforcer-plugin.requiredJavaVersion>[25.0.1]</maven-enforcer-plugin.requiredJavaVersion>
+		<maven-enforcer-plugin.requiredJavaVersion>[21.0.9]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.11]</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-failsafe-plugin.version>3.5.4</maven-failsafe-plugin.version>
 		<maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.1.1</maven-release-plugin.version>
 		<versions-maven-plugin.version>2.19.1</versions-maven-plugin.version>
-		<spring-boot-maven-plugin.version>3.5.6</spring-boot-maven-plugin.version>
-		<sonar-maven-plugin.version>5.5.0.6356</sonar-maven-plugin.version>
+		<spring-boot-maven-plugin.version>3.5.7</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-01-07T09:16:53+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-01-08T13:10:18+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->
@@ -83,11 +82,6 @@
 						<failBuildOnCVSS>9</failBuildOnCVSS>
 						<suppressionFile>${maven-dependency-check.suppressionFile}</suppressionFile>
 					</configuration>
-				</plugin>
-				<plugin>
-					<groupId>org.sonarsource.scanner.maven</groupId>
-					<artifactId>sonar-maven-plugin</artifactId>
-					<version>${sonar-maven-plugin.version}</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>
@@ -153,18 +147,6 @@
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>versions-maven-plugin</artifactId>
 				<version>${versions-maven-plugin.version}</version>
-			</plugin>
-			<plugin>
-				<groupId>ch.post.it.evoting.hashgenerator</groupId>
-				<artifactId>hash-generator-maven-plugin</artifactId>
-				<version>1.0.0.0-b0</version>
-				<executions>
-					<execution>
-						<goals>
-							<goal>hash-generator</goal>
-						</goals>
-					</execution>
-				</executions>
 			</plugin>
 		</plugins>
 	</build>

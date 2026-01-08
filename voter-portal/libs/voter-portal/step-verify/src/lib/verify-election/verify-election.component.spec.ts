@@ -1,27 +1,39 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {Component, ContentChildren, Input, signal, TemplateRef,} from '@angular/core';
-import {By} from '@angular/platform-browser';
-import {Store} from '@ngrx/store';
-import {MockComponent, MockProvider} from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+	Component,
+	ContentChildren,
+	Input,
+	signal,
+	TemplateRef,
+} from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { Store } from '@ngrx/store';
+import { MockComponent, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import {
+	ElectionInformation,
+	ElectionInformationAnswers,
+} from 'e-voting-libraries-ui-kit';
 import {
 	MockElectionInformation,
 	MockElectionInformationAnswers,
 	MockEmptyPosition,
-	MockTranslateServiceProvider,
-	RandomString
+	RandomString,
 } from '@vp/shared-util-testing';
-import {ElectionInformation, ElectionInformationAnswers,} from 'e-voting-libraries-ui-kit';
-import {AnswerCandidateComponent, AnswerListComponent,} from '@vp/voter-portal-ui-components';
-import {VerifyElectionComponent} from './verify-election.component';
+import {
+	AnswerCandidateComponent,
+	AnswerListComponent,
+} from '@vp/voter-portal-ui-components';
+import { VerifyElectionComponent } from './verify-election.component';
 
 @Component({
 	selector: 'vp-accordion-election',
 	template: `
 		@for (t of templates; track $index) {
-			<ng-container *ngTemplateOutlet="t; context: { emptyPosition }"/>
+			<ng-container *ngTemplateOutlet="t; context: { emptyPosition }" />
 		}
 	`,
 	standalone: false,
@@ -55,11 +67,8 @@ describe('VerifyElectionComponent', () => {
 				MockComponent(AnswerListComponent),
 				MockComponent(AnswerCandidateComponent),
 			],
-			imports: [],
-			providers: [
-				MockProvider(Store, store),
-				MockTranslateServiceProvider({})
-			],
+			imports: [TranslateTestingModule.withTranslations({})],
+			providers: [MockProvider(Store, store)],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(VerifyElectionComponent);
@@ -100,7 +109,7 @@ describe('VerifyElectionComponent', () => {
 	});
 
 	it('should pass expected inputs to the candidate component', () => {
-		const {emptyPosition} = fixture.debugElement.query(
+		const { emptyPosition } = fixture.debugElement.query(
 			By.css('vp-accordion-election'),
 		).componentInstance;
 		const candidateChoice = fixture.debugElement.query(

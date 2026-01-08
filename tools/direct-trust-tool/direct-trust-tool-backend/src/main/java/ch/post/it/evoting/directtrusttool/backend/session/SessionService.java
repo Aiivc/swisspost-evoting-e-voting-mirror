@@ -4,6 +4,7 @@
 package ch.post.it.evoting.directtrusttool.backend.session;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.directtrusttool.backend.session.SessionIdValidator.validateSessionId;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -31,6 +32,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.directtrusttool.backend.ResetMode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -72,8 +74,7 @@ public class SessionService {
 
 
 	public String createNewSession() {
-		// Create a constant session ID
-		return "0".repeat(ID_LENGTH);
+		return createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 	}
 
 	public Phase getSessionPhase(final String sessionId) {

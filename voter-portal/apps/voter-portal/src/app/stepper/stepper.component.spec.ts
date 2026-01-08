@@ -6,8 +6,8 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {Routes} from '@angular/router';
 import {RouterTestingModule} from '@angular/router/testing';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockTranslateServiceProvider, RandomElectionEventId, RandomKey} from '@vp/shared-util-testing';
+import {RandomElectionEventId, RandomKey} from '@vp/shared-util-testing';
+import {TranslateTestingModule} from 'ngx-translate-testing';
 import {StepperComponent} from './stepper.component';
 import {ExtendedFactor, VoterPortalConfig, VotingStep} from '@vp/voter-portal-util-types';
 import {ConfigurationService} from '@vp/voter-portal-ui-services';
@@ -48,14 +48,11 @@ describe('stepperComponent', () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				RouterTestingModule.withRoutes(routes),
-				MockComponent(IconComponent),
-				TranslateModule,
+				TranslateTestingModule.withTranslations({}),
+				MockComponent(IconComponent)
 			],
 			declarations: [StepperComponent],
-			providers: [
-				MockProvider(ConfigurationService, voterPortalConfig),
-				MockTranslateServiceProvider({})
-			],
+			providers: [MockProvider(ConfigurationService, voterPortalConfig)],
 		}).compileComponents();
 	});
 

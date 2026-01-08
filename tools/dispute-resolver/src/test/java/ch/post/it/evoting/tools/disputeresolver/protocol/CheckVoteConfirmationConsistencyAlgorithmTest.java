@@ -35,15 +35,15 @@ import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.Extract
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.generators.ExtractedElectionEventGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementAlgorithm;
 
-@DisplayName("GetResolvedConfirmedVotesAlgorithm with")
-class GetResolvedConfirmedVotesAlgorithmTest {
+@DisplayName("CheckVoteConfirmationConsistencyAlgorithm with")
+class CheckVoteConfirmationConsistencyAlgorithmTest {
 
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final Hash hash = HashFactory.createHash();
 
 	private static ExtractedElectionEvent context;
 	private static ImmutableList<ImmutableList<ExtractedVerificationCard>> input;
-	private static GetResolvedConfirmedVotesAlgorithm getResolvedConfirmedVotesAlgorithm;
+	private static CheckVoteConfirmationConsistencyAlgorithm checkVoteConfirmationConsistencyAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -64,14 +64,14 @@ class GetResolvedConfirmedVotesAlgorithmTest {
 		context = getValidExtractedElectionEvent(extractedElectionEvent, lvccAllowListMap);
 
 		final ConfirmVoteAgreementAlgorithm confirmVoteAgreementAlgorithm = new ConfirmVoteAgreementAlgorithm(hash, base64);
-		getResolvedConfirmedVotesAlgorithm = new GetResolvedConfirmedVotesAlgorithm(confirmVoteAgreementAlgorithm);
+		checkVoteConfirmationConsistencyAlgorithm = new CheckVoteConfirmationConsistencyAlgorithm(confirmVoteAgreementAlgorithm);
 	}
 
 	@Test
 	@DisplayName("null parameters throws NullPointerException.")
 	void nullParametersThrows() {
-		assertThrows(NullPointerException.class, () -> getResolvedConfirmedVotesAlgorithm.getResolvedConfirmedVotes(null, input));
-		assertThrows(NullPointerException.class, () -> getResolvedConfirmedVotesAlgorithm.getResolvedConfirmedVotes(context, null));
+		assertThrows(NullPointerException.class, () -> checkVoteConfirmationConsistencyAlgorithm.checkVoteConfirmationConsistency(null, input));
+		assertThrows(NullPointerException.class, () -> checkVoteConfirmationConsistencyAlgorithm.checkVoteConfirmationConsistency(context, null));
 	}
 
 	@Test
@@ -80,7 +80,7 @@ class GetResolvedConfirmedVotesAlgorithmTest {
 		final ImmutableList<ImmutableList<ExtractedVerificationCard>> notEnoughExtractedVerificationCard = input.subList(0, 3);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> getResolvedConfirmedVotesAlgorithm.getResolvedConfirmedVotes(context, notEnoughExtractedVerificationCard));
+				() -> checkVoteConfirmationConsistencyAlgorithm.checkVoteConfirmationConsistency(context, notEnoughExtractedVerificationCard));
 
 		final String expected = "There must be as many CCR's extracted verification cards as node ids.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
@@ -92,7 +92,7 @@ class GetResolvedConfirmedVotesAlgorithmTest {
 		final ImmutableList<ImmutableList<ExtractedVerificationCard>> tooManyExtractedVerificationCard = input.append(input.getFirst());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> getResolvedConfirmedVotesAlgorithm.getResolvedConfirmedVotes(context, tooManyExtractedVerificationCard));
+				() -> checkVoteConfirmationConsistencyAlgorithm.checkVoteConfirmationConsistency(context, tooManyExtractedVerificationCard));
 
 		final String expected = "There must be as many CCR's extracted verification cards as node ids.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
@@ -106,7 +106,7 @@ class GetResolvedConfirmedVotesAlgorithmTest {
 		final ExtractedElectionEvent otherGroupContext = otherGroupGenerator.generate();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> getResolvedConfirmedVotesAlgorithm.getResolvedConfirmedVotes(otherGroupContext, input));
+				() -> checkVoteConfirmationConsistencyAlgorithm.checkVoteConfirmationConsistency(otherGroupContext, input));
 
 		final String expected = "The context and input must have the same encryption group.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
@@ -124,7 +124,7 @@ class GetResolvedConfirmedVotesAlgorithmTest {
 				.sorted(Comparator.comparing(ResolvedConfirmedVote::verificationCardId))
 				.collect(toImmutableList());
 
-		final ImmutableList<ResolvedConfirmedVote> actual = getResolvedConfirmedVotesAlgorithm.getResolvedConfirmedVotes(context,
+		final ImmutableList<ResolvedConfirmedVote> actual = checkVoteConfirmationConsistencyAlgorithm.checkVoteConfirmationConsistency(context,
 				input);
 
 		assertEquals(expected, actual);

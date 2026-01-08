@@ -1,15 +1,15 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockStore} from '@ngrx/store/testing';
-import {MockProvider} from 'ng-mocks';
-import {MockStoreProvider, MockTranslateServiceProvider, setState} from '@vp/shared-util-testing';
-import {BackendError} from '@vp/voter-portal-util-types';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { MockStore } from '@ngrx/store/testing';
+import { MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { MockStoreProvider, setState } from '@vp/shared-util-testing';
+import { BackendError } from '@vp/voter-portal-util-types';
 
-import {SendVoteModalComponent} from './send-vote-modal.component';
+import { SendVoteModalComponent } from './send-vote-modal.component';
 
 describe('SendVoteModalComponent', () => {
 	let fixture: ComponentFixture<SendVoteModalComponent>;
@@ -19,12 +19,8 @@ describe('SendVoteModalComponent', () => {
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
 			declarations: [SendVoteModalComponent],
-			imports: [TranslateModule],
-			providers: [
-				MockProvider(NgbActiveModal),
-				MockStoreProvider(),
-				MockTranslateServiceProvider({})
-			],
+			imports: [TranslateTestingModule.withTranslations({})],
+			providers: [MockProvider(NgbActiveModal), MockStoreProvider()],
 		}).compileComponents();
 	});
 
@@ -54,7 +50,7 @@ describe('SendVoteModalComponent', () => {
 	});
 
 	it('should close when an error is registered in the store', () => {
-		setState(store, {error: new Error('mockError') as BackendError});
+		setState(store, { error: new Error('mockError') as BackendError });
 
 		fixture.detectChanges();
 

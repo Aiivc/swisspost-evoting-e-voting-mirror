@@ -1,22 +1,22 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, DebugElement} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {By} from '@angular/platform-browser';
-import {NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockResizeObserver, MockTranslateServiceProvider} from '@vp/shared-util-testing';
-import {MockComponent, MockDirective} from 'ng-mocks';
+import { Component, DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { MockResizeObserver } from '@vp/shared-util-testing';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {ClearableInputComponent} from './clearable-input.component';
+import { ClearableInputComponent } from './clearable-input.component';
 import {IconComponent} from "@vp/shared-ui-components";
 
 @Component({
 	template: `
 		<vp-clearable-input>
-			<input class="form-control" [formControl]="formControl"/>
+			<input class="form-control" [formControl]="formControl" />
 		</vp-clearable-input>
 	`,
 	standalone: false,
@@ -43,10 +43,7 @@ describe('ClearableInputComponent', () => {
 			imports: [
 				MockComponent(IconComponent),
 				ReactiveFormsModule,
-				TranslateModule,
-			],
-			providers: [
-				MockTranslateServiceProvider({})
+				TranslateTestingModule.withTranslations({}),
 			],
 		}).compileComponents();
 	});

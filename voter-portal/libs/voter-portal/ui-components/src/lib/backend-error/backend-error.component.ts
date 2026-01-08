@@ -69,9 +69,8 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 			case ErrorStatus.ConfirmationKeyInvalid:
 			case ErrorStatus.ConfirmationAttemptsExceeded:
 			case ErrorStatus.VoteInvalid:
-				return `backenderror.${errorStatus}`;
 			case ErrorStatus.TimestampMisaligned:
-				return 'pagenotfound.VOTING_CLIENT_TIME_ERROR.message';
+				return `backenderror.${errorStatus}`;
 			case ErrorStatus.ExtendedFactorInvalid:
 				return `backenderror.${errorStatus}.${this.configuration.identification}`;
 			default:

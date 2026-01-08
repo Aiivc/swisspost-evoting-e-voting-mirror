@@ -55,11 +55,10 @@ export class HeaderComponent implements OnInit {
 	}
 
 	getTranslatedDescription(configurationSummary: Summary): string {
-		const descriptionInCurrentLang = configurationSummary.contestDescription[this.translateService.getCurrentLang()];
+		const descriptionInCurrentLang = configurationSummary.contestDescription[this.translateService.currentLang];
 		if (descriptionInCurrentLang) return descriptionInCurrentLang;
 
-		const fallbackLang = this.translateService.getFallbackLang();
-		return fallbackLang ? configurationSummary.contestDescription[fallbackLang] : this.translateService.getLangs()[0];
+		return configurationSummary.contestDescription[this.translateService.defaultLang];
 	}
 
 
@@ -77,9 +76,8 @@ export class HeaderComponent implements OnInit {
 
 		if (navigatorLocale) return navigatorLocale;
 
-		const fallbackLang = this.translateService.getFallbackLang();
 		const defaultLocale = this.appLocales.find(
-			(locale) => locale.id === fallbackLang,
+			(locale) => locale.id === this.translateService.defaultLang,
 		);
 
 		return defaultLocale as Locale;

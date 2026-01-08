@@ -2,16 +2,20 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 
-import {provideTranslateService} from '@ngx-translate/core';
-import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
+import {HttpClient} from '@angular/common/http';
+import {TranslateLoader} from '@ngx-translate/core';
+import {TranslateHttpLoader} from '@ngx-translate/http-loader';
 import {environment} from '@sdm/shared-ui-config';
 
-export const provideTranslation = () => {
-  return provideTranslateService({
-    fallbackLang: environment.fallbackLang,
-    loader: provideTranslateHttpLoader({
-      prefix: './assets/i18n/',
-      suffix: '.json',
-    }),
-  });
+const httpLoaderFactory = (http: HttpClient) => {
+  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+};
+
+export const translateModuleConfig = {
+  defaultLanguage: environment.locales[0].id,
+  loader: {
+    provide: TranslateLoader,
+    useFactory: httpLoaderFactory,
+    deps: [HttpClient],
+  },
 };

@@ -29,7 +29,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingT
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
-import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.primesmappingtable.PartialPrimesMappingTableEntryBuilder;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
@@ -52,7 +51,7 @@ class GenSetupDataAlgorithmTest {
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
-		final Configuration configuration = repository.read(configurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-7-0.xsd", Configuration.class);
 
 		final ImmutableList<String> domainsOfInfluence = Stream.concat(
 						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),

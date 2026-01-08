@@ -6,14 +6,6 @@
 	{{ 'choose.main.title' | translate }}
 </h1>
 
-@if (voterAnswersFormGroup().invalid && chooseForm.submitted) {
-	<div class="sticky-top pt-1">
-		<div class="alert alert-warning" role="alert">
-			<p class="mb-0">{{ 'choose.main.validation.top' | translate }}</p>
-		</div>
-	</div>
-}
-
 <h2>
 	{{ 'choose.main.selectchoices' | translate }}
 </h2>
@@ -48,6 +40,12 @@
 					/>
 				</section>
 			}
+		</div>
+	}
+
+	@if (voterAnswersFormGroup().invalid && chooseForm.submitted) {
+		<div class="alert alert-warning" role="alert">
+			<p class="mb-0">{{ 'choose.main.validation.top' | translate }}</p>
 		</div>
 	}
 

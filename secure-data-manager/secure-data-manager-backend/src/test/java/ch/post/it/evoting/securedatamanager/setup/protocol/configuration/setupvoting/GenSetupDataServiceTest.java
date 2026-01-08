@@ -30,7 +30,6 @@ import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
-import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
@@ -58,7 +57,7 @@ class GenSetupDataServiceTest {
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
-		final Configuration configuration = repository.read(configurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-7-0.xsd", Configuration.class);
 		final EvotingConfigService evotingConfigService = mock(EvotingConfigService.class);
 		when(evotingConfigService.load()).thenReturn(configuration);
 

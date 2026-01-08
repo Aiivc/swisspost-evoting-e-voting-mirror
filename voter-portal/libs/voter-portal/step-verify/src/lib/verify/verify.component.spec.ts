@@ -1,22 +1,31 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {VerifyComponent} from './verify.component';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
-import {TranslateModule} from '@ngx-translate/core';
-import {VerifyElectionGroupComponent} from '../verify-election-group/verify-election-group.component';
-import {ConcatPipe, SortByPipe} from 'e-voting-libraries-ui-kit';
-import {mockConcat, mockSortBy, MockStoreProvider, MockTranslateServiceProvider, setState,} from '@vp/shared-util-testing';
-import {AccordionVoteComponent, ModalInvalidCodesComponent, UiComponentsModule,} from '@vp/voter-portal-ui-components';
-import {DebugElement} from '@angular/core';
-import {By} from '@angular/platform-browser';
-import {MockStore} from '@ngrx/store/testing';
-import {FAQService} from '@vp/voter-portal-feature-faq';
-import {FAQSection} from '@vp/voter-portal-util-types';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {VerifyVoteQuestionComponent} from '../verify-vote-question/verify-vote-question.component';
-import {IconComponent} from "@vp/shared-ui-components";
+import { VerifyComponent } from './verify.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { VerifyElectionGroupComponent } from '../verify-election-group/verify-election-group.component';
+import { ConcatPipe, SortByPipe } from 'e-voting-libraries-ui-kit';
+import {
+	mockConcat,
+	mockSortBy,
+	MockStoreProvider,
+	setState,
+} from '@vp/shared-util-testing';
+import {
+	AccordionVoteComponent,
+	ModalInvalidCodesComponent,
+	UiComponentsModule,
+} from '@vp/voter-portal-ui-components';
+import { DebugElement } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { MockStore } from '@ngrx/store/testing';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { FAQSection } from '@vp/voter-portal-util-types';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { VerifyVoteQuestionComponent } from '../verify-vote-question/verify-vote-question.component';
+import { IconComponent } from "@vp/shared-ui-components";
 
 describe('VerifyComponent', () => {
 	let component: VerifyComponent;
@@ -37,14 +46,13 @@ describe('VerifyComponent', () => {
 			],
 			imports: [
 				MockModule(UiComponentsModule),
-				MockComponent(IconComponent),
-				TranslateModule,
+				TranslateTestingModule.withTranslations({}),
+				MockComponent(IconComponent)
 			],
 			providers: [
 				MockStoreProvider(),
 				MockProvider(FAQService),
-				MockProvider(NgbModal, {open: jest.fn().mockReturnValue({componentInstance: {}})}),
-				MockTranslateServiceProvider({})
+				MockProvider(NgbModal, { open: jest.fn().mockReturnValue({componentInstance:{}}) }),
 			],
 		}).compileComponents();
 
@@ -64,7 +72,7 @@ describe('VerifyComponent', () => {
 		let sentButNotCastDiv: DebugElement;
 
 		const setFlagSentButNotCast = (flag: boolean) => {
-			setState(store, {voteSentButNotCastInPreviousSession: flag});
+			setState(store, { voteSentButNotCastInPreviousSession: flag });
 			fixture.detectChanges();
 
 			sentButNotCastDiv = fixture.debugElement.query(

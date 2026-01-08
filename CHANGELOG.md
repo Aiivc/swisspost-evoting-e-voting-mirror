@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.5.2.3
+
+Release 1.5.2.3 is a small hotfix and incorporates the following improvements:
+
+* [Voting Client] Fixed an incorrect validation of the selected voting options for election events with ten or more popular votes or election groups.
+
 ## Release 1.5.2.2
 
 Release 1.5.2.2 is a small hotfix and incorporates the following improvements:

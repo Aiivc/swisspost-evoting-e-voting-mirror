@@ -38,6 +38,7 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: update
+    show-sql: false
 
 # Enables exposing metrics of the Actuator.
 management:

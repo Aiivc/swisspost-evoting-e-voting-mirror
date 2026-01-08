@@ -21,27 +21,27 @@ import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.Extract
 import ch.post.it.evoting.tools.disputeresolver.process.input.DisputeResolverInput;
 
 @Service
-public class GetResolvedConfirmedVotesService {
+public class CheckVoteConfirmationConsistencyService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(GetResolvedConfirmedVotesService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(CheckVoteConfirmationConsistencyService.class);
 
-	private final GetResolvedConfirmedVotesAlgorithm getResolvedConfirmedVotesAlgorithm;
+	private final CheckVoteConfirmationConsistencyAlgorithm checkVoteConfirmationConsistencyAlgorithm;
 
-	public GetResolvedConfirmedVotesService(final GetResolvedConfirmedVotesAlgorithm getResolvedConfirmedVotesAlgorithm) {
-		this.getResolvedConfirmedVotesAlgorithm = getResolvedConfirmedVotesAlgorithm;
+	public CheckVoteConfirmationConsistencyService(final CheckVoteConfirmationConsistencyAlgorithm checkVoteConfirmationConsistencyAlgorithm) {
+		this.checkVoteConfirmationConsistencyAlgorithm = checkVoteConfirmationConsistencyAlgorithm;
 	}
 
 	/**
-	 * Invokes the GetResolvedConfirmedVotes algorithm.
+	 * Invokes the CheckVoteConfirmationConsistency algorithm.
 	 *
 	 * @param disputeResolverInput the {@link DisputeResolverInput} containing the control component extracted verification cards payloads and the
 	 *                             control component extracted election event payloads. Must be non-null.
-	 * @return the dispute resolver's resolved confirmed votes.
+	 * @return the dispute resolver’s resolved confirmed votes.
 	 * @throws NullPointerException     if the dispute resolver input is null.
 	 * @throws IllegalArgumentException if any verification card set id in the control component extracted verification cards payloads is not present
 	 *                                  in the control component extracted election event payloads.
 	 */
-	public ImmutableList<ResolvedConfirmedVote> getResolvedConfirmedVotes(final DisputeResolverInput disputeResolverInput) {
+	public ImmutableList<ResolvedConfirmedVote> checkVoteConfirmationConsistency(final DisputeResolverInput disputeResolverInput) {
 		checkNotNull(disputeResolverInput);
 
 		// Prepare context.
@@ -66,9 +66,9 @@ public class GetResolvedConfirmedVotesService {
 				"All verification card set ids in the control component extracted verification cards payloads must be in the control component extracted election event payloads."
 		);
 
-		LOGGER.debug("Performing getResolvedConfirmedVotes algorithm...");
+		LOGGER.debug("Performing checkVoteConfirmationConsistency algorithm...");
 
 		// Call the algorithm.
-		return getResolvedConfirmedVotesAlgorithm.getResolvedConfirmedVotes(extractedElectionEvent, extractedVerificationCards);
+		return checkVoteConfirmationConsistencyAlgorithm.checkVoteConfirmationConsistency(extractedElectionEvent, extractedVerificationCards);
 	}
 }

@@ -9,17 +9,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.6.0.0-b1</version>
+		<version>1.5.2.3</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.tools</groupId>
 	<artifactId>file-cryptor</artifactId>
 	<name>File Cryptor</name>
-
-	<properties>
-		<hash-generator.excludeClassifiers>none</hash-generator.excludeClassifiers>
-	</properties>
 
 	<dependencies>
 		<dependency>

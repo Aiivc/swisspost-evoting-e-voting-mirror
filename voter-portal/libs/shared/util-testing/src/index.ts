@@ -12,7 +12,6 @@ export * from './lib/utilities/election-texts';
 export * from './lib/utilities/forms';
 export * from './lib/utilities/start-voting-key';
 export * from './lib/utilities/store';
-export * from './lib/utilities/translate-service-mock';
 export * from './lib/utilities/vote-texts';
 export * from './lib/utilities/voter-answers';
 

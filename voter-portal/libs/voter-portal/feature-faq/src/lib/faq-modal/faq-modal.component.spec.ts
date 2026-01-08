@@ -1,18 +1,22 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
-import {NgbAccordionModule, NgbActiveModal, NgbModal,} from '@ng-bootstrap/ng-bootstrap';
-import {TranslateModule} from '@ngx-translate/core';
-import {TranslationListDirective} from '@vp/voter-portal-ui-directives';
-import {ConfigurationService} from '@vp/voter-portal-ui-services';
-import {MockTranslateServiceProvider, RandomElectionEventId, RandomKey} from '@vp/shared-util-testing';
-import {ExtendedFactor, FAQSection, VoterPortalConfig} from '@vp/voter-portal-util-types';
-import {MockDirective, MockPipe, MockProvider} from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import {
+	NgbAccordionModule,
+	NgbActiveModal,
+	NgbModal,
+} from '@ng-bootstrap/ng-bootstrap';
+import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { RandomElectionEventId, RandomKey } from '@vp/shared-util-testing';
+import { ExtendedFactor, FAQSection, VoterPortalConfig } from '@vp/voter-portal-util-types';
+import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {FAQModalComponent} from '@vp/voter-portal-feature-faq';
-import {MarkdownPipe} from 'e-voting-libraries-ui-kit';
+import { FAQModalComponent } from '@vp/voter-portal-feature-faq';
+import { MarkdownPipe } from 'e-voting-libraries-ui-kit';
 
 describe('FAQModalComponent', () => {
 	let component: FAQModalComponent;
@@ -34,7 +38,7 @@ describe('FAQModalComponent', () => {
 			},
 			header: {
 				logo: '',
-				logoHeight: {desktop: 0, mobile: 0},
+				logoHeight: { desktop: 0, mobile: 0 },
 			},
 			electionEventId: RandomElectionEventId(),
 			favicon: '',
@@ -47,14 +51,13 @@ describe('FAQModalComponent', () => {
 				MockPipe(MarkdownPipe),
 			],
 			imports: [
+				TranslateTestingModule.withTranslations({}),
 				NgbAccordionModule,
-				TranslateModule,
 			],
 			providers: [
 				MockProvider(NgbModal),
-				MockProvider(NgbActiveModal, {dismiss}),
+				MockProvider(NgbActiveModal, { dismiss }),
 				MockProvider(ConfigurationService, voterPortalConfig),
-				MockTranslateServiceProvider({})
 			],
 		}).compileComponents();
 	});

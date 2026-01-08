@@ -11,5 +11,5 @@ export interface Environment {
   backendPath: string;
   remoteServerAvailable: boolean;
   locales: Locale[];
-  fallbackLang: Lowercase<keyof TranslatableText>;
+  defaultLang: Lowercase<keyof TranslatableText>;
 }

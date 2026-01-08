@@ -1,15 +1,15 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
-import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockTranslateServiceProvider} from '@vp/shared-util-testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { RandomArray } from '@vp/shared-util-testing';
 import {MockDirective, MockProvider} from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 import {TranslationListDirective} from "@vp/voter-portal-ui-directives";
 
-import {ConfirmationModalComponent} from './confirmation-modal.component';
+import { ConfirmationModalComponent } from './confirmation-modal.component';
 
 describe('ConfirmationModalComponent', () => {
 	let component: ConfirmationModalComponent;
@@ -22,12 +22,9 @@ describe('ConfirmationModalComponent', () => {
 		close = jest.fn();
 
 		await TestBed.configureTestingModule({
-			imports: [TranslateModule],
+			imports: [TranslateTestingModule.withTranslations({})],
 			declarations: [ConfirmationModalComponent, MockDirective(TranslationListDirective)],
-			providers: [
-				MockProvider(NgbActiveModal, {dismiss, close}),
-				MockTranslateServiceProvider({})
-			],
+			providers: [MockProvider(NgbActiveModal, { dismiss, close })],
 		}).compileComponents();
 	});
 

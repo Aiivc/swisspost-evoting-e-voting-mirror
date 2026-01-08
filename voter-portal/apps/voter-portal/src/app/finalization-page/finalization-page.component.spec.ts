@@ -5,11 +5,12 @@ import {By} from "@angular/platform-browser";
 import {TranslatePipe} from "@ngx-translate/core";
 import {IconComponent} from "@vp/shared-ui-components";
 import {UiComponentsModule} from "@vp/voter-portal-ui-components";
-import {MockStoreProvider, MockTranslateServiceProvider} from "@vp/shared-util-testing";
+import {MockStoreProvider} from "@vp/shared-util-testing";
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FinalizationPageComponent} from './finalization-page.component';
 import {MockPipe} from 'ng-mocks';
 import {of} from "rxjs";
+import {TranslateTestingModule} from "ngx-translate-testing";
 
 describe('FinalizationPageComponent', () => {
 	let component: FinalizationPageComponent;
@@ -20,6 +21,7 @@ describe('FinalizationPageComponent', () => {
 			imports: [
 				UiComponentsModule,
 				IconComponent,
+				TranslateTestingModule.withTranslations({}),
 			],
 			declarations: [
 				FinalizationPageComponent,
@@ -27,7 +29,6 @@ describe('FinalizationPageComponent', () => {
 			],
 			providers: [
 				MockStoreProvider(),
-				MockTranslateServiceProvider({}, 'FR')
 			]
 		}).compileComponents();
 	});

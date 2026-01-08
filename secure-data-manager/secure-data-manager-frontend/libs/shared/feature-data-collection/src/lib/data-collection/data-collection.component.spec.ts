@@ -5,7 +5,7 @@ import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import {MockProvider} from 'ng-mocks';
 import {ActivatedRoute} from '@angular/router';
 import {of} from 'rxjs';
-import {provideTranslateService} from '@ngx-translate/core';
+import {TranslateModule} from '@ngx-translate/core';
 import {LoadingService, ToastService} from '@sdm/shared-ui-services';
 import {DataCollectionService} from "./data-collection.service";
 import {DataCollectionComponent} from "./data-collection.component";
@@ -16,8 +16,8 @@ describe('ExportComponent', () => {
 
 	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
+			imports: [TranslateModule.forRoot()],
 			providers: [
-				provideTranslateService(),
 				MockProvider(ActivatedRoute, {
 					data: of({
 						exchangeIndex: 'testExchangeIndex',

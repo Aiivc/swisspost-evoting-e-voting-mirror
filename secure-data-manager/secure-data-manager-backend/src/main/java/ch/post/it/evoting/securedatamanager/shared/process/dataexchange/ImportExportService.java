@@ -94,12 +94,13 @@ public class ImportExportService {
 		checkNotNull(importPath);
 		checkArgument(Files.exists(importPath), "The import file does not exist.");
 
+		final Path unzippedDirectory = createTemporaryDirectory();
 		try (final InputStream inputStream = Files.newInputStream(importPath);
 				final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream, importExportZipPassword,
 						ASSOCIATED_DATA)) {
-			final Path unzipDirectory = unzip(decryptedStream);
+			unzipTo(decryptedStream, unzippedDirectory);
 
-			final ImportExportManifest manifest = readManifest(unzipDirectory);
+			final ImportExportManifest manifest = readManifest(unzippedDirectory);
 			LOGGER.debug("Manifest read. [electionEventId: {}, exchangeIndex: {}]", manifest.electionEventId(), manifest.exchangeIndex());
 
 			// Check if the import step exists
@@ -124,48 +125,59 @@ public class ImportExportService {
 					IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE + ". [electionEventSeed: %s, manifestElectionEventSeed: %s]",
 					electionEventSeed, manifest.electionEventSeed());
 
-			importDatabase(unzipDirectory);
-			importExportFileSystemService.importFileSystem(unzipDirectory);
+			importDatabase(unzippedDirectory);
+			importExportFileSystemService.importFileSystem(unzippedDirectory);
 
-			deleteDirectory(unzipDirectory);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
+		} finally {
+			deleteDirectory(unzippedDirectory);
 		}
 	}
 
 	public void exportElectionEventData(final String electionEventId, final int exchangeIndex) {
 		validateUUID(electionEventId);
 
-		final Path zipDirectory = createTemporaryDirectory();
+		final Path outputPath = pathResolver.resolveOutputPath();
+		validateOutputPath(outputPath);
 
-		final int convertedExchangeIndex = convertExchangeIndex(exchangeIndex);
-
-		createManifest(electionEventId, convertedExchangeIndex, zipDirectory);
-		LOGGER.debug("Manifest created. [electionEventId: {}, exchangeIndex: {}]", electionEventId, convertedExchangeIndex);
-
+		final Path tempDirectory = createTemporaryDirectory();
 		try {
-			exportDatabase(zipDirectory, electionEventId);
-			importExportFileSystemService.exportFileSystem(electionEventId, zipDirectory, exchangeIndex);
+			// Create temporary export folder
+			final Path exportDirectory = Files.createDirectory(tempDirectory.resolve("export"));
 
-			final String electionEventExportFilename = getExportFilename(exchangeIndex, true);
-			final Path filePath = pathResolver.resolveOutputPath().resolve(electionEventExportFilename);
+			// Export database and file system
+			exportDatabase(exportDirectory, electionEventId);
+			importExportFileSystemService.exportFileSystem(electionEventId, exportDirectory, exchangeIndex);
 
+			// Create export manifest
+			final int convertedExchangeIndex = convertExchangeIndex(exchangeIndex);
+			createManifest(electionEventId, convertedExchangeIndex, exportDirectory);
+			LOGGER.debug("Manifest created. [electionEventId: {}, exchangeIndex: {}]", electionEventId, convertedExchangeIndex);
+
+			// Zip and encrypt exported data
+			final Path zipEncPath = tempDirectory.resolve("export.zip.enc");
 			try (final OutputToInputStreamConverter converter = new OutputToInputStreamConverter();
 					final InputStream zipInputStream = converter.convert(os -> {
 						try {
-							compressionService.zipDirectory(os, zipDirectory);
+							compressionService.zipDirectory(os, exportDirectory);
 						} catch (final IOException e) {
 							throw new UncheckedIOException(e);
 						}
 					});
-					final OutputStream outputStream = new FileOutputStream(filePath.toString())) {
+					final OutputStream outputStream = new FileOutputStream(zipEncPath.toString())) {
 				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipInputStream, importExportZipPassword, ASSOCIATED_DATA);
 			}
+
+			// Copy encrypted zip to final destination
+			final Path exportFilenamePath = outputPath.resolve(getExportFilename(exchangeIndex, true));
+			copyWithHardSync(zipEncPath, exportFilenamePath);
+
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);
+		} finally {
+			deleteDirectory(tempDirectory);
 		}
-
-		deleteDirectory(zipDirectory);
 	}
 
 	public String getExportFilename(final int exchangeIndex, final boolean withExportTime) {
@@ -184,6 +196,20 @@ public class ImportExportService {
 			return String.format(FILE_NAME_PARTIAL_PATTERN, convertedExchangeIndex, electionEventSeed, exportTime);
 		}
 		return String.format(FILE_NAME_PATTERN, exchangeIndex, electionEventSeed, exportTime);
+	}
+
+	/**
+	 * Copies a file from source to target and ensures that the data is physically written to the target path/device.
+	 * @param source The source path of the file to copy.
+	 * @param target The target path where the file should be copied.
+	 * @throws IOException If an I/O error occurs during the copy or sync operation.
+	 */
+	private void copyWithHardSync(final Path source, final Path target) throws IOException {
+		try (final InputStream sourceStream = Files.newInputStream(source);
+				final FileOutputStream targetStream = new FileOutputStream(target.toFile())) {
+			sourceStream.transferTo(targetStream);
+			targetStream.getFD().sync();
+		}
 	}
 
 	private void createManifest(final String electionEventId, final int exchangeIndex, final Path zipDirectory) {
@@ -212,11 +238,9 @@ public class ImportExportService {
 		}
 	}
 
-	private Path unzip(final InputStream inputStream) {
+	private void unzipTo(final InputStream inputStream, final Path targetDirectory) {
 		try {
-			final Path unzipDirectory = createTemporaryDirectory();
-			compressionService.unzipToDirectory(inputStream, unzipDirectory);
-			return unzipDirectory;
+			compressionService.unzipToDirectory(inputStream, targetDirectory);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(CANNOT_UNZIP_FILE_MESSAGE, e);
 		}
@@ -257,4 +281,12 @@ public class ImportExportService {
 		}
 		return exchangeIndex;
 	}
+
+	private void validateOutputPath(final Path outputPath) {
+		checkArgument(outputPath != null, "Export output path is null");
+		checkArgument(Files.exists(outputPath), "Export output path does not exist. [%s]", outputPath);
+		checkArgument(Files.isDirectory(outputPath), "Export output path is not a directory. [%s]", outputPath);
+		checkArgument(Files.isWritable(outputPath), "Export output path is not writable. [%s]", outputPath);
+	}
+
 }

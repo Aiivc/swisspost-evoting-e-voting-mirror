@@ -157,7 +157,6 @@ public class CombineEncLongCodeSharesAlgorithm {
 
 					// pVCC_id ← ∏ lVCC_j_id
 					final GqElement pVCC_id = lVCC_id.stream()
-							.parallel()
 							.reduce(p_q_g.getIdentity(), GqElement::multiply);
 
 					final AuxiliaryInformation i_aux_2 = AuxiliaryInformation.of("VerifyLVCCHash", ee, vcs, vc_id);
@@ -172,15 +171,12 @@ public class CombineEncLongCodeSharesAlgorithm {
 
 		return new CombineEncLongCodeSharesOutput.Builder()
 				.setEncryptedPreChoiceReturnCodesVector(voterCombinedCodes.stream()
-						.parallel()
 						.map(VoterCombinedCodes::c_pC_id)
 						.collect(GroupVector.toGroupVector()))
 				.setPreVoteCastReturnCodesVector(voterCombinedCodes.stream()
-						.parallel()
 						.map(VoterCombinedCodes::pVCC_id)
 						.collect(GroupVector.toGroupVector()))
 				.setLongVoteCastReturnCodesAllowList(voterCombinedCodes.stream()
-						.parallel()
 						.map(VoterCombinedCodes::hhlVCC_id)
 						.collect(toImmutableList()))
 				.build();

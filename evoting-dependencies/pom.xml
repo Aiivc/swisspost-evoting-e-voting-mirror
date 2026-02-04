@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.5.2.3</version>
+		<version>1.5.3.0-RC1</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -78,7 +78,6 @@
 		<maven-site-plugin.version>4.0.0-M16</maven-site-plugin.version>
 		<maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
 		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
-		<sonar-maven-plugin.version>5.2.0.4988</sonar-maven-plugin.version>
 		<versions-maven-plugin.version>2.19.1</versions-maven-plugin.version>
 	</properties>
 
@@ -548,11 +547,6 @@
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-site-plugin</artifactId>
 					<version>${maven-site-plugin.version}</version>
-				</plugin>
-				<plugin>
-					<groupId>org.sonarsource.scanner.maven</groupId>
-					<artifactId>sonar-maven-plugin</artifactId>
-					<version>${sonar-maven-plugin.version}</version>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>

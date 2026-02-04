@@ -9,6 +9,7 @@ import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONE
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFIER_DATASET_MANIFEST;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.FileOutputStream;
@@ -80,35 +81,45 @@ public class VerifierCollectorService {
 		checkNotNull(verifierExportType);
 		validateUUID(electionEventId);
 
-		final Path zipDirectory = createTemporaryDirectory();
+		final Path verifierOutputPath = pathResolver.resolveVerifierOutputPath();
+		validateOutputPath(verifierOutputPath);
 
-		createManifest(electionEventId, verifierExportType, zipDirectory);
-		LOGGER.info("Manifest created. [electionEventId: {}, verifierExportType: {}]", electionEventId, verifierExportType);
-
+		final Path tempDirectory = createTemporaryDirectory();
 		try {
-			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, zipDirectory);
+			// Create temporary export folder
+			final Path exportDirectory = Files.createDirectory(tempDirectory.resolve("export"));
 
-			final String datasetFilename = getExportFilename(verifierExportType, true);
-			final Path filePath = pathResolver.resolveVerifierOutputPath().resolve(datasetFilename);
+			// Export files
+			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, exportDirectory);
 
+			// Create export manifest
+			createManifest(electionEventId, verifierExportType, exportDirectory);
+			LOGGER.info("Manifest created. [electionEventId: {}, verifierExportType: {}]", electionEventId, verifierExportType);
+
+			// Zip and encrypt exported data
+			final Path zipEncPath = tempDirectory.resolve("export.zip.enc");
 			try (final OutputToInputStreamConverter converter = new OutputToInputStreamConverter();
 					final InputStream zipInputStream = converter.convert(os -> {
 						try {
-							compressionService.zipDirectory(os, zipDirectory);
+							compressionService.zipDirectory(os, exportDirectory);
 						} catch (final IOException e) {
 							throw new UncheckedIOException(e);
 						}
 					});
-					final OutputStream outputStream = new FileOutputStream(filePath.toString())) {
-
-				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipInputStream, verifierExportZipPassword,
-						ASSOCIATED_DATA);
+					final OutputStream outputStream = new FileOutputStream(zipEncPath.toString())) {
+				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipInputStream, verifierExportZipPassword, ASSOCIATED_DATA);
 			}
+
+			// Copy encrypted zip to final destination
+			final Path exportFilenamePath = verifierOutputPath.resolve(getExportFilename(verifierExportType, true));
+			copyWithHardSync(zipEncPath, exportFilenamePath);
+
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);
+		} finally {
+			deleteDirectory(tempDirectory);
 		}
 
-		deleteDirectory(zipDirectory);
 	}
 
 	public String getExportFilename(final VerifierExportType verifierExportType, final boolean withExportTime) {
@@ -129,6 +140,20 @@ public class VerifierCollectorService {
 	public String getExportECH0222Filename(final VerifierExportType verifierExportType) {
 		checkNotNull(verifierExportType);
 		return String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, electionEventSeed);
+	}
+
+	/**
+	 * Copies a file from source to target and ensures that the data is physically written to the target path/device.
+	 * @param source The source path of the file to copy.
+	 * @param target The target path where the file should be copied.
+	 * @throws IOException If an I/O error occurs during the copy or sync operation.
+	 */
+	private void copyWithHardSync(final Path source, final Path target) throws IOException {
+		try (final InputStream sourceStream = Files.newInputStream(source);
+				final FileOutputStream targetStream = new FileOutputStream(target.toFile())) {
+			sourceStream.transferTo(targetStream);
+			targetStream.getFD().sync();
+		}
 	}
 
 	private void createManifest(final String electionEventId, final VerifierExportType exportType, final Path zipDirectory) {
@@ -164,6 +189,13 @@ public class VerifierCollectorService {
 		} catch (final IOException e) {
 			LOGGER.warn("Fail to remove temporary directory for verifier export. [directory: {}]", directory);
 		}
+	}
+
+	private void validateOutputPath(final Path outputPath) {
+		checkArgument(outputPath != null, "Export output path is null");
+		checkArgument(Files.exists(outputPath), "Export output path does not exist. [%s]", outputPath);
+		checkArgument(Files.isDirectory(outputPath), "Export output path is not a directory. [%s]", outputPath);
+		checkArgument(Files.isWritable(outputPath), "Export output path is not writable. [%s]", outputPath);
 	}
 
 }

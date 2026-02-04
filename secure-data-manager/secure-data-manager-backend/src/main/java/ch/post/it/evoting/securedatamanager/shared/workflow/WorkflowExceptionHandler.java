@@ -97,6 +97,7 @@ public class WorkflowExceptionHandler {
 			case final InvalidPathException ignored -> BAD_SDM_OUTPUT_FOLDER_PATH;
 			case final IOException ignored -> OUTPUT_FOLDER_MISSING;
 			case final UncheckedIOException ignored -> OUTPUT_FOLDER_MISSING;
+			case final IllegalArgumentException ignored -> OUTPUT_FOLDER_MISSING;
 			default -> DEFAULT;
 		};
 	}

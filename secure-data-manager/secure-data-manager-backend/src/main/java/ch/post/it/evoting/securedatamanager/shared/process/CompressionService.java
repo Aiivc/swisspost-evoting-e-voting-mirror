@@ -92,8 +92,6 @@ public class CompressionService {
 				}
 			});
 			LOGGER.info("Successfully zipped directory. [directoryToZip: {}]", directoryToZip);
-
-			deleteDirectory(directoryToZip);
 		}
 		LOGGER.debug("Streaming response...");
 	}

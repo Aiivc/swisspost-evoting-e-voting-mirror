@@ -1,5 +1,12 @@
 # Changelog
 
+## Release 1.5.3
+
+Release 1.5.3 is a minor maintenance patch and incorporates the following improvements:
+
+* [Secure Data Manager] Improve the resilience and consistency of USB export operations.
+* [Secure Data Manager] Reduce variance in processing times by removing excessive parallelization in the CombineEncLongCodeShares algorithm.
+
 ## Release 1.5.2.3
 
 Release 1.5.2.3 is a small hotfix and incorporates the following improvements:

@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.5.3.1
+
+Release 1.5.3.1 is a small hotfix and incorporates the following improvements:
+
+* [Voting Server] Fixed a small issue with concurrency that improves performance under heavy load.
+
 ## Release 1.5.3
 
 Release 1.5.3 is a minor maintenance patch and incorporates the following improvements:
@@ -530,32 +536,3 @@ System, and contains the following changes:
 * Merged both Secure Data Manager backends and removed the second dependency on an external Tomcat application server (plus its associated WAR
   artifacts).
 * Updated outdated and vulnerable dependencies.
-
----
-
-## Release 0.12
-
-Release 0.12 incorporates feedback from the Federal Chancellery's mandated experts (see above), facilitates the development of the Swiss Post Voting
-System's verifier, and contains the following changes:
-
-* Updated references and component names to align with the latest draft version of the Ordinance on Electronic Voting (OEV).
-* Aligned the control components' zero-knowledge proofs to the system specification using the crypto-primitives implementation. Previously, we
-  indicated this point as a known issue. Specifically, we improved the alignment of the algorithms:
-  * CreateLCCShare
-  * CreateLVCCShare
-  * ExtractCRC
-  * ExtractVCC
-* Implemented the generation of prime numbers for encoding voting options using the crypto-primitives GetSmallPrimeGroupMembers method (feedback from
-  Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).
-* Moved shared domain objects to the crypto-primitives-domain library.
-* Persisted the MixnetInitialPayload in the Secure Data Manager to allow its subsequent verification in the verifier.
-
-Moreover, release 0.12 contains the following bug fixes and improvements. These points do not impact the implementation of the cryptographic protocol.
-
-* Fixed a minor bug by using ordinal-style query parameters in Hibernate.
-* Fixed a bug affecting the high-availability environment by changing the database integration in the control components.
-* Removed the requirement to have an activated administration board in the SDM for downloading the ballot boxes.
-* Simplified the build by refactoring the voting server POM files.
-* Moved the findGroupGenerator method to the crypto-primitives library.
-* Updated outdated and vulnerable dependencies.
-* Various minor improvements.

@@ -61,6 +61,9 @@ logging:
   pattern:
     correlation: "%clr([tenantId: %X{tenantId:---}]){faint} "
 
+jms:
+  listener:
+    concurrency: 8-16
 
 heartbeat:
   cron: 0 0/30 * * * *

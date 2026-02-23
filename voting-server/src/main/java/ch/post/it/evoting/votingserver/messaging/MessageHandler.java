@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.messaging;
 
@@ -169,7 +169,10 @@ public class MessageHandler {
 		return correlationId;
 	}
 
-	@JmsListener(destination = VOTING_SERVER_ADDRESS, containerFactory = "customFactory")
+	@JmsListener(
+			destination = VOTING_SERVER_ADDRESS,
+			containerFactory = "customFactory",
+			concurrency = "${jms.listener.concurrency}")
 	public <T, U> void onMessage(final Message message) throws JMSException {
 		try {
 			checkNotNull(message);

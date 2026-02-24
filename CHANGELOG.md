@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.5.3.2
+
+Release 1.5.3.2 is a small hotfix and incorporates the following improvements:
+
+[Control Components] Fixed an inconsistent database column type in the ENCRYPTED_LONG_RETURN_CODE_SHARES table.
+
 ## Release 1.5.3.1
 
 Release 1.5.3.1 is a small hotfix and incorporates the following improvements:

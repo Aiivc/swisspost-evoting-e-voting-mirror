@@ -26,5 +26,9 @@ export abstract class BackendService {
 
 	abstract configureVoterPortal(
 		electionEventId: string,
+		requestId?: string,
+		eGovToken?: string,
 	): Promise<VoterPortalConfig>;
+
+	abstract cleanSessionService(): void;
 }

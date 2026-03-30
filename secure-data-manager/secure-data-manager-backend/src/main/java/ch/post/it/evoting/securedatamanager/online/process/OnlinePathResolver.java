@@ -46,6 +46,7 @@ public class OnlinePathResolver extends PathResolver {
 
 	@Override
 	public Path resolveOutputPath() {
+		validateOutputPath(output);
 		return output;
 	}
 

@@ -17,6 +17,7 @@ class MockOvApi implements OvApi {
 	confirmVote = jest.fn().mockReturnValue(Promise.resolve(''));
 	isBrowserCompatible = jest.fn().mockReturnValue(Promise.resolve(true));
 	configureVoterPortal = jest.fn().mockReturnValue(Promise.resolve({}));
+	cleanSessionService = jest.fn();
 }
 
 describe('BackendService', () => {

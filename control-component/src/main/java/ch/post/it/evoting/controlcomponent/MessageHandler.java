@@ -7,6 +7,7 @@ import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -72,7 +73,7 @@ public class MessageHandler {
 	public <T extends Hashable, U extends Hashable> void onMessage(final Message message) throws JMSException {
 		try {
 			final ImmutableByteArray messageBody = new ImmutableByteArray(checkNotNull(message).getBody(byte[].class));
-			contextHolder.setTenantId(checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
+			contextHolder.setValue(TENANT_ID, checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
 			final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
@@ -114,7 +115,7 @@ public class MessageHandler {
 			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responsePayload.elements(), jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
 				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, responseMessageTypeName);
-				jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
+				jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getValue(TENANT_ID));
 				return jmsMessage;
 			});
 

@@ -3,5 +3,5 @@
  */
 export interface Voter {
 	startVotingKey: string;
-	extendedFactor: string;
+	extendedFactor?: string;
 }

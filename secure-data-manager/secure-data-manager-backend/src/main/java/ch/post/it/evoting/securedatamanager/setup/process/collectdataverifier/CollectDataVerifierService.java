@@ -12,9 +12,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
+import ch.post.it.evoting.securedatamanager.shared.process.collectdataverifier.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.VerifierCollectorService;
+import ch.post.it.evoting.securedatamanager.shared.process.collectdataverifier.VerifierCollectorService;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;

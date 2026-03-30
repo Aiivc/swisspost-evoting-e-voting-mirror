@@ -32,4 +32,7 @@ export interface SharedState {
 	loading: boolean;
 	voteSentButNotCastInPreviousSession: boolean; //User sent vote in last session.
 	voteCastInPreviousSession: boolean; //User cast vote in last session
+	eGovTokenBlocked: boolean; // eGov token rejected, user must restart from eGov portal
+	extendedFactorBlocked: boolean; // too many failed birthDate/birthYear attempts
+	extendedFactorFailedAttempts: number; // consecutive failed extended factor attempts
 }

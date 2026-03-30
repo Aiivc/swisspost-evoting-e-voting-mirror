@@ -40,9 +40,10 @@ export class SharedStateEffects {
 	configureVoterPortal$ = createEffect(() =>
 		this.actions$.pipe(
 			ofType(InitializationActions.initializationLoading),
-			exhaustMap((action) =>
-				from(
-					this.backendService.configureVoterPortal(action.electionEventId),
+			exhaustMap((action) => {
+				this.backendService.cleanSessionService();
+				return from(
+					this.backendService.configureVoterPortal(action.electionEventId, action.requestId, action.eGovToken),
 				).pipe(
 					map((voterPortalConfig) =>
 						InitializationActions.initializationLoaded({
@@ -53,8 +54,8 @@ export class SharedStateEffects {
 					catchError((error) =>
 						of(InitializationActions.initializationFailed({ error })),
 					),
-				),
-			),
+				);
+			}),
 		),
 	);
 	clearBackendError$ = createEffect(() =>

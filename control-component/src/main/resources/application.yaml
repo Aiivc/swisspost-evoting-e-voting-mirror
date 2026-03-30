@@ -37,7 +37,7 @@ spring:
       auto-startup: false
 jms:
   listener:
-    concurrency: 4
+    concurrency: 4-8
 
 # Actuator
 management:

@@ -1,8 +1,8 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
-<section ngbAccordion>
+<section [destroyOnHide]="false" ngbAccordion>
 	<div [collapsed]="collapsed" [ngClass]="containerClass" ngbAccordionItem>
 		@switch (headingLevel) {
 			@case (1) {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
@@ -9,16 +9,17 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.5.3.2</version>
+		<version>1.5.4.0-RC1</version>
 	</parent>
 
 	<artifactId>secure-data-manager-backend</artifactId>
 	<name>Secure Data Manager - Backend</name>
 
 	<properties>
-		<sqlite.version>3.50.3.0</sqlite.version>
+		<sqlite.version>3.51.2.0</sqlite.version>
 		<hibernate-dialects.version>7.0.10.Final</hibernate-dialects.version>
-		<zip4j.version>2.11.5</zip4j.version>
+		<zip4j.version>2.11.6</zip4j.version>
+		<hash-generator.skip>true</hash-generator.skip>
 	</properties>
 
 	<dependencies>

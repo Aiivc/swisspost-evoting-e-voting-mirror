@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.process.tally.disputeresolver;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -52,7 +53,7 @@ public class DisputeResolverController {
 		validateUUID(electionEventId);
 
 		try {
-			contextHolder.setTenantId(tenantId);
+			contextHolder.setValue(TENANT_ID, tenantId);
 			return disputeResolverExtractionService.extractElectionEvent(electionEventId);
 		} finally {
 			contextHolder.clear();
@@ -69,7 +70,7 @@ public class DisputeResolverController {
 		validateUUID(electionEventId);
 
 		try {
-			contextHolder.setTenantId(tenantId);
+			contextHolder.setValue(TENANT_ID, tenantId);
 			return disputeResolverExtractionService.extractVerificationCards(electionEventId);
 		} finally {
 			contextHolder.clear();
@@ -90,7 +91,7 @@ public class DisputeResolverController {
 		checkArgument(electionEventId.equals(disputeResolverResolvedConfirmedVotesPayload.getElectionEventId()));
 
 		try {
-			contextHolder.setTenantId(tenantId);
+			contextHolder.setValue(TENANT_ID, tenantId);
 			disputeResolverUpdateService.update(electionEventId, disputeResolverResolvedConfirmedVotesPayload);
 		} finally {
 			contextHolder.clear();

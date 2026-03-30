@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <h1 class="mb-4 fs-inherit d-flex align-items-center">
 	<span aria-hidden="true" class="stepper-indicator">2</span>
@@ -92,7 +92,7 @@
 		></textarea>
 	</vp-clearable-input>
 
-	<p class="mt-3 mb-0 small" id="startVotingKey-charcaseinfo">
+	<p class="mt-3 small" id="startVotingKey-charcaseinfo">
 		{{ 'startvoting.key.charcaseinfo' | translate }}
 	</p>
 
@@ -126,8 +126,8 @@
 		</section>
 
 		<button
-			[disabled]="isLoading$ | async"
-			class="btn btn-dark"
+				[disabled]="(isLoading$ | async) || (isStartBlocked$ | async)"
+				class="btn btn-dark"
 			id="btn_start_voting"
 			type="submit"
 		>

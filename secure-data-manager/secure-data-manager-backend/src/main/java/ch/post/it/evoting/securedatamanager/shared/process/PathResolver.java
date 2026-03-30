@@ -192,6 +192,24 @@ public abstract class PathResolver {
 		return verificationCardSetPath;
 	}
 
+	/**
+	 * Validates the output path.
+	 * <ol>
+	 *     <li>Must not be null.</li>
+	 *     <li>Must exist.</li>
+	 *     <li>Must be a directory.</li>
+	 *     <li>Must be writable.</li>
+	 * </ol>
+	 * @param outputPath the output path to validate.
+	 * @throws IllegalArgumentException if any of the validation conditions is not met.
+	 */
+	protected void validateOutputPath(final Path outputPath) {
+		checkNotNull(outputPath, "The output path is required.");
+		checkArgument(Files.exists(outputPath), "The output path does not exist. [%s]", outputPath);
+		checkArgument(Files.isDirectory(outputPath), "The output path is not a directory. [%s]", outputPath);
+		checkArgument(Files.isWritable(outputPath), "The output path is not writable. [%s]", outputPath);
+	}
+
 	private void createFolderIfNotExists(final Path path) {
 		if (!Files.exists(path)) {
 			try {

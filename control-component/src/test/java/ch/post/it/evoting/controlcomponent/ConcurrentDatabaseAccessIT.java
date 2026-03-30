@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent;
 
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -83,7 +84,7 @@ class ConcurrentDatabaseAccessIT {
 
 	@BeforeEach
 	void initializeTenant() {
-		contextHolder.setTenantId(TEST_TENANT_ID);
+		contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 	}
 
 	@AfterEach
@@ -119,7 +120,7 @@ class ConcurrentDatabaseAccessIT {
 	Runnable checkTogetherThenSaveFirst(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
 			try {
-				contextHolder.setTenantId(TEST_TENANT_ID);
+				contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 				electionEventService.getElectionEventEntity(ELECTION_EVENT_ID);
 			} catch (final IllegalStateException ignored) {
 				checkLatch.countDown();
@@ -135,7 +136,7 @@ class ConcurrentDatabaseAccessIT {
 	Runnable checkTogetherThenSaveSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
 			try {
-				contextHolder.setTenantId(TEST_TENANT_ID);
+				contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 				electionEventService.getElectionEventEntity(ELECTION_EVENT_ID);
 			} catch (final IllegalStateException ignored) {
 				checkLatch.countDown();
@@ -181,7 +182,7 @@ class ConcurrentDatabaseAccessIT {
 
 		return () -> {
 			try {
-				contextHolder.setTenantId(TEST_TENANT_ID);
+				contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(BALLOT_BOX_ID);
 				checkLatch.countDown();
 
@@ -199,7 +200,7 @@ class ConcurrentDatabaseAccessIT {
 	Runnable getTogetherThenUpdateSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
 			try {
-				contextHolder.setTenantId(TEST_TENANT_ID);
+				contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(BALLOT_BOX_ID);
 				checkLatch.countDown();
 

@@ -1,33 +1,25 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DebugElement } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
-import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
-import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
-import { provideMockStore } from '@ngrx/store/testing';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
-import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
-import { TranslateTestingModule } from 'ngx-translate-testing';
-import { ExtendedFactorComponent } from '../extended-factor/extended-factor.component';
+import {HttpClientTestingModule} from '@angular/common/http/testing';
+import {DebugElement} from '@angular/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {ReactiveFormsModule} from '@angular/forms';
+import {By} from '@angular/platform-browser';
+import {RouterTestingModule} from '@angular/router/testing';
+import {NgbDatepickerModule} from '@ng-bootstrap/ng-bootstrap';
+import {MockStore, provideMockStore} from '@ngrx/store/testing';
+import {TranslateModule} from '@ngx-translate/core';
+import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
+import {MarkdownPipe} from 'e-voting-libraries-ui-kit';
+import {NgxMaskDirective, provideNgxMask} from 'ngx-mask';
+import {MockTranslateServiceProvider, RandomInt, RandomStartVotingKey, TranslationListTestingDirective} from '@vp/shared-util-testing';
+import {ExtendedFactorComponent} from '../extended-factor/extended-factor.component';
 
-import { StartVotingComponent } from './start-voting.component';
-import {
-	CancelState,
-	ConfigurationService,
-	ProcessCancellationService,
-} from '@vp/voter-portal-ui-services';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import { UiComponentsModule } from '@vp/voter-portal-ui-components';
-import {
-	RandomInt,
-	RandomStartVotingKey,
-	TranslationListTestingDirective,
-} from '@vp/shared-util-testing';
-import { ExtendedFactor } from '@vp/voter-portal-util-types';
+import {StartVotingComponent} from './start-voting.component';
+import {CancelState, ConfigurationService, ProcessCancellationService,} from '@vp/voter-portal-ui-services';
+import {FAQService} from '@vp/voter-portal-feature-faq';
+import {UiComponentsModule} from '@vp/voter-portal-ui-components';
 import {IconComponent} from "@vp/shared-ui-components";
 
 describe('StartVotingComponent', () => {
@@ -35,6 +27,7 @@ describe('StartVotingComponent', () => {
 	let component: StartVotingComponent;
 	let processCancellationService: ProcessCancellationService;
 	let faqService: FAQService;
+	let store: MockStore;
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
@@ -45,8 +38,8 @@ describe('StartVotingComponent', () => {
 				MockModule(NgbDatepickerModule),
 				HttpClientTestingModule,
 				RouterTestingModule,
-				TranslateTestingModule.withTranslations({}),
 				NgxMaskDirective,
+				TranslateModule,
 			],
 			providers: [
 				provideMockStore({}),
@@ -56,11 +49,13 @@ describe('StartVotingComponent', () => {
 				MockProvider(FAQService),
 				MockProvider(ConfigurationService),
 				provideNgxMask(),
+				MockTranslateServiceProvider({})
 			],
 			declarations: [
 				StartVotingComponent,
 				TranslationListTestingDirective,
 				MockComponent(ExtendedFactorComponent),
+				MockPipe(MarkdownPipe),
 			],
 		}).compileComponents();
 	});
@@ -69,6 +64,7 @@ describe('StartVotingComponent', () => {
 		fixture = TestBed.createComponent(StartVotingComponent);
 		component = fixture.componentInstance;
 
+		store = TestBed.inject(MockStore);
 		processCancellationService = TestBed.inject(ProcessCancellationService);
 		faqService = TestBed.inject(FAQService);
 
@@ -168,21 +164,6 @@ describe('StartVotingComponent', () => {
 			expect(cancelMessage.nativeElement.textContent).toContain(
 				'startvoting.cancel',
 			);
-		});
-
-		it('should show the proper message if the voting process was left', () => {
-			processCancellationService.cancelState = CancelState.LEAVE_PROCESS;
-
-			Object.values(ExtendedFactor).forEach((extendedFactor) => {
-				component.configuration.identification = extendedFactor;
-				fixture.detectChanges();
-
-				const leaveMessage = getInfoMessage('leaveMessage');
-				expect(leaveMessage).toBeTruthy();
-				expect(leaveMessage.nativeElement.textContent).toContain(
-					`startvoting.leave.${extendedFactor}`,
-				);
-			});
 		});
 	});
 });

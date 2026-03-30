@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {Component, ElementRef, inject, OnInit, ViewChild,} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/voter-portal-feature-faq';
 import {CancelState, ConfigurationService, ProcessCancellationService,} from '@vp/voter-portal-ui-services';
-import {getBackendError, getLoading, SharedActions, StartVotingActions,} from '@vp/voter-portal-ui-state';
-import {ErrorStatus, FAQSection} from '@vp/voter-portal-util-types';
+import {getBackendError, getLoading, getStartBlocked, SharedActions, StartVotingActions,} from '@vp/voter-portal-ui-state';
+import {ErrorStatus, ExtendedFactor, FAQSection} from '@vp/voter-portal-util-types';
 import {Observable, take} from 'rxjs';
 import {focusFirstInvalidControl} from "@vp/voter-portal-util-helpers";
 
@@ -25,9 +25,11 @@ export class StartVotingComponent implements OnInit {
 
 	@ViewChild('startVotingInput')
 	startVotingInput: ElementRef<HTMLInputElement> | null = null;
+
 	readonly CancelState = CancelState;
 	readonly ErrorMessage = ErrorStatus;
 	isLoading$: Observable<boolean> = this.store.select(getLoading);
+	isStartBlocked$: Observable<boolean> = this.store.select(getStartBlocked);
 	voterForm: FormGroup;
 	formSubmitted = false;
 
@@ -39,7 +41,7 @@ export class StartVotingComponent implements OnInit {
 			],
 		});
 
-		if (this.configuration.identification) {
+		if (this.configuration.identification !== ExtendedFactor.EGovToken) {
 			this.voterForm.addControl(
 				'extendedFactor',
 				this.fb.control('', Validators.required),
@@ -61,7 +63,7 @@ export class StartVotingComponent implements OnInit {
 	}
 
 	submitFormOnEnter(): void {
-		if (this.voterForm.get('extendedFactor')?.value) {
+		if (this.voterForm.get('extendedFactor')?.value || this.configuration.identification === ExtendedFactor.EGovToken) {
 			this.start();
 		}
 	}
@@ -95,4 +97,6 @@ export class StartVotingComponent implements OnInit {
 			.filter((control) => control.invalid)
 			.forEach((control) => control.reset());
 	}
+
+	protected readonly ExtendedFactor = ExtendedFactor;
 }

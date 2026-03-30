@@ -12,10 +12,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
+import ch.post.it.evoting.securedatamanager.shared.process.collectdataverifier.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.TallyFileInfo;
-import ch.post.it.evoting.securedatamanager.shared.process.VerifierCollectorService;
+import ch.post.it.evoting.securedatamanager.shared.process.collectdataverifier.VerifierCollectorService;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
@@ -75,7 +74,10 @@ public class CollectDataVerifierService {
 	}
 
 	private void performCollect(final String electionEventId) {
+		// Generate the tally files and copy them to the output path.
 		tallyComponentFilesService.generate(electionEventId);
+		tallyComponentFilesService.copyToOutput(electionEventId);
+		// Collect the dataset for the Verifier (Tally).
 		ImmutableList.of(VerifierExportType.TALLY)
 				.forEach(verifierExportType -> verifierCollectorService.collectDataset(verifierExportType, electionEventId));
 	}

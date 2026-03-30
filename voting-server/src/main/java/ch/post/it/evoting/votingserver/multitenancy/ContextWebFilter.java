@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.multitenancy;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder.TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static ch.post.it.evoting.votingserver.process.Constants.DUMMY_ELECTION_EVENT_ID;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -90,7 +90,7 @@ public class ContextWebFilter implements WebFilter {
 		} else {
 			final String tenantId = tenant.get().id();
 			try {
-				contextHolder.setTenantId(tenantId);
+				contextHolder.setValue(TENANT_ID, tenantId);
 				return chain.filter(exchange).contextWrite(Context.of(TENANT_ID, tenantId));
 			} finally {
 				contextHolder.clear();
@@ -106,12 +106,9 @@ public class ContextWebFilter implements WebFilter {
 		} else {
 			final String tenantId = headerValue.get();
 			checkTenantValidity(tenantId);
-			try {
-				contextHolder.setTenantId(tenantId);
-				return chain.filter(exchange).contextWrite(Context.of(TENANT_ID, tenantId));
-			} finally {
-				contextHolder.clear();
-			}
+
+			contextHolder.setValue(TENANT_ID, tenantId);
+			return chain.filter(exchange).contextWrite(Context.of(TENANT_ID, tenantId)).doFinally(_ -> contextHolder.clear());
 		}
 	}
 
@@ -121,40 +118,37 @@ public class ContextWebFilter implements WebFilter {
 			LOGGER.warn("The election event id is missing in the request path. [requestPath: {}]", requestPath);
 			return responseWithHttpError(exchange, HttpStatus.PRECONDITION_FAILED);
 		} else {
-			try {
-				final ServerHttpRequest request = exchange.getRequest();
-				return DataBufferUtils.join(request.getBody())
-						.flatMap(dataBuffer -> {
-							final byte[] bytes = new byte[dataBuffer.readableByteCount()];
-							dataBuffer.read(bytes);
-							DataBufferUtils.release(dataBuffer);
+			final ServerHttpRequest request = exchange.getRequest();
+			return DataBufferUtils.join(request.getBody())
+					.flatMap(dataBuffer -> {
+						final byte[] bytes = new byte[dataBuffer.readableByteCount()];
+						dataBuffer.read(bytes);
+						DataBufferUtils.release(dataBuffer);
 
-							final String tenantId;
-							try {
-								final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(bytes,
-										ElectionEventContextPayload.class);
-								tenantId = electionEventContextPayload.getTenantId();
-							} catch (final IOException e) {
-								LOGGER.error("Unable to read the election event context payload file", e);
-								return Mono.error(new IllegalStateException("Unable to read the election event context payload file", e));
+						final String tenantId;
+						try {
+							final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(bytes,
+									ElectionEventContextPayload.class);
+							tenantId = electionEventContextPayload.getTenantId();
+						} catch (final IOException e) {
+							LOGGER.error("Unable to read the election event context payload file", e);
+							return Mono.error(new IllegalStateException("Unable to read the election event context payload file", e));
+						}
+
+						checkTenantValidity(tenantId);
+						contextHolder.setValue(TENANT_ID, tenantId);
+
+						final ServerHttpRequestDecorator requestDecorator = new ServerHttpRequestDecorator(request) {
+							@Override
+							public Flux<DataBuffer> getBody() {
+								final DefaultDataBufferFactory factory = new DefaultDataBufferFactory();
+								final DataBuffer dataBuffer = factory.wrap(bytes);
+								return Flux.just(dataBuffer);
 							}
-
-							checkTenantValidity(tenantId);
-							contextHolder.setTenantId(tenantId);
-
-							final ServerHttpRequestDecorator requestDecorator = new ServerHttpRequestDecorator(request) {
-								@Override
-								public Flux<DataBuffer> getBody() {
-									final DefaultDataBufferFactory factory = new DefaultDataBufferFactory();
-									final DataBuffer dataBuffer = factory.wrap(bytes);
-									return Flux.just(dataBuffer);
-								}
-							};
-							return chain.filter(exchange.mutate().request(requestDecorator).build()).contextWrite(Context.of(TENANT_ID, tenantId));
-						});
-			} finally {
-				contextHolder.clear();
-			}
+						};
+						return chain.filter(exchange.mutate().request(requestDecorator).build()).contextWrite(Context.of(TENANT_ID, tenantId))
+								.doFinally(_ -> contextHolder.clear());
+					});
 		}
 	}
 

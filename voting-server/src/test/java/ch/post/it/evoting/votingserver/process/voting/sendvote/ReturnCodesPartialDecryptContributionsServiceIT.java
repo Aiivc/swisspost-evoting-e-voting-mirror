@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -114,7 +115,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		// Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			contextHolder.setTenantId(TEST_TENANT_ID);
+			contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 			choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, requestPayload.getEncryptedVerifiableVote());
 			webClientCountDownLatch.countDown();
 		});

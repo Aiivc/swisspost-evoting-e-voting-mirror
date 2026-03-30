@@ -67,6 +67,7 @@ describe('SharedStateEffects', () => {
 
 		beforeEach(() => {
 			backendService.authenticateVoter = authenticateVoter = jest.fn();
+			backendService.cleanSessionService = jest.fn();
 
 			// stream to simulate user clicking "Start" after entering authentication data
 			actions$ = hot('-a', {

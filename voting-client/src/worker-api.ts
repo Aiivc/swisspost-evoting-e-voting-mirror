@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {SendVoteProcess} from "./process/send-vote.process";
@@ -11,14 +11,15 @@ import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
 import {VoterAnswers} from "e-voting-libraries-ui-kit";
 import {CompatibilityCheckProcess} from "./process/compatibility-check.process";
 import {ConfigureVoterPortalProcess} from "./process/configure-voter-portal.process";
+import {SessionService} from "./session.service";
 
 /**
  * Provides an api for the worker calls.
  */
 class WorkerApi {
-	public static authenticateVoter(startVotingKey: string, extendedAuthenticationFactor: string, electionEventId: string, identification: string): Promise<AuthenticateVoterResponse> {
+	public static authenticateVoter(startVotingKey: string, electionEventId: string, identification: string, extendedAuthenticationFactor?: string): Promise<AuthenticateVoterResponse> {
 		const authenticateVoterProcess: AuthenticateVoterProcess = new AuthenticateVoterProcess();
-		return authenticateVoterProcess.authenticateVoter(startVotingKey, extendedAuthenticationFactor, electionEventId, identification);
+		return authenticateVoterProcess.authenticateVoter(startVotingKey, electionEventId, identification, extendedAuthenticationFactor);
 	}
 
 	public static sendVote(voterAnswers: VoterAnswers): Promise<SendVoteResponse> {
@@ -36,9 +37,14 @@ class WorkerApi {
 		return compatibilityCheckProcess.isBrowserCompatible();
 	}
 
-	public static configureVoterPortal(electionEventId: string): Promise<{}> {
+	public static configureVoterPortal(electionEventId: string, eGovToken?: string): Promise<{}> {
 		const configureVoterPortalProcess: ConfigureVoterPortalProcess = new ConfigureVoterPortalProcess();
-		return configureVoterPortalProcess.configureVoterPortal(electionEventId);
+		return configureVoterPortalProcess.configureVoterPortal(electionEventId, eGovToken);
+	}
+
+	public static cleanSessionService(): Promise<void> {
+		SessionService.getInstance().clean();
+		return Promise.resolve();
 	}
 }
 

@@ -76,14 +76,14 @@ function sendRequestToWorker(worker: Worker, payload: WorkerRequestPayload): Pro
  */
 function handleResponseFromWorker(workerMessage: CustomMessageEvent): void {
 	const {operation, result, error} = workerMessage.data;
-	if (result) {
+	if (!error) {
 		const resolve = callbacks.resolves[operation];
 		if (resolve) {
 			resolve(result);
 		} else {
 			throw new Error(`Unhandled worker response [operation: ${operation}]`);
 		}
-    } else {
+	} else {
 		const reject = callbacks.rejects[operation];
 		if (reject) {
 			reject(error);

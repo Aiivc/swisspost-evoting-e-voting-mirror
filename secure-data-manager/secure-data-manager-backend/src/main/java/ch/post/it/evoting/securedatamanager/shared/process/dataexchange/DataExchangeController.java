@@ -59,7 +59,7 @@ public class DataExchangeController {
 		return dataExchange.getExportInfo(exchangeIndex);
 	}
 
-	@PostMapping("/import")
+	@PostMapping("import")
 	public void importSDMData(
 			@RequestParam("file")
 			final MultipartFile zip,

@@ -4,4 +4,5 @@
 export enum ExtendedFactor {
 	YearOfBirth = 'yob',
 	DateOfBirth = 'dob',
+	EGovToken = 'egovtoken',
 }

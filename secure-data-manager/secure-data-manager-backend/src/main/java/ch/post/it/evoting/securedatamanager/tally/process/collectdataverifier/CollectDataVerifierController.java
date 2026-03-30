@@ -11,9 +11,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
+import ch.post.it.evoting.securedatamanager.shared.process.collectdataverifier.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.shared.process.TallyFileInfo;
 
 @RestController
 @RequestMapping("/sdm-tally/collect-data-verifier")

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
@@ -24,6 +24,7 @@ public record VoterInitialCodes(String voterIdentification,
 	private static final String DIGIT_OF_LENGTH = "^\\d{%s}$";
 	private static final int EA_LENGTH_BIRTH_YEAR = 4;
 	private static final int EA_LENGTH_BIRTH_DATE = 8;
+	private static final int EA_LENGTH_E_GOV_TOKEN = 32;
 
 	public VoterInitialCodes {
 		checkNotNull(voterIdentification);
@@ -32,9 +33,10 @@ public record VoterInitialCodes(String voterIdentification,
 		checkNotNull(extendedAuthenticationFactor);
 		checkNotNull(ballotCastingKey);
 
-		checkArgument(!voterIdentification.isEmpty() && !voterIdentification.isBlank());
+		checkArgument(!voterIdentification.isBlank());
 		checkArgument(extendedAuthenticationFactor.matches(String.format(DIGIT_OF_LENGTH, EA_LENGTH_BIRTH_YEAR)) ||
-						extendedAuthenticationFactor.matches(String.format(DIGIT_OF_LENGTH, EA_LENGTH_BIRTH_DATE)),
+						extendedAuthenticationFactor.matches(String.format(DIGIT_OF_LENGTH, EA_LENGTH_BIRTH_DATE)) ||
+						extendedAuthenticationFactor.matches("^[a-zA-Z0-9]{" + EA_LENGTH_E_GOV_TOKEN + "}$"),
 				"The extended authentication factor does not have the correct format.");
 
 		validate(startVotingKey);

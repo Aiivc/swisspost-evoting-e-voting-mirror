@@ -5,6 +5,7 @@ package ch.post.it.evoting.controlcomponent;
 
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -98,7 +99,7 @@ class ExactlyOnceCommandExecutorIT {
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		context = uuidGenerator.generate();
 
-		contextHolder.setTenantId(TEST_TENANT_ID);
+		contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 	}
 
 	@Test
@@ -275,7 +276,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 		final Runnable firstProcess = () -> {
-			contextHolder.setTenantId(TEST_TENANT_ID);
+			contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 			processor.process(firstExactlyOnceCommand);
 		};
 
@@ -297,7 +298,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 		final Runnable secondProcess = () -> {
-			contextHolder.setTenantId(TEST_TENANT_ID);
+			contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 			processor.process(secondExactlyOnceCommand);
 		};
 

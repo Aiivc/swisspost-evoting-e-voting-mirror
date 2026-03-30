@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -94,7 +95,7 @@ public abstract class ArtemisSupport {
 	@BeforeAll
 	static void initializeTenant(@Autowired
 	final ContextHolder contextHolder) {
-		contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
+		contextHolder.setValue(TENANT_ID, TenantConstants.TEST_TENANT_ID);
 	}
 
 	@DynamicPropertySource

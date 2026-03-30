@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared.process;
+package ch.post.it.evoting.securedatamanager.shared.process.collectdataverifier;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -10,13 +10,16 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATIO
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType.CONTEXT;
 import static ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType.TALLY;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.file.Path;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
+import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 
 public final class VerifierWhiteList {
 
@@ -25,12 +28,19 @@ public final class VerifierWhiteList {
 	}
 
 	/**
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * Returns the list of entries needed to be exported for the Verifier, based on the given export type and election event id.
+	 *
+	 * @param verifierExportType the type of data to be exported. Must not be null.
+	 * @param electionEventId    the election event id. Must be non-null and a valid UUID.
+	 * @param electionEventSeed  the election event seed. Must be non-null and a valid seed.
 	 * @return the list of entries needed to be exported for the Verifier.
+	 * @throws NullPointerException      if any of the parameters is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID or if the election event seed is not a valid seed.
 	 */
 	@SuppressWarnings("java:S1192") // Suppress duplication warning for patterns.
 	public static ImmutableList<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId,
 			final String electionEventSeed) {
+		checkNotNull(verifierExportType);
 		validateUUID(electionEventId);
 		validateSeed(electionEventSeed);
 

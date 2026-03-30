@@ -55,11 +55,13 @@ public class TallyPathResolver extends PathResolver {
 
 	@Override
 	public Path resolveTallyOutputPath() {
+		validateOutputPath(tallyOutput);
 		return tallyOutput;
 	}
 
 	@Override
 	public Path resolveVerifierOutputPath() {
+		validateOutputPath(verifierOutput);
 		return verifierOutput;
 	}
 

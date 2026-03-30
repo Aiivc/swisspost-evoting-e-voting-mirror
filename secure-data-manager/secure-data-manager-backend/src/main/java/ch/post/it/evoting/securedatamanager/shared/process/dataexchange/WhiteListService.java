@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared.process;
+package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOXES;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
+import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.regex.Pattern;
 
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 /**
@@ -24,9 +26,6 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
  */
 @Component
 public class WhiteListService {
-
-	// enough to reach the end of SDM structure while preventing wasting time in incorrect deep tree.
-	public static final int MAX_DEPTH = 10;
 
 	/**
 	 * To optimize the size of the export ZIP file, we handle only the relevant files for the specific export step. However, exporting all files can
@@ -40,14 +39,31 @@ public class WhiteListService {
 		this.fullExport = fullExport;
 	}
 
+	/**
+	 * Returns the list of patterns that match the files needed to be imported. The patterns are defined in the {@link #getList(String)} method.
+	 *
+	 * @return the list of patterns that match the files needed to be imported.
+	 */
 	public ImmutableList<Pattern> getImportList() {
 		return getList("[a-zA-Z0-9]{32}").stream()
 				.map(Entry::pattern)
 				.collect(toImmutableList());
 	}
 
+	/**
+	 * Returns the list of patterns that match the files needed to be exported for the given election event id and exchange index. The patterns are
+	 * defined in the {@link #getList(String)} method, and filtered based on the workflow step corresponding to the exchange index.
+	 *
+	 * @param electionEventId the election event id. Must be a valid UUID.
+	 * @param exchangeIndex   the index of the exchange, used to determine the workflow step and filter the files to export accordingly. Must be
+	 *                        non-negative.
+	 * @return the list of patterns that match the files needed to be exported for the given election event id and exchange index.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @throws IllegalArgumentException  if the exchange index is negative.
+	 */
 	public ImmutableList<Pattern> getExportList(final String electionEventId, final int exchangeIndex) {
 		validateUUID(electionEventId);
+		checkArgument(exchangeIndex >= 0, "Exchange index must be positive.");
 
 		final WorkflowStep currentWorkflowStep = WorkflowStep.getExportStep(exchangeIndex);
 		return getList(electionEventId).stream()

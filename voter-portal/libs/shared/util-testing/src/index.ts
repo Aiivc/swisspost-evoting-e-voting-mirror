@@ -15,4 +15,5 @@ export * from './lib/utilities/store';
 export * from './lib/utilities/vote-texts';
 export * from './lib/utilities/voter-answers';
 
+export * from './lib/utilities/translate-service-mock';
 export * from './lib/mock-pipe-transforms';

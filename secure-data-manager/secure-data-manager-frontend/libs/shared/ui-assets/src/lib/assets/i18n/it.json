@@ -232,7 +232,6 @@
 				"inProgress": "Esportazione in corso...",
 				"error": {
 					"DEFAULT": "L'esportazione non è riuscita. Riprovare.",
-					"BAD_SDM_OUTPUT_FOLDER_PATH": "L'esportazione non è riuscita. Si prega di verificare che la cartella di output esista e riprovare.",
 					"OUTPUT_FOLDER_MISSING": "L'esportazione non è riuscita. Si prega di verificare che la cartella di output esista e riprovare."
 				}
 			}
@@ -455,6 +454,7 @@
 			"label": "Fattore di autenticazione esteso",
 			"yob": "Anno di nascita",
 			"dob": "Data di nascita",
+			"egovtoken": "Token eGov",
 			"unknown": "Sconosciuto"
 		}
 	},

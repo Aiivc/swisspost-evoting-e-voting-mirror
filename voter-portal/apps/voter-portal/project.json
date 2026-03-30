@@ -125,7 +125,8 @@
 					"buildTarget": "voter-portal:build:development"
 				},
 				"development-standalone": {
-					"buildTarget": "voter-portal:build:development-standalone"
+					"buildTarget": "voter-portal:build:development-standalone",
+					"servePath": "/vote/"
 				}
 			},
 			"defaultConfiguration": "development",

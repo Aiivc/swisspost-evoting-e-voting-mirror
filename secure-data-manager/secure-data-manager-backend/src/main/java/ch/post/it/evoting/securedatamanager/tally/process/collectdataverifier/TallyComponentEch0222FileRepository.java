@@ -42,6 +42,7 @@ import ch.post.it.evoting.evotinglibraries.toolbox.OutputToInputStreamConverter;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.FileSystemService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 
 @Repository
@@ -50,17 +51,20 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222FileRepository.class);
 
+	private final FileSystemService fileSystemService;
 	private final TallyPathResolver tallyPathResolver;
 	private final KeystoreRepository keystoreRepository;
 	private final XMLSignatureService xmlSignatureService;
 	private final String filename;
 
 	public TallyComponentEch0222FileRepository(
+			final FileSystemService fileSystemService,
 			final TallyPathResolver tallyPathResolver,
 			final KeystoreRepository keystoreRepository,
 			final XMLSignatureService xmlSignatureService,
 			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
+		this.fileSystemService = fileSystemService;
 		this.tallyPathResolver = tallyPathResolver;
 		this.keystoreRepository = keystoreRepository;
 		this.xmlSignatureService = xmlSignatureService;
@@ -81,7 +85,6 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		validateUUID(electionEventId);
 
 		final Path xmlElectionEventPath = tallyPathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
-		final Path xmlTallyOutputPath = tallyPathResolver.resolveTallyOutputPath().resolve(filename);
 
 		try {
 			try (final OutputToInputStreamConverter converter = new OutputToInputStreamConverter();
@@ -95,15 +98,31 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 				}
 			}
 
-			Files.copy(xmlElectionEventPath, xmlTallyOutputPath);
-			LOGGER.debug("Tally component eCH-0222 successfully copied. [source: {}, destination: {}, electionEventId: {}]",
-					xmlElectionEventPath, xmlTallyOutputPath, electionEventId);
-
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Could not save or copy tally component eCH-0222 file.", e);
+			throw new UncheckedIOException("Could not save tally component eCH-0222 file.", e);
 		}
 
 		LOGGER.debug("File successfully saved. [filename: {}, electionEventId: {}]", filename, electionEventId);
+	}
+
+	/**
+	 * Copy the generated {@value ch.post.it.evoting.securedatamanager.shared.Constants#TALLY_COMPONENT_ECH_0222_XML} file to the tally output path.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if any input is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public void copy(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final Path xmlElectionEventPath = tallyPathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
+		final Path xmlTallyOutputPath = tallyPathResolver.resolveTallyOutputPath().resolve(filename);
+
+		fileSystemService.copyFile().accept(xmlElectionEventPath, xmlTallyOutputPath);
+		LOGGER.debug("Tally component eCH-0222 successfully copied. [source: {}, destination: {}, electionEventId: {}]",
+				xmlElectionEventPath, xmlTallyOutputPath, electionEventId);
+
+		LOGGER.debug("File successfully copied. [filename: {}, electionEventId: {}]", filename, electionEventId);
 	}
 
 	private PrivateKey getSigningKey() {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {getKey} from "../protocol/voting-phase/authenticate-voter/get-key.algorithm";
@@ -18,7 +18,6 @@ import {
 	VerificationCardState
 } from "../domain/authenticate-voter.types";
 import {validateSVK} from "../domain/validations/start-voting-key-validation";
-import {validateIdentificationAndConvert} from "../domain/validations/extended-authentication-factor-validation";
 import {validateUUID} from "../domain/validations/validations";
 import {LATIN_ALPHABET} from "../domain/latin-alphabet";
 import {validateVoteTexts} from "../domain/validations/vote-texts-validation";
@@ -27,6 +26,7 @@ import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-buil
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {validateAuthenticateVoterResponsePayload} from "../domain/validations/authenticate-voter-response-validation";
 import {serializeImmutableBigInteger} from "../domain/primitives-serializer";
+import {validateIdentificationAndConvert} from "../domain/validations/extended-authentication-factor-validation";
 
 export class AuthenticateVoterProcess {
 
@@ -50,20 +50,33 @@ export class AuthenticateVoterProcess {
 	 *  - Returns an AuthenticateVoterResponse to the Voter Portal.
 	 *
 	 * @param {string} startVotingKey - the voter start voting key.
-	 * @param {string} extendedAuthenticationFactor - the voter extended authentication factor (i.e. birthdate).
 	 * @param {string} electionEventId - the election event id.
 	 * @param {string} identification - the identification type received from the Voter-Portal.
+	 * @param {string} [extendedAuthenticationFactor] - the voter extended authentication factor (i.e. birthdate), optional for eGov token mode.
 	 * @returns {Promise<AuthenticateVoterResponse>}, the authenticateVoter response expected by the Voter-Portal.
 	 */
 	public async authenticateVoter(
 		startVotingKey: string,
-		extendedAuthenticationFactor: string,
 		electionEventId: string,
-		identification: string
+		identification: string,
+		extendedAuthenticationFactor?: string
 	): Promise<AuthenticateVoterResponse> {
 
 		this.validateStartVotingKeyInput(startVotingKey);
 		const extendedAuthenticationFactorLength = validateIdentificationAndConvert(identification);
+
+		// For eGov token mode, retrieve the validated token from the session service
+		if (!extendedAuthenticationFactor) {
+			const storedExtendedAuthenticationFactor = this.sessionService.extendedAuthenticationFactor();
+			if (!storedExtendedAuthenticationFactor) {
+				throw new Error('No extended authentication factor found in session.');
+			}
+			extendedAuthenticationFactor = storedExtendedAuthenticationFactor;
+		}
+
+		// Store authentication challenge inputs in session.
+		this.sessionService.startVotingKey(startVotingKey);
+		this.sessionService.extendedAuthenticationFactor(extendedAuthenticationFactor);
 
 		// Call GetAuthenticationChallenge algorithm.
 		const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
@@ -75,10 +88,6 @@ export class AuthenticateVoterProcess {
 			startVotingKey,
 			extendedAuthenticationFactor
 		);
-
-		// Store authentication challenge inputs in session.
-		this.sessionService.startVotingKey(startVotingKey);
-		this.sessionService.extendedAuthenticationFactor(extendedAuthenticationFactor);
 
 		// Prepare and post payload to the Voting-Server.
 		const authenticateVoterRequestPayload: AuthenticateVoterRequestPayload = this.prepareAuthenticateVoterRequestPayload(electionEventId, authenticationChallengeOutput);
@@ -142,7 +151,6 @@ export class AuthenticateVoterProcess {
 
 		return authenticateVoterResponse;
 	}
-
 
 	/**
 	 * Throws a Voter Portal input error if the start voting key is not valid.

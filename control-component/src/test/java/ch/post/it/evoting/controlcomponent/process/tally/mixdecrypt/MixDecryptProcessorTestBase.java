@@ -8,6 +8,7 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -106,7 +107,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 			@Autowired
 			final ContextHolder contextHolder) {
 
-		contextHolder.setTenantId(TEST_TENANT_ID);
+		contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 
 		// Save election event.
 		final String electionEventId = electionEventContext.electionEventId();

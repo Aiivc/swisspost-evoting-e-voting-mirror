@@ -7,8 +7,7 @@ public enum WorkflowExceptionCode {
 	// Pre-configure
 	// Pre-compute
 	NEGATIVE_CHUNK_SIZE,
-	// Export
-	BAD_SDM_OUTPUT_FOLDER_PATH,
+	// Export / Collect
 	OUTPUT_FOLDER_MISSING,
 	// Import
 	CHECK_ZIP_PASSWORD,

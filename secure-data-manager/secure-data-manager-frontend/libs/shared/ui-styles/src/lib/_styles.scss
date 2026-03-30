@@ -29,3 +29,8 @@
     border-radius: .25rem;
     padding: .375rem .75rem;
 }
+
+.full-width-background {
+  margin-right: calc(-50vw + 50%);
+  width: 100vw;
+}

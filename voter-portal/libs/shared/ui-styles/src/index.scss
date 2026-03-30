@@ -1,5 +1,5 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 /* You can add global styles to this file, and also import other style files */
@@ -9,6 +9,11 @@
 @import 'lib/bootstrap-import';
 
 @import 'lib/components';
+
+html,
+body {
+  overscroll-behavior: none;
+}
 
 .position-sticky {
   z-index: $zindex-sticky;

@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <!-- Date of birth -->
 @if (configuration.identification === ExtendedFactor.DateOfBirth) {
@@ -59,7 +59,7 @@
 		extendedFactor?.invalid &&
 		!extendedFactorBackendError.error
 	) {
-		<p class="alert alert-warning mt-3" id="dateOfBirth-required">
+		<p class="alert alert-warning mt-4" id="dateOfBirth-required">
 			{{ 'startvoting.validation.dob.required' | translate }}
 		</p>
 	}

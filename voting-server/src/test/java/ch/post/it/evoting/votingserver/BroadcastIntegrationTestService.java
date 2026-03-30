@@ -7,6 +7,7 @@ import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.mockito.Mockito.doAnswer;
@@ -114,7 +115,7 @@ public class BroadcastIntegrationTestService {
 			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, payloadBytes, jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
 				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, payloadClass);
-				jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
+				jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getValue(TENANT_ID));
 				return jmsMessage;
 			});
 
@@ -135,7 +136,7 @@ public class BroadcastIntegrationTestService {
 		final CompletableFuture<Boolean> future = new CompletableFuture<>();
 		try (final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1)) {
 			final ScheduledFuture<?> poller = scheduler.scheduleAtFixedRate(() -> {
-				contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
+				contextHolder.setValue(TENANT_ID, TenantConstants.TEST_TENANT_ID);
 				final long count = StreamSupport.stream(inProgressMessageRepository.findAll().spliterator(), false)
 						.filter(ipm -> ipm.getCorrelationId().equals(correlationId))
 						.count();

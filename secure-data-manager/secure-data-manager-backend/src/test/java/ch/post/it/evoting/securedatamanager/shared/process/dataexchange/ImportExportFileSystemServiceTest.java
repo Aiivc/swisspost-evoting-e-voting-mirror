@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared.process;
+package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
@@ -41,7 +41,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
-import ch.post.it.evoting.securedatamanager.shared.Constants;
+import ch.post.it.evoting.securedatamanager.shared.process.FileSystemService;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 @ExtendWith(MockitoExtension.class)
@@ -69,7 +70,7 @@ class ImportExportFileSystemServiceTest {
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path printingOutput;
 	@TempDir(cleanup = CleanupMode.ALWAYS)
-	private Path usbDirectory;
+	private Path temporaryDirectory;
 	private ImportExportFileSystemService importExportFilesystemServiceFullExport;
 	private ImportExportFileSystemService importExportFilesystemServicePhaseExport;
 	private ImmutableList<FileExportInformation> files;
@@ -78,10 +79,11 @@ class ImportExportFileSystemServiceTest {
 	void setUp() throws IOException {
 		final PathResolver pathResolver = new SetupPathResolver(workspace, output, externalConfiguration, verifierOutput, printingOutput);
 		final WhiteListService whiteListServiceFullExport = new WhiteListService(true);
-		importExportFilesystemServiceFullExport = new ImportExportFileSystemService(pathResolver, whiteListServiceFullExport, ELECTION_EVENT_SEED);
+		final FileSystemService fileSystemService = new FileSystemService();
+		importExportFilesystemServiceFullExport = new ImportExportFileSystemService(pathResolver, whiteListServiceFullExport, fileSystemService);
 
 		final WhiteListService whiteListServicePhaseExport = new WhiteListService(false);
-		importExportFilesystemServicePhaseExport = new ImportExportFileSystemService(pathResolver, whiteListServicePhaseExport, ELECTION_EVENT_SEED);
+		importExportFilesystemServicePhaseExport = new ImportExportFileSystemService(pathResolver, whiteListServicePhaseExport, fileSystemService);
 
 		files = getFiles();
 	}
@@ -89,10 +91,10 @@ class ImportExportFileSystemServiceTest {
 	@Test
 	void importFileSystem() {
 		// given
-		initializeSourceDirectory(usbDirectory);
+		initializeSourceDirectory(temporaryDirectory);
 
 		// when
-		importExportFilesystemServiceFullExport.importFileSystem(usbDirectory);
+		importExportFilesystemServiceFullExport.importFileSystem(temporaryDirectory);
 
 		// then
 		validateTargetDirectory(workspace);
@@ -104,10 +106,10 @@ class ImportExportFileSystemServiceTest {
 		initializeSourceDirectory(workspace);
 
 		// when
-		importExportFilesystemServiceFullExport.exportFileSystem(electionEventId, usbDirectory, 1);
+		importExportFilesystemServiceFullExport.exportFileSystem(electionEventId, temporaryDirectory, 1);
 
 		// then
-		validateTargetDirectory(usbDirectory);
+		validateTargetDirectory(temporaryDirectory);
 	}
 
 	@Test
@@ -116,10 +118,10 @@ class ImportExportFileSystemServiceTest {
 		initializeSourceDirectory(workspace, ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1));
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 1);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, temporaryDirectory, 1);
 
 		// then
-		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_ONLINE_1);
+		validateTargetDirectory(temporaryDirectory, WorkflowStep.EXPORT_TO_ONLINE_1);
 	}
 
 	@Test
@@ -128,10 +130,10 @@ class ImportExportFileSystemServiceTest {
 		initializeSourceDirectory(workspace, ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2));
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 2);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, temporaryDirectory, 2);
 
 		// then
-		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_SETUP_2);
+		validateTargetDirectory(temporaryDirectory, WorkflowStep.EXPORT_TO_SETUP_2);
 	}
 
 	@Test
@@ -141,10 +143,10 @@ class ImportExportFileSystemServiceTest {
 				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2, WorkflowStep.EXPORT_TO_ONLINE_3));
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 3);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, temporaryDirectory, 3);
 
 		// then
-		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_ONLINE_3);
+		validateTargetDirectory(temporaryDirectory, WorkflowStep.EXPORT_TO_ONLINE_3);
 	}
 
 	@Test
@@ -155,46 +157,23 @@ class ImportExportFileSystemServiceTest {
 						WorkflowStep.EXPORT_TO_ONLINE_4));
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 4);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, temporaryDirectory, 4);
 
 		// then
-		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_ONLINE_4);
+		validateTargetDirectory(temporaryDirectory, WorkflowStep.EXPORT_TO_ONLINE_4);
 	}
 
 	@Test
 	void export5() {
 		// given
-		initializeSourceDirectory(workspace);
+		initializeSourceDirectory(workspace, ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2, WorkflowStep.EXPORT_TO_ONLINE_3,
+				WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5));
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 5);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, temporaryDirectory, 5);
 
 		// then
-		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_TALLY_5);
-	}
-
-	@Test
-	void collectForVerifierContextZip() {
-		// given
-		initializeSourceDirectory(workspace);
-
-		// when
-		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.CONTEXT, electionEventId, usbDirectory);
-
-		// then
-		validateTargetDirectory(usbDirectory, VerifierExportType.CONTEXT);
-	}
-
-	@Test
-	void collectForVerifierTallyZip() {
-		// given
-		initializeSourceDirectory(workspace);
-
-		// when
-		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.TALLY, electionEventId, usbDirectory);
-
-		// then
-		validateTargetDirectory(usbDirectory, VerifierExportType.TALLY);
+		validateTargetDirectory(temporaryDirectory, WorkflowStep.EXPORT_TO_TALLY_5);
 	}
 
 	private void initializeSourceDirectory(final Path baseDirectory) {
@@ -232,15 +211,6 @@ class ImportExportFileSystemServiceTest {
 		validateFileExistence(baseDirectory, filesByExistence, getPathName);
 	}
 
-	private void validateTargetDirectory(final Path baseDirectory, final VerifierExportType exportType) {
-		final Map<Boolean, ImmutableList<FileExportInformation>> filesByExistence = files.stream()
-				.collect(Collectors.partitioningBy(
-						file -> file.verifierExportType() != null && file.verifierExportType().equals(exportType), toImmutableList()));
-
-		final Function<FileExportInformation, String> getPathName = file -> file.verifierPath() + file.fileName();
-		validateFileExistence(baseDirectory, filesByExistence, getPathName);
-	}
-
 	private void validateFileExistence(final Path baseDirectory, final Map<Boolean, ImmutableList<FileExportInformation>> filesByExistence,
 			final Function<FileExportInformation, String> getPathName) {
 		filesByExistence.get(true).stream()
@@ -257,164 +227,107 @@ class ImportExportFileSystemServiceTest {
 
 		final String configurationDirectory = CONFIGURATION + "/";
 		final String electionEventDirectory = String.format("%s/", electionEventId);
-		final String context = "context/";
-		final String verificationCardSets = Constants.VERIFICATION_CARD_SETS + "/";
-		final String tally = "tally/";
-		final String ballotBoxes = tally + Constants.BALLOT_BOXES + "/";
 
 		fileExportInformationList.add(new FileExportInformation(configurationDirectory, SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG,
-				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5)));
+				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)));
 
 		fileExportInformationList.addAll(List.of(
-				new FileExportInformation(configurationDirectory, CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED, context,
-						ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5), VerifierExportType.CONTEXT),
-				// unwanted file
+				new FileExportInformation(configurationDirectory, CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED,
+						ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
 				new FileExportInformation(electionEventDirectory,
-						String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, ELECTION_EVENT_SEED), tally,
-						VerifierExportType.TALLY),
-				new FileExportInformation(electionEventDirectory,
-						String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, ELECTION_EVENT_SEED + "-wrong"))
-				// unwanted file
+						String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, ELECTION_EVENT_SEED)) // unwanted file
 		));
 
 		fileExportInformationList.addAll(List.of(
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.0.json"), // unwanted file
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.1.json",
-						context,
-						ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2),
-						VerifierExportType.CONTEXT),
+						ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.2.json",
-						context,
-						ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2),
-						VerifierExportType.CONTEXT),
+						ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.3.json",
-						context,
-						ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2),
-						VerifierExportType.CONTEXT),
+						ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.4.json",
-						context,
-						ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2),
-						VerifierExportType.CONTEXT),
+						ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.5.json"), // unwanted file
 
 				new FileExportInformation(electionEventDirectory, CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD,
-						context,
-						ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
-						VerifierExportType.CONTEXT)
+						ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5))
 		));
 
 		fileExportInformationList.add(new FileExportInformation(electionEventDirectory, CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD,
-				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5)));
-
-		fileExportInformationList.addAll(verificationCardSetIds.stream()
-				.flatMap(verificationCardSetId -> {
-					final String sdmVerificationCardSetDirectory =
-							electionEventDirectory + VERIFICATION_CARD_SETS + "/" + verificationCardSetId + "/";
-					final String verifierVerificationCardSetDirectory = verificationCardSets + verificationCardSetId + "/";
-
-					return Stream.of(
-							new FileExportInformation(sdmVerificationCardSetDirectory, "controlComponentCodeSharesPayload.0.json",
-									ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)
-							),
-							new FileExportInformation(sdmVerificationCardSetDirectory, "controlComponentCodeSharesPayload.1.json",
-									ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)
-							),
-							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentCMTablePayload.0.json",
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_3)
-							),
-							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentCMTablePayload.1.json",
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_3)
-							),
-							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentLVCCAllowListPayload.json",
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_3)
-							),
-							new FileExportInformation(sdmVerificationCardSetDirectory, CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD,
-									context + verifierVerificationCardSetDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.CONTEXT),
-							new FileExportInformation(sdmVerificationCardSetDirectory,
-									CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_4)
-							),
-							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVerificationDataPayload.0.json",
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1)
-							),
-							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVerificationDataPayload.1.json",
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1)
-							),
-							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVoterAuthenticationDataPayload.json",
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1)
-							)
-					);
-				}).toList());
+				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)));
 
 		fileExportInformationList.addAll(ballotBoxIds.stream()
 				.flatMap(ballotBoxId -> {
 					final String sdmBallotBoxDirectory = electionEventDirectory + BALLOT_BOXES + "/" + ballotBoxId + "/";
-					final String verifierBallotBoxDirectory = ballotBoxes + ballotBoxId + "/";
 
 					return Stream.of(
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentBallotBoxPayload_0.json"), // unwanted file
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentBallotBoxPayload_1.json",
-									verifierBallotBoxDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.TALLY),
+									ImmutableList.of(WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentBallotBoxPayload_2.json",
-									verifierBallotBoxDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.TALLY),
+									ImmutableList.of(WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentBallotBoxPayload_3.json",
-									verifierBallotBoxDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.TALLY),
+									ImmutableList.of(WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentBallotBoxPayload_4.json",
-									verifierBallotBoxDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.TALLY),
+									ImmutableList.of(WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentBallotBoxPayload_5.json"), // unwanted file
+
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentShufflePayload_0.json"), // unwanted file
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentShufflePayload_1.json",
-									verifierBallotBoxDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.TALLY),
+									ImmutableList.of(WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentShufflePayload_2.json",
-									verifierBallotBoxDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.TALLY),
+									ImmutableList.of(WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentShufflePayload_3.json",
-									verifierBallotBoxDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.TALLY),
+									ImmutableList.of(WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentShufflePayload_4.json",
-									verifierBallotBoxDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_TALLY_5),
-									VerifierExportType.TALLY),
-							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentShufflePayload_5.json"), // unwanted file
-							new FileExportInformation(sdmBallotBoxDirectory, "tallyComponentShufflePayload.json",
-									verifierBallotBoxDirectory,
-									VerifierExportType.TALLY),
-							new FileExportInformation(sdmBallotBoxDirectory, "tallyComponentVotesPayload.json",
-									verifierBallotBoxDirectory,
-									VerifierExportType.TALLY)
+									ImmutableList.of(WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)),
+							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentShufflePayload_5.json") // unwanted file
+					);
+				}).toList());
+
+		fileExportInformationList.addAll(verificationCardSetIds.stream()
+				.flatMap(verificationCardSetId -> {
+					final String sdmVerificationCardSetDirectory = electionEventDirectory + VERIFICATION_CARD_SETS + "/" + verificationCardSetId + "/";
+
+					return Stream.of(
+							new FileExportInformation(sdmVerificationCardSetDirectory, "controlComponentCodeSharesPayload.0.json",
+									ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)),
+							new FileExportInformation(sdmVerificationCardSetDirectory, "controlComponentCodeSharesPayload.1.json",
+									ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)),
+
+							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentCMTablePayload.0.json",
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_3)),
+							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentCMTablePayload.1.json",
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_3)),
+
+							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentLVCCAllowListPayload.json",
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_3)),
+
+							new FileExportInformation(sdmVerificationCardSetDirectory, CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD,
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5,
+											WorkflowStep.EXPORT_TO_TALLY_5)),
+
+							new FileExportInformation(sdmVerificationCardSetDirectory,
+									CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD,
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_4)),
+
+							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVerificationDataPayload.0.json",
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1)),
+							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVerificationDataPayload.1.json",
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1)),
+
+							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVoterAuthenticationDataPayload.json",
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1))
 					);
 				}).toList());
 
 		return ImmutableList.from(fileExportInformationList);
 	}
 
-	private record FileExportInformation(String sdmPath, String fileName, String verifierPath, ImmutableList<WorkflowStep> workflowSteps,
-										 VerifierExportType verifierExportType) {
+	private record FileExportInformation(String sdmPath, String fileName, ImmutableList<WorkflowStep> workflowSteps) {
 		public FileExportInformation(final String sdmPath, final String fileName) {
-			this(sdmPath, fileName, null, null, null);
-		}
-
-		public FileExportInformation(final String sdmPath, final String fileName, final ImmutableList<WorkflowStep> workflowSteps) {
-			this(sdmPath, fileName, null, workflowSteps, null);
-		}
-
-		public FileExportInformation(final String sdmPath, final String fileName, final String verifierPath,
-				final VerifierExportType verifierExportType) {
-			this(sdmPath, fileName, verifierPath, null, verifierExportType);
+			this(sdmPath, fileName, null);
 		}
 	}
 }

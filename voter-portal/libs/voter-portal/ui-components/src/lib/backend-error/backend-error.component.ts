@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { TranslateService } from '@ngx-translate/core';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import { getBackendError, getLoading } from '@vp/voter-portal-ui-state';
-import { BackendError, ErrorStatus, Nullable } from '@vp/voter-portal-util-types';
-import { Observable, Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import {Component, inject, Input, OnDestroy, OnInit} from '@angular/core';
+import {Store} from '@ngrx/store';
+import {TranslateService} from '@ngx-translate/core';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {getBackendError, getLoading} from '@vp/voter-portal-ui-state';
+import {BackendError, ErrorStatus, Nullable} from '@vp/voter-portal-util-types';
+import {Observable, Subscription} from 'rxjs';
+import {filter} from 'rxjs/operators';
 
 function matches(
 	error: BackendError,
@@ -69,12 +69,34 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 			case ErrorStatus.ConfirmationKeyInvalid:
 			case ErrorStatus.ConfirmationAttemptsExceeded:
 			case ErrorStatus.VoteInvalid:
-			case ErrorStatus.TimestampMisaligned:
 				return `backenderror.${errorStatus}`;
+			case ErrorStatus.TimestampMisaligned:
+				return 'pagenotfound.VOTING_CLIENT_TIME_ERROR.message';
 			case ErrorStatus.ExtendedFactorInvalid:
-				return `backenderror.${errorStatus}.${this.configuration.identification}`;
+				return this.getExtendedFactorInvalidKey(errorStatus);
 			default:
 				return `backenderror.${ErrorStatus.Default}`;
+		}
+	}
+
+	private getExtendedFactorInvalidKey(errorStatus: ErrorStatus): string {
+
+		if (this.configuration.identification === "egovtoken") {
+			return `backenderror.${errorStatus}.${this.configuration.identification}`;
+		}
+
+		const identificationKey = this.configuration.identification === 'yob' ? 'birthyear' : 'birthdate';
+		const attemptsSuffix = this.getAttemptsSuffix(this.error?.numberOfRemainingAttempts);
+		return `backenderror.${errorStatus}.${identificationKey}.${attemptsSuffix}`;
+	}
+
+	private getAttemptsSuffix(remainingAttempts: number | undefined): string {
+		if (remainingAttempts === 4) {
+			return '1';
+		} else if (remainingAttempts !== undefined && remainingAttempts >= 1) {
+			return '2';
+		} else {
+			return '3';
 		}
 	}
 }

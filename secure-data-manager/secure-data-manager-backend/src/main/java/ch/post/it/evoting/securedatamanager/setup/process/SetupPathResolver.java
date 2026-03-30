@@ -58,6 +58,7 @@ public class SetupPathResolver extends PathResolver {
 
 	@Override
 	public Path resolveOutputPath() {
+		validateOutputPath(output);
 		return output;
 	}
 
@@ -68,6 +69,7 @@ public class SetupPathResolver extends PathResolver {
 	 * @throws UnsupportedOperationException if the printing output path is not available.
 	 */
 	public Path resolvePrintingOutputPath() {
+		validateOutputPath(output);
 		return printOutput;
 	}
 
@@ -84,6 +86,7 @@ public class SetupPathResolver extends PathResolver {
 	 */
 	@Override
 	public Path resolveVerifierOutputPath() {
+		validateOutputPath(output);
 		return verifierOutput;
 	}
 

@@ -131,6 +131,9 @@ export class ConfigureVoterPortalComponent {
 			if (identification === 'dob') {
 				return this.translate.instant('configureVoterPortal.extendedAuthenticationFactor.dob');
 			}
+			if (identification === 'egovtoken') {
+				return this.translate.instant('configureVoterPortal.extendedAuthenticationFactor.egovtoken');
+			}
 		} catch (error) {
 			console.error('Error parsing the configuration JSON file for extended authentication factor.');
 		}

@@ -139,5 +139,18 @@ describe('FAQModalComponent', () => {
 				'faq.howtostart.content.' + voterPortalConfig.identification,
 			);
 		});
+
+		it.each(Object.values(ExtendedFactor))('should use the correct translation key for factor type %s', (factorType) => {
+			TestBed.inject(ConfigurationService).identification = factorType;
+			fixture.detectChanges();
+
+			const howtoStartSection: HTMLElement = fixture.debugElement.query(
+				By.css(`#${FAQSection.HowToStart}-content`),
+			).nativeElement;
+
+			expect(howtoStartSection.textContent).toContain(
+				'faq.howtostart.content.' + factorType,
+			);
+		});
 	});
 });

@@ -232,7 +232,6 @@
 				"inProgress": "Export in progress...",
 				"error": {
 					"DEFAULT": "The export of the election event has failed. Please try again.",
-					"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
 					"OUTPUT_FOLDER_MISSING": "The export has failed. Please check that the output folder exists and try again."
 				}
 			}
@@ -369,7 +368,6 @@
 			"inProgress": "Data collection in progress...",
 			"error": {
 				"DEFAULT": "The data collection has failed.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
 				"OUTPUT_FOLDER_MISSING": "The data collection has failed. Please check that the verifier-output folder exists and try again."
 			}
 		},
@@ -456,6 +454,7 @@
 			"label": "Extended Authentication Factor",
 			"yob": "Year of Birth",
 			"dob": "Date of Birth",
+			"egovtoken": "eGov Token",
 			"unknown": "Unknown"
 		}
 	},

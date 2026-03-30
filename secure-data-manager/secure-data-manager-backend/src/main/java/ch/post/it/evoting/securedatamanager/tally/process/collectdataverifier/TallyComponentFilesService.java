@@ -48,7 +48,7 @@ public class TallyComponentFilesService {
 	}
 
 	/**
-	 * Generates and persists the tally output files.
+	 * Generates and persists the tally files.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @throws NullPointerException      if the election event id is null.
@@ -59,7 +59,7 @@ public class TallyComponentFilesService {
 
 		LOGGER.debug("Generating tally files... [electionEventId: {}]", electionEventId);
 
-		final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap =
+		final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap =
 				getAuthorizationNameToTallyComponentVotesPayloadMap(electionEventId);
 
 		tallyComponentEch0222Service.generate(electionEventId, authorizationNameToTallyComponentVotesPayloadMap);
@@ -68,17 +68,34 @@ public class TallyComponentFilesService {
 	}
 
 	/**
+	 * Copy the generated tally files to the output path.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public void copyToOutput(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		LOGGER.debug("Copying tally files... [electionEventId: {}]", electionEventId);
+
+		tallyComponentEch0222Service.copyToOutput(electionEventId);
+
+		LOGGER.info("Tally files successfully copied. [electionEventId: {}]", electionEventId);
+	}
+
+	/**
 	 * @return the map of configuration authorizations to corresponding tally component votes payload for all ballot boxes that are decrypted and
 	 * synchronized. The mapping is done through the field {@link AuthorizationType#getAuthorizationName()}.
 	 */
-	private ImmutableMap<String, TallyComponentVotesPayload> getAuthorizationNameToTallyComponentVotesPayloadMap(final String electionEventId) {
+	private ImmutableMap<AuthorizationType, TallyComponentVotesPayload> getAuthorizationNameToTallyComponentVotesPayloadMap(final String electionEventId) {
 
 		final Configuration configuration = evotingConfigService.load();
 		final ImmutableList<AuthorizationType> allAuthorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
 
 		final ImmutableList<BallotBox> ballotBoxes = ballotBoxService.getBallotBoxes(electionEventId);
 
-		record TallyComponentVotesTuple(String authorizationName, TallyComponentVotesPayload tallyComponentVotesPayload) {
+		record TallyComponentVotesTuple(AuthorizationType authorization, TallyComponentVotesPayload tallyComponentVotesPayload) {
 		}
 
 		return ballotBoxes.stream()
@@ -90,14 +107,13 @@ public class TallyComponentFilesService {
 					// Ballot box description corresponds to the authorization name.
 					final String ballotBoxDescription = ballotBox.description();
 
-					final String authorizationName = allAuthorizations.stream().parallel()
-							.map(AuthorizationType::getAuthorizationName)
-							.filter(name -> name.equals(ballotBoxDescription))
+					final AuthorizationType authorization = allAuthorizations.stream().parallel()
+							.filter(authorizationType -> authorizationType.getAuthorizationName().equals(ballotBoxDescription))
 							.collect(MoreCollectors.onlyElement());
 
-					return new TallyComponentVotesTuple(authorizationName, tallyComponentVotesService.load(electionEventId, ballotBoxId));
+					return new TallyComponentVotesTuple(authorization, tallyComponentVotesService.load(electionEventId, ballotBoxId));
 				})
-				.collect(toImmutableMap(TallyComponentVotesTuple::authorizationName, TallyComponentVotesTuple::tallyComponentVotesPayload));
+				.collect(toImmutableMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::tallyComponentVotesPayload));
 	}
 
 }

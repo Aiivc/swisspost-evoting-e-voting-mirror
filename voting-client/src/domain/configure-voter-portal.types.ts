@@ -16,3 +16,15 @@ export interface ConfigureVoterPortalResponsePayload {
 	logo: string;
 	votingServerTime: number;
 }
+
+/**
+ * Shape of the decoded Voter Portal configuration object returned by the worker.
+ * Only the fields accessed by OnlineVotingApi are listed here;
+ * the full config is passed through to the Voter Portal as-is.
+ */
+export interface VoterPortalConfig {
+	electionEventId: string;
+	extendedAuthenticationFactorType: string;
+	eGovTokenRedirectUrl?: string;
+	[key: string]: unknown;
+}

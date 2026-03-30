@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <input
 	#writeIn
@@ -11,7 +11,8 @@
 	"
 	[ngModel]="initialWriteIn"
 	[placeholder]="'listandcandidates.writein.placeholder' | translate"
-	aria-labelledby="writeIn--invalid-characters writeIn--invalid-format"
+	[class.is-invalid]="shouldShowErrors() && writeInControl.invalid"
+	aria-describedby="writeIn--invalid-characters writeIn--invalid-format writeIn--not-selected-in-primary"
 	class="form-control"
 	[class.is-invalid]="shouldShowErrors() && writeInControl.invalid"
 	id="candidate-{{ positionOnList }}-election-{{

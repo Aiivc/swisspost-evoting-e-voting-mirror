@@ -21,7 +21,6 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.BAD_SDM_OUTPUT_FOLDER_PATH;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.BALLOT_BOX_NOT_CLOSED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CHECK_ZIP_PASSWORD;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONFIGURATION_ANONYMIZED_MISSING;
@@ -94,7 +93,6 @@ public class WorkflowExceptionHandler {
 
 	private WorkflowExceptionCode handleExportException(final Throwable toCheck) {
 		return switch (toCheck) {
-			case final InvalidPathException ignored -> BAD_SDM_OUTPUT_FOLDER_PATH;
 			case final IOException ignored -> OUTPUT_FOLDER_MISSING;
 			case final UncheckedIOException ignored -> OUTPUT_FOLDER_MISSING;
 			case final IllegalArgumentException ignored -> OUTPUT_FOLDER_MISSING;

@@ -25,6 +25,7 @@ import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.FileSystemService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Repository
@@ -35,15 +36,18 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupEvotingConfigFileRepository.class);
 
 	private final PathResolver pathResolver;
+	private final FileSystemService fileSystemService;
 	private final ElectionEventService electionEventService;
 
 	public SetupEvotingConfigFileRepository(
 			final PathResolver pathResolver,
+			final FileSystemService fileSystemService,
 			final ElectionEventService electionEventService,
 			final KeystoreRepository keystoreRepository,
 			final XMLSignatureService xmlSignatureService) {
 		super(keystoreRepository, xmlSignatureService);
 		this.pathResolver = pathResolver;
+		this.fileSystemService = fileSystemService;
 		this.electionEventService = electionEventService;
 	}
 
@@ -77,14 +81,7 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 				"The schema validation of the configuration-anonymized file failed.");
 		LOGGER.info("Schema validation successful. [sourceFilePath: {}, schema: {}]", externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD);
 
-		try {
-			Files.copy(externalConfigurationPath, internalConfigurationPath, StandardCopyOption.REPLACE_EXISTING);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Could not copy file from external configuration path to internal configuration path. [file: %s]",
-							EVOTING_CONFIG_XML), e);
-		}
-
+		fileSystemService.copyFile().accept(externalConfigurationPath, internalConfigurationPath);
 		LOGGER.debug("File successfully saved. [file: {}]", EVOTING_CONFIG_XML);
 	}
 

@@ -15,6 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.mapper.RawDataDeliveryMapper;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 
@@ -42,7 +43,7 @@ public class TallyComponentEch0222Service {
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	public void generate(final String electionEventId,
-			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
 		validateUUID(electionEventId);
 
 		LOGGER.debug("Generating tally component eCH-0222 file... [electionEventId: {}]", electionEventId);
@@ -55,6 +56,23 @@ public class TallyComponentEch0222Service {
 		tallyComponentEch0222FileRepository.save(delivery, electionEventId);
 
 		LOGGER.info("Tally component eCH-0222 file successfully generated. [electionEventId: {}]", electionEventId);
+	}
+
+	/**
+	 * Generates and persists the eCH-0222 tally file.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public void copyToOutput(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		LOGGER.debug("Copying tally component eCH-0222 file... [electionEventId: {}]", electionEventId);
+
+		tallyComponentEch0222FileRepository.copy(electionEventId);
+
+		LOGGER.info("Tally component eCH-0222 file successfully copied. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

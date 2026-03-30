@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.messaging;
 
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -166,7 +167,7 @@ public class ResponseCompletionService {
 		multicastJmsTemplate.convertAndSend(BROADCAST_TOPIC_EXCHANGE, payload, jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(HEADER_MESSAGE_TYPE, message.getClass().getName());
-			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getValue(TENANT_ID));
 			return jmsMessage;
 		});
 
@@ -177,7 +178,7 @@ public class ResponseCompletionService {
 	private <T> void consumeMessageFromBroadcastQueue(final Message message) throws JMSException {
 		try {
 			checkNotNull(message);
-			contextHolder.setTenantId(checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
+			contextHolder.setValue(TENANT_ID, checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 			final String messageType = checkNotNull(message.getStringProperty(HEADER_MESSAGE_TYPE));
 

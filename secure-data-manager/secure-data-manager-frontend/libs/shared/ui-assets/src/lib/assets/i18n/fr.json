@@ -232,7 +232,6 @@
 				"inProgress": "Exportation en cours...",
 				"error": {
 					"DEFAULT": "L'exportation a échoué. Veuillez réessayer s'il vous plaît.",
-					"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
 					"OUTPUT_FOLDER_MISSING": "L'exportation a échoué. Veuillez vérifier que le dossier output existe et réessayer."
 				}
 			}
@@ -369,7 +368,6 @@
 			"inProgress": "Collecte de données en cours...",
 			"error": {
 				"DEFAULT": "La collecte de données a échoué.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
 				"OUTPUT_FOLDER_MISSING": "La collecte de données a échoué. Veuillez vérifier que le dossier verifier-output existe et réessayer."
 			}
 		},
@@ -456,6 +454,7 @@
 			"label": "Caractéristique d'authentification étendue",
 			"yob": "Année de naissance",
 			"dob": "Date de naissance",
+			"egovtoken": "Jeton eGov",
 			"unknown": "Inconnu"
 		}
 	},

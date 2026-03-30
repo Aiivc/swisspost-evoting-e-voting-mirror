@@ -9,9 +9,21 @@
 			"type": "string",
 			"enum": [
 				"dob",
-				"yob"
+				"yob",
+				"egovtoken"
 			],
-			"description": "The type of the extended authentication. Can be 'dob' (Date Of Birth) or yob (Year Of Birth)."
+			"description": "The type of the extended authentication. Can be 'dob' (Date Of Birth), 'yob' (Year Of Birth), or 'egovtoken' (eGov Token)."
+		},
+			"eGovTokenRedirectUrl": {
+			"type": "string",
+			"description": "Url of the e-government portal. Used only for the eGovToken extended authentication factor type."
+		},
+		"maxExtendedFactorAttempts": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 5,
+			"default": 3,
+			"description": "Maximum number of consecutive failed extended authentication factor attempts before the start button is blocked. Default is 3. Used only for birthDate and birthYear authentication factor types."
 		},
 		"contestsCapabilities": {
 			"type": "object",

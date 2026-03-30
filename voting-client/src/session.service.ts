@@ -31,6 +31,16 @@ export class SessionService {
 	}
 
 	/**
+	 * Get / Set the extended authentication factor type.
+	 * @param {string} [value] - the extended authentication factor type.
+	 *
+	 * @returns {string} - the extended authentication factor type.
+	 */
+	public extendedAuthenticationFactorType(value?: string): string {
+		return this.session("extendedAuthenticationFactorType", value);
+	}
+
+	/**
 	 * Get / Set the extended authentication factor.
 	 * @param {string} [value] - the extended authentication factor.
 	 *
@@ -67,6 +77,13 @@ export class SessionService {
 	 */
 	public verificationCardSecretKey(value?: ZqElement): ZqElement {
 		return this.session("verificationCardSecretKey", value);
+	}
+
+	/**
+	 * Clears all data from the session.
+	 */
+	public clean(): void {
+		this.sessionState = {};
 	}
 
 	private session(name: string, value?: any) {

@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.process;
 
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -77,7 +78,7 @@ class BallotBoxServiceIT {
 
 	@BeforeEach
 	void setup() {
-		contextHolder.setTenantId(TEST_TENANT_ID);
+		contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		ballotBoxId = uuidGenerator.generate();

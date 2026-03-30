@@ -41,6 +41,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.FileSystemService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
@@ -56,6 +57,7 @@ class TallyComponentFilesServiceTest {
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 
 	private static Path testFolderPath;
+	private static FileSystemService fileSystemService;
 	private static KeystoreRepository keystoreRepository;
 	private static XMLSignatureService xmlSignatureService;
 	private static TallyComponentEch0222Service tallyComponentEch0222Service;
@@ -109,9 +111,10 @@ class TallyComponentFilesServiceTest {
 		final EvotingConfigService evotingConfigService = new EvotingConfigService(electionEventServiceMock,
 				new TallyEvotingConfigFileRepository(pathResolverTempMock, electionEventServiceMock, keystoreRepository, xmlSignatureService));
 
+		fileSystemService = new FileSystemService();
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
 				evotingConfigService,
-				new TallyComponentEch0222FileRepository(pathResolverTempMock, keystoreRepository, xmlSignatureService, seed));
+				new TallyComponentEch0222FileRepository(fileSystemService, pathResolverTempMock, keystoreRepository, xmlSignatureService, seed));
 
 		final TallyComponentVotesService tallyComponentVotesService = new TallyComponentVotesService(
 				new TallyComponentVotesFileRepository(pathResolverTempMock, DomainObjectMapper.getNewInstance()));
@@ -127,7 +130,7 @@ class TallyComponentFilesServiceTest {
 		final Delivery original = new TallyComponentEch0222Service(
 				new EvotingConfigService(electionEventServiceMock,
 						new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository, xmlSignatureService)),
-				new TallyComponentEch0222FileRepository(pathResolverMock, keystoreRepository, xmlSignatureService, seed))
+				new TallyComponentEch0222FileRepository(fileSystemService, pathResolverMock, keystoreRepository, xmlSignatureService, seed))
 				.load(electionEventId);
 
 		assertDoesNotThrow(() -> tallyComponentFilesService.generate(electionEventId));

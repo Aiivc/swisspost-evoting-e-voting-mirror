@@ -24,7 +24,7 @@ export const LanguageSelectorActions = createActionGroup({
 export const InitializationActions = createActionGroup({
 	source: 'Initialization Page',
 	events: {
-		'Initialization Loading': props<{ electionEventId: string }>(),
+		'Initialization Loading': props<{ electionEventId: string; requestId?: string; eGovToken?: string }>(),
 		'Initialization Loaded': props<{ config: VoterPortalConfig }>(),
 		'Initialization Failed': props<{ error: BackendError }>(),
 	},

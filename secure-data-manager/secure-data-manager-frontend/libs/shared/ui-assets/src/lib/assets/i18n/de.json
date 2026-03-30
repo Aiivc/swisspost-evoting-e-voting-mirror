@@ -232,7 +232,6 @@
 				"inProgress": "Export läuft...",
 				"error": {
 					"DEFAULT": "Der Export ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
-					"BAD_SDM_OUTPUT_FOLDER_PATH": "Der Export ist fehlgeschlagen. Bitte überprüfen Sie den Dateipfad und versuchen Sie es erneut.",
 					"OUTPUT_FOLDER_MISSING": "Der Export ist fehlgeschlagen. Bitte überprüfen Sie, dass der output-Ordner existiert und versuchen Sie es erneut."
 				}
 			}
@@ -369,7 +368,6 @@
 			"inProgress": "Datensammlung läuft...",
 			"error": {
 				"DEFAULT": "Die Datensammlung ist fehlgeschlagen.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "Die Datensammlung ist fehlgeschlagen. Bitte überprüfen Sie den Dateipfad und versuchen Sie es erneut.",
 				"OUTPUT_FOLDER_MISSING": "Die Datensammlung ist fehlgeschlagen. Bitte überprüfen Sie, dass der verifier-output Ordner existiert und versuchen Sie es erneut."
 			}
 		},
@@ -456,6 +454,7 @@
 			"label": "Erweitertes Authentifizierungsmerkmal",
 			"yob": "Geburtsjahr",
 			"dob": "Geburtsdatum",
+			"egovtoken": "eGov-Token",
 			"unknown": "Unbekannt"
 		}
 	},

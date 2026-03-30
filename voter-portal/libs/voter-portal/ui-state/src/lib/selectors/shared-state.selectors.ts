@@ -210,3 +210,19 @@ export const getWriteInAlphabet = createSelector(
 	getSharedState,
 	(state: SharedState) => state.writeInAlphabet,
 );
+
+export const getEGovTokenBlocked = createSelector(
+	getSharedState,
+	(state: SharedState) => state.eGovTokenBlocked,
+);
+
+export const getExtendedFactorBlocked = createSelector(
+	getSharedState,
+	(state: SharedState) => state.extendedFactorBlocked,
+);
+
+export const getStartBlocked = createSelector(
+	getEGovTokenBlocked,
+	getExtendedFactorBlocked,
+	(eGovBlocked, extendedFactorBlocked) => eGovBlocked || extendedFactorBlocked,
+);

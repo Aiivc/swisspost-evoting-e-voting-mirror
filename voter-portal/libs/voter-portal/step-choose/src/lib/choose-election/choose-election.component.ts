@@ -1,18 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {
-	AfterContentInit,
-	AfterViewInit,
-	Component,
-	DestroyRef,
-	inject,
-	Input,
-	Signal,
-} from '@angular/core';
-import { ControlContainer } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FAQSection, FormArrayFrom, FormGroupFrom } from '@vp/voter-portal-util-types';
+import {AfterContentInit, AfterViewInit, Component, DestroyRef, inject, Input,} from '@angular/core';
+import {ControlContainer} from '@angular/forms';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {FAQSection, FormArrayFrom, FormGroupFrom} from '@vp/voter-portal-util-types';
 import {
 	Candidate,
 	CandidatePosition,
@@ -24,12 +16,10 @@ import {
 	List,
 	ReferencedElectionInformation,
 } from 'e-voting-libraries-ui-kit';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import { ChooseFormService } from '../choose-form.service';
-import { debounceTime, distinctUntilChanged, Observable } from 'rxjs';
-import { getRawValueObservable } from '@vp/voter-portal-util-helpers';
-import { Store } from '@ngrx/store';
-import { getHasSubmittedAnswer } from '@vp/voter-portal-ui-state';
+import {FAQService} from '@vp/voter-portal-feature-faq';
+import {ChooseFormService} from '../choose-form.service';
+import {debounceTime, distinctUntilChanged, Observable} from 'rxjs';
+import {getRawValueObservable} from '@vp/voter-portal-util-helpers';
 
 @Component({
 	selector: 'vp-choose-election',
@@ -53,11 +43,6 @@ export class ChooseElectionComponent
 	private readonly chooseFormService = inject(ChooseFormService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly faqService = inject(FAQService);
-	private readonly store = inject(Store);
-
-	readonly shouldShowErrors: Signal<boolean> = this.store.selectSignal(
-		getHasSubmittedAnswer,
-	);
 
 	get electionsInformationFormArray() {
 		return this.controlContainer

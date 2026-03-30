@@ -46,7 +46,6 @@ public class OnlineEvotingConfigFileRepository extends EvotingConfigFileReposito
 	 * <p>
 	 * If the configuration-anonymized file does not exist this method returns an empty Optional.
 	 * <p>
-	 * This method also validates the signature of the loaded file.
 	 *
 	 * @return the configuration-anonymized as an {@link Optional}.
 	 * @throws IllegalStateException if the signature is invalid, or it could not be verified.

@@ -14,6 +14,7 @@ import { StartVotingComponent } from './start-voting/start-voting.component';
 import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
 import { RouterModule } from '@angular/router';
 import {IconComponent} from "@vp/shared-ui-components";
+import {MarkdownPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
 	imports: [
@@ -29,7 +30,8 @@ import {IconComponent} from "@vp/shared-ui-components";
 		SharedStateModule,
 		TranslateModule,
 		UiComponentsModule,
-		UiDirectivesModule
+		UiDirectivesModule,
+		MarkdownPipe
 	],
 	declarations: [StartVotingComponent, ExtendedFactorComponent],
 	providers: [provideNgxMask({ validation: false })],

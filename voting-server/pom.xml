@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.3.2</version>
+		<version>1.5.4.0-RC1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -18,7 +18,8 @@
 	<name>Voting Server</name>
 
 	<properties>
-		<caffeine.version>3.2.2</caffeine.version>
+		<caffeine.version>3.2.3</caffeine.version>
+		<hash-generator.excludeClassifiers>none,tests</hash-generator.excludeClassifiers>
 	</properties>
 
 	<dependencies>
@@ -151,11 +152,6 @@
 			<artifactId>spring-messaging</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>com.oracle.database.jdbc</groupId>
-			<artifactId>ojdbc10</artifactId>
-		</dependency>
-
 		<!-- org.flywaydb -->
 		<dependency>
 			<groupId>org.flywaydb</groupId>
@@ -240,7 +236,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.testcontainers</groupId>
-			<artifactId>postgresql</artifactId>
+			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
@@ -324,8 +320,6 @@
 				<configuration>
 					<usedDependencies>
 						<!-- PROD runtime -->
-						<dependency>com.oracle.database.jdbc:ojdbc10</dependency>
-						<!-- DEV runtime -->
 						<dependency>org.postgresql:postgresql</dependency>
 						<!-- Tests runtime -->
 						<dependency>org.flywaydb:flyway-core</dependency>

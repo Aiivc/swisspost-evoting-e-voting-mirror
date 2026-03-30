@@ -7,12 +7,15 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
 
 const BIRTH_YEAR: string = "yob";
 const BIRTH_DATE: string = "dob";
+const EGOV_TOKEN: string = "egovtoken";
 const BIRTH_YEAR_LENGTH: number = 4;
 const BIRTH_DATE_LENGTH: number = 8;
+const EGOV_TOKEN_LENGTH: number = 32;
 
 const EXTENDED_AUTHENTICATION_FACTORS: Record<string, number> = {
 	[BIRTH_YEAR]: BIRTH_YEAR_LENGTH,
-	[BIRTH_DATE]: BIRTH_DATE_LENGTH
+	[BIRTH_DATE]: BIRTH_DATE_LENGTH,
+	[EGOV_TOKEN]: EGOV_TOKEN_LENGTH
 };
 
 /**

@@ -9,13 +9,17 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.3.2</version>
+		<version>1.5.4.0-RC1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.domain</groupId>
 	<artifactId>domain</artifactId>
 	<name>Domain</name>
+
+	<properties>
+		<hash-generator.skip>true</hash-generator.skip>
+	</properties>
 
 	<dependencies>
 		<!-- PROD DEPENDENCIES -->

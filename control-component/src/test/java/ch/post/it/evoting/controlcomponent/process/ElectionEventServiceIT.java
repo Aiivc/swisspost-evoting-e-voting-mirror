@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.process;
 
 import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
@@ -51,7 +52,7 @@ class ElectionEventServiceIT {
 
 	@BeforeEach
 	void setUp() {
-		contextHolder.setTenantId(TEST_TENANT_ID);
+		contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
 
 		electionEventId = uuidGenerator.generate();
 		encryptionGroup = GroupTestData.getGqGroup();

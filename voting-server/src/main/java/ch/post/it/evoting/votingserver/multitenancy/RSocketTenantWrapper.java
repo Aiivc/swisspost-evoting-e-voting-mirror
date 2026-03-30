@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.multitenancy;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder.TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import org.springframework.stereotype.Component;
@@ -29,13 +29,13 @@ public class RSocketTenantWrapper {
 
 	public <T> Flux<T> wrapWithTenantContext(final Flux<T> flux, final String electionEventId) {
 		final Tenant tenant = lookupTenant(validateUUID(electionEventId));
-		contextHolder.setTenantId(tenant.id());
+		contextHolder.setValue(TENANT_ID, tenant.id());
 		return flux.contextWrite(Context.of(TENANT_ID, tenant.id())).contextCapture();
 	}
 
 	public <T> Mono<T> wrapWithTenantContext(final Mono<T> mono, final String electionEventId) {
 		final Tenant tenant = lookupTenant(validateUUID(electionEventId));
-		contextHolder.setTenantId(tenant.id());
+		contextHolder.setValue(TENANT_ID, tenant.id());
 		return mono.contextWrite(Context.of(TENANT_ID, tenant.id())).contextCapture();
 	}
 

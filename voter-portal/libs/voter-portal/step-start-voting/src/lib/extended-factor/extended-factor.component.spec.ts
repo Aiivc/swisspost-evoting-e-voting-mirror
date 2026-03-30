@@ -166,4 +166,19 @@ describe('ExtendedFactorComponent', () => {
 			expect(formValue).toBe(randomYearOfBirth);
 		});
 	});
+
+	describe('eGov token', () => {
+		beforeEach(() => {
+			component.configuration.identification = ExtendedFactor.EGovToken;
+			fixture.detectChanges();
+		});
+
+		it('should not show date of birth input', () => {
+			expect(fixture.debugElement.query(By.css('#dateOfBirth'))).toBeFalsy();
+		});
+
+		it('should not show year of birth input', () => {
+			expect(fixture.debugElement.query(By.css('#yearOfBirth'))).toBeFalsy();
+		});
+	});
 });

@@ -7,7 +7,6 @@ export enum WorkflowExceptionCode {
   NegativeChunkSize = 'NEGATIVE_CHUNK_SIZE',
   // Export
   OutputFolderNotSet = 'OUTPUT_FOLDER_NOT_SET',
-  BadSdmOutputFolder = 'BAD_SDM_OUTPUT_FOLDER_PATH',
   OutputFolderMissing = 'OUTPUT_FOLDER_MISSING',
   // Import
   CheckZipPassword = 'CHECK_ZIP_PASSWORD',

@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -87,7 +88,7 @@ public abstract class ArtemisSupport {
 	static void initializeTenant(
 			@Autowired
 			final ContextHolder contextHolder) {
-		contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
+		contextHolder.setValue(TENANT_ID, TenantConstants.TEST_TENANT_ID);
 	}
 
 	@BeforeAll

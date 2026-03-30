@@ -94,3 +94,6 @@ fabric.properties
 # JPA buddy
 .idea/jpa-buddy.xml
 /.idea/material_theme_project_new.xml
+
+# Mise plugin
+.idea/mise.xml

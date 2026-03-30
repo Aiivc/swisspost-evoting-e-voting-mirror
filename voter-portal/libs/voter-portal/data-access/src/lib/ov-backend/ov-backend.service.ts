@@ -1,17 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Injectable } from '@angular/core';
-import {
-	AuthenticateVoterResponse,
-	BackendError,
-	OvApi,
-	ShortChoiceReturnCode,
-	Voter,
-	VoterPortalConfig,
-} from '@vp/voter-portal-util-types';
-import { BackendService } from '@vp/voter-portal-data-access';
-import { VoterAnswers } from 'e-voting-libraries-ui-kit';
+import {Injectable} from '@angular/core';
+import {AuthenticateVoterResponse, BackendError, OvApi, ShortChoiceReturnCode, Voter, VoterPortalConfig,} from '@vp/voter-portal-util-types';
+import {BackendService} from '@vp/voter-portal-data-access';
+import {VoterAnswers} from 'e-voting-libraries-ui-kit';
 
 declare global {
 	const OvApi: () => OvApi;
@@ -37,9 +30,9 @@ export class OvBackendService implements BackendService {
 		try {
 			authenticateVoterResponse = await this.ovApi.authenticateVoter(
 				voter.startVotingKey.toLowerCase(),
-				voter.extendedFactor,
 				config.electionEventId,
 				config.identification,
+				voter.extendedFactor ?? undefined,
 			);
 		} catch (error) {
 			throw new BackendError(error);
@@ -77,11 +70,17 @@ export class OvBackendService implements BackendService {
 
 	async configureVoterPortal(
 		electionEventId: string,
+		requestId?: string,
+		eGovToken?: string,
 	): Promise<VoterPortalConfig> {
 		try {
-			return await this.ovApi.configureVoterPortal(electionEventId);
+			return await this.ovApi.configureVoterPortal(electionEventId, requestId, eGovToken);
 		} catch (error) {
 			throw new BackendError(error);
 		}
+	}
+
+	cleanSessionService(): void {
+		this.ovApi.cleanSessionService();
 	}
 }

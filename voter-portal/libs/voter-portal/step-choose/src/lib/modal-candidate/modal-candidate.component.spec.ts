@@ -134,7 +134,7 @@ describe('ModalCandidateComponent', () => {
 	it('should display all candidates when no search term is provided', () => {
 		component.filters.controls.displayCandidateLine1.setValue('');
 
-		expect(component.filteredCandidates.length).toEqual(
+		expect(component.filteredCandidates().length).toEqual(
 			component.electionInformation.candidates.length,
 		);
 	});
@@ -162,7 +162,7 @@ describe('ModalCandidateComponent', () => {
 		it('should filter candidates based on displayCandidateLine1', () => {
 			component.filters.controls.displayCandidateLine1.setValue('John');
 
-			expect(component.filteredCandidates).toEqual([JohnDoe]);
+			expect(component.filteredCandidates()).toEqual([JohnDoe]);
 		});
 
 		it('should filter candidates based on onlyCandidatesChosenInCurrentElection', () => {
@@ -173,12 +173,12 @@ describe('ModalCandidateComponent', () => {
 			component.filters.controls.onlyCandidatesChosenInCurrentElection.setValue(
 				true,
 			);
-			expect(component.filteredCandidates).toEqual([JohnDoe]);
+			expect(component.filteredCandidates()).toEqual([JohnDoe]);
 
 			component.filters.controls.onlyCandidatesChosenInCurrentElection.setValue(
 				false,
 			);
-			expect(component.filteredCandidates).toEqual([JohnDoe, JaneSmith]);
+			expect(component.filteredCandidates()).toEqual([JohnDoe, JaneSmith]);
 		});
 
 		it('should filter candidates based on listIdentification', () => {
@@ -186,7 +186,7 @@ describe('ModalCandidateComponent', () => {
 				randomList.listIdentification,
 			);
 
-			expect(component.filteredCandidates).toEqual([JaneSmith]);
+			expect(component.filteredCandidates()).toEqual([JaneSmith]);
 		});
 	});
 });

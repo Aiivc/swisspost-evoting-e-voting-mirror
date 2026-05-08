@@ -18,7 +18,7 @@ import {
 	EmptyPosition,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { DebugElement, DestroyRef, SimpleChange } from '@angular/core';
+import { ChangeDetectorRef, DebugElement, DestroyRef, SimpleChange } from '@angular/core';
 import { ChooseElectionComponent } from '../choose-election/choose-election.component';
 import { ChooseFormService } from '../choose-form.service';
 import { TranslateModule } from '@ngx-translate/core';
@@ -70,6 +70,11 @@ describe('ChooseElectionCandidateComponent', () => {
 		result: Promise.resolve(undefined),
 	};
 
+	function detectChanges() {
+		fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+		fixture.detectChanges();
+	}
+
 	beforeEach(async () => {
 		modalOpen = jest.fn().mockReturnValue(modalRef);
 
@@ -115,7 +120,7 @@ describe('ChooseElectionCandidateComponent', () => {
 			writeInPositions: [writeInPosition],
 		} as unknown as ElectionInformation;
 
-		fixture.detectChanges();
+		detectChanges();
 	});
 
 	function allowWriteIns() {
@@ -338,7 +343,7 @@ describe('ChooseElectionCandidateComponent', () => {
 
 				selectionButton.nativeElement.focus();
 				selectionButton.nativeElement.click();
-				fixture.detectChanges();
+				detectChanges();
 				expect(getSelectionFeedback()).toBeTruthy();
 			});
 		});
@@ -346,7 +351,7 @@ describe('ChooseElectionCandidateComponent', () => {
 		describe('position is not empty', () => {
 			beforeEach(() => {
 				component.selectCandidate(candidate);
-				fixture.detectChanges();
+				detectChanges();
 			});
 
 			describe('accumulation is 1', () => {
@@ -379,13 +384,13 @@ describe('ChooseElectionCandidateComponent', () => {
 					expect(getDeletionFeedback()).toBeNull();
 
 					deletionButton.nativeElement.click();
-					fixture.detectChanges();
+					detectChanges();
 					expect(getDeletionFeedback()).toBeTruthy();
 
 					tick(); // wait for the selection button to receive focus
 
 					selectionButton.nativeElement.blur();
-					fixture.detectChanges();
+					detectChanges();
 					expect(getDeletionFeedback()).toBeNull();
 				}));
 			});
@@ -395,7 +400,7 @@ describe('ChooseElectionCandidateComponent', () => {
 					component.electionInformation.election.candidateAccumulation = 2;
 					component.isCandidateEligible = true;
 					component.nextAvailablePosition = 0;
-					fixture.detectChanges();
+					detectChanges();
 
 					getControls();
 				});
@@ -426,17 +431,17 @@ describe('ChooseElectionCandidateComponent', () => {
 
 					accumulationButton.nativeElement.focus();
 					accumulationButton.nativeElement.click();
-					fixture.detectChanges();
+					detectChanges();
 					expect(getAccumulationFeedback()).toBeTruthy();
 
 					accumulationButton.nativeElement.blur();
-					fixture.detectChanges();
+					detectChanges();
 					expect(getAccumulationFeedback()).toBeNull();
 				});
 
 				it('should disable the accumulation button and show a feedback when isCandidateEligible is false', () => {
 					component.isCandidateEligible = false;
-					fixture.detectChanges();
+					detectChanges();
 
 					const notEligibleFeedback = fixture.debugElement.query(
 						By.css(
@@ -449,7 +454,7 @@ describe('ChooseElectionCandidateComponent', () => {
 
 				it('should disable the accumulation button and show a feedback when nextAvailablePosition is false', () => {
 					component.nextAvailablePosition = -1;
-					fixture.detectChanges();
+					detectChanges();
 
 					const noMoreSeatsFeedback = fixture.debugElement.query(
 						By.css(
@@ -463,7 +468,7 @@ describe('ChooseElectionCandidateComponent', () => {
 				it('should disable the accumulation button and show a feedback when candidateAccumulation is equal to election.candidateAccumulation', () => {
 					component.candidateAccumulation =
 						component.electionInformation.election.candidateAccumulation;
-					fixture.detectChanges();
+					detectChanges();
 
 					const maxAccumulationReachedFeedback = fixture.debugElement.query(
 						By.css(

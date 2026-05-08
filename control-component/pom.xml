@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.5.4.0-RC1</version>
+		<version>1.5.4.0-RC2</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -98,7 +98,7 @@
 		</dependency>
 		<!-- patches outdated artemis-jakarta-client in spring-boot-starter-artemis-->
 		<dependency>
-			<groupId>org.apache.activemq</groupId>
+			<groupId>org.apache.artemis</groupId>
 			<artifactId>artemis-jakarta-client</artifactId>
 			<exclusions>
 				<exclusion>

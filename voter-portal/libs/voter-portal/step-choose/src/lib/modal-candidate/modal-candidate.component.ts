@@ -3,12 +3,15 @@
  */
 import {
 	AfterContentInit,
+	ChangeDetectionStrategy,
 	Component,
 	DestroyRef,
 	inject,
 	Input,
 	OnChanges,
+	signal,
 	SimpleChanges,
+	WritableSignal,
 } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -27,6 +30,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 	templateUrl: './modal-candidate.component.html',
 	providers: [TranslateTextPipe],
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 	@Input({ required: true }) electionInformation!: ElectionInformation;
@@ -46,7 +50,7 @@ export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 		listIdentification: new FormControl<string | null>(null),
 	});
 
-	filteredCandidates: Candidate[] = [];
+	filteredCandidates: WritableSignal<Candidate[]> = signal([]);
 
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly translateTextPipe = inject(TranslateTextPipe);
@@ -65,7 +69,7 @@ export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 
 	get searchResultsProperties(): object {
 		return {
-			resultCount: this.filteredCandidates.length,
+			resultCount: this.filteredCandidates().length,
 			candidateCount: this.electionInformation.candidates.length,
 			searchTerm: this.displayCandidateLine1.value,
 		};
@@ -125,7 +129,7 @@ export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 			);
 		}
 
-		this.filteredCandidates = candidates.filter((candidate) => {
+		this.filteredCandidates.set(candidates.filter((candidate) => {
 			const candidateText = this.translateTextPipe.transform(
 				candidate.displayCandidateLine1,
 			);
@@ -139,7 +143,7 @@ export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 				this.chosenCandidateIds.has(candidate.candidateIdentification);
 
 			return matchesDisplayCandidateFilter && matchesOnlyChosenCandidatesFilter;
-		});
+		}));
 	}
 
 	private updateChosenCandidateIds() {

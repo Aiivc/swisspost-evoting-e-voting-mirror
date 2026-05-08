@@ -596,7 +596,8 @@
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-TLS-Passworts (.txt-Datei)",
 				"useProxy": "Proxy verwenden",
 				"proxyConfig": "Proxy-Konfiguration",
-				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
+				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com",
+				"proxyConfigError": "Ungültige Proxy-Konfiguration. Jede Zeile muss eine bekannte Proxy-Eigenschaft (z. B. http.proxyHost, http.proxyPort) mit einem gültigen Wert verwenden. Sonderzeichen sind nicht erlaubt."
 			},
 			"dataSection": {
 				"title": "Arbeitsbereich & Datenaustausch",

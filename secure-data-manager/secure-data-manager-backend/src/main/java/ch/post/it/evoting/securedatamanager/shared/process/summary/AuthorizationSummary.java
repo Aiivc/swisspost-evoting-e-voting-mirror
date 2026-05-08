@@ -32,7 +32,7 @@ public class AuthorizationSummary {
 		this.isTest = isTest;
 		checkNotNull(fromDate);
 		checkNotNull(toDate);
-		checkArgument(fromDate.isBefore(toDate) || fromDate.equals(toDate), "The fromDate must not be after the toDate.");
+		checkArgument(fromDate.isBefore(toDate), "The fromDate must be strictly before the toDate.");
 		this.fromDate = fromDate;
 		this.toDate = toDate;
 		checkArgument(numberOfVoters > 0, "The number of voters must be strictly positive.");

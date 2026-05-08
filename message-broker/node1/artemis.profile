@@ -1,4 +1,4 @@
-ARTEMIS_HOME='/opt/activemq-artemis'
+ARTEMIS_HOME='/opt/artemis'
 ARTEMIS_INSTANCE='/var/lib/artemis-instance'
 ARTEMIS_DATA_DIR='/var/lib/artemis-instance/data'
 ARTEMIS_ETC_DIR='/var/lib/artemis-instance/etc'

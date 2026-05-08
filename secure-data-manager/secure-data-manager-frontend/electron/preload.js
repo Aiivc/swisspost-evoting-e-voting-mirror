@@ -106,20 +106,80 @@ function deleteUISettings(id) {
 	});
 }
 
+// Allowed Java proxy system property keys.
+const ALLOWED_PROXY_KEYS = [
+	'http.proxyHost', 'http.proxyPort', 'http.nonProxyHosts',
+	'https.proxyHost', 'https.proxyPort', 'https.nonProxyHosts',
+	'socksProxyHost', 'socksProxyPort', 'socksProxyVersion',
+	'java.net.useSystemProxies',
+];
+
+// Only safe characters: alphanumeric, dots, hyphens, colons, underscores, brackets, pipes, asterisks.
+const SAFE_VALUE_PATTERN = /^[a-zA-Z0-9.\-:_*|\[\]]+$/;
+
+// Validate proxy configuration. Returns true if valid, false otherwise.
+function validateProxyConfig(proxyConfig) {
+	if (!proxyConfig || proxyConfig.trim() === '') {
+		return true;
+	}
+
+	const lines = proxyConfig.split('\n').filter(line => line.trim() !== '');
+	for (const line of lines) {
+		const trimmed = line.trim();
+		const eqIdx = trimmed.indexOf('=');
+		if (eqIdx === -1) return false;
+
+		const key = trimmed.substring(0, eqIdx);
+		const value = trimmed.substring(eqIdx + 1);
+
+		if (!ALLOWED_PROXY_KEYS.includes(key)) return false;
+		if (value === '' || !SAFE_VALUE_PATTERN.test(value)) return false;
+
+		if (key.endsWith('Port') || key === 'socksProxyPort') {
+			const port = parseInt(value, 10);
+			if (isNaN(port) || port < 1 || port > 65535) return false;
+		}
+		if (key === 'socksProxyVersion' && value !== '4' && value !== '5') return false;
+		if (key === 'java.net.useSystemProxies' && value !== 'true' && value !== 'false') return false;
+	}
+	return true;
+}
+
+// Write validated proxy config to a JVM argfile. Returns the filename.
+function writeProxyJvmArgsFile(proxyConfig, profileId) {
+	let content = '';
+
+	if (proxyConfig && proxyConfig.trim() !== '') {
+		if (!validateProxyConfig(proxyConfig)) {
+			throw new Error('Invalid proxy configuration rejected by validation.');
+		}
+
+		const lines = proxyConfig.split('\n').filter(line => line.trim() !== '');
+		for (const line of lines) {
+			const trimmed = line.trim();
+			content += '-D' + trimmed + '\n';
+		}
+	}
+
+	const filename = `proxy-jvm-args-profile_${profileId}.txt`;
+	const file = join(__dirname, '..', '..', `./${filename}`);
+	fs.writeFileSync(file, content);
+	return filename;
+}
+
 // Write application properties to file.
 function writeApplicationProperties(rawSettings) {
 	let applicationProperties = '';
-	let proxyCmd = "";
+	let proxyConfig = '';
 	const debugConfig = readDebugConfig();
 
 	// Override raw settings properties with debug properties.
 	rawSettings.properties.forEach((rawProperty) => {
 		const debugProperty = debugConfig.properties.find((debugProperty) => debugProperty.key === rawProperty.key);
 
-		// Check if the property is a proxy config to generate the proxy command.
-		// If not, add the property to the properties string.
+		// Extract proxy config separately; all other properties go to the properties string.
 		if (rawProperty.key === 'proxy.config') {
-			proxyCmd = generateProxyCommand(debugProperty ? debugProperty.value : rawProperty.value);
+			proxyConfig = debugProperty ? debugProperty.value : rawProperty.value;
 		} else {
 			applicationProperties += preparePropertyLine(rawProperty.key, debugProperty ? debugProperty.value : rawProperty.value);
 		}
@@ -130,32 +190,29 @@ function writeApplicationProperties(rawSettings) {
 		const debugPropertyFound = rawSettings.properties.find((rawProperty) => rawProperty.key === debugProperty.key,);
 
 		if (!debugPropertyFound) {
-			// Check if the property is a proxy config to generate the proxy command.
-			// If not, add the property to the properties string.
+			// Extract proxy config separately; all other properties go to the properties string.
 			if (debugProperty.key === 'proxy.config') {
-				proxyCmd = generateProxyCommand(debugProperty.value);
+				proxyConfig = debugProperty.value;
 			} else {
 				applicationProperties += preparePropertyLine(debugProperty.key, debugProperty.value);
 			}
 		}
 	});
 
+	// Write proxy config to a JVM argfile (never passes through the shell).
+	let proxyFilename;
+	try {
+		proxyFilename = writeProxyJvmArgsFile(proxyConfig, rawSettings.id);
+	} catch (error) {
+		console.error('Failed to write proxy configuration file:', error.message);
+		return;
+	}
+
 	// Write properties to file
 	const file = join(__dirname, '..', '..', `./application-profile_${rawSettings.id}.properties`,);
 	fs.writeFile(file, applicationProperties, (err) => {
 		if (err) console.log(err);
-		startupSdmBackend(rawSettings.mode, rawSettings.id, proxyCmd);
-	});
-}
-
-// Generate a CLI proxy command.
-function generateProxyCommand(proxyConfig) {
-	return ('\n' + proxyConfig).split('\n').reduce((acc, line) => {
-		if (line.length > 0) {
-			return acc + ' -D' + line
-		} else {
-			return acc;
-		}
+		startupSdmBackend(rawSettings.mode, rawSettings.id, proxyFilename);
 	});
 }
 
@@ -168,10 +225,10 @@ function preparePropertyLine(key, value) {
 }
 
 // Start the SDM backend.
-function startupSdmBackend(mode, id, proxy) {
+function startupSdmBackend(mode, id, proxyFilename) {
 	const debugConfig = readDebugConfig();
 	const reply = ipcRenderer.sendSync('startup-sdm-backend', {
-		mode: mode, profileId: id, debug: debugConfig.debug, useWindow: debugConfig.useWindow, proxy: proxy
+		mode: mode, profileId: id, debug: debugConfig.debug, useWindow: debugConfig.useWindow, proxyFilename: proxyFilename
 	});
 	if (reply.pid !== null) {
 		checkBackend(mode);

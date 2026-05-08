@@ -121,7 +121,24 @@ class AuthorizationSummaryTest {
 				.authorizationObjects(authorizationObjects);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
-		final String expected = "The fromDate must not be after the toDate.";
+		final String expected = "The fromDate must be strictly before the toDate.";
+		assertEquals(expected, exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("should throw exception when fromDate equals toDate")
+	void shouldThrowExceptionWhenFromDateEqualsToDate() {
+		final AuthorizationSummary.Builder builder = new AuthorizationSummary.Builder()
+				.authorizationId(authorizationId)
+				.authorizationName(authorizationName)
+				.isTest(isTest)
+				.fromDate(fromDate)
+				.toDate(fromDate)
+				.numberOfVoters(numberOfVoters)
+				.authorizationObjects(authorizationObjects);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
+
+		final String expected = "The fromDate must be strictly before the toDate.";
 		assertEquals(expected, exception.getMessage());
 	}
 

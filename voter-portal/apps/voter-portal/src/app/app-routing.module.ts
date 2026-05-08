@@ -110,7 +110,7 @@ export const routes: Routes = [
 		path: VotingRoutePath.End,
 		data: {
 			headerOnly: true,
-			reachablePaths: [VotingRoutePath.Init, VotingRoutePath.Confirm],
+			reachablePaths: [VotingRoutePath.Init],
 			navigateAwayAction:  NavigateAwayAction.GoToStartVotingPage,
 		} as RouteData,
 		canActivate: [areLegalTermsAccepted],

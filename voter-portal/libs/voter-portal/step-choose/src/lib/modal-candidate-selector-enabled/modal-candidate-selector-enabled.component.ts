@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, inject, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
 import { Candidate } from 'e-voting-libraries-ui-kit';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
@@ -9,6 +9,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 	selector: 'vp-modal-candidate-selector-enabled',
 	templateUrl: './modal-candidate-selector-enabled.component.html',
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalCandidateSelectorEnabledComponent {
 	@Input({ required: true }) candidate!: Candidate;

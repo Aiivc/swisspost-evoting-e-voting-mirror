@@ -10,11 +10,17 @@ import { MockCandidate } from '@vp/shared-util-testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { IconComponent } from '@vp/shared-ui-components';
 import { By } from '@angular/platform-browser';
+import { ChangeDetectorRef } from "@angular/core";
 
 describe('ModalCandidateSelectorEnabledComponent', () => {
 	let component: ModalCandidateSelectorEnabledComponent;
 	let fixture: ComponentFixture<ModalCandidateSelectorEnabledComponent>;
 	let modalClose: jest.Mock;
+
+	function detectChanges() {
+		fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+		fixture.detectChanges();
+	}
 
 	beforeEach(async () => {
 		modalClose = jest.fn();
@@ -34,7 +40,7 @@ describe('ModalCandidateSelectorEnabledComponent', () => {
 
 		component.candidate = MockCandidate();
 
-		fixture.detectChanges();
+		detectChanges();
 	});
 
 	function getButton() {
@@ -56,7 +62,7 @@ describe('ModalCandidateSelectorEnabledComponent', () => {
 	it('should display the "Accumulate" button when candidate is already selected', () => {
 		component.isAlreadySelected = true;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getButtonIcon().nativeElement.getAttribute('name')).toBe('plus-lg');
 		expect(getButtonLabel().nativeElement.textContent.trim()).toBe(
@@ -67,7 +73,7 @@ describe('ModalCandidateSelectorEnabledComponent', () => {
 	it('should display the "Select" button when candidate is not already selected', () => {
 		component.isAlreadySelected = false;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getButtonIcon().nativeElement.getAttribute('name')).toBe('check2');
 		expect(getButtonLabel().nativeElement.textContent.trim()).toBe(

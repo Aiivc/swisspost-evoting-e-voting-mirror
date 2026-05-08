@@ -15,6 +15,7 @@ import {
 } from '@vp/shared-util-testing';
 import { getAccumulation, isEligible } from '@vp/voter-portal-util-helpers';
 import { By } from '@angular/platform-browser';
+import { ChangeDetectorRef } from "@angular/core";
 
 jest.mock('@vp/voter-portal-util-helpers', () => ({
 	getAccumulation: jest.fn(),
@@ -24,6 +25,11 @@ jest.mock('@vp/voter-portal-util-helpers', () => ({
 describe('ModalCandidateSelectorComponent', () => {
 	let component: ModalCandidateSelectorComponent;
 	let fixture: ComponentFixture<ModalCandidateSelectorComponent>;
+
+	function detectChanges() {
+		fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+		fixture.detectChanges();
+	}
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
@@ -52,7 +58,7 @@ describe('ModalCandidateSelectorComponent', () => {
 				};
 			});
 
-		fixture.detectChanges();
+		detectChanges();
 	});
 
 	function getEnabledSelector() {
@@ -110,7 +116,7 @@ describe('ModalCandidateSelectorComponent', () => {
 		component.isSelectedOnCurrentPosition = false;
 		component.hasReachedMaximumAccumulation = false;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getEnabledSelector()).toBeTruthy();
 		expect(getDisabledSelector()).toBeNull();
@@ -119,7 +125,7 @@ describe('ModalCandidateSelectorComponent', () => {
 	it('should render the disabled selector when the candidate is not eligible', () => {
 		component.isEligible = false;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getDisabledSelector()).toBeTruthy();
 		expect(getEnabledSelector()).toBeNull();
@@ -128,7 +134,7 @@ describe('ModalCandidateSelectorComponent', () => {
 	it('should render the disabled selector when the candidate is selected on the current position', () => {
 		component.isSelectedOnCurrentPosition = true;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getDisabledSelector()).toBeTruthy();
 		expect(getEnabledSelector()).toBeNull();
@@ -137,7 +143,7 @@ describe('ModalCandidateSelectorComponent', () => {
 	it('should render the disabled selector when the candidate has reached the maximum accumulation', () => {
 		component.hasReachedMaximumAccumulation = true;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getDisabledSelector()).toBeTruthy();
 		expect(getEnabledSelector()).toBeNull();

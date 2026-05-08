@@ -5,7 +5,7 @@
 /* eslint-disable */
 export default {
 	displayName: 'launcher',
-	preset: '../../../jest.preset.js',
+	preset: '../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/launcher',
 	transform: {

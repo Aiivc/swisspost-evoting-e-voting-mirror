@@ -22,7 +22,7 @@ REM Loop through startup arguments
 if "%2" == "-p" set "PROFILE=true" & set "PROFILE_VALUE=%3" & shift & shift & goto :setStartupOptions
 if "%2" == "-d" set "DEBUG_ENABLED=true" & set "DEBUG_PORT=%3" & shift & shift & goto :setStartupOptions
 if "%2" == "-w" set "USE_WINDOW=true" & shift & goto :setStartupOptions
-if "%2" == "-proxy" set PROXY_CONF=%~3 & shift & shift & goto :setStartupOptions
+if "%2" == "-f" set "PROXY_FILE=%~3" & shift & shift & goto :setStartupOptions
 
 REM Profile argument is mandatory
 if not "%PROFILE%" == "true" echo Missing "-p [profile]" & goto :end
@@ -41,8 +41,8 @@ REM Spring Boot configuration
 set "SPRING_CONFIG_ADDITIONAL=--spring.config.additional-location=%cd%\"
 set "SPRING_PROFILE=--spring.profiles.active=%PROFILE_VALUE%"
 
-REM Build startup command
-set "STARTUP=%JAVA_BIN% %JVM_OPTIONS% %PROXY_CONF% %SDM_DEBUG% %SDM_JAR% %SPRING_CONFIG_ADDITIONAL% %SPRING_PROFILE%"
+REM Build startup command (proxy config is read from a JVM argfile, not the command line)
+set "STARTUP=%JAVA_BIN% %JVM_OPTIONS% @%PROXY_FILE% %SDM_DEBUG% %SDM_JAR% %SPRING_CONFIG_ADDITIONAL% %SPRING_PROFILE%"
 
 if "%DEBUG_ENABLED%" == "true" (
     echo %STARTUP% > startup-command.txt

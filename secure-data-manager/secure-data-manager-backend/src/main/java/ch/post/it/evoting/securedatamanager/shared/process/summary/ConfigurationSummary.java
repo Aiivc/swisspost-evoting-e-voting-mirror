@@ -73,8 +73,8 @@ public class ConfigurationSummary {
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		checkNotNull(evotingFromDate);
 		checkNotNull(evotingToDate);
-		checkArgument(evotingFromDate.isBefore(evotingToDate) || evotingFromDate.equals(evotingToDate),
-				"The evotingFromDate must not be after the evotingToDate.");
+		checkArgument(evotingFromDate.isBefore(evotingToDate),
+				"The evotingFromDate must be strictly before the evotingToDate.");
 		this.evotingFromDate = evotingFromDate;
 		this.evotingToDate = evotingToDate;
 		checkArgument(gracePeriod >= 0, "The grace period must be positive.");

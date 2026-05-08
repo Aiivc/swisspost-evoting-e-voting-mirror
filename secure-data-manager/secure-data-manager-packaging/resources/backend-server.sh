@@ -14,7 +14,7 @@ ACTION=$1
 shift
 
 # Set startup options
-while getopts "p:d:w:i:" opt; do
+while getopts "p:d:w:i:f:" opt; do
   case ${opt} in
     p)
       PROFILE=true
@@ -29,6 +29,9 @@ while getopts "p:d:w:i:" opt; do
       ;;
     i)
       PID=$OPTARG
+      ;;
+    f)
+      PROXY_FILE=$OPTARG
       ;;
     \?)
       echo "Invalid option: -$OPTARG" 1>&2
@@ -57,8 +60,12 @@ if [[ "$DEBUG_ENABLED" == "true" ]]; then
     SDM_DEBUG="-Djava.rmi.server.hostname=localhost -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=$DEBUG_PORT"
 fi
 
-# Startup Spring Boot
-STARTUP="$JAVA_BIN $JVM_OPTIONS $SDM_DEBUG $SDM_JAR $SPRING_CONFIG_ADDITIONAL $SPRING_PROFILE"
+# Startup Spring Boot (proxy config is read from a JVM argfile, not the command line)
+PROXY_ARG=""
+if [[ -n "$PROXY_FILE" ]]; then
+    PROXY_ARG="@$PROXY_FILE"
+fi
+STARTUP="$JAVA_BIN $JVM_OPTIONS $PROXY_ARG $SDM_DEBUG $SDM_JAR $SPRING_CONFIG_ADDITIONAL $SPRING_PROFILE"
 
 if [[ "$ACTION" == "startup" ]]; then
     if [[ "$USE_WINDOW" == "true" ]]; then

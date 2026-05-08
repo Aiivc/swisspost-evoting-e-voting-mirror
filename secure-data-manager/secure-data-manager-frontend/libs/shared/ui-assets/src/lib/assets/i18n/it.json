@@ -48,13 +48,13 @@
 		"EXPORT_TO_ONLINE_3": "Esporta [3]",
 		"IMPORT_FROM_SETUP_3": "Importa [3]",
 		"UPLOAD_CONFIGURATION_1": "Carica configurazione 1",
-		"CONSTITUTE_ELECTORAL_BOARD": "Scheda elettorale",
+		"CONSTITUTE_ELECTORAL_BOARD": "Commissione elettorale",
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Esporta [4]",
 		"IMPORT_FROM_SETUP_4": "Importa [4]",
 		"CONFIGURE_VOTER_PORTAL": "Configura il portale di voto",
 		"UPLOAD_CONFIGURATION_2": "Carica configurazione 2",
-		"MIX_DOWNLOAD": "Miscela e scarica",
+		"MIX_DOWNLOAD": "Mescola e scarica",
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
 		"IMPORT_FROM_ONLINE_5": "Importa [5]",
 		"DECRYPT": "Decritta",
@@ -64,8 +64,8 @@
 		"boardMembers": {
 			"password": "Password impostata:",
 			"activeMember": "Membro attivo attuale:",
-			"membersWithoutPassword": "Membri successivi della scheda",
-			"membersWithPassword": "Membri precedenti della scheda",
+			"membersWithoutPassword": "Membri successivi della commissione",
+			"membersWithPassword": "Membri precedenti della commissione",
 			"allPasswordsSet": "Tutte le password sono impostate, si prega di continuare.",
 			"allPasswordsSetTitle": "Password"
 		},
@@ -190,8 +190,8 @@
 		}
 	},
 	"preCompute": {
-		"title": "Precomputazione delle Schede Elettorali",
-		"instruction": "Si prega di avviare la precomputazione dei set di schede elettorali.",
+		"title": "Precomputazione delle carte di legittimazione",
+		"instruction": "Si prega di avviare la precomputazione delle carte di legittimazione.",
 		"pageActions": {
 			"preCompute": "Precompute",
 			"instruction": "Si prega di avviare la precomputazione.",
@@ -277,14 +277,14 @@
 		}
 	},
 	"generate": {
-		"title": "Generazione delle Schede Elettorali",
+		"title": "Generazione delle carte di legittimazione",
 		"instruction": "Si prega di attendere il completamento della generazione.",
 		"description": "Si prega di attendere fino al termine della generazione.",
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione.",
 			"inProgress": "Generazione in corso...",
-			"processCompleted": "Tutte le schede elettorali sono state generate.",
+			"processCompleted": "Tutte le carte di legittimazione sono state generate.",
 			"error": "La generazione non è riuscita. Riprovare."
 		}
 	},
@@ -323,21 +323,21 @@
 		}
 	},
 	"constituteElectoralBoard": {
-		"title": "Costituzione della Scheda Elettorale",
-		"instruction": "Si prega di impostare la propria password della scheda elettorale.",
+		"title": "Costituzione della commissione elettorale",
+		"instruction": "Si prega di impostare la propria password della commissione elettorale.",
 		"pageActions": {
 			"setAllPasswords": "Si prega di impostare tutte le password.",
-			"allPasswordsSet": "È possibile costituire la scheda elettorale.",
+			"allPasswordsSet": "È possibile costituire la commissione elettorale.",
 			"constitute": "Costituisci",
-			"instruction": "Si prega di avviare la costituzione del comitato elettorale.",
+			"instruction": "Si prega di avviare la costituzione della commissione elettorale.",
 			"inProgress": "Costituzione in corso...",
-			"complete": "La scheda elettorale è stata costituita con successo.",
-			"error": "La costituzione della scheda elettorale non è riuscita. Riprovare."
+			"complete": "La commissione elettorale è stata costituita con successo.",
+			"error": "La costituzione della commissione elettorale non è riuscita. Riprovare."
 		}
 	},
 	"compute": {
-		"title": "Calcolo delle Schede Elettorali",
-		"instruction": "Si prega di avviare il calcolo dei set di schede elettorali.",
+		"title": "Calcolo delle carte di legittimazione",
+		"instruction": "Si prega di avviare il calcolo delle carte di legittimazione.",
 		"pageActions": {
 			"compute": "Calcola",
 			"instruction": "Si prega di avviare il calcolo.",
@@ -383,14 +383,14 @@
 		}
 	},
 	"download": {
-		"title": "Scarica Schede Elettorali",
-		"instruction": "Si prega di avviare il download delle schede elettorali.",
+		"title": "Scarica le carte di legittimazione",
+		"instruction": "Si prega di avviare lo scaricamento delle carte di legittimazione.",
 		"pageActions": {
 			"download": "Scarica",
-			"instruction": "Si prega di avviare il download.",
-			"inProgress": "Scarica in corso...",
-			"complete": "Le schede elettorali sono state scaricate con successo.",
-			"error": "Il download non è riuscito. Riprovare."
+			"instruction": "Si prega di avviare lo scaricamento.",
+			"inProgress": "Scaricamento in corso...",
+			"complete": "Le carte di legittimazione sono state scaricate con successo.",
+			"error": "Lo scaricamento non è riuscito. Riprovare."
 		}
 	},
 	"generatePrintFile": {
@@ -459,28 +459,28 @@
 		}
 	},
 	"mixAndDownload": {
-		"title": "Miscelazione e Scaricamento Cabina/e Elettorale/i",
-		"instruction": "È possibile miscelare e scaricare cabine elettorali di test e regolari, esportare cabine elettorali di test.",
+		"title": "Mescolamento e scaricamento urna/e",
+		"instruction": "È possibile mescolare e scaricare urne di test e regolari, esportare urne di test.",
 		"uploadedBoxesSection": {
-			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
-			"mixAndDownload": "Miscela e Scarica Cabine Elettorali",
-			"mixAndDownloadInProgress": "Miscela e Scarica in corso...",
-			"error": "La miscelazione e il download non sono riusciti."
+			"mixAndDownloadReady": "Si prega di selezionare le urne da mescolare e scaricare",
+			"mixAndDownload": "Mescola e scarica urne",
+			"mixAndDownloadInProgress": "Mescolamento e scaricamento in corso...",
+			"error": "Il mescolamento e lo scaricamento non sono riusciti."
 		},
 		"exportSection": {
 			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne mescolate e scaricate.",
-			"mixAndDownloadComplete": "Tutte le cabine elettorali sono state miscelate e scaricate",
+			"mixAndDownloadComplete": "Tutte le urne sono state mescolate e scaricate.",
 			"exportTemporary": "Esportazione parziale",
 			"error": "L'esportazione non è riuscita."
 		},
 		"confirmation": {
-			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
-			"body": "Per favore conferma la miscelazione e il download della/e {{productiveBallotBoxCount}} Cabina/e Elettorale/i produttiva/e e della/e {{testBallotBoxCount}} Cabina/e Elettorale/i di prova:"
+			"title": "Conferma mescolamento e scaricamento urne",
+			"body": "Per favore conferma il mescolamento e lo scaricamento della/e {{productiveBallotBoxCount}} urna/e produttiva/e e della/e {{testBallotBoxCount}} urna/e di prova:"
 		}
 	},
 	"authoriseDecrypt": {
-		"title": "Autorizza Decrittazione della Scheda Elettorale",
-		"instruction": "Si prega di inserire la propria password della scheda elettorale.",
+		"title": "Autorizza decrittazione della commissione elettorale",
+		"instruction": "Si prega di inserire la propria password della commissione elettorale.",
 		"pageActions": {
 			"setAllPasswords": "Si prega di inserire tutte le password.",
 			"allPasswordsSet": "È ora possibile decrittare.",
@@ -492,11 +492,11 @@
 		}
 	},
 	"decrypt": {
-		"title": "Decrittazione Cabine Elettorali",
-		"instruction": "È possibile decrittare cabine elettorali di test e regolari.",
+		"title": "Decrittazione urne",
+		"instruction": "È possibile decrittare urne di test e regolari.",
 		"mixedAndDownloadedBoxesSection": {
-			"decryptionReady": "Si prega di selezionare le cabine elettorali da decrittare",
-			"decryption": "Decrittazione Cabine Elettorali",
+			"decryptionReady": "Si prega di selezionare le urne da decrittare",
+			"decryption": "Decrittazione urne",
 			"decryptionInProgress": "Decrittazione in corso...",
 			"error": {
 				"DEFAULT": "La decrittazione non è riuscita.",
@@ -505,7 +505,7 @@
 		},
 		"tallySection": {
 			"fullTallyNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne decrittate. Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
-			"fullTallyReady": "Tutte le cabine elettorali sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
+			"fullTallyReady": "Tutte le urne sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
 		}
 	},
 	"semanticInformation": {
@@ -514,16 +514,16 @@
 	},
 	"ballotBoxList": {
 		"category": "Categoria",
-		"name": "Cabina Elettorale",
+		"name": "Urna",
 		"from": "Da",
 		"to": "A",
 		"grace": "Periodo di grazia",
-		"id": "ID Cabina Elettorale",
+		"id": "ID Urna",
 		"status": "Stato",
-		"selectAll": "Seleziona tutte le cabine elettorali disponibili."
+		"selectAll": "Seleziona tutte le urne disponibili."
 	},
 	"ballotBoxListItem": {
-		"select": "Seleziona cabine elettorali: {{name}}.",
+		"select": "Seleziona urne: {{name}}.",
 		"category": {
 			"TEST": "Test",
 			"REGULAR": "Regolare"
@@ -531,9 +531,9 @@
 		"gracePeriod": "{{gracePeriod}} s",
 		"status": {
 			"uploaded": "Caricato",
-			"mixing": "Miscelazione in corso...",
+			"mixing": "Mescolamento in corso...",
 			"downloading": "Scaricamento in corso...",
-			"mixedAndDownloaded": "Miscelato e Scaricato",
+			"mixedAndDownloaded": "Mescolato e scaricato",
 			"decrypting": "Decrittazione in corso...",
 			"decrypted": "Decrittato",
 			"error": {
@@ -587,24 +587,25 @@
 			"connectionConfigSection": {
 				"title": "Configurazione della connessione",
 				"voterPortalHost": "URL del portale di voto",
-				"votingServerHost": "URL del Server di Voto",
+				"votingServerHost": "URL del server di voto",
 				"twoWaySSLLocation": "Posizione del keystore TLS bidirezionale (.file p12)",
 				"twoWaySSLPwdLocation": "Posizione della password TLS bidirezionale (.file txt)",
 				"useProxy": "Utilizare un proxy",
 				"proxyConfig": "Configurazione del proxy",
-				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
+				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com",
+				"proxyConfigError": "Configurazione proxy non valida. Ogni riga deve utilizzare una proprietà proxy nota (ad es. http.proxyHost, http.proxyPort) con un valore valido. I caratteri speciali non sono consentiti."
 			},
 			"dataSection": {
-				"title": "Spazio di Lavoro e Scambio Dati",
-				"workspaceFolder": "Cartella dello Spazio di Lavoro",
-				"workspaceFolderError": "La Cartella dello Spazio di Lavoro non esiste.",
-				"outputFolder": "Cartella di Esportazione",
+				"title": "Spazio di lavoro e scambio dati",
+				"workspaceFolder": "Cartella dello spazio di lavoro",
+				"workspaceFolderError": "La cartella dello spazio di lavoro non esiste.",
+				"outputFolder": "Cartella di esportazione",
 				"externalConfigurationFolder": "Posizione della configurazione esterna (configuration-anonymized.xml).",
-				"printFolder": "Cartella dei Dati di Stampa",
-				"verifierFolder": "Cartella dei Dati del Verifier",
-				"tallyFolder": "Cartella dei Dati del Tally",
-				"voterPortalConfigurationFolder": "Cartella della Configurazione del Portale di Voto",
-				"disFolder": "Cartella dei Dati del DIS",
+				"printFolder": "Cartella dei dati di stampa",
+				"verifierFolder": "Cartella dei dati del Verifier",
+				"tallyFolder": "Cartella dei dati del Tally",
+				"voterPortalConfigurationFolder": "Cartella della configurazione del portale di voto",
+				"disFolder": "Cartella dei dati del DIS",
 				"password": "Password di cifratura per import/export SDM e insieme di dati del Verifier"
 			},
 			"directTrustSection": {

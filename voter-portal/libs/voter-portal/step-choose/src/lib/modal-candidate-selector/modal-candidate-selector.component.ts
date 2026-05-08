@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { AfterContentInit, Component, Input } from '@angular/core';
+import { AfterContentInit, ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import {
 	Candidate,
 	ChosenCandidate,
@@ -13,6 +13,7 @@ import { getAccumulation, isEligible } from '@vp/voter-portal-util-helpers';
 	selector: 'vp-modal-candidate-selector',
 	templateUrl: './modal-candidate-selector.component.html',
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalCandidateSelectorComponent implements AfterContentInit {
 	@Input({ required: true }) electionInformation!: ElectionInformation;

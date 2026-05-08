@@ -592,7 +592,8 @@
 				"twoWaySSLPwdLocation": "Two way TLS password location (.txt file)",
 				"useProxy": "Use a proxy",
 				"proxyConfig": "Proxy configuration.",
-				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
+				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com",
+				"proxyConfigError": "Invalid proxy configuration. Each line must use a known proxy property (e.g., http.proxyHost, http.proxyPort) with a valid value. Special characters are not allowed."
 			},
 			"dataSection": {
 				"title": "Workspace & Data Exchange",

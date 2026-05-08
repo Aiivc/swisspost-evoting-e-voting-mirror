@@ -1,5 +1,21 @@
 # Changelog
 
+## Release 1.5.4
+
+Release 1.5.4 incorporates the following improvements:
+
+* Added support for the eGovernment token extended authentication factor.
+* [Secure Data Manager] Prevented OS command injection via the proxy configuration.
+* [Secure Data Manager] Improved validation of ballot box start and end dates.
+* [Voting Server] Refactored the ContextHolder to prevent HTTP 412 Precondition Failed errors.
+* [Voter Portal] Fixed performance issues for elections with a large number of candidates.
+* [Voter Portal] Improved certain translations.
+* [Voter Portal] Prevented image tags in the configuration.
+* [Voter Portal] Improved session handling and prevented accidental page refresh on iOS Safari.
+* [Voter Portal] Improved handling of multiple wrong attempts of the extended authentication factor to prevent accidental blocking of a voting card.
+* Various small improvements and bug fixes.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.3.2
 
 Release 1.5.3.2 is a small hotfix and incorporates the following improvements:

@@ -112,14 +112,22 @@ const loadWindowContent = (modeConfig) => {
  * Handles SDM backend startup.
  * Called from preload with "startup-sdm-backend" event.
  */
+const PROXY_FILENAME_PATTERN = /^proxy-jvm-args-profile_\d+\.txt$/;
+
 ipcMain.on('startup-sdm-backend', (event, args) => {
 	const modeConfig = getModeConfig(args.mode);
 
 	const script = isWindows ? 'backend-server.bat' : 'backend-server.sh';
 
+	const spawnArgs = ['startup', args.useWindow ? ' -w' : '', '-p', `profile_${args.profileId}`, args.debug ? '-d' : '', args.debug ? `${modeConfig.debugPort}` : ''];
+
+	if (args.proxyFilename && PROXY_FILENAME_PATTERN.test(args.proxyFilename)) {
+		spawnArgs.push('-f', args.proxyFilename);
+	}
+
 	sdmBackendProcess = spawn(
 		script,
-		['startup', args.useWindow ? ' -w' : '', '-p', `profile_${args.profileId}`, args.debug ? '-d' : '', args.debug ? `${modeConfig.debugPort}` : '', '-proxy', '"' + args.proxy + '"'],
+		spawnArgs,
 		{cwd: exePath + '/resources/', shell: true},
 	);
 

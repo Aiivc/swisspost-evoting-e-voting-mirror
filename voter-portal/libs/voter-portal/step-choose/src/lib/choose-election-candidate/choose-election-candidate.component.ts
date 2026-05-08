@@ -3,6 +3,7 @@
  */
 import {
 	AfterContentInit,
+	ChangeDetectionStrategy,
 	Component,
 	DestroyRef,
 	ElementRef,
@@ -37,11 +38,13 @@ import { FormControl } from '@angular/forms';
 	templateUrl: './choose-election-candidate.component.html',
 	providers: [ChooseFormService],
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChooseElectionCandidateComponent
 	implements AfterContentInit, OnChanges
 {
 	@ViewChild('clearButton') clearButton?: ElementRef<HTMLButtonElement>;
+	@ViewChild('selectionButton') selectionButton?: ElementRef<HTMLButtonElement>;
 	@Input({ required: true }) electionInformation!: ElectionInformation;
 	@Input({ required: true }) emptyPosition!: EmptyPosition;
 	@Input({ required: true }) nextAvailablePosition!: number;
@@ -213,10 +216,9 @@ export class ChooseElectionCandidateComponent
 		this.isFeedbackShown = { deletion: true };
 
 		setTimeout(() => {
-			const selectionButton = document.querySelector<HTMLButtonElement>(
-				`#candidate-${this.positionOnList}-election-${this.electionIdentification}-selection`,
-			);
-			if (selectionButton) selectionButton.focus();
+			if (this.selectionButton) {
+				this.selectionButton.nativeElement.focus();
+			}
 		});
 	}
 

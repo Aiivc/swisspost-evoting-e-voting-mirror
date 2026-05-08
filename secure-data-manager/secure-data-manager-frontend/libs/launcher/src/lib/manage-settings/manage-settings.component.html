@@ -122,7 +122,7 @@
 					<div class="mb-1">
 						<label class="form-label"
 							   for="useProxyInput">
-							<input type="checkbox" id="useProxyInput" (change)="useProxy = !useProxy" [checked]="useProxy"/>
+							<input type="checkbox" id="useProxyInput" (change)="toggleProxy()" [checked]="useProxy"/>
 							{{ 'manageSettings.properties.connectionConfigSection.useProxy' | translate }}
 						</label>
 					</div>
@@ -133,6 +133,13 @@
 								  placeholder="{{ 'manageSettings.properties.connectionConfigSection.proxyConfigPlaceholder' | translate }}">
                 {{ this.settingsForm.controls['proxyConfig'].value }}
               </textarea>
+						@if (settingsForm.controls.proxyConfig.errors?.['proxyConfig']) {
+							<span class="ps-3 pb-4">
+								<i aria-hidden="true" class="ms-3 mb-4 bi me-2 text-danger bi-x-circle">
+									{{ 'manageSettings.properties.connectionConfigSection.proxyConfigError' | translate }}
+								</i>
+							</span>
+						}
 					</div>
 				</div>
 			</div>

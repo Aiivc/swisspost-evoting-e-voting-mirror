@@ -217,6 +217,10 @@ class MockOvBackendService implements BackendService {
 
 		return firstValueFrom(voterPortalConfig$);
 	}
+
+	cleanSessionService(): void {
+		/* do nothing */
+	}
 }
 
 export {MockOvBackendService as OvBackendService};

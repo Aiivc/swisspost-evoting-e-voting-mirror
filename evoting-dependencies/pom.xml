@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.5.4.0-RC1</version>
+		<version>1.5.4.0-RC2</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -21,46 +21,46 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.5.4.0-RC1</crypto-primitives.version>
+		<crypto-primitives.version>1.5.3.0-RC1</crypto-primitives.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.4.0-RC1</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.3.0-RC1</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<testdata.version>1.5.3.0-RC1</testdata.version>
+		<testdata.version>1.5.3.0-RC2</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-server.version>${project.version}</voting-server.version>
 		<xml-signature.version>${project.version}</xml-signature.version>
 
 		<!-- PROD properties -->
 		<!-- version used to patch artemis brought in spring-boot-starter-artemis. Must be aligned with the message broker activemq-artemis version. -->
-		<artemis-jakarta-client.version>2.44.0</artemis-jakarta-client.version>
-		<bouncycastle.version>1.83</bouncycastle.version>
+		<artemis-jakarta-client.version>2.53.0</artemis-jakarta-client.version>
+		<bouncycastle.version>1.84</bouncycastle.version>
 		<flyway-core.version>11.20.3</flyway-core.version>
-		<guava.version>33.5.0-jre</guava.version>
-		<jackson.version>2.21.1</jackson.version>
+		<guava.version>33.6.0-jre</guava.version>
+		<jackson.version>2.21.2</jackson.version>
 		<jakarta.annotation.version>3.0.0</jakarta.annotation.version>
 		<jakarta.jms-api.version>3.1.0</jakarta.jms-api.version>
 		<jakarta.json.version>2.0.1</jakarta.json.version>
 		<jakarta.persistence-api.version>3.1.0</jakarta.persistence-api.version>
 		<jakarta.validation-api.version>3.1.1</jakarta.validation-api.version>
 		<jakarta.xml.bind-api.version>4.0.5</jakarta.xml.bind-api.version>
-		<jaxb-runtime.version>4.0.6</jaxb-runtime.version>
+		<jaxb-runtime.version>4.0.7</jaxb-runtime.version>
 		<picocli.version>4.7.7</picocli.version>
-		<reactor-bom.version>2024.0.15</reactor-bom.version>
+		<reactor-bom.version>2024.0.16</reactor-bom.version>
 		<rsocket-bom.version>1.1.5</rsocket-bom.version>
 		<slf4j.version>2.0.17</slf4j.version>
-		<spring-boot.version>3.5.11</spring-boot.version>
-		<spring.version>6.2.16</spring.version>
+		<spring-boot.version>3.5.14</spring-boot.version>
+		<spring.version>6.2.18</spring.version>
 		<spring-retry.version>2.0.12</spring-retry.version>
 
 		<!-- DEV properties -->
-		<archunit.version>1.4.1</archunit.version>
+		<archunit.version>1.4.2</archunit.version>
 		<junit-jupiter.version>5.14.3</junit-jupiter.version>
-		<mockito.version>5.21.0</mockito.version>
+		<mockito.version>5.23.0</mockito.version>
 		<postgresql.version>42.7.10
 		</postgresql.version> <!-- Upon change, make sure it is still compatible with the postgres database version defined in infrastructure -->
-		<testcontainers.version>2.0.3</testcontainers.version>
+		<testcontainers.version>2.0.4</testcontainers.version>
 
 		<!-- PLUGIN properties -->
 		<download-maven-plugin.version>1.13.0</download-maven-plugin.version>
@@ -72,7 +72,7 @@
 		<maven-dependency-plugin.version>3.10.0</maven-dependency-plugin.version>
 		<maven-install-plugin.version>3.1.4</maven-install-plugin.version>
 		<maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
-		<maven-resources-plugin.version>3.4.0</maven-resources-plugin.version>
+		<maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
 		<maven-scm-plugin.version>2.2.1</maven-scm-plugin.version>
 		<maven-site-plugin.version>4.0.0-M16</maven-site-plugin.version>
 		<maven-surefire-plugin.version>3.5.5</maven-surefire-plugin.version>
@@ -282,6 +282,12 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-artemis</artifactId>
 				<version>${spring-boot.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>org.apache.activemq</groupId>
+						<artifactId>artemis-jakarta-client</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
@@ -306,7 +312,7 @@
 
 			<!-- org.apache.activemq -->
 			<dependency>
-				<groupId>org.apache.activemq</groupId>
+				<groupId>org.apache.artemis</groupId>
 				<artifactId>artemis-jakarta-client</artifactId>
 				<version>${artemis-jakarta-client.version}</version>
 			</dependency>
@@ -637,11 +643,11 @@
 			<properties>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk-25.0.2+10-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk-25.0.3+9-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.2%2B10/OpenJDK25U-jre_x64_windows_hotspot_25.0.2_10.zip
+					https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.3%2B9/OpenJDK25U-jre_x64_windows_hotspot_25.0.3_9.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>1919e7e1603bc5937187139db2d65824f8d95ef42d0423ae9f9f1d9eb97842f6</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>a183e7280220ad5f6fe94ecbf025a5f10fc5797a0b18c600ed8f813c8158c530</openjdk-jre.win64.sha256>
 
 				<!-- docker registry for failsafe testContainers -->
 				<docker.registry/>

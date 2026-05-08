@@ -253,7 +253,32 @@ class ConfigurationSummaryTest {
 				.withConfigurationSignature(configurationSignature);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
-		final String expected = "The evotingFromDate must not be after the evotingToDate.";
+		final String expected = "The evotingFromDate must be strictly before the evotingToDate.";
+		assertEquals(expected, exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("should throw exception when evotingFromDate equals evotingToDate")
+	void shouldThrowExceptionWhenEvotingFromDateEqualsEvotingToDate() {
+		final ConfigurationSummary.Builder builder = new ConfigurationSummary.Builder()
+				.withContestId(contestId)
+				.withContestDescription(contestDescription)
+				.withContestDate(contestDate)
+				.withElectionEventSeed(electionEventSeed)
+				.withEvotingFromDate(evotingFromDate)
+				.withEvotingToDate(evotingFromDate)
+				.withGracePeriod(gracePeriod)
+				.withVoterTotal(voterTotal)
+				.withExtendedAuthenticationType(extendedAuthenticationType)
+				.withElectoralBoard(electoralBoard)
+				.withElectionGroups(electionGroups)
+				.withVotes(votes)
+				.withAuthorizations(authorizations)
+				.withPreconfigureSummary(preconfigureSummary)
+				.withConfigurationSignature(configurationSignature);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
+
+		final String expected = "The evotingFromDate must be strictly before the evotingToDate.";
 		assertEquals(expected, exception.getMessage());
 	}
 

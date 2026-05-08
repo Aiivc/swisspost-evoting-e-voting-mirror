@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 let nextIndex = 0;
 
@@ -9,6 +9,7 @@ let nextIndex = 0;
 	selector: 'vp-modal-candidate-selector-disabled',
 	templateUrl: './modal-candidate-selector-disabled.component.html',
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalCandidateSelectorDisabledComponent {
 	@Input({ required: true }) isEligible!: boolean;

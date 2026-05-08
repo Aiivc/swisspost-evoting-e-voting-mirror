@@ -8,6 +8,7 @@ import {Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {Settings} from '@sdm/shared-util-types';
 import {SeedValidator} from './seed.validator';
+import {ProxyConfigValidator} from './proxy-config.validator';
 import {PasswordValidators} from '@sdm/shared-feature-passwords';
 import {PageTitleComponent, PolicyComponent} from '@sdm/shared-ui-components';
 import {NgxMaskDirective} from 'ngx-mask';
@@ -96,7 +97,7 @@ export class ManageSettingsComponent implements OnInit {
 				choiceCodeGenerationChunkSize: [100],
 				directTrustLocation: [''],
 				directTrustPwdLocation: [''],
-				proxyConfig: [''],
+				proxyConfig: ['', {validators: [ProxyConfigValidator.validate()]}],
 			},
 			{
 				validators: this.formControlValidator.bind(this)
@@ -128,6 +129,13 @@ export class ManageSettingsComponent implements OnInit {
 			proxyConfig: this.settings?.proxyConfig,
 		});
 		this.useProxy = !!this.settings?.proxyConfig;
+	}
+
+	toggleProxy() {
+		this.useProxy = !this.useProxy;
+		if (!this.useProxy) {
+			this.settingsForm.controls.proxyConfig.setValue('');
+		}
 	}
 
 	get mode(): FormControl<string> {

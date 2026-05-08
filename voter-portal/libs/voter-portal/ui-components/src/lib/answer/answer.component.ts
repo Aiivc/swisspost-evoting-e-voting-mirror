@@ -3,6 +3,7 @@
  */
 import {
 	AfterContentInit,
+	ChangeDetectionStrategy,
 	Component,
 	ElementRef,
 	HostBinding,
@@ -15,6 +16,7 @@ import {
 	selector: 'vp-answer',
 	standalone: false,
 	template: ` <ng-content /> `,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnswerComponent implements AfterContentInit {
 	@HostBinding('class.active') @Input() isActive?: boolean;

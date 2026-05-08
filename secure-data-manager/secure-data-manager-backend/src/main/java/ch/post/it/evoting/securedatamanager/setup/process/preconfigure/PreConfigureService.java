@@ -58,7 +58,11 @@ public class PreConfigureService {
 		final Configuration configuration = setupEvotingConfigFileRepository.loadExternalConfiguration()
 				.orElseThrow(() -> new PreviewSummaryException("The configuration-anonymized file does not exist."));
 
-		return summaryService.getConfigurationSummary(configuration);
+		try {
+			return summaryService.getConfigurationSummary(configuration);
+		} catch (final IllegalArgumentException e) {
+			throw new PreviewSummaryException(e.getMessage());
+		}
 	}
 
 	/**

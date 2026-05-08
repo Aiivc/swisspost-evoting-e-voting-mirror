@@ -3,6 +3,7 @@
  */
 import {
 	AfterContentInit,
+	ChangeDetectionStrategy,
 	Component,
 	DestroyRef,
 	EventEmitter,
@@ -28,6 +29,7 @@ import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 	templateUrl: './choose-election-list.component.html',
 	providers: [ChooseFormService],
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChooseElectionListComponent implements AfterContentInit {
 	@Input({ required: true }) electionInformation!: ElectionInformation;

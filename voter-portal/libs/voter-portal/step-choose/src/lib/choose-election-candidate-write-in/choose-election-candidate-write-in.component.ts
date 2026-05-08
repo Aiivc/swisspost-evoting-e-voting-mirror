@@ -3,6 +3,7 @@
  */
 import {
 	AfterContentInit,
+	ChangeDetectionStrategy,
 	Component,
 	ElementRef,
 	inject,
@@ -30,6 +31,7 @@ import { take } from 'rxjs/operators';
 	selector: 'vp-choose-election-candidate-write-in',
 	templateUrl: './choose-election-candidate-write-in.component.html',
 	standalone: false,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChooseElectionCandidateWriteInComponent
 	implements OnChanges, AfterContentInit, OnDestroy

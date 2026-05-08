@@ -60,6 +60,7 @@
 	<div class="d-flex flex-wrap align-items-center justify-content-sm-end gap-1">
 		<!-- Candidate modal opening button -->
 		<button
+				#selectionButton
 				(blur)="removeScreenReaderFeedbacks()"
 				(click)="openCandidateSelectionModal()"
 				[ngClass]="isPositionEmpty ? 'btn-outline-dark w-100' : 'btn-link my-n2'"

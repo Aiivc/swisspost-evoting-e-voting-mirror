@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/domain/voting/sendvote/voter-portal-config.schema.json",
+	"$id": "https://evoting.ch/domain/setup/voter-portal-config.schema.json",
 	"title": "Voter Portal Configuration",
 	"description": "The configuration of the Voter Portal.",
 	"type": "object",
@@ -14,7 +14,7 @@
 			],
 			"description": "The type of the extended authentication. Can be 'dob' (Date Of Birth), 'yob' (Year Of Birth), or 'egovtoken' (eGov Token)."
 		},
-			"eGovTokenRedirectUrl": {
+		"eGovTokenRedirectUrl": {
 			"type": "string",
 			"description": "Url of the e-government portal. Used only for the eGovToken extended authentication factor type."
 		},
@@ -36,6 +36,7 @@
 			"required": [
 				"writeIns"
 			],
+			"additionalProperties": false,
 			"description": "Capabilities specific to the contests."
 		},
 		"requestTimeout": {
@@ -62,6 +63,7 @@
 				"sendVote",
 				"confirmVote"
 			],
+			"additionalProperties": false,
 			"description": "The timeout durations of the different requests sent by the voter portal. Each duration should be equal to or smaller than the 'responseCompletion.defaultTimeout' value defined in the Voting Server."
 		},
 		"header": {
@@ -98,6 +100,7 @@
 							"height",
 							"color"
 						],
+						"additionalProperties": false,
 						"description": "A line displayed below the navigation bar."
 					}
 				}
@@ -105,6 +108,7 @@
 			"required": [
 				"logoHeight"
 			],
+			"additionalProperties": false,
 			"description": "Header related settings."
 		},
 		"translatePlaceholders": {
@@ -157,6 +161,7 @@
 				"voting_card_remark_2",
 				"voting_card_remark_3"
 			],
+			"additionalProperties": false,
 			"description": "The translations of the placeholders in the voter portal."
 		},
 		"additionalLegalTerms": {
@@ -190,6 +195,7 @@
 							"terms",
 							"confirm"
 						],
+						"additionalProperties": false,
 						"description": "A section of the legal terms containing a title, the terms and a confirm text"
 					},
 					"minItems": 1,
@@ -200,6 +206,7 @@
 				"mainTitle",
 				"sections"
 			],
+			"additionalProperties": false,
 			"description": "The legal terms of the landing page."
 		},
 		"additionalFAQs": {
@@ -222,7 +229,8 @@
 				"required": [
 					"faqTitle",
 					"content"
-				]
+				],
+				"additionalProperties": false
 			},
 			"description": "Additional FAQ sections to add to the Help page. These additional FAQ sections are added at the top of the FAQ sections list in the order defined in this configuration."
 		}
@@ -239,23 +247,23 @@
 			"type": "object",
 			"properties": {
 				"DE": {
-					"type": "string",
+					"$ref": "#/$defs/safeString",
 					"description": "The text in German."
 				},
 				"FR": {
-					"type": "string",
+					"$ref": "#/$defs/safeString",
 					"description": "The text in French."
 				},
 				"IT": {
-					"type": "string",
+					"$ref": "#/$defs/safeString",
 					"description": "The text in Italian."
 				},
 				"RM": {
-					"type": "string",
+					"$ref": "#/$defs/safeString",
 					"description": "The text in Rumantsch."
 				},
 				"EN": {
-					"type": "string",
+					"$ref": "#/$defs/safeString",
 					"description": "The text in English."
 				}
 			},
@@ -265,6 +273,7 @@
 				"IT",
 				"RM"
 			],
+			"additionalProperties": false,
 			"description": "The text in all official languages."
 		},
 		"height": {
@@ -285,7 +294,15 @@
 				"desktop",
 				"mobile"
 			],
+			"additionalProperties": false,
 			"description": "The height in pixels."
+		},
+		"safeString": {
+			"type": "string",
+			"not": {
+				"pattern": "<[iI][mM]([gG]|[aA][gG][eE])[\\s>/]|\\b[dD][aA][tT][aA]:[iI][mM][aA][gG][eE][/;,]"
+			},
+			"description": "A string that must not contain image tags (<img>, <image>) or data:image URLs."
 		}
 	}
 }

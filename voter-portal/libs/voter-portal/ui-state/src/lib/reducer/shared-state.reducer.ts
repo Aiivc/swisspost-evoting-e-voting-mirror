@@ -71,7 +71,6 @@ const stateReducer = createReducer(
 		voteSentButNotCastInPreviousSession: false,
 		voteCastInPreviousSession: false,
 		error: null,
-		confirmationKey: null,
 		voteCastReturnCode: null,
 		hasSubmittedAnswer: false,
 		loading: true,
@@ -171,16 +170,14 @@ const stateReducer = createReducer(
 		loading: false,
 		error: error,
 	})),
-	on(VerifyActions.castVoteClicked, (state, { confirmationKey }) => ({
+	on(VerifyActions.castVoteClicked, (state) => ({
 		...state,
-		confirmationKey,
 		loading: true,
 		error: null,
 	})),
 	on(VerifyActions.castVoteLoaded, (state, { voteCastReturnCode }) => ({
 		...state,
 		voteCastReturnCode,
-		confirmationKey: null,
 		votesTexts: null,
 		electionsTexts: null,
 		writeInAlphabet: null,

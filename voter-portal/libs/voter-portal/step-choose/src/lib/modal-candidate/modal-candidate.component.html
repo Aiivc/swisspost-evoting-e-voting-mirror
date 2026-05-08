@@ -104,7 +104,7 @@
 				'candidateselection.searchresults.nosearch'
 					| translate: searchResultsProperties
 			}}
-		} @else if (displayCandidateLine1.value && !filteredCandidates.length) {
+		} @else if (displayCandidateLine1.value && !filteredCandidates().length) {
 			{{ 'candidateselection.searchresults.noresults' | translate }}
 		} @else {
 			{{
@@ -124,7 +124,7 @@
 
 	<ul class="list-group list-group-flush mt-3">
 		@for (
-			candidate of filteredCandidates;
+			candidate of filteredCandidates();
 			track candidate.candidateIdentification
 		) {
 			<li class="list-group-item">

@@ -7,10 +7,16 @@ import { MockModule, MockPipe } from 'ng-mocks';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
 import { By } from '@angular/platform-browser';
+import { ChangeDetectorRef } from "@angular/core";
 
 describe('ModalCandidateSelectorDisabledComponent', () => {
 	let component: ModalCandidateSelectorDisabledComponent;
 	let fixture: ComponentFixture<ModalCandidateSelectorDisabledComponent>;
+
+	function detectChanges() {
+		fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+		fixture.detectChanges();
+	}
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
@@ -23,7 +29,7 @@ describe('ModalCandidateSelectorDisabledComponent', () => {
 
 		fixture = TestBed.createComponent(ModalCandidateSelectorDisabledComponent);
 		component = fixture.componentInstance;
-		fixture.detectChanges();
+		detectChanges();
 	});
 
 	function getButton() {
@@ -45,7 +51,7 @@ describe('ModalCandidateSelectorDisabledComponent', () => {
 	it('should display "not eligible" message when isEligible is false', () => {
 		component.isEligible = false;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getMessage().nativeElement.textContent.trim()).toBe(
 			'candidateselection.candidateresult.noteligible',
@@ -56,7 +62,7 @@ describe('ModalCandidateSelectorDisabledComponent', () => {
 		component.isEligible = true;
 		component.isSelectedOnCurrentPosition = true;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getMessage().nativeElement.textContent.trim()).toBe(
 			'candidateselection.candidateresult.alreadyselectedonposition',
@@ -69,7 +75,7 @@ describe('ModalCandidateSelectorDisabledComponent', () => {
 		component.hasReachedMaximumAccumulation = true;
 		component.maximumAccumulation = 2;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getMessage().nativeElement.textContent.trim()).toBe(
 			'candidateselection.candidateresult.maximumaccumulationreached',
@@ -82,7 +88,7 @@ describe('ModalCandidateSelectorDisabledComponent', () => {
 		component.hasReachedMaximumAccumulation = false;
 		component.maximumAccumulation = 1;
 
-		fixture.detectChanges();
+		detectChanges();
 
 		expect(getMessage().nativeElement.textContent.trim()).toBe(
 			'candidateselection.candidateresult.alreadyselected',

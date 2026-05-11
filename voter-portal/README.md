@@ -12,7 +12,7 @@ The voter-portal provides a front-end for the voter and covers the entire voting
 - providing a help menu to the voter.
 
 Moreover, the voter-portal supports four languages (German, French, Italian, Rumantsch) and
-authentication factors in addition to the Start Voting Key (date of birth, year of birth).
+authentication factors in addition to the Start Voting Key (date of birth, year of birth, eGovernment token).
 
 The voter-portal supports multiple electoral models:
 
@@ -72,16 +72,44 @@ This configuration file should contain various parameters described below.
 ### Extended authentication factor (mandatory)
 
 To render the corresponding extended authentication factor UI component, the `identification` key must be configured
-with `dob` or `yob`.
+with one of the following values:
 
-| Value | Description                                                      |
-|-------|------------------------------------------------------------------|
-| `dob` | "date of birth" rendered as a full date with `DD.MM.YYYY` format |
-| `yob` | "year of birth" rendered as a date with `YYYY` format            |
+| Value        | Description                                                                                                        |
+|--------------|--------------------------------------------------------------------------------------------------------------------|
+| `dob`        | "date of birth" rendered as a full date with `DD.MM.YYYY` format.                                                  |
+| `yob`        | "year of birth" rendered as a date with `YYYY` format.                                                             |
+| `egovtoken`  | eGovernment token authentication. The voter is redirected to an external portal. Requires `eGovTokenRedirectUrl`.  |
 
 ```json5
 {
 	"identification": "dob"
+}
+```
+
+#### eGovernment token redirect URL (mandatory for `egovtoken`)
+
+When using the `egovtoken` identification type, the `eGovTokenRedirectUrl` key must be configured with
+the URL of the eGovernment portal to which the voter is redirected for authentication.
+
+```json5
+{
+	"identification": "egovtoken",
+	"eGovTokenRedirectUrl": "https://egov.example.ch/auth"
+}
+```
+
+#### Maximum extended factor attempts (optional)
+
+The `maxExtendedFactorAttempts` key configures the maximum number of consecutive failed extended authentication factor
+attempts before the start button is blocked. This setting applies only to the `dob` and `yob` identification types.
+
+| Key                         | Data type | Default | Min | Max | Description                                                        |
+|-----------------------------|-----------|---------|-----|-----|--------------------------------------------------------------------|
+| `maxExtendedFactorAttempts` | `integer` | 3       | 1   | 5   | Maximum number of failed attempts before blocking the voting card. |
+
+```json5
+{
+	"maxExtendedFactorAttempts": 3
 }
 ```
 
@@ -183,7 +211,7 @@ All the values are mandatory, if a value is not defined for an election event pl
 To see where these keys are used you can have a look at the translation files `[LOCALE].json` located
 in `webapps/ROOT/assets/i18n/`.
 
-### Header Customization (mandatory)
+### Header Customization (optional)
 
 The Voter Portal header can be customized to display for example a specific logo. Here are the customizable keys in
 the `header` node.
@@ -332,6 +360,15 @@ Here are the customizable keys in the `additionalFAQs` node.
 	]
 }
 ```
+
+### Security: Safe strings
+
+All text values in the configuration are validated against a safe string policy. The following content is **not allowed** in any text field:
+
+- HTML image tags (`<img>`, `<image>`)
+- `data:image` URLs
+
+This validation prevents the injection of arbitrary images into the voter portal. Other HTML tags such as `<a>` and `<br/>` are permitted.
 
 ## Development
 

@@ -73,9 +73,9 @@
 					"$ref": "#/$defs/height",
 					"description": "The height of the logo in pixels."
 				},
-				"reversed": {
-					"type": "boolean",
-					"description": "If true the header is reversed, the logo appears on the right. Default is false. "
+			"reverse": {
+				"type": "boolean",
+				"description": "If true the header is reversed, the logo appears on the right. Default is false."
 				},
 				"background": {
 					"type": "string",

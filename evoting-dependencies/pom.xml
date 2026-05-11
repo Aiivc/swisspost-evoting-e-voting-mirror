@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.5.4.0-RC2</version>
+		<version>1.5.4.0-RC3</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
@@ -46,6 +46,7 @@
 		<jakarta.validation-api.version>3.1.1</jakarta.validation-api.version>
 		<jakarta.xml.bind-api.version>4.0.5</jakarta.xml.bind-api.version>
 		<jaxb-runtime.version>4.0.7</jaxb-runtime.version>
+		<netty-bom.version>4.1.133.Final</netty-bom.version>
 		<picocli.version>4.7.7</picocli.version>
 		<reactor-bom.version>2024.0.16</reactor-bom.version>
 		<rsocket-bom.version>1.1.5</rsocket-bom.version>
@@ -58,7 +59,7 @@
 		<archunit.version>1.4.2</archunit.version>
 		<junit-jupiter.version>5.14.3</junit-jupiter.version>
 		<mockito.version>5.23.0</mockito.version>
-		<postgresql.version>42.7.10
+		<postgresql.version>42.7.11
 		</postgresql.version> <!-- Upon change, make sure it is still compatible with the postgres database version defined in infrastructure -->
 		<testcontainers.version>2.0.4</testcontainers.version>
 
@@ -181,6 +182,15 @@
 						<artifactId>spring-boot-starter</artifactId>
 					</exclusion>
 				</exclusions>
+			</dependency>
+
+			<!-- Bump netty versions for security patches -->
+			<dependency>
+				<groupId>io.netty</groupId>
+				<artifactId>netty-bom</artifactId>
+				<version>${netty-bom.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 
 			<dependency>

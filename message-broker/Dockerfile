@@ -1,5 +1,5 @@
 # This version must be aligned with the version of the maven artemis-jakarta-client dependency.
-FROM apache/artemis:2.52.0-alpine@sha256:c050b79cf0b581403bbbe68b5d7b588a8abb9d1ddc29b53300b599c29992c898
+FROM apache/artemis:2.53.0-alpine@sha256:ce784035e4c5c5c91c505d7bd8edb8842559b909f3d5c2fddff968a2accc612e
 
 ENTRYPOINT ["/docker-run.sh"]
 CMD ["run"]

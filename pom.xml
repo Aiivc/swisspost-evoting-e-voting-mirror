@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.5.4.0-RC4</version>
+	<version>1.5.4.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -54,7 +54,7 @@
 		<sonar-maven-plugin.version>5.6.0.6792</sonar-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-05-11T17:53:50+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-05-12T17:17:05+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->
@@ -156,22 +156,34 @@
 				<artifactId>versions-maven-plugin</artifactId>
 				<version>${versions-maven-plugin.version}</version>
 			</plugin>
-			<plugin>
-				<groupId>ch.post.it.evoting.hashgenerator</groupId>
-				<artifactId>hash-generator-maven-plugin</artifactId>
-				<version>${hash-generator-maven-plugin.version}</version>
-				<executions>
-					<execution>
-						<goals>
-							<goal>hash-generator</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
 		</plugins>
 	</build>
 
 	<profiles>
+		<profile>
+			<id>hash-generation</id>
+			<activation>
+				<property>
+					<name>!skipHashGeneration</name>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>ch.post.it.evoting.hashgenerator</groupId>
+						<artifactId>hash-generator-maven-plugin</artifactId>
+						<version>${hash-generator-maven-plugin.version}</version>
+						<executions>
+							<execution>
+								<goals>
+									<goal>hash-generator</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 		<profile>
 			<id>dependency-check</id>
 			<build>

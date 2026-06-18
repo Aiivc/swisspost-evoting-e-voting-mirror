@@ -1,5 +1,12 @@
 # Changelog
 
+## Release 1.5.4.2
+
+Release 1.5.4.2 contains the following bug fixes (Release 1.5.4.1 was an internal release for deployment reasons):
+
+* Provide a clearer error message when a voter is temporarily blocked after repeated incorrect extended authentication attempts.
+* Bump the e-voting-libraries version to 1.5.3.1.
+
 ## Release 1.5.4
 
 Release 1.5.4 incorporates the following improvements:

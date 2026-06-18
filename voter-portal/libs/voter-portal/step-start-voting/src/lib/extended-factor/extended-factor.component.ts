@@ -27,6 +27,7 @@ export class ExtendedFactorComponent implements AfterViewInit {
 		| undefined;
 	@Input() voterForm!: FormGroup;
 	@Input() formSubmitted = false;
+	@Input() isStartBlocked = false;
 	datepickerMinDate: NgbDateStruct;
 	datepickerMaxDate: NgbDateStruct;
 	datepickerDefaultDate: NgbDateStruct;

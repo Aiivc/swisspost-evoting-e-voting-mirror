@@ -115,6 +115,7 @@
 
 	<vp-extended-factor
 		[formSubmitted]="formSubmitted"
+		[isStartBlocked]="(isStartBlocked$ | async) === true"
 		[voterForm]="voterForm"
 	></vp-extended-factor>
 

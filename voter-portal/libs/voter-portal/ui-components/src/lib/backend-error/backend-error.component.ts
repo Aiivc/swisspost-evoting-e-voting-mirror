@@ -33,7 +33,8 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 	@Input() includeOnly: ErrorStatus | ErrorStatus[] =
 		Object.values(ErrorStatus);
 	@Input() alertId: string | undefined;
-	loading$: Observable<boolean> = this.store.select(getLoading);
+	@Input() isStartBlocked?: boolean = false;
+    loading$: Observable<boolean> = this.store.select(getLoading);
 	error: Nullable<BackendError>;
 	private subscription$!: Subscription;
 
@@ -82,16 +83,20 @@ export class BackendErrorComponent implements OnInit, OnDestroy {
 	private getExtendedFactorInvalidKey(errorStatus: ErrorStatus): string {
 
 		if (this.configuration.identification === "egovtoken") {
-			return `backenderror.${errorStatus}.${this.configuration.identification}`;
+			return this.isStartBlocked ?
+				`backenderror.${errorStatus}.${this.configuration.identification}.blocked` :
+				`backenderror.${errorStatus}.${this.configuration.identification}`;
 		}
 
 		const identificationKey = this.configuration.identification === 'yob' ? 'birthyear' : 'birthdate';
-		const attemptsSuffix = this.getAttemptsSuffix(this.error?.numberOfRemainingAttempts);
+		const attemptsSuffix = this.getAttemptsSuffix(this.error?.numberOfRemainingAttempts, this.isStartBlocked);
 		return `backenderror.${errorStatus}.${identificationKey}.${attemptsSuffix}`;
 	}
 
-	private getAttemptsSuffix(remainingAttempts: number | undefined): string {
-		if (remainingAttempts === 4) {
+	private getAttemptsSuffix(remainingAttempts: number | undefined, isStartBlocked: boolean | undefined): string {
+		if (isStartBlocked) {
+			return 'blocked';
+		} else if (remainingAttempts === 4) {
 			return '1';
 		} else if (remainingAttempts !== undefined && remainingAttempts >= 1) {
 			return '2';

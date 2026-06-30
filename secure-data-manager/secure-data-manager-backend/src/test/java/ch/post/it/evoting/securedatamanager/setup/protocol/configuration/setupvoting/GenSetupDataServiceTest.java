@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -8,6 +8,7 @@ import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createE
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import java.net.URI;
@@ -22,16 +23,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.MockedStatic;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelInternal;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
+import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetEntity;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetService;
@@ -57,7 +62,7 @@ class GenSetupDataServiceTest {
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
-		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-7-0.xsd", Configuration.class);
+		final Configuration configuration = repository.read(configurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 		final EvotingConfigService evotingConfigService = mock(EvotingConfigService.class);
 		when(evotingConfigService.load()).thenReturn(configuration);
 
@@ -68,7 +73,7 @@ class GenSetupDataServiceTest {
 		seed = "NE_20231124_TT05";
 
 		final ImmutableList<String> domainsOfInfluence = Stream.concat(
-						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
+						configuration.getContest().getElectionGroup().stream().map(ElectionGroupType::getDomainOfInfluence),
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 				.collect(toImmutableList());
 		final ImmutableList<VerificationCardSetEntity> verificationCardSetIds = IntStream.range(0, 4)
@@ -108,7 +113,10 @@ class GenSetupDataServiceTest {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void genSetupDataWithValidParametersDoesNotThrow() {
-		assertDoesNotThrow(() -> genSetupDataService.genSetupData(electionEventId, seed));
+		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
+			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevelInternal.STANDARD);
+			assertDoesNotThrow(() -> genSetupDataService.genSetupData(electionEventId, seed));
+		}
 	}
 
 }

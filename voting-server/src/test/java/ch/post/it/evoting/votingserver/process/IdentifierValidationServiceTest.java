@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,15 +12,16 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+
 import java.util.Optional;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Throwables;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -33,7 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.voting.CredentialIdNotFoundException;
 
@@ -54,7 +54,7 @@ class IdentifierValidationServiceTest {
 	static void setupAll() {
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
 		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
@@ -62,10 +62,11 @@ class IdentifierValidationServiceTest {
 				verificationCardSetRepository);
 		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
 		final BallotBoxService ballotBoxService = spy(
-				new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+				new BallotBoxService(mapper, ballotBoxRepository, electionEventService, verificationCardSetService));
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
-		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
-				ballotBoxService);
+		final VerificationCardService verificationCardService = new VerificationCardService(ballotBoxService, verificationCardRepository,
+				verificationCardStateService
+		);
 		identifierValidationService = new IdentifierValidationService(verificationCardService);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
@@ -38,12 +38,12 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentPublicKeysPayloadFileRepository.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final PathResolver pathResolver;
 
 	public ControlComponentPublicKeysPayloadFileRepository(
-			final ObjectMapper objectMapper, final PathResolver pathResolver) {
-		this.objectMapper = objectMapper;
+			final JsonMapper jsonMapper, final PathResolver pathResolver) {
+		this.jsonMapper = jsonMapper;
 		this.pathResolver = pathResolver;
 	}
 
@@ -65,7 +65,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 		final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, nodeId));
 
 		try {
-			final byte[] payloadBytes = objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
+			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug("Successfully persisted control component public keys payloads. [electionEventId: {}, nodeId: {}, path: {}]",
 					electionEventId, nodeId, payloadPath);

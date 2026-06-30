@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -10,30 +10,26 @@ import { ChooseElectionGroupComponent } from '../choose-election-group/choose-el
 import { By } from '@angular/platform-browser';
 import {
 	mockConcat,
-	MockElectionTexts,
+	MockPresentationGroups,
 	mockSortBy,
 	MockStoreProvider,
-	MockVoteTexts,
 	RandomArray,
 } from '@vp/shared-util-testing';
 import {
 	ConcatPipe,
-	ElectionTexts,
+	PresentationGroup,
 	SortByPipe,
-	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
 import { FooterComponentComponent } from '@vp/voter-portal-ui-components';
 import { TranslateModule } from '@ngx-translate/core';
 import { ChooseFormService } from '../choose-form.service';
-import {IconComponent} from "@vp/shared-ui-components";
+import { IconComponent } from "@vp/shared-ui-components";
 
 class MockState {
-	votesTexts: VoteTexts[];
-	electionsTexts: ElectionTexts[];
+	presentationGroups: PresentationGroup[];
 
 	constructor() {
-		this.votesTexts = RandomArray(MockVoteTexts);
-		this.electionsTexts = RandomArray(MockElectionTexts);
+		this.presentationGroups = RandomArray(() => MockPresentationGroups());
 	}
 }
 
@@ -87,15 +83,19 @@ describe('ChooseComponent', () => {
 		const voteComponents = fixture.debugElement.queryAll(
 			By.css('vp-choose-vote'),
 		);
-		expect(voteComponents).toHaveLength(initialState.votesTexts.length);
+		let numberOfVotesTexts = initialState.presentationGroups.reduce((votesTextsLength, presentationGroup) => {
+			return votesTextsLength + presentationGroup.votesTexts.length;
+		}, 0);
+		expect(voteComponents).toHaveLength(numberOfVotesTexts);
 	});
 
 	it('should render the vp-choose-election-group component when there are election groups', () => {
 		const electionGroupComponents = fixture.debugElement.queryAll(
 			By.css('vp-choose-election-group'),
 		);
-		expect(electionGroupComponents).toHaveLength(
-			initialState.electionsTexts.length,
-		);
+		let numberOfElectionsTexts = initialState.presentationGroups.reduce((electionsTextsLength, presentationGroup) => {
+			return electionsTextsLength + presentationGroup.electionsTexts.length;
+		}, 0);
+		expect(electionGroupComponents).toHaveLength(numberOfElectionsTexts);
 	});
 });

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Component, ElementRef, Input, OnChanges, Self} from '@angular/core';

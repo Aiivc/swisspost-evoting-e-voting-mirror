@@ -1,0 +1,11 @@
+/*!
+ * (c) Copyright 2026 Swiss Post Ltd.
+ */
+@use '../bootstrap-overrides' as app;
+
+.badge {
+	background-color: app.$primary;
+	color: app.$white;
+	border-radius: 0.25rem;
+	padding: 0.25rem 0.5rem;
+}

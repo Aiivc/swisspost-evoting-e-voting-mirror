@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -43,13 +43,15 @@ public class VerifyEncryptedCKExponentiationProofsAlgorithm {
 	 *
 	 * @param context the {@link VerifyEncryptedExponentiationProofsContext}. Must be non-null.
 	 * @param input   the {@link VerifyEncryptedCKExponentiationProofsInput}. Must be non-null.
+	 * @param proofVerifiedCallback callback invoked after each individual exponentiation proof is verified. Must be non-null.
 	 * @return true if the proofs are valid for all {@code id}, false otherwise.
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyEncryptedCKExponentiationProofs(final VerifyEncryptedExponentiationProofsContext context,
-			final VerifyEncryptedCKExponentiationProofsInput input) {
+			final VerifyEncryptedCKExponentiationProofsInput input, final Runnable proofVerifiedCallback) {
 		checkNotNull(context);
 		checkNotNull(input);
+		checkNotNull(proofVerifiedCallback);
 
 		// Cross-group check.
 		checkArgument(context.encryptionGroup().equals(input.encryptedHashedConfirmationKey().getGroup()),
@@ -84,6 +86,7 @@ public class VerifyEncryptedCKExponentiationProofsAlgorithm {
 					final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ee, vc.get(id), "GenEncLongCodeShares", integerToString(j));
 
 					final boolean exponentiationVerif_id = zeroKnowledgeProof.verifyExponentiation(g, y, pi_expCK_j.get(id), i_aux);
+					proofVerifiedCallback.run();
 
 					if (exponentiationVerif_id) {
 						LOGGER.debug("The Confirmation Key's exponentiation proof is valid. [ee: {}, j: {}, vc_id: {}]", ee, j, vc.get(id));

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process;
 
@@ -17,12 +17,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 @ConditionalOnProperty("role.isTally")
@@ -32,13 +32,13 @@ public class TallyComponentVotesFileRepository {
 	private static final String TALLY_COMPONENT_VOTES_FILENAME = "tallyComponentVotesPayload" + Constants.JSON;
 
 	private final PathResolver pathResolver;
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 
 	public TallyComponentVotesFileRepository(
 			final PathResolver pathResolver,
-			final ObjectMapper objectMapper) {
+			final JsonMapper jsonMapper) {
 		this.pathResolver = pathResolver;
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 	}
 
 	/**
@@ -70,7 +70,7 @@ public class TallyComponentVotesFileRepository {
 		try {
 			final Path payloadPath = pathResolver.resolveBallotBoxPath(payload.getElectionEventId(), payload.getBallotBoxId())
 					.resolve(TALLY_COMPONENT_VOTES_FILENAME);
-			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
+			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(payload);
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug("Successfully persisted tally component votes payload. [electionEventId: {} ballotBoxId: {}, path: {}]",
 					payload.getElectionEventId(), payload.getBallotBoxId(), payloadPath);
@@ -103,12 +103,7 @@ public class TallyComponentVotesFileRepository {
 			return Optional.empty();
 		}
 
-		try {
-			return Optional.of(objectMapper.readValue(filePath.toFile(), TallyComponentVotesPayload.class));
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize tally component votes payload. [electionEventId: %s, ballotBoxId: %s, path: %s]",
-							electionEventId, ballotBoxId, filePath), e);
-		}
+		return Optional.of(jsonMapper.readValue(filePath.toFile(), TallyComponentVotesPayload.class));
+
 	}
 }

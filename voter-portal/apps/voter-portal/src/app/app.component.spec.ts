@@ -1,20 +1,20 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {LocationStrategy} from '@angular/common';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {RouterTestingModule} from '@angular/router/testing';
 import {MockStore} from '@ngrx/store/testing';
-import {ProcessCancellationService} from '@vp/voter-portal-ui-services';
+import {ConfigurationService, ProcessCancellationService} from '@vp/voter-portal-ui-services';
 import {LanguageSelectorActions, SharedActions} from '@vp/voter-portal-ui-state';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
+import {MockStoreProvider, MockTranslateServiceProvider, RandomItem, setState} from '@vp/shared-util-testing';
+import {TranslatePipe, TranslateStore} from '@ngx-translate/core';
 
 import {AppComponent} from './app.component';
 import {HeaderComponent} from './header/header.component';
 import {StepperComponent} from './stepper/stepper.component';
 import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
-import {MockStoreProvider, RandomItem, setState} from "@vp/shared-util-testing";
 import {ActivatedRoute} from "@angular/router";
 import {BehaviorSubject} from "rxjs";
 
@@ -36,19 +36,22 @@ describe('AppComponent', () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				RouterTestingModule,
-				TranslateTestingModule.withTranslations({}),
 			],
 			declarations: [
 				AppComponent,
 				MockComponent(HeaderComponent),
 				MockComponent(StepperComponent),
 				MockComponent(CompatibilityCheckComponent),
+				MockPipe(TranslatePipe, (value: string) => value),
 			],
 			providers: [
 				MockStoreProvider(),
 				MockProvider(ProcessCancellationService),
+				MockProvider(ConfigurationService),
+				MockProvider(TranslateStore),
 				MockProvider(LocationStrategy, {onPopState}),
-				MockProvider(ActivatedRoute, {queryParamMap} as unknown as ActivatedRoute)
+				MockProvider(ActivatedRoute, {queryParamMap} as unknown as ActivatedRoute),
+				MockTranslateServiceProvider({})
 			],
 		}).compileComponents();
 	});

@@ -1,33 +1,31 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {By} from '@angular/platform-browser';
-import {IconComponent} from "@vp/shared-ui-components";
-import {MockStoreProvider} from "@vp/shared-util-testing";
-import {UiComponentsModule} from "@vp/voter-portal-ui-components";
-import {TranslateTestingModule} from "ngx-translate-testing";
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FinalizationCodeComponent} from './finalization-code.component';
-import {MockComponent, MockModule} from "ng-mocks";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { IconComponent } from '@vp/shared-ui-components';
+import {
+	MockStoreProvider,
+	MockTranslateServiceProvider,
+} from '@vp/shared-util-testing';
+import { MockComponent } from 'ng-mocks';
+import { FinalizationCodeComponent } from './finalization-code.component';
 
 class MockState {
 	voteCastReturnCode = '12345678';
 	cast = false;
 }
+
 describe('FinalizationCodeComponent', () => {
 	let fixture: ComponentFixture<FinalizationCodeComponent>;
 	const initialState = Object.freeze(new MockState());
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			declarations: [FinalizationCodeComponent],
-			imports: [
-				TranslateTestingModule.withTranslations({}),
-				MockModule(UiComponentsModule),
-				MockComponent(IconComponent)
-			],
+			imports: [FinalizationCodeComponent, MockComponent(IconComponent)],
 			providers: [
 				MockStoreProvider(initialState),
+				MockTranslateServiceProvider({}),
 			],
 		}).compileComponents();
 	});

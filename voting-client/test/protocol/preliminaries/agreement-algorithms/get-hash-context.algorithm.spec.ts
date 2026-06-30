@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
-import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {Base16Service} from "crypto-primitives-ts/lib/esm/math/base16_service";
 import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
@@ -22,8 +21,8 @@ import {PrimesMappingTableEntry} from "../../../../src/domain/election/primes-ma
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
-import realValuesJson from './get-hash-context.json';
-import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import realValuesJson from '../../../../target/test-classes/get-hash-context.json';
+import {deserializeElGamalMultiRecipientPublicKey, deserializeImmutableBigInteger} from "../../../../src/domain/primitives-deserializer";
 
 describe("getHashContext", () => {
 
@@ -59,7 +58,7 @@ describe("getHashContext", () => {
 		const differentGroup: GqGroup = new GqGroup(ImmutableBigInteger.fromNumber(59), ImmutableBigInteger.fromNumber(29), ImmutableBigInteger.fromNumber(3));
 		const actualVotingOption: string = "question-id|answer-id";
 		const encodedVotingOption: PrimeGqElement = PrimeGqElement.fromValue(7, differentGroup);
-		const pTableEntry: PrimesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, "BLANK|semantic Information", "correctness-information");
+		const pTableEntry: PrimesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, "BLANK|EMPTY_CANDIDATE_POSITION-0", "correctness-information");
 		const differentPrimesMappingTable: PrimesMappingTable = new PrimesMappingTable(GroupVector.of(pTableEntry));
 
 		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, differentPrimesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
@@ -110,9 +109,9 @@ describe("getHashContext", () => {
 
 			const args: JsonFileArgument[] = [];
 			parametersList.forEach(testParameters => {
-				const p: ImmutableBigInteger = readValue(testParameters.context.p);
-				const q: ImmutableBigInteger = readValue(testParameters.context.q);
-				const g: ImmutableBigInteger = readValue(testParameters.context.g);
+				const p: ImmutableBigInteger = deserializeImmutableBigInteger(testParameters.context.p);
+				const q: ImmutableBigInteger = deserializeImmutableBigInteger(testParameters.context.q);
+				const g: ImmutableBigInteger = deserializeImmutableBigInteger(testParameters.context.g);
 
 				const gqGroup: GqGroup = new GqGroup(p, q, g);
 
@@ -120,11 +119,11 @@ describe("getHashContext", () => {
 
 				const verificationCardSetId: string = testParameters.context.vcs;
 
-				const primesMappingTable: PrimesMappingTable = readPrimesMappingTable(testParameters.context.pTable, gqGroup);
+				const primesMappingTable: PrimesMappingTable = deserializePrimesMappingTable(testParameters.context.pTable, gqGroup);
 
-				const electionPublicKey: ElGamalMultiRecipientPublicKey = readPublicKey(testParameters.context.ELpk, gqGroup);
+				const electionPublicKey: ElGamalMultiRecipientPublicKey = deserializeElGamalMultiRecipientPublicKey(testParameters.context.ELpk, gqGroup);
 
-				const choiceReturnCodeEncryptionPublicKey: ElGamalMultiRecipientPublicKey = readPublicKey(testParameters.context.pkCCR, gqGroup);
+				const choiceReturnCodeEncryptionPublicKey: ElGamalMultiRecipientPublicKey = deserializeElGamalMultiRecipientPublicKey(testParameters.context.pkCCR, gqGroup);
 
 				const hash: string = testParameters.output;
 
@@ -143,34 +142,14 @@ describe("getHashContext", () => {
 			return args;
 		}
 
-		function readPrimesMappingTable(serializedPrimesMappingTable: any, gqGroup: GqGroup): PrimesMappingTable {
-			const primesMappingTableEntries: PrimesMappingTableEntry[] = [];
-			serializedPrimesMappingTable.forEach((entry: {
+		function deserializePrimesMappingTable(serializedPrimesMappingTable: any, gqGroup: GqGroup): PrimesMappingTable {
+			const primesMappingTableEntries: PrimesMappingTableEntry[] = serializedPrimesMappingTable.map((entry: {
 				v: string;
 				pTilde: number;
 				sigma: string;
 				tau: string;
-			}) => {
-				primesMappingTableEntries.push(new PrimesMappingTableEntry(entry.v, PrimeGqElement.fromValue(entry.pTilde, gqGroup), entry.sigma, entry.tau));
-			});
+			}) => new PrimesMappingTableEntry(entry.v, PrimeGqElement.fromValue(entry.pTilde, gqGroup), entry.sigma, entry.tau));
 			return new PrimesMappingTable(GroupVector.from(primesMappingTableEntries));
-		}
-
-		function readPublicKey(serializedPublicKeyElements: any, gqGroup: GqGroup): ElGamalMultiRecipientPublicKey {
-			const publicKeyElements: GqElement[] = readValues(serializedPublicKeyElements)
-				.map(pk => GqElement.fromValue(pk, gqGroup))
-				.elements();
-			return new ElGamalMultiRecipientPublicKey(publicKeyElements);
-		}
-
-		function readValues(input: string[]): ImmutableArray<ImmutableBigInteger> {
-			const values: ImmutableBigInteger[] = [];
-			input.forEach(value => values.push(readValue(value)));
-			return ImmutableArray.from(values);
-		}
-
-		function readValue(value: string): ImmutableBigInteger {
-			return ImmutableBigInteger.fromString(value.substring(2), 16);
 		}
 
 		// @ts-ignore description is used by test definition

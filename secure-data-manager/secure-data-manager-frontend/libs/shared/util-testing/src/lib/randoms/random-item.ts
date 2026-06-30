@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {RandomInt} from './random-int';
 
@@ -17,7 +17,7 @@ export function RandomItem<T>(
     );
 
   if (filter) {
-    arr = arr.filter(filter);
+    arr = arr.filter((value, index) => filter(value, index));
   }
 
   if (!arr.length)

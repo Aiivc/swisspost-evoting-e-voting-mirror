@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 export interface SettingsApi {
 	getSettingsList: () => Settings[];
@@ -31,7 +31,6 @@ export interface Settings {
 	voterPortalConfigurationFolder: string;
 	exportPwd: string;
 	verifierDatasetPwd: string;
-	choiceCodeGenerationChunkSize: number;
 	directTrustLocation: string;
 	directTrustPwdLocation: string;
 	electionEventDescription?: string;

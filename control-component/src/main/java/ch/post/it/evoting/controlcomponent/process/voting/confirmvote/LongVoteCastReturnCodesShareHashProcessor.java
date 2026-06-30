@@ -1,13 +1,11 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 
@@ -16,9 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.process.IdentifierValidationService;
@@ -36,12 +31,14 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Service
 public class LongVoteCastReturnCodesShareHashProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesShareHashProcessor.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final IdentifierValidationService identifierValidationService;
@@ -53,14 +50,14 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	private int nodeId;
 
 	LongVoteCastReturnCodesShareHashProcessor(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final IdentifierValidationService identifierValidationService,
 			final VerificationCardStateService verificationCardStateService,
 			final LVCCShareService lvccShareService,
 			final LongVoteCastReturnCodesShareHashService longVoteCastReturnCodesShareHashService) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.identifierValidationService = identifierValidationService;
@@ -167,19 +164,13 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 	public VotingServerConfirmPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		try {
-			return objectMapper.readValue(bytes.elements(), VotingServerConfirmPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
+
+		return jsonMapper.readValue(bytes.elements(), VotingServerConfirmPayload.class);
 	}
 
 	public ImmutableByteArray serializeResponse(final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload) {
 		checkNotNull(controlComponenthlVCCSharePayload);
-		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponenthlVCCSharePayload));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(e);
-		}
+
+		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponenthlVCCSharePayload));
 	}
 }

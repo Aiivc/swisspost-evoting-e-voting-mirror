@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInteger;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BALLOT_CASTING_KEY_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.START_VOTING_KEY_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -39,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.UsabilityBase32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
@@ -108,9 +109,9 @@ public class GenVerDatAlgorithm {
 		final Alphabet A_base16 = Base16Alphabet.getInstance();
 		final Alphabet A_u32 = UsabilityBase32Alphabet.getInstance();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(p_q_g);
-		final int l_BCK = BCK_LENGTH;
+		final int l_BCK = BALLOT_CASTING_KEY_LENGTH;
 		final int l_ID = ID_LENGTH;
-		final int l_SVK = SVK_LENGTH;
+		final int l_SVK = START_VOTING_KEY_LENGTH;
 
 		// Output variables.
 		record VerificationData(String vc_id,
@@ -124,7 +125,7 @@ public class GenVerDatAlgorithm {
 
 		// Operation.
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, ImmutableList.emptyList());
-		final ImmutableList<String> tau = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, ImmutableList.emptyList());
+		final ImmutableList<CorrectnessInformation> tau = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, ImmutableList.emptyList());
 
 		final ImmutableList<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
@@ -142,9 +143,8 @@ public class GenVerDatAlgorithm {
 
 						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), p_q_g);
 
-						final String ci = tau.get(k);
-						final ImmutableByteArray lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
-								HashableString.from(ci));
+						final CorrectnessInformation ci = tau.get(k);
+						final ImmutableByteArray lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee), ci);
 
 						L_pCC_id.add(base64.base64Encode(lpCC_id_k));
 						hpCC_id_elements.add(hpCC_id_k);

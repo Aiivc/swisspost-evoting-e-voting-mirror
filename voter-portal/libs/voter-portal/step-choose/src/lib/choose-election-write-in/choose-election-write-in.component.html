@@ -1,0 +1,106 @@
+<!--
+  ~ (c) Copyright 2026 Swiss Post Ltd.
+  -->
+<vp-answer [isActive]="true">
+	<div
+		class="d-flex flex-column align-items-start flex-md-row align-items-md-center column-gap-3"
+	>
+		<input
+			#writeIn
+			(keydown.enter)="preventFormSubmission()"
+			(ngModelChange)="setWriteIn(writeIn.value)"
+			[attr.aria-label]="
+				'listandcandidates.writein.label.screenreader'
+					| translate: { position: positionOnList() }
+			"
+			[ngModel]="initialWriteIn"
+			[placeholder]="'listandcandidates.writein.placeholder' | translate"
+			[class.is-invalid]="shouldShowErrors() && writeInControl().invalid"
+			aria-describedby="writeIn--invalid-characters writeIn--invalid-format writeIn--not-selected-in-primary"
+			class="form-control w-100"
+			[class.is-invalid]="shouldShowErrors() && writeInControl().invalid"
+			id="candidate-{{ positionOnList() }}-election-{{
+				electionIdentification
+			}}-write-in"
+			required
+			type="text"
+		/>
+
+		<button
+			(click)="deleted.emit()"
+			class="btn btn-link text-decoration-none btn-delete"
+			type="button"
+		>
+			<vp-icon name="x-lg" />
+			{{ 'listandcandidates.clear' | translate }}
+		</button>
+	</div>
+
+	@if (shouldShowErrors() && writeInControl().errors; as errors) {
+		@if (errors['incorrectCharacters']) {
+			<ng-container
+				[ngTemplateOutlet]="errorMessage"
+				[ngTemplateOutletContext]="{
+					id: 'writeIn--invalid-characters',
+					messageKey: 'listandcandidates.writein.invalidcharacters',
+					buttonKey: 'listandcandidates.writein.invalidcharacters.seevalidones',
+				}"
+			/>
+		} @else if (errors['incorrectFormat']) {
+			<ng-container
+				[ngTemplateOutlet]="errorMessage"
+				[ngTemplateOutletContext]="{
+					id: 'writeIn--invalid-format',
+					messageKey: 'listandcandidates.writein.invalidformat',
+					buttonKey: 'listandcandidates.instructions.howtousewriteins',
+				}"
+			/>
+		} @else if (errors['notSelectedInPrimary']) {
+			<ng-container
+				[ngTemplateOutlet]="errorMessage"
+				[ngTemplateOutletContext]="{
+					id: 'writeIn--not-selected-in-primary',
+					messageTemplate: notSelectedInPrimary,
+					buttonKey: 'listandcandidates.instructions.howtousewriteins',
+				}"
+			/>
+
+			<ng-template #notSelectedInPrimary>
+				@if (electionInformation().implicitWriteInCandidates?.length === 0) {
+					{{ 'listandcandidates.writein.notinprimary' | translate }}
+				} @else {
+					{{
+						'listandcandidates.writein.notinprimaryandnotimplicit' | translate
+					}}
+					{{ electionInformation().implicitWriteInCandidates?.join(', ') }}
+				}
+			</ng-template>
+		}
+	}
+</vp-answer>
+
+<ng-template
+	#errorMessage
+	let-buttonKey="buttonKey"
+	let-id="id"
+	let-messageKey="messageKey"
+	let-messageTemplate="messageTemplate"
+>
+	<div [id]="id" class="alert alert-warning mt-3 mb-0">
+		<p class="mb-0">
+			@if (messageKey) {
+				{{ messageKey | translate }}
+			} @else if (messageTemplate) {
+				<ng-container [ngTemplateOutlet]="messageTemplate" />
+			}
+		</p>
+		<button
+			(click)="showWriteInsFAQ()"
+			class="btn btn-link btn-faq align-with-text"
+			type="button"
+		>
+			<vp-icon name="question-circle" />
+			{{ buttonKey | translate }}
+		</button>
+	</div>
+</ng-template>

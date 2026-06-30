@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
@@ -17,7 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTable;
 
 @DisplayName("ExtractVCCInput constructed with")
@@ -28,7 +28,7 @@ class ExtractVCCInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		longVoteCastReturnCodeShares = gqGroupGenerator.genRandomGqElementVector(Constants.NUMBER_OF_CONTROL_COMPONENTS);
+		longVoteCastReturnCodeShares = gqGroupGenerator.genRandomGqElementVector(ControlComponentNode.numberOfIds());
 		returnCodesMappingTable = Optional::of;
 	}
 

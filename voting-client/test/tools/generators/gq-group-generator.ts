@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {Primes} from "crypto-primitives-ts/lib/esm/math/primes";
@@ -9,7 +9,7 @@ import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} from "../../../src/domain/voting-options-constants";
+import {MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} from "../../../src/domain/constants";
 
 export class GqGroupGenerator {
 	private readonly random: RandomService;

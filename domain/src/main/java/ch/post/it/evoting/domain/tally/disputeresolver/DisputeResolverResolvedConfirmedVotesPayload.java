@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally.disputeresolver;
 
@@ -14,7 +14,9 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -24,6 +26,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 @JsonDeserialize(using = DisputeResolverResolvedConfirmedVotesPayloadDeserializer.class)
+@JsonPropertyOrder({"electionEventId", "resolvedConfirmedVotes", "signature"})
 public class DisputeResolverResolvedConfirmedVotesPayload implements SignedPayload {
 
 	private final String electionEventId;

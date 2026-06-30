@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {MockPipe} from 'ng-mocks';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {TranslateTextPipe, MarkdownPipe} from 'e-voting-libraries-ui-kit';
-import {ContentElementParagraphComponent} from './content-element-paragraph.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RichTextPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { MockPipe } from 'ng-mocks';
+import { ContentElementParagraphComponent } from './content-element-paragraph.component';
 
 describe('ContentElementParagraphComponent', () => {
 	let component: ContentElementParagraphComponent;
@@ -15,8 +15,8 @@ describe('ContentElementParagraphComponent', () => {
 			imports: [
 				ContentElementParagraphComponent,
 				MockPipe(TranslateTextPipe),
-				MockPipe(MarkdownPipe)
-			]
+				MockPipe(RichTextPipe),
+			],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(ContentElementParagraphComponent);
@@ -28,7 +28,9 @@ describe('ContentElementParagraphComponent', () => {
 	});
 
 	it('renders paragraph when element input is provided', () => {
-		component.element = {text: {DE: '', FR: '', IT: '', RM: ''}} as any;
+		fixture.componentRef.setInput('element', {
+			text: { DE: '', FR: '', IT: '', RM: '' },
+		} as any);
 		fixture.detectChanges();
 		const paragraph = fixture.nativeElement.querySelector('p');
 		expect(paragraph).toBeTruthy();

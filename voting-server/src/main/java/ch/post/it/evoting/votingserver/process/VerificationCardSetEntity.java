@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Objects;
 
@@ -37,7 +38,7 @@ public class VerificationCardSetEntity {
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
-	@OneToOne(fetch= FetchType.LAZY, mappedBy = "verificationCardSetEntity")
+	@OneToOne(fetch = FetchType.LAZY, mappedBy = "verificationCardSetEntity")
 	private BallotBoxEntity ballotBoxEntity;
 
 	private String verificationCardSetAlias;

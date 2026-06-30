@@ -1,28 +1,32 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, ContentChild, Input, TemplateRef } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, contentChild, input, TemplateRef } from '@angular/core';
+import { AccordionComponent } from '@vp/shared-ui-components';
 import {
-	Ballot,
+	ConcatPipe,
 	isVariantBallot,
-	StandardBallot,
-	StandardQuestion,
-	TieBreakQuestion,
+	SortByPipe,
+	TranslateTextPipe,
 	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
 
 @Component({
 	selector: 'vp-accordion-vote',
 	templateUrl: './accordion-vote.component.html',
-	standalone: false,
+	imports: [
+		AccordionComponent,
+		NgTemplateOutlet,
+		TranslateTextPipe,
+		SortByPipe,
+		ConcatPipe,
+	],
 })
 export class AccordionVoteComponent {
-	@Input({ required: true }) voteTexts!: VoteTexts;
-	@Input() headingLevel = 3;
-	@ContentChild(TemplateRef) questionTemplate?: TemplateRef<{
-		ballotIdentification: Ballot['ballotIdentification'];
-		question: StandardBallot | StandardQuestion | TieBreakQuestion;
-	}>;
+	readonly voteTexts = input.required<VoteTexts>();
+	readonly headingLevel = input(3);
+	readonly questionTemplate = contentChild(TemplateRef);
 
 	protected readonly isVariantBallot = isVariantBallot;
 }

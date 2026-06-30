@@ -3,8 +3,8 @@
   -->
 
 <section [destroyOnHide]="false" ngbAccordion>
-	<div [collapsed]="collapsed" [ngClass]="containerClass" ngbAccordionItem>
-		@switch (headingLevel) {
+	<div [collapsed]="collapsed()" [ngClass]="containerClass()" ngbAccordionItem>
+		@switch (headingLevel()) {
 			@case (1) {
 				<h1 ngbAccordionHeader>
 					<ng-container [ngTemplateOutlet]="title" />
@@ -47,7 +47,7 @@
 		</ng-template>
 
 		<div ngbAccordionCollapse>
-			<div [ngClass]="bodyClass" ngbAccordionBody>
+			<div [ngClass]="bodyClass()" ngbAccordionBody>
 				<ng-template>
 					<ng-content select="[body]" />
 				</ng-template>

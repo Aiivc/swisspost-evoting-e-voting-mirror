@@ -681,7 +681,8 @@
 					]
 				},
 				"writeInPositions": [],
-				"implicitWriteInCandidates": []
+				"implicitWriteInCandidates": [],
+				"abstentionPositions": []
 			}
 		]
 	},
@@ -775,7 +776,8 @@
 						}
 					}
 				],
-				"implicitWriteInCandidates": []
+				"implicitWriteInCandidates": [],
+				"abstentionPositions": []
 			}
 		]
 	},
@@ -1129,7 +1131,8 @@
 						}
 					}
 				],
-				"implicitWriteInCandidates": []
+				"implicitWriteInCandidates": [],
+				"abstentionPositions": []
 			},
 			{
 				"election": {
@@ -1269,7 +1272,8 @@
 						}
 					}
 				],
-				"implicitWriteInCandidates": ["Baptist II", "Valentin X"]
+				"implicitWriteInCandidates": ["Baptist II", "Valentin X"],
+				"abstentionPositions": []
 			}
 		]
 	},
@@ -1538,7 +1542,8 @@
 						}
 					]
 				},
-				"writeInPositions": []
+				"writeInPositions": [],
+				"abstentionPositions": []
 			}
 		]
 	}

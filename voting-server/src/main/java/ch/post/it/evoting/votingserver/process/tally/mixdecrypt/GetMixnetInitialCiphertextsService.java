@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.tally.mixdecrypt;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,9 +58,9 @@ public class GetMixnetInitialCiphertextsService {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentVotesHashPayloads);
 
-		checkArgument(controlComponentVotesHashPayloads.size() == ControlComponentNode.ids().size(),
+		checkArgument(controlComponentVotesHashPayloads.size() == ControlComponentNode.numberOfIds(),
 				"The Control Component Votes Hash Payloads must have %s elements.",
-				ControlComponentNode.ids().size());
+				ControlComponentNode.numberOfIds());
 
 		final ControlComponentVotesHashPayload controlComponentVotesHashPayload = controlComponentVotesHashPayloads.get(0);
 		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();

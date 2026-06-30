@@ -1,46 +1,62 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-@use "sass:map";
-@use "sass:list";
-@import "bootstrap/scss/functions";
+@use 'sass:map';
+@use 'sass:list';
+@import 'bootstrap/scss/functions';
 
 $prefix: 'ev-';
 $enable-cssgrid: true;
 $enable-smooth-scroll: false;
 
 // Color system variables
+$primary: #1a4a6a;
 $blue: #256188;
 $green: #3d614c;
+$warning: #b85a00;
 $accent: #ffcc00;
-$custom-colors: ("accent": $accent);
+$custom-colors: (
+	'accent': $accent,
+);
 
-$input-padding-y: 1rem;
-$input-padding-x: 1rem;
+$input-padding-y-lg: 1rem;
+$input-padding-x-lg: 1rem;
+$input-font-size-lg: 1rem;
+$form-check-input-width: 1.25em;
 
-@import "bootstrap/scss/variables";
-@import "bootstrap/scss/variables-dark";
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
 
 /**
  * Add bootstrap variable overrides here
  *
  */
 
-$spacers: map.merge($spacers, (5: $spacer * 2));
+$spacers: map.merge(
+	$spacers,
+	(
+		5: $spacer * 2,
+	)
+);
 
 // Typography
-$font-family-base: "Roboto", system-ui, sans-serif;
-$font-family-monospace: "Roboto Mono", ui-monospace, monospace;
+$font-family-base: 'Roboto', system-ui, sans-serif;
+$font-family-monospace: 'Roboto Mono', ui-monospace, monospace;
 $h1-font-size: $font-size-base * 2;
 $h2-font-size: $font-size-base * 1.75;
 $h3-font-size: $font-size-base * 1.125;
 $h6-font-size: $font-size-base * 1.125;
-$font-sizes: map.merge($font-sizes, (
-        1: $h1-font-size,
-        2: $h2-font-size,
-        3: $h3-font-size,
-        6: $h6-font-size,
-));
+$font-sizes: map.merge(
+	$font-sizes,
+	(
+		1: $h1-font-size,
+		2: $h2-font-size,
+		3: $h3-font-size,
+		6: $h6-font-size,
+	)
+);
+$border-color: $gray-400;
+$input-border-color: $gray-500;
 
 // Navbar
 $navbar-padding-y: 0;
@@ -55,7 +71,10 @@ $dropdown-border-radius: 0;
 $dropdown-inner-border-radius: $dropdown-border-radius;
 $dropdown-link-color: $link-color;
 $dropdown-link-hover-color: $white;
-$dropdown-link-hover-bg: tint-color($dropdown-link-color, $link-shade-percentage);
+$dropdown-link-hover-bg: tint-color(
+	$dropdown-link-color,
+	$link-shade-percentage
+);
 $dropdown-item-padding-y: map.get($spacers, 2);
 
 // Cards
@@ -96,50 +115,60 @@ $spinner-border-width: 0.75em;
 $spinner-border-width-sm: 0.125em;
 $spinner-animation-speed: 1.5s;
 
-@import "bootstrap/scss/maps";
-@import "bootstrap/scss/mixins";
-@import "bootstrap/scss/utilities";
+// Tooltips
+
+// scss-docs-start tooltip-variables
+$tooltip-max-width: 400px;
+
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
 
 $custom-utilities: (
-        "bg-opacity": (
-                css-var: true,
-                class: bg-opacity,
-                values: (
-                        5: .05,
-                        10: .1,
-                        25: .25,
-                        50: .5,
-                        75: .75,
-                        100: 1
-                )
-        ),
-        "display": map.merge(
-                        map.get($utilities, "display"),
-                        (
-                                values: list.join(
-                                                map.get(map.get($utilities, "display"), "values"),
-                                                contents,
-                                ),
-                        ),
-        ),
-        "font-size": map.merge(
-                        map.get($utilities, "font-size"),
-                        (
-                                values: map.merge(
-                                                map.get(map.get($utilities, "font-size"), "values"),
-                                                (inherit: inherit, small: $font-size-sm),
-                                ),
-                        ),
-        ),
-        "height": map.merge(
-                        map.get($utilities, "height"),
-                        (
-                                values: map.merge(
-                                                map.get(map.get($utilities, "height"), "values"),
-                                                (content: fit-content),
-                                ),
-                        ),
-        ),
+	'bg-opacity': (
+		css-var: true,
+		class: bg-opacity,
+		values: (
+			5: 0.05,
+			10: 0.1,
+			25: 0.25,
+			50: 0.5,
+			75: 0.75,
+			100: 1,
+		),
+	),
+	'display': map.merge(
+			map.get($utilities, 'display'),
+			(
+				values: list.join(
+						map.get(map.get($utilities, 'display'), 'values'),
+						contents
+					),
+			)
+		),
+	'font-size': map.merge(
+			map.get($utilities, 'font-size'),
+			(
+				values: map.merge(
+						map.get(map.get($utilities, 'font-size'), 'values'),
+						(
+							inherit: inherit,
+							small: $font-size-sm,
+						)
+					),
+			)
+		),
+	'height': map.merge(
+			map.get($utilities, 'height'),
+			(
+				values: map.merge(
+						map.get(map.get($utilities, 'height'), 'values'),
+						(
+							content: fit-content,
+						)
+					),
+			)
+		),
 );
 
 $utilities: map.merge($utilities, $custom-utilities);

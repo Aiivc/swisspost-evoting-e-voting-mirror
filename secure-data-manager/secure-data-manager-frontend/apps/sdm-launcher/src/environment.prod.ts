@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import localeDeCH from '@angular/common/locales/de-CH';
 import localeEnGB from '@angular/common/locales/en-GB';
@@ -12,7 +12,7 @@ export const environment: Environment = {
 	workflowEnabled: false,
 	backendPath: '',
 	remoteServerAvailable: false,
-	defaultLang: 'de',
+	fallbackLang: 'de',
 	locales: [
 		{
 			id: 'de',

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
@@ -67,13 +67,12 @@ public class PreConfigureRepository {
 	}
 
 	/**
-	 * Creates the elections_config using the configuration-anonymized and saves it. Saves the input files: configuration-anonymized and
-	 * encryptionParameters.
+	 * Creates the database entities using the configuration-anonymized. Saves the input files: configuration-anonymized.
 	 *
 	 * @return the generated election event id.
 	 */
-	public String createElectionsConfig() {
-		LOGGER.debug("Creating the elections_config...");
+	public String createDatabaseEntities() {
+		LOGGER.debug("Creating the database entities using the configuration-anonymized...");
 
 		// Get input file (configuration-anonymized.xml)
 		final Configuration configuration = evotingConfigFileRepository.load()
@@ -92,7 +91,8 @@ public class PreConfigureRepository {
 		ballotBoxRepository.saveAll(ballotBoxEntities);
 
 		ballotBoxEntities.forEach(ballotBoxEntity -> {
-			final BallotBoxStateEntity ballotBoxStateEntity = new BallotBoxStateEntity(ballotBoxEntity.getBallotBoxId(), BallotBoxStatus.READY.name());
+			final BallotBoxStateEntity ballotBoxStateEntity = new BallotBoxStateEntity(ballotBoxEntity.getBallotBoxId(),
+					BallotBoxStatus.READY.name());
 			ballotBoxStateRepository.save(ballotBoxStateEntity);
 		});
 

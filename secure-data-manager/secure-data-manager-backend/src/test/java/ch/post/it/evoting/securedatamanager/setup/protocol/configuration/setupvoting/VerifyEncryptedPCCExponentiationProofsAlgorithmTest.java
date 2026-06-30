@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -80,7 +80,7 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 	void validProofsReturnsTrue() {
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
 
-		assertTrue(() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(context, input));
+		assertTrue(() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(context, input, () -> {}));
 	}
 
 	@Test
@@ -88,7 +88,7 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 	void invalidProofsReturnsFalse() {
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
 
-		assertFalse(() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(context, input));
+		assertFalse(() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(context, input, () -> {}));
 	}
 
 	@Test
@@ -96,9 +96,11 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 	void nullArgumentsThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(null, input)),
+						() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(null, input, () -> {})),
 				() -> assertThrows(NullPointerException.class,
-						() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(context, null))
+						() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(context, null, () -> {})),
+				() -> assertThrows(NullPointerException.class,
+						() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(context, input, null))
 		);
 	}
 
@@ -109,7 +111,7 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 				context.nodeId(), context.electionEventId(), context.verificationCardIds(), context.numberOfVotingOptions());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(differentGroupContext, input));
+				() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(differentGroupContext, input, () -> {}));
 
 		final String expectedMessage = "The context and input must have the same encryption group.";
 		assertEquals(expectedMessage, exception.getMessage());
@@ -126,7 +128,7 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(differentNumberOfEligibleVotersContext,
-						input));
+						input, () -> {}));
 
 		final String expectedMessage = "The size of each input must be equal to the number of eligible voters.";
 		assertEquals(expectedMessage, exception.getMessage());
@@ -141,7 +143,7 @@ class VerifyEncryptedPCCExponentiationProofsAlgorithmTest extends TestGroupSetup
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(differentNumberOfVotingOptionsContext,
-						input));
+						input, () -> {}));
 
 		final String expectedMessage = "The size of each exponentiated and encrypted, hashed partial Choice Return Codes must be equal to the number of voting options.";
 		assertEquals(expectedMessage, exception.getMessage());

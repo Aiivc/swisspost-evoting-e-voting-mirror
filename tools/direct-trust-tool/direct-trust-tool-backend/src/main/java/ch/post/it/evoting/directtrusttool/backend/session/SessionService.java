@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.directtrusttool.backend.session;
 
@@ -25,14 +25,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.directtrusttool.backend.ResetMode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class SessionService {
@@ -42,14 +41,14 @@ public class SessionService {
 	private static final String PROPERTY_FILE = "session.properties";
 
 	private final FileRepository fileRepository;
-	private final ObjectMapper mapper;
+	private final JsonMapper mapper;
 	private final boolean generateKeystores;
 	private final ResetMode resetMode;
 
 	@Autowired
 	public SessionService(
 			final FileRepository fileRepository,
-			final ObjectMapper mapper,
+			final JsonMapper mapper,
 			@Value("${app.component.available:}")
 			final List<String> availableComponents,
 			@Value("${app.resetMode:#{T(ch.post.it.evoting.directtrusttool.backend.ResetMode).getDefaultResetMode()}}")
@@ -63,7 +62,7 @@ public class SessionService {
 	/**
 	 * Constructor use by the CLI interface.
 	 */
-	public SessionService(final FileRepository fileRepository, final ObjectMapper mapper) {
+	public SessionService(final FileRepository fileRepository, final JsonMapper mapper) {
 		this.fileRepository = fileRepository;
 		this.mapper = mapper;
 		this.generateKeystores = true;
@@ -147,24 +146,13 @@ public class SessionService {
 		return fileRepository.readFile(propertyFile)
 				.map(ImmutableByteArray::elements)
 				.map(bytes -> new String(bytes, StandardCharsets.UTF_8))
-				.map(s -> {
-					try {
-						return mapper.readValue(s, new TypeReference<HashMap<String, String>>() {
-						});
-					} catch (final JsonProcessingException e) {
-						throw new ComponentStorageRepositoryException(e);
-					}
-				})
+				.map(s -> mapper.readValue(s, new TypeReference<HashMap<String, String>>() {}))
 				.orElse(new HashMap<>());
 	}
 
 	private void writeGlobalMap(final String sessionId, final Map<String, String> map) {
 		final Path propertyFile = Path.of(sessionId).resolve(PROPERTY_FILE);
-		try {
-			fileRepository.writeFile(propertyFile, new ImmutableByteArray(mapper.writeValueAsBytes(map)));
-		} catch (final JsonProcessingException e) {
-			throw new ComponentStorageRepositoryException(e);
-		}
+		fileRepository.writeFile(propertyFile, new ImmutableByteArray(mapper.writeValueAsBytes(map)));
 	}
 
 	public ImmutableSet<Alias> selectedComponents(final String sessionId) {

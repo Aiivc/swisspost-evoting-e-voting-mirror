@@ -1,5 +1,5 @@
 #
-# (c) Copyright 2025 Swiss Post Ltd.
+# (c) Copyright 2026 Swiss Post Ltd.
 #
 
 server:
@@ -35,26 +35,40 @@ spring:
   jms:
     listener:
       auto-startup: false
-jms:
-  listener:
-    concurrency: 4-8
+
+control-component:
+  fixed-based-optimisation:
+    # The desired block width for the BigIntegerExponentiationOptimizer for the Gq groups.
+    block-width: HUGE
+  heartbeat:
+    cron: 0 */30 * * * *
+  jms:
+    listener:
+      concurrency: 4-8
+  process:
+    send-vote:
+      fixed-based-optimisation:
+        # The desired block width for the BigIntegerExponentiationOptimizer during the partial decrypt.
+        block-width: BIG
+    mix-decrypt:
+      fixed-based-optimisation:
+        # The desired block width for the BigIntegerExponentiationOptimizer during the mix dec online.
+        block-width: BIG
 
 # Actuator
 management:
   endpoints:
-    enabled-by-default: false
-  endpoint:
-    health:
-      enabled: true
-      probes:
-        enabled: true
+    access:
+      default: none
     jmx:
       exposure:
         exclude: "*"
+  endpoint:
+    health:
+      access: read_only
+      probes:
+        enabled: true
 
 logging:
   pattern:
     correlation: "%clr([tenantId: %X{tenantId:---}]){faint} "
-
-heartbeat:
-  cron: 0 */30 * * * *

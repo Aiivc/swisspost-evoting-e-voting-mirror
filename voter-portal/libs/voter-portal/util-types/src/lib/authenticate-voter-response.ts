@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { ElectionTexts, VoteTexts } from 'e-voting-libraries-ui-kit';
+import { PresentationGroup } from "e-voting-libraries-ui-kit";
 import { ShortChoiceReturnCode } from './short-choice-return-code';
 
 export type AuthenticateVoterResponse =
@@ -9,17 +9,14 @@ export type AuthenticateVoterResponse =
 	| AuthenticateVoterResponseForSentVote
 	| AuthenticateVoterResponseForCastVote;
 
-export interface AuthenticateVoterResponseForUnsentVote
-	extends AuthenticateVoterResponseBase {
-	votesTexts: VoteTexts[];
-	electionsTexts: ElectionTexts[];
+export interface AuthenticateVoterResponseForUnsentVote extends AuthenticateVoterResponseBase {
+	presentationGroups: PresentationGroup[];
 	writeInAlphabet: string;
 }
 
 export interface AuthenticateVoterResponseForSentVote
 	extends AuthenticateVoterResponseBase {
-	votesTexts: VoteTexts[];
-	electionsTexts: ElectionTexts[];
+	presentationGroups: PresentationGroup[];
 	writeInAlphabet: string;
 	shortChoiceReturnCodes: ShortChoiceReturnCode[];
 }

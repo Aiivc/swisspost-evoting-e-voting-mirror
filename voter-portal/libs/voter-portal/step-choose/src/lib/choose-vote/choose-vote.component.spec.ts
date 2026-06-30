@@ -1,6 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
+import { NgTemplateOutlet } from '@angular/common';
+import {
+	Component,
+	ContentChild,
+	inject,
+	Input,
+	TemplateRef,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
 	ControlContainer,
@@ -9,24 +17,16 @@ import {
 	FormGroup,
 	ReactiveFormsModule,
 } from '@angular/forms';
-import { MockProvider } from 'ng-mocks';
-import { ChooseVoteComponent } from './choose-vote.component';
 import { By } from '@angular/platform-browser';
-import { StandardQuestion, VoteTexts } from 'e-voting-libraries-ui-kit';
-import { ChooseFormService } from '../choose-form.service';
 import {
 	MockStandardQuestion,
 	MockVoteTexts,
 	RandomString,
 } from '@vp/shared-util-testing';
-import {
-	Component,
-	ContentChild,
-	inject,
-	Input,
-	TemplateRef,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { StandardQuestion, VoteTexts } from 'e-voting-libraries-ui-kit';
+import { MockProvider } from 'ng-mocks';
+import { ChooseFormService } from '../choose-form.service';
+import { ChooseVoteComponent } from './choose-vote.component';
 
 @Component({
 	selector: 'vp-accordion-vote',
@@ -35,7 +35,7 @@ import { CommonModule } from '@angular/common';
 			*ngTemplateOutlet="t; context: { question, ballotIdentification }"
 		/>
 	`,
-	standalone: false,
+	imports: [NgTemplateOutlet],
 })
 class MockAccordionVoteComponent {
 	@ContentChild(TemplateRef) t!: TemplateRef<{
@@ -52,7 +52,7 @@ class MockAccordionVoteComponent {
 @Component({
 	selector: 'vp-choose-vote-question',
 	template: `<input type="text" [formControl]="formControl" />`,
-	standalone: false,
+	imports: [ReactiveFormsModule],
 })
 class MockVoteQuestionComponent {
 	formControl = new FormControl();
@@ -82,16 +82,16 @@ describe('ChooseVoteComponent', () => {
 		} as unknown as ChooseFormService;
 
 		await TestBed.configureTestingModule({
-			declarations: [
-				ChooseVoteComponent,
-				MockAccordionVoteComponent,
-				MockVoteQuestionComponent,
-			],
-			imports: [CommonModule, ReactiveFormsModule],
+			imports: [ChooseVoteComponent],
 		})
 			.overrideComponent(ChooseVoteComponent, {
 				set: {
 					providers: [MockProvider(ChooseFormService, chooseFormService)],
+					imports: [
+						ReactiveFormsModule,
+						MockAccordionVoteComponent,
+						MockVoteQuestionComponent,
+					],
 				},
 			})
 			.compileComponents();
@@ -99,7 +99,7 @@ describe('ChooseVoteComponent', () => {
 		fixture = TestBed.createComponent(ChooseVoteComponent);
 		component = fixture.componentInstance;
 
-		component.voteTexts = MockVoteTexts();
+		fixture.componentRef.setInput('voteTexts', MockVoteTexts());
 
 		fixture.detectChanges();
 	});
@@ -120,7 +120,7 @@ describe('ChooseVoteComponent', () => {
 			By.css('vp-accordion-vote'),
 		);
 		expect(voteAccordion.componentInstance.voteTexts).toEqual(
-			component.voteTexts,
+			component.voteTexts(),
 		);
 		expect(voteAccordion.componentInstance.formGroup).toEqual(
 			component.voteAnswer,
@@ -139,7 +139,7 @@ describe('ChooseVoteComponent', () => {
 			ballotIdentification,
 		);
 		expect(voteQuestion.componentInstance.voteIdentification).toEqual(
-			component.voteTexts.voteIdentification,
+			component.voteTexts().voteIdentification,
 		);
 	});
 

@@ -20,6 +20,9 @@
 		"TIME_OUT": "La richiesta è scaduta. Si prega di riprovare.",
 		"CONNECTION_ERROR": "Errore di connessione. Si prega di riprovare."
 	},
+	"progress": {
+		"estimatedRemaining": "~{{minutes}} min rimanenti"
+	},
 	"header": {
 		"votingServerConnection": {
 			"title": "Connessione al voting server",
@@ -48,6 +51,7 @@
 		"EXPORT_TO_ONLINE_3": "Esporta [3]",
 		"IMPORT_FROM_SETUP_3": "Importa [3]",
 		"UPLOAD_CONFIGURATION_1": "Carica configurazione 1",
+		"VERIFY_CCR_EXPONENTIATION_PROOFS": "Verifica prove CCR",
 		"CONSTITUTE_ELECTORAL_BOARD": "Commissione elettorale",
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Esporta [4]",
@@ -98,84 +102,12 @@
 		}
 	},
 	"preConfigure": {
-		"title": "Preconfigurazione dell'Evento Elettorale",
-		"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
+		"title": "Preconfigurazione dell’Evento Elettorale",
+		"instruction": "Si prega di validare l’evento elettorale e avviare la preconfigurazione.",
 		"encryptionGroupSeed": "Seme del parametro di crittografia",
-		"eventSummary": {
-			"electionEvent": {
-				"title": "Scheda elettorale",
-				"alias": "Alias",
-				"name": "Nome",
-				"seed": "Seed",
-				"contestDate": "Data di votatione",
-				"electionDate": "Data delle elezioni",
-				"gracePeriod": "Periodo di grazia",
-				"totalVoters": "Numero totale di votanti",
-				"extendedFactor": {
-					"title": "Fattore di autorizzazione esteso",
-					"birthDate": "Data di nascita",
-					"birthYear": "Anno di nascita"
-				}
-			},
-			"electoralBoard": {
-				"title": "Scheda di elezione",
-				"id": "ID",
-				"name": "Nome",
-				"description": "Descrizione",
-				"boardMembers": "Membri della scheda"
-			},
-			"authorizations": {
-				"emptyRegular": "Nessuna autorizzazione regolare.",
-				"emptyTest": "Nessuna autorizzazione di test.",
-				"titleRegular": "Autorizzazioni regolare",
-				"titleTest": "Autorizzazioni di Test",
-				"name": "Nome",
-				"type": "Tipo",
-				"date": "Data",
-				"numberOfVoters": "Numero di votanti"
-			},
-			"elections": {
-				"empty": "Nessuna elezione configurata.",
-				"title": "Elezione",
-				"id": "ID",
-				"position": "Posizione",
-				"description": "Descrizione",
-				"type": {
-					"title": "Tipo",
-					"1": "Voto proporzionale",
-					"2": "Voto di maggioranza"
-				},
-				"primarySecondary": {
-					"title": "Elezione principale/secondaria",
-					"0": "No",
-					"1": "Elezione principale",
-					"2": "Elezione secondaria"
-				},
-				"numberOfMandates": "Numero di mandati",
-				"candidateAccumulation": "Accumulo dei candidati",
-				"writeInsAllowed": "Write-ins permesso",
-				"testAuthorizations": "Autorizzazioni di test",
-				"regularAuthorizations": "Autorizzazioni regolari",
-				"emptyTestAuthorizations": "Nessuna urna di test",
-				"emptyRegularAuthorizations": "Nessuna urna regolare"
-			},
-			"votes": {
-				"empty": "Nessun voto configurato.",
-				"title": "Votazione",
-				"id": "ID",
-				"position": "Posizione",
-				"testAuthorizations": "Autorizzazioni di test",
-				"regularAuthorizations": "Autorizzazioni regolari",
-				"emptyTestAuthorizations": "Nessuna urna di test",
-				"emptyRegularAuthorizations": "Nessuna urna regolare",
-				"questions": "Domande di voto"
-			},
-			"dateFrom": "Da",
-			"dateTo": "a"
-		},
 		"confirmation": "Confermo che tutte le informazioni sono corrette.",
 		"pageActions": {
-			"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
+			"instruction": "Si prega di validare l’evento elettorale e avviare la preconfigurazione.",
 			"loadingSummary": "Caricamento riepilogo scrutinio...",
 			"preConfigure": "Preconfigura",
 			"reload": "Ricarica",
@@ -183,7 +115,7 @@
 			"complete": "La preconfigurazione è stata elaborata con successo!",
 			"error": {
 				"DEFAULT": "La preconfigurazione non è riuscita. Riprovare.",
-				"LOADING_SUMMARY_ERROR": "Il caricamento del riepilogo dell'evento elettorale è fallito. Riprovare.",
+				"LOADING_SUMMARY_ERROR": "Il caricamento del riepilogo dell’evento elettorale è fallito. Riprovare.",
 				"IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare.",
 				"UNCHECKED_IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare."
 			}
@@ -205,7 +137,7 @@
 	},
 	"dataExchange": {
 		"exportInfo": {
-			"title": "Informazioni sull'esportazione",
+			"title": "Informazioni sull’esportazione",
 			"targetFolder": "Cartella di destinazione",
 			"filename": "Nome file esportato"
 		},
@@ -220,7 +152,7 @@
 			"instruction": "Si prega di verificare la cartella di esportazione.",
 			"pageActions": {
 				"export": "Esporta",
-				"complete": "L'esportazione è stata creata con successo.",
+				"complete": "L’esportazione è stata creata con successo.",
 				"goTo": {
 					"1": "Vai a Online-PC",
 					"2": "Vai a Setup-PC",
@@ -231,8 +163,8 @@
 				"instruction": "Si prega di verificare la cartella di esportazione.",
 				"inProgress": "Esportazione in corso...",
 				"error": {
-					"DEFAULT": "L'esportazione non è riuscita. Riprovare.",
-					"OUTPUT_FOLDER_MISSING": "L'esportazione non è riuscita. Si prega di verificare che la cartella di output esista e riprovare."
+					"DEFAULT": "L’esportazione non è riuscita. Riprovare.",
+					"OUTPUT_FOLDER_MISSING": "L’esportazione non è riuscita. Si prega di verificare che la cartella di output esista e riprovare."
 				}
 			}
 		},
@@ -254,7 +186,7 @@
 			},
 			"pageActions": {
 				"import": "Importa",
-				"complete": "L'importazione è stata elaborata con successo!",
+				"complete": "L’importazione è stata elaborata con successo!",
 				"instruction": "Si prega di selezionare il file di importazione richiesto.",
 				"importNumber": {
 					"1": "[1]",
@@ -265,13 +197,13 @@
 				},
 				"inProgress": "Importazione in corso...",
 				"error": {
-					"DEFAULT": "L'importazione non è riuscita. Riprovare.",
-					"CHECK_ZIP_PASSWORD": "L'importazione non è riuscita. Si prega di verificare la password del file ZIP e riprovare.",
-					"USB_DIRECTORY_NOT_EXIST": "L'importazione non è riuscita. Si prega di verificare che la cartella USB esista e riprovare.",
-					"IMPORT_STEP_NOT_EXIST": "L'importazione non corrisponde a un passo di importazione valido. Si prega di controllare il contenuto dell'importazione e riprovare.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "L'importazione non corrisponde al passo di importazione corrente. Si prega di controllare il contenuto dell'importazione e riprovare.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "L'importazione non corrisponde all'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED": "L'importazione non corrisponde al seed dell'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare."
+					"DEFAULT": "L’importazione non è riuscita. Riprovare.",
+					"CHECK_ZIP_PASSWORD": "L’importazione non è riuscita. Si prega di verificare la password del file ZIP e riprovare.",
+					"USB_DIRECTORY_NOT_EXIST": "L’importazione non è riuscita. Si prega di verificare che la cartella USB esista e riprovare.",
+					"IMPORT_STEP_NOT_EXIST": "L’importazione non corrisponde a un passo di importazione valido. Si prega di controllare il contenuto dell’importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "L’importazione non corrisponde al passo di importazione corrente. Si prega di controllare il contenuto dell’importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "L’importazione non corrisponde all’evento elettorale corrente. Si prega di controllare il contenuto dell’importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED": "L’importazione non corrisponde al seed dell’evento elettorale corrente. Si prega di controllare il contenuto dell’importazione e riprovare."
 				}
 			}
 		}
@@ -317,9 +249,22 @@
 		},
 		"voterPortalUrlSection": {
 			"title": "URL del portale di voto",
-			"ready": "Il portale di voto è pronto, si prega di copiare l'URL.",
+			"ready": "Il portale di voto è pronto, si prega di copiare l’URL.",
 			"url": "URL",
 			"copy": "Copia URL"
+		}
+	},
+	"verifyCcrExponentiationProofs": {
+		"title": "Verifica delle prove di esponenziazione CCR",
+		"instruction": "Si prega di avviare la verifica delle prove di esponenziazione CCR.",
+		"pageActions": {
+			"verify": "Verificare",
+			"instruction": "Si prega di avviare la verifica.",
+			"inProgress": "Verifica in corso...",
+			"processCompleted": "Le prove di esponenziazione CCR sono state verificate con successo!",
+			"error": {
+				"DEFAULT": "La verifica delle prove di esponenziazione CCR non è riuscita. Riprovare."
+			}
 		}
 	},
 	"constituteElectoralBoard": {
@@ -443,18 +388,18 @@
 			"NOT_SYNCHRONIZED": "Non sincronizzato",
 			"SYNCHRONIZED": "Sincronizzato"
 		},
-		"information" : "File di configurazione",
+		"information": "File di configurazione",
 		"displayWriteInFAQ": {
 			"label": "FAQ sui voti scritti",
 			"show": "Visualizzato",
 			"showNot": "Non visualizzato",
 			"unknown": "Sconosciuto"
 		},
-		"extendedAuthenticationFactor": {
+		"extendedAuthenticationFactorType": {
 			"label": "Fattore di autenticazione esteso",
-			"yob": "Anno di nascita",
-			"dob": "Data di nascita",
-			"egovtoken": "Token eGov",
+			"birthDate": "Data di nascita",
+			"birthYear": "Anno di nascita",
+			"eGovToken": "Token di eGovernment",
 			"unknown": "Sconosciuto"
 		}
 	},
@@ -471,7 +416,7 @@
 			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne mescolate e scaricate.",
 			"mixAndDownloadComplete": "Tutte le urne sono state mescolate e scaricate.",
 			"exportTemporary": "Esportazione parziale",
-			"error": "L'esportazione non è riuscita."
+			"error": "L’esportazione non è riuscita."
 		},
 		"confirmation": {
 			"title": "Conferma mescolamento e scaricamento urne",
@@ -488,7 +433,7 @@
 			"back": "Indietro"
 		},
 		"error": {
-			"INVALID_SIGNATURE": "Impossibile validare la firma dell'hash della password."
+			"INVALID_SIGNATURE": "Impossibile validare la firma dell’hash della password."
 		}
 	},
 	"decrypt": {
@@ -500,11 +445,11 @@
 			"decryptionInProgress": "Decrittazione in corso...",
 			"error": {
 				"DEFAULT": "La decrittazione non è riuscita.",
-				"INVALID_SIGNATURE": "Impossibile validare la firma dell'hash della password."
+				"INVALID_SIGNATURE": "Impossibile validare la firma dell’hash della password."
 			}
 		},
 		"tallySection": {
-			"fullTallyNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne decrittate. Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
+			"fullTallyNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne decrittate. Per contare l’evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
 			"fullTallyReady": "Tutte le urne sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
 		}
 	},
@@ -558,8 +503,8 @@
 		}
 	},
 	"manageSettings": {
-		"title": "Gestisci proprietà dell'evento elettorale",
-		"instruction": "Verifica la configurazione SDM per l'evento elettorale di seguito.",
+		"title": "Gestisci proprietà dell’evento elettorale",
+		"instruction": "Verifica la configurazione SDM per l’evento elettorale di seguito.",
 		"pageActions": {
 			"instruction": "Si prega di controllare la configurazione.",
 			"delete": "Elimina",
@@ -571,11 +516,11 @@
 			"overallSection": {
 				"title": "Complessivo",
 				"electionEventSeed": {
-					"label": "Seed dell'evento elettorale",
+					"label": "Seed dell’evento elettorale",
 					"policy": {
 						"instruction": "Il valore del seed dovrebbe corrispondere al seguente formato: CT_YYYYMMDD_XY01.",
 						"prefix": "CT: abbreviazione cantonale, ad esempio SG, TG...",
-						"date": "Data del sondaggio nel formato 'YYYYMMDD'.",
+						"date": "Data del sondaggio nel formato ’YYYYMMDD’.",
 						"suffix": "XY01: Test a Test (TT) / Test a Prod (TP) / Prod a Prod (PP), seguito dal numero di sequenza ascendente.",
 						"delimiter": "Un delimitatore di trattino basso \"_\" tra ogni parte.",
 						"ruleMet": "Soddisfatto:",
@@ -612,12 +557,6 @@
 				"title": "Direct Trust",
 				"directTrustLocation": "Posizione del Direct Trust Keystore (.p12)",
 				"directTrustPwdLocation": "Posizione della password del Direct Trust Keystore (.txt)"
-			},
-			"chunksSection": {
-				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Numero massimo di schede elettorali da calcolare per ogni chunk",
-				"normalElectionEvent": "100 (Dimensione evento normale)",
-				"bigElectionEvent": "20 (Dimensione evento grande)"
 			}
 		}
 	},

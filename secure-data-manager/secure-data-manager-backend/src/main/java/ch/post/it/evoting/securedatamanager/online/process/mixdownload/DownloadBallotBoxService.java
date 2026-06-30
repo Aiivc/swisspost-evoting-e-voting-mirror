@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
@@ -16,8 +16,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
@@ -31,13 +29,14 @@ import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallo
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 
 import reactor.util.retry.RetryBackoffSpec;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class DownloadBallotBoxService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DownloadBallotBoxService.class);
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final BallotBoxService ballotBoxService;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
@@ -45,13 +44,13 @@ public class DownloadBallotBoxService {
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 
 	public DownloadBallotBoxService(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final BallotBoxService ballotBoxService,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.ballotBoxService = ballotBoxService;
 		this.webClientFactory = webClientFactory;
 		this.retryBackoffSpec = retryBackoffSpec;
@@ -91,7 +90,7 @@ public class DownloadBallotBoxService {
 				.retryWhen(retryBackoffSpec)
 				.map(mixDecryptOnlineRawPayload -> {
 					LOGGER.debug("Downloaded raw payloads for ballot box. [ballotBoxId: {}]", ballotBoxId);
-					return MixDecryptOnlinePayload.from(mixDecryptOnlineRawPayload, objectMapper);
+					return MixDecryptOnlinePayload.from(mixDecryptOnlineRawPayload, jsonMapper);
 				})
 				.block();
 

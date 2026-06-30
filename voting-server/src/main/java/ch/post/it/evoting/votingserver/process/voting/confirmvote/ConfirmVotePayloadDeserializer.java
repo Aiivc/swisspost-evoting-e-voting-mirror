@@ -1,45 +1,39 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 import static ch.post.it.evoting.votingserver.process.voting.JsonSchemaConstants.CONFIRM_VOTE_PAYLOAD_SCHEMA;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 
-public class ConfirmVotePayloadDeserializer extends JsonDeserializer<ConfirmVotePayload> {
+public class ConfirmVotePayloadDeserializer extends ValueDeserializer<ConfirmVotePayload> {
 
 	@Override
-	public ConfirmVotePayload deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext)
-			throws IOException {
+	public ConfirmVotePayload deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) {
 
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final JsonNode node = validate(objectMapper.readTree(jsonParser), CONFIRM_VOTE_PAYLOAD_SCHEMA);
+		final JsonNode node = validate(jsonParser.readValueAsTree(), CONFIRM_VOTE_PAYLOAD_SCHEMA);
 
-		final ContextIds contextIds = objectMapper.readValue(node.get("contextIds").toString(), ContextIds.class);
+		final ContextIds contextIds = deserializationContext.readTreeAsValue(node.get("contextIds"), ContextIds.class);
 
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(deserializationContext, encryptionGroupNode);
 
-		final GqElement confirmationKey = objectMapper.reader()
-				.withAttribute("group", encryptionGroup)
-				.readValue(node.get("confirmationKey"), GqElement.class);
+		final GqElement confirmationKey = deserializationContext
+				.setAttribute("group", encryptionGroup)
+				.readTreeAsValue(node.get("confirmationKey"), GqElement.class);
 
-		final AuthenticationChallenge authenticationChallenge = objectMapper.readValue(node.get("authenticationChallenge").toString(),
+		final AuthenticationChallenge authenticationChallenge = deserializationContext.readTreeAsValue(node.get("authenticationChallenge"),
 				AuthenticationChallenge.class);
 
 		return new ConfirmVotePayload(contextIds, encryptionGroup, confirmationKey, authenticationChallenge);

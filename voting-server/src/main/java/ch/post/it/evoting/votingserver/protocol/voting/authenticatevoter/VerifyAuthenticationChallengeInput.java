@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 
@@ -24,7 +25,7 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
  * </ul>
  */
 public record VerifyAuthenticationChallengeInput(AuthenticationStep authenticationStep, String derivedAuthenticationChallenge,
-												 String baseAuthenticationChallenge, BigInteger authenticationNonce) {
+                                                 String baseAuthenticationChallenge, BigInteger authenticationNonce) {
 
 	public VerifyAuthenticationChallengeInput {
 		checkNotNull(authenticationStep);

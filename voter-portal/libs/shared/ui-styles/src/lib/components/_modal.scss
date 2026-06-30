@@ -1,19 +1,147 @@
 /*!
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-@use "../bootstrap-overrides" as app;
+@use '../bootstrap-overrides' as app;
+@import 'bootstrap/scss/functions';
 
 @each $breakpoint in map-keys(app.$grid-breakpoints) {
-  $infix: app.breakpoint-infix($breakpoint, app.$grid-breakpoints);
-  $postfix: if($infix != "", $infix + "-down", "");
+	$infix: app.breakpoint-infix($breakpoint, app.$grid-breakpoints);
+	$postfix: if($infix != '', $infix + '-down', '');
 
-  @include app.media-breakpoint-down($breakpoint) {
-    .modal-fullscreen#{$postfix} {
-      .modal-content > *:only-child:not(.modal-body) {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-    }
-  }
+	@include app.media-breakpoint-down($breakpoint) {
+		.modal-fullscreen#{$postfix} {
+			.modal-content > *:only-child:not(.modal-body) {
+				display: flex;
+				flex-direction: column;
+				overflow: hidden;
+			}
+		}
+	}
+}
+
+.selection-modal {
+	@include app.media-breakpoint-up(lg) {
+		--ev-modal-margin: 1.5rem;
+		--ev-modal-width: calc(100vw - (2 * (var(--ev-modal-margin))));
+		height: calc(100vh - var(--ev-modal-margin));
+		margin-block-end: 0;
+	}
+
+	.modal-header {
+		background-color: tint-color(app.$primary, 85%);
+	}
+
+	.modal-subtitle {
+		margin: 0;
+		font-weight: 400;
+		font-size: 1rem;
+	}
+
+	.modal-content {
+		height: 100%;
+
+		> * {
+			height: 100%;
+		}
+
+		@include app.media-breakpoint-up(lg) {
+			border-bottom-left-radius: 0;
+			border-bottom-right-radius: 0;
+
+			> * {
+				display: flex;
+				flex-direction: column;
+			}
+		}
+	}
+
+	.modal-body {
+		overflow-y: hidden;
+		padding: 0;
+	}
+
+	.modal-footer {
+		border-top: 1px solid app.$gray-300;
+		justify-content: space-between;
+	}
+
+	.selection-modal-filter-title {
+		padding-block: 0.5rem;
+		font-size: 1rem;
+		margin-block: 0.5rem 1.25rem;
+		border-block-end: 1px solid app.$gray-300;
+		color: app.$primary;
+		font-weight: app.$font-weight-normal;
+
+		vp-icon {
+			font-size: 1.25rem;
+		}
+
+		@include app.media-breakpoint-down(lg) {
+			display: none;
+		}
+
+		@include app.media-breakpoint-up(lg) {
+			margin-bottom: 1rem;
+		}
+	}
+
+	.selection-modal-filter-subtitle {
+		margin-block: 1.25rem 0.5rem;
+		font-weight: app.$font-weight-bold;
+		font-size: 0.875rem;
+		display: flex;
+		align-items: baseline;
+
+		vp-icon {
+			margin-inline-end: 0.5rem;
+		}
+	}
+
+	.selection-modal-filter-subtitle,
+	.selection-modal-switch-label {
+		@include app.media-breakpoint-down(lg) {
+			@include app.visually-hidden;
+		}
+	}
+
+	.selection-modal-content {
+		height: 100%;
+
+		@include app.media-breakpoint-down(lg) {
+			flex-direction: column;
+			flex-wrap: nowrap;
+		}
+	}
+
+	.selection-modal-filter {
+		padding-block-start: 1rem;
+
+		@include app.media-breakpoint-up(lg) {
+			border-inline-end: 1px solid app.$gray-300;
+			height: 100%;
+			padding: 1.5rem;
+		}
+
+		@include app.media-breakpoint-down(lg) {
+			display: flex;
+			border-block-end: 1px solid app.$gray-300;
+		}
+	}
+
+	.selection-modal-scrollbox {
+		overflow-y: auto;
+		height: 100%;
+		position: relative;
+
+		@include app.media-breakpoint-up(lg) {
+			padding: 1.5rem;
+		}
+
+		@include app.media-breakpoint-down(lg) {
+			flex: 1 1 auto;
+			height: auto;
+			min-height: 0;
+		}
+	}
 }

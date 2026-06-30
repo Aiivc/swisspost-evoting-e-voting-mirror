@@ -1,13 +1,17 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { MockStore } from '@ngrx/store/testing';
-import { MockProvider } from 'ng-mocks';
-import { TranslateTestingModule } from 'ngx-translate-testing';
-import { MockStoreProvider, setState } from '@vp/shared-util-testing';
+import { TranslateModule } from '@ngx-translate/core';
+import {
+	MockStoreProvider,
+	MockTranslateServiceProvider,
+	setState,
+} from '@vp/shared-util-testing';
 import { BackendError } from '@vp/voter-portal-util-types';
+import { MockProvider } from 'ng-mocks';
 
 import { SendVoteModalComponent } from './send-vote-modal.component';
 
@@ -18,9 +22,12 @@ describe('SendVoteModalComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			declarations: [SendVoteModalComponent],
-			imports: [TranslateTestingModule.withTranslations({})],
-			providers: [MockProvider(NgbActiveModal), MockStoreProvider()],
+			imports: [TranslateModule, SendVoteModalComponent],
+			providers: [
+				MockProvider(NgbActiveModal),
+				MockStoreProvider(),
+				MockTranslateServiceProvider({}),
+			],
 		}).compileComponents();
 	});
 

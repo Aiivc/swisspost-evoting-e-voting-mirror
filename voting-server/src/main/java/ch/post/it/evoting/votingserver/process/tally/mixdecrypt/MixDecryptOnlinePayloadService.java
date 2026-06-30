@@ -1,24 +1,21 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.tally.mixdecrypt;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -33,17 +30,17 @@ public class MixDecryptOnlinePayloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlinePayloadService.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final ControlComponentShufflePayloadRepository controlComponentShufflePayloadRepository;
 	private final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository;
 	private final ControlComponentVotesHashPayloadRepository controlComponentVotesHashPayloadRepository;
 
 	public MixDecryptOnlinePayloadService(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final ControlComponentShufflePayloadRepository controlComponentShufflePayloadRepository,
 			final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository,
 			final ControlComponentVotesHashPayloadRepository controlComponentVotesHashPayloadRepository) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.controlComponentShufflePayloadRepository = controlComponentShufflePayloadRepository;
 		this.controlComponentBallotBoxPayloadRepository = controlComponentBallotBoxPayloadRepository;
 		this.controlComponentVotesHashPayloadRepository = controlComponentVotesHashPayloadRepository;
@@ -56,12 +53,7 @@ public class MixDecryptOnlinePayloadService {
 		final String ballotBoxId = controlComponentBallotBoxPayload.getBallotBoxId();
 		final int nodeId = controlComponentBallotBoxPayload.getNodeId();
 
-		final ImmutableByteArray payload;
-		try {
-			payload = new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentBallotBoxPayload));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Failed to serialize control component ballot box payload.", e);
-		}
+		final ImmutableByteArray payload = new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentBallotBoxPayload));
 
 		final ControlComponentBallotBoxPayloadEntity controlComponentBallotBoxPayloadEntity = new ControlComponentBallotBoxPayloadEntity(
 				electionEventId, ballotBoxId, nodeId, payload);
@@ -82,13 +74,9 @@ public class MixDecryptOnlinePayloadService {
 					final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
 					final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
 					final int nodeId = controlComponentVotesHashPayload.getNodeId();
+					final ImmutableByteArray payload = new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentVotesHashPayload));
 
-					try {
-						final ImmutableByteArray payload = new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentVotesHashPayload));
-						return new ControlComponentVotesHashPayloadEntity(electionEventId, ballotBoxId, nodeId, payload);
-					} catch (final JsonProcessingException e) {
-						throw new UncheckedIOException("Failed to save the Control Component Votes Hash Payload.", e);
-					}
+					return new ControlComponentVotesHashPayloadEntity(electionEventId, ballotBoxId, nodeId, payload);
 				}).collect(toImmutableList());
 
 		controlComponentVotesHashPayloadRepository.saveAll(controlComponentVotesHashPayloadEntities);
@@ -101,16 +89,12 @@ public class MixDecryptOnlinePayloadService {
 		final String ballotBoxId = controlComponentShufflePayload.getBallotBoxId();
 		final int nodeId = controlComponentShufflePayload.getNodeId();
 
-		try {
-			final ImmutableByteArray payload = new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentShufflePayload));
+		final ImmutableByteArray payload = new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentShufflePayload));
 
-			final ControlComponentShufflePayloadEntity controlComponentShufflePayloadEntity = new ControlComponentShufflePayloadEntity(
-					electionEventId, ballotBoxId, nodeId, payload);
+		final ControlComponentShufflePayloadEntity controlComponentShufflePayloadEntity = new ControlComponentShufflePayloadEntity(
+				electionEventId, ballotBoxId, nodeId, payload);
 
-			controlComponentShufflePayloadRepository.save(controlComponentShufflePayloadEntity);
-		} catch (final JsonProcessingException ex) {
-			throw new UncheckedIOException("Failed to process the mixing DTO", ex);
-		}
+		controlComponentShufflePayloadRepository.save(controlComponentShufflePayloadEntity);
 	}
 
 	public int countMixDecryptOnlinePayloads(final String electionEventId, final String ballotBoxId) {
@@ -132,7 +116,7 @@ public class MixDecryptOnlinePayloadService {
 
 		LOGGER.info("Retrieved ControlComponentBallotBoxPayloadEntities for ballot box. [ballotBoxId: {}]", ballotBoxId);
 
-		if (controlComponentBallotBoxPayloadEntities.size() != ControlComponentNode.ids().size()) {
+		if (controlComponentBallotBoxPayloadEntities.size() != ControlComponentNode.numberOfIds()) {
 			return Optional.empty();
 		}
 
@@ -144,7 +128,7 @@ public class MixDecryptOnlinePayloadService {
 
 		LOGGER.info("Retrieved ControlComponentShufflePayloadEntities for ballot box. [ballotBoxId: {}]", ballotBoxId);
 
-		if (shufflePayloadEntities.size() != ControlComponentNode.ids().size()) {
+		if (shufflePayloadEntities.size() != ControlComponentNode.numberOfIds()) {
 			return Optional.empty();
 		}
 
@@ -161,13 +145,7 @@ public class MixDecryptOnlinePayloadService {
 				.stream()
 				.map(ControlComponentShufflePayloadEntity::getShufflePayload)
 				.map(ImmutableByteArray::elements)
-				.map(bytes -> {
-					try {
-						return objectMapper.readValue(bytes, ControlComponentShufflePayload.class);
-					} catch (final IOException e) {
-						throw new UncheckedIOException("Couldn't deserialize a ControlComponentShufflePayload", e);
-					}
-				})
+				.map(bytes -> jsonMapper.readValue(bytes, ControlComponentShufflePayload.class))
 				.collect(toImmutableList());
 	}
 
@@ -179,13 +157,7 @@ public class MixDecryptOnlinePayloadService {
 		return controlComponentVotesHashPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId).stream()
 				.map(ControlComponentVotesHashPayloadEntity::getControlComponentVotesHashPayload)
 				.map(ImmutableByteArray::elements)
-				.map(bytes -> {
-					try {
-						return objectMapper.readValue(bytes, ControlComponentVotesHashPayload.class);
-					} catch (final IOException e) {
-						throw new UncheckedIOException("Couldn't deserialize a ControlComponentVotesHashPayload", e);
-					}
-				})
+				.map(bytes -> jsonMapper.readValue(bytes, ControlComponentVotesHashPayload.class))
 				.collect(toImmutableList());
 	}
 

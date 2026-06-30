@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -79,7 +79,7 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 	void validProofsReturnsTrue() {
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
 
-		assertTrue(() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input));
+		assertTrue(() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input, () -> {}));
 	}
 
 	@Test
@@ -87,7 +87,7 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 	void invalidProofsReturnsFalse() {
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
 
-		assertFalse(() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input));
+		assertFalse(() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input, () -> {}));
 	}
 
 	@Test
@@ -95,9 +95,11 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 	void nullArgumentsThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(null, input)),
+						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(null, input, () -> {})),
 				() -> assertThrows(NullPointerException.class,
-						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, null))
+						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, null, () -> {})),
+				() -> assertThrows(NullPointerException.class,
+						() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(context, input, null))
 		);
 	}
 
@@ -108,7 +110,7 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 				context.nodeId(), context.electionEventId(), context.verificationCardIds(), context.numberOfVotingOptions());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(differentGroupContext, input));
+				() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(differentGroupContext, input, () -> {}));
 
 		final String expectedMessage = "The context and input must have the same encryption group.";
 		assertEquals(expectedMessage, exception.getMessage());
@@ -125,7 +127,7 @@ class VerifyEncryptedCKExponentiationProofsAlgorithmTest extends TestGroupSetup 
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(differentNumberOfEligibleVotersContext,
-						input));
+						input, () -> {}));
 
 		final String expectedMessage = "The size of each input must be equal to the number of eligible voters.";
 		assertEquals(expectedMessage, exception.getMessage());

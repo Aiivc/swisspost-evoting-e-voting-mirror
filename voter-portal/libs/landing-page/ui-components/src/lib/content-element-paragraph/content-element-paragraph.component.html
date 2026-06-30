@@ -1,7 +1,11 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <p
-		[innerHTML]="element.text | translateText | markdown: { allowLinks: true, allowBlock: true }"
-		class="text-break"
+	[innerHTML]="
+		element().text
+			| translateText
+			| richText: { allowLinks: true, allowBlocks: true }
+	"
+	class="text-break"
 ></p>

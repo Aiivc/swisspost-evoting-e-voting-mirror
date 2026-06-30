@@ -1,25 +1,26 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {
 	AfterContentInit,
 	ChangeDetectionStrategy,
 	Component,
 	ElementRef,
-	HostBinding,
 	HostListener,
 	inject,
-	Input,
+	input,
 } from '@angular/core';
 
 @Component({
 	selector: 'vp-answer',
-	standalone: false,
 	template: ` <ng-content /> `,
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: {
+		'[class.active]': 'isActive()',
+	},
 })
 export class AnswerComponent implements AfterContentInit {
-	@HostBinding('class.active') @Input() isActive?: boolean;
+	readonly isActive = input<boolean>();
 
 	formControl: HTMLInputElement | null = null;
 	private readonly el = inject(ElementRef);
@@ -32,15 +33,15 @@ export class AnswerComponent implements AfterContentInit {
 	handleClick(e: MouseEvent) {
 		if (!this.formControl) return;
 
-		const target = e.target as Element;
-		const isFormControl = target.isEqualNode(this.formControl);
-		const isFormControlLabel =
-			target.localName === 'label' &&
-			target.getAttribute('for') === this.formControl.id;
+		const isFormControl = e.target === this.formControl;
+
+		const labelSelector = `label[for="${this.formControl.id}"]`;
+		const isLabel =
+			e.target instanceof HTMLElement &&
+			e.target.matches(`:is(${labelSelector}, ${labelSelector} *)`);
 
 		this.formControl.focus();
-
-		if (!isFormControl && !isFormControlLabel) {
+		if (!isFormControl && !isLabel) {
 			this.formControl.click();
 		}
 	}

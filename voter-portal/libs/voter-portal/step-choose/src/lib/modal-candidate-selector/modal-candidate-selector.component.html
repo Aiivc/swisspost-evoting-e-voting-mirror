@@ -1,57 +1,98 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-<div class="row column-gap-5 row-gap-2">
-	<div class="col">
-		@if (candidate.displayCandidateLine4; as displayCandidateLine4) {
-			<p class="text-black mb-0">
-				{{ displayCandidateLine4 | translateText }}
-			</p>
-		}
+<div class="d-flex justify-content-between">
+	<div class="form-check d-flex column-gap-2 align-items-start">
+		<input
+			[checked]="isSelected()"
+			[disabled]="!isEnabled()"
+			[attr.aria-describedby]="
+				!isEnabled()
+					? 'selector-disabled-message-' + candidate().candidateIdentification
+					: null
+			"
+			(change)="selectedChange.emit()"
+			class="form-check-input flex-shrink-0 mt-1"
+			id="candidate-item--{{ candidate().candidateIdentification }}"
+			type="checkbox"
+		/>
 
-		<h3 class="h6 mb-0">
-			{{ candidate.displayCandidateLine1 | translateText }}
-		</h3>
-
-		<div class="row text-dark text-opacity-75">
-			<p class="col mb-0 candidate--details">
-				{{ candidate.displayCandidateLine2 | translateText }}
-			</p>
-
-			@if (candidate.displayCandidateLine3; as displayCandidateLine3) {
-				<p class="col-auto mb-0">
-					{{ displayCandidateLine3 | translateText }}
-				</p>
+		<label
+			class="form-check-label"
+			for="candidate-item--{{ candidate().candidateIdentification }}"
+		>
+			@if (candidate().displayCandidateLine4; as displayCandidateLine4) {
+				<span class="d-block text-black mb-0">
+					{{ displayCandidateLine4 | translateText }}
+				</span>
 			}
-		</div>
 
-		@if (candidate.displayCandidateLine5; as displayCandidateLine5) {
-			<p class="text-dark text-opacity-75 mb-0">
-				{{ displayCandidateLine5 | translateText }}
+			<span class="h6 mb-0 fw-normal d-block">
+				{{ candidate().displayCandidateLine1 | translateText }}
+			</span>
+
+			<span class="d-flex row text-dark text-opacity-75">
+				<span class="col mb-0 candidate--details">
+					{{ candidate().displayCandidateLine2 | translateText }}
+				</span>
+
+				@if (candidate().displayCandidateLine3; as displayCandidateLine3) {
+					<span class="col-auto mb-0">
+						{{ displayCandidateLine3 | translateText }}
+					</span>
+				}
+			</span>
+
+			@if (candidate().displayCandidateLine5; as displayCandidateLine5) {
+				<span class="d-block text-dark text-opacity-75 mb-0">
+					{{ displayCandidateLine5 | translateText }}
+				</span>
+			}
+		</label>
+
+		@if (!isEnabled()) {
+			<p
+				class="visually-hidden"
+				id="selector-disabled-message-{{ candidate().candidateIdentification }}"
+			>
+				@if (!isEligible()) {
+					{{ 'candidateselection.candidateresult.noteligible' | translate }}
+				} @else {
+					{{ 'candidateselection.candidateresult.selectionfull' | translate }}
+				}
 			</p>
 		}
 	</div>
-	<div class="col-sm-4 col-lg-3">
-		@if (
-			isEligible &&
-			!isSelectedOnCurrentPosition &&
-			!hasReachedMaximumAccumulation
-		) {
-			<vp-modal-candidate-selector-enabled
-				class="d-flex flex-column"
-				[candidate]="candidate"
-				[isAlreadySelected]="candidateAccumulation > 0"
-			/>
-		} @else {
-			<vp-modal-candidate-selector-disabled
-				class="d-flex flex-column"
-				[isEligible]="isEligible"
-				[isSelectedOnCurrentPosition]="isSelectedOnCurrentPosition"
-				[hasReachedMaximumAccumulation]="hasReachedMaximumAccumulation"
-				[maximumAccumulation]="
-					electionInformation.election.candidateAccumulation
-				"
-			/>
+
+	<div class="d-flex align-items-center">
+		@if (accumulationCount() > 1) {
+			<span class="badge">
+				{{
+					'candidateselection.candidateresult.votes'
+						| translate: { count: accumulationCount() }
+				}}
+			</span>
+		}
+
+		@if (canBeAccumulated()) {
+			<button
+				(click)="accumulateChange.emit()"
+				[disabled]="isSelectionFull()"
+				class="btn btn-link text-decoration-none"
+				type="button"
+			>
+				<vp-icon name="plus-lg" />
+				<span aria-hidden="true">{{
+					'candidateselection.candidateresult.accumulate' | translate
+				}}</span>
+				<span class="visually-hidden">
+					{{
+						'candidateselection.candidateresult.accumulate.screenreader'
+							| translate
+					}}
+					{{ candidate().displayCandidateLine1 | translateText }}
+				</span>
+			</button>
 		}
 	</div>
 </div>

@@ -1,20 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -23,6 +17,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 class ConfirmationKeyTest extends MapperSetUp {
 
@@ -33,7 +30,7 @@ class ConfirmationKeyTest extends MapperSetUp {
 	private ObjectNode rootNode;
 
 	@BeforeEach
-	void setup() throws JsonProcessingException {
+	void setup() {
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		final String electionEventId = uuidGenerator.generate();
 		final String verificationCardSetId = uuidGenerator.generate();
@@ -61,25 +58,25 @@ class ConfirmationKeyTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serializing a ConfirmationKey gives the expected json")
-	void serializeConfirmationKey() throws JsonProcessingException {
+	void serializeConfirmationKey() {
 		final String serializedConfirmationKey = mapper.writeValueAsString(confirmationKey);
 		assertEquals(rootNode.toString(), serializedConfirmationKey);
 	}
 
 	@Test
 	@DisplayName("deserializing a ConfirmationKey gives the expected ConfirmationKey")
-	void deserializeConfirmationKey() throws IOException {
-		final ConfirmationKey deserializedConfirmationKey = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), ConfirmationKey.class);
+	void deserializeConfirmationKey() {
+		final ConfirmationKey deserializedConfirmationKey = mapper.readerFor(ConfirmationKey.class).withAttribute("group", gqGroup)
+				.readValue(rootNode.toString());
 		assertEquals(confirmationKey, deserializedConfirmationKey);
 	}
 
 	@Test
 	@DisplayName("serializing then deserializing a ConfirmationKey gives the original ConfirmationKey")
-	void cycle() throws IOException {
+	void cycle() {
 		final String serializedConfirmationKey = mapper.writeValueAsString(confirmationKey);
-		final ConfirmationKey deserializedConfirmationKey = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(serializedConfirmationKey, ConfirmationKey.class);
+		final ConfirmationKey deserializedConfirmationKey = mapper.readerFor(ConfirmationKey.class).withAttribute("group", gqGroup)
+				.readValue(serializedConfirmationKey);
 		assertEquals(confirmationKey, deserializedConfirmationKey);
 	}
 }

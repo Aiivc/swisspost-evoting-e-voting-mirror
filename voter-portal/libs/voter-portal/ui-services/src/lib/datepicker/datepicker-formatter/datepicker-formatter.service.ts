@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { Injectable } from '@angular/core';
 import {
@@ -23,9 +23,9 @@ export class SwpDateParserFormatter extends NgbDateParserFormatter {
 		) {
 			const date = value.split(this.DELIMITER);
 			return {
-				day: parseInt(date[0], 10),
-				month: parseInt(date[1], 10),
-				year: parseInt(date[2], 10),
+				day: Number.parseInt(date[0], 10),
+				month: Number.parseInt(date[1], 10),
+				year: Number.parseInt(date[2], 10),
 			};
 		}
 		return null;

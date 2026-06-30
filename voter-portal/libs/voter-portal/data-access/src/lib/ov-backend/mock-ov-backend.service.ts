@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {RandomInt} from '@vp/shared-util-testing';
 import {
@@ -14,10 +14,18 @@ import {
 import {firstValueFrom, of} from 'rxjs';
 import {delay, map} from 'rxjs/operators';
 import {BackendService} from '@vp/voter-portal-data-access';
+import * as mockPresentationGroups from './mock-presentation-groups.json';
 import * as mockVoteTexts from './mock-vote-texts.json';
 import * as mockElectionTexts from './mock-election-texts.json';
-import * as mockVoterPortalConfig from './mock-voter-portal-config.json';
-import {ElectionTexts, isVariantBallot, isVoteTexts, Texts, VoterAnswers, VoteTexts,} from 'e-voting-libraries-ui-kit';
+import * as mockVoterPortalConfig from './mock-voter-portal-configuration.json';
+import {
+	ElectionTexts,
+	isVariantBallot,
+	isVoteTexts,
+	PresentationGroup,
+	PresentationGroupAnswers,
+	VoteTexts,
+} from 'e-voting-libraries-ui-kit';
 
 function generateId(length: number) {
 	return Array.from({length}, () => RandomInt(10)).join('');
@@ -30,19 +38,19 @@ function throwBackendError(errorProperties: object) {
 }
 
 class MockOvBackendService implements BackendService {
-	get texts(): Texts {
-		return {
-			votesTexts: Array.from(mockVoteTexts) as VoteTexts[],
-			electionsTexts: Array.from(mockElectionTexts) as ElectionTexts[],
-		} as Texts;
+	get presentationGroups(): PresentationGroup[] {
+		const presentationGroups = Array.from(mockPresentationGroups).map(pg => ({...pg})) as PresentationGroup[];
+		presentationGroups[0].votesTexts = Array.from(mockVoteTexts) as VoteTexts[];
+		presentationGroups[1].electionsTexts = Array.from(mockElectionTexts) as ElectionTexts[];
+		return presentationGroups as PresentationGroup[];
 	}
 
 	get shortChoiceReturnCodes(): ShortChoiceReturnCode[] {
 		const shortChoiceReturnCodes: ShortChoiceReturnCode[] = [];
 
 		const texts: (VoteTexts | ElectionTexts)[] = [
-			...(this.texts.votesTexts ?? []),
-			...(this.texts.electionsTexts ?? []),
+			...(this.presentationGroups?.flatMap(presentationGroup => presentationGroup.votesTexts) ?? []),
+			...(this.presentationGroups?.flatMap(presentationGroup => presentationGroup.electionsTexts) ?? []),
 		];
 		texts.forEach((text) => {
 			if (isVoteTexts(text)) {
@@ -104,8 +112,7 @@ class MockOvBackendService implements BackendService {
 		if (voter.startVotingKey.startsWith('sent')) {
 			const verifyResponse$ = of({
 				verificationCardState: VerificationCardState.SENT,
-				votesTexts: this.texts.votesTexts,
-				electionsTexts: this.texts.electionsTexts,
+				presentationGroups: this.presentationGroups,
 				writeInAlphabet: this.writeInAlphabet,
 				shortChoiceReturnCodes: this.shortChoiceReturnCodes,
 			}).pipe(delay(500));
@@ -124,8 +131,7 @@ class MockOvBackendService implements BackendService {
 
 		const chooseResponse$ = of({
 			verificationCardState: VerificationCardState.INITIAL,
-			votesTexts: this.texts.votesTexts,
-			electionsTexts: this.texts.electionsTexts,
+			presentationGroups: this.presentationGroups,
 			writeInAlphabet: this.writeInAlphabet,
 		}).pipe(
 			map((ballot) => {
@@ -142,6 +148,10 @@ class MockOvBackendService implements BackendService {
 					throwBackendError({
 						errorStatus: ErrorStatus.StartVotingKeyInvalid,
 					});
+				} else if (voter.startVotingKey.startsWith('blocked')) {
+					throwBackendError({
+						errorStatus: ErrorStatus.VotingCardBlocked,
+					});
 				}
 
 				return ballot;
@@ -152,8 +162,8 @@ class MockOvBackendService implements BackendService {
 		return firstValueFrom(chooseResponse$);
 	}
 
-	async sendVote(answers: VoterAnswers): Promise<ShortChoiceReturnCode[]> {
-		console.log(answers);
+	async sendVote(presentationGroupsAnswers: PresentationGroupAnswers[]): Promise<ShortChoiceReturnCode[]> {
+		console.log(presentationGroupsAnswers);
 		const shortChoiceReturnCodes$ = of(this.shortChoiceReturnCodes).pipe(
 			delay(3000),
 			map((sendVoteResponse) => {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {
 	ConstituteElectoralBoardComponent,
@@ -7,6 +7,7 @@ import {
 	GeneratePrintFileComponent,
 	PreComputeComponent,
 	PreConfigureComponent,
+	VerifyCcrExponentiationProofsComponent,
 } from '@sdm/setup';
 import {DataCollectionComponent} from '@sdm/shared-feature-data-collection';
 import {ExportComponent, ImportComponent,} from '@sdm/shared-feature-data-exchange';
@@ -83,6 +84,14 @@ export const appRoutes: SdmRoute[] = [
 				},
 			},
 			{path: '', redirectTo: 'export-3', pathMatch: 'full'},
+			{
+				path: 'verify-ccr-exponentiation-proofs',
+				component: VerifyCcrExponentiationProofsComponent,
+				title: 'verifyCcrExponentiationProofs.title',
+				data: {
+					workflowStep: WorkflowStep.VerifyCcrExponentiationProofs,
+				},
+			}
 		],
 	},
 

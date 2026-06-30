@@ -1,45 +1,61 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { AfterContentInit, ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	input,
+	output,
+} from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
 import {
 	Candidate,
-	ChosenCandidate,
 	ElectionInformation,
+	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { getAccumulation, isEligible } from '@vp/voter-portal-util-helpers';
 
 @Component({
 	selector: 'vp-modal-candidate-selector',
 	templateUrl: './modal-candidate-selector.component.html',
-	standalone: false,
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	imports: [TranslateTextPipe, TranslatePipe, IconComponent],
 })
-export class ModalCandidateSelectorComponent implements AfterContentInit {
-	@Input({ required: true }) electionInformation!: ElectionInformation;
-	@Input({ required: true }) candidate!: Candidate;
-	@Input({ required: true }) isSelectedOnCurrentPosition!: boolean;
-	@Input({ required: true })
-	candidatesChosenInCurrentElection!: Array<ChosenCandidate>;
-	@Input({ required: true }) candidatesChosenInPrimaryElection!:
-		| Array<ChosenCandidate>
-		| undefined;
+export class ModalCandidateSelectorComponent {
+	readonly electionInformation = input.required<ElectionInformation>();
+	readonly candidate = input.required<Candidate>();
+	readonly accumulationCount = input.required<number>();
+	readonly allowedCandidateIds = input.required<Set<string> | undefined>();
+	readonly isSelectionFull = input.required<boolean>();
 
-	isEligible!: boolean;
-	candidateAccumulation!: number;
-	hasReachedMaximumAccumulation!: boolean;
+	selectedChange = output<void>();
+	accumulateChange = output<void>();
 
-	ngAfterContentInit() {
-		this.isEligible = isEligible(
-			this.candidate,
-			this.candidatesChosenInPrimaryElection,
+	readonly isEligible = computed(() => {
+		const allowedCandidateIds = this.allowedCandidateIds();
+		return (
+			!allowedCandidateIds ||
+			allowedCandidateIds.has(this.candidate().candidateIdentification)
 		);
-		this.candidateAccumulation = getAccumulation(
-			this.candidate,
-			this.candidatesChosenInCurrentElection,
+	});
+
+	readonly isEnabled = computed(() => {
+		return this.isEligible() && !(this.isSelectionFull() && !this.isSelected());
+	});
+
+	readonly isSelected = computed(() => {
+		return this.accumulationCount() > 0;
+	});
+
+	readonly canBeAccumulated = computed(() => {
+		const isAccumulationAllowed =
+			this.electionInformation().election.candidateAccumulation > 1;
+		const hasNotReachedMaxAccumulation =
+			this.accumulationCount() <
+			this.electionInformation().election.candidateAccumulation;
+		return (
+			this.isSelected() && isAccumulationAllowed && hasNotReachedMaxAccumulation
 		);
-		this.hasReachedMaximumAccumulation =
-			this.candidateAccumulation ===
-			this.electionInformation.election.candidateAccumulation;
-	}
+	});
 }

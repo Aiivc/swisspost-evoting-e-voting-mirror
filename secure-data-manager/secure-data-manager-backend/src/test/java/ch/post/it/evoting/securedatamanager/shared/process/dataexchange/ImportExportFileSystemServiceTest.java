@@ -12,7 +12,6 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -166,8 +165,9 @@ class ImportExportFileSystemServiceTest {
 	@Test
 	void export5() {
 		// given
-		initializeSourceDirectory(workspace, ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2, WorkflowStep.EXPORT_TO_ONLINE_3,
-				WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5));
+		initializeSourceDirectory(workspace,
+				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2, WorkflowStep.EXPORT_TO_ONLINE_3,
+						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5));
 
 		// when
 		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, temporaryDirectory, 5);
@@ -199,7 +199,7 @@ class ImportExportFileSystemServiceTest {
 	}
 
 	private void validateTargetDirectory(final Path baseDirectory) {
-		validateTargetDirectory(baseDirectory, (WorkflowStep) null);
+		validateTargetDirectory(baseDirectory, null);
 	}
 
 	private void validateTargetDirectory(final Path baseDirectory, final WorkflowStep workflowStep) {
@@ -227,9 +227,6 @@ class ImportExportFileSystemServiceTest {
 
 		final String configurationDirectory = CONFIGURATION + "/";
 		final String electionEventDirectory = String.format("%s/", electionEventId);
-
-		fileExportInformationList.add(new FileExportInformation(configurationDirectory, SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG,
-				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_PARTIALLY_TO_TALLY_5, WorkflowStep.EXPORT_TO_TALLY_5)));
 
 		fileExportInformationList.addAll(List.of(
 				new FileExportInformation(configurationDirectory, CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED,
@@ -288,7 +285,8 @@ class ImportExportFileSystemServiceTest {
 
 		fileExportInformationList.addAll(verificationCardSetIds.stream()
 				.flatMap(verificationCardSetId -> {
-					final String sdmVerificationCardSetDirectory = electionEventDirectory + VERIFICATION_CARD_SETS + "/" + verificationCardSetId + "/";
+					final String sdmVerificationCardSetDirectory =
+							electionEventDirectory + VERIFICATION_CARD_SETS + "/" + verificationCardSetId + "/";
 
 					return Stream.of(
 							new FileExportInformation(sdmVerificationCardSetDirectory, "controlComponentCodeSharesPayload.0.json",

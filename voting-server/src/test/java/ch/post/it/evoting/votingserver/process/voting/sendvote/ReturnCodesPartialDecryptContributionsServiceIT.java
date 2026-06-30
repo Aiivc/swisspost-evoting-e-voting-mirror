@@ -1,10 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
-import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,6 +11,9 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 
 import java.io.IOException;
 import java.security.SignatureException;
@@ -28,12 +29,15 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
@@ -55,28 +59,44 @@ import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 @DisplayName("ReturnCodesPartialDecryptContributionsServiceIT end to end integration test")
 class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
+	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
+	// Must be a multiple of 4 to be a valid base64 string when generating a random string.
+	private static final int ENCRYPTED_ABSTENTION_VECTOR_LENGTH = 52;
+
 	@MockitoSpyBean
 	private ExtractCRCService extractCRCService;
+
 	private ElectionEventService electionEventServiceMock;
+
 	@MockitoSpyBean
 	private VerificationCardService verificationCardService;
+
 	@MockitoSpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
+
 	@MockitoSpyBean
 	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+
 	@Autowired
 	private ResponseCompletionService responseCompletionService;
+
 	@Autowired
 	private MessageHandler messageHandler;
+
 	@Autowired
 	private Serializer serializer;
+
 	@Autowired
 	private WorkflowShelfService workflowShelfService;
+
 	private ChoiceReturnCodesService choiceReturnCodesService;
+
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
+
 	@Autowired
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
 
 	@BeforeEach
 	void beforeEach() {
@@ -93,12 +113,14 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		final String verificationCardId = "564D8D5170B612056B7C5CF8B5C4209B";
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final String credentialId = "D82843687647805B09E514C46C776FAD";
+		final String abstentionVectorValue = random.genRandomString(ENCRYPTED_ABSTENTION_VECTOR_LENGTH, base64Alphabet);
+		final EncryptedAbstentionVector encryptedAbstentionVector = new EncryptedAbstentionVector(abstentionVectorValue);
 
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
 
 		final Resource payloadsResource = new ClassPathResource("/process/voting/sendvote/voting-server-encrypted-vote-payload.json");
 
-		final VotingServerEncryptedVotePayload requestPayload = objectMapper.readValue(payloadsResource.getFile(),
+		final VotingServerEncryptedVotePayload requestPayload = jsonMapper.readValue(payloadsResource.getFile(),
 				VotingServerEncryptedVotePayload.class);
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
@@ -111,12 +133,13 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		doReturn(null).when(verificationCardService).getPrimesMappingTable(anyString());
 		doReturn(ImmutableList.of("1")).when(primesMappingTableAlgorithms).getBlankCorrectnessInformation(any());
 		doReturn(new ExtractCRCOutput(ImmutableList.of("1234", "4567"))).when(extractCRCService).extractCRC(any(), any());
-		doNothing().when(verificationCardService).saveSentState(anyString(), any());
+		doNothing().when(verificationCardService).saveSentState(anyString(), any(), any());
 
 		// Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
 			contextHolder.setValue(TENANT_ID, TEST_TENANT_ID);
-			choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, requestPayload.getEncryptedVerifiableVote());
+			choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, requestPayload.getEncryptedVerifiableVote(),
+					encryptedAbstentionVector);
 			webClientCountDownLatch.countDown();
 		});
 
@@ -124,7 +147,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		final Resource ccPartialDecryptPayloadsResource = new ClassPathResource(
 				"/process/voting/sendvote/control-component-partial-decrypt-payloads.json");
-		final ImmutableList<ControlComponentPartialDecryptPayload> ccPartialDecryptPayloads = objectMapper
+		final ImmutableList<ControlComponentPartialDecryptPayload> ccPartialDecryptPayloads = jsonMapper
 				.readValue(ccPartialDecryptPayloadsResource.getFile(), new TypeReference<>() {
 				});
 
@@ -133,7 +156,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(120, SECONDS);
 
 		final Resource ccLCCSharePayloadsResource = new ClassPathResource("/process/voting/sendvote/control-component-LCC-share-payloads.json");
-		final ImmutableList<ControlComponentlCCSharePayload> ccLCCSharePayloads = objectMapper
+		final ImmutableList<ControlComponentlCCSharePayload> ccLCCSharePayloads = jsonMapper
 				.readValue(ccLCCSharePayloadsResource.getFile(), new TypeReference<>() {
 				});
 

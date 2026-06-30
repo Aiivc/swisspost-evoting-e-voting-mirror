@@ -1,30 +1,24 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.voting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.base64ToBigInteger;
 
-import java.io.IOException;
 import java.math.BigInteger;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-
-public class BigIntegerDeserializer extends JsonDeserializer<BigInteger> {
+public class BigIntegerDeserializer extends ValueDeserializer<BigInteger> {
 
 	@Override
-	public BigInteger deserialize(final JsonParser parser, final DeserializationContext context)
-			throws IOException {
+	public BigInteger deserialize(final JsonParser parser, final DeserializationContext context) {
 
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final JsonNode node = objectMapper.readTree(parser);
-		final String value = node.asText();
+		final JsonNode node = parser.readValueAsTree();
+		final String value = node.asString();
 
 		return base64ToBigInteger(value);
 	}

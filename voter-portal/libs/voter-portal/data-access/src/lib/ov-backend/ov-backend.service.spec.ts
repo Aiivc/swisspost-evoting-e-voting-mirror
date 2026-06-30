@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { TestBed } from '@angular/core/testing';
 import { BackendError, OvApi, Voter, VoterPortalConfig } from '@vp/voter-portal-util-types';
 import { OvBackendService } from './ov-backend.service';
-import { VoterAnswers } from 'e-voting-libraries-ui-kit';
+import {PresentationGroupAnswers, VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 const mockVoter: Voter = {
 	startVotingKey: '',
@@ -77,7 +77,7 @@ describe('BackendService', () => {
 				shortChoiceReturnCodes: mockShortChoiceReturnCodes,
 			});
 			const sendVoteResponse = await backendService.sendVote(
-				{} as VoterAnswers,
+				[] as PresentationGroupAnswers[],
 			);
 
 			expect(sendVoteResponse).toBe(mockShortChoiceReturnCodes);
@@ -87,7 +87,7 @@ describe('BackendService', () => {
 			mockOvApi.sendVote.mockImplementationOnce(throwError);
 
 			await expect(
-				backendService.sendVote({} as VoterAnswers),
+				backendService.sendVote([] as PresentationGroupAnswers[]),
 			).rejects.toBeInstanceOf(BackendError);
 		});
 	});

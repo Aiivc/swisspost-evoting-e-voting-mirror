@@ -1,19 +1,18 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
-
-import java.util.Map;
 
 import jakarta.jms.ConnectionFactory;
 
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.flyway.FlywayMigrationStrategy;
-import org.springframework.boot.autoconfigure.jms.DefaultJmsListenerContainerFactoryConfigurer;
-import org.springframework.boot.autoconfigure.transaction.TransactionManagerCustomizer;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy;
+import org.springframework.boot.jms.autoconfigure.DefaultJmsListenerContainerFactoryConfigurer;
+import org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizer;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -24,7 +23,6 @@ import org.springframework.jms.config.JmsListenerContainerFactory;
 import org.springframework.jms.listener.DefaultMessageListenerContainer;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -35,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
@@ -45,7 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantRoutingDataSource;
@@ -60,11 +59,21 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agr
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptimizer;
 
 import reactor.core.publisher.Hooks;
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
+@EnableCaching
 public class ControlComponentsConfig {
+
+	@Bean
+	public BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer(
+			@Value("${control-component.fixed-based-optimisation.block-width}")
+			final BigIntegersOptimizations.BlockWidth gqGroupBlockWidth) {
+		return new BigIntegerExponentiationOptimizer(gqGroupBlockWidth);
+	}
 
 	@Bean
 	public Hash hash() {
@@ -102,8 +111,8 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
-	ObjectMapper objectMapper() {
-		return DomainObjectMapper.getNewInstance();
+	JsonMapper jsonMapper() {
+		return DomainJsonMapper.getNewInstance();
 	}
 
 	@Bean

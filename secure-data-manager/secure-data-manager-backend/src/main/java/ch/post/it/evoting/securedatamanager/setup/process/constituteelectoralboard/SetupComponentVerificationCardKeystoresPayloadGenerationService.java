@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -150,7 +150,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		final ImmutableByteArray signature;
 		try {
 			signature = signatureKeystoreService.generateSignature(setupComponentVerificationCardKeystoresPayload, hashable);
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format(
 							"Could not sign setup component verification card keystores payload. [electionEventId: %s, , verificationCardSetId: %s]",

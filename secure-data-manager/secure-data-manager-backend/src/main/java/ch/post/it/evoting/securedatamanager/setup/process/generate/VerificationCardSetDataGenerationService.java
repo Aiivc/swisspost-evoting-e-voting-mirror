@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
@@ -28,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -115,8 +116,8 @@ public class VerificationCardSetDataGenerationService {
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 				verificationCardSetId);
-		final ImmutableList<String> correctnessInformation = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable,
-				ImmutableList.emptyList());
+		final ImmutableList<CorrectnessInformation> correctnessInformation = primesMappingTableAlgorithms.getCorrectnessInformation(
+				primesMappingTable, ImmutableList.emptyList());
 		final ElGamalMultiRecipientPrivateKey setupSecretKey = setupKeyPairService.load(electionEventId).getPrivateKey();
 
 		final ImmutableList<ReturnCodesGenerationOutputChunk> returnCodesGenerationOutputChunks = controlComponentCodeSharesPayloadsChunkPaths.stream()

@@ -1,17 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { Component, Input } from '@angular/core';
-import {NgTemplateOutlet} from "@angular/common";
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, input } from '@angular/core';
 
 @Component({
 	selector: 'vp-dynamic-heading',
-	standalone: true,
-	imports: [
-		NgTemplateOutlet
-	],
-	templateUrl: './dynamic-heading.component.html'
+	imports: [NgTemplateOutlet],
+	templateUrl: './dynamic-heading.component.html',
 })
 export class DynamicHeadingComponent {
-	@Input({ required: true }) level!: number;
+	readonly level = input.required<number>();
 }

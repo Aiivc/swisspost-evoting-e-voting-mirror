@@ -1,22 +1,18 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import {
-	NgbAccordionModule,
-	NgbActiveModal,
-	NgbModal,
-} from '@ng-bootstrap/ng-bootstrap';
-import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
-import { RandomElectionEventId, RandomKey } from '@vp/shared-util-testing';
-import { ExtendedFactor, FAQSection, VoterPortalConfig } from '@vp/voter-portal-util-types';
-import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
-import { TranslateTestingModule } from 'ngx-translate-testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {By} from '@angular/platform-browser';
+import {NgbAccordionModule, NgbActiveModal, NgbModal,} from '@ng-bootstrap/ng-bootstrap';
+import {TranslateModule} from '@ngx-translate/core';
+import {TranslationListDirective} from '@vp/voter-portal-ui-directives';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {MockTranslateServiceProvider, RandomElectionEventId, RandomKey} from '@vp/shared-util-testing';
+import {ExtendedAuthenticationFactorType, FAQSection, VoterPortalConfig} from '@vp/voter-portal-util-types';
+import {MockDirective, MockPipe, MockProvider} from 'ng-mocks';
 
-import { FAQModalComponent } from '@vp/voter-portal-feature-faq';
-import { MarkdownPipe } from 'e-voting-libraries-ui-kit';
+import {FAQModalComponent} from '@vp/voter-portal-feature-faq';
+import {RichTextPipe} from 'e-voting-libraries-ui-kit';
 
 describe('FAQModalComponent', () => {
 	let component: FAQModalComponent;
@@ -27,7 +23,7 @@ describe('FAQModalComponent', () => {
 	beforeEach(async () => {
 		dismiss = jest.fn();
 		voterPortalConfig = {
-			identification: ExtendedFactor.YearOfBirth,
+			extendedAuthenticationFactorType: ExtendedAuthenticationFactorType.BirthYear,
 			contestsCapabilities: {
 				writeIns: true,
 			},
@@ -38,7 +34,7 @@ describe('FAQModalComponent', () => {
 			},
 			header: {
 				logo: '',
-				logoHeight: { desktop: 0, mobile: 0 },
+				logoHeight: {desktop: 0, mobile: 0},
 			},
 			electionEventId: RandomElectionEventId(),
 			favicon: '',
@@ -48,16 +44,17 @@ describe('FAQModalComponent', () => {
 			declarations: [
 				FAQModalComponent,
 				MockDirective(TranslationListDirective),
-				MockPipe(MarkdownPipe),
+				MockPipe(RichTextPipe),
 			],
 			imports: [
-				TranslateTestingModule.withTranslations({}),
 				NgbAccordionModule,
+				TranslateModule,
 			],
 			providers: [
 				MockProvider(NgbModal),
-				MockProvider(NgbActiveModal, { dismiss }),
+				MockProvider(NgbActiveModal, {dismiss}),
 				MockProvider(ConfigurationService, voterPortalConfig),
+				MockTranslateServiceProvider({})
 			],
 		}).compileComponents();
 	});
@@ -136,12 +133,12 @@ describe('FAQModalComponent', () => {
 			).nativeElement;
 
 			expect(howtoStartSection.textContent).toContain(
-				'faq.howtostart.content.' + voterPortalConfig.identification,
+				'faq.howtostart.content.' + voterPortalConfig.extendedAuthenticationFactorType,
 			);
 		});
 
-		it.each(Object.values(ExtendedFactor))('should use the correct translation key for factor type %s', (factorType) => {
-			TestBed.inject(ConfigurationService).identification = factorType;
+		it.each(Object.values(ExtendedAuthenticationFactorType))('should use the correct translation key for factor type %s', (factorType) => {
+			TestBed.inject(ConfigurationService).extendedAuthenticationFactorType = factorType;
 			fixture.detectChanges();
 
 			const howtoStartSection: HTMLElement = fixture.debugElement.query(

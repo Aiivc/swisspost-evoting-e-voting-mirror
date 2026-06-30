@@ -1,20 +1,54 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {AfterViewInit, Component, computed, inject, Signal,} from '@angular/core';
-import {Store} from '@ngrx/store';
-import {CancelMode, FormGroupFrom} from '@vp/voter-portal-util-types';
-import {ChooseActions, getAnswers, getElectionsTexts, getVotesTexts,} from '@vp/voter-portal-ui-state';
-import {take} from 'rxjs/operators';
-import {ChooseFormService} from '../choose-form.service';
-import {ElectionTexts, isElectionTexts, isVoteTexts, VoterAnswers, VoteTexts,} from 'e-voting-libraries-ui-kit';
-import {focusFirstInvalidControl} from "@vp/voter-portal-util-helpers";
+import {
+	AfterViewInit,
+	Component,
+	computed,
+	inject,
+	Signal,
+} from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { FooterComponentComponent } from '@vp/voter-portal-ui-components';
+import {
+	ChooseActions,
+	getAnswers,
+	getElectionsTexts,
+	getVotesTexts,
+} from '@vp/voter-portal-ui-state';
+import { focusFirstInvalidControl } from '@vp/voter-portal-util-helpers';
+import { CancelMode, FormGroupFrom } from '@vp/voter-portal-util-types';
+import {
+	ConcatPipe,
+	ElectionTexts,
+	isElectionTexts,
+	isVoteTexts,
+	SortByPipe,
+	VoterAnswers,
+	VoteTexts,
+} from 'e-voting-libraries-ui-kit';
+import { take } from 'rxjs/operators';
+import { ChooseElectionGroupComponent } from '../choose-election-group/choose-election-group.component';
+import { ChooseFormService } from '../choose-form.service';
+import { ChooseVoteComponent } from '../choose-vote/choose-vote.component';
 
 @Component({
 	selector: 'vp-choose',
 	templateUrl: './choose.component.html',
 	providers: [ChooseFormService],
-	standalone: false,
+	imports: [
+		ReactiveFormsModule,
+		ChooseVoteComponent,
+		ChooseElectionGroupComponent,
+		FooterComponentComponent,
+		IconComponent,
+		TranslatePipe,
+		SortByPipe,
+		ConcatPipe,
+	],
 })
 export class ChooseComponent implements AfterViewInit {
 	private readonly store = inject(Store);

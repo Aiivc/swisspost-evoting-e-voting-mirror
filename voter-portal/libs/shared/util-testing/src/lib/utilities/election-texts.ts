@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {
@@ -14,7 +14,7 @@ import {
 	TranslatableText,
 	WriteInPosition,
 } from 'e-voting-libraries-ui-kit';
-import {RandomArray, RandomInt} from './random';
+import { RandomArray, RandomInt } from './random';
 
 let electionGroupPosition = 0;
 let electionInformationPosition = 0;
@@ -63,6 +63,7 @@ export const MockElectionInformation = (
 		emptyList,
 		writeInPositions: writeInPositions,
 		implicitWriteInCandidates,
+		abstentionPositions: []
 	};
 };
 
@@ -97,11 +98,11 @@ export const MockEmptyList = (
 	return {
 		listIdentification: `listIdentification-${emptyListPosition}`,
 		listDescription: props.listDescription
-			? MockTranslatableText({value: props.listDescription})
+			? MockTranslatableText({ value: props.listDescription })
 			: MockTranslatableText({
-				key: 'listDescription',
-				position: emptyListPosition,
-			}),
+					key: 'listDescription',
+					position: emptyListPosition,
+				}),
 		emptyPositions: RandomArray(MockEmptyPosition, 100, 2),
 	};
 };
@@ -130,11 +131,11 @@ export const MockList = (
 		listOrderOfPrecedence: listPosition,
 		candidatePositions: [],
 		displayListLine1: props.displayListLine1
-			? MockTranslatableText({value: props.displayListLine1})
+			? MockTranslatableText({ value: props.displayListLine1 })
 			: MockTranslatableText({
-				key: 'displayListLine1',
-				position: listPosition,
-			}),
+					key: 'displayListLine1',
+					position: listPosition,
+				}),
 		listDescription: MockTranslatableText({
 			key: 'listDescription',
 			position: listPosition,
@@ -157,17 +158,17 @@ export const MockCandidate = (
 		candidateIdentification: `candidateIdentification-${candidatePosition}`,
 		eligibility: props.eligibility ?? Eligibility.IMPLICIT,
 		displayCandidateLine1: props.displayCandidateLine1
-			? MockTranslatableText({value: props.displayCandidateLine1})
+			? MockTranslatableText({ value: props.displayCandidateLine1 })
 			: MockTranslatableText({
-				key: 'displayCandidateLine1',
-				position: candidatePosition,
-			}),
+					key: 'displayCandidateLine1',
+					position: candidatePosition,
+				}),
 		displayCandidateLine2: props.displayCandidateLine2
-			? MockTranslatableText({value: props.displayCandidateLine2})
+			? MockTranslatableText({ value: props.displayCandidateLine2 })
 			: MockTranslatableText({
-				key: 'displayCandidateLine2',
-				position: candidatePosition,
-			}),
+					key: 'displayCandidateLine2',
+					position: candidatePosition,
+				}),
 	};
 
 	if (props.displayCandidateLine3) {

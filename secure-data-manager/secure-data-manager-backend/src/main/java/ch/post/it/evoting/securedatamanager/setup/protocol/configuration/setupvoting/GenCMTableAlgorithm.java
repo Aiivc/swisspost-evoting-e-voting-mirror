@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -38,6 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 
 /**
  * Implements the GenCMTable algorithm.
@@ -99,7 +100,7 @@ public class GenCMTableAlgorithm {
 		// Context.
 		final String ee = context.getElectionEventId();
 		final ImmutableList<String> vc = context.getVerificationCardIds();
-		final ImmutableList<String> tau = context.getCorrectnessInformation();
+		final ImmutableList<CorrectnessInformation> tau = context.getCorrectnessInformation();
 		final int n_max = context.getMaximumNumberOfVotingOptions();
 
 		// Input.
@@ -135,7 +136,7 @@ public class GenCMTableAlgorithm {
 
 					for (int k = 0; k < n; k++) {
 						final ImmutableByteArray lCC_id_k = hash.recursiveHash(pC_id.get(k), HashableString.from(vc_id), HashableString.from(ee),
-								HashableString.from(tau.get(k)));
+								tau.get(k));
 
 						final ImmutableByteArray skcc_id_k = keyDerivation.KDF(lCC_id_k, ImmutableList.emptyList(), KEY_DERIVATION_BYTES_LENGTH);
 

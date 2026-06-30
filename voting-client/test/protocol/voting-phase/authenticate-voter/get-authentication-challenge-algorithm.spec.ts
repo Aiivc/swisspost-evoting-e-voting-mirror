@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {SVK_ALPHABET} from "../../../../src/domain/start-voting-key-alphabet";
@@ -12,13 +12,15 @@ import {AuthenticationChallengeOutput} from "../../../../src/protocol/voting-pha
 import {getAuthenticationChallenge} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 
 import getAuthenticationChallengeJson from "./get-authentication-challenge.json";
+import {ExtendedAuthenticationFactor} from "../../../../src/domain/extended-authentication-factor";
+import {ExtendedAuthenticationFactorType} from "../../../../src/domain/extended-authentication-factor-type";
 
 describe("Get authentication challenge", function (): void {
 
 	const electionEventId: string = "34caee78ed3d4cf981ca06b659f558eb";
 	const authenticationStep: string = "authenticateVoter";
 	const startVotingKey: string = "4d65ej2adb4ia6ghhzb52kg6";
-	const extendedAuthenticationFactor: string = "01061944";
+	const extendedAuthenticationFactor: ExtendedAuthenticationFactor = new ExtendedAuthenticationFactor("1944-06-01", ExtendedAuthenticationFactorType.BIRTH_DATE);
 	const credentialId: string = "9660D63A4AB22ECCEF143D213BAF3EF2";
 
 	describe("should return expected credential id when given valid input", function (): void {
@@ -26,27 +28,12 @@ describe("Get authentication challenge", function (): void {
 		test("long extended authentication factor", async function (): Promise<void> {
 			const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 				{
-					electionEventId: electionEventId,
-					extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+					electionEventId: electionEventId
 				},
 				authenticationStep,
 				startVotingKey,
 				extendedAuthenticationFactor
 			)
-
-			expect(authenticationChallengeOutput.derivedVoterIdentifier).toBe(credentialId);
-		});
-
-		test("short extended authentication factor", async function (): Promise<void> {
-			const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
-				{
-					electionEventId: electionEventId,
-					extendedAuthenticationFactorLength: extendedAuthenticationFactor.substring(4).length
-				},
-				authenticationStep,
-				startVotingKey,
-				extendedAuthenticationFactor.substring(4)
-			);
 
 			expect(authenticationChallengeOutput.derivedVoterIdentifier).toBe(credentialId);
 		});
@@ -58,8 +45,7 @@ describe("Get authentication challenge", function (): void {
 		test("election event id", async function (): Promise<void> {
 			await expect(getAuthenticationChallenge(
 				{
-					electionEventId: null,
-					extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+					electionEventId: null
 				},
 				authenticationStep,
 				startVotingKey,
@@ -70,8 +56,7 @@ describe("Get authentication challenge", function (): void {
 			await expect(
 				getAuthenticationChallenge(
 					{
-						electionEventId: electionEventId,
-						extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+						electionEventId: electionEventId
 					},
 					null,
 					startVotingKey,
@@ -84,8 +69,7 @@ describe("Get authentication challenge", function (): void {
 			await expect(
 				getAuthenticationChallenge(
 					{
-						electionEventId: electionEventId,
-						extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+						electionEventId: electionEventId
 					},
 					authenticationStep,
 					null,
@@ -97,8 +81,7 @@ describe("Get authentication challenge", function (): void {
 			await expect(
 				getAuthenticationChallenge(
 					{
-						electionEventId: electionEventId,
-						extendedAuthenticationFactorLength: 4
+						electionEventId: electionEventId
 					},
 					authenticationStep,
 					startVotingKey,
@@ -112,8 +95,7 @@ describe("Get authentication challenge", function (): void {
 		const expectedErrorMessage: string = "The authentication step must be one of the valid values.";
 		await getAuthenticationChallenge(
 			{
-				electionEventId: electionEventId,
-				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+				electionEventId: electionEventId
 			},
 			"invalidAuthStep",
 			startVotingKey,
@@ -131,8 +113,7 @@ describe("Get authentication challenge", function (): void {
 
 		await getAuthenticationChallenge(
 			{
-				electionEventId: nonUuidElectionEventId,
-				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+				electionEventId: nonUuidElectionEventId
 			},
 			authenticationStep,
 			startVotingKey,
@@ -149,8 +130,7 @@ describe("Get authentication challenge", function (): void {
 
 		await getAuthenticationChallenge(
 			{
-				electionEventId: electionEventId,
-				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+				electionEventId: electionEventId
 			},
 			authenticationStep,
 			nonValidStartVotingKey,
@@ -159,46 +139,6 @@ describe("Get authentication challenge", function (): void {
 			expect(error).toBeInstanceOf(FailedValidationError);
 			expect(error.message).toEqual(expectedErrorMessage);
 		});
-	});
-
-	describe("should throw an Error when given non compliant extended authentication factor", function (): void {
-
-		test("non digit", async function (): Promise<void> {
-			const nonCompliantExtendedAuthenticationFactor: string = "a106";
-			const expectedErrorMessage: string = "The extended authentication factor must be a digit of correct size.";
-
-			await getAuthenticationChallenge(
-				{
-					electionEventId: electionEventId,
-					extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
-				},
-				authenticationStep,
-				startVotingKey,
-				nonCompliantExtendedAuthenticationFactor
-			).catch(error => {
-				expect(error).toBeInstanceOf(FailedValidationError);
-				expect(error.message).toEqual(expectedErrorMessage);
-			});
-		});
-
-		test("incorrect size", async function (): Promise<void> {
-			const nonCompliantExtendedAuthenticationFactor: string = "010644";
-			const expectedErrorMessage: string = `Unsupported extended authentication factor length provided. [length: ${nonCompliantExtendedAuthenticationFactor.length}]`;
-
-			await getAuthenticationChallenge(
-				{
-					electionEventId: electionEventId,
-					extendedAuthenticationFactorLength: nonCompliantExtendedAuthenticationFactor.length
-				},
-				authenticationStep,
-				startVotingKey,
-				nonCompliantExtendedAuthenticationFactor
-			).catch(error => {
-				expect(error).toBeInstanceOf(IllegalArgumentError);
-				expect(error.message).toEqual(expectedErrorMessage);
-			});
-		});
-
 	});
 
 
@@ -225,7 +165,7 @@ describe("Get authentication challenge", function (): void {
 			const electionEventId = x.context.ee;
 			const authenticationStep = x.context.authStep;
 			const startVotingKey = x.input.SVK_id;
-			const extendedAuthenticationFactor = x.input.EA_id;
+			const extendedAuthenticationFactor: ExtendedAuthenticationFactor = new ExtendedAuthenticationFactor(x.input.EA_id, ExtendedAuthenticationFactorType.BIRTH_DATE);
 			const expectedDerivedVoterIdentifier = x.output.credentialID_id;
 			const expectedDerivedAuthenticationChallenge = x.output.hhAuth_id;
 			const expectedNonceValue = ImmutableBigInteger.fromString(x.output.nonce);
@@ -241,8 +181,7 @@ describe("Get authentication challenge", function (): void {
 
 				const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 					{
-						electionEventId: electionEventId,
-						extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
+						electionEventId: electionEventId
 					},
 					authenticationStep,
 					startVotingKey,

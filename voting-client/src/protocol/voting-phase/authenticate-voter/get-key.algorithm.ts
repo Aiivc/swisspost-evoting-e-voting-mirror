@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -8,7 +8,6 @@ import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
 import {Argon2Profile} from "crypto-primitives-ts/lib/esm/hashing/argon2_profile";
 import {Argon2Service} from "crypto-primitives-ts/lib/esm/hashing/argon2_service";
-import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
 import {GetKeyContext} from "./get-key.types";
 import {getHashContext} from "../../preliminaries/agreement-algorithms/get-hash-context.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
@@ -17,11 +16,11 @@ import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table"
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {SymmetricEncryptionAlgorithm} from "crypto-primitives-ts/lib/esm/symmetric/symmetric_encryption_algorithm";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {byteArrayToInteger, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {validateBase64String, validateUUID} from "../../../domain/validations/validations";
 import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
+import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 
 const VERIFICATION_CARD_KEYSTORE_MAX_LENGTH: number = 600;
 const VERIFICATION_CARD_KEYSTORE_MIN_LENGTH: number = 56;
@@ -57,11 +56,9 @@ export async function getKey(
 		`The verification card keystore length must be between ${VERIFICATION_CARD_KEYSTORE_MIN_LENGTH} and ${VERIFICATION_CARD_KEYSTORE_MAX_LENGTH}.`);
 
 	const hashService: HashService = new HashService();
-	const base64Service: Base64Service = new Base64Service();
 	const symmetricService: SymmetricService = new SymmetricService();
-	const nonceLength: number = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
-	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
-	const saltLength: number = 16;
+	const randomService: RandomService = new RandomService();
+	const argon2Service: Argon2Service = new Argon2Service(randomService, Argon2Profile.LESS_MEMORY);
 
 	// Cross-checks.
 	checkArgument(p_q_g.equals(pTable.pTable.group), "The context encryption group must equal the primes mapping table group.")
@@ -72,14 +69,7 @@ export async function getKey(
 	// @ts-ignore
 	const i_aux: ImmutableArray<string> = ImmutableArray.of("GetKey", getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
 
-	const VCks_id_combined: Uint8Array = base64Service.base64Decode(VCks_id);
-
-	const length: number = VCks_id_combined.byteLength;
-	const split_ciphertext: number = length - (nonceLength + saltLength);
-	const split_nonce: number = split_ciphertext + nonceLength;
-	const VCks_id_ciphertext: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(0, split_ciphertext));
-	const VCks_id_nonce: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(split_ciphertext, split_nonce));
-	const VCks_id_salt: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(split_nonce, length));
+	const {ciphertext: VCks_id_ciphertext, nonce: VCks_id_nonce, salt: VCks_id_salt} = symmetricService.getSymmetricCiphertextParts(VCks_id);
 
 	const dSVK_id: ImmutableUint8Array = await argon2Service.getArgon2id(stringToByteArray(SVK_id), VCks_id_salt);
 

@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -73,7 +73,7 @@ class MixDecOnlineAlgorithmTest {
 		l = SECURE_RANDOM.nextInt(5) + 1;
 		deltaMax = l + SECURE_RANDOM.nextInt(5);
 		deltaSup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
-		nodeId = SECURE_RANDOM.nextInt(ControlComponentNode.ids().size()) + 1;
+		nodeId = SECURE_RANDOM.nextInt(ControlComponentNode.numberOfIds()) + 1;
 
 		ballotBoxService = mock(BallotBoxService.class);
 		mixDecOnlineAlgorithm = new MixDecOnlineAlgorithm(ballotBoxService, ElGamalFactory.createElGamal(), MixnetFactory.createMixnet(),
@@ -109,7 +109,7 @@ class MixDecOnlineAlgorithmTest {
 		final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGroup);
 		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = Stream.generate(
 						() -> otherElGamalGenerator.genRandomPublicKey(deltaMax))
-				.limit(ControlComponentNode.ids().size())
+				.limit(ControlComponentNode.numberOfIds())
 				.collect(Collectors.toList());
 		ccmElectionPublicKeys.set(nodeId - 1,
 				ElGamalMultiRecipientKeyPair.from(otherElGamalGenerator.genRandomPrivateKey(deltaMax), otherGroup.getGenerator()).getPublicKey());
@@ -222,7 +222,7 @@ class MixDecOnlineAlgorithmTest {
 
 		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(deltaMax))
-				.limit(ControlComponentNode.ids().size())
+				.limit(ControlComponentNode.numberOfIds())
 				.collect(Collectors.toList());
 		ccmElectionPublicKeys.set(nodeId - 1, ElGamalMultiRecipientKeyPair.from(ccmjElectionSecretKey, GQ_GROUP.getGenerator()).getPublicKey());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(deltaMax);

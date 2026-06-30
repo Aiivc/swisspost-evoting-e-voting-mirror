@@ -1,66 +1,85 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
 <vp-accordion-election
-	[formGroup]="electionInformationAnswerFormGroup"
-	[chosenCandidateCount]="chosenCandidateCount"
-	[electionInformation]="electionInformation"
+	[filledPositionCount]="filledPositionCount()"
+	[electionInformation]="electionInformation()"
 >
-	@if (electionInformation.election.electionRulesExplanation) {
+	@if (
+		electionInformation().election.electionRulesExplanation;
+		as electionRulesExplanation
+	) {
 		<p>
-			{{
-				electionInformation.election.electionRulesExplanation | translateText
-			}}
-		</p>
-	}
-
-	<p>
-		{{ 'listandcandidates.instructions' | translate }}
-		@if (electionInformation.election.candidateAccumulation > 1) {
-			<span data-test="accumulation-instruction">
-				{{ 'listandcandidates.instructions.accumulation' | translate }}
-			</span>
-		}
-	</p>
-
-	@if (electionInformation.election.writeInsAllowed) {
-		<button
-			(click)="showWriteInsFAQ()"
-			class="btn btn-link btn-faq align-with-text mt-n3 mb-3"
-			data-test="writeins-faq-button"
-			type="button"
-		>
-			<vp-icon name="question-circle"></vp-icon>
-			{{ 'listandcandidates.instructions.howtousewriteins' | translate }}
-		</button>
-	}
-
-	@if (electionInformation.election.minimalCandidateSelectionInList > 0) {
-		<p class="visually-hidden">
-			{{
-				'listandcandidates.instructions.mandatorytochooseanoption' | translate
-			}}
+			{{ electionRulesExplanation | translateText }}
 		</p>
 	}
 
 	<ng-template #listTemplate>
 		<vp-choose-election-list
-			(listSelected)="chooseListCandidatePositions($event)"
-			[electionInformation]="electionInformation"
-			[chosenCandidateCount]="chosenCandidateCount"
+			(listSelected)="selectList($event)"
+			[electionInformation]="electionInformation()"
+			[filledPositionCount]="filledPositionCount()"
 		/>
 	</ng-template>
 
-	<ng-template #candidateTemplate let-emptyPosition="emptyPosition">
+	<ng-template #candidateHeaderTemplate>
+		<div class="d-flex justify-content-between">
+			<div>
+				<!-- Placeholder for future "reinitiate to original list" button -->
+			</div>
+			<button
+				(click)="openCandidateSelectionModal()"
+				class="btn btn-link text-decoration-none"
+				type="button"
+			>
+				<vp-icon name="person-fill"></vp-icon>
+				{{ 'candidateselection.title' | translate }}
+			</button>
+		</div>
+	</ng-template>
+
+	<ng-template
+		vpElectionCandidateGroup
+		[items]="candidates()"
+		let-candidate="item"
+		let-index="index"
+	>
 		<vp-choose-election-candidate
-			(candidateAccumulated)="accumulateCandidate($event)"
-			[electionInformation]="electionInformation"
+			[candidate]="candidate"
+			[chosenCandidates]="candidates()"
+			[filledPositionCount]="filledPositionCount()"
+			[electionInformation]="electionInformation()"
+			(deleted)="deleteCandidate(index)"
+			(accumulated)="accumulateCandidate(index)"
+		/>
+	</ng-template>
+
+	<ng-template
+		vpElectionCandidateGroup
+		[items]="writeIns()"
+		let-writeIn="item"
+		let-index="index"
+	>
+		<vp-choose-election-write-in
+			[writeInControl]="writeIn"
+			[positionOnList]="index + 1"
+			[electionInformation]="electionInformation()"
+			[allowedWriteIns]="allowedWriteIns()"
+			(deleted)="removeWriteIn(writeIn)"
+		/>
+	</ng-template>
+
+	<ng-template
+		vpElectionCandidateGroup
+		[title]="'listandcandidates.emptypositions.grouptitle' | translate"
+		[items]="emptyPositions()"
+		let-emptyPosition="item"
+	>
+		<vp-choose-election-empty-position
 			[emptyPosition]="emptyPosition"
-			[candidatesChosenInCurrentElection]="candidatesChosenInCurrentElection"
-			[candidatesChosenInPrimaryElection]="candidatesChosenInPrimaryElection"
-			[writeInsChosenInPrimaryElection]="writeInsChosenInPrimaryElection"
-			[nextAvailablePosition]="nextAvailablePosition"
+			[electionInformation]="electionInformation()"
+			(selectionRequested)="openCandidateSelectionModal()"
 		/>
 	</ng-template>
 </vp-accordion-election>

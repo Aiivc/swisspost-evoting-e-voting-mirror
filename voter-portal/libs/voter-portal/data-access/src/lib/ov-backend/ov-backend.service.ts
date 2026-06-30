@@ -4,7 +4,7 @@
 import {Injectable} from '@angular/core';
 import {AuthenticateVoterResponse, BackendError, OvApi, ShortChoiceReturnCode, Voter, VoterPortalConfig,} from '@vp/voter-portal-util-types';
 import {BackendService} from '@vp/voter-portal-data-access';
-import {VoterAnswers} from 'e-voting-libraries-ui-kit';
+import {PresentationGroupAnswers,} from 'e-voting-libraries-ui-kit';
 
 declare global {
 	const OvApi: () => OvApi;
@@ -26,24 +26,20 @@ export class OvBackendService implements BackendService {
 		voter: Voter,
 		config: VoterPortalConfig,
 	): Promise<AuthenticateVoterResponse> {
-		let authenticateVoterResponse: AuthenticateVoterResponse;
 		try {
-			authenticateVoterResponse = await this.ovApi.authenticateVoter(
-				voter.startVotingKey.toLowerCase(),
+			return await this.ovApi.authenticateVoter(
 				config.electionEventId,
-				config.identification,
+				voter.startVotingKey.toLowerCase(),
 				voter.extendedFactor ?? undefined,
 			);
 		} catch (error) {
 			throw new BackendError(error);
 		}
-
-		return authenticateVoterResponse;
 	}
 
-	async sendVote(answers: VoterAnswers): Promise<ShortChoiceReturnCode[]> {
+	async sendVote(presentationGroupsAnswers: PresentationGroupAnswers[]): Promise<ShortChoiceReturnCode[]> {
 		try {
-			const { shortChoiceReturnCodes } = await this.ovApi.sendVote(answers);
+			const { shortChoiceReturnCodes } = await this.ovApi.sendVote(presentationGroupsAnswers);
 			return shortChoiceReturnCodes;
 		} catch (error) {
 			throw new BackendError(error);

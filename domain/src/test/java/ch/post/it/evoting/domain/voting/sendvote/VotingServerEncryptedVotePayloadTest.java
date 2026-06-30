@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
@@ -8,10 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -30,6 +26,9 @@ import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("An VotingServerEncryptedVotePayload")
 class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
@@ -101,7 +100,7 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() throws JsonProcessingException {
+	void serializePayload() {
 		final String serializedPayload = mapper.writeValueAsString(votingServerEncryptedVotePayload);
 
 		assertEquals(rootNode.toString(), serializedPayload);
@@ -109,7 +108,7 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() throws JsonProcessingException {
+	void deserializePayload() {
 		final VotingServerEncryptedVotePayload deserializedPayload = mapper.readValue(rootNode.toString(), VotingServerEncryptedVotePayload.class);
 
 		assertEquals(votingServerEncryptedVotePayload, deserializedPayload);
@@ -117,7 +116,7 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() throws JsonProcessingException {
+	void cycle() {
 		final VotingServerEncryptedVotePayload deserializedPayload = mapper
 				.readValue(mapper.writeValueAsString(votingServerEncryptedVotePayload), VotingServerEncryptedVotePayload.class);
 

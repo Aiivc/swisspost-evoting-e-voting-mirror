@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
@@ -37,6 +37,7 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -212,7 +213,7 @@ public class MixOfflineFacade {
 		try {
 			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
 					additionalContextData, signature.signatureContents());
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
 		}
@@ -246,7 +247,7 @@ public class MixOfflineFacade {
 			final ProcessPlaintextsOutput processPlaintextsOutput) {
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsOutput.getListOfDecryptedVotes();
-		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = processPlaintextsOutput.getListOfDecodedVotes();
+		final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions = processPlaintextsOutput.getListOfDecodedVotes();
 		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = processPlaintextsOutput.getListOfDecodedWriteIns();
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(encryptionGroup, electionEventId, ballotBoxId,

@@ -1,6 +1,6 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-export * from './lib/backend.module';
+export * from './lib/backend.provider';
 export * from './lib/backend.service';
 export * from './lib/environments/environment';

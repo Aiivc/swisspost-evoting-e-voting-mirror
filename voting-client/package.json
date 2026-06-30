@@ -1,9 +1,9 @@
 {
 	"name": "voting-client",
 	"author": "Swiss Post Ltd.",
-	"license": "(c) Copyright 2025 Swiss Post Ltd.",
+	"license": "(c) Copyright 2026 Swiss Post Ltd.",
 	"private": true,
-	"version": "1.5.4-2",
+	"version": "1.6.0-0-RC1",
 	"scripts": {
 		"build": "npx webpack --config webpack.config.js",
 		"test": "jest --runInBand --coverage --colors --logHeapUsage",
@@ -19,6 +19,7 @@
 	},
 	"devDependencies": {
 		"@types/jest": "30.0.0",
+		"jest": "30.3.0",
 		"ts-jest": "29.4.9",
 		"ts-loader": "9.5.7",
 		"typescript": "5.9.3",

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 const { executeBrowserBuilder } = require('@angular-devkit/build-angular');
 const { createBuilder } = require('@angular-devkit/architect');

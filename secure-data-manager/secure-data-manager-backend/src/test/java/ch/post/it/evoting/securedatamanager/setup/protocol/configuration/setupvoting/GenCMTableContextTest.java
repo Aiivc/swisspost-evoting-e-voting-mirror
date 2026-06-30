@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("GenCMTableContest built with")
@@ -36,7 +37,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 	private static final int MAXIMUM_NUMBER_OF_VOTING_OPTIONS = 10;
 
 	private static String electionEventId;
-	private static ImmutableList<String> correctnessInformation;
+	private static ImmutableList<CorrectnessInformation> correctnessInformation;
 	private static ImmutableList<String> verificationCardIds;
 
 	@BeforeEach
@@ -48,7 +49,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 	@MethodSource("provideNullInputsForGenCMTableContext")
 	@DisplayName("any null parameter throws NullPointerException")
 	void anyNullParamThrows(final GqGroup encryptionGroup, final String electionEventId, final ImmutableList<String> verificationCardIds,
-			final ImmutableList<String> correctnessInformation) {
+			final ImmutableList<CorrectnessInformation> correctnessInformation) {
 
 		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
@@ -64,7 +65,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 	@MethodSource("provideInvalidUUIDInputsForGenCMTableContext")
 	@DisplayName("with invalid UUID throws FailedValidationException")
 	void invalidUUIDThrows(final GqGroup encryptionGroup, final String electionEventId, final ImmutableList<String> verificationCardIds,
-			final ImmutableList<String> correctnessInformation) {
+			final ImmutableList<CorrectnessInformation> correctnessInformation) {
 
 		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
@@ -91,8 +92,9 @@ class GenCMTableContextTest extends TestGroupSetup {
 		assertEquals("The correctness information must not be empty.", Throwables.getRootCause(tooFewException).getMessage());
 
 		// Too many.
-		final ImmutableList<String> tooManyCorrectnessInformation = IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1)
+		final ImmutableList<CorrectnessInformation> tooManyCorrectnessInformation = IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1)
 				.mapToObj(i -> uuidGenerator.generate())
+				.map(CorrectnessInformation::new)
 				.collect(toImmutableList());
 		final GenCMTableContext.Builder tooManyBuilder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
@@ -135,6 +137,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 		final int n = secureRandom.nextInt(1, 5);
 		correctnessInformation = IntStream.range(0, n)
 				.mapToObj(i -> uuidGenerator.generate())
+				.map(CorrectnessInformation::new)
 				.collect(toImmutableList());
 	}
 

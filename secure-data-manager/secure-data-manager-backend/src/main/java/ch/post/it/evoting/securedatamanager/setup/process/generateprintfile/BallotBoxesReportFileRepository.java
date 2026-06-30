@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
@@ -8,9 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOXES_REPORT_FILE_NAME;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.slf4j.Logger;
@@ -19,10 +16,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 @ConditionalOnProperty("role.isSetup")
@@ -30,16 +27,16 @@ public class BallotBoxesReportFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxesReportFileRepository.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final PathResolver pathResolver;
 	private final String filename;
 
 	public BallotBoxesReportFileRepository(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final PathResolver pathResolver,
 			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.pathResolver = pathResolver;
 		this.filename = String.format(BALLOT_BOXES_REPORT_FILE_NAME, validateSeed(electionEventSeed));
 	}
@@ -56,12 +53,9 @@ public class BallotBoxesReportFileRepository {
 		checkNotNull(ballotBoxesReport);
 
 		final Path printingOutputPath = pathResolver.resolvePrintingOutputPath();
-		try {
-			Files.write(printingOutputPath.resolve(filename), objectMapper.writeValueAsBytes(ballotBoxesReport));
-			LOGGER.debug("Successfully wrote ballot boxes report file. [electionEventId: {}]", electionEventId);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to write ballot boxes report file. [electionEventId: %s]", electionEventId), e);
-		}
+
+		jsonMapper.writeValue(printingOutputPath.resolve(filename), ballotBoxesReport);
+		LOGGER.debug("Successfully wrote ballot boxes report file. [electionEventId: {}]", electionEventId);
 	}
 
 }

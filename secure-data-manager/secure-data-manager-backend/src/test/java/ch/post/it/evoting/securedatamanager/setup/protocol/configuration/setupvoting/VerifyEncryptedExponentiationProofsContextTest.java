@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -75,7 +75,8 @@ class VerifyEncryptedExponentiationProofsContextTest {
 				new VerifyEncryptedExponentiationProofsContext(encryptionGroup, invalidNodeId, electionEventId, verificationCardIds,
 						numberOfVotingOptions));
 
-		final String expected = String.format("The CCR's index must be in the range [1, %s]. [j: %s]", ControlComponentNode.ids().size(),
+		final String expected = String.format("The CCR's index must be in the range [1, %s]. [j: %s]",
+				ControlComponentNode.numberOfIds(),
 				invalidNodeId);
 		assertEquals(expected, exception.getMessage());
 	}

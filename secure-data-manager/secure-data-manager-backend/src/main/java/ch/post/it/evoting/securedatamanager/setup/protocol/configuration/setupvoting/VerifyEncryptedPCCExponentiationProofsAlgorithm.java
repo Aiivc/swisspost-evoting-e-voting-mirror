@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -41,15 +41,17 @@ public class VerifyEncryptedPCCExponentiationProofsAlgorithm {
 	/**
 	 * Verifies the partial Choice Return Codes' exponentiation proofs of a list of verification card IDs.
 	 *
-	 * @param context the {@link VerifyEncryptedExponentiationProofsContext}. Must be non-null.
-	 * @param input   the {@link VerifyEncryptedPCCExponentiationProofsInput}. Must be non-null.
+	 * @param context               the {@link VerifyEncryptedExponentiationProofsContext}. Must be non-null.
+	 * @param input                 the {@link VerifyEncryptedPCCExponentiationProofsInput}. Must be non-null.
+	 * @param proofVerifiedCallback callback invoked after each individual exponentiation proof is verified. Must be non-null.
 	 * @return true if the proofs are valid for all {@code id}, false otherwise.
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyEncryptedPCCExponentiationProofs(final VerifyEncryptedExponentiationProofsContext context,
-			final VerifyEncryptedPCCExponentiationProofsInput input) {
+			final VerifyEncryptedPCCExponentiationProofsInput input, final Runnable proofVerifiedCallback) {
 		checkNotNull(context);
 		checkNotNull(input);
+		checkNotNull(proofVerifiedCallback);
 
 		// Cross-group check.
 		checkArgument(context.encryptionGroup().equals(input.encryptedHashedPartialChoiceReturnCodes().getGroup()),
@@ -89,6 +91,7 @@ public class VerifyEncryptedPCCExponentiationProofsAlgorithm {
 					final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ee, vc.get(id), "GenEncLongCodeShares", integerToString(j));
 
 					final boolean exponentiationVerif_id = zeroKnowledgeProof.verifyExponentiation(g, y, pi_expPCC_j.get(id), i_aux);
+					proofVerifiedCallback.run();
 
 					if (exponentiationVerif_id) {
 						LOGGER.debug("The partial Choice Return Codes' exponentiation proof is valid. [j: {}, ee: {}, vc_id: {}]", j, ee, vc.get(id));

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -12,7 +12,7 @@ import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_in
 import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params-parser";
 import {checkExpLength, writeInToInteger} from "../../../../../src/protocol/preliminaries/write-ins/encoding-write-ins/write-in-to-integer.algorithm";
 
-import realValuesJson from "../../../../tools/data/write-in-to-integer.json";
+import realValuesJson from "../../../../../target/test-classes/write-in-to-integer.json";
 import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";

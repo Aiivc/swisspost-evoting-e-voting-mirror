@@ -1,12 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
 
 import java.util.Base64;
 import java.util.Optional;
@@ -99,7 +100,8 @@ public class ExtractVCCAlgorithm {
 			final int l_KD = KEY_DERIVATION_BYTES_LENGTH;
 			final ImmutableByteArray skvcc_id = keyDerivation.KDF(lVCC_id, ImmutableList.emptyList(), l_KD);
 
-			final ImmutableByteArray VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce, ImmutableList.emptyList());
+			final ImmutableByteArray VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce,
+					ImmutableList.emptyList());
 
 			final String VCC_id = byteArrayToString(VCC_id_bytes);
 

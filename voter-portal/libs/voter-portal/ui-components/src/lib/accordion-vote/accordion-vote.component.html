@@ -1,18 +1,18 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
-@if (questionTemplate) {
-	<vp-accordion [headingLevel]="headingLevel" bodyClass="p-0">
+@if (questionTemplate(); as questionTemplate) {
+	<vp-accordion [headingLevel]="headingLevel()" bodyClass="p-0">
 		<ng-container title>
 			<span class="h6 mb-0">{{
-				voteTexts.voteDescription | translateText
+				voteTexts().voteDescription | translateText
 			}}</span>
 		</ng-container>
 
 		<ng-container body>
 			<ol class="vote">
 				@for (
-					ballot of voteTexts.ballots | sortBy: 'ballotPosition';
+					ballot of voteTexts().ballots | sortBy: 'ballotPosition';
 					track $index
 				) {
 					@if (isVariantBallot(ballot)) {

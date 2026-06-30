@@ -1,0 +1,130 @@
+<vp-accordion-election
+	[electionInformation]="electionInformation()"
+	[filledPositionCount]="filledPositionCount()"
+>
+	<ng-template
+		vpElectionCandidateGroup
+		[items]="electionInformation().candidates"
+		let-candidate="item"
+		let-index="index"
+	>
+		<vp-choose-election-direct-candidate
+			[electionInformation]="electionInformation()"
+			[allowedCandidateIds]="allowedCandidateIds()"
+			[isAtMandateLimit]="isAtMandateLimit()"
+			[selectedCandidates]="selectedCandidates()"
+			[candidate]="candidate"
+			(toggled)="toggleCandidate(index, $event)"
+		/>
+	</ng-template>
+
+	@if (electionInformation().election.writeInsAllowed) {
+		<ng-template
+			vpElectionCandidateGroup
+			[items]="writeInOptions()"
+			let-writeIn="item"
+			let-index="index"
+		>
+			@let id =
+				electionInformation().election.electionIdentification +
+				'-write-in-' +
+				index;
+			@let isSelected = selectedWriteIns().includes(writeIn);
+			@let isAllowed = !allowedWriteIns() || allowedWriteIns()?.has(writeIn);
+
+			<vp-answer class="d-flex gap-3 align-items-center">
+				<input
+					[checked]="isSelected"
+					[id]="id"
+					class="form-check-input"
+					type="checkbox"
+					[ngModel]="isSelected"
+					[ngModelOptions]="{ standalone: true }"
+					[disabled]="(isAtMandateLimit() || !isAllowed) && !isSelected"
+					(ngModelChange)="toggleWriteIn(index, $event)"
+				/>
+
+				<label [for]="id" class="flex-fill">
+					<strong class="d-block mb-0">{{ writeIn }}</strong>
+					<small class="d-block mb-0">
+						{{ 'listandcandidates.writein' | translate }}
+					</small>
+				</label>
+				<button
+					type="button"
+					class="btn btn-link my-n2"
+					(click)="modifyWriteInOption(index)"
+				>
+					<vp-icon name="pencil" />
+					{{ 'listandcandidates.writein.modify' | translate }}
+				</button>
+				<button
+					type="button"
+					class="btn btn-link my-n2"
+					(click)="removeWriteInOption(index)"
+				>
+					<vp-icon name="x-lg" />
+					{{ 'listandcandidates.clear' | translate }}
+				</button>
+			</vp-answer>
+		</ng-template>
+
+		<hr />
+
+		@let id =
+			electionInformation().election.electionIdentification + '-write-in';
+
+		<div class="d-flex align-items-baseline mb-2">
+			<label [for]="id" class="form-label mb-0">
+				{{ 'listandcandidates.writein.label' | translate }}
+			</label>
+			<button
+				type="button"
+				class="btn btn-link link-body-emphasis link-opacity-75-hover py-0"
+				[ngbTooltip]="writeInTooltip"
+				placement="bottom"
+			>
+				<vp-icon name="info-circle" />
+			</button>
+		</div>
+
+		<div
+			class="d-flex align-items-start flex-column flex-sm-row column-gap-3 row-gap-2"
+		>
+			<vp-write-in-input
+				#writeIn="ngModel"
+				[ngModel]="writeInValue()"
+				(ngModelChange)="writeInValue.set($event)"
+				class="flex-fill"
+				[ngModelOptions]="{ standalone: true }"
+				[electionInformation]="electionInformation()"
+				[allowedWriteIns]="allowedWriteIns()"
+				[inputId]="id"
+				[showErrors]="showWriteInErrors()"
+				[isAtMandateLimit]="isAtMandateLimit()"
+				(keydown.enter)="addWriteInOption(writeIn)"
+				(input)="hideWriteInErrors()"
+			/>
+
+			<button
+				type="button"
+				class="btn btn-dark"
+				[class.disabled]="!writeInValue() || isAtMandateLimit()"
+				[attr.aria-disabled]="!writeInValue() || isAtMandateLimit()"
+				(click)="addWriteInOption(writeIn)"
+			>
+				{{ 'listandcandidates.writein.confirm' | translate }}
+			</button>
+		</div>
+
+		<ng-template #writeInTooltip>
+			<p
+				*vpTranslationList="
+					'listandcandidates.writein.tooltip';
+					key as paragraph
+				"
+				[innerHTML]="paragraph | translate"
+			></p>
+		</ng-template>
+	}
+</vp-accordion-election>

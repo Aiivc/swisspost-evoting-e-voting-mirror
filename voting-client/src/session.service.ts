@@ -1,10 +1,15 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {PrimitivesParams} from "./domain/primitives-params.types";
 import {VoterAuthenticationData} from "./domain/authenticate-voter.types";
+import {ExtendedAuthenticationFactor} from "./domain/extended-authentication-factor";
+import {ExtendedAuthenticationFactorType} from "./domain/extended-authentication-factor-type";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 
 export class SessionService {
 	private static instance: SessionService;
@@ -32,21 +37,21 @@ export class SessionService {
 
 	/**
 	 * Get / Set the extended authentication factor type.
-	 * @param {string} [value] - the extended authentication factor type.
+	 * @param {ExtendedAuthenticationFactorType} [value] - the extended authentication factor type.
 	 *
-	 * @returns {string} - the extended authentication factor type.
+	 * @returns {ExtendedAuthenticationFactorType} - the extended authentication factor.
 	 */
-	public extendedAuthenticationFactorType(value?: string): string {
+	public extendedAuthenticationFactorType(value?: ExtendedAuthenticationFactorType): ExtendedAuthenticationFactorType {
 		return this.session("extendedAuthenticationFactorType", value);
 	}
 
 	/**
 	 * Get / Set the extended authentication factor.
-	 * @param {string} [value] - the extended authentication factor.
+	 * @param {ExtendedAuthenticationFactor} [value] - the extended authentication factor.
 	 *
-	 * @returns {string} - the extended authentication factor.
+	 * @returns {ExtendedAuthenticationFactor} - the extended authentication factor.
 	 */
-	public extendedAuthenticationFactor(value?: string): string {
+	public extendedAuthenticationFactor(value?: ExtendedAuthenticationFactor): ExtendedAuthenticationFactor {
 		return this.session("extendedAuthenticationFactor", value);
 	}
 
@@ -77,6 +82,26 @@ export class SessionService {
 	 */
 	public verificationCardSecretKey(value?: ZqElement): ZqElement {
 		return this.session("verificationCardSecretKey", value);
+	}
+
+	/**
+	 * Get / Set the presentation groups.
+	 * @param {ImmutableArray<number>} [value] - the presentation groups.
+	 *
+	 * @returns {ImmutableArray<number>} - the presentation groups.
+	 */
+	public presentationGroups(value?: ImmutableArray<number>): ImmutableArray<number> {
+		return this.session("presentationGroups", value);
+	}
+
+	/**
+	 * Get / Set the abstention groups
+	 * @param {GroupVector<ZqElement, ZqGroup>} [value] - the abstention groups.
+	 *
+	 * @returns {GroupVector<ZqElement, ZqGroup>} - the abstention groups.
+	 */
+	public abstentionGroups(value?: GroupVector<ZqElement, ZqGroup>): GroupVector<ZqElement, ZqGroup> {
+		return this.session("abstentionGroups", value);
 	}
 
 	/**

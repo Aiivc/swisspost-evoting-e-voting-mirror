@@ -1,12 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 export * from './lib/authenticate-voter-response';
 export * from './lib/backend-error';
 export * from './lib/confirmation-modal-config';
 export * from './lib/environment';
 export * from './lib/error-status';
-export * from './lib/extended-factor';
+export * from './lib/extended-authentication-factor-type';
 export * from './lib/faq-section';
 export * from './lib/cancel-mode';
 export * from './lib/forms';

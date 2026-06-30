@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.process;
 
@@ -8,8 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -24,10 +22,10 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.domain.tally.disputeresolver.DisputeResolverResolvedConfirmedVotesPayload;
 import ch.post.it.evoting.tools.disputeresolver.DisputeResolverApplication;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -42,7 +40,7 @@ class DisputeResolverServiceIT {
 	private DisputeResolverService disputeResolverService;
 
 	@Autowired
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
 
 	@DynamicPropertySource
 	private static void setup(final DynamicPropertyRegistry registry) {
@@ -73,13 +71,8 @@ class DisputeResolverServiceIT {
 
 	private DisputeResolverResolvedConfirmedVotesPayload loadDisputeResolverResolvedConfirmedVotesPayload(
 			final Path disputeResolverResolvedConfirmedVotesPayloadPath) {
-		try {
-			return objectMapper.readValue(disputeResolverResolvedConfirmedVotesPayloadPath.toFile(),
-					DisputeResolverResolvedConfirmedVotesPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Unable to deserialize dispute resolver resolved confirmed votes payload. [path: %s]",
-					disputeResolverResolvedConfirmedVotesPayloadPath), e);
-		}
+		return jsonMapper.readValue(disputeResolverResolvedConfirmedVotesPayloadPath.toFile(),
+				DisputeResolverResolvedConfirmedVotesPayload.class);
 	}
 
 }

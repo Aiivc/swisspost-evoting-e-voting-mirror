@@ -23,15 +23,14 @@ export class OnlineVotingApi {
 	/**
 	 * Authenticates the voter to the Voting-Server.
 	 *
-	 * @param {string} startVotingKey - the start voting key of a voter.
 	 * @param {string} electionEventId - the related election event identifier.
-	 * @param {string} identification - the identification type received from the Voter-Portal.
-	 * @param {string} [extendedAuthenticationFactor] - the extended authentication factor, such as a year of birth OR date of birth (optional for eGov token mode).
+	 * @param {string} startVotingKey - the start voting key of a voter.
+	 * @param {string} [extendedAuthenticationFactorValue] - the extended authentication factor, such as a year of birth OR date of birth (optional).
 	 * @returns {Promise<AuthenticateVoterResponse>} the authenticateVoter response.
 	 */
-	static authenticateVoter(startVotingKey: string, electionEventId: string, identification: string, extendedAuthenticationFactor?: string): Promise<AuthenticateVoterResponse> {
+	static authenticateVoter(electionEventId: string, startVotingKey: string, extendedAuthenticationFactorValue?: string): Promise<AuthenticateVoterResponse> {
 		// @ts-ignore
-		return this.workerWrapper.invoke("authenticateVoter", startVotingKey, electionEventId, identification, extendedAuthenticationFactor);
+		return this.workerWrapper.invoke("authenticateVoter", electionEventId, startVotingKey, extendedAuthenticationFactorValue);
 	}
 
 	/**
@@ -90,7 +89,8 @@ export class OnlineVotingApi {
 		const config: VoterPortalConfig = await this.workerWrapper.invoke("configureVoterPortal", electionEventId);
 
 		// First access with eGovToken authentication factor type: generate requestId and redirect to eGov portal.
-		if (config.extendedAuthenticationFactorType === 'egovtoken' && !eGovToken && config.eGovTokenRedirectUrl) {
+		if (config.extendedAuthenticationFactorType === 'eGovToken' && !eGovToken && config.eGovTokenRedirectUrl) {
+
 			const requestId = crypto.randomUUID();
 			localStorage.setItem('eGovPendingRequestId', requestId);
 

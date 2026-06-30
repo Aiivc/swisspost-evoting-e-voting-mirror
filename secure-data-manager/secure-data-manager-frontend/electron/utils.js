@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 const getModeConfig = (mode) => {
@@ -114,10 +114,6 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 			rawSettings.properties,
 			'sdm.process.collect-data-verifier.zip-password',
 		),
-		choiceCodeGenerationChunkSize: getValueFromKey(
-			rawSettings.properties,
-			'sdm.process.precompute.genVerDat-chunk-size',
-		),
 		directTrustLocation: directTrustLocation,
 		directTrustPwdLocation: directTrustPwdLocation,
 		proxyConfig: getValueFromKey(
@@ -225,10 +221,6 @@ const convertUISettingsToRawSettings = (UISettings) => {
 			rawSettings.properties.push({
 				key: 'direct-trust.password.location',
 				value: UISettings.directTrustPwdLocation,
-			});
-			rawSettings.properties.push({
-				key: 'sdm.process.precompute.genVerDat-chunk-size',
-				value: UISettings.choiceCodeGenerationChunkSize,
 			});
 			rawSettings.properties.push({
 				key: 'sdm.path.external-configuration',

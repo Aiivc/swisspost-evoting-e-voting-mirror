@@ -1,17 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -22,14 +19,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.generators.SetupComponentLVCCAllowListPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("A SetupComponentLVCCAllowListPayloadFileRepository")
 class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
@@ -39,7 +37,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
 
 	private static PathResolver pathResolver;
-	private static ObjectMapper objectMapper;
+	private static JsonMapper mapper;
 	private static String electionEventId;
 	private static String verificationCardSetId;
 	private static SetupComponentLVCCAllowListPayload validSetupComponentLVCCAAllowListPayload;
@@ -49,14 +47,14 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		objectMapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 
 		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-		setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
+		setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(mapper, pathResolver);
 
 		final SetupComponentLVCCAllowListPayloadFileRepository repository =
-				new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
+				new SetupComponentLVCCAllowListPayloadFileRepository(mapper, pathResolver);
 
 		final SetupComponentLVCCAllowListPayloadGenerator setupComponentLVCCAllowListPayloadGenerator = new SetupComponentLVCCAllowListPayloadGenerator();
 		validSetupComponentLVCCAAllowListPayload = setupComponentLVCCAllowListPayloadGenerator.generate();
@@ -83,7 +81,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 				final Path tempDir) throws IOException {
 
 			final PathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			setupComponentLVCCAllowListPayloadFileRepositoryTemp = new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper,
+			setupComponentLVCCAllowListPayloadFileRepositoryTemp = new SetupComponentLVCCAllowListPayloadFileRepository(mapper,
 					setupPathResolver);
 		}
 
@@ -165,17 +163,9 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for corrupted vote cast return codes allow list payload throws UncheckedIOException")
 		void corruptedLongVoteCastReturnCodesAllowList() {
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+			assertThrows(JacksonException.class,
 					() -> setupComponentLVCCAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId,
 							CORRUPTED_VERIFICATION_CARD_SET_ID));
-
-			final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(electionEventId, CORRUPTED_VERIFICATION_CARD_SET_ID);
-			final Path longVoteCastReturnCodesAllowListPath = verificationCardSetPath.resolve(PAYLOAD_FILE_NAME);
-			final String errorMessage = String.format(
-					"Failed to deserialize setup component LVCC allow list payload. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
-					electionEventId, CORRUPTED_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowListPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 		@Test

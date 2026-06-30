@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -15,8 +15,8 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.domain.validations.CorrectnessInformationValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 @Service
@@ -43,11 +43,11 @@ public class GenCMTableService {
 	 * @param combineEncLongCodeSharesOutput the output of the algorithm {@link CombineEncLongCodeSharesAlgorithm}. Must be non-null.
 	 */
 	public GenCMTableOutput genCMTable(final ElectionEventContextPayload electionEventContextPayload,
-			final ImmutableList<String> correctnessInformation, final String verificationCardSetId, final ImmutableList<String> verificationCardIds,
-			final int chunkId, final ElGamalMultiRecipientPrivateKey setupSecretKey,
+			final ImmutableList<CorrectnessInformation> correctnessInformation, final String verificationCardSetId,
+			final ImmutableList<String> verificationCardIds, final int chunkId, final ElGamalMultiRecipientPrivateKey setupSecretKey,
 			final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
 		checkNotNull(electionEventContextPayload);
-		checkNotNull(correctnessInformation).forEach(CorrectnessInformationValidation::validate);
+		checkNotNull(correctnessInformation);
 		validateUUID(verificationCardSetId);
 		checkNotNull(verificationCardIds).forEach(Validations::validateUUID);
 		checkArgument(chunkId >= 0);

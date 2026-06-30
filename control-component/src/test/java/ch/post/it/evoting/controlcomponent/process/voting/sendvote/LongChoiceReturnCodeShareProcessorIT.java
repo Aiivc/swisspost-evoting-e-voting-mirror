@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 
@@ -15,8 +15,8 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -46,8 +46,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
@@ -123,9 +121,12 @@ import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -133,6 +134,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEven
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * This test evaluates the functionality of the LCCShareProcessor by examining both valid and invalid scenarios. Initially, the test focuses on the
@@ -158,7 +161,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	private VoteData voteData;
 
 	@Autowired
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
 	@Autowired
 	private ElectionEventStateService electionEventStateService;
 	@Autowired
@@ -209,7 +212,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("a request with a valid number and combination of voting options executes correctly")
-	void firstTimeCommand() throws JsonProcessingException, JMSException {
+	void firstTimeCommand() throws JMSException {
 		// Selected voting options: Q1_YES, Q2_NO, C
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 4, 8).elements();
 
@@ -232,7 +235,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("a request with duplicated partial choice return codes writes to dead letter queue")
-	void duplicatePartialChoiceReturnCodes() throws IOException, JMSException {
+	void duplicatePartialChoiceReturnCodes() throws JMSException {
 		final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
 				NUMBER_OF_VOTING_OPTIONS - 1);
 		final GroupVector<GqElement, GqGroup> pCC = partialChoiceReturnCodes.append(partialChoiceReturnCodes.getFirst());
@@ -263,7 +266,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("a request with too few partial choice return codes writes to dead letter queue")
-	void tooFewPartialChoiceReturnCodes() throws IOException, JMSException {
+	void tooFewPartialChoiceReturnCodes() throws JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
 				NUMBER_OF_VOTING_OPTIONS - 1);
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
@@ -293,7 +296,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("a request with too many partial choice return codes writes to dead letter queue")
-	void tooManyPartialChoiceReturnCodes() throws IOException, JMSException {
+	void tooManyPartialChoiceReturnCodes() throws JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
 				NUMBER_OF_VOTING_OPTIONS + 1);
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
@@ -323,7 +326,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("a request with an invalid combination of voting options (two voting options from the same question) writes to the dead letter queue")
-	void twoPccForSameQuestion() throws IOException, JMSException {
+	void twoPccForSameQuestion() throws JMSException {
 		// Selected voting options: Q1_YES, Q1_NO, D
 		final byte[] combinedControlComponentPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 1, 9).elements();
 
@@ -365,13 +368,31 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 		// GenVerDat
 		final String question1 = "question1";
 		final String question2 = "question2";
-		final String election1 = "election1";
-		final ImmutableList<String> correctnessInformation = ImmutableList.of(question1, question1, question1, question2, question2, question2,
-				election1, election1, election1, election1);
-		final ImmutableList<String> actualVotingOptions = ImmutableList.of("Q1|YES", "Q1|NO", "Q1|EMPTY", "Q2|YES", "Q2|NO", "Q2|EMPTY", "E1|A",
-				"E2|B", "E1|C", "E1|D");
-		final ImmutableList<String> semanticInformation = ImmutableList.of("NON_BLANK|Q1|YES", "NON_BLANK|Q1|NO", "BLANK|Q1|EMPTY",
-				"NON_BLANK|Q2|YES", "NON_BLANK|Q2|NO", "BLANK|Q2|EMPTY", "NON_BLANK|A", "NON_BLANK|B", "NON_BLANK|C", "BLANK|D");
+		final String election1 = "C|election1";
+		final ImmutableList<CorrectnessInformation> correctnessInformation = ImmutableList.of(question1, question1, question1, question2, question2,
+						question2, election1, election1, election1, election1).stream()
+				.map(CorrectnessInformation::new)
+				.collect(toImmutableList());
+		final ImmutableList<ActualVotingOption> actualVotingOptions = ImmutableList.of("Q1|YES", "Q1|NO", "Q1|EMPTY", "Q2|YES", "Q2|NO", "Q2|EMPTY",
+						"E1|A|0", "E2|B|0", "E1|C|0", "E1|D")
+				.stream()
+				.map(ActualVotingOption::new)
+				.collect(toImmutableList());
+		final ImmutableList<SemanticInformation> semanticInformation = ImmutableList.of(
+						"NON_BLANK|DE:Q1|FR:Q1|IT:Q1|RM:Q1|DE:JA|FR:OUI|IT:SI|RM:GEY",
+						"NON_BLANK|DE:Q1|FR:Q1|IT:Q1|RM:Q1|DE:NO|FR:NON|IT:NO|RM:NO",
+						"BLANK|DE:Q1|FR:Q1|IT:Q1|RM:Q1|DE:EMPTY|FR:VIDE|IT:VUOTO|RM:VOT",
+						"NON_BLANK|DE:Q2|FR:Q2|IT:Q2|RM:Q2|DE:JA|FR:OUI|IT:SI|RM:GEY",
+						"NON_BLANK|DE:Q2|FR:Q2|IT:Q2|RM:Q2|DE:NO|FR:NON|IT:NO|RM:NO",
+						"BLANK|DE:Q2|FR:Q2|IT:Q2|RM:Q2|DE:EMPTY|FR:VIDE|IT:VUOTO|RM:VOT",
+						"NON_BLANK|A Family name|A Call name|02.02.1965",
+						"NON_BLANK|B Family name|B Call name|15.07.1970",
+						"NON_BLANK|C Family name|C Call name|30.12.1980",
+						"BLANK|EMPTY_CANDIDATE_POSITION-0"
+				)
+				.stream()
+				.map(SemanticInformation::new)
+				.collect(toImmutableList());
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getSmallPrimeGroupMembers(gqGroup, correctnessInformation.size());
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(actualVotingOptions, encodedVotingOptions,
 				semanticInformation, correctnessInformation);
@@ -383,7 +404,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 		// GenKeysCCR
 		final int psiMax = electionEventContext.maximumNumberOfSelections();
 		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(psiMax))
-				.limit(ControlComponentNode.ids().size())
+				.limit(ControlComponentNode.numberOfIds())
 				.collect(toImmutableList());
 
 		// Save election event. The election must be in the CONFIGURED state for this processor.
@@ -447,9 +468,9 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	 * @param voteData   the vote data to be processed.
 	 * @param selections the indexes of the voting options to be selected.
 	 * @return the request message as a byte array
-	 * @throws JsonProcessingException if the request message cannot be written as bytes
+	 * @if the request message cannot be written as bytes
 	 */
-	private ImmutableByteArray prepareRequestPayload(final VoteData voteData, final int... selections) throws JsonProcessingException {
+	private ImmutableByteArray prepareRequestPayload(final VoteData voteData, final int... selections) {
 		final ContextIds contextIds = voteData.contextIds;
 
 		// CreateVote
@@ -465,7 +486,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 				.collect(GroupVector.toGroupVector());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomKeyPair(DELTA_SUP))
-				.limit(ControlComponentNode.ids().size())
+				.limit(ControlComponentNode.numberOfIds())
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(gqGroup).generate(
@@ -502,7 +523,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 		final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload = new CombinedControlComponentPartialDecryptPayload(
 				controlComponentPartialDecryptPayloads);
 
-		return new ImmutableByteArray(objectMapper.writeValueAsBytes(combinedControlComponentPartialDecryptPayload));
+		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(combinedControlComponentPartialDecryptPayload));
 	}
 
 	/**
@@ -526,7 +547,8 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 
 		final int n = p_tilde.size();
 
-		final ImmutableList<String> tau = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable, ImmutableList.emptyList());
+		final ImmutableList<CorrectnessInformation> tau = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable,
+				ImmutableList.emptyList());
 
 		// Algorithm.
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
@@ -543,9 +565,8 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 						final PrimeGqElement p_k_tilde = p_tilde.get(k);
 						final GqElement pCC_id_k = p_k_tilde.exponentiate(k_id);
 						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
-						final String ci = tau.get(k);
-						final ImmutableByteArray lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
-								HashableString.from(ci));
+						final CorrectnessInformation ci = tau.get(k);
+						final ImmutableByteArray lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee), ci);
 						L_pCC_id.add(base64.base64Encode(lpCC_id_k));
 
 						pCC_id_elements.add(pCC_id_k);
@@ -614,10 +635,10 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 		final GqElement publicKId = gqGroup.getGenerator().exponentiate(verificationCardSetSecretKey);
 
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
-		final ImmutableList<String> sigma = pTable.stream()
+		final ImmutableList<SemanticInformation> sigma = pTable.stream()
 				.map(PrimesMappingTableEntry::semanticInformation)
 				.collect(toImmutableList());
-		final ImmutableList<String> v_tilde = pTable.stream()
+		final ImmutableList<ActualVotingOption> v_tilde = pTable.stream()
 				.map(PrimesMappingTableEntry::actualVotingOption)
 				.collect(toImmutableList());
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde = pTable.stream()
@@ -633,9 +654,9 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 				Stream.of("EncodedVotingOptions"),
 				p_tilde.stream().map(p_tilde_i -> integerToString(p_tilde_i.getValue())),
 				Stream.of("ActualVotingOptions"),
-				v_tilde.stream(),
+				v_tilde.stream().map(ActualVotingOption::value),
 				Stream.of("SemanticInformation"),
-				sigma.stream()
+				sigma.stream().map(SemanticInformation::value)
 		).collect(toImmutableList()));
 
 		final ExponentiationProof piExp = zkp.genExponentiationProof(

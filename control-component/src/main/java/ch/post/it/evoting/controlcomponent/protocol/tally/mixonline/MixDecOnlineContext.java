@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -152,8 +152,9 @@ public class MixDecOnlineContext {
 			checkNotNull(ccmElectionPublicKeys);
 			checkNotNull(electoralBoardPublicKey);
 
-			checkArgument(ccmElectionPublicKeys.size() == ControlComponentNode.ids().size(), "There must be exactly %s CCM election public keys.",
-					ControlComponentNode.ids().size());
+			checkArgument(ccmElectionPublicKeys.size() == ControlComponentNode.numberOfIds(),
+					"There must be exactly %s CCM election public keys.",
+					ControlComponentNode.numberOfIds());
 			checkArgument(numberOfAllowedWriteInsPlusOne <= ccmElectionPublicKeys.getElementSize(),
 					"The number of write-ins + 1 must be smaller than or equal to the CCM election public keys size. [delta: %s, delta_max: %s]",
 					numberOfAllowedWriteInsPlusOne, ccmElectionPublicKeys.getElementSize());

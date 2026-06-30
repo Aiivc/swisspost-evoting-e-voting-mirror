@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {MockPipe} from "ng-mocks";
-import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ContentElementStepComponent} from './content-element-step.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { MockPipe } from 'ng-mocks';
+import { ContentElementStepComponent } from './content-element-step.component';
 
 describe('EventElementStepComponent', () => {
 	let component: ContentElementStepComponent;
@@ -20,14 +20,14 @@ describe('EventElementStepComponent', () => {
 	});
 
 	it('should create the component when index and element are provided', () => {
-		component.index = 0;
-		component.element = {} as any;
+		fixture.componentRef.setInput('index', 0);
+		fixture.componentRef.setInput('element', {} as any);
 		fixture.detectChanges();
 		expect(component).toBeTruthy();
 	});
 
 	it('should throw if element input is missing', () => {
-		component.index = 0;
+		fixture.componentRef.setInput('index', 0);
 		expect(() => fixture.detectChanges()).toThrow();
 	});
 });

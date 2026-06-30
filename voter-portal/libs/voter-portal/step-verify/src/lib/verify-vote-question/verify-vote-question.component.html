@@ -1,12 +1,12 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 
 <h5
 	[innerHTML]="
-		question.ballotQuestion.question
+		question().ballotQuestion.question
 			| translateText
-			| markdown: { allowLinks: false, allowBlock: false }
+			| richText: { allowBlocks: true }
 	"
 	class="d-inline fs-inherit"
 >

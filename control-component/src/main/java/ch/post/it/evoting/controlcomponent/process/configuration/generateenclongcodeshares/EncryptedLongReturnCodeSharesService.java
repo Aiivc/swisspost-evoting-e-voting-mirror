@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.configuration.generateenclongcodeshares;
 
@@ -7,14 +7,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
@@ -23,17 +17,19 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Service
 public class EncryptedLongReturnCodeSharesService {
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final VerificationCardSetService verificationCardSetService;
 	private final EncryptedLongReturnCodeSharesRepository encryptedLongReturnCodeSharesRepository;
 
-	public EncryptedLongReturnCodeSharesService(final ObjectMapper objectMapper,
+	public EncryptedLongReturnCodeSharesService(final JsonMapper jsonMapper,
 			final VerificationCardSetService verificationCardSetService,
 			final EncryptedLongReturnCodeSharesRepository encryptedLongReturnCodeSharesRepository) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.verificationCardSetService = verificationCardSetService;
 		this.encryptedLongReturnCodeSharesRepository = encryptedLongReturnCodeSharesRepository;
 	}
@@ -47,12 +43,7 @@ public class EncryptedLongReturnCodeSharesService {
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
 
-		final ImmutableByteArray serializedControlComponentCodeShares;
-		try {
-			serializedControlComponentCodeShares = new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentCodeShares));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Failed to serialize control component code shares.", e);
-		}
+		final ImmutableByteArray serializedControlComponentCodeShares = new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentCodeShares));
 
 		final EncryptedLongReturnCodeSharesEntity encryptedLongReturnCodeSharesEntity = new EncryptedLongReturnCodeSharesEntity(chunkId,
 				verificationCardSetEntity, serializedControlComponentCodeShares);
@@ -76,17 +67,9 @@ public class EncryptedLongReturnCodeSharesService {
 										verificationCardSetId)));
 
 		final ImmutableByteArray controlComponentCodeSharesBytes = encryptedLongReturnCodeSharesEntity.getControlComponentCodeShares();
-		final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares;
-		try {
-			controlComponentCodeShares = ImmutableList.of(objectMapper.reader()
-					.withAttribute("group", encryptionGroup)
-					.readValue(controlComponentCodeSharesBytes.elements(), ControlComponentCodeShare[].class));
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize control component code shares. [chunkId: %s, verificationCardSetId: %s]",
-							chunkId, verificationCardSetId), e);
-		}
 
-		return controlComponentCodeShares;
+		return ImmutableList.of(jsonMapper.readerForArrayOf(ControlComponentCodeShare.class)
+					.withAttribute("group", encryptionGroup)
+					.readValue(controlComponentCodeSharesBytes.elements()));
 	}
 }

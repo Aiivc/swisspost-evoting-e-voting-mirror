@@ -1,66 +1,59 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ModalListSelectorComponent } from './modal-list-selector.component';
-import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
-import { TranslatePipe } from '@ngx-translate/core';
-import { SortByPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { MockList, mockSortBy, mockTranslateText } from '@vp/shared-util-testing';
-import { NgbActiveModal, NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import { IconComponent } from '@vp/shared-ui-components';
+import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+import { MockList, mockTranslateText } from '@vp/shared-util-testing';
+import { TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { MockModule, MockPipe } from 'ng-mocks';
+import { ModalListSelectorComponent } from './modal-list-selector.component';
 
 describe('ModalListSelectorComponent', () => {
 	let component: ModalListSelectorComponent;
 	let fixture: ComponentFixture<ModalListSelectorComponent>;
-	let modalClose: jest.Mock;
 
 	beforeEach(async () => {
-		modalClose = jest.fn();
-
 		await TestBed.configureTestingModule({
-			imports: [MockModule(NgbCollapseModule), MockComponent(IconComponent)],
+			imports: [FormsModule, MockModule(NgbCollapseModule)],
 			declarations: [
 				ModalListSelectorComponent,
 				MockPipe(TranslatePipe, (value) => value),
 				MockPipe(TranslateTextPipe, mockTranslateText),
-				MockPipe(SortByPipe, mockSortBy),
 			],
-			providers: [MockProvider(NgbActiveModal, { close: modalClose })],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(ModalListSelectorComponent);
 		component = fixture.componentInstance;
 
-		component.list = MockList();
+		fixture.componentRef.setInput('list', MockList());
+		fixture.componentRef.setInput('candidates', []);
+		fixture.componentRef.setInput('isSelected', false);
+		fixture.componentRef.setInput('showDetails', false);
 
 		fixture.detectChanges();
 	});
 
-	function getSelectListButton() {
-		return fixture.debugElement.query(By.css('#select-list'));
+	function getCheckbox() {
+		return fixture.debugElement.query(By.css('input[type="checkbox"]'));
 	}
 
 	it('should create', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('should display the "Select" button when list is not already selected', () => {
-		expect(
-			getSelectListButton()
-				.query(By.directive(IconComponent))
-				.nativeElement.getAttribute('name'),
-		).toBe('check2');
-		expect(
-			getSelectListButton()
-				.query(By.css('span[aria-hidden="true"]'))
-				.nativeElement.textContent.trim(),
-		).toBe('listselection.listresult.select');
-	});
+	it('should emit selectedChange when checkbox is clicked', () => {
+		const selectedChangeSpy = jest.fn();
+		component.selectedChange.subscribe(selectedChangeSpy);
 
-	it('should call selectList() and close modal with list when button is clicked', () => {
-		getSelectListButton().nativeElement.click();
-		expect(modalClose).toHaveBeenNthCalledWith(1, component.list);
+		fixture.componentRef.setInput('isSelected', true);
+		fixture.detectChanges();
+
+		getCheckbox().nativeElement.click();
+		fixture.detectChanges();
+
+		expect(selectedChangeSpy).toHaveBeenCalled();
 	});
 });

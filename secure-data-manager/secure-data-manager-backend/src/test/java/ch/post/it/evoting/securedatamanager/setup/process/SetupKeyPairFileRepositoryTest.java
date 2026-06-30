@@ -1,9 +1,8 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
-import static ch.post.it.evoting.securedatamanager.shared.Constants.SETUP_KEY_PAIR_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,7 +12,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
@@ -26,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -36,9 +33,12 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 class SetupKeyPairFileRepositoryTest {
 
@@ -49,7 +49,7 @@ class SetupKeyPairFileRepositoryTest {
 
 	private static GqGroup gqGroup;
 	private static String electionEventId;
-	private static ObjectMapper objectMapper;
+	private static JsonMapper mapper;
 	private static SetupPathResolver pathResolver;
 	private static SetupKeyPairFileRepository setupKeyPairFileRepository;
 	private static ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -59,7 +59,7 @@ class SetupKeyPairFileRepositoryTest {
 			@TempDir
 			final Path tempDir) throws Exception {
 		gqGroup = GroupTestData.getLargeGqGroup();
-		objectMapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 		electionEventId = uuidGenerator.generate();
 
 		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
@@ -67,7 +67,7 @@ class SetupKeyPairFileRepositoryTest {
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(gqGroup);
 
-		setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver, electionEventContextPayloadService);
+		setupKeyPairFileRepository = new SetupKeyPairFileRepository(mapper, pathResolver, electionEventContextPayloadService);
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final ElGamalMultiRecipientKeyPair setupKeyPair = elGamalGenerator.genRandomKeyPair(10);
@@ -89,7 +89,7 @@ class SetupKeyPairFileRepositoryTest {
 				final Path tempDir) throws IOException {
 
 			final SetupPathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, setupPathResolver, electionEventContextPayloadService);
+			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(mapper, setupPathResolver, electionEventContextPayloadService);
 		}
 
 		@BeforeEach
@@ -148,7 +148,7 @@ class SetupKeyPairFileRepositoryTest {
 				when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId))
 						.thenThrow(new IllegalStateException("Encryption group not found."));
 
-				final SetupKeyPairFileRepository repository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
+				final SetupKeyPairFileRepository repository = new SetupKeyPairFileRepository(mapper, pathResolver,
 						electionEventContextPayloadService);
 
 				final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> repository.findById(electionEventId));
@@ -162,13 +162,8 @@ class SetupKeyPairFileRepositoryTest {
 				final GqGroup otherGqGroup = GroupTestData.getGqGroup();
 				when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(otherGqGroup);
 
-				final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+				assertThrows(JacksonException.class,
 						() -> setupKeyPairFileRepository.findById(electionEventId));
-
-				final Path setupKeyPairPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(SETUP_KEY_PAIR_FILE_NAME);
-				final String errorMessage = String.format("Failed to deserialize setup key pair. [electionEventId: %s, path: %s]",
-						electionEventId, setupKeyPairPath);
-				assertEquals(errorMessage, exception.getMessage());
 			}
 		}
 

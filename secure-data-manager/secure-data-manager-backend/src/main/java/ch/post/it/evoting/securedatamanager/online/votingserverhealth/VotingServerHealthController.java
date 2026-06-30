@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.votingserverhealth;
 
@@ -20,7 +20,7 @@ public class VotingServerHealthController {
 	private final Consumer<VotingServerHealth> listener = votingServerHealth -> {
 		try {
 			sseEmitter.send(votingServerHealth);
-		} catch (final Exception e) {
+		} catch (final Exception _) {
 			sseEmitter = null;
 			removeListener();
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
@@ -58,8 +58,8 @@ public class SetupTallyEBService {
 		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
 		checkNotNull(controlComponentPublicKeys);
-		checkArgument(controlComponentPublicKeys.size() == ControlComponentNode.ids().size(),
-				"Wrong number of control component public keys. [expected: %s, actual: %s]", ControlComponentNode.ids(),
+		checkArgument(controlComponentPublicKeys.size() == ControlComponentNode.numberOfIds(),
+				"Wrong number of control component public keys. [expected: %s, actual: %s]", ControlComponentNode.numberOfIds(),
 				controlComponentPublicKeys.size());
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();

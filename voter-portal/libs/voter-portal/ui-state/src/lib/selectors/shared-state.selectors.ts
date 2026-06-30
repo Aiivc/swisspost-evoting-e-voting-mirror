@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import {
@@ -8,7 +8,10 @@ import {
 	SharedState,
 	VoteShortChoiceReturnCode,
 } from '@vp/voter-portal-util-types';
-import { VoterAnswers } from 'e-voting-libraries-ui-kit';
+import {
+	PresentationGroup,
+	VoterAnswers
+} from 'e-voting-libraries-ui-kit';
 
 export const getSharedState =
 	createFeatureSelector<SharedState>(SHARED_FEATURE_KEY);
@@ -33,14 +36,21 @@ export const hasBackendError = createSelector(
 	(state: SharedState) => !!state.error,
 );
 
-export const getVotesTexts = createSelector(
+export const getPresentationGroups = createSelector(
 	getSharedState,
-	(state: SharedState) => state.votesTexts ?? [],
+	(state: SharedState) => state.presentationGroups ?? [],
+);
+
+export const getVotesTexts = createSelector(
+	getPresentationGroups,
+	(presentationGroups: PresentationGroup[]) => presentationGroups
+		?.flatMap(presentationGroup => presentationGroup.votesTexts) ?? [],
 );
 
 export const getElectionsTexts = createSelector(
-	getSharedState,
-	(state: SharedState) => state.electionsTexts ?? [],
+	getPresentationGroups,
+	(presentationGroups: PresentationGroup[]) => presentationGroups
+		?.flatMap(presentationGroup => presentationGroup.electionsTexts) ?? [],
 );
 
 export const getVoteAnswers = createSelector(
@@ -66,7 +76,7 @@ export const getAnswers = createSelector(
 const getVoteAnswer = (voteIdentification: string) =>
 	createSelector(getVoteAnswers, (voteAnswers) =>
 		voteAnswers.find(
-			(voteAnswer) => voteAnswer.voteIdentification === voteIdentification,
+			(voteAnswer) => voteAnswer?.voteIdentification === voteIdentification,
 		),
 	);
 
@@ -87,7 +97,7 @@ const getElectionAnswer = (electionGroupIdentification: string) =>
 	createSelector(getElectionAnswers, (electionAnswers) =>
 		electionAnswers.find(
 			(electionAnswer) =>
-				electionAnswer.electionGroupIdentification ===
+				electionAnswer?.electionGroupIdentification ===
 				electionGroupIdentification,
 		),
 	);

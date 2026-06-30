@@ -1,63 +1,86 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
+import { CommonModule } from '@angular/common';
 import {
 	AfterContentInit,
 	ChangeDetectionStrategy,
 	Component,
+	computed,
 	DestroyRef,
 	inject,
-	Input,
-	OnChanges,
 	signal,
-	SimpleChanges,
 	WritableSignal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+	FormControl,
+	FormGroup,
+	FormsModule,
+	ReactiveFormsModule,
+} from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { FormControl, FormGroup } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { ClearableInputComponent } from '@vp/voter-portal-ui-components';
 import {
 	Candidate,
-	ChosenCandidate,
 	ElectionInformation,
 	Eligibility,
 	List,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ModalCandidateSelectorComponent } from '../modal-candidate-selector/modal-candidate-selector.component';
 
 @Component({
 	selector: 'vp-modal-candidate',
 	templateUrl: './modal-candidate.component.html',
 	providers: [TranslateTextPipe],
-	standalone: false,
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	imports: [
+		CommonModule,
+		ReactiveFormsModule,
+		FormsModule,
+		ClearableInputComponent,
+		IconComponent,
+		ModalCandidateSelectorComponent,
+		TranslatePipe,
+		TranslateTextPipe,
+	],
 })
-export class ModalCandidateComponent implements AfterContentInit, OnChanges {
-	@Input({ required: true }) electionInformation!: ElectionInformation;
-	@Input({ required: true }) chosenCandidate!: Candidate | undefined;
-	@Input({ required: true })
-	candidatesChosenInCurrentElection!: ChosenCandidate[];
-	@Input({ required: true }) candidatesChosenInPrimaryElection!:
-		| Array<ChosenCandidate>
-		| undefined;
-
+export class ModalCandidateComponent implements AfterContentInit {
 	readonly activeModal = inject(NgbActiveModal);
 	readonly filters = new FormGroup({
 		displayCandidateLine1: new FormControl<string>('', { nonNullable: true }),
-		onlyCandidatesChosenInCurrentElection: new FormControl<boolean>(false, {
+		chosenCandidatesOnly: new FormControl<boolean>(false, {
 			nonNullable: true,
 		}),
 		listIdentification: new FormControl<string | null>(null),
 	});
 
+	electionInformation!: ElectionInformation;
+	allowedCandidateIds!: Set<string> | undefined;
 	filteredCandidates: WritableSignal<Candidate[]> = signal([]);
+	accumulationByCandidate: WritableSignal<Map<Candidate, number>> = signal(
+		new Map<Candidate, number>(),
+	);
+
+	readonly totalVotesAssigned = computed(() =>
+		Array.from(this.accumulationByCandidate().values()).reduce(
+			(total, accumulationCount) => total + accumulationCount,
+			0,
+		),
+	);
+
+	readonly isSelectionFull = computed(
+		() =>
+			this.totalVotesAssigned() >=
+			this.electionInformation.election.numberOfMandates,
+	);
 
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly translateTextPipe = inject(TranslateTextPipe);
 	private sortedCandidates: Candidate[] = [];
-	private chosenCandidateIds!: ReadonlySet<
-		Candidate['candidateIdentification']
-	>;
 	private candidateIdsByList!: ReadonlyMap<
 		List['listIdentification'],
 		ReadonlySet<Candidate['candidateIdentification']>
@@ -75,9 +98,21 @@ export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 		};
 	}
 
-	ngOnChanges(changes: SimpleChanges) {
-		if (changes['candidatesChosenInCurrentElection'])
-			this.updateChosenCandidateIds();
+	get filteredCandidatesByList(): Array<{
+		list: List;
+		candidates: Candidate[];
+	}> {
+		return this.electionInformation.lists
+			.map((list) => ({
+				list,
+				candidates: this.filteredCandidates().filter(
+					(candidate) =>
+						this.candidateIdsByList
+							.get(list.listIdentification)
+							?.has(candidate.candidateIdentification) ?? false,
+				),
+			}))
+			.filter((group) => group.candidates.length > 0);
 	}
 
 	ngAfterContentInit() {
@@ -90,8 +125,6 @@ export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 				(candidate) => candidate.eligibility === Eligibility.EXPLICIT,
 			),
 		];
-
-		this.updateChosenCandidateIds();
 
 		this.filterCandidates();
 		this.filters.valueChanges
@@ -112,12 +145,51 @@ export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 		);
 	}
 
+	toggleCandidate(candidate: Candidate): void {
+		const accumulationByCandidate = new Map(this.accumulationByCandidate());
+		const candidateAccumulation = accumulationByCandidate.get(candidate) ?? 0;
+
+		if (candidateAccumulation === 0 && !this.isSelectionFull()) {
+			accumulationByCandidate.set(candidate, 1);
+		} else {
+			accumulationByCandidate.set(candidate, 0);
+		}
+
+		this.accumulationByCandidate.set(accumulationByCandidate);
+		this.filterCandidates();
+	}
+
+	accumulateCandidate(candidate: Candidate): void {
+		if (this.isSelectionFull()) return;
+
+		const accumulationByCandidate = new Map(this.accumulationByCandidate());
+		const candidateAccumulation = accumulationByCandidate.get(candidate) ?? 0;
+		const maxAccumulation =
+			this.electionInformation.election.candidateAccumulation;
+
+		if (
+			candidateAccumulation !== 0 &&
+			candidateAccumulation !== maxAccumulation
+		) {
+			accumulationByCandidate.set(candidate, candidateAccumulation + 1);
+
+			this.accumulationByCandidate.set(accumulationByCandidate);
+		}
+	}
+
+	confirmSelection(): void {
+		const selectedCandidates = Array.from(
+			this.accumulationByCandidate().entries(),
+		).flatMap(([candidate, accumulationCount]) =>
+			Array.from({ length: accumulationCount }, () => candidate),
+		);
+
+		this.activeModal.close(selectedCandidates);
+	}
+
 	private filterCandidates() {
-		const {
-			displayCandidateLine1,
-			onlyCandidatesChosenInCurrentElection,
-			listIdentification,
-		} = this.filters.getRawValue();
+		const { displayCandidateLine1, chosenCandidatesOnly, listIdentification } =
+			this.filters.getRawValue();
 
 		let candidates = this.sortedCandidates;
 
@@ -129,31 +201,26 @@ export class ModalCandidateComponent implements AfterContentInit, OnChanges {
 			);
 		}
 
-		this.filteredCandidates.set(candidates.filter((candidate) => {
-			const candidateText = this.translateTextPipe.transform(
-				candidate.displayCandidateLine1,
-			);
-			const matchesDisplayCandidateFilter =
-				!displayCandidateLine1 ||
-				candidateText
-					.toLowerCase()
-					.includes(displayCandidateLine1.toLowerCase());
-			const matchesOnlyChosenCandidatesFilter =
-				!onlyCandidatesChosenInCurrentElection ||
-				this.chosenCandidateIds.has(candidate.candidateIdentification);
+		this.filteredCandidates.set(
+			candidates.filter((candidate) => {
+				const candidateText = this.translateTextPipe.transform(
+					candidate.displayCandidateLine1,
+				);
+				const candidateAccumulation =
+					this.accumulationByCandidate().get(candidate) ?? 0;
 
-			return matchesDisplayCandidateFilter && matchesOnlyChosenCandidatesFilter;
-		}));
-	}
+				const matchesDisplayCandidateFilter =
+					!displayCandidateLine1 ||
+					candidateText
+						.toLowerCase()
+						.includes(displayCandidateLine1.toLowerCase());
+				const matchesOnlyChosenCandidatesFilter =
+					!chosenCandidatesOnly || candidateAccumulation > 0;
 
-	private updateChosenCandidateIds() {
-		this.chosenCandidateIds = new Set(
-			this.candidatesChosenInCurrentElection
-				.map((candidate) => candidate.candidateIdentification)
-				.filter(
-					(candidateIdentification): candidateIdentification is string =>
-						candidateIdentification !== null,
-				),
+				return (
+					matchesDisplayCandidateFilter && matchesOnlyChosenCandidatesFilter
+				);
+			}),
 		);
 	}
 }

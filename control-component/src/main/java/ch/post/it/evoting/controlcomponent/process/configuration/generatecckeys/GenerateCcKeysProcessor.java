@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.configuration.generatecckeys;
 
@@ -7,8 +7,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -16,8 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
@@ -34,12 +30,14 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Service
 public class GenerateCcKeysProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenerateCcKeysProcessor.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final GenerateCcKeysService generateCcKeysService;
 	private final ElectionEventService electionEventService;
 	private final ElectionEventContextService electionEventContextService;
@@ -48,12 +46,12 @@ public class GenerateCcKeysProcessor {
 	@Value("${nodeID}")
 	private int nodeId;
 
-	GenerateCcKeysProcessor(final ObjectMapper objectMapper,
+	GenerateCcKeysProcessor(final JsonMapper jsonMapper,
 			final GenerateCcKeysService generateCcKeysService,
 			final ElectionEventService electionEventService,
 			final ElectionEventContextService electionEventContextService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.generateCcKeysService = generateCcKeysService;
 		this.electionEventService = electionEventService;
 		this.electionEventContextService = electionEventContextService;
@@ -109,21 +107,14 @@ public class GenerateCcKeysProcessor {
 
 	public ElectionEventContextPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		try {
-			return objectMapper.readValue(messageBytes.elements(), ElectionEventContextPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to deserialize Election Event Context payload", e);
-		}
+
+		return jsonMapper.readValue(messageBytes.elements(), ElectionEventContextPayload.class);
 	}
 
 	public ImmutableByteArray serializeResponse(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
 		checkNotNull(controlComponentPublicKeysPayload);
-		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload));
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to serialize Control Component Public Keys Payload", e);
-		}
 
+		return new ImmutableByteArray(jsonMapper.writeValueAsBytes(controlComponentPublicKeysPayload));
 	}
 
 	public boolean verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
@@ -141,7 +132,7 @@ public class GenerateCcKeysProcessor {
 		try {
 			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload, additionalContextData,
 					signature.signatureContents());
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s, nodeId: %s]",
 							electionEventId, nodeId));
@@ -159,7 +150,7 @@ public class GenerateCcKeysProcessor {
 			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not generate control component public keys payload signature. [contextIds: %s, nodeId: %s]", electionEventId,
 							nodeId));

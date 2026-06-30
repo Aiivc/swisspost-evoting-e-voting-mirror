@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -33,7 +33,7 @@ public record GenVerCardSetKeysInput(GroupVector<ElGamalMultiRecipientPublicKey,
 
 		checkArgument(ccrChoiceReturnCodesEncryptionPublicKeys.size() == ccrSchnorrProofs.size(),
 				"There must be as many Schnorr proofs as CCR election public keys.");
-		checkArgument(ccrChoiceReturnCodesEncryptionPublicKeys.size() == ControlComponentNode.ids().size(),
+		checkArgument(ccrChoiceReturnCodesEncryptionPublicKeys.size() == ControlComponentNode.numberOfIds(),
 				"There must be exactly 4 CCR election public keys.");
 
 		checkArgument(ccrSchnorrProofs.getElementSize() == ccrChoiceReturnCodesEncryptionPublicKeys.getElementSize(),

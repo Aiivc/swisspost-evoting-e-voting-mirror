@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.configuration.upload;
 
@@ -17,20 +17,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -43,15 +44,19 @@ import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 
 @WebFluxTest(value = UploadSetupComponentPublicKeysController.class)
+@AutoConfigureWebTestClient
 class UploadSetupComponentPublicKeysControllerIT extends TestGroupSetup {
 
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final JsonMapper jsonMapper = DomainJsonMapper.getNewInstance();
 
 	private String electionEventId;
 	private SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 
 	@Autowired
 	private WebTestClient webTestClient;
+
+	@MockitoBean
+	private CacheManager cacheManager;
 
 	@MockitoBean
 	private SetupComponentPublicKeysService setupComponentPublicKeysService;
@@ -95,7 +100,7 @@ class UploadSetupComponentPublicKeysControllerIT extends TestGroupSetup {
 		final String targetUrl = String.format("/api/v1/processor/configuration/setupkeys/electionevent/%s", electionEventId);
 
 		// Request payload.
-		final byte[] setupComponentPublicKeysPayloadBytes = objectMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
+		final byte[] setupComponentPublicKeysPayloadBytes = jsonMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
 
 		webTestClient.post().uri(targetUrl)
 				.contentType(MediaType.APPLICATION_JSON)
@@ -108,8 +113,8 @@ class UploadSetupComponentPublicKeysControllerIT extends TestGroupSetup {
 	static class Configuration {
 
 		@Bean
-		ObjectMapper setupComponentPublicKeysControllerITObjectMapper() {
-			return DomainObjectMapper.getNewInstance();
+		JsonMapper setupComponentPublicKeysControllerITJsonMapper() {
+			return DomainJsonMapper.getNewInstance();
 		}
 	}
 

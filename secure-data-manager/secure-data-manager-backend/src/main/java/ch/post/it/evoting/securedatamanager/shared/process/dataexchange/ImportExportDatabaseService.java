@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static java.nio.file.Files.readAllBytes;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -23,9 +22,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
@@ -46,6 +42,8 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetSt
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLog;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogRepository;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Service
 public class ImportExportDatabaseService {
 
@@ -53,7 +51,7 @@ public class ImportExportDatabaseService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportDatabaseService.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final WorkflowLogRepository workflowLogRepository;
 	private final ElectionEventRepository electionEventRepository;
 	private final BallotBoxStateRepository ballotBoxStateRepository;
@@ -66,14 +64,14 @@ public class ImportExportDatabaseService {
 
 	@SuppressWarnings("java:S107")
 	public ImportExportDatabaseService(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final WorkflowLogRepository workflowLogRepository,
 			final ElectionEventRepository electionEventRepository,
 			final BallotBoxStateRepository ballotBoxStateRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final VerificationCardSetStateRepository verificationCardSetStateRepository) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.workflowLogRepository = workflowLogRepository;
 		this.electionEventRepository = electionEventRepository;
 		this.ballotBoxStateRepository = ballotBoxStateRepository;
@@ -98,40 +96,36 @@ public class ImportExportDatabaseService {
 		final Path databaseDumpPath = temporaryTargetDirectoryPath.resolve(Constants.DBDUMP_FILE_NAME);
 
 		LOGGER.debug("Exporting database... [databaseDumpPath: {}]", databaseDumpPath);
-		final DatabaseDump databaseDump;
 
 		// Serialize DB entities.
-		try {
-			final ElectionEventEntity electionEventEntity = electionEventRepository.findById(electionEventId)
-					.orElseThrow(() -> new IllegalStateException("Election Event not found"));
-			final ImmutableByteArray electionEvent = ImmutableByteArray.of(objectMapper.writeValueAsBytes(electionEventEntity));
 
-			final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetRepository.findByElectionEventId(electionEventId);
-			final ImmutableByteArray verificationCardSets = ImmutableByteArray.of(objectMapper.writeValueAsBytes(verificationCardSetEntities));
+		final ElectionEventEntity electionEventEntity = electionEventRepository.findById(electionEventId)
+				.orElseThrow(() -> new IllegalStateException("Election Event not found"));
+		final ImmutableByteArray electionEvent = ImmutableByteArray.of(jsonMapper.writeValueAsBytes(electionEventEntity));
 
-			final List<BallotBoxStateEntity> ballotBoxStateEntities = ballotBoxStateRepository.findAll();
-			final ImmutableByteArray ballotBoxStates = ImmutableByteArray.of(objectMapper.writeValueAsBytes(ballotBoxStateEntities));
+		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetRepository.findByElectionEventId(electionEventId);
+		final ImmutableByteArray verificationCardSets = ImmutableByteArray.of(jsonMapper.writeValueAsBytes(verificationCardSetEntities));
 
-			final List<VerificationCardSetStateEntity> verificationCardSetStateEntities = verificationCardSetStateRepository.findAll();
-			final ImmutableByteArray verificationCardSetStates = ImmutableByteArray.of(
-					objectMapper.writeValueAsBytes(verificationCardSetStateEntities));
+		final List<BallotBoxStateEntity> ballotBoxStateEntities = ballotBoxStateRepository.findAll();
+		final ImmutableByteArray ballotBoxStates = ImmutableByteArray.of(jsonMapper.writeValueAsBytes(ballotBoxStateEntities));
 
-			final ElectoralBoardEntity electoralBoardEntity = electoralBoardRepository.findAll().getFirst();
-			final ImmutableByteArray electoralBoard = ImmutableByteArray.of(objectMapper.writeValueAsBytes(electoralBoardEntity));
+		final List<VerificationCardSetStateEntity> verificationCardSetStateEntities = verificationCardSetStateRepository.findAll();
+		final ImmutableByteArray verificationCardSetStates = ImmutableByteArray.of(
+				jsonMapper.writeValueAsBytes(verificationCardSetStateEntities));
 
-			final List<WorkflowLog> workflowLogEntities = workflowLogRepository.findAll();
-			final ImmutableByteArray workflowLogs = ImmutableByteArray.of(objectMapper.writeValueAsBytes(workflowLogEntities));
+		final ElectoralBoardEntity electoralBoardEntity = electoralBoardRepository.findAll().getFirst();
+		final ImmutableByteArray electoralBoard = ImmutableByteArray.of(jsonMapper.writeValueAsBytes(electoralBoardEntity));
 
-			databaseDump = new DatabaseDump(electionEvent, verificationCardSets, ballotBoxStates, verificationCardSetStates, electoralBoard,
-					workflowLogs);
+		final List<WorkflowLog> workflowLogEntities = workflowLogRepository.findAll();
+		final ImmutableByteArray workflowLogs = ImmutableByteArray.of(jsonMapper.writeValueAsBytes(workflowLogEntities));
 
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("An error occurred serializing DB entities.", e);
-		}
+		final DatabaseDump databaseDump = new DatabaseDump(electionEvent, verificationCardSets, ballotBoxStates, verificationCardSetStates,
+				electoralBoard,
+				workflowLogs);
 
 		// Write to dump file.
 		try {
-			Files.write(databaseDumpPath, objectMapper.writeValueAsBytes(databaseDump));
+			Files.write(databaseDumpPath, jsonMapper.writeValueAsBytes(databaseDump));
 			LOGGER.info("Database export successful. [databaseDumpPath: {}]", databaseDumpPath);
 		} catch (final IOException e) {
 			LOGGER.error("An error occurred writing database dump. [databaseDumpPath: {}]", databaseDumpPath, e);
@@ -145,7 +139,7 @@ public class ImportExportDatabaseService {
 	 * @throws NullPointerException if the temporary source directory path is null.
 	 */
 	@Transactional
-	public void importDatabase(final Path temporarySourceDirectoryPath) {
+	public void importDatabase(final Path temporarySourceDirectoryPath) throws IOException {
 		checkNotNull(temporarySourceDirectoryPath);
 
 		// Check if the dump file exists before trying to read it, to avoid creating empty entities in the database if the file is missing.
@@ -157,56 +151,50 @@ public class ImportExportDatabaseService {
 
 		LOGGER.debug("Importing database... [databaseDumpPath: {}]", databaseDumpPath);
 
-		try {
-			final DatabaseDump databaseDump = readDatabaseDump(databaseDumpPath);
+		final DatabaseDump databaseDump = readDatabaseDump(databaseDumpPath);
 
-			// Election event.
-			final ElectionEventEntity electionEventEntity = objectMapper.readValue(databaseDump.electionEvent().elements(),
-					ElectionEventEntity.class);
-			entityManager.merge(electionEventEntity);
+		// Election event.
+		final ElectionEventEntity electionEventEntity = jsonMapper.readValue(databaseDump.electionEvent().elements(), ElectionEventEntity.class);
+		entityManager.merge(electionEventEntity);
 
-			// Verification card sets and ballot boxes.
-			final List<VerificationCardSetEntity> verificationCardSetEntities = Arrays.asList(
-					objectMapper.readValue(databaseDump.verificationCardSets().elements(), VerificationCardSetEntity[].class));
-			verificationCardSetEntities.forEach(verificationCardSetEntity -> {
-				final BallotBoxEntity merged = entityManager.merge(verificationCardSetEntity.getBallotBoxEntity());
-				verificationCardSetEntity.setBallotBoxEntity(merged);
-				entityManager.merge(verificationCardSetEntity);
-			});
+		// Verification card sets and ballot boxes.
+		final List<VerificationCardSetEntity> verificationCardSetEntities = Arrays.asList(
+				jsonMapper.readValue(databaseDump.verificationCardSets().elements(), VerificationCardSetEntity[].class));
+		verificationCardSetEntities.forEach(verificationCardSetEntity -> {
+			final BallotBoxEntity merged = entityManager.merge(verificationCardSetEntity.getBallotBoxEntity());
+			verificationCardSetEntity.setBallotBoxEntity(merged);
+			entityManager.merge(verificationCardSetEntity);
+		});
 
-			// Ballot box states and verification card set states.
-			importStates(databaseDump);
+		// Ballot box states and verification card set states.
+		importStates(databaseDump);
 
-			// Electoral board.
-			final ElectoralBoardEntity electoralBoardEntity = objectMapper.readValue(databaseDump.electoralBoard().elements(),
-					ElectoralBoardEntity.class);
-			// Get the state from the database to check if it is after the dump state.
-			final Optional<ElectoralBoardEntity> databaseState = electoralBoardRepository.findById(electoralBoardEntity.getElectoralBoardId());
-			if (databaseState.isPresent()) {
-				final Status dumpStatus = Status.valueOf(electoralBoardEntity.getStatus());
-				final Status databaseStatus = Status.valueOf(databaseState.get().getStatus());
-				if (dumpStatus.isAfter(databaseStatus)) {
-					entityManager.merge(electoralBoardEntity);
-				}
-			} else {
+		// Electoral board.
+		final ElectoralBoardEntity electoralBoardEntity = jsonMapper.readValue(databaseDump.electoralBoard().elements(),
+				ElectoralBoardEntity.class);
+		// Get the state from the database to check if it is after the dump state.
+		final Optional<ElectoralBoardEntity> databaseState = electoralBoardRepository.findById(electoralBoardEntity.getElectoralBoardId());
+		if (databaseState.isPresent()) {
+			final Status dumpStatus = Status.valueOf(electoralBoardEntity.getStatus());
+			final Status databaseStatus = Status.valueOf(databaseState.get().getStatus());
+			if (dumpStatus.isAfter(databaseStatus)) {
 				entityManager.merge(electoralBoardEntity);
 			}
-
-			// Workflow logs.
-			Arrays.stream(objectMapper.readValue(databaseDump.workflowLogs().elements(), WorkflowLog[].class))
-					.forEach(workflowLogEntity -> entityManager.merge(workflowLogEntity));
-
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Cannot import database.", e);
+		} else {
+			entityManager.merge(electoralBoardEntity);
 		}
+
+		// Workflow logs.
+		Arrays.stream(jsonMapper.readValue(databaseDump.workflowLogs().elements(), WorkflowLog[].class))
+				.forEach(workflowLogEntity -> entityManager.merge(workflowLogEntity));
 
 		LOGGER.info("Database import successful. [databaseDumpPath: {}]", databaseDumpPath);
 	}
 
-	private void importStates(final DatabaseDump databaseDump) throws IOException {
+	private void importStates(final DatabaseDump databaseDump) {
 		// Verification card set states.
 		final List<VerificationCardSetStateEntity> verificationCardSetStateEntities = Arrays.asList(
-				objectMapper.readValue(databaseDump.verificationCardSetStates().elements(), VerificationCardSetStateEntity[].class));
+				jsonMapper.readValue(databaseDump.verificationCardSetStates().elements(), VerificationCardSetStateEntity[].class));
 		verificationCardSetStateEntities.forEach(verificationCardSetStateEntity -> {
 			// Get the state from the database to check if it is after the dump state.
 			final Optional<VerificationCardSetStateEntity> databaseState = verificationCardSetStateRepository.findById(
@@ -224,7 +212,7 @@ public class ImportExportDatabaseService {
 
 		// Ballot box states.
 		final List<BallotBoxStateEntity> ballotBoxStateEntities = Arrays.asList(
-				objectMapper.readValue(databaseDump.ballotBoxStates().elements(), BallotBoxStateEntity[].class));
+				jsonMapper.readValue(databaseDump.ballotBoxStates().elements(), BallotBoxStateEntity[].class));
 		ballotBoxStateEntities.forEach(ballotBoxStateEntity -> {
 			// Get the state from the database to check if it is after the dump state.
 			final Optional<BallotBoxStateEntity> databaseState = ballotBoxStateRepository.findById(ballotBoxStateEntity.getBallotBoxStateId());
@@ -244,13 +232,14 @@ public class ImportExportDatabaseService {
 		final byte[] dump;
 		try {
 			dump = readAllBytes(databaseDumpPath);
-			return objectMapper.readValue(dump, DatabaseDump.class);
+			return jsonMapper.readValue(dump, DatabaseDump.class);
 		} catch (final IOException e) {
 			throw new IOException("Error reading import file ", e);
 		}
 	}
 
 	private record DatabaseDump(ImmutableByteArray electionEvent, ImmutableByteArray verificationCardSets, ImmutableByteArray ballotBoxStates,
-								ImmutableByteArray verificationCardSetStates, ImmutableByteArray electoralBoard, ImmutableByteArray workflowLogs) {
+								ImmutableByteArray verificationCardSetStates, ImmutableByteArray electoralBoard,
+								ImmutableByteArray workflowLogs) {
 	}
 }

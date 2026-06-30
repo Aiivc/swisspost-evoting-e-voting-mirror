@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.process;
 
@@ -16,8 +16,8 @@ import ch.post.it.evoting.tools.disputeresolver.process.input.DisputeResolverInp
 import ch.post.it.evoting.tools.disputeresolver.process.input.DisputeResolverInputService;
 import ch.post.it.evoting.tools.disputeresolver.process.output.DisputeResolverOutput;
 import ch.post.it.evoting.tools.disputeresolver.process.output.DisputeResolverOutputService;
+import ch.post.it.evoting.tools.disputeresolver.protocol.GetResolvedConfirmedVotesService;
 import ch.post.it.evoting.tools.disputeresolver.protocol.CheckExtractedElectionEventConsistencyService;
-import ch.post.it.evoting.tools.disputeresolver.protocol.CheckVoteConfirmationConsistencyService;
 import ch.post.it.evoting.tools.disputeresolver.protocol.CheckVoteConsistencyService;
 
 @Service
@@ -28,19 +28,19 @@ public class DisputeResolverService {
 	private final DisputeResolverInputService disputeResolverInputService;
 	private final CheckVoteConsistencyService checkVoteConsistencyService;
 	private final DisputeResolverOutputService disputeResolverOutputService;
-	private final CheckVoteConfirmationConsistencyService checkVoteConfirmationConsistencyService;
+	private final GetResolvedConfirmedVotesService getResolvedConfirmedVotesService;
 	private final CheckExtractedElectionEventConsistencyService checkExtractedElectionEventConsistencyService;
 
 	public DisputeResolverService(
 			final DisputeResolverInputService disputeResolverInputService,
 			final CheckVoteConsistencyService checkVoteConsistencyService,
 			final DisputeResolverOutputService disputeResolverOutputService,
-			final CheckVoteConfirmationConsistencyService checkVoteConfirmationConsistencyService,
+			final GetResolvedConfirmedVotesService getResolvedConfirmedVotesService,
 			final CheckExtractedElectionEventConsistencyService checkExtractedElectionEventConsistencyService) {
 		this.disputeResolverInputService = disputeResolverInputService;
 		this.checkVoteConsistencyService = checkVoteConsistencyService;
 		this.disputeResolverOutputService = disputeResolverOutputService;
-		this.checkVoteConfirmationConsistencyService = checkVoteConfirmationConsistencyService;
+		this.getResolvedConfirmedVotesService = getResolvedConfirmedVotesService;
 		this.checkExtractedElectionEventConsistencyService = checkExtractedElectionEventConsistencyService;
 	}
 
@@ -85,14 +85,14 @@ public class DisputeResolverService {
 		checkState(checkVoteConsistencyResult, "The votes are not consistent. [electionEventId: %s]", electionEventId);
 		LOGGER.info("\t[2/3] Vote consistency check passed.");
 
-		// CheckVoteConfirmationConsistency.
-		LOGGER.debug("Checking vote confirmation consistency... [electionEventId: {}]", electionEventId);
-		final ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes = checkVoteConfirmationConsistencyService.checkVoteConfirmationConsistency(
+		// GetResolvedConfirmedVotes.
+		LOGGER.debug("Constructing the resolved confirmed votes... [electionEventId: {}]", electionEventId);
+		final ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes = getResolvedConfirmedVotesService.getResolvedConfirmedVotes(
 				disputeResolverInput);
 		checkState(resolvedConfirmedVotes.size() <= disputeResolverInput.controlComponentExtractedVerificationCardsPayloads().getFirst()
 						.getExtractedVerificationCards().size(),
 				"The resolved confirmed votes must not be larger than the extracted verification cards. [electionEventId: %s]", electionEventId);
-		LOGGER.info("\t[3/3] Vote confirmation consistency check passed.");
+		LOGGER.info("\t[3/3] Resolved confirmed votes constructed successfully.");
 
 		// Return the output of the dispute resolution process.
 		return new DisputeResolverOutput(

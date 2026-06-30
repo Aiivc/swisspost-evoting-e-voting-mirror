@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <div class="modal-header">
 	<h1 class="h4 modal-title">{{ 'common.help' | translate }}</h1>
@@ -31,7 +31,7 @@
 									[innerHTML]="
 										content
 											| translateText
-											| markdown: { allowLinks: true, allowBlock: true }
+											| richText: { allowLinks: true, allowBlocks: true }
 									"
 								></p>
 							}
@@ -57,7 +57,7 @@
 					ngbAccordionBody
 				>
 					<p>
-						{{ 'faq.howtostart.content.' + configuration.identification | translate }}
+						{{ 'faq.howtostart.content.' + configuration.extendedAuthenticationFactorType | translate }}
 					</p>
 				</div>
 			</div>
@@ -82,7 +82,7 @@
 						<ng-container
 							*vpTranslationList="'faq.whatisvotingcard'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | markdown"></p>
+							<p [innerHTML]="paragraph | translate | richText"></p>
 						</ng-container>
 						<ul>
 							<ng-container
@@ -91,7 +91,7 @@
 									key as listItem
 								"
 							>
-								<li [innerHTML]="listItem | translate | markdown"></li>
+								<li [innerHTML]="listItem | translate | richText"></li>
 							</ng-container>
 						</ul>
 					</ng-template>
@@ -116,7 +116,7 @@
 				>
 					<ng-template>
 						<p
-							[innerHTML]="'faq.whatisstartvotingkey' | translate | markdown"
+							[innerHTML]="'faq.whatisstartvotingkey' | translate | richText"
 						></p>
 					</ng-template>
 				</div>
@@ -142,7 +142,7 @@
 						<ng-container
 							*vpTranslationList="'faq.howtomakeachoice'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | markdown"></p>
+							<p [innerHTML]="paragraph | translate | richText"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -168,7 +168,7 @@
 						<ng-container
 							*vpTranslationList="'faq.canichangeselection'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | markdown"></p>
+							<p [innerHTML]="paragraph | translate | richText"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -197,7 +197,7 @@
 						<ng-container
 							*vpTranslationList="'faq.whatarechoicecodes'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | markdown"></p>
+							<p [innerHTML]="paragraph | translate | richText"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -223,7 +223,7 @@
 						<ng-container
 							*vpTranslationList="'faq.whatisconfirmationkey'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | markdown"></p>
+							<p [innerHTML]="paragraph | translate | richText"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -274,7 +274,7 @@
 						<ng-container
 							*vpTranslationList="'faq.whatifcodesdonotmatch'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | markdown"></p>
+							<p [innerHTML]="paragraph | translate | richText"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -306,7 +306,7 @@
 								key as paragraph
 							"
 						>
-							<p [innerHTML]="paragraph | translate | markdown"></p>
+							<p [innerHTML]="paragraph | translate | richText"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -332,7 +332,7 @@
 						<ng-container
 							*vpTranslationList="'faq.canileaveanytime'; key as paragraph"
 						>
-							<p [innerHTML]="paragraph | translate | markdown"></p>
+							<p [innerHTML]="paragraph | translate | richText"></p>
 						</ng-container>
 					</ng-template>
 				</div>
@@ -359,7 +359,7 @@
 							<ng-container
 								*vpTranslationList="'faq.howtousewritins'; key as paragraph"
 							>
-								<p [innerHTML]="paragraph | translate | markdown"></p>
+								<p [innerHTML]="paragraph | translate | richText"></p>
 							</ng-container>
 							<ul>
 								<ng-container
@@ -368,7 +368,7 @@
 										key as listItem
 									"
 								>
-									<li [innerHTML]="listItem | translate | markdown"></li>
+									<li [innerHTML]="listItem | translate | richText"></li>
 								</ng-container>
 								<li>
 									<span>{{

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { TestBed } from '@angular/core/testing';
 import {
@@ -17,13 +17,11 @@ import {
 	MockStandardQuestion,
 	MockVoteTexts,
 	RandomArray,
-	RandomInt,
 	RandomString,
 } from '@vp/shared-util-testing';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
-	ChosenCandidate,
 	ChosenList,
-	ChosenWriteIn,
 	ElectionAnswers,
 	ElectionInformation,
 	ElectionInformationAnswers,
@@ -32,9 +30,7 @@ import {
 	StandardQuestion,
 	VoteAnswers,
 	VoteTexts,
-	WriteInPosition,
 } from 'e-voting-libraries-ui-kit';
-import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import { MockProvider } from 'ng-mocks';
 
 import { ChooseFormService } from './choose-form.service';
@@ -118,6 +114,7 @@ describe('ChooseFormService', () => {
 				voteIdentification: voteTexts.voteIdentification,
 				votePosition: voteTexts.votePosition,
 				chosenAnswers: [],
+				abstentionPositions: voteTexts.abstentionPositions,
 			});
 		});
 
@@ -235,13 +232,17 @@ describe('ChooseFormService', () => {
 
 			expect(electionInformationAnswerFormGroup).toBeDefined();
 			expect(electionInformationAnswerFormGroup.value).toEqual({
-				electionIdentification: electionInformation.election.electionIdentification,
-				chosenCandidates: [],
+				electionIdentification:
+					electionInformation.election.electionIdentification,
+				chosenCandidates: expect.any(Array),
 				emptyListIds: {
 					listIdentification: electionInformation.emptyList.listIdentification,
 					emptyPositionIds: expect.any(Array),
 				},
 			});
+			expect(
+				electionInformationAnswerFormGroup.value.chosenCandidates,
+			).toHaveLength(electionInformation.emptyList.emptyPositions.length);
 		});
 
 		it('should initialize emptyPositionIds form group correctly', () => {
@@ -249,7 +250,8 @@ describe('ChooseFormService', () => {
 
 			const emptyPositionIds = electionInformation.emptyList.emptyPositions.map(
 				(emptyPosition) => ({
-					emptyPositionIdentification: emptyPosition.emptyPositionIdentification,
+					emptyPositionIdentification:
+						emptyPosition.emptyPositionIdentification,
 				}),
 			);
 
@@ -261,9 +263,36 @@ describe('ChooseFormService', () => {
 		it('should add chosenWriteIns control if writeInsAllowed is true', () => {
 			createElectionInformationAnswersFormGroup({ writeInsAllowed: true });
 
+			const hasMatchingWriteInPosition =
+				electionInformation.emptyList.emptyPositions.some((emptyPosition) => {
+					return electionInformation.writeInPositions.some(
+						(writeInPosition) => {
+							return writeInPosition.position === emptyPosition.positionOnList;
+						},
+					);
+				});
+
+			expect(
+				Boolean(electionInformationAnswerFormGroup.controls.chosenWriteIns),
+			).toBe(hasMatchingWriteInPosition);
+		});
+
+		it('should not add chosenWriteIns control if writeInsAllowed is false', () => {
+			createElectionInformationAnswersFormGroup({ writeInsAllowed: false });
+
 			expect(
 				electionInformationAnswerFormGroup.controls.chosenWriteIns,
-			).toBeDefined();
+			).toBeUndefined();
+		});
+
+		it('should add candidateListIdentification when election has lists', () => {
+			createElectionInformationAnswersFormGroup({ hasLists: true });
+
+			expect(
+				electionInformationAnswerFormGroup.controls.chosenCandidates
+					.at(0)
+					.get('candidateListIdentification'),
+			).toBeTruthy();
 		});
 
 		it('should add electionInformationAnswer form group to the parent FormArray', () => {
@@ -299,113 +328,6 @@ describe('ChooseFormService', () => {
 
 		it('should add chosenListAnswer form group to the parent FormGroup', () => {
 			expect(parentControl.get('chosenList')).toBeDefined();
-		});
-	});
-
-	describe('createChosenCandidateFormGroup', () => {
-		let electionInformation: ElectionInformation;
-		let candidatePosition: number = 0; // Initialize candidatePosition with a default value
-		let chosenCandidateFormGroup: FormGroupFrom<ChosenCandidate>;
-		let parentControl: FormArray;
-
-		const createChosenCandidateFormGroup = (options = {}) => {
-			electionInformation = MockElectionInformation(options);
-
-			parentControl = MockFormArray(candidatePosition);
-			updateControlContainer(
-				new FormGroup({ chosenCandidates: parentControl }),
-			);
-
-			chosenCandidateFormGroup =
-				service.createChosenCandidateFormGroup(electionInformation);
-		};
-
-		it('should initialize chosenCandidateAnswer form group correctly', () => {
-			createChosenCandidateFormGroup();
-
-			expect(chosenCandidateFormGroup).toBeDefined();
-			expect(chosenCandidateFormGroup.value).toEqual({
-				candidateIdentification: null,
-			});
-		});
-
-		it('should add candidateListIdentification control when there are lists', () => {
-			createChosenCandidateFormGroup({ hasLists: true });
-
-			expect(
-				chosenCandidateFormGroup.controls.candidateListIdentification,
-			).toBeDefined();
-			expect(
-				chosenCandidateFormGroup.value.candidateListIdentification,
-			).toBeNull();
-		});
-
-		it('should add chosenCandidateAnswer form group to the parent FormGroup', () => {
-			createChosenCandidateFormGroup();
-
-			expect(parentControl.at(0)).toBe(chosenCandidateFormGroup);
-		});
-	});
-
-	describe('createChosenWriteInFormGroup', () => {
-		let electionInformation: ElectionInformation;
-		let candidatePosition: number;
-		let writeInPosition: WriteInPosition | undefined;
-		let chosenWriteInFormGroup: FormGroupFrom<ChosenWriteIn> | undefined;
-		let parentControl: FormArray;
-
-		const createWriteInAnswer = (
-			options: object = { writeInsAllowed: true },
-		) => {
-			electionInformation = MockElectionInformation(options);
-
-			if (electionInformation.writeInPositions.length === 0) {
-				return;
-			}
-
-			candidatePosition = RandomInt(
-				electionInformation.writeInPositions.length,
-				1,
-			);
-			writeInPosition = electionInformation.writeInPositions.find(
-				(writeInPosition) => {
-					return writeInPosition.position === candidatePosition;
-				},
-			);
-
-			parentControl = MockFormArray(candidatePosition - 1);
-			updateControlContainer(new FormGroup({ chosenWriteIns: parentControl }));
-
-			chosenWriteInFormGroup = service.createChosenWriteInFormGroup(
-				electionInformation,
-				candidatePosition,
-			);
-		};
-
-		it('should not initialize writeInAnswer form group when there is no writeInPosition', () => {
-			createWriteInAnswer({ writeInsAllowed: false });
-
-			expect(writeInPosition).toBeUndefined();
-			expect(chosenWriteInFormGroup).toBeUndefined();
-		});
-
-		it('should initialize writeInAnswer form group when there is a writeInPosition', () => {
-			createWriteInAnswer();
-
-			expect(writeInPosition).toBeDefined();
-			expect(chosenWriteInFormGroup).toBeDefined();
-			expect(chosenWriteInFormGroup?.value).toEqual({
-				writeInPositionIdentification: writeInPosition?.writeInPositionIdentification,
-				writeIn: null,
-			});
-		});
-
-		it('should add writeInAnswer form group to the parent FormGroup', () => {
-			createWriteInAnswer();
-
-			expect(parentControl.at(candidatePosition - 1)).toBe(
-				chosenWriteInFormGroup,
-			);
 		});
 	});
 });

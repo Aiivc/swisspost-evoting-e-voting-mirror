@@ -2,7 +2,7 @@
  * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {Action, createReducer, on} from '@ngrx/store';
-import {ErrorStatus, ExtendedFactor, SharedState} from '@vp/voter-portal-util-types';
+import {ErrorStatus, ExtendedAuthenticationFactorType, SharedState} from '@vp/voter-portal-util-types';
 import {
 	ChooseActions,
 	InitializationActions,
@@ -23,7 +23,7 @@ export const initialState: SharedState = {
 	error: null,
 	config: {
 		electionEventId: '',
-		identification: ExtendedFactor.DateOfBirth,
+		extendedAuthenticationFactorType: ExtendedAuthenticationFactorType.BirthDate,
 		contestsCapabilities: {
 			writeIns: false,
 		},
@@ -64,8 +64,7 @@ const stateReducer = createReducer(
 	on(StartVotingActions.startClicked, (state) => ({
 		...state,
 		isAuthenticated: false,
-		votesTexts: null,
-		electionsTexts: null,
+		presentationGroups: null,
 		writeInAlphabet: null,
 		shortChoiceReturnCodes: null,
 		voteSentButNotCastInPreviousSession: false,
@@ -78,10 +77,9 @@ const stateReducer = createReducer(
 	// Authentication, verification card state is INITIAL
 	on(
 		StartVotingActions.textsLoaded,
-		(state, { votesTexts, electionsTexts, writeInAlphabet }) => ({
+		(state, { presentationGroups, writeInAlphabet }) => ({
 			...state,
-			votesTexts,
-			electionsTexts,
+			presentationGroups,
 			writeInAlphabet,
 			isAuthenticated: true,
 			voteAnswers: null,
@@ -95,11 +93,10 @@ const stateReducer = createReducer(
 		StartVotingActions.shortChoiceReturnCodesLoaded,
 		(
 			state,
-			{ shortChoiceReturnCodes, votesTexts, electionsTexts, writeInAlphabet },
+			{ shortChoiceReturnCodes, presentationGroups, writeInAlphabet },
 		) => ({
 			...state,
-			votesTexts,
-			electionsTexts,
+			presentationGroups,
 			writeInAlphabet,
 			isAuthenticated: true,
 			shortChoiceReturnCodes,
@@ -124,13 +121,13 @@ const stateReducer = createReducer(
 	),
 	on(StartVotingActions.authenticationFailed, (state, { error }) => {
 		const isExtendedFactorError = error.errorStatus === ErrorStatus.ExtendedFactorInvalid;
-		const factorType = state.config.identification;
+		const factorType = state.config.extendedAuthenticationFactorType;
 		const updatedAttempts = isExtendedFactorError
 			? state.extendedFactorFailedAttempts + 1
 			: state.extendedFactorFailedAttempts;
 		const maxAttempts = state.config.maxExtendedFactorAttempts ?? 3;
 		const isExtendedFactorBlocked = isExtendedFactorError
-			&& factorType !== ExtendedFactor.EGovToken
+			&& factorType !== ExtendedAuthenticationFactorType.EGovToken
 			&& updatedAttempts >= maxAttempts;
 
 		return {
@@ -139,7 +136,7 @@ const stateReducer = createReducer(
 			loading: false,
 			extendedFactorFailedAttempts: updatedAttempts,
 			eGovTokenBlocked: state.eGovTokenBlocked ||
-				(isExtendedFactorError && factorType === ExtendedFactor.EGovToken),
+				(isExtendedFactorError && factorType === ExtendedAuthenticationFactorType.EGovToken),
 			extendedFactorBlocked: state.extendedFactorBlocked || isExtendedFactorBlocked,
 		};
 	}),
@@ -178,8 +175,7 @@ const stateReducer = createReducer(
 	on(VerifyActions.castVoteLoaded, (state, { voteCastReturnCode }) => ({
 		...state,
 		voteCastReturnCode,
-		votesTexts: null,
-		electionsTexts: null,
+		presentationGroups: null,
 		writeInAlphabet: null,
 		shortChoiceReturnCodes: null,
 		voteAnswers: null,

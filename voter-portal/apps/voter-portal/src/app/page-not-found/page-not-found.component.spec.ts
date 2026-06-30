@@ -1,31 +1,38 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { MockTranslateServiceProvider } from '@vp/shared-util-testing';
+import { MockComponent, MockPipe } from 'ng-mocks';
 
-import {PageNotFoundComponent} from './page-not-found.component';
-import {UiComponentsModule} from "@vp/voter-portal-ui-components";
-import {provideMockStore} from "@ngrx/store/testing";
-import {IconComponent} from "@vp/shared-ui-components";
+import { PageNotFoundComponent } from './page-not-found.component';
 
 describe('PageNotFoundComponent', () => {
 	let component: PageNotFoundComponent;
 	let fixture: ComponentFixture<PageNotFoundComponent>;
 
+	const translations: Record<string, string> = {
+		'pagenotfound.explanation': 'Message with <strong>bold</strong> text.',
+	};
+
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [
-				UiComponentsModule,
-				IconComponent,
-				TranslateTestingModule.withTranslations({
-					FR: {
-						'pagenotfound.explanation': 'Message with <strong>bold</strong> text.'
-					}
-				}).withDefaultLanguage('FR'),
+			imports: [PageNotFoundComponent, MockComponent(IconComponent)],
+			declarations: [
+				MockPipe(TranslatePipe, (key: string) => translations[key] || key),
 			],
-			declarations: [PageNotFoundComponent],
-			providers: [provideMockStore({initialState: {}})],
+			providers: [
+				provideMockStore({ initialState: {} }),
+				MockTranslateServiceProvider(
+					{
+						FR: translations,
+					},
+					'FR',
+				),
+			],
 		}).compileComponents();
 	});
 
@@ -40,7 +47,9 @@ describe('PageNotFoundComponent', () => {
 	});
 
 	it('should show explanation message', () => {
-		const strongText: HTMLElement = fixture.nativeElement.querySelector('#explanation > strong');
+		const strongText: HTMLElement = fixture.nativeElement.querySelector(
+			'#explanation > strong',
+		);
 		expect(strongText).toBeTruthy();
 	});
 });

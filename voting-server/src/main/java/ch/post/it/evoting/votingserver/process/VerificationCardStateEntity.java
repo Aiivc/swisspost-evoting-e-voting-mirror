@@ -1,13 +1,14 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.domain.Constants.MAX_AUTHENTICATION_ATTEMPTS;
-import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+
+import static ch.post.it.evoting.domain.Constants.MAX_AUTHENTICATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
 
 import java.time.LocalDateTime;
 
@@ -21,6 +22,8 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.converters.ImmutableListConverter;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
+import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstentionVector;
+import ch.post.it.evoting.votingserver.process.voting.sendvote.EncryptedAbstentionVectorConverter;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_STATE")
@@ -31,6 +34,9 @@ public class VerificationCardStateEntity {
 
 	@Convert(converter = ImmutableListConverter.class)
 	private ImmutableList<String> shortChoiceReturnCodes = ImmutableList.emptyList();
+
+	@Convert(converter = EncryptedAbstentionVectorConverter.class)
+	private EncryptedAbstentionVector encryptedAbstentionVector;
 
 	private String shortVoteCastReturnCode;
 
@@ -68,6 +74,15 @@ public class VerificationCardStateEntity {
 
 	public void setShortChoiceReturnCodes(final ImmutableList<String> shortChoiceReturnCodes) {
 		this.shortChoiceReturnCodes = checkNotNull(shortChoiceReturnCodes);
+	}
+
+	public EncryptedAbstentionVector getEncryptedAbstentionVector() {
+		return encryptedAbstentionVector;
+	}
+
+	public void setEncryptedAbstentionVector(final EncryptedAbstentionVector encryptedAbstentionVector) {
+		checkNotNull(encryptedAbstentionVector);
+		this.encryptedAbstentionVector = encryptedAbstentionVector;
 	}
 
 	public String getShortVoteCastReturnCode() {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -29,6 +29,7 @@ import { catchConnectionError } from '../operators/catch-connection-error.operat
 import * as SharedOperators from '../operators/shared-state.operators';
 import * as SharedSelectors from '../selectors/shared-state.selectors';
 import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import {PresentationGroupAnswers} from "e-voting-libraries-ui-kit";
 
 @Injectable()
 export class SharedStateEffects {
@@ -88,10 +89,9 @@ export class SharedStateEffects {
 			filter((response): response is AuthenticateVoterResponseForUnsentVote => {
 				return response.verificationCardState === VerificationCardState.INITIAL;
 			}),
-			map(({ votesTexts, electionsTexts, writeInAlphabet }) => {
+			map(({ presentationGroups, writeInAlphabet }) => {
 				return StartVotingActions.textsLoaded({
-					votesTexts: votesTexts,
-					electionsTexts: electionsTexts,
+					presentationGroups: presentationGroups,
 					writeInAlphabet,
 				});
 			}),
@@ -104,14 +104,12 @@ export class SharedStateEffects {
 			map(
 				({
 					shortChoiceReturnCodes,
-					votesTexts,
-					electionsTexts,
+					presentationGroups,
 					writeInAlphabet,
 				}) => {
 					return StartVotingActions.shortChoiceReturnCodesLoaded({
 						shortChoiceReturnCodes,
-						votesTexts: votesTexts,
-						electionsTexts: electionsTexts,
+						presentationGroups: presentationGroups,
 						writeInAlphabet,
 					});
 				},
@@ -143,9 +141,22 @@ export class SharedStateEffects {
 			ofType(ReviewActions.sealVoteClicked),
 			concatLatestFrom(() => [
 				this.store.pipe(SharedOperators.getDefinedAnswers),
+				this.store.select(SharedSelectors.getPresentationGroups)
 			]),
-			exhaustMap(([_action, answers]) =>
-				from(this.backendService.sendVote(answers)).pipe(
+			exhaustMap(([_action, answers, presentationGroups ]) => {
+				const presentationGroupsAnswers: PresentationGroupAnswers[] =
+					presentationGroups.map(pg => {
+						const voteIds = new Set(pg.votesTexts.map(v => v.voteIdentification));
+						const electionIds = new Set(pg.electionsTexts.map(e => e.electionGroupIdentification));
+						return {
+							presentationGroupIdentification: pg.presentationGroupIdentification,
+							position: pg.position,
+							abstention: pg.abstentionAllowed, // temporary hardcoded selection
+							voteAnswers: answers.voteAnswers?.filter(v => voteIds.has(v.voteIdentification)),
+							electionAnswers: answers.electionAnswers?.filter(e => electionIds.has(e.electionGroupIdentification)),
+						};
+					});
+				return from(this.backendService.sendVote(presentationGroupsAnswers)).pipe(
 					map((shortChoiceReturnCodes) =>
 						ReviewActions.sealedVoteLoaded({ shortChoiceReturnCodes }),
 					),
@@ -153,8 +164,8 @@ export class SharedStateEffects {
 					catchError((error) =>
 						of(ReviewActions.sealedVoteLoadFailed({ error })),
 					),
-				),
-			),
+				)
+			}),
 		),
 	);
 	confirmVote$ = createEffect(() =>

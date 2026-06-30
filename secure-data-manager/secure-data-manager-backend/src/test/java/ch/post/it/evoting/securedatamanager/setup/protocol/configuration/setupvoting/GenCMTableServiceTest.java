@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -40,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -59,7 +60,7 @@ class GenCMTableServiceTest {
 	private static String verificationCardSetId;
 	private static GenCMTableService genCMTableService;
 	private static ImmutableList<String> verificationCardIds;
-	private static ImmutableList<String> correctnessInformation;
+	private static ImmutableList<CorrectnessInformation> correctnessInformation;
 	private static ElGamalMultiRecipientPrivateKey setupSecretKey;
 	private static VerificationCardSetContext verificationCardSetContext;
 	private static ElectionEventContextPayload electionEventContextPayload;
@@ -140,8 +141,9 @@ class GenCMTableServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void genCMTableWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload,
-			final ImmutableList<String> correctnessInformation, final String verificationCardSetId, final ImmutableList<String> verificationCardIds,
-			final ElGamalMultiRecipientPrivateKey setupSecretKey, final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
+			final ImmutableList<CorrectnessInformation> correctnessInformation, final String verificationCardSetId,
+			final ImmutableList<String> verificationCardIds, final ElGamalMultiRecipientPrivateKey setupSecretKey,
+			final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
 		assertThrows(NullPointerException.class,
 				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds,
 						chunkId, setupSecretKey, combineEncLongCodeSharesOutput));

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {MockPipe} from "ng-mocks";
 import {TranslateTextPipe} from "e-voting-libraries-ui-kit";

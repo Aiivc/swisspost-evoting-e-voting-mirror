@@ -11,10 +11,10 @@
 	"
 	[ngModel]="initialWriteIn"
 	[placeholder]="'listandcandidates.writein.placeholder' | translate"
-	[class.is-invalid]="shouldShowErrors() && writeInControl.invalid"
+	[class.is-invalid]="shouldShowErrors() && writeInControl().invalid"
 	aria-describedby="writeIn--invalid-characters writeIn--invalid-format writeIn--not-selected-in-primary"
 	class="form-control"
-	[class.is-invalid]="shouldShowErrors() && writeInControl.invalid"
+	[class.is-invalid]="shouldShowErrors() && writeInControl().invalid"
 	id="candidate-{{ positionOnList }}-election-{{
 		electionIdentification
 	}}-write-in"
@@ -22,7 +22,7 @@
 	type="text"
 />
 
-@if (shouldShowErrors() && writeInControl.errors; as errors) {
+@if (shouldShowErrors() && writeInControl().errors; as errors) {
 	@if (errors['incorrectCharacters']) {
 		<ng-container
 			[ngTemplateOutlet]="errorMessage"
@@ -52,11 +52,11 @@
 		/>
 
 		<ng-template #notSelectedInPrimary>
-			@if (electionInformation.implicitWriteInCandidates?.length === 0) {
+			@if (electionInformation().implicitWriteInCandidates?.length === 0) {
 				{{ 'listandcandidates.writein.notinprimary' | translate }}
 			} @else {
 				{{ 'listandcandidates.writein.notinprimaryandnotimplicit' | translate }}
-				{{ electionInformation.implicitWriteInCandidates?.join(', ') }}
+				{{ electionInformation().implicitWriteInCandidates?.join(', ') }}
 			}
 		</ng-template>
 	}
@@ -82,7 +82,7 @@
 			class="btn btn-link btn-faq align-with-text"
 			type="button"
 		>
-			<vp-icon name="question-circle"></vp-icon>
+			<vp-icon name="question-circle" />
 			{{ buttonKey | translate }}
 		</button>
 	</div>

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
 import {Component, TemplateRef} from '@angular/core';
@@ -104,11 +104,11 @@ export class MixAndDownloadComponent {
 		const ballotBox = this.ballotBoxById.get(state.contextId ?? '');
 		if (!ballotBox) return;
 
-		if (WorkflowStatus.Complete !== state.status) {
-			this.mixableBallotBoxes.add(ballotBox);
-		} else {
+		if (WorkflowStatus.Complete === state.status) {
 			this.mixableBallotBoxes.delete(ballotBox);
 			this.exportableBallotBoxes = new Set(this.exportableBallotBoxes).add(ballotBox);
+		} else {
+			this.mixableBallotBoxes.add(ballotBox);
 		}
 	}
 

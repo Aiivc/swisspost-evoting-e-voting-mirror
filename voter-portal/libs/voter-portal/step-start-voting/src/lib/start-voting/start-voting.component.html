@@ -12,7 +12,7 @@
 		ErrorMessage.ExtendedFactorInvalid,
 	]"
 	class="sticky-top pt-1"
-></vp-backenderror>
+/>
 
 @if (cancelProcessService.cancelState === CancelState.CANCEL_VOTE) {
 	<p
@@ -20,7 +20,7 @@
 		id="cancelMessage"
 		role="alert"
 	>
-		<vp-icon name="check-lg"></vp-icon>
+		<vp-icon name="check-lg" />
 		<span [innerHTML]="'startvoting.cancel' | translate"></span>
 	</p>
 }
@@ -31,10 +31,11 @@
 		id="leaveMessage"
 		role="alert"
 	>
-		<vp-icon name="check-lg"></vp-icon>
+		<vp-icon name="check-lg" />
 		<span
 			[innerHTML]="
-				'startvoting.leave.' + configuration.identification | translate
+				'startvoting.leave.' + configuration.extendedAuthenticationFactorType
+					| translate
 			"
 		></span>
 	</p>
@@ -54,10 +55,7 @@
 	<div class="section-title">
 		<h3 class="m-0">
 			<label class="d-flex align-items-center gap-3" for="startVotingKey">
-				<vp-icon
-					class="voting-card-symbol"
-					name="voting-card-triangle"
-				></vp-icon>
+				<vp-icon class="voting-card-symbol" name="voting-card-triangle" />
 				<span>{{ 'startvoting.key.label' | translate }}</span>
 			</label>
 		</h3>
@@ -67,14 +65,13 @@
 			id="show-faq-link"
 			type="button"
 		>
-			<vp-icon name="question-circle"></vp-icon>
+			<vp-icon name="question-circle" />
 			<span>{{ 'startvoting.key.help' | translate }}</span>
 		</button>
 	</div>
 
 	<vp-clearable-input buttonLabel="startvoting.key.clear">
 		<textarea
-			#startVotingInput
 			(keydown.enter)="submitFormOnEnter()"
 			[class.is-invalid]="
 				(formSubmitted && startVotingKey.invalid) ||
@@ -82,7 +79,7 @@
 			"
 			[formControl]="startVotingKey"
 			aria-describedby="startVotingKey-charcaseinfo startVotingKey-required startVotingKey-invalid"
-			class="form-control form-control-monospace"
+			class="form-control form-control-lg form-control-monospace"
 			id="startVotingKey"
 			mask="AAAA AAAA AAAA AAAA AAAA AAAA"
 			[showMaskTyped]="true"
@@ -111,13 +108,9 @@
 		[includeOnly]="ErrorMessage.StartVotingKeyInvalid"
 		alertId="startVotingKey-invalid"
 		class="mt-3"
-	></vp-backenderror>
+	/>
 
-	<vp-extended-factor
-		[formSubmitted]="formSubmitted"
-		[isStartBlocked]="(isStartBlocked$ | async) === true"
-		[voterForm]="voterForm"
-	></vp-extended-factor>
+	<vp-extended-factor [formSubmitted]="formSubmitted" [voterForm]="voterForm" />
 
 	<vp-footer>
 		<section aria-live="polite" class="visually-hidden">
@@ -127,8 +120,8 @@
 		</section>
 
 		<button
-				[disabled]="(isLoading$ | async) || (isStartBlocked$ | async)"
-				class="btn btn-dark"
+			[disabled]="(isLoading$ | async) || (isStartBlocked$ | async)"
+			class="btn btn-dark"
 			id="btn_start_voting"
 			type="submit"
 		>

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -73,7 +73,8 @@ public class ControlComponentPublicKeysConfigService {
 				.map(ControlComponentPublicKeys::nodeId)
 				.collect(toImmutableList());
 
-		checkState(ControlComponentNode.ids().size() == payloadsNodeIds.size() && payloadsNodeIds.containsAll(ControlComponentNode.ids()),
+		checkState(
+				ControlComponentNode.numberOfIds() == payloadsNodeIds.size() && payloadsNodeIds.containsAll(ControlComponentNode.ids()),
 				"Wrong number of control component public keys payloads. [required node ids: %s, found: %s]", ControlComponentNode.ids(),
 				payloadsNodeIds);
 

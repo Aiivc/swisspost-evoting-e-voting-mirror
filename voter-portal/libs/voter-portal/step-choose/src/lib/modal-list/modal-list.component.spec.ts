@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalListComponent } from './modal-list.component';
@@ -16,9 +16,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DestroyRef } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
 import { List, SortByPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import { EmptyListPosition } from '@vp/voter-portal-util-types';
 import { ModalListSelectorComponent } from '../modal-list-selector/modal-list-selector.component';
-import {IconComponent} from "@vp/shared-ui-components";
+import { IconComponent } from '@vp/shared-ui-components';
 
 describe('ModalListComponent', () => {
 	let component: ModalListComponent;
@@ -35,7 +37,11 @@ describe('ModalListComponent', () => {
 				MockPipe(SortByPipe, mockSortBy),
 			],
 			imports: [FormsModule, ReactiveFormsModule, MockComponent(IconComponent)],
-			providers: [MockProvider(DestroyRef), MockProvider(NgbActiveModal)],
+			providers: [
+				MockProvider(DestroyRef),
+				MockProvider(NgbActiveModal),
+				MockProvider(ConfigurationService),
+			],
 		})
 			.overrideComponent(ModalListComponent, {
 				set: {
@@ -52,6 +58,8 @@ describe('ModalListComponent', () => {
 		const mockElectionInformation = MockElectionInformation({ hasLists: true });
 		component.lists = mockElectionInformation.lists;
 		component.candidates = mockElectionInformation.candidates;
+		component.emptyList = mockElectionInformation.emptyList;
+		component.emptyListPosition = EmptyListPosition.Start;
 		component.chosenList = RandomItem(mockElectionInformation.lists as List[]);
 
 		fixture.detectChanges();

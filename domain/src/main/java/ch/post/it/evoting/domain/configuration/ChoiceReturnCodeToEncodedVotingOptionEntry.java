@@ -1,11 +1,12 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -22,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
  * @param choiceReturnCode    CC<sub>i</sub>, the choice return code. Must be non-null.
  * @param encodedVotingOption p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
  */
+@JsonPropertyOrder({"choiceReturnCode", "encodedVotingOption"})
 public record ChoiceReturnCodeToEncodedVotingOptionEntry(String choiceReturnCode,
 														 PrimeGqElement encodedVotingOption) implements GroupVectorElement<GqGroup>, HashableList {
 

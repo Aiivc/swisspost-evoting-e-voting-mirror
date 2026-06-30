@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
@@ -28,17 +28,15 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.xml.mapper.ElectionTextsMapper;
-import ch.post.it.evoting.evotinglibraries.xml.mapper.VoteTextsMapper;
+import ch.post.it.evoting.evotinglibraries.xml.mapper.PresentationGroupsMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupsType;
 import ch.post.it.evoting.securedatamanager.setup.process.TenantService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxEntity;
@@ -109,18 +107,15 @@ public class ElectionEventContextPersistenceService {
 		final int maximumNumberOfWriteInsPlusOne = genSetupDataOutput.getMaximumNumberOfWriteInsPlusOne();
 
 		final Configuration configuration = evotingConfigService.load();
-		final ImmutableList<VoteTexts> votesTexts = configuration.getContest().getVoteInformation().stream()
-				.map(VoteInformationType::getVote)
-				.map(VoteTextsMapper.INSTANCE::voteTypeToVoteTexts)
-				.collect(toImmutableList());
-		final ImmutableList<ElectionTexts> electionsTexts = configuration.getContest().getElectionGroupBallot()
-				.stream()
-				.map(ElectionTextsMapper.INSTANCE::electionTypeToElectionTexts)
+		final PresentationGroupsType presentationGroupsType = configuration.getContest().getPresentationGroups();
+		final ImmutableList<PresentationGroup> presentationGroups = presentationGroupsType.getPresentationGroup().stream()
+				.map(presentationGroupType ->
+						PresentationGroupsMapper.INSTANCE.presentationGroupTypeToPresentationGroup(configuration, presentationGroupType))
 				.collect(toImmutableList());
 
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
 				verificationCardSetContexts, startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections,
-				maximumNumberOfWriteInsPlusOne, votesTexts, electionsTexts);
+				maximumNumberOfWriteInsPlusOne, presentationGroups);
 
 		final GqGroup encryptionGroup = genSetupDataOutput.getEncryptionGroup();
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = genSetupDataOutput.getSmallPrimes();
@@ -192,7 +187,7 @@ public class ElectionEventContextPersistenceService {
 		final ImmutableByteArray signature;
 		try {
 			signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(String.format("Failed to generate payload signature. [name: %s]", payload.getClass().getName()));
 		}
 

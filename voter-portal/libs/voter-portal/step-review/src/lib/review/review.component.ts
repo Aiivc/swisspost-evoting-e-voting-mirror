@@ -1,30 +1,64 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { Component, inject, Signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Store } from '@ngrx/store';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import {
+	AccordionVoteComponent,
+	BackendErrorComponent,
+	FooterComponentComponent,
+} from '@vp/voter-portal-ui-components';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
+import {
+	ConditionallyDescribedByDirective,
+	TranslationListDirective,
+} from '@vp/voter-portal-ui-directives';
 import {
 	getElectionsTexts,
 	getLoading,
 	getVotesTexts,
 	ReviewActions,
 } from '@vp/voter-portal-ui-state';
-import { Store } from '@ngrx/store';
-import {CancelMode, ConfirmationModalConfig} from '@vp/voter-portal-util-types';
 import {
+	CancelMode,
+	ConfirmationModalConfig,
+} from '@vp/voter-portal-util-types';
+import {
+	ConcatPipe,
 	ElectionTexts,
 	isElectionTexts,
 	isVoteTexts,
+	RichTextPipe,
+	SortByPipe,
 	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
 import { partition } from 'rxjs';
-import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ReviewElectionGroupComponent } from '../review-election-group/review-election-group.component';
+import { ReviewVoteQuestionComponent } from '../review-vote-question/review-vote-question.component';
 import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.component';
 
 @Component({
 	selector: 'vp-review',
 	templateUrl: './review.component.html',
-	standalone: false,
+	imports: [
+		BackendErrorComponent,
+		AccordionVoteComponent,
+		ReviewVoteQuestionComponent,
+		ReviewElectionGroupComponent,
+		IconComponent,
+		TranslationListDirective,
+		FooterComponentComponent,
+		ConditionallyDescribedByDirective,
+		RouterLink,
+		TranslatePipe,
+		ConcatPipe,
+		SortByPipe,
+		RichTextPipe,
+	],
 })
 export class ReviewComponent {
 	private readonly store = inject(Store);

@@ -1,40 +1,39 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.tally.disputeresolver;
 
 import static ch.post.it.evoting.domain.voting.JsonSchemaConstants.DISPUTE_RESOLVER_RESOLVED_CONFIRMED_VOTES_PAYLOAD_SCHEMA;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
 public class DisputeResolverResolvedConfirmedVotesPayloadDeserializer
-		extends JsonDeserializer<DisputeResolverResolvedConfirmedVotesPayload> {
+		extends ValueDeserializer<DisputeResolverResolvedConfirmedVotesPayload> {
 
 	@Override
-	public DisputeResolverResolvedConfirmedVotesPayload deserialize(final JsonParser parser, final DeserializationContext deserializationContext)
-			throws IOException {
+	public DisputeResolverResolvedConfirmedVotesPayload deserialize(final JsonParser parser, final DeserializationContext deserializationContext) {
 
-		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
-		final JsonNode node = validate(mapper.readTree(parser), DISPUTE_RESOLVER_RESOLVED_CONFIRMED_VOTES_PAYLOAD_SCHEMA);
+		final JsonNode root = parser.readValueAsTree();
 
-		final String electionEventId = node.get("electionEventId").asText();
+		final JsonNode node = validate(root, DISPUTE_RESOLVER_RESOLVED_CONFIRMED_VOTES_PAYLOAD_SCHEMA);
 
-		final ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes = ImmutableList.of(mapper.reader()
-				.readValue(node.get("resolvedConfirmedVotes").toString(), ResolvedConfirmedVote[].class));
+		final String electionEventId = node.get("electionEventId").stringValue();
 
-		final CryptoPrimitivesSignature signature = mapper.reader()
-				.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
+		final ResolvedConfirmedVote[] votesArray =
+				deserializationContext.readTreeAsValue(node.get("resolvedConfirmedVotes"), ResolvedConfirmedVote[].class);
+		final ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes = ImmutableList.of(votesArray);
+
+		final CryptoPrimitivesSignature signature =
+				deserializationContext.readTreeAsValue(node.get("signature"), CryptoPrimitivesSignature.class);
 
 		return new DisputeResolverResolvedConfirmedVotesPayload(electionEventId, resolvedConfirmedVotes, signature);
+
 	}
 }

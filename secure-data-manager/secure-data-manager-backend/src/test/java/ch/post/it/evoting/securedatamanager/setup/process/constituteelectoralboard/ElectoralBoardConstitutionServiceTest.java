@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -27,8 +27,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -42,13 +40,10 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.domain.generators.ControlComponentPublicKeysPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -56,6 +51,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashElectionEventContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
+import ch.post.it.evoting.securedatamanager.setup.process.verifyproofs.CCRExponentiationProofsVerificationResultService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
@@ -67,6 +63,8 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardHashesP
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("An ElectoralBoardConstitutionService")
 @ExtendWith(MockitoExtension.class)
@@ -91,7 +89,7 @@ class ElectoralBoardConstitutionServiceTest {
 	static void setUp(
 			@TempDir
 			final Path tempDir) throws IOException, SignatureException {
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 
 		final ControlComponentPublicKeysPayloadGenerator controlComponentPublicKeysPayloadGenerator = new ControlComponentPublicKeysPayloadGenerator();
 		final int maximumNumberOfWriteInsPlusOne = 16;
@@ -119,10 +117,10 @@ class ElectoralBoardConstitutionServiceTest {
 		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(
-				objectMapper, pathResolver);
+				mapper, pathResolver);
 
 		final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepository = new ElectoralBoardHashesPayloadFileRepository(
-				objectMapper, pathResolver);
+				mapper, pathResolver);
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		final GqGroup encryptionGroup = controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup();
@@ -136,13 +134,6 @@ class ElectoralBoardConstitutionServiceTest {
 
 		final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(
 				electoralBoardHashesPayloadFileRepository);
-
-		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(encryptionGroup);
-		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(1);
-
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		final String verificationCardSetId = uuidGenerator.generate();
-		when(electionEventContextPayloadService.loadPrimesMappingTable(electionEventId, verificationCardSetId)).thenReturn(primesMappingTable);
 
 		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(
@@ -166,7 +157,8 @@ class ElectoralBoardConstitutionServiceTest {
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(setupTallyEBService, electionEventServiceMock,
 				genVerCardSetKeysService, electoralBoardPersistenceService, electionEventContextPayloadService,
 				controlComponentPublicKeysConfigServiceMock,
-				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class)
+				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class),
+				mock(CCRExponentiationProofsVerificationResultService.class)
 		);
 	}
 

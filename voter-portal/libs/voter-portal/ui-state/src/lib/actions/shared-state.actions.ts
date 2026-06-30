@@ -1,18 +1,9 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import {
-	BackendError,
-	ShortChoiceReturnCode,
-	Voter,
-	VoterPortalConfig,
-} from '@vp/voter-portal-util-types';
-import {
-	ElectionTexts,
-	VoterAnswers,
-	VoteTexts,
-} from 'e-voting-libraries-ui-kit';
+import {createActionGroup, emptyProps, props} from '@ngrx/store';
+import {BackendError, ShortChoiceReturnCode, Voter, VoterPortalConfig,} from '@vp/voter-portal-util-types';
+import {PresentationGroup, VoterAnswers,} from 'e-voting-libraries-ui-kit';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
@@ -42,14 +33,12 @@ export const StartVotingActions = createActionGroup({
 	events: {
 		'Start Clicked': props<{ voter: Voter }>(),
 		'Texts Loaded': props<{
-			votesTexts: VoteTexts[] | undefined;
-			electionsTexts: ElectionTexts[] | undefined;
+			presentationGroups: PresentationGroup[];
 			writeInAlphabet: string;
 		}>(),
 		'Short Choice Return Codes Loaded': props<{
 			shortChoiceReturnCodes: ShortChoiceReturnCode[];
-			votesTexts: VoteTexts[] | undefined;
-			electionsTexts: ElectionTexts[] | undefined;
+			presentationGroups: PresentationGroup[];
 			writeInAlphabet: string;
 		}>(),
 		'Vote Cast Return Code Loaded': props<{ voteCastReturnCode: string }>(),

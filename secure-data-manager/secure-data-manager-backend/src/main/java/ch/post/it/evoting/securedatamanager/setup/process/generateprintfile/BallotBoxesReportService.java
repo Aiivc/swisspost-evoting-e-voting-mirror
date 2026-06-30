@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -42,17 +42,17 @@ public class BallotBoxesReportService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxesReportService.class);
 
 	private final PathResolver pathResolver;
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final EvotingConfigService evotingConfigService;
 	private final BallotBoxesReportFileRepository ballotBoxesReportFileRepository;
 
 	public BallotBoxesReportService(
 			final PathResolver pathResolver,
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final EvotingConfigService evotingConfigService,
 			final BallotBoxesReportFileRepository ballotBoxesReportFileRepository) {
 		this.pathResolver = pathResolver;
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.evotingConfigService = evotingConfigService;
 		this.ballotBoxesReportFileRepository = ballotBoxesReportFileRepository;
 	}
@@ -77,7 +77,7 @@ public class BallotBoxesReportService {
 					.filter(path -> path.endsWith(Path.of(CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD)))
 					.map(path -> {
 						try {
-							return objectMapper.readValue(Files.readAllBytes(path), SetupComponentTallyDataPayload.class);
+							return jsonMapper.readValue(Files.readAllBytes(path), SetupComponentTallyDataPayload.class);
 						} catch (final IOException e) {
 							throw new UncheckedIOException(
 									String.format("Failed to deserialize setup component tally data payload. [electionEventId: %s, path: %s]",

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {
 	Directive,
@@ -11,7 +11,6 @@ import {
 
 @Directive({
 	selector: '[vpTranslationList]',
-	standalone: false,
 })
 export class TranslationListTestingDirective {
 	private readonly templateRef = inject<

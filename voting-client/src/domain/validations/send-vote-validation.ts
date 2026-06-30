@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {SendVoteResponsePayload} from "../send-vote.types";

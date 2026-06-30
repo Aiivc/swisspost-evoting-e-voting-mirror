@@ -18,23 +18,23 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class VerifierDatasetManifestService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifierDatasetManifestService.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final String buildVersion;
 
 	public VerifierDatasetManifestService(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			@Value("${build.version}")
 			final String buildVersion) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.buildVersion = buildVersion;
 	}
 
@@ -61,7 +61,7 @@ public class VerifierDatasetManifestService {
 		try {
 			final Path datasetPath = zipDirectory.resolve(verifierExportType.rootPath());
 			Files.createDirectories(datasetPath);
-			Files.write(datasetPath.resolve(VERIFIER_DATASET_MANIFEST), objectMapper.writeValueAsBytes(manifest));
+			Files.write(datasetPath.resolve(VERIFIER_DATASET_MANIFEST), jsonMapper.writeValueAsBytes(manifest));
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Cannot write the manifest file. [electionEventId: %s, verifierExportType: %s]", electionEventId, verifierExportType), e);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 -- ELECTION EVENT
@@ -20,8 +20,7 @@ CREATE TABLE ELECTION_EVENT_CONTEXT
     FINISH_TIME                TIMESTAMP WITH TIME ZONE NOT NULL,
     ELECTION_EVENT_ALIAS       VARCHAR(50)              NOT NULL,
     ELECTION_EVENT_DESCRIPTION VARCHAR(255)             NOT NULL,
-    VOTES_TEXTS                BYTEA                    NOT NULL,
-    ELECTIONS_TEXTS            BYTEA                    NOT NULL,
+    PRESENTATION_GROUPS        BYTEA                    NOT NULL,
     CHANGE_CONTROL_ID          NUMERIC(1)               NOT NULL,
     CONSTRAINT ELECTION_EVENT_CONTEXT_PK PRIMARY KEY (ELECTION_EVENT_ID),
     FOREIGN KEY (ELECTION_EVENT_ID) REFERENCES ELECTION_EVENT (ELECTION_EVENT_ID),
@@ -138,7 +137,7 @@ CREATE TABLE ENC_LONG_CODE_SHARE
 CREATE SEQUENCE ENC_LONG_CODE_SHARE_SEQ;
 
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 -- VERIFICATION CARD
@@ -171,6 +170,7 @@ CREATE TABLE VERIFICATION_CARD_STATE
 (
     VERIFICATION_CARD_ID                     VARCHAR(32)              NOT NULL,
     SHORT_CHOICE_RETURN_CODES                BYTEA,
+    ENCRYPTED_ABSTENTION_VECTOR              VARCHAR(255),
     SHORT_VOTE_CAST_RETURN_CODE              VARCHAR(8),
     STATE                                    NUMERIC(1)               NOT NULL,
     AUTHENTICATION_ATTEMPTS                  NUMERIC(1)               NOT NULL,

@@ -1,8 +1,20 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <div class="modal-header">
-	<h1 class="h4 modal-title">{{ 'candidateselection.title' | translate }}</h1>
+	<div>
+		<h1 class="h4 modal-title">{{ 'candidateselection.title' | translate }}</h1>
+		<h2 aria-live="polite" aria-atomic="true" class="modal-subtitle">
+			{{
+				'candidateselection.subtitle'
+					| translate
+						: {
+								votesAssigned: totalVotesAssigned(),
+								votesTotal: electionInformation.election.numberOfMandates,
+						  }
+			}}
+		</h2>
+	</div>
 	<button
 		(click)="activeModal.dismiss()"
 		[attr.aria-label]="'common.close' | translate"
@@ -12,145 +24,213 @@
 </div>
 
 <div class="modal-body">
-	<form
-		(submit)="displayCandidateLine1.setValue(searchInput.value)"
-		aria-controls="resultCount"
-		spellcheck="false"
-	>
-		<h2 class="no-styling">
-			<label class="form-label" for="candidate-search--term">
-				{{ 'candidateselection.namefilter.label' | translate }}
-			</label>
-		</h2>
+	<div class="container-fluid h-100">
+		<div class="row selection-modal-content">
+			<div class="col-12 col-lg-4 selection-modal-filter">
+				<form
+					(submit)="displayCandidateLine1.setValue(searchInput.value)"
+					aria-controls="resultCount"
+					spellcheck="false"
+					class="row w-100"
+				>
+					<h2 class="selection-modal-filter-title">
+						<vp-icon name="filter"></vp-icon>
 
-		<div class="input-group mb-3">
-			<vp-clearable-input buttonLabel="candidateselection.namefilter.clear">
-				<input
-					#searchInput="ngModel"
-					[ngModelOptions]="{ standalone: true }"
-					class="form-control"
-					id="candidate-search--term"
-					ngModel
-					type="text"
-				/>
-			</vp-clearable-input>
-			<button
-				class="btn btn-outline-dark"
-				id="candidate-search--submit"
-				type="submit"
-			>
-				<vp-icon name="search"></vp-icon>
-				<span class="d-none d-sm-inline">{{
-					'candidateselection.namefilter.search' | translate
-				}}</span>
-				<span class="d-sm-none visually-hidden">{{
-					'candidateselection.namefilter.search' | translate
-				}}</span>
-			</button>
-		</div>
-
-		<ng-container [formGroup]="filters">
-			@if (electionInformation.lists.length > 0) {
-				<div class="mb-3">
-					<h2 class="no-styling">
-						<label class="form-label" for="candidate-filter--list">
-							{{ 'candidateselection.listfilter.label' | translate }}
-						</label>
+						<span class="ps-2">
+							{{ 'common.searchtitle' | translate }}
+						</span>
 					</h2>
-					<select
-						class="form-select"
-						formControlName="listIdentification"
-						id="candidate-filter--list"
+
+					<div
+						class="col-lg-12"
+						[ngClass]="
+							electionInformation.lists.length > 0 ? 'col-7' : 'col-12'
+						"
 					>
-						<option [ngValue]="null">
-							{{ 'candidateselection.listfilter.alllists' | translate }}
-						</option>
-						@for (list of electionInformation.lists; track list) {
-							<option [ngValue]="list.listIdentification">
-								{{ list.displayListLine1 | translateText }}
-							</option>
+						<label
+							class="selection-modal-filter-subtitle form-label"
+							for="candidate-search--term"
+						>
+							<vp-icon name="search"></vp-icon>
+							{{ 'candidateselection.namefilter.label' | translate }}
+						</label>
+
+						<div class="input-group mb-3">
+							<vp-clearable-input
+								buttonLabel="candidateselection.namefilter.clear"
+							>
+								<input
+									#searchInput="ngModel"
+									[ngModelOptions]="{ standalone: true }"
+									class="form-control"
+									id="candidate-search--term"
+									(input)="displayCandidateLine1.setValue(searchInput.value)"
+									ngModel
+									placeholder="{{
+										'candidateselection.namefilter.search' | translate
+									}}"
+									type="text"
+								/>
+							</vp-clearable-input>
+						</div>
+					</div>
+
+					<ng-container [formGroup]="filters">
+						@if (electionInformation.lists.length > 0) {
+							<div class="col-5 col-lg-12">
+								<div class="mb-3">
+									<label
+										class="selection-modal-filter-subtitle form-label"
+										for="candidate-filter--list"
+									>
+										<vp-icon name="list"></vp-icon>
+										{{ 'candidateselection.listfilter.label' | translate }}
+									</label>
+									<select
+										class="form-select"
+										formControlName="listIdentification"
+										id="candidate-filter--list"
+									>
+										<option [ngValue]="null">
+											{{ 'candidateselection.listfilter.alllists' | translate }}
+										</option>
+										@for (list of electionInformation.lists; track list) {
+											<option [ngValue]="list.listIdentification">
+												{{ list.displayListLine1 | translateText }}
+											</option>
+										}
+									</select>
+								</div>
+							</div>
 						}
-					</select>
-				</div>
-			}
 
-			@if (electionInformation.election.candidateAccumulation > 1) {
-				<div class="form-check form-switch mb-3">
-					<input
-						class="form-check-input"
-						formControlName="onlyCandidatesChosenInCurrentElection"
-						id="candidate-filter--selected"
-						role="switch"
-						type="checkbox"
-					/>
-					<h2 class="no-styling">
-						<label class="form-check-label" for="candidate-filter--selected">{{
-							'candidateselection.selectedonlyfilter' | translate
-						}}</label>
-					</h2>
-				</div>
-			}
-		</ng-container>
-	</form>
+						@if (electionInformation.election.candidateAccumulation > 1) {
+							<div class="col-12">
+								<h3 class="selection-modal-filter-subtitle">
+									<vp-icon name="sun"></vp-icon>
+									<span>
+										{{ 'listandcandidates.chooselist.display' | translate }}
+									</span>
+								</h3>
 
-	<p
-		[class.visually-hidden]="electionInformation.election.writeInsAllowed"
-		aria-live="polite"
-		class="small fst-italic mb-0"
-		id="resultCount"
-	>
-		@if (!displayCandidateLine1.value) {
-			{{
-				'candidateselection.searchresults.nosearch'
-					| translate: searchResultsProperties
-			}}
-		} @else if (displayCandidateLine1.value && !filteredCandidates().length) {
-			{{ 'candidateselection.searchresults.noresults' | translate }}
-		} @else {
-			{{
-				'candidateselection.searchresults.numberofresults'
-					| translate: searchResultsProperties
-			}}
-		}
-	</p>
+								<div class="form-check form-switch mb-3">
+									<input
+										class="form-check-input"
+										formControlName="chosenCandidatesOnly"
+										id="candidate-filter--selected"
+										role="switch"
+										[attr.aria-checked]="
+											filters.controls.chosenCandidatesOnly.value
+										"
+										type="checkbox"
+									/>
+									<label
+										class="form-check-label"
+										for="candidate-filter--selected"
+										>{{
+											'candidateselection.selectedonlyfilter' | translate
+										}}</label
+									>
+								</div>
+							</div>
+						}
+					</ng-container>
 
-	<h2 class="visually-hidden">
-		@if (displayCandidateLine1.value) {
-			{{ 'candidateselection.searchresults.title' | translate }}
-		} @else {
-			{{ 'candidateselection.searchresults.title.nosearch' | translate }}
-		}
-	</h2>
+					<p aria-live="polite" class="visually-hidden" id="resultCount">
+						@if (!displayCandidateLine1.value) {
+							{{
+								'candidateselection.searchresults.nosearch'
+									| translate: searchResultsProperties
+							}}
+						} @else if (
+							displayCandidateLine1.value && !filteredCandidates().length
+						) {
+							{{ 'candidateselection.searchresults.noresults' | translate }}
+						} @else {
+							{{
+								'candidateselection.searchresults.numberofresults'
+									| translate: searchResultsProperties
+							}}
+						}
+					</p>
+				</form>
+			</div>
+			<div class="col-12 col-lg-8 py-3 selection-modal-scrollbox">
+				<h2 class="visually-hidden">
+					@if (displayCandidateLine1.value) {
+						{{ 'candidateselection.searchresults.title' | translate }}
+					} @else {
+						{{ 'candidateselection.searchresults.title.nosearch' | translate }}
+					}
+				</h2>
 
-	<ul class="list-group list-group-flush mt-3">
-		@for (
-			candidate of filteredCandidates();
-			track candidate.candidateIdentification
-		) {
-			<li class="list-group-item">
-				<vp-modal-candidate-selector
-					[electionInformation]="electionInformation"
-					[candidate]="candidate"
-					[isSelectedOnCurrentPosition]="
-						candidate.candidateIdentification ===
-						chosenCandidate?.candidateIdentification
-					"
-					[candidatesChosenInCurrentElection]="
-						candidatesChosenInCurrentElection
-					"
-					[candidatesChosenInPrimaryElection]="
-						candidatesChosenInPrimaryElection
-					"
-				/>
-			</li>
-		}
-	</ul>
-
-	@if (electionInformation.election.writeInsAllowed) {
-		<div class="list-group list-group-flush border-top border-2 mt-3 pt-3">
-			<div class="list-group-item">
-				<vp-modal-candidate-write-in-selector />
+				@if (electionInformation.lists.length > 0) {
+					@for (
+						group of filteredCandidatesByList;
+						track group.list.listIdentification
+					) {
+						<h3 class="fw-normal mt-3">
+							{{ group.list.displayListLine1 | translateText }}
+						</h3>
+						<ul class="list-group list-group-flush">
+							@for (
+								candidate of group.candidates;
+								track candidate.candidateIdentification
+							) {
+								<li class="list-group-item">
+									<vp-modal-candidate-selector
+										[electionInformation]="electionInformation"
+										[candidate]="candidate"
+										[isSelectionFull]="isSelectionFull()"
+										[allowedCandidateIds]="allowedCandidateIds"
+										[accumulationCount]="
+											accumulationByCandidate().get(candidate) ?? 0
+										"
+										(selectedChange)="toggleCandidate(candidate)"
+										(accumulateChange)="accumulateCandidate(candidate)"
+									/>
+								</li>
+							}
+						</ul>
+					}
+				}
+				<!-- Use case where there are no lists: decide if it is still needed or not -->
+				@else {
+					<ul class="list-group list-group-flush mt-3">
+						@for (
+							candidate of filteredCandidates();
+							track candidate.candidateIdentification
+						) {
+							<li class="list-group-item">
+								<vp-modal-candidate-selector
+									[electionInformation]="electionInformation"
+									[candidate]="candidate"
+									[isSelectionFull]="isSelectionFull()"
+									[allowedCandidateIds]="allowedCandidateIds"
+									[accumulationCount]="
+										accumulationByCandidate().get(candidate) ?? 0
+									"
+									(selectedChange)="toggleCandidate(candidate)"
+									(accumulateChange)="accumulateCandidate(candidate)"
+								/>
+							</li>
+						}
+					</ul>
+				}
 			</div>
 		</div>
-	}
+	</div>
+</div>
+
+<div class="modal-footer">
+	<button
+		(click)="activeModal.dismiss()"
+		class="btn btn-outline-primary"
+		type="button"
+	>
+		{{ 'common.cancel' | translate }}
+	</button>
+	<button (click)="confirmSelection()" class="btn btn-dark" type="button">
+		{{ 'candidateselection.confirmation' | translate }}
+	</button>
 </div>

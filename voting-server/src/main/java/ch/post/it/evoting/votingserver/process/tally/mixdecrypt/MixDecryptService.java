@@ -1,18 +1,18 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process.tally.mixdecrypt;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
+import com.google.common.collect.MoreCollectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -83,7 +83,7 @@ public class MixDecryptService {
 				nodeId, electionEventId, ballotBoxId, correlationId);
 
 		// Check mixing progress
-		if (nodeId < ControlComponentNode.ids().size()) {
+		if (nodeId < ControlComponentNode.numberOfIds()) {
 
 			// Prepare request for the next node
 			final ImmutableList<ControlComponentShufflePayload> shufflePayloads = mixDecryptOnlinePayloadService.getControlComponentShufflePayloadsOrderByNodeId(

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import {DebugElement} from '@angular/core';
@@ -34,7 +34,7 @@ describe('HeaderComponent', () => {
       ],
       providers: [
         MockProvider(TranslateService, {
-          defaultLang: defaultLocale.id,
+          getFallbackLang: () => defaultLocale.id,
         }),
         {
           provide: APP_NAME,

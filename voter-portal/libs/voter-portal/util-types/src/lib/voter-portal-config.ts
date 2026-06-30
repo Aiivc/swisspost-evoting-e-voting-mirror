@@ -1,23 +1,29 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
 import { TranslatableText } from 'e-voting-libraries-ui-kit';
-import { ExtendedFactor } from './extended-factor';
+import { ExtendedAuthenticationFactorType } from './extended-authentication-factor-type';
 import { HeaderConfig } from './header-config';
 
 export interface VoterPortalConfig {
 	electionEventId: string;
-	identification: ExtendedFactor;
+	extendedAuthenticationFactorType: ExtendedAuthenticationFactorType;
 	contestsCapabilities: ContestsCapabilities;
 	requestTimeout: RequestTimeout;
 	header?: HeaderConfig;
 	translatePlaceholders?: TranslatePlaceholders;
-	additionalLegalTerms?: AdditionalLegalTerms;
+	explanationSection?: ExplanationSection;
 	additionalFAQs?: AdditionalFAQs;
 	favicon?: string;
 	eGovTokenRedirectUrl?: string;
 	maxExtendedFactorAttempts?: number;
+	emptyListPosition?: EmptyListPosition;
+}
+
+export enum EmptyListPosition {
+	Start = 'START',
+	End = 'END',
 }
 
 // Contests capabilities
@@ -36,14 +42,12 @@ export interface RequestTimeout {
 export type TranslatePlaceholders = Record<string, TranslatableText>;
 
 // Additional legal terms
-export interface AdditionalLegalTerms {
+export interface ExplanationSection {
 	mainTitle: TranslatableText;
-	sections: LegalTermSection[];
-}
-
-export interface LegalTermSection {
 	sectionTitle: TranslatableText;
 	terms: TranslatableText[];
+	buttonText: TranslatableText;
+	buttonLink: TranslatableText;
 	confirm: TranslatableText;
 }
 

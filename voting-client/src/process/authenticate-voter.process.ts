@@ -20,13 +20,17 @@ import {
 import {validateSVK} from "../domain/validations/start-voting-key-validation";
 import {validateUUID} from "../domain/validations/validations";
 import {LATIN_ALPHABET} from "../domain/latin-alphabet";
-import {validateVoteTexts} from "../domain/validations/vote-texts-validation";
-import {validateElectionTexts} from "../domain/validations/election-texts-validation";
 import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {validateAuthenticateVoterResponsePayload} from "../domain/validations/authenticate-voter-response-validation";
 import {serializeImmutableBigInteger} from "../domain/primitives-serializer";
-import {validateIdentificationAndConvert} from "../domain/validations/extended-authentication-factor-validation";
+import {ExtendedAuthenticationFactor} from "../domain/extended-authentication-factor";
+import {checkArgument} from "../../vendor/crypto-primitives-ts/src/validation/preconditions";
+import {ExtendedAuthenticationFactorType} from "../domain/extended-authentication-factor-type";
+import {PresentationGroup} from "e-voting-libraries-ui-kit";
+import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 
 export class AuthenticateVoterProcess {
 
@@ -49,30 +53,29 @@ export class AuthenticateVoterProcess {
 	 *  - Calls the GetKey algorithm if the verification card state is "INITIAL" or "SENT".
 	 *  - Returns an AuthenticateVoterResponse to the Voter Portal.
 	 *
-	 * @param {string} startVotingKey - the voter start voting key.
 	 * @param {string} electionEventId - the election event id.
-	 * @param {string} identification - the identification type received from the Voter-Portal.
-	 * @param {string} [extendedAuthenticationFactor] - the voter extended authentication factor (i.e. birthdate), optional for eGov token mode.
+	 * @param {string} startVotingKey - the voter start voting key.
+	 * @param {string} [extendedAuthenticationFactorValue] - the voter extended authentication factor, i.e. birthdate (optional).
 	 * @returns {Promise<AuthenticateVoterResponse>}, the authenticateVoter response expected by the Voter-Portal.
 	 */
 	public async authenticateVoter(
-		startVotingKey: string,
 		electionEventId: string,
-		identification: string,
-		extendedAuthenticationFactor?: string
+		startVotingKey: string,
+		extendedAuthenticationFactorValue?: string
 	): Promise<AuthenticateVoterResponse> {
 
 		this.validateStartVotingKeyInput(startVotingKey);
-		const extendedAuthenticationFactorLength = validateIdentificationAndConvert(identification);
 
 		// For eGov token mode, retrieve the validated token from the session service
-		if (!extendedAuthenticationFactor) {
+		if (!extendedAuthenticationFactorValue) {
 			const storedExtendedAuthenticationFactor = this.sessionService.extendedAuthenticationFactor();
 			if (!storedExtendedAuthenticationFactor) {
 				throw new Error('No extended authentication factor found in session.');
 			}
-			extendedAuthenticationFactor = storedExtendedAuthenticationFactor;
+			extendedAuthenticationFactorValue = storedExtendedAuthenticationFactor.value;
 		}
+
+		const extendedAuthenticationFactor = this.validateAndConvertExtendedAuthenticationFactor(extendedAuthenticationFactorValue);
 
 		// Store authentication challenge inputs in session.
 		this.sessionService.startVotingKey(startVotingKey);
@@ -82,7 +85,6 @@ export class AuthenticateVoterProcess {
 		const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 			{
 				electionEventId: electionEventId,
-				extendedAuthenticationFactorLength: extendedAuthenticationFactorLength
 			},
 			"authenticateVoter",
 			startVotingKey,
@@ -104,9 +106,6 @@ export class AuthenticateVoterProcess {
 		};
 
 		if (verificationCardState === VerificationCardState.INITIAL || verificationCardState === VerificationCardState.SENT) {
-			authenticateVoterResponsePayload.voterMaterial.votesTexts?.forEach(voteTexts => validateVoteTexts(voteTexts));
-			authenticateVoterResponsePayload.voterMaterial.electionsTexts?.forEach(electionTexts => validateElectionTexts(electionTexts));
-
 			// Store ids in session.
 			this.sessionService.voterAuthenticationData(authenticateVoterResponsePayload.voterAuthenticationData);
 
@@ -132,9 +131,25 @@ export class AuthenticateVoterProcess {
 			// Store the verification card secret key in session.
 			this.sessionService.verificationCardSecretKey(verificationCardSecretKey);
 
+			// Store the presentation groups.
+			const sortedPresentationGroups: PresentationGroup[] = [...authenticateVoterResponsePayload.voterMaterial.presentationGroups]
+				.sort((a, b) => Number(a.position) - Number(b.position));
+			const presentationGroups: ImmutableArray<number> = ImmutableArray.from(sortedPresentationGroups
+				.flatMap(presentationGroup => Array.from(
+					{length: presentationGroup.votesTexts.length + presentationGroup.electionsTexts.length},
+					() => presentationGroup.position - 1)) // Due to zero-indexing.
+			);
+			this.sessionService.presentationGroups(presentationGroups);
+
+			// Store the abstention groups.
+			const abstentionGroups: GroupVector<ZqElement, ZqGroup> = GroupVector.from(sortedPresentationGroups
+				.map(presentationGroup => presentationGroup.abstentionAllowed)
+				.map(abstention => abstention ? 1 : 0)
+				.map(element => ZqElement.create(element, new ZqGroup(ImmutableBigInteger.TWO))));
+			this.sessionService.abstentionGroups(abstentionGroups);
+
 			// Add the vote texts, the election texts and the write-ins alphabet.
-			authenticateVoterResponse.votesTexts = authenticateVoterResponsePayload.voterMaterial.votesTexts;
-			authenticateVoterResponse.electionsTexts = authenticateVoterResponsePayload.voterMaterial.electionsTexts;
+			authenticateVoterResponse.presentationGroups = sortedPresentationGroups;
 			authenticateVoterResponse.writeInAlphabet = LATIN_ALPHABET.join("");
 
 			// In the SENT state, we also have the Choice Return Codes to return.
@@ -162,6 +177,27 @@ export class AuthenticateVoterProcess {
 		} catch (_error) {
 			throw new VoterPortalInputError(AuthenticateVoterProcess.START_VOTING_KEY_INVALID_ERROR_CODE, _error.message);
 		}
+	}
+
+	private validateAndConvertExtendedAuthenticationFactor(extendedAuthenticationFactorValue: string): ExtendedAuthenticationFactor {
+		const extendedAuthenticationFactorType: ExtendedAuthenticationFactorType = this.sessionService.extendedAuthenticationFactorType();
+
+		let eaf: string;
+		if (ExtendedAuthenticationFactorType.BIRTH_DATE.equals(extendedAuthenticationFactorType)) {
+			// Convert from ddmmyyyy to yyyy-mm-dd.
+			const day: string = extendedAuthenticationFactorValue.substring(0, 2);
+			const month: string = extendedAuthenticationFactorValue.substring(2, 4);
+			const year: string = extendedAuthenticationFactorValue.substring(4, 8);
+			eaf = `${year}-${month}-${day}`;
+		} else {
+			eaf = extendedAuthenticationFactorValue;
+		}
+		const extendedAuthenticationFactor: ExtendedAuthenticationFactor = new ExtendedAuthenticationFactor(eaf, extendedAuthenticationFactorType);
+
+		checkArgument(extendedAuthenticationFactorType.equals(extendedAuthenticationFactor.type),
+			`The extended authentication factor type does not match the expected type. [expected: ${extendedAuthenticationFactorType.toString()}, received: ${extendedAuthenticationFactor.type.toString()}]`);
+
+		return extendedAuthenticationFactor;
 	}
 
 	/**

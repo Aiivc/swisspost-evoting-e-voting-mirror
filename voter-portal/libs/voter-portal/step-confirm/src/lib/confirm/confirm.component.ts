@@ -1,17 +1,28 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {Store} from '@ngrx/store';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {ConfirmActions} from '@vp/voter-portal-ui-state';
-import {Component, inject} from '@angular/core';
-import {CancelMode, FAQSection} from '@vp/voter-portal-util-types';
-import {ModalInvalidCodesComponent} from '@vp/voter-portal-ui-components';
+import { Component, inject } from '@angular/core';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Store } from '@ngrx/store';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import {
+	FinalizationCodeComponent,
+	FooterComponentComponent,
+	ModalInvalidCodesComponent,
+} from '@vp/voter-portal-ui-components';
+import { ConfirmActions } from '@vp/voter-portal-ui-state';
+import { CancelMode, FAQSection } from '@vp/voter-portal-util-types';
 
 @Component({
 	selector: 'vp-confirm',
 	templateUrl: './confirm.component.html',
-	standalone: false,
+	imports: [
+		FinalizationCodeComponent,
+		FooterComponentComponent,
+		IconComponent,
+		TranslatePipe,
+	],
 })
 export class ConfirmComponent {
 	private readonly store = inject(Store);
@@ -22,7 +33,7 @@ export class ConfirmComponent {
 	openInvalidCodesModal() {
 		const modalRef = this.modalService.open(ModalInvalidCodesComponent, {
 			size: 'lg',
-			backdrop: "static",
+			backdrop: 'static',
 			keyboard: false,
 		});
 		Object.assign(modalRef.componentInstance, {

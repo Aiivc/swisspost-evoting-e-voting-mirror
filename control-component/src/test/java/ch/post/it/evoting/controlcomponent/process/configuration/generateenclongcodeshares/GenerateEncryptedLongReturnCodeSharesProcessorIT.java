@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.process.configuration.generateenclongcodeshares;
 
@@ -20,7 +20,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.util.UUID;
@@ -35,8 +34,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
@@ -69,6 +66,8 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @DisplayName("GenerateEncryptedLongReturnCodeSharesProcessor consuming")
 class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 
@@ -94,7 +93,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Autowired
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
 
 	@Autowired
 	private VerificationCardSetService verificationCardSetService;
@@ -105,7 +104,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 	@BeforeAll
 	static void setUpAll(
 			@Autowired
-			final ObjectMapper objectMapper,
+			final JsonMapper mapper,
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
@@ -114,7 +113,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 			final BallotBoxService ballotBoxService,
 			@Autowired
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService
-	) throws IOException {
+	) {
 
 		setupComponentVerificationDataPayloadGenerator = new SetupComponentVerificationDataPayloadGenerator();
 		final int chunkId = 2;
@@ -122,7 +121,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 				NUMBER_OF_VOTING_OPTIONS
 		);
 
-		requestPayloadBytes = objectMapper.writeValueAsBytes(setupComponentVerificationDataPayload);
+		requestPayloadBytes = mapper.writeValueAsBytes(setupComponentVerificationDataPayload);
 
 		// Must match the group in the json.
 		encryptionGroup = setupComponentVerificationDataPayload.getEncryptionGroup();
@@ -165,7 +164,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("Happy Path Generate Encrypted Long Return Code Shares Processing")
-	void happyPathGenerateEncryptedLongReturnCodeSharesProcessing() throws SignatureException, IOException, JMSException {
+	void happyPathGenerateEncryptedLongReturnCodeSharesProcessing() throws SignatureException, JMSException {
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(
 				new ImmutableByteArray(electionEventId.getBytes(StandardCharsets.UTF_8)));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
@@ -185,7 +184,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 		assertNotNull(responseMessage);
 
 		final byte[] response = responseMessage.getBody(byte[].class);
-		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = objectMapper.readValue(response,
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = jsonMapper.readValue(response,
 				ControlComponentCodeSharesPayload.class);
 
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
@@ -200,19 +199,19 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("Happy Path concurrent Generate Encrypted Long Return Code Shares Processing")
-	void happyPathConcurrentGenerateEncryptedLongReturnCodeSharesProcessing() throws SignatureException, IOException, JMSException {
+	void happyPathConcurrentGenerateEncryptedLongReturnCodeSharesProcessing() throws SignatureException, JMSException {
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(
 				new ImmutableByteArray(electionEventId.getBytes(StandardCharsets.UTF_8)));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
 
 		final SetupComponentVerificationDataPayload payload0 = setupComponentVerificationDataPayloadGenerator.generate(electionEventId, 0,
 				NUMBER_OF_ELIGIBLE_VOTERS, NUMBER_OF_VOTING_OPTIONS);
-		final byte[] requestPayloadBytes0 = objectMapper.writeValueAsBytes(payload0);
+		final byte[] requestPayloadBytes0 = jsonMapper.writeValueAsBytes(payload0);
 
 		final String verificationCardSetId = payload0.getVerificationCardSetId();
 		final SetupComponentVerificationDataPayload payload1 = setupComponentVerificationDataPayloadGenerator.generate(electionEventId,
 				verificationCardSetId, 1, NUMBER_OF_ELIGIBLE_VOTERS, NUMBER_OF_VOTING_OPTIONS);
-		final byte[] requestPayloadBytes1 = objectMapper.writeValueAsBytes(payload1);
+		final byte[] requestPayloadBytes1 = jsonMapper.writeValueAsBytes(payload1);
 
 		// Save verification card set.
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
@@ -256,9 +255,9 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 		assertNotNull(responseMessage0);
 		assertNotNull(responseMessage1);
 
-		final ControlComponentCodeSharesPayload responsePayload0 = objectMapper.readValue(responseMessage0.getBody(byte[].class),
+		final ControlComponentCodeSharesPayload responsePayload0 = jsonMapper.readValue(responseMessage0.getBody(byte[].class),
 				ControlComponentCodeSharesPayload.class);
-		final ControlComponentCodeSharesPayload responsePayload1 = objectMapper.readValue(responseMessage1.getBody(byte[].class),
+		final ControlComponentCodeSharesPayload responsePayload1 = jsonMapper.readValue(responseMessage1.getBody(byte[].class),
 				ControlComponentCodeSharesPayload.class);
 
 		assertNotEquals(responsePayload0, responsePayload1);

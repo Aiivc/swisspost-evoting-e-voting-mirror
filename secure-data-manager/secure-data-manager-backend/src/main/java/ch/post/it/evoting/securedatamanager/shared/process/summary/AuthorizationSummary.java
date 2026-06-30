@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
@@ -13,21 +13,22 @@ import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 public class AuthorizationSummary {
 
-	private final String authorizationId;
+	private final String authorizationIdentification;
 	private final String authorizationName;
 	private final boolean isTest;
 	private final LocalDateTime fromDate;
 	private final LocalDateTime toDate;
 	private final long numberOfVoters;
-	private final ImmutableList<AuthorizationObjectSummary> authorizationObjects;
+	private final ImmutableList<String> domainOfInfluenceIdentifications;
 
-	private AuthorizationSummary(final String authorizationId, final String authorizationName, final boolean isTest,
+	private AuthorizationSummary(final String authorizationIdentification, final String authorizationName, final boolean isTest,
 			final LocalDateTime fromDate, final LocalDateTime toDate, final long numberOfVoters,
-			final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
-		this.authorizationId = validateXsToken(authorizationId);
+			final ImmutableList<String> domainOfInfluenceIdentifications) {
+		this.authorizationIdentification = validateXsToken(authorizationIdentification);
 		this.authorizationName = validateNonBlankUCS(authorizationName);
 		this.isTest = isTest;
 		checkNotNull(fromDate);
@@ -37,11 +38,12 @@ public class AuthorizationSummary {
 		this.toDate = toDate;
 		checkArgument(numberOfVoters > 0, "The number of voters must be strictly positive.");
 		this.numberOfVoters = numberOfVoters;
-		this.authorizationObjects = checkNotNull(authorizationObjects);
+		this.domainOfInfluenceIdentifications = checkNotNull(domainOfInfluenceIdentifications);
+		domainOfInfluenceIdentifications.forEach(Validations::validateXsToken);
 	}
 
-	public String getAuthorizationId() {
-		return authorizationId;
+	public String getAuthorizationIdentification() {
+		return authorizationIdentification;
 	}
 
 	public String getAuthorizationName() {
@@ -65,58 +67,58 @@ public class AuthorizationSummary {
 		return numberOfVoters;
 	}
 
-	public ImmutableList<AuthorizationObjectSummary> getAuthorizationObjects() {
-		return authorizationObjects;
+	public ImmutableList<String> getDomainOfInfluenceIdentifications() {
+		return domainOfInfluenceIdentifications;
 	}
 
 	public static class Builder {
 
-		private String authorizationId;
+		private String authorizationIdentification;
 		private String authorizationName;
 		private boolean isTest;
 		private LocalDateTime fromDate;
 		private LocalDateTime toDate;
 		private long numberOfVoters;
-		private ImmutableList<AuthorizationObjectSummary> authorizationObjects;
+		private ImmutableList<String> domainOfInfluenceIdentifications;
 
-		public Builder authorizationId(final String authorizationId) {
-			this.authorizationId = authorizationId;
+		public Builder setAuthorizationIdentification(final String authorizationIdentification) {
+			this.authorizationIdentification = authorizationIdentification;
 			return this;
 		}
 
-		public Builder authorizationName(final String authorization) {
+		public Builder setAuthorizationName(final String authorization) {
 			this.authorizationName = authorization;
 			return this;
 		}
 
-		public Builder isTest(final boolean isTest) {
+		public Builder setIsTest(final boolean isTest) {
 			this.isTest = isTest;
 			return this;
 		}
 
-		public Builder fromDate(final LocalDateTime fromDate) {
+		public Builder setFromDate(final LocalDateTime fromDate) {
 			this.fromDate = fromDate;
 			return this;
 		}
 
-		public Builder toDate(final LocalDateTime toDate) {
+		public Builder setToDate(final LocalDateTime toDate) {
 			this.toDate = toDate;
 			return this;
 		}
 
-		public Builder numberOfVoters(final long numberOfVoters) {
+		public Builder setNumberOfVoters(final long numberOfVoters) {
 			this.numberOfVoters = numberOfVoters;
 			return this;
 		}
 
-		public Builder authorizationObjects(final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
-			this.authorizationObjects = authorizationObjects;
+		public Builder setDomainOfInfluenceIdentifications(final ImmutableList<String> domainOfInfluenceIdentifications) {
+			this.domainOfInfluenceIdentifications = domainOfInfluenceIdentifications;
 			return this;
 		}
 
 		public AuthorizationSummary build() {
-			return new AuthorizationSummary(authorizationId, authorizationName, isTest, fromDate, toDate, numberOfVoters,
-					authorizationObjects);
+			return new AuthorizationSummary(authorizationIdentification, authorizationName, isTest, fromDate, toDate, numberOfVoters,
+					domainOfInfluenceIdentifications);
 		}
 	}
 }

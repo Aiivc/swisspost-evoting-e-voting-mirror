@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 
-import {ElectionTexts, VoteTexts} from "e-voting-libraries-ui-kit";
+import {PresentationGroup} from "e-voting-libraries-ui-kit";
 import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
 
 /**
  * @property {VerificationCardState} verificationCardState - the verification card state.
- * @property {VoteTexts[]} [votesTexts] - the votes texts for the voter.
+ * @property {PresentationGroup[]} [presentationGroups] - the presentation groups containing the texts for the voter.
  * @property {ElectionTexts[]} [electionsTexts] - the elections texts for the voter.
  * @property {string} [writeInAlphabet] - the write-in alphabet.
  * @property {ShortChoiceReturnCode[]} [shortChoiceReturnCodes] - the short choice return codes.
@@ -15,8 +15,7 @@ import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
  */
 export interface AuthenticateVoterResponse {
 	verificationCardState: VerificationCardState;
-	votesTexts?: VoteTexts[];
-	electionsTexts?: ElectionTexts[];
+	presentationGroups?: PresentationGroup[];
 	writeInAlphabet?: string;
 	shortChoiceReturnCodes?: ShortChoiceReturnCode[];
 	voteCastReturnCode?: string;
@@ -91,18 +90,17 @@ export interface VotingClientPublicKeys {
 }
 
 /**
- * @property {VoteTexts[]} [votesTexts] - the votes texts for the voter.
- * @property {ElectionTexts[]} [electionsTexts] - the elections texts for the voter.
+ * @property {PresentationGroup[]} presentationGroups - the presentation groups containing texts for the voter.
  * @property {string[]} [shortChoiceReturnCodes] - the short choice return codes.
+ * @property {string} [encryptedAbstentionVector] - the encrypted abstention vector.
  * @property {string} [shortVoteCastReturnCode] - the short vote cast return code.
  */
 export interface VoterMaterial {
-	votesTexts: VoteTexts[];
-	electionsTexts: ElectionTexts[];
+	presentationGroups: PresentationGroup[];
 	shortChoiceReturnCodes?: string[];
+	encryptedAbstentionVector?: string;
 	shortVoteCastReturnCode?: string;
 }
-
 
 /**
  * @property {string} actualVotingOption - the actual voting option entry.

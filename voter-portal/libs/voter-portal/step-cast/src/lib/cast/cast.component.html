@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   -->
 <h1 class="mb-4 fs-inherit d-flex align-items-center">
 	<span aria-hidden="true" class="stepper-indicator">6</span>
@@ -13,7 +13,7 @@
 		ErrorMessage.ConfirmationAttemptsExceeded,
 	]"
 	class="sticky-top pt-1"
-></vp-backenderror>
+/>
 
 <h2>
 	{{ 'cast.main.entercodeandcast' | translate }}
@@ -30,10 +30,7 @@
 	<div class="section-title">
 		<h3 class="m-0">
 			<label class="d-flex align-items-center gap-3" for="confirmationKey">
-				<vp-icon
-					class="voting-card-symbol"
-					name="voting-card-pentagon"
-				></vp-icon>
+				<vp-icon class="voting-card-symbol" name="voting-card-pentagon" />
 				<span>{{ 'cast.confirmationkey.label' | translate }}</span>
 			</label>
 		</h3>
@@ -43,14 +40,13 @@
 			id="show-faq-whatis-confirmationkey-link"
 			type="button"
 		>
-			<vp-icon name="question-circle"></vp-icon>
+			<vp-icon name="question-circle" />
 			<span>{{ 'cast.confirmationkey.help' | translate }}</span>
 		</button>
 	</div>
 
 	<vp-clearable-input buttonLabel="cast.confirmationkey.clear">
 		<textarea
-			#confirmationKeyInput
 			[class.is-invalid]="
 				(keyForm.submitted && confirmationKey?.invalid) ||
 				confirmationKeyInvalidBackendError.error ||
@@ -58,7 +54,7 @@
 			"
 			[formControl]="confirmationKey"
 			aria-describedby="confirmation-key-required confirmation-key-invalid confirmation-key-incorrect"
-			class="form-control form-control-monospace"
+			class="form-control form-control-lg form-control-monospace"
 			id="confirmationKey"
 			mask="0000 0000 0"
 			[showMaskTyped]="true"
@@ -88,27 +84,27 @@
 		]"
 		alertId="confirmation-key-invalid"
 		class="mt-3"
-	></vp-backenderror>
+	/>
 
 	<vp-backenderror
 		#confirmationKeyIncorrectBackendError
 		[includeOnly]="[ErrorMessage.ConfirmationKeyIncorrect]"
 		alertId="confirmation-key-incorrect"
 		class="mt-3"
-	></vp-backenderror>
+	/>
 
 	<div
 		class="alert alert-primary d-flex align-items-start gap-3 my-4 my-sm-5"
 		id="cast-main-warning-voteiscast"
 	>
-		<vp-icon name="info-circle-fill"></vp-icon>
+		<vp-icon name="info-circle-fill" />
 		<div>
 			<p
 				*vpTranslationList="
 					'cast.main.warning.voteiscast';
 					key as infoParagraph
 				"
-				[innerHTML]="infoParagraph | translate | markdown"
+				[innerHTML]="infoParagraph | translate | richText"
 			></p>
 		</div>
 	</div>

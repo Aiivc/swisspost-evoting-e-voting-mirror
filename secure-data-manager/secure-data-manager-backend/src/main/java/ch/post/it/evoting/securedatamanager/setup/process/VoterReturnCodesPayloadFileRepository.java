@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
@@ -19,13 +19,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 @ConditionalOnProperty("role.isSetup")
@@ -33,13 +33,13 @@ public class VoterReturnCodesPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterReturnCodesPayloadFileRepository.class);
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 	private final PathResolver payloadResolver;
 
 	public VoterReturnCodesPayloadFileRepository(
-			final ObjectMapper objectMapper,
+			final JsonMapper jsonMapper,
 			final PathResolver payloadResolver) {
-		this.objectMapper = objectMapper;
+		this.jsonMapper = jsonMapper;
 		this.payloadResolver = payloadResolver;
 	}
 
@@ -60,7 +60,7 @@ public class VoterReturnCodesPayloadFileRepository {
 		final Path payloadPath = payloadPath(electionEventId, verificationCardSetId);
 
 		try {
-			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
+			final byte[] payloadBytes = jsonMapper.writeValueAsBytes(payload);
 			final Path filePath = Files.write(payloadPath, payloadBytes);
 
 			LOGGER.info("Successfully persisted voter return codes payload. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
@@ -97,7 +97,7 @@ public class VoterReturnCodesPayloadFileRepository {
 			return Optional.empty();
 		}
 
-		return Optional.of(deserializeVoterReturnCodesPayload(electionEventId, payloadPath));
+		return Optional.of(deserializeVoterReturnCodesPayload(payloadPath));
 	}
 
 	/**
@@ -119,25 +119,19 @@ public class VoterReturnCodesPayloadFileRepository {
 					.filter(path -> !printingPath.equals(path))
 					.filter(Files::isDirectory)
 					.collect(toImmutableList());
-		} catch (final IOException e) {
+		} catch (final IOException _) {
 			LOGGER.warn("Unable to find voter return codes payload. [electionEventId: {}, path: {}]", electionEventId, printingPath);
 			return ImmutableList.emptyList();
 		}
 
 		return votingCarSetIdPaths.stream().parallel()
 				.map(votingCarSetIdPath -> votingCarSetIdPath.resolve(Constants.CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD))
-				.map(payloadPath -> deserializeVoterReturnCodesPayload(electionEventId, payloadPath))
+				.map(this::deserializeVoterReturnCodesPayload)
 				.collect(toImmutableList());
 	}
 
-	private VoterReturnCodesPayload deserializeVoterReturnCodesPayload(final String electionEventId, final Path payloadPath) {
-		try {
-			return objectMapper.readValue(payloadPath.toFile(), VoterReturnCodesPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize voter return codes payload. [electionEventId: %s, path: %s]", electionEventId, payloadPath),
-					e);
-		}
+	private VoterReturnCodesPayload deserializeVoterReturnCodesPayload(final Path payloadPath) {
+		return jsonMapper.readValue(payloadPath.toFile(), VoterReturnCodesPayload.class);
 	}
 
 	private Path payloadPath(final String electionEventId, final String verificationCardSet) {

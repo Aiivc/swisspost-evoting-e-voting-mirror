@@ -1,20 +1,69 @@
 /*
  * (c) Copyright 2026 Swiss Post Ltd.
  */
-import {Component, ElementRef, inject, OnInit, ViewChild,} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
-import {Store} from '@ngrx/store';
-import {FAQService} from '@vp/voter-portal-feature-faq';
-import {CancelState, ConfigurationService, ProcessCancellationService,} from '@vp/voter-portal-ui-services';
-import {getBackendError, getLoading, getStartBlocked, SharedActions, StartVotingActions,} from '@vp/voter-portal-ui-state';
-import {ErrorStatus, ExtendedFactor, FAQSection} from '@vp/voter-portal-util-types';
-import {Observable, take} from 'rxjs';
-import {focusFirstInvalidControl} from "@vp/voter-portal-util-helpers";
+import { AsyncPipe } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import {
+	FormBuilder,
+	FormControl,
+	FormGroup,
+	ReactiveFormsModule,
+	Validators,
+} from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import {
+	BackendErrorComponent,
+	ClearableInputComponent,
+	FooterComponentComponent,
+} from '@vp/voter-portal-ui-components';
+import {
+	ConditionallyDescribedByDirective,
+	MultilineInputDirective,
+} from '@vp/voter-portal-ui-directives';
+import {
+	CancelState,
+	ConfigurationService,
+	ProcessCancellationService,
+} from '@vp/voter-portal-ui-services';
+import {
+	getBackendError,
+	getLoading,
+	getStartBlocked,
+	SharedActions,
+	StartVotingActions,
+} from '@vp/voter-portal-ui-state';
+import {
+	focusBackendErrorMessage,
+	focusFirstInvalidControl,
+} from '@vp/voter-portal-util-helpers';
+import {
+	ErrorStatus,
+	ExtendedAuthenticationFactorType,
+	FAQSection,
+} from '@vp/voter-portal-util-types';
+import { NgxMaskDirective } from 'ngx-mask';
+import { filter, Observable, take } from 'rxjs';
+import { ExtendedFactorComponent } from '../extended-factor/extended-factor.component';
 
 @Component({
 	selector: 'vp-start-voting',
 	templateUrl: './start-voting.component.html',
-	standalone: false,
+	imports: [
+		BackendErrorComponent,
+		IconComponent,
+		ReactiveFormsModule,
+		ClearableInputComponent,
+		NgxMaskDirective,
+		MultilineInputDirective,
+		ConditionallyDescribedByDirective,
+		ExtendedFactorComponent,
+		FooterComponentComponent,
+		AsyncPipe,
+		TranslatePipe,
+	],
 })
 export class StartVotingComponent implements OnInit {
 	readonly configuration = inject(ConfigurationService);
@@ -23,10 +72,8 @@ export class StartVotingComponent implements OnInit {
 	private readonly faqService = inject(FAQService);
 	readonly cancelProcessService = inject(ProcessCancellationService);
 
-	@ViewChild('startVotingInput')
-	startVotingInput: ElementRef<HTMLInputElement> | null = null;
-
 	readonly CancelState = CancelState;
+	readonly ExtendedAuthenticationFactorType = ExtendedAuthenticationFactorType;
 	readonly ErrorMessage = ErrorStatus;
 	isLoading$: Observable<boolean> = this.store.select(getLoading);
 	isStartBlocked$: Observable<boolean> = this.store.select(getStartBlocked);
@@ -41,7 +88,10 @@ export class StartVotingComponent implements OnInit {
 			],
 		});
 
-		if (this.configuration.identification !== ExtendedFactor.EGovToken) {
+		if (
+			this.configuration.extendedAuthenticationFactorType !==
+			ExtendedAuthenticationFactorType.EGovToken
+		) {
 			this.voterForm.addControl(
 				'extendedFactor',
 				this.fb.control('', Validators.required),
@@ -63,7 +113,11 @@ export class StartVotingComponent implements OnInit {
 	}
 
 	submitFormOnEnter(): void {
-		if (this.voterForm.get('extendedFactor')?.value || this.configuration.identification === ExtendedFactor.EGovToken) {
+		if (
+			this.voterForm.get('extendedFactor')?.value ||
+			this.configuration.extendedAuthenticationFactorType ===
+				ExtendedAuthenticationFactorType.EGovToken
+		) {
 			this.start();
 		}
 	}
@@ -82,9 +136,12 @@ export class StartVotingComponent implements OnInit {
 		);
 		this.store
 			.select(getBackendError)
-			.pipe(take(1))
+			.pipe(
+				filter((error) => error !== null),
+				take(1),
+			)
 			.subscribe(() => {
-				focusFirstInvalidControl();
+				focusBackendErrorMessage();
 			});
 	}
 
@@ -97,6 +154,4 @@ export class StartVotingComponent implements OnInit {
 			.filter((control) => control.invalid)
 			.forEach((control) => control.reset());
 	}
-
-	protected readonly ExtendedFactor = ExtendedFactor;
 }

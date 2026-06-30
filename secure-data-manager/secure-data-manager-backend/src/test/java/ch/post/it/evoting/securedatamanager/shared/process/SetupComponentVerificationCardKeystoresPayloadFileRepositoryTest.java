@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
@@ -19,8 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -32,10 +30,12 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @DisplayName("A SetupComponentVerificationCardKeystoresPayloadFileRepository")
 class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
@@ -48,7 +48,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 	private static final String EXISTING_ELECTION_EVENT_ID = uuidGenerator.generate();
 	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
 
-	private static ObjectMapper objectMapper;
+	private static JsonMapper mapper;
 	private static SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepository;
 
 	@BeforeAll
@@ -56,15 +56,15 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 			@TempDir
 			final Path tempDir) throws IOException {
 
-		objectMapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-		setupComponentVerificationCardKeystoresPayloadFileRepository = new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper,
+		setupComponentVerificationCardKeystoresPayloadFileRepository = new SetupComponentVerificationCardKeystoresPayloadFileRepository(mapper,
 				pathResolver);
 
 		final SetupComponentVerificationCardKeystoresPayloadFileRepository repository = new SetupComponentVerificationCardKeystoresPayloadFileRepository(
-				objectMapper, pathResolver);
+				mapper, pathResolver);
 
 		repository.save(validSetupComponentVerificationCardKeystoresPayload(EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
@@ -106,7 +106,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 
 			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp = new SetupComponentVerificationCardKeystoresPayloadFileRepository(
-					objectMapper, pathResolver);
+					mapper, pathResolver);
 		}
 
 		@BeforeEach

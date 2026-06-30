@@ -1,23 +1,41 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import { signal, Signal } from '@angular/core';
-import { ReviewComponent } from './review.component';
-import { ReviewElectionGroupComponent } from '../review-election-group/review-election-group.component';
-import { Store } from '@ngrx/store';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AccordionVoteComponent, UiComponentsModule } from '@vp/voter-portal-ui-components';
-import { TranslateModule } from '@ngx-translate/core';
-import { ConcatPipe, SortByPipe } from 'e-voting-libraries-ui-kit';
-import { mockConcat, mockSortBy } from '@vp/shared-util-testing';
-import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
-import { of } from 'rxjs';
+import { RouterTestingModule } from '@angular/router/testing';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
-import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
+import { Store } from '@ngrx/store';
+import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '@vp/shared-ui-components';
+import { mockConcat, mockSortBy } from '@vp/shared-util-testing';
+import {
+	AccordionVoteComponent,
+	BackendErrorComponent,
+	FooterComponentComponent,
+} from '@vp/voter-portal-ui-components';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
+import {
+	ConditionallyDescribedByDirective,
+	TranslationListDirective,
+} from '@vp/voter-portal-ui-directives';
+import {
+	ConcatPipe,
+	RichTextPipe,
+	SortByPipe,
+} from 'e-voting-libraries-ui-kit';
+import {
+	MockComponent,
+	MockDirective,
+	MockModule,
+	MockPipe,
+	MockProvider,
+} from 'ng-mocks';
+import { of } from 'rxjs';
+import { ReviewElectionGroupComponent } from '../review-election-group/review-election-group.component';
 import { ReviewVoteQuestionComponent } from '../review-vote-question/review-vote-question.component';
-import {IconComponent} from "@vp/shared-ui-components";
+import { ReviewComponent } from './review.component';
 
 describe('ReviewComponent', () => {
 	let component: ReviewComponent;
@@ -26,19 +44,23 @@ describe('ReviewComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			declarations: [
+			imports: [
 				ReviewComponent,
+				RouterTestingModule,
+				MockModule(TranslateModule),
+				MockComponent(IconComponent),
+				MockComponent(BackendErrorComponent),
 				MockComponent(AccordionVoteComponent),
 				MockComponent(ReviewVoteQuestionComponent),
 				MockComponent(ReviewElectionGroupComponent),
-				MockPipe(SortByPipe, mockSortBy),
+				MockComponent(IconComponent),
+				MockComponent(FooterComponentComponent),
+				MockDirective(TranslationListDirective),
+				MockDirective(ConditionallyDescribedByDirective),
+				MockPipe(TranslatePipe),
 				MockPipe(ConcatPipe, mockConcat),
-			],
-			imports: [
-				MockModule(TranslateModule),
-				MockModule(UiComponentsModule),
-				MockModule(UiDirectivesModule),
-				MockComponent(IconComponent)
+				MockPipe(SortByPipe, mockSortBy),
+				MockPipe(RichTextPipe),
 			],
 			providers: [
 				MockProvider(Store, {

@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { RandomArray } from '@vp/shared-util-testing';
-import {MockDirective, MockProvider} from 'ng-mocks';
-import { TranslateTestingModule } from 'ngx-translate-testing';
-import {TranslationListDirective} from "@vp/voter-portal-ui-directives";
+import { TranslateModule } from '@ngx-translate/core';
+import { MockTranslateServiceProvider } from '@vp/shared-util-testing';
+import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
+import { MockDirective, MockProvider } from 'ng-mocks';
 
 import { ConfirmationModalComponent } from './confirmation-modal.component';
 
@@ -22,9 +22,15 @@ describe('ConfirmationModalComponent', () => {
 		close = jest.fn();
 
 		await TestBed.configureTestingModule({
-			imports: [TranslateTestingModule.withTranslations({})],
-			declarations: [ConfirmationModalComponent, MockDirective(TranslationListDirective)],
-			providers: [MockProvider(NgbActiveModal, { dismiss, close })],
+			imports: [TranslateModule],
+			declarations: [
+				ConfirmationModalComponent,
+				MockDirective(TranslationListDirective),
+			],
+			providers: [
+				MockProvider(NgbActiveModal, { dismiss, close }),
+				MockTranslateServiceProvider({}),
+			],
 		}).compileComponents();
 	});
 
@@ -106,7 +112,7 @@ describe('ConfirmationModalComponent', () => {
 
 			fixture.detectChanges();
 
-			expect(cancelButton.textContent).toBe(cancelLabel);
+			expect(cancelButton.textContent?.trim()).toBe(cancelLabel);
 		});
 
 		it('should call the "close" method with true when the confirm button is clicked', () => {
